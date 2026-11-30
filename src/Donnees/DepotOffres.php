@@ -350,6 +350,16 @@ final class DepotOffres implements SupportLignes
         );
     }
 
+    /** @return Offre|null la plus ancienne offre ni archivée ni supprimée : celle que nomme le courriel de bienvenue */
+    public function premiere(): ?array
+    {
+        /** @var Offre|null */
+        return $this->base->un(
+            self::SELECT_OFFRE . ' WHERE o.artisan_id = :a AND o.archivee_le IS NULL AND o.supprimee_le IS NULL ORDER BY o.cree_le, o.id LIMIT 1',
+            ['a' => $this->portee->artisanId],
+        );
+    }
+
     /** @return list<Offre> les offres archivées, de la dernière archivée à la plus ancienne */
     public function archives(int $limite = 200): array
     {

@@ -472,6 +472,36 @@ final class TraiteurTest extends TestCase
         self::assertCount(0, $this->dossiers->courriels());
     }
 
+    /** Onboarding, lot 13 b, R12 : la première offre d'un compte gratuit a son propre courriel ; les suivantes, celui-ci. */
+    public function testLaPremiereOffreDUnCompteGratuitNAPasCeCourriel(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE enregistrement SET suivi_le = '2026-11-07 09:55:00' WHERE uuid = '" . self::UUID . "'");
+        BaseDeTest::pdo()->exec("UPDATE artisan SET compte_gratuit_le = '2026-11-07 09:00:00' WHERE id = {$this->jeu->a}");
+        self::assertSame(Statut::PRET, $this->traiteur()->avancer(self::UUID));
+        self::assertCount(0, $this->dossiers->courriels());
+    }
+
+    public function testLesOffresSuivantesDUnCompteGratuitOntCeCourriel(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE enregistrement SET suivi_le = '2026-11-07 09:55:00' WHERE uuid = '" . self::UUID . "'");
+        BaseDeTest::pdo()->exec("UPDATE artisan SET compte_gratuit_le = '2026-11-07 09:00:00', premiere_offre_courriel_le = '2026-11-07 09:30:00' WHERE id = {$this->jeu->a}");
+        self::assertSame(Statut::PRET, $this->traiteur()->avancer(self::UUID));
+        self::assertCount(1, $this->dossiers->courriels());
+    }
+
+    /**
+     * Onboarding, lot 13 b, R12 : sans mot de passe, le lien du courriel mènerait à la connexion. Le courriel de la
+     * première offre d'un compte gratuit redemande le mot de passe.
+     */
+    public function testAucunCourrielAUnCompteSansMotDePasse(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE enregistrement SET suivi_le = '2026-11-07 09:55:00' WHERE uuid = '" . self::UUID . "'");
+        BaseDeTest::pdo()->exec("UPDATE artisan SET acces_en_attente = 1 WHERE id = {$this->jeu->a}");
+        self::assertSame(Statut::PRET, $this->traiteur()->avancer(self::UUID));
+        self::assertSame(1, $this->offresDeLEnregistrement());
+        self::assertCount(0, $this->dossiers->courriels());
+    }
+
     /**
      * Le contenu des courriels écrits, dans l'ordre.
      *

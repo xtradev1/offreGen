@@ -51,7 +51,7 @@ final class ArtisansEquipe
         }
         $this->base->transaction(function () use ($portee, $role, $artisanId, $ajout): void {
             $limite = $role === Role::Administrateur ? null : self::LIMITE;
-            if (!$this->depot->ajouterOffres($portee, $artisanId, $ajout, $limite)) {
+            if (!$this->depot->ajouterOffres($portee, $artisanId, $ajout, $limite, CompteGratuit::OFFRES_MAX)) {
                 throw new \InvalidArgumentException("Ces offres n'ont pas été ajoutées : la limite de votre rôle est atteinte, ou ce compte n'a pas de plafond.");
             }
             $this->journal->noter($portee->acteurId, $artisanId, 'offres_ajoutees', '+' . $ajout, $this->horloge->now());

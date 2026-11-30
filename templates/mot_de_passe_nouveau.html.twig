@@ -2,18 +2,20 @@
 {% set sans_menu = true %}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/connexion.css') }}">{% endblock %}
 
-{% block titre %}Nouveau mot de passe · {{ nom_application }}{% endblock %}
-{% block entete %}Nouveau mot de passe{% endblock %}
+{# Le client d'un compte gratuit qui crée son premier mot de passe (onboarding, lot 13 b, R15 ; prototype du parcours,
+   écrans m2 et m2b, Q-1 de Xavier du 2026-11-30) : un seul champ, et le bouton dit où il mène. #}
+{% block titre %}{{ creation ? texte('cg.m.titre') : 'Nouveau mot de passe' }} · {{ nom_application }}{% endblock %}
+{% block entete %}{{ creation ? texte('cg.m.titre') : 'Nouveau mot de passe' }}{% endblock %}
 
 {% block contenu %}
   {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
   <form id="nouveau" method="post" action="{{ action }}">
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
     {% include '_mot_de_passe_compte.html.twig' %}
-    {% include '_mot_de_passe_champs.html.twig' %}
+    {% include '_mot_de_passe_champs.html.twig' with {seul: creation} %}
   </form>
 {% endblock %}
 
 {% block actions %}
-  <div class="actionbar"><button class="btn primary" type="submit" form="nouveau">Enregistrer et se connecter</button></div>
+  <div class="actionbar"><button class="btn primary" type="submit" form="nouveau">{{ not creation ? 'Enregistrer et se connecter' : (offre ? texte('cg.m.offre') : texte('cg.m.dicter')) }}</button></div>
 {% endblock %}

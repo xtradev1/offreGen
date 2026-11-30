@@ -149,7 +149,8 @@ final class ImportTest extends TestCase
         $avant = BaseDeTest::compter('enregistrement');
         $reponse = $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.mp3')]);
         self::assertSame(429, $reponse->getStatusCode());
-        self::assertStringContainsString('Ce compte d&#039;essai a utilisé sa seule offre.', (string) $reponse->getContent());
+        // Sans mois gratuit, un compte à plafond est un compte gratuit (lot 13 du chantier onboarding, R6 et R7).
+        self::assertStringContainsString('Pour continuer, choisissez votre formule.', (string) $reponse->getContent());
         self::assertSame($avant, BaseDeTest::compter('enregistrement'));
     }
 
@@ -158,16 +159,19 @@ final class ImportTest extends TestCase
         // Prévenir avant la dictée : refuser à l'envoi ferait perdre 30 minutes de parole.
         BaseDeTest::pdo()->exec("UPDATE artisan SET offres_max = 1 WHERE id = {$this->jeu->a}");
         $page = (string) $this->navigateurConnecte()->get('/')->getContent();
-        self::assertStringContainsString('data-epuise="Ce compte d&#039;essai a utilisé sa seule offre.', $page);
+        // Une seule offre : le singulier (onboarding, lot 13 b ; Xavier, 2026-11-30).
+        self::assertStringContainsString('data-epuise="Vous avez utilisé votre offre gratuite.', $page);
+        self::assertStringContainsString('Pour continuer, choisissez votre formule."', $page);
     }
 
     public function testCompteDEssaiSousLePlafondAccepteEtCompteCeQuiReste(): void
     {
         BaseDeTest::pdo()->exec("UPDATE artisan SET offres_max = 3 WHERE id = {$this->jeu->a}");
         $n = $this->navigateurConnecte();
-        self::assertStringContainsString("Compte d&#039;essai\u{00A0}: 2 offres restantes", (string) $n->get('/')->getContent());
+        // Un compte gratuit (lot 13, R6) : le ruban compte les offres restantes.
+        self::assertStringContainsString('<b>Compte gratuit</b> · 2 offres restantes', (string) $n->get('/')->getContent());
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.mp3')])->getStatusCode());
-        self::assertStringContainsString("Compte d&#039;essai\u{00A0}: 1 offre restante", (string) $n->get('/')->getContent());
+        self::assertStringContainsString('<b>Compte gratuit</b> · 1 offre restante', (string) $n->get('/')->getContent());
     }
 
     public function testCompteSansPlafondNeMontreRien(): void

@@ -130,6 +130,10 @@ svg.i { width: 20px; height: 20px; flex: none; }
 .feuille-fond.plein .prete:not([hidden]) { flex: 1; }
 .feuille:focus { outline: none; }
 .poignee { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 8px auto 2px; }
+/* La fenêtre de la dernière offre gratuite (onboarding, lot 13 b, R13) : ouverte par le serveur, sans JavaScript. */
+.fin-gratuite h2 { margin: 10px 0 8px; font: 700 20px/1.25 var(--titre); }
+.fin-gratuite p { margin: 0 0 10px; font-size: 16px; }
+.fin-gratuite-prix { padding: 12px; border-radius: 12px; background: var(--accent-soft); }
 .x.coin { position: absolute; top: 4px; right: 14px; }
 /* Message sous la croix de fermeture : de la place pour elle. */
 .feuille [data-etat="court"], .feuille [data-etat="long"], .feuille [data-etat="echec"], .feuille [data-etat="refus"] { padding-top: 40px; }

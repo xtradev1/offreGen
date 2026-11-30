@@ -1,7 +1,9 @@
 {% extends 'admin/base.html.twig' %}
 
 {# Nouvelle démo (D1 et D2 de Xavier, 2026-11-19 ; demande du 2026-11-20) : le commercial choisit le métier. Le nom de
-   l'entreprise et le courriel du prospect sont facultatifs : le prospect tape son courriel en ouvrant sa démo. #}
+   l'entreprise et le courriel du prospect sont facultatifs : le prospect tape son courriel en ouvrant sa démo.
+   Hors démo d'entraînement (guide), le commercial prépare un compte gratuit (chantier onboarding, lot 13, R2) : le
+   client le crée en tapant son courriel. #}
 {% block retour %}<a class="back" href="/admin/artisans">Clients</a>{% endblock %}
 
 {% block contenu %}
@@ -35,16 +37,16 @@
         <input id="entreprise" name="entreprise" type="text" maxlength="120" autocomplete="off" value="{{ saisie.entreprise }}">
       </div>
       <div class="champ">
-        <label for="courriel">Courriel du prospect <span class="facultatif">facultatif</span></label>
+        <label for="courriel">{{ guide ? 'Courriel du prospect' : texte('cg.e.courriel') }} <span class="facultatif">facultatif</span></label>
         <input id="courriel" name="courriel" type="email" inputmode="email" autocomplete="off" maxlength="190" value="{{ saisie.courriel }}">
-        <small class="muted">Sinon, il le tape lui-même en ouvrant sa démo.</small>
+        <small class="muted">{{ guide ? 'Sinon, il le tape lui-même en ouvrant sa démo.' : texte('cg.e.courriel.aide') }}</small>
       </div>
-      <button class="btn primary pc-seul" type="submit">Créer la démo</button>
+      <button class="btn primary pc-seul" type="submit">{{ guide ? 'Créer la démo' : texte('cg.e.bouton') }}</button>
     </form>
   </div>
   {% if guide %}{% include 'admin/_guide_equipe.html.twig' with {page: 'nouvelle'} %}{% endif %}
 {% endblock %}
 
 {% block actions %}
-  <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="demo">Créer la démo</button></div>
+  <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="demo">{{ guide ? 'Créer la démo' : texte('cg.e.bouton') }}</button></div>
 {% endblock %}

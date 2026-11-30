@@ -102,7 +102,10 @@ final class DepotEnregistrements
         ) > 0;
     }
 
-    /** Tous les imports reçus du compte : ce que compte le plafond d'un compte d'essai. */
+    /**
+     * Les imports du compte qui comptent dans son plafond : tous, sauf ceux en échec (Xavier, 2026-11-30 : « Toute offre
+     * qui n'est pas allée jusqu'au bout de la démarche, on la rend »). Un échec relancé redevient reçu et compte à nouveau.
+     */
     /** L'écran d'attente vient d'interroger le serveur : l'artisan suit son offre, le courriel « offre prête » est inutile. */
     public function noterSuivi(string $uuid, \DateTimeImmutable $quand): void
     {
@@ -114,7 +117,10 @@ final class DepotEnregistrements
 
     public function recus(): int
     {
-        return (int) $this->base->valeur('SELECT COUNT(*) FROM enregistrement WHERE artisan_id = :a', ['a' => $this->portee->artisanId]);
+        return (int) $this->base->valeur(
+            'SELECT COUNT(*) FROM enregistrement WHERE artisan_id = :a AND statut <> :echec',
+            ['a' => $this->portee->artisanId, 'echec' => Statut::ECHEC],
+        );
     }
 
     /** Imports reçus depuis $depuis : c'est ce qui coûte (transcription, modèle), donc ce que le plafond démo compte. */

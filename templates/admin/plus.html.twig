@@ -9,6 +9,9 @@
     <a class="plus-ligne" href="/admin/aide-vente">
       <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>
       <span><b>{{ texte('k.titre') }}</b><small>{{ texte('k.sous') }}</small></span></a>
+    <a class="plus-ligne" href="/admin/questions">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 1.9M12 17h.01"/></svg>
+      <span><b>{{ texte('q.titre') }}</b><small>{{ texte('q.sous') }}</small></span></a>
     {# Chronomètre des dictées (sous-chantier 31, D7) : administrateur seulement, la route répond 404 aux autres rôles. #}
     {% if role.value == 'administrateur' %}
     <a class="plus-ligne" href="/admin/dictees">

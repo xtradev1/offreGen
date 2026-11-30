@@ -5,7 +5,8 @@ declare(strict_types=1);
 
 // Lancé par cron une fois par nuit : supprime les démos finies depuis 30 jours, offres, clients, audio et logo
 // compris (écran de fin K1 : « Vos offres restent consultables jusqu'au …, puis elles sont supprimées »).
-// Les démonstrations partagées (sans date de fin) et les essais ne sont jamais touchés.
+// Les démonstrations partagées (sans date de fin) et les essais ne sont jamais touchés. Supprime aussi les comptes
+// gratuits dont aucun mot de passe n'a été choisi, 30 jours après leur création (chantier onboarding, lot 13, R9).
 // Usage : bin/supprimer-demos
 
 use OffreGen\Http\Conteneur;
@@ -16,5 +17,5 @@ if (PHP_SAPI !== 'cli') {
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 $resultat = Conteneur::depuisEnvironnement(dirname(__DIR__))->suppressionDemos()->supprimer();
-echo "{$resultat['supprimees']} démo(s) supprimée(s), {$resultat['erreurs']} erreur(s).\n";
+echo "{$resultat['supprimees']} démo(s) supprimée(s), {$resultat['gratuits']} compte(s) gratuit(s) sans mot de passe supprimé(s), {$resultat['erreurs']} erreur(s).\n";
 exit($resultat['erreurs'] > 0 ? 1 : 0);

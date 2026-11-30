@@ -23,3 +23,13 @@
     <span><b>Mois gratuit</b> · {% if mois_compte.termine %}terminé{% elseif mois_compte.avant_fin > 1 %}{{ mois_compte.avant_fin }} jours restants{% elseif mois_compte.avant_fin == 1 %}se termine demain{% else %}dernier jour{% endif %}</span>
   </div>
 {% endif %}
+{# Le ruban du compte gratuit (chantier onboarding, lot 13, R6 ; G-4) : les offres restantes, puis utilisées, et les
+   formules. compte_gratuit() est null pour une démo, un mois gratuit, un compte sans plafond et l'équipe. #}
+{% set gratuit_compte = compte_gratuit() %}
+{% if gratuit_compte and not (sans_ruban ?? false) %}
+  <link rel="stylesheet" href="{{ fichier('/css/demo.css') }}">
+  <div class="ruban-demo" role="note">
+    <span>{% if gratuit_compte.epuise %}{{ gratuit_compte.offres == 1 ? texte('cg.c.utilisees.un') : texte('cg.c.utilisees', {offres: gratuit_compte.offres}) }}{% elseif gratuit_compte.restantes == 1 %}{{ texte('cg.c.reste1') }}{% else %}{{ texte('cg.c.reste', {n: gratuit_compte.restantes}) }}{% endif %}</span>
+    <a class="btn" href="/formules">{{ texte('cg.c.bouton') }}</a>
+  </div>
+{% endif %}

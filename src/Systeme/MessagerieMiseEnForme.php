@@ -10,5 +10,6 @@ namespace OffreGen\Systeme;
  */
 interface MessagerieMiseEnForme extends Messagerie
 {
-    public function envoyerMisEnForme(string $destinataire, string $sujet, string $texte, string $html): void;
+    /** @param string|null $repondreA l'adresse où arrive une réponse (en-tête Reply-To) ; null : l'expéditeur */
+    public function envoyerMisEnForme(string $destinataire, string $sujet, string $texte, string $html, ?string $repondreA = null): void;
 }

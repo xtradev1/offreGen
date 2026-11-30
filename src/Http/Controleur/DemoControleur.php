@@ -6,6 +6,7 @@ namespace OffreGen\Http\Controleur;
 
 use OffreGen\Catalogue\CatalogueFictif;
 use OffreGen\Compte\Activite;
+use OffreGen\Compte\CompteGratuit;
 use OffreGen\Compte\Demos;
 use OffreGen\Compte\LiensAcces;
 use OffreGen\Compte\MoisGratuit;
@@ -38,6 +39,17 @@ final class DemoControleur
             return $this->perimee();
         }
         $metier = $demo['metier_saisi'] ?? ($demo['metier'] === null || $demo['metier'] === 'autre' ? null : CatalogueFictif::libelle($demo['metier']));
+        if ($this->comptePrepare($demo)) {
+            // L'écran A du compte gratuit (lot 13, R4) : la personne qui l'a préparé, le métier, les deux pages légales.
+            return $this->page('compte_gratuit_creer.html.twig', [
+                'action' => '/d/' . $p['jeton'],
+                'metier' => $metier === null ? null : mb_strtolower($metier),
+                'presente_par' => $demo['presente_par'],
+                'courriel' => $saisi ?? $demo['courriel_saisi'] ?? '',
+                'par_courriel' => $this->c->messagerieReelle(),
+                'erreur' => $erreur,
+            ], $code);
+        }
         return $this->page('demo_entrer.html.twig', [
             'action' => '/d/' . $p['jeton'],
             'metier' => $metier,
@@ -63,6 +75,9 @@ final class DemoControleur
             $courriel = $saisi === '' ? ($demo['courriel_saisi'] ?? throw new \InvalidArgumentException('Indiquez votre courriel.')) : Demos::courriel($saisi);
         } catch (\InvalidArgumentException $e) {
             return $this->entrer($requete, $p, $e->getMessage(), 422, $saisi);
+        }
+        if ($this->comptePrepare($demo)) {
+            return $this->creerCompteGratuit($requete, $p, $demo, $courriel, $saisi);
         }
         $ouverte = $this->c->liensAcces()->ouvrirDemo($p['jeton']);
         if ($ouverte === null) {
@@ -95,6 +110,50 @@ final class DemoControleur
             $presentePar = $demo['presente_par'];
             $this->c->apresReponse()->ajouter(static fn () => $liens->envoyerRetourDemo($id, $courriel, Dates::depuisBase($fin), $presentePar));
         }
+        return new RedirectResponse('/', 303);
+    }
+
+    /**
+     * Un compte gratuit préparé par l'équipe (lot 13, R2 et R4) : toute démo qui n'est pas d'entraînement et dans laquelle
+     * personne n'est encore entré. Une démo de client déjà ouverte avant le lot 13 garde son parcours (R10) : ses liens
+     * de retour et ses rappels la rouvrent.
+     *
+     * @param array{id: int, entrainement: int} $demo
+     */
+    private function comptePrepare(array $demo): bool
+    {
+        return $demo['entrainement'] !== 1 && !$this->c->depotEquipe()->demoOuverte($demo['id']);
+    }
+
+    /**
+     * Le client crée son compte gratuit (lot 13, R4 et R5) : le courriel ne doit appartenir à aucun compte. La session
+     * s'ouvre ; le lien du mot de passe part aussitôt par courriel (BienvenueGratuite), ou s'ouvre tout de suite si le
+     * site n'en envoie pas, comme pour passer(). Le mot de passe du compte préparé, montré à personne, ne change pas : aucune session n'était
+     * ouverte dessus.
+     *
+     * @param array<string, string> $p
+     * @param array{id: int, presente_par: string|null} $demo
+     */
+    private function creerCompteGratuit(Request $requete, array $p, array $demo, string $courriel, string $saisi): Response
+    {
+        try {
+            $compte = $this->c->comptesGratuits()->creer($p['jeton'], $courriel);
+        } catch (\DomainException) {
+            return $this->entrer($requete, $p, $this->c->textes()->enClair('cg.a.pris'), 422, $saisi);
+        }
+        if ($compte === null) {
+            return $this->perimee();
+        }
+        $this->c->authentification()->ouvrirSession($requete, $compte['id'], $compte['version']);
+        if (!$this->c->messagerieReelle()) {
+            // Sans mot de passe choisi tout de suite, le compte serait perdu à la fin de la session.
+            return new RedirectResponse((string) parse_url($this->c->liensAcces()->lienDAcces($compte['id']), PHP_URL_PATH), 303);
+        }
+        // Le courriel de la création part tout de suite ; celui de la première offre suivra (lot 13 b, R12).
+        $id = $compte['id'];
+        $offres = $this->c->plafondEssai($id)->restantes ?? CompteGratuit::OFFRES;
+        $presentePar = $demo['presente_par'];
+        $this->c->apresReponse()->ajouter(fn () => $this->c->bienvenueGratuite()->accueillir($id, $courriel, $offres, $presentePar));
         return new RedirectResponse('/', 303);
     }
 

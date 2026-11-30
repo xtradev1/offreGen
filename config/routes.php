@@ -19,11 +19,13 @@ use OffreGen\Http\Controleur\LigneCatalogueControleur;
 use OffreGen\Http\Controleur\LigneControleur;
 use OffreGen\Http\Controleur\ReglagesControleur;
 use OffreGen\Http\Controleur\ReglagesCourrielsControleur;
+use OffreGen\Http\Arrivee;
 use OffreGen\Http\Controleur\ConnexionControleur;
 use OffreGen\Http\Controleur\DemoControleur;
 use OffreGen\Http\Controleur\DemandeEssaiControleur;
 use OffreGen\Http\Controleur\EnregistrementControleur;
 use OffreGen\Http\Controleur\FactureControleur;
+use OffreGen\Http\Controleur\FormulesControleur;
 use OffreGen\Http\Controleur\GuideControleur;
 use OffreGen\Http\Controleur\ImportCatalogueControleur;
 use OffreGen\Http\Controleur\ImportControleur;
@@ -46,7 +48,7 @@ use Symfony\Component\HttpFoundation\Response;
 // Tout POST passe par le contrôle CSRF du noyau. Une route artisan exige une session.
 // Les tests parcourent cette liste (tests/Http/NoyauTest.php, tests/Http/IsolationRoutesTest.php).
 return static function (Conteneur $c): array {
-    $connexion = static fn (): ConnexionControleur => new ConnexionControleur($c->authentification(), $c->twig());
+    $connexion = static fn (): ConnexionControleur => new ConnexionControleur($c->authentification(), $c->twig(), static fn (int $id): string => Arrivee::page($c, $id));
     $accueil = static fn (): AccueilControleur => new AccueilControleur($c);
     // La page de présentation de Dicta, statique : aucune donnée lue ni écrite. « ?etat=avant » montre l'état d'avant
     // l'ouverture des inscriptions ; « ?demande= » la réponse à une demande d'essai (renvoi de /essai) : reçue, invalide ou trop.
@@ -258,6 +260,7 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('essai_passage', '/passer-a-l-essai', ['GET'], static fn (Request $r): Response => $demo()->passage($r), Route::ARTISAN);
     $routes[] = new Route('essai_passer', '/passer-a-l-essai', ['POST'], static fn (Request $r): Response => $demo()->passer($r), Route::ARTISAN);
     $routes[] = new Route('admin_aide_vente', '/admin/aide-vente', ['GET'], static fn (): Response => $admin()->aideVente(), Route::EQUIPE);
+    $routes[] = new Route('admin_questions', '/admin/questions', ['GET'], static fn (): Response => $admin()->questions(), Route::EQUIPE);
     $routes[] = new Route('demo_fin', '/fin-de-demo', ['GET'], static fn (Request $r): Response => $demo()->fin($r), Route::ARTISAN);
     $routes[] = new Route('demo_ouvrir', '/d/{jeton}', ['POST'], static fn (Request $r, array $p): Response => $demo()->ouvrir($r, $p), Route::PUBLIC);
     // Rubrique « Courriels » des réglages de l'artisan (2026-11-23).
@@ -277,6 +280,8 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('appel_envoyer', '/demander-un-appel', ['POST'], static fn (Request $r): Response => (new AppelControleur($c))->envoyer($r), Route::ARTISAN);
     $routes[] = new Route('appel_note', '/demander-un-appel/note', ['GET'], static fn (Request $r): Response => (new AppelControleur($c))->note($r), Route::ARTISAN);
     $routes[] = new Route('admin_appel_fait', '/admin/appels/{id}/fait', ['POST'], static fn (Request $r, array $p): Response => $admin()->appelFait($r, $p), Route::EQUIPE);
+    // Les formules (chantier onboarding, lot 13, R7) : depuis le ruban d'un compte gratuit, et son micro au plafond.
+    $routes[] = new Route('formules', '/formules', ['GET'], static fn (Request $r): Response => (new FormulesControleur($c))->afficher($r), Route::ARTISAN);
     // Prospects (docs/plans/2026-11-24_prospects) : le catalogue que l'équipe se partage. Qui lit quoi et qui écrit
     // se décide dans Compte\Prospects ; seule la fusion est réservée à l'administrateur par sa route.
     $prospect = static fn (): ProspectControleur => new ProspectControleur($c);

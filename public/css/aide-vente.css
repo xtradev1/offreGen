@@ -12,6 +12,19 @@
 .objections dt { font-weight: 700; margin-top: 10px; font-size: 16px; }
 .objections dt:first-child { margin-top: 0; }
 .objections dd { margin: 0; font-size: 16px; color: var(--ink); }
+.a-montrer { display: block; margin-top: 4px; color: var(--muted); }
+/* La calculette du gain de temps (lot 12) : trois curseurs, le résultat dessous. */
+.calculette { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.calculette label { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 15px; }
+.calculette label b { font: 700 16px var(--titre); }
+.calculette input { grid-column: 1 / -1; width: 100%; min-height: 48px; margin: 0; accent-color: var(--marque); }
+.calculette-resultat { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.calculette-resultat span { font-size: 14px; color: var(--muted); }
+.calculette-resultat strong { font: 700 24px/1.15 var(--titre); margin-bottom: 6px; }
+.calculette-resultat .formule { padding-top: 8px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 600; color: var(--ink); }
+.calculette p { margin: 0; font-size: 15px; }
+.aide-vente .calculette + .objections { margin-top: 14px; }
+.reponse { font-size: 16px; }
 .message-demo { padding: 12px 14px; border-radius: 10px; background: var(--chip); font-size: 15px; }
 @media print {
   .tabs, .bar, .bas, [data-imprimer] { display: none !important; }

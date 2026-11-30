@@ -321,8 +321,11 @@ final class Traiteur
             if ($artisan === null || $artisan['demo'] === 1) {
                 return;
             }
-            // L'artisan peut ne pas vouloir ce courriel (réglage « Courriels », Xavier, 2026-11-23).
-            if ($artisan['courriel_offre_prete'] !== 1) {
+            // L'artisan peut ne pas vouloir ce courriel (réglage « Courriels », Xavier, 2026-11-23). Sans mot de passe créé,
+            // son lien mènerait à la connexion. La première offre d'un compte gratuit a son propre courriel
+            // (BienvenueGratuite, onboarding, lot 13 b, R12).
+            $premiereGratuite = $artisan['compte_gratuit_le'] !== null && $artisan['premiere_offre_courriel_le'] === null;
+            if ($artisan['courriel_offre_prete'] !== 1 || $artisan['acces_en_attente'] === 1 || $premiereGratuite) {
                 return;
             }
             // S'il attend à l'écran, l'application lui ouvre l'offre : un courriel de plus serait du bruit. Le courriel

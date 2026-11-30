@@ -19,6 +19,7 @@ final readonly class Courriel
     /**
      * @param list<string> $apres phrases placées sous le bouton
      * @param string|null $signataire la personne qui signe, au-dessus du nom du produit ; null : le produit seul
+     * @param string|null $repondreA l'adresse où arrive une réponse (en-tête Reply-To) ; null : l'expéditeur
      */
     public function __construct(
         public string $sujet,
@@ -29,6 +30,7 @@ final readonly class Courriel
         public array $apres = [],
         public ?string $pied = null,
         public ?string $signataire = null,
+        public ?string $repondreA = null,
     ) {
     }
 
@@ -145,9 +147,10 @@ final readonly class Courriel
     {
         $texte = $this->enTexte($nomApplication);
         if ($messagerie instanceof MessagerieMiseEnForme) {
-            $messagerie->envoyerMisEnForme($destinataire, $this->sujet, $texte, $this->enHtml($nomApplication, $adresseApplication));
+            $messagerie->envoyerMisEnForme($destinataire, $this->sujet, $texte, $this->enHtml($nomApplication, $adresseApplication), $this->repondreA);
             return;
         }
+        // Une messagerie de texte seul ne connaît pas l'en-tête Reply-To : la réponse va à l'expéditeur.
         $messagerie->envoyer($destinataire, $this->sujet, $texte);
     }
 

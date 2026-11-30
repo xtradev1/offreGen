@@ -32,7 +32,7 @@ final class CatalogueFictifTest extends TestCase
         }
         self::assertSame('Poseur de sols', CatalogueFictif::libelle('sols'));
         self::assertSame('Autre métier', CatalogueFictif::libelle('autre'));
-        self::assertSame('Jardinier, paysagiste', CatalogueFictif::libelle('paysagiste'));
+        self::assertSame('Paysagiste', CatalogueFictif::libelle('paysagiste'));
         self::assertSame('Autre prestation', CatalogueFictif::libelle('prestation'));
     }
 

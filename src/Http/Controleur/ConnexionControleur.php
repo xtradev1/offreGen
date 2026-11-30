@@ -13,7 +13,8 @@ use Twig\Environment;
 
 final class ConnexionControleur
 {
-    public function __construct(private readonly Authentification $authentification, private readonly Environment $twig)
+    /** @param \Closure(int): string $arrivee la première page d'un compte qui vient de se connecter (Http\Arrivee) */
+    public function __construct(private readonly Authentification $authentification, private readonly Environment $twig, private readonly \Closure $arrivee)
     {
     }
 
@@ -33,7 +34,7 @@ final class ConnexionControleur
             return $this->page($courriel, 'Indiquez votre courriel et votre mot de passe.', 200);
         }
         return match ($this->authentification->connecter($requete, $courriel, $motDePasse)) {
-            ResultatConnexion::Reussie => new RedirectResponse('/', 303),
+            ResultatConnexion::Reussie => new RedirectResponse(($this->arrivee)((int) $this->authentification->artisanConnecte($requete)), 303),
             ResultatConnexion::Refusee => $this->page($courriel, 'Courriel ou mot de passe incorrect.', 200),
             ResultatConnexion::TropDEssais => $this->page($courriel, "Trop d'essais. Réessayez dans " . Authentification::FENETRE_MINUTES . ' minutes.', 429),
         };

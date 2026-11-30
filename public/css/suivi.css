@@ -16,6 +16,18 @@
 .points-bienvenue i.ici { width: 22px; border-radius: 4px; background: var(--ink); }
 .points-cles { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 16px; }
 .note-bienvenue { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--chip); font-size: 15px; }
+/* Les gains du client et le prix à annoncer (lot 12) : des cartes à filet entier. */
+.arguments-bienvenue { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.arguments-bienvenue li { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.arguments-bienvenue b { font: 600 17px var(--titre); }
+.arguments-bienvenue span { font-size: 15px; color: var(--muted); }
+.prix-bienvenue li { grid-template-columns: 1fr auto; align-items: baseline; column-gap: 10px; }
+.prix-bienvenue em { font: 700 20px var(--titre); font-style: normal; white-space: nowrap; }
+.prix-bienvenue span { grid-column: 1 / -1; }
+.lancement-bienvenue { margin: 0; padding: 10px 12px; border: 1.5px solid var(--marque); border-radius: 12px; background: var(--surface); font-size: 15px; }
+.lancement-bienvenue b { display: block; font: 700 13px var(--titre); letter-spacing: .05em; text-transform: uppercase; }
+.a-dire small { display: block; font: 600 12px var(--titre); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.a-dire b { font: 600 17px/1.3 var(--titre); }
 .principal-form { flex: 1; display: flex; }
 .principal-form .btn { flex: 1; }
 .fin-guide { box-shadow: inset 4px 0 0 var(--marque); margin-bottom: 12px; }

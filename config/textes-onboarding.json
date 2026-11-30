@@ -30,30 +30,6 @@
   "texte": "Vous ne voyez jamais le contenu de leurs offres."
  },
  {
-  "id": "c.b2.titre",
-  "ecran": "Commercial · bienvenue 2",
-  "lecteur": "commercial",
-  "texte": "Ce que le client reçoit"
- },
- {
-  "id": "c.b2.texte",
-  "ecran": "Commercial · bienvenue 2",
-  "lecteur": "commercial",
-  "texte": "Une démo de {jours} jours, avec {offres} offres et le catalogue de son métier. Il scanne un code QR avec l'appareil photo de son téléphone, tape son courriel, et il dicte."
- },
- {
-  "id": "c.b2.texte2",
-  "ecran": "Commercial · bienvenue 2",
-  "lecteur": "commercial",
-  "texte": "Quand il passe à l'essai, il garde les produits de son catalogue, sans les prix de la démo."
- },
- {
-  "id": "c.b2.note",
-  "ecran": "Commercial · bienvenue 2",
-  "lecteur": "commercial",
-  "texte": "Chaque client dont vous créez la démo reste noté comme amené par vous."
- },
- {
   "id": "c.b3.titre",
   "ecran": "Commercial · bienvenue 3",
   "lecteur": "commercial",
@@ -489,7 +465,7 @@
   "id": "k.o1.r",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Le premier mois est gratuit, sans carte bancaire. Ensuite, l'abonnement coûte CHF 44.90 par mois hors TVA, 50 offres comprises."
+  "texte": "CHF 44 par mois pour 20 offres. C'est le prix de lancement, au lieu de 55 : vous le gardez tant que vous restez abonné."
  },
  {
   "id": "k.o2.q",
@@ -562,5 +538,1079 @@
   "ecran": "Commercial · suivi",
   "lecteur": "commercial",
   "texte": "Abonnés"
+ },
+ {
+  "id": "c.an.titre",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Une démo, du début à la fin"
+ },
+ {
+  "id": "c.an.vous",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Vous"
+ },
+ {
+  "id": "c.an.client",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Le client"
+ },
+ {
+  "id": "c.an.l3",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Le client dicte son offre, la vérifie et l'envoie."
+ },
+ {
+  "id": "c.an.dictee",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Pour Madame Modèle, à Delémont. Dans le séjour : les murs, quarante-deux mètres carrés, deux couches. Le plafond, dix-huit mètres carrés. Une porte à laquer, environ deux cents francs."
+ },
+ {
+  "id": "c.an.lire",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Lire l'animation"
+ },
+ {
+  "id": "c.an.pause",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Mettre en pause"
+ },
+ {
+  "id": "c.an.revoir",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Revoir l'animation"
+ },
+ {
+  "id": "c.an.parties",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Parties de l'animation"
+ },
+ {
+  "id": "c.an.partie",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Partie {n} sur {total}"
+ },
+ {
+  "id": "q.titre",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Vos questions"
+ },
+ {
+  "id": "q.sous",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Ce qu'on demande en arrivant dans l'équipe"
+ },
+ {
+  "id": "q.1.q",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Qu'est-ce que je vends ?"
+ },
+ {
+  "id": "q.1.r",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Une application pour les artisans du bâtiment. Le client dicte sa visite de chantier. Dicta rédige l'offre avec les prix de son catalogue. Le client la vérifie et l'envoie en PDF."
+ },
+ {
+  "id": "q.2.q",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "À qui ?"
+ },
+ {
+  "id": "q.2.r",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Aux artisans qui rédigent eux-mêmes leurs offres. À la création d'une démo, vous choisissez le métier du client dans la liste."
+ },
+ {
+  "id": "q.3.q",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Que faut-il pour une démo ?"
+ },
+ {
+  "id": "q.3.r",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Votre téléphone, celui du client et une connexion internet. Dicta s'ouvre dans le navigateur, sans installation."
+ },
+ {
+  "id": "q.4.q",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Combien de démos puis-je créer ?"
+ },
+ {
+  "id": "q.4.r",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "{par_jour} par jour. Vos démos d'entraînement comptent à part : {arrivee} à votre arrivée, puis {par_mois} par mois."
+ },
+ {
+  "id": "q.5.q",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Que se passe-t-il après les {jours} jours ?"
+ },
+ {
+  "id": "q.5.r",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "La démo se ferme. Le client peut passer à l'essai ou demander un appel. S'il ne passe pas à l'essai, sa démo est supprimée {gardee} jours plus tard."
+ },
+ {
+  "id": "q.6.q",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Est-ce que je vois ses offres ?"
+ },
+ {
+  "id": "q.6.r",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Non. Vous voyez que sa démo est ouverte, combien d'offres il a dictées et s'il passe à l'essai."
+ },
+ {
+  "id": "q.7.q",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Le client a une question après le rendez-vous. Qui répond ?"
+ },
+ {
+  "id": "q.7.r",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Vous. Dans sa démo, il touche « Plus », puis « Demander un appel », et laisse son numéro. Vous recevez un courriel, et sa demande s'affiche dans votre suivi, sous « À rappeler »."
+ },
+ {
+  "id": "q.8.q",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "L'offre tarde pendant le rendez-vous. Je fais quoi ?"
+ },
+ {
+  "id": "q.8.r",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Dicta rédige en quelques minutes. Montrez pendant ce temps une offre d'exemple et son PDF. Si le réseau tombe, la dictée reste sur le téléphone du client."
+ },
+ {
+  "id": "q.9.q",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Combien ça coûte au client ?"
+ },
+ {
+  "id": "q.9.r",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "CHF 44 par mois pour 20 offres, CHF 88 pour 100. Ce sont les prix de lancement, réservés aux 50 premiers abonnés."
+ },
+ {
+  "id": "c.g.titre",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Ce que votre client y gagne"
+ },
+ {
+  "id": "c.g.texte",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Parlez de son temps et de son argent. Chaque gain se montre pendant la démo."
+ },
+ {
+  "id": "c.g.note",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Les phrases à dire et la calculette sont dans l'aide à la vente."
+ },
+ {
+  "id": "c.g.montrer",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "À montrer :"
+ },
+ {
+  "id": "c.g1.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Du temps"
+ },
+ {
+  "id": "c.g1.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Il dicte pendant la visite. Dicta rédige l'offre en quelques minutes, avec les prix de son catalogue."
+ },
+ {
+  "id": "c.g1.p",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Le minuteur de sa dictée, puis l'heure d'arrivée de l'offre."
+ },
+ {
+  "id": "c.g2.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Des offres en plus"
+ },
+ {
+  "id": "c.g2.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Une offre vite faite peut partir le jour de la visite. Si des visites restent sans offre faute de temps, elles peuvent en recevoir une. Chaque offre envoyée est une chance de vendre."
+ },
+ {
+  "id": "c.g2.p",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Son offre du jour, prête avant la fin du rendez-vous."
+ },
+ {
+  "id": "c.g3.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "De l'argent"
+ },
+ {
+  "id": "c.g3.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Le temps qu'il passe à rédiger ses offres, il ne le facture à personne. Comptez avec lui ce que vaut le temps gagné, à son tarif horaire."
+ },
+ {
+  "id": "c.g3.p",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "La calculette, avec ses chiffres."
+ },
+ {
+  "id": "c.g4.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Des prix contrôlés"
+ },
+ {
+  "id": "c.g4.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Dicta compare chaque prix dicté à son catalogue et lui montre l'écart avant l'envoi."
+ },
+ {
+  "id": "c.g4.p",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Dans son offre : le prix dicté à côté du prix du catalogue."
+ },
+ {
+  "id": "c.g5.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "De la confiance"
+ },
+ {
+  "id": "c.g5.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "L'offre part en PDF à son en-tête, avec son logo. Sa voix et ses données sont traitées et stockées en Suisse, chez Infomaniak."
+ },
+ {
+  "id": "c.g5.p",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Le PDF de son offre et la page « Protection des données »."
+ },
+ {
+  "id": "c.p.titre",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "Le prix à annoncer"
+ },
+ {
+  "id": "c.p1.n",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "Solo"
+ },
+ {
+  "id": "c.p1.p",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "CHF 44"
+ },
+ {
+  "id": "c.p1.x",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "par mois · 20 offres par mois"
+ },
+ {
+  "id": "c.p2.n",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "Équipe"
+ },
+ {
+  "id": "c.p2.p",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "CHF 88"
+ },
+ {
+  "id": "c.p2.x",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "par mois · 100 offres par mois"
+ },
+ {
+  "id": "c.p3.n",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "Sur mesure"
+ },
+ {
+  "id": "c.p3.p",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "sur appel"
+ },
+ {
+  "id": "c.p.lancement.t",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "Prix de lancement"
+ },
+ {
+  "id": "c.p.lancement.x",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "CHF 44 au lieu de CHF 55, CHF 88 au lieu de CHF 110, pour les 50 premiers abonnés. Le client garde ce prix tant qu'il reste abonné."
+ },
+ {
+  "id": "c.p.dire.t",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "À dire"
+ },
+ {
+  "id": "c.p.dire.x",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "« 44 francs par mois, c'est moins qu'une heure de régie. »"
+ },
+ {
+  "id": "k.r6",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Ce que le client y gagne"
+ },
+ {
+  "id": "k.r7",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Conclure"
+ },
+ {
+  "id": "k.c.offres",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Ses offres par mois"
+ },
+ {
+  "id": "k.c.minutes",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Minutes gagnées par offre"
+ },
+ {
+  "id": "k.c.tarif",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Son tarif horaire"
+ },
+ {
+  "id": "k.c.temps",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Temps gagné par mois"
+ },
+ {
+  "id": "k.c.valeur",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Ce que vaut ce temps"
+ },
+ {
+  "id": "k.c.solo",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Dicta Solo : CHF 44 par mois"
+ },
+ {
+  "id": "k.c.equipe",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Dicta Équipe : CHF 88 par mois"
+ },
+ {
+  "id": "k.c.heure",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "heure"
+ },
+ {
+  "id": "k.c.heures",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "heures"
+ },
+ {
+  "id": "k.c.min",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "minutes"
+ },
+ {
+  "id": "k.c.note",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Demandez-lui ses chiffres. Ceux de départ sont un exemple."
+ },
+ {
+  "id": "k.z1",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Refaites le calcul avec ses chiffres, sur votre téléphone."
+ },
+ {
+  "id": "k.z2",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Annoncez le prix : CHF 44 par mois pour 20 offres."
+ },
+ {
+  "id": "k.z3",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Dites que c'est le prix de lancement, réservé aux 50 premiers abonnés, et qu'il le garde tant qu'il reste abonné."
+ },
+ {
+  "id": "k.z4",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Proposez-lui de continuer tout de suite, par le bouton « Passer à l'essai » de sa démo."
+ },
+ {
+  "id": "k.z5",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "S'il veut réfléchir : sa démo reste ouverte {jours} jours. Notez le jour où vous le rappelez."
+ },
+ {
+  "id": "k.o6.q",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "« C'est cher. »"
+ },
+ {
+  "id": "k.o6.r",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Comptons ensemble : vos offres par mois, le temps gagné sur chacune, votre tarif horaire. Une heure de régie suffit à payer le mois."
+ },
+ {
+  "id": "k.o7.q",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "« Je vais réfléchir. »"
+ },
+ {
+  "id": "k.o7.r",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Votre démo reste ouverte {jours} jours : dictez une vraie visite. Le prix de lancement est réservé aux 50 premiers abonnés."
+ },
+ {
+  "id": "q.10.q",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Que reçoit le client ?"
+ },
+ {
+  "id": "q.10.r",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Une démo de {jours} jours, avec {offres} offres et le catalogue de son métier. Il scanne un code QR avec l'appareil photo de son téléphone, tape son courriel, et il dicte. Quand il passe à l'essai, il garde les produits de son catalogue, sans les prix de la démo."
+ },
+ {
+  "id": "q.11.q",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Comment sait-on que le client vient de moi ?"
+ },
+ {
+  "id": "q.11.r",
+  "ecran": "Commercial · vos questions",
+  "lecteur": "commercial",
+  "texte": "Chaque client dont vous créez la démo reste noté comme amené par vous."
+ },
+ {
+  "id": "cg.a.texte",
+  "ecran": "Artisan · création du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "<b>Votre compte gratuit vous attend.</b> Des lignes et des prix d'exemple pour votre métier, {metier}, y sont déjà. Vous avez 5 offres gratuites à dicter, sans carte bancaire."
+ },
+ {
+  "id": "cg.a.texte.sansmetier",
+  "ecran": "Artisan · création du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "<b>Votre compte gratuit vous attend.</b> Des lignes et prix d'exemple y sont déjà. Vous avez 5 offres gratuites à dicter, sans carte bancaire."
+ },
+ {
+  "id": "cg.a.champ",
+  "ecran": "Artisan · création du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "Votre courriel"
+ },
+ {
+  "id": "cg.a.adresse",
+  "ecran": "Artisan · création du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "C'est l'adresse de votre compte."
+ },
+ {
+  "id": "cg.a.lien",
+  "ecran": "Artisan · création du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "Vous y recevez un lien pour créer votre mot de passe."
+ },
+ {
+  "id": "cg.a.sanslien",
+  "ecran": "Artisan · création du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "Vous créez votre mot de passe juste après."
+ },
+ {
+  "id": "cg.a.presente",
+  "ecran": "Artisan · création du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "{presente_par}, qui vous a présenté Dicta, reçoit aussi cette adresse pour vous recontacter."
+ },
+ {
+  "id": "cg.a.conditions",
+  "ecran": "Artisan · création du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "En créant votre compte, vous acceptez les <a href=\"/conditions\">conditions d'utilisation</a> et confirmez avoir lu la page <a href=\"/protection-des-donnees\">Protection des données</a>."
+ },
+ {
+  "id": "cg.a.bouton",
+  "ecran": "Artisan · création du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "Créer mon compte gratuit"
+ },
+ {
+  "id": "cg.a.pris",
+  "ecran": "Artisan · création du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "Un compte existe déjà avec ce courriel. Connectez-vous, ou indiquez un autre courriel."
+ },
+ {
+  "id": "cg.b.bouton",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Créer mon mot de passe"
+ },
+ {
+  "id": "cg.b.delai",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Lien valable 7 jours, une seule fois."
+ },
+ {
+  "id": "cg.b.question",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Une question ? Répondez à ce courriel : c'est moi qui fais Dicta, à Delémont."
+ },
+ {
+  "id": "cg.b.signature",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Xavier Freléchoz, XtraDev, Delémont"
+ },
+ {
+  "id": "cg.b.offre.objet",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Votre offre « {titre} » est prête dans Dicta"
+ },
+ {
+  "id": "cg.b.offre.titre",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Votre première offre est prête : {titre}, {total}."
+ },
+ {
+  "id": "cg.b.offre.texte",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Il reste une étape pour garder votre compte : créer votre mot de passe. Le bouton ouvre la page où vous le créez ; votre offre s'affiche ensuite."
+ },
+ {
+  "id": "cg.b.offre.reste",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Il vous reste {restantes} offres gratuites, sans carte bancaire. Vous pouvez dicter la prochaine sur le chantier, pendant la visite."
+ },
+ {
+  "id": "cg.b.offre.reste1",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Il vous reste 1 offre gratuite, sans carte bancaire. Vous pouvez la dicter sur le chantier, pendant la visite."
+ },
+ {
+  "id": "cg.b.offre.entreprise",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Avant d'envoyer une offre, ajoutez le nom et l'adresse de votre entreprise."
+ },
+ {
+  "id": "cg.b.vue.texte",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Relisez-la dans Dicta. Avant de l'envoyer à votre client, ajoutez le nom et l'adresse de votre entreprise."
+ },
+ {
+  "id": "cg.b.vue.bouton",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Voir mon offre"
+ },
+ {
+  "id": "cg.b.vide.objet",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Créez votre mot de passe Dicta"
+ },
+ {
+  "id": "cg.b.vide.titre",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Votre compte gratuit est ouvert."
+ },
+ {
+  "id": "cg.b.vide.texte",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Il reste une étape pour le garder : créer votre mot de passe. Le bouton ouvre la page où vous le créez."
+ },
+ {
+  "id": "cg.b.vide.offres",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Vous avez {offres} offres gratuites, sans carte bancaire. Pour la première, touchez le micro et décrivez les travaux comme à un collègue."
+ },
+ {
+  "id": "cg.b.pied.rdv",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Ce compte a été ouvert à cette adresse lors d'un rendez-vous avec {presente_par}."
+ },
+ {
+  "id": "cg.b.pied.adresse",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Ce compte a été ouvert à cette adresse."
+ },
+ {
+  "id": "cg.b.pied.offre",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Ce n'était pas vous ? Ne faites rien : sans mot de passe créé, le compte et ses offres sont supprimés après {jours} jours."
+ },
+ {
+  "id": "cg.b.pied.vide",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Ce n'était pas vous ? Ne faites rien : sans mot de passe créé, le compte est supprimé après {jours} jours."
+ },
+ {
+  "id": "cg.b.pied.lien",
+  "ecran": "Artisan · courriel de bienvenue",
+  "lecteur": "artisan",
+  "texte": "Lien expiré ? Sur la page de connexion, touchez « Mot de passe oublié » : vous recevez un nouveau lien pour créer le vôtre."
+ },
+ {
+  "id": "cg.c.reste",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "<b>Compte gratuit</b> · {n} offres restantes"
+ },
+ {
+  "id": "cg.c.reste1",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "<b>Compte gratuit</b> · 1 offre restante"
+ },
+ {
+  "id": "cg.c.utilisees",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "<b>Compte gratuit</b> · {offres} offres utilisées"
+ },
+ {
+  "id": "cg.c.utilisees.un",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "<b>Compte gratuit</b> · 1 offre utilisée"
+ },
+ {
+  "id": "cg.c.bouton",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "Voir les formules"
+ },
+ {
+  "id": "cg.m.titre",
+  "ecran": "Artisan · création du mot de passe",
+  "lecteur": "artisan",
+  "texte": "Créez votre mot de passe"
+ },
+ {
+  "id": "cg.m.champ",
+  "ecran": "Artisan · création du mot de passe",
+  "lecteur": "artisan",
+  "texte": "Mot de passe"
+ },
+ {
+  "id": "cg.m.offre",
+  "ecran": "Artisan · création du mot de passe",
+  "lecteur": "artisan",
+  "texte": "Enregistrer et ouvrir mon offre"
+ },
+ {
+  "id": "cg.m.dicter",
+  "ecran": "Artisan · création du mot de passe",
+  "lecteur": "artisan",
+  "texte": "Enregistrer et dicter ma première offre"
+ },
+ {
+  "id": "cg.h.titre",
+  "ecran": "Artisan · dernière offre gratuite",
+  "lecteur": "artisan",
+  "texte": "C'était votre dernière offre gratuite"
+ },
+ {
+  "id": "cg.h.texte",
+  "ecran": "Artisan · dernière offre gratuite",
+  "lecteur": "artisan",
+  "texte": "Vos {offres} offres restent dans votre compte : vous pouvez les corriger et les envoyer. Pour dicter la suivante, choisissez votre formule."
+ },
+ {
+  "id": "cg.h.texte.un",
+  "ecran": "Artisan · dernière offre gratuite",
+  "lecteur": "artisan",
+  "texte": "Votre offre reste dans votre compte : vous pouvez la corriger et l'envoyer. Pour dicter la suivante, choisissez votre formule."
+ },
+ {
+  "id": "cg.h.prix",
+  "ecran": "Artisan · dernière offre gratuite",
+  "lecteur": "artisan",
+  "texte": "Solo, CHF {prix} par mois au lieu de CHF {plein}."
+ },
+ {
+  "id": "cg.h.prix.plein",
+  "ecran": "Artisan · dernière offre gratuite",
+  "lecteur": "artisan",
+  "texte": "Solo, CHF {prix} par mois."
+ },
+ {
+  "id": "cg.h.lancement",
+  "ecran": "Artisan · dernière offre gratuite",
+  "lecteur": "artisan",
+  "texte": "Prix de lancement, réservé aux 50 premiers abonnés."
+ },
+ {
+  "id": "cg.h.formules",
+  "ecran": "Artisan · dernière offre gratuite",
+  "lecteur": "artisan",
+  "texte": "Voir les formules"
+ },
+ {
+  "id": "cg.h.plustard",
+  "ecran": "Artisan · dernière offre gratuite",
+  "lecteur": "artisan",
+  "texte": "Plus tard"
+ },
+ {
+  "id": "cg.d.titre",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Les formules"
+ },
+ {
+  "id": "cg.d.titre.fin",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Vous avez utilisé vos {offres} offres gratuites"
+ },
+ {
+  "id": "cg.d.titre.fin.un",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Vous avez utilisé votre offre gratuite"
+ },
+ {
+  "id": "cg.d.texte.fin",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Elles restent dans votre compte : vous pouvez toujours les corriger et les envoyer. Pour continuer à dicter vos offres comme jusqu'ici, choisissez votre formule."
+ },
+ {
+  "id": "cg.d.texte.fin.un",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Elle reste dans votre compte : vous pouvez la corriger et l'envoyer. Pour dicter la suivante, choisissez votre formule."
+ },
+ {
+  "id": "cg.d.solo.nom",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Dicta Solo"
+ },
+ {
+  "id": "cg.d.solo.offres",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "20 offres par mois"
+ },
+ {
+  "id": "cg.d.solo.bouton",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Choisir Solo"
+ },
+ {
+  "id": "cg.d.equipe.nom",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Dicta Équipe"
+ },
+ {
+  "id": "cg.d.equipe.offres",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "100 offres par mois"
+ },
+ {
+  "id": "cg.d.equipe.bouton",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Choisir Équipe"
+ },
+ {
+  "id": "cg.d.prix",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "CHF {prix} par mois"
+ },
+ {
+  "id": "cg.d.avant",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "au lieu de CHF {plein}"
+ },
+ {
+  "id": "cg.d.lancement",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné."
+ },
+ {
+  "id": "cg.d.engagement",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Au mois, sans engagement. En francs suisses. TVA en sus dès l'assujettissement."
+ },
+ {
+  "id": "cg.d.appel",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Demander un appel"
+ },
+ {
+  "id": "cg.d.mesoffres",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Voir mes offres"
+ },
+ {
+  "id": "cg.d.refus",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Vous avez utilisé vos {offres} offres gratuites. Pour continuer, choisissez votre formule."
+ },
+ {
+  "id": "cg.d.refus.un",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Vous avez utilisé votre offre gratuite. Pour continuer, choisissez votre formule."
+ },
+ {
+  "id": "cg.d.solo.pour",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Pour un artisan seul. Moins qu'une heure de régie."
+ },
+ {
+  "id": "cg.d.solo.comptes",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Un compte"
+ },
+ {
+  "id": "cg.d.equipe.pour",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Pour une entreprise où plusieurs personnes dictent."
+ },
+ {
+  "id": "cg.d.equipe.comptes",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "3 comptes"
+ },
+ {
+  "id": "cg.d.mesure.nom",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Sur mesure"
+ },
+ {
+  "id": "cg.d.mesure.pour",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Plus de 100 offres par mois, ou plusieurs équipes."
+ },
+ {
+  "id": "cg.d.mesure.prix",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Parlons-en"
+ },
+ {
+  "id": "cg.d.mesure.comptes",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Le nombre de comptes qu'il vous faut"
+ },
+ {
+  "id": "cg.d.mesure.offres",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Le nombre d'offres qu'il vous faut"
+ },
+ {
+  "id": "cg.d.mesure.bouton",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Réserver un appel"
+ },
+ {
+  "id": "cg.d.inclus.suisse",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Vos données en Suisse"
+ },
+ {
+  "id": "cg.d.inclus.dictee",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Dictée jusqu'à {minutes} minutes"
+ },
+ {
+  "id": "cg.d.inclus.pdf",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Offre en PDF à votre en-tête"
+ },
+ {
+  "id": "cg.d.inclus.qr",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Facture avec QR-facture"
+ },
+ {
+  "id": "cg.d.inclus.exemples",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Lignes et prix d'exemple pour votre métier"
+ },
+ {
+  "id": "cg.e.titre",
+  "ecran": "Commercial · préparer le compte",
+  "lecteur": "commercial",
+  "texte": "Nouveau compte gratuit"
+ },
+ {
+  "id": "cg.e.courriel",
+  "ecran": "Commercial · préparer le compte",
+  "lecteur": "commercial",
+  "texte": "Courriel du client"
+ },
+ {
+  "id": "cg.e.courriel.aide",
+  "ecran": "Commercial · préparer le compte",
+  "lecteur": "commercial",
+  "texte": "Laissé vide : votre client le tape en créant son compte."
+ },
+ {
+  "id": "cg.e.bouton",
+  "ecran": "Commercial · préparer le compte",
+  "lecteur": "commercial",
+  "texte": "Préparer le compte"
+ },
+ {
+  "id": "cg.f.sous",
+  "ecran": "Commercial · code QR du compte gratuit",
+  "lecteur": "commercial",
+  "texte": "Compte gratuit · {metier}"
+ },
+ {
+  "id": "cg.f.sous.seul",
+  "ecran": "Commercial · code QR du compte gratuit",
+  "lecteur": "commercial",
+  "texte": "Compte gratuit"
+ },
+ {
+  "id": "cg.f.texte",
+  "ecran": "Commercial · code QR du compte gratuit",
+  "lecteur": "commercial",
+  "texte": "Faites scanner ce code avec l'appareil photo du téléphone de votre client. Il est valable 1 heure et sert une seule fois. C'est votre client qui crée son compte, sur son téléphone."
+ },
+ {
+  "id": "s.gratuits",
+  "ecran": "Commercial · suivi",
+  "lecteur": "commercial",
+  "texte": "Comptes gratuits"
+ },
+ {
+  "id": "s.gratuits.vide",
+  "ecran": "Commercial · suivi",
+  "lecteur": "commercial",
+  "texte": "Aucun compte gratuit."
  }
 ]

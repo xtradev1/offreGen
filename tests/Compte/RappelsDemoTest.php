@@ -32,6 +32,20 @@ final class RappelsDemoTest extends TestCase
         // B est la démo de Nina (A), qui l'a présentée ; le prospect a tapé son courriel.
         BaseDeTest::pdo()->exec("UPDATE artisan SET role = 'commercial', nom_affiche = 'Nina Rey' WHERE id = {$this->jeu->a}");
         BaseDeTest::pdo()->exec("UPDATE artisan SET demo = 1, demo_fin = '" . self::FIN . "', courriel_saisi = 'info@platrerie-roux.ch', cree_par = {$this->jeu->a} WHERE id = {$this->jeu->b}");
+        // Il est entré dans sa démo par le code QR (lien consommé), avant le lot 13.
+        BaseDeTest::pdo()->exec("INSERT INTO jeton_acces (artisan_id, empreinte, motif, cree_le, expire_le, utilise_le) VALUES ({$this->jeu->b}, '" . hash('sha256', 'qr') . "', 'demo_qr', '2026-11-20 13:00:00', '2026-11-20 14:00:00', '2026-11-20 13:05:00')");
+    }
+
+    /**
+     * Lot 13, G-7 A (aucune relance automatique) : un compte préparé par le commercial, que le client n'a jamais ouvert,
+     * reste techniquement une démo. Le courriel tapé par le commercial ne reçoit aucun rappel.
+     */
+    public function testUnComptePrepareJamaisOuvertNeRecoitAucunRappel(): void
+    {
+        BaseDeTest::pdo()->exec("DELETE FROM jeton_acces WHERE artisan_id = {$this->jeu->b}");
+        self::assertSame(0, $this->passage('2026-11-25 14:00:00'));
+        self::assertSame(0, $this->passage('2026-11-27 02:00:00'));
+        self::assertSame([], $this->contenus());
     }
 
     protected function tearDown(): void

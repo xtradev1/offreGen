@@ -53,8 +53,12 @@ final class PassageDemoTest extends TestCase
         $nina->get('/admin/demos/nouvelle');
         self::assertSame(303, $nina->post('/admin/demos', ['metier' => 'platrier', 'metier_saisi' => '', 'entreprise' => '', 'courriel' => ''])->getStatusCode());
         $id = (int) BaseDeTest::ligne('SELECT id FROM artisan WHERE demo = 1 ORDER BY id DESC LIMIT 1')['id'];
-        self::assertSame(1, preg_match('#https://exemple\.test(/d/[A-Za-z0-9_-]{43})#', (string) $nina->get("/admin/artisans/$id/qr")->getContent(), $m));
+        $nina->get("/admin/artisans/$id");
+        self::assertSame(1, preg_match('#https://exemple\.test(/d/[A-Za-z0-9_-]{43})#', (string) $nina->post("/admin/artisans/$id/message", [])->getContent(), $m));
         $lien = $m[1] ?? '';
+        // Une démo de client ouverte avant le lot 13 (un lien d'entrée a déjà servi) garde ce parcours (R10) ; une démo
+        // neuve devient un compte gratuit à l'entrée (CompteGratuitTest).
+        BaseDeTest::pdo()->exec("INSERT INTO jeton_acces (artisan_id, empreinte, motif, cree_le, expire_le, utilise_le) VALUES ($id, '" . hash('sha256', "qr-$id") . "', 'demo_qr', '2026-11-07 09:00:00', '2026-11-07 10:00:00', '2026-11-07 09:05:00')");
         $prospect = $this->navigateur(null, '198.51.100.40');
         $prospect->get($lien);
         self::assertSame(303, $prospect->post($lien, ['courriel' => 'info@platrerie-roux.ch'])->getStatusCode());
@@ -81,7 +85,7 @@ final class PassageDemoTest extends TestCase
 
         // Sous le ruban, le plafond de la démo ne se dit pas « compte d'essai ».
         $offres = (string) $prospect->get('/')->getContent();
-        self::assertStringContainsString('10 offres restantes', $offres);
+        self::assertStringContainsString('5 offres restantes', $offres);
         self::assertStringNotContainsString('Compte d\'essai', html_entity_decode($offres, ENT_QUOTES));
 
         // Un artisan ordinaire n'a ni ruban ni écran de passage.
@@ -147,7 +151,7 @@ final class PassageDemoTest extends TestCase
             self::assertSame(422, $refus->getStatusCode(), "courriel « $faux »");
             self::assertStringContainsString('role="alert"', (string) $refus->getContent());
         }
-        self::assertSame([$adresseDeDemo, 1, 10], array_values($this->compte($id)));
+        self::assertSame([$adresseDeDemo, 1, 5], array_values($this->compte($id)));
         self::assertSame(2, (int) BaseDeTest::ligne("SELECT COUNT(*) AS n FROM offre WHERE artisan_id = $id")['n']);
 
         $passage = $prospect->post('/passer-a-l-essai', ['courriel' => ' Info@Platrerie-Roux.ch ']);

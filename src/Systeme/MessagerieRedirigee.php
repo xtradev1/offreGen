@@ -53,7 +53,7 @@ final class MessagerieRedirigee implements MessagerieMiseEnForme
         $this->messagerie->envoyer($this->adresse, "[pour $destinataire] $sujet", $texte);
     }
 
-    public function envoyerMisEnForme(string $destinataire, string $sujet, string $texte, string $html): void
+    public function envoyerMisEnForme(string $destinataire, string $sujet, string $texte, string $html, ?string $repondreA = null): void
     {
         if (!$this->messagerie instanceof MessagerieMiseEnForme) {
             $this->envoyer($destinataire, $sujet, $texte);
@@ -61,10 +61,10 @@ final class MessagerieRedirigee implements MessagerieMiseEnForme
         }
         if ($this->envoiReel()) {
             $this->noter($destinataire, $sujet);
-            $this->messagerie->envoyerMisEnForme($destinataire, $sujet, $texte, $html);
+            $this->messagerie->envoyerMisEnForme($destinataire, $sujet, $texte, $html, $repondreA);
             return;
         }
-        $this->messagerie->envoyerMisEnForme($this->adresse, "[pour $destinataire] $sujet", $texte, $html);
+        $this->messagerie->envoyerMisEnForme($this->adresse, "[pour $destinataire] $sujet", $texte, $html, $repondreA);
     }
 
     private function noter(string $destinataire, string $sujet): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 // Lancé par cron chaque minute : reprend chaque enregistrement ni prêt ni en échec dont le verrou
 // est libre ou expiré. Deux lancements qui se chevauchent ne traitent pas le même enregistrement.
+// Puis le courriel de la première offre des comptes gratuits (onboarding, lot 13 b).
 // Usage : bin/traiter-file [--silencieux]
 
 use OffreGen\Audio\VeilleDictees;
@@ -46,4 +47,12 @@ try {
     (new VeilleDictees($c->fileTraitement(), $c->journal()))->verifier($c->horloge()->now());
 } catch (\Throwable $e) {
     $c->journal()->error('offreGen, traiter-file, veille des dictées : ' . $e::class . ' : ' . $e->getMessage());
+}
+try {
+    $accueillis = $c->bienvenueGratuite()->envoyer();
+    if (!$silencieux && $accueillis > 0) {
+        echo "$accueillis courriel(s) de première offre envoyé(s).\n";
+    }
+} catch (\Throwable $e) {
+    $c->journal()->error('offreGen, traiter-file, courriels de première offre : ' . $e::class . ' : ' . $e->getMessage());
 }

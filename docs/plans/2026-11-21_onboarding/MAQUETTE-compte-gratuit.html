@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le compte gratuit ouvert par le commercial</title>
+<style>
+@font-face { font-family:"Archivo"; font-style:normal; font-weight:500 700; font-display:swap; src:url("../../../public/fonts/archivo-latin.woff2") format("woff2"); }
+@font-face { font-family:"Inter"; font-style:normal; font-weight:400 700; font-display:swap; src:url("../../../public/fonts/inter-latin.woff2") format("woff2"); }
+:root { --mk-ink:#23272D; --mk-bg:#F4F1EA; --mk-surface:#FFFFFF; --mk-line:#DDD8CC; --mk-accent:#C4552D; --doux:#454B55; --ok-fond:#E1EFE6; --ok:#13553A; --mal-fond:#F8DDD3; --mal:#8A2F12; --att-fond:#FFF0B3; --att:#5A4300; }
+[data-theme="dark"] { --mk-ink:#ECEAE6; --mk-bg:#15171A; --mk-surface:#1E2125; --mk-line:#33373D; --mk-accent:#E07A52; --doux:#B4B9C0; --ok-fond:#173B2B; --ok:#BFE5CF; --mal-fond:#4A2014; --mal:#F6C4B1; --att-fond:#4A3B08; --att:#F5E3A0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink:#ECEAE6; --mk-bg:#15171A; --mk-surface:#1E2125; --mk-line:#33373D; --mk-accent:#E07A52; --doux:#B4B9C0; --ok-fond:#173B2B; --ok:#BFE5CF; --mal-fond:#4A2014; --mal:#F6C4B1; --att-fond:#4A3B08; --att:#F5E3A0; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--mk-bg); color:var(--mk-ink); font:16px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:900px; margin:0 auto; padding:16px 16px 64px; }
+h1 { font:700 30px/1.15 "Archivo", system-ui, sans-serif; margin:10px 0 6px; }
+h2 { font:700 22px/1.2 "Archivo", system-ui, sans-serif; margin:44px 0 8px; padding-top:14px; border-top:1px solid var(--mk-line); }
+h3 { font:700 18px/1.25 "Archivo", system-ui, sans-serif; margin:30px 0 6px; }
+.meta { color:var(--doux); font-size:15px; margin:0 0 12px; }
+.cadre { background:var(--mk-surface); border:1px solid var(--mk-line); border-radius:12px; padding:12px 16px; margin:12px 0; }
+.cadre ul, .cadre ol { margin:6px 0; padding-left:20px; }
+.cadre li { margin:5px 0; }
+table { width:100%; border-collapse:collapse; font-size:15px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--mk-line); }
+th { font:600 13px "Archivo", system-ui, sans-serif; color:var(--doux); }
+.tableau { overflow-x:auto; }
+@media (max-width:700px) {
+  .tableau thead { display:none; }
+  .tableau table, .tableau tbody, .tableau tr, .tableau td { display:block; }
+  .tableau tr { padding:12px 0; border-bottom:1px solid var(--mk-line); }
+  .tableau td { border:0; padding:4px 0; }
+  .tableau td:first-child { font-size:17px; }
+  .tableau td:nth-child(n+2)::before { display:block; font:600 12px "Archivo", system-ui, sans-serif; color:var(--doux); }
+  .tableau td:nth-child(2)::before { content:"Ce que dit le texte"; }
+  .tableau td:nth-child(3)::before { content:"Aujourd'hui dans Dicta"; }
+  .tableau td:nth-child(4)::before { content:"À faire"; }
+}
+td q { quotes:"«\00a0" "\00a0»"; font-style:italic; }
+.source { display:block; margin-top:4px; font:600 12px "Archivo", system-ui, sans-serif; color:var(--doux); }
+.etat { display:inline-block; padding:1px 9px; border-radius:999px; font:600 12px/1.6 "Archivo", system-ui, sans-serif; white-space:nowrap; }
+.etat.ok { background:var(--ok-fond); color:var(--ok); }
+.etat.mal { background:var(--mal-fond); color:var(--mal); }
+.etat.att { background:var(--att-fond); color:var(--att); }
+figure { margin:0; }
+figure img { display:block; width:100%; max-width:390px; height:auto; margin:0 auto; border:1px solid var(--mk-line); border-radius:14px; }
+figcaption { max-width:390px; margin:6px auto 0; font-size:14px; color:var(--doux); }
+.courriel { max-width:520px; margin:12px auto; background:#fff; color:#23272D; border:1px solid #BDB7AA; border-radius:12px; padding:14px 18px; font-size:15px; }
+.courriel p { margin:0 0 10px; }
+.courriel .objet { font:700 17px "Archivo", system-ui, sans-serif; padding-bottom:8px; border-bottom:1px solid #DDD8CC; }
+.courriel .lien-mail { display:inline-block; padding:10px 16px; border-radius:10px; background:#23272D; color:#fff; font-weight:600; }
+.courriel small { color:#454B55; }
+.decision { background:var(--mk-surface); border:1.5px solid var(--mk-line); border-radius:12px; padding:12px 14px; margin:12px 0; }
+.decision[data-etat] { border-color:var(--mk-accent); }
+.regle { margin:6px 0 0; padding:8px 10px; border-radius:8px; background:var(--mk-bg); font-size:15px; }
+.regle b { color:var(--mk-accent); }
+.decision header { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+.code { font:600 14px ui-monospace, Consolas, monospace; }
+.question { margin:4px 0; font-weight:600; }
+.reco { margin:6px 0; font-size:15px; color:var(--doux); }
+.reco b { color:var(--mk-ink); }
+.choix { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 6px; }
+.choix button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); font:inherit; cursor:pointer; text-align:left; flex:1 1 200px; }
+.choix button[aria-pressed="true"] { background:var(--mk-accent); color:#fff; border-color:transparent; }
+[data-theme="dark"] .choix button[aria-pressed="true"] { color:#15171A; }
+textarea { width:100%; min-height:44px; font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); resize:vertical; }
+.outils { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.outils button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--mk-accent); background:var(--mk-accent); color:#fff; font:inherit; cursor:pointer; }
+#texte { min-height:220px; font:14px/1.4 ui-monospace, Consolas, monospace; }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<h1>Le compte gratuit ouvert par le commercial</h1>
+<p class="meta">28.11.2026, après tes réponses G-1 à G-8. Elles sont notées sous chaque écran. Quatre choix restent : l'écran de fin refait (H-1) et les codes de réduction (H-2 à H-4). Le lot est écrit dans le plan du chantier ; les écrans « proposés » de cette page restent des retouches de capture.</p>
+
+<div class="cadre">
+<p><b>Ce qui cloche</b></p>
+<ul>
+<li><b>Troisième règle de gratuité en une soirée.</b> « La première ne coûte rien », codée et testée ce soir, puis « pas comprise dans les 5 », puis « 5 gratuit et c'est tout ». Je retire le code de la première au lot 13.</li>
+<li><b>Les conditions d'utilisation restent un projet à trous.</b> Essai, prix et durée y portent « À décider ». C'est toujours le point bloquant avant un vrai client.</li>
+<li><b>« Il y aura le paiement » : aujourd'hui il n'y en a pas.</b> Aucune route, aucun prestataire branché, l'appel à Payrexx est en retard depuis le 24.11. L'écran de fin est écrit pour un client qui paie ; ses deux boutons « Choisir » attendent ce code.</li>
+<li><b>La phrase des 50 premiers doit pouvoir s'éteindre.</b> Au 50e abonné, elle et les « au lieu de » deviennent fausses. Il faut un compteur, et il n'existe pas.</li>
+<li><b>Les 33 textes du commercial parlent encore de démo, de 7 jours et de 10 offres.</b> Ils suivent au lot 14, par le relecteur.</li>
+<li><b>Je retire ma question sur la TVA.</b> Tu as dit le 23.11, dans le chantier du paiement, que XtraDev n'est pas assujettie. Le chantier du site la notait encore ouverte : les deux journaux se contredisaient.</li>
+<li><b>Je lis la loi, je ne suis pas juriste.</b> La lecture du tableau légal reste à faire confirmer (tâche Origin 463).</li>
+</ul>
+</div>
+
+<div class="cadre">
+<p><b>Ta question de G-4 : « est-ce que c'est vraiment bien d'offrir le premier ? »</b></p>
+<p>Non, tu as raison de reculer. « Une offre non comptée, puis 5 gratuites » a demandé trois tours de relecture pour tenir en une phrase : une règle qui se dit mal se vend mal. « 5 offres gratuites » se dit en trois mots, au rendez-vous comme sur le ruban.</p>
+<ul>
+<li><b>Ce que ça coûte.</b> Après le rendez-vous, il reste 4 offres à ton client. Le commercial peut en offrir d'un toucher sur sa fiche (« Offrir des offres », en service depuis le 19.11).</li>
+<li><b>Le site ne change pas.</b> Sa dictée d'essai se fait avant le compte : le compte créé ensuite porte lui aussi « 5 offres gratuites ». Un seul chiffre partout.</li>
+</ul>
+</div>
+
+<h2 id="parcours" data-toc="Le parcours">Le parcours : cinq écrans et un courriel</h2>
+<p>Le compte se crée en autant de gestes que la démo d'aujourd'hui : scanner le code, taper son courriel, toucher un bouton. Si le commercial a déjà tapé le courriel, il reste deux gestes : scanner, toucher.</p>
+
+<h3>1. Le commercial prépare le compte</h3>
+<div class="mk-compare"><figure><img src="MAQUETTE-compte-gratuit-img/e-avant.jpg" alt="Écran actuel du commercial, Nouvelle démo" width="390"><figcaption>Aujourd'hui : « Nouvelle démo », bouton « Créer la démo ».</figcaption></figure><figure><img src="MAQUETTE-compte-gratuit-img/e-apres.jpg" alt="Écran proposé, Nouveau compte gratuit" width="390"><figcaption>Proposé : le commercial prépare le compte, il ne le crée pas.</figcaption></figure></div>
+<p class="meta">Puis le code QR :</p>
+<div class="mk-compare"><figure><img src="MAQUETTE-compte-gratuit-img/f-avant.jpg" alt="Écran actuel du code QR de la démo" width="390"><figcaption>Aujourd'hui : un lien permet au commercial d'ouvrir la démo sur son propre appareil.</figcaption></figure><figure><img src="MAQUETTE-compte-gratuit-img/f-apres.jpg" alt="Écran proposé du code QR du compte gratuit" width="390"><figcaption>Proposé : ce lien disparaît pour un client. Il reste pour la démo d'entraînement du commercial.</figcaption></figure></div>
+<article class="decision reglee" data-code="G-2">
+  <header><span class="code">G-2</span></header>
+  <p class="question">Le commercial « prépare » le compte, le client le crée :</p>
+  <p class="regle"><b>Réglé le 28.11 :</b> validé.</p>
+</article>
+
+
+<h3>2. Le client crée son compte, sur son téléphone</h3>
+<div class="mk-compare"><figure><img src="MAQUETTE-compte-gratuit-img/a-avant.jpg" alt="Écran actuel du client, Votre démo est prête" width="390"><figcaption>Aujourd'hui : un champ, un bouton. Ni conditions, ni protection des données.</figcaption></figure><figure><img src="MAQUETTE-compte-gratuit-img/a-apres.jpg" alt="Écran proposé du client, Votre compte gratuit vous attend" width="390"><figcaption>Proposé : toujours un champ et un bouton. Les deux liens légaux sous le champ.</figcaption></figure></div>
+<article class="decision reglee" data-code="G-1">
+  <header><span class="code">G-1</span></header>
+  <p class="question">L'écran où ton client crée son compte :</p>
+  <p class="regle"><b>Réglé le 28.11 :</b> A. Le courriel seul, le mot de passe par le lien reçu.</p>
+</article>
+
+
+<h3>3. Le courriel de confirmation part aussitôt</h3>
+<div class="courriel">
+<p class="objet">Votre compte Dicta est créé</p>
+<p>Bonjour,</p>
+<p>Votre compte gratuit Dicta est créé à cette adresse.</p>
+<p><span class="lien-mail">Choisir mon mot de passe</span></p>
+<p><small>Ce lien est valable 7 jours et sert une seule fois. Passé ce délai, touchez « Mot de passe oublié » sur la page de connexion.</small></p>
+<p>Votre compte comprend 5 offres gratuites, sans carte bancaire.</p>
+<p>Sans mot de passe choisi, le compte et ses offres sont supprimés après 30 jours. Vous n'avez pas créé ce compte ? Ne faites rien.</p>
+<p>Nina Rey vous a présenté Dicta. Une question ? Répondez à ce courriel, je vous réponds moi-même.</p>
+<p>Xavier Freléchoz, XtraDev, Delémont, +41 78 893 46 26</p>
+</div>
+<p class="meta">Dessiné, sans capture : ce courriel n'existe pas encore. Aujourd'hui part un courriel « revenir dans votre démo ». La phrase des 30 jours suppose G-6 accepté.</p>
+<article class="decision reglee" data-code="G-3">
+  <header><span class="code">G-3</span></header>
+  <p class="question">Le courriel de confirmation :</p>
+  <p class="regle"><b>Réglé le 28.11 :</b> validé. La phrase sur la première offre en est retirée (ta remarque de G-4).</p>
+</article>
+
+
+<h3>4. Dans l'application</h3>
+<div class="mk-compare"><figure><img src="MAQUETTE-compte-gratuit-img/c-avant.jpg" alt="Haut de l'application aujourd'hui, ruban Démo, 7 jours restants" width="390"><figcaption>Aujourd'hui : le ruban compte des jours et pousse vers l'essai.</figcaption></figure><figure><img src="MAQUETTE-compte-gratuit-img/c-apres.jpg" alt="Haut de l'application proposé, ruban Compte gratuit, 5 offres restantes" width="390"><figcaption>Proposé : le ruban compte des offres : 5, puis 4, 3, 2, « 1 offre restante ».</figcaption></figure></div>
+<p class="meta">La bulle « Guide » qui grise l'écran est celle d'aujourd'hui : elle reste.</p>
+<article class="decision reglee" data-code="G-4">
+  <header><span class="code">G-4</span></header>
+  <p class="question">Le ruban du compte gratuit :</p>
+  <p class="regle"><b>Réglé le 28.11 :</b> validé, avec ta remarque : « on peut faire plutôt 5 gratuit et c'est tout ». Le ruban part de « 5 offres restantes ».</p>
+</article>
+
+
+<h3>5. Quand les 5 offres sont utilisées</h3>
+<div class="mk-compare"><figure><img src="MAQUETTE-compte-gratuit-img/d-avant.jpg" alt="Écran actuel, Votre démo est terminée" width="390"><figcaption>Aujourd'hui : les offres sont supprimées 30 jours plus tard.</figcaption></figure><figure><img src="MAQUETTE-compte-gratuit-img/d-apres.jpg" alt="Écran proposé, Vous avez utilisé vos 5 offres gratuites" width="390"><figcaption>Proposé : les offres restent, chaque formule a son bouton.</figcaption></figure></div>
+<p class="meta">Chaque formule a son bouton : avec un seul « Choisir ma formule », ton client ne saurait pas laquelle il prend. « Pour 3 personnes » remplace « 3 comptes », flou pour quelqu'un qui vient d'en ouvrir un. Au plafond, seule la dictée est refusée : corriger et envoyer restent possibles.</p>
+<article class="decision reglee" data-code="G-5">
+  <header><span class="code">G-5</span></header>
+  <p class="question">Quand les 5 offres sont utilisées :</p>
+  <p class="regle"><b>Réglé le 28.11 :</b> ni A ni B. « Non, il y aura le paiement, au pire ce sera un QR code, il faut améliorer les textes. » L'écran est refait ci-dessus pour un client qui peut payer (H-1).</p>
+</article>
+
+<article class="decision" data-code="H-1">
+  <header><span class="code">H-1</span></header>
+  <p class="question">L'écran de fin, refait :</p>
+  <p class="reco"><b>Ma recommandation</b> Valider. Le titre dit ce qui s'est passé, la première phrase rassure sur les offres faites, les deux formules et le prix de lancement sont sur l'écran. <b>Ce que ça coûte</b> « Choisir Solo » et « Choisir Équipe » n'apparaîtront que le jour où le paiement est codé : d'ici là, l'écran montre les formules et « Demander un appel ».</p>
+  <div class="choix" role="group" aria-label="Réponse H-1"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire H-1"></textarea>
+</article>
+
+
+<h2 id="legal" data-toc="Le côté légal">Le côté légal : propre à trois conditions</h2>
+<p>Le parcours proposé tient, à trois conditions. Un : des conditions d'utilisation finies, acceptées par ton client lui-même. Deux : une durée de garde pour les comptes qui ne servent plus. Trois : aucune relance automatique sans son accord. Le droit de révocation du démarchage ne joue pas pour un artisan qui s'abonne pour son entreprise.</p>
+<div class="tableau"><table>
+<thead><tr><th>Sujet</th><th>Ce que dit le texte</th><th>Aujourd'hui dans Dicta</th><th>À faire</th><th>État</th></tr></thead>
+<tbody>
+<tr><td><b>1. Qui crée le compte</b></td><td><q>Le contrat est parfait lorsque les parties ont, réciproquement et d'une manière concordante, manifesté leur volonté.</q><span class="source">CO art. 1 al. 1</span></td><td>Le commercial peut ouvrir la démo sur son propre appareil. L'écran du client ne montre aucune condition.</td><td>Le client appuie lui-même, sur son téléphone, sous la phrase d'acceptation et ses deux liens. Le commercial prépare le compte (G-1, G-2).</td><td><span class="etat mal">à corriger</span></td></tr>
+<tr><td><b>2. Les conditions elles-mêmes</b></td><td>Constat, sans article : la page « Conditions d'utilisation » est un projet. Essai, prix et durée y sont « À décider ».</td><td>Chiffre 4 : « Le premier mois est sans engagement et limité à 20 offres. »</td><td>Finir les conditions : compte gratuit (5 offres, durée de garde), prix de lancement gardé tant que l'abonnement court, résiliation. Ton chantier des pages juridiques attend tes réponses.</td><td><span class="etat mal">bloquant</span></td></tr>
+<tr><td><b>3. Dire qui reçoit le courriel</b></td><td><q>il lui communique au moins: a. l'identité et les coordonnées du responsable du traitement; b. la finalité du traitement; c. le cas échéant, les destinataires ou les catégories de destinataires auxquels des données personnelles sont transmises.</q><span class="source">LPD art. 19 al. 2</span></td><td>L'écran le dit déjà : « La personne qui vous a présenté Dicta le verra, pour vous recontacter. » Aucun lien vers la page Protection des données. L'annexe des conditions écrit : « Seul Xavier Freléchoz accède aux données de vos clients ».</td><td>Le lien sur l'écran. La page complétée : le commercial voit le courriel, le nom de l'entreprise, le nombre et la date des dictées ; jamais le contenu d'une offre (ta règle R2 du 19.11, tenue par le code).</td><td><span class="etat mal">à corriger</span></td></tr>
+<tr><td><b>4. Confirmer la création</b></td><td><q>propose des marchandises, des œuvres ou des prestations au moyen du commerce électronique sans remplir les conditions suivantes: 1. indiquer de manière claire et complète son identité et son adresse de contact, y compris pour le courrier électronique, 2. indiquer les différentes étapes techniques conduisant à la conclusion d'un contrat, 3. fournir les outils techniques appropriés permettant de détecter et de corriger les erreurs de saisie avant l'envoi d'une commande, 4. confirmer sans délai la commande du client par courrier électronique</q><span class="source">LCD art. 3 al. 1 let. s</span></td><td>Un courriel « revenir dans votre démo » part à la première entrée.</td><td>Le courriel de l'étape 3. Un seul champ, relu avant le bouton. L'identité et l'adresse de XtraDev par le lien des conditions. Le texte ne distingue pas les professionnels des particuliers : je l'applique.</td><td><span class="etat ok">propre avec le courriel</span></td></tr>
+<tr><td><b>5. Relancer par courriel</b></td><td><q>envoie ou fait envoyer, par voie de télécommunication, de la publicité de masse n'ayant aucun lien direct avec une information demandée et omet de requérir préalablement le consentement des clients, de mentionner correctement l'émetteur ou de les informer de leur droit à s'y opposer gratuitement et facilement</q> L'exception vise <q>celui qui a obtenu les coordonnées de ses clients lors de la vente de marchandises, d'œuvres ou de prestations</q>.<span class="source">LCD art. 3 al. 1 let. o</span></td><td>Deux rappels automatiques avant la fin d'une démo. Ils disparaissent avec les 7 jours.</td><td>Un compte gratuit est-il une « vente » ? Le texte ne le dit pas. Le chemin sûr : aucune relance automatique, le commercial rappelle lui-même (G-7).</td><td><span class="etat att">à décider</span></td></tr>
+<tr><td><b>6. Droit de révocation du démarchage</b></td><td><q>Les dispositions ci-après sont applicables aux contrats portant sur des choses mobilières ou des services destinés à un usage personnel ou familial du client</q><span class="source">CO art. 40a al. 1</span></td><td>Conditions, chiffre 1 : « Dicta est réservée aux professionnels. »</td><td>Garder cette phrase. Un artisan qui s'abonne pour son entreprise est hors du champ, et le compte gratuit ne coûte rien.</td><td><span class="etat ok">propre</span></td></tr>
+<tr><td><b>7. Le prix barré et « aujourd'hui »</b></td><td><q>donne des indications inexactes ou fallacieuses sur lui-même, son entreprise, sa raison de commerce, ses marchandises, ses œuvres, ses prestations, ses prix, ses stocks, ses méthodes de vente ou ses affaires</q><span class="source">LCD art. 3 al. 1 let. b</span><q>entrave la liberté de décision de la clientèle en usant de méthodes de vente particulièrement agressives</q><span class="source">LCD art. 3 al. 1 let. h</span><q>En cas de prix de lancement ou de comparaison avec la concurrence, il doit ressortir de l'annonce de quel genre de comparaison de prix il s'agit.</q><span class="source">OIP art. 16 al. 2. L'ordonnance vise les consommateurs (art. 2) ; la LCD vaut pour tous.</span></td><td>Les textes du commercial écrivent « prix de lancement » à côté de « au lieu de CHF 55 ». Aucun compteur des 50 places.</td><td>CHF 55 réellement facturé au 51e abonné. Un compteur des places, que le commercial peut montrer. Aucune date inventée au rendez-vous. Si Dicta se vend un jour à des particuliers, l'ordonnance limite un prix de lancement à deux mois (art. 16 al. 3).</td><td><span class="etat att">à tenir</span></td></tr>
+<tr><td><b>8. Garder un compte qui ne sert plus</b></td><td><q>Elles sont détruites ou anonymisées dès qu'elles ne sont plus nécessaires au regard des finalités du traitement.</q><span class="source">LPD art. 6 al. 4</span></td><td>Une démo est supprimée 30 jours après sa fin. Un compte gratuit sans date de fin resterait pour toujours, avec les clients de l'artisan et leurs adresses.</td><td>Une durée de garde, écrite dans les conditions et tenue par le code (G-6).</td><td><span class="etat att">à décider</span></td></tr>
+<tr><td><b>9. Les données des clients de l'artisan</b></td><td><q>Le traitement de données personnelles peut être confié à un sous-traitant pour autant qu'un contrat ou la loi le prévoie</q><span class="source">LPD art. 9 al. 1</span></td><td>L'annexe des conditions tient ce rôle.</td><td>Elle n'engage que si les conditions sont finies (ligne 2) et acceptées à la création (ligne 1).</td><td><span class="etat att">suit 1 et 2</span></td></tr>
+</tbody></table></div>
+<p class="meta">Textes lus le 28.11.2026 sur Fedlex, versions en vigueur : CO (RS 220, état du 1.10.2026), LCD (RS 241, état du 1.1.2025), LPD (RS 235.1, état du 7.7.2025), OIP (RS 942.211, état du 1.1.2025). Ce que le commercial dit au rendez-vous engage XtraDev comme un texte écrit : la liste « Ce que je ne dois pas dire », que tu as mise en attente (V-11), servirait ici.</p>
+<article class="decision reglee" data-code="G-6">
+  <header><span class="code">G-6</span></header>
+  <p class="question">Combien de temps garder un compte gratuit qui ne sert plus :</p>
+  <p class="regle"><b>Réglé le 28.11 :</b> A. Supprimé après 12 mois sans connexion, prévenu par courriel 30 jours avant ; jamais confirmé : 30 jours.</p>
+</article>
+
+<article class="decision reglee" data-code="G-7">
+  <header><span class="code">G-7</span></header>
+  <p class="question">Relancer par courriel le client qui a un compte gratuit :</p>
+  <p class="regle"><b>Réglé le 28.11 :</b> A. Aucune relance automatique, le commercial relance.</p>
+</article>
+
+
+<h2 id="codes" data-toc="Codes de réduction">Les codes de réduction : ta demande, ma proposition</h2>
+<p>« Il faut pouvoir faire des codes de réductions si je veux faire des rabais spéciaux. » Noté dans Origin (tâche 641). Un code se tape au moment de choisir sa formule : il attend donc le paiement. Voici la règle la plus simple que je vois ; tu la corriges sous chaque choix.</p>
+<div class="cadre">
+<p><b>Proposition</b></p>
+<ul>
+<li><b>Toi seul crées un code,</b> dans l'administration : un mot (FOIRE26), un pourcentage, une durée en mois, un nombre d'emplois, une date limite.</li>
+<li><b>Ton client le tape en choisissant sa formule.</b> L'écran montre le prix avant et après le code, avant de payer.</li>
+<li><b>Un seul code par abonnement.</b> La facture écrit le rabais et sa durée.</li>
+<li><b>Le « mois gratuit » du code de parrainage des commerciaux</b> devient un code comme un autre : 100 %, un mois.</li>
+<li><b>Le prix affiché reste vrai.</b> Un rabais par code est individuel : CHF 55 reste le prix plein, comme le demande la ligne 7 du tableau légal.</li>
+<li><b>À vérifier avant de coder :</b> Payrexx accepte-t-il un prix différent par abonné pour un abonnement qu'il gère ? À demander lors de ton appel (tâche 568). Avec une QR-facture, le rabais est une ligne de la facture.</li>
+</ul>
+</div>
+<article class="decision" data-code="H-2">
+  <header><span class="code">H-2</span></header>
+  <p class="question">Ce que donne un code de réduction :</p>
+  <p class="reco"><b>Ma recommandation</b> A. Un pourcentage et une durée couvrent tes cas : « 20 % pendant 3 mois », « 50 % tant qu'il reste abonné », « un mois gratuit » (100 %, un mois). Un seul réglage à comprendre, une seule ligne sur la facture.</p>
+  <div class="choix" role="group" aria-label="Réponse H-2"><button type="button" data-r="A">A : un pourcentage, pendant un nombre de mois ou tant que l'abonnement court</button><button type="button" data-r="B">B : un prix fixe en francs par mois</button><button type="button" data-r="C">C : les deux (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire H-2"></textarea>
+</article>
+
+<article class="decision" data-code="H-3">
+  <header><span class="code">H-3</span></header>
+  <p class="question">Un code et le prix de lancement ensemble :</p>
+  <p class="reco"><b>Ma recommandation</b> A. « 20 % de moins » se comprend sur le prix que le client paie. <b>Ce que ça coûte</b> Les rabais s'empilent : 20 % sur CHF 44 donne CHF 35.20. C'est toi qui fixes le pourcentage, en le sachant.</p>
+  <div class="choix" role="group" aria-label="Réponse H-3"><button type="button" data-r="A">A : le code s'applique au prix payé (44 pour les 50 premiers)</button><button type="button" data-r="B">B : le code s'applique au prix plein, le client garde le meilleur des deux</button><button type="button" data-r="C">C : autre (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire H-3"></textarea>
+</article>
+
+<article class="decision" data-code="H-4">
+  <header><span class="code">H-4</span></header>
+  <p class="question">Qui donne les codes :</p>
+  <p class="reco"><b>Ma recommandation</b> A. Un code distribué par un commercial change sa commission et ouvre la porte aux échanges de codes, que le chantier des commerciaux doit déjà repérer.</p>
+  <div class="choix" role="group" aria-label="Réponse H-4"><button type="button" data-r="A">A : toi seul ; les commerciaux gardent leur code de parrainage</button><button type="button" data-r="B">B : un commercial peut donner un code que tu as créé pour lui</button><button type="button" data-r="C">C : autre (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire H-4"></textarea>
+</article>
+
+
+<h2 id="code" data-toc="Le code">Ce que le code défait, refait et garde</h2>
+<div class="cadre">
+<p><b>Défait</b></p>
+<ul>
+<li>Les 7 jours et le ruban « jours restants ». Les deux rappels de fin de démo.</li>
+<li>L'écran « Votre démo est terminée », « Passer à l'essai » et le mois gratuit de 50 offres.</li>
+<li>La suppression 30 jours après la fin. L'adresse fabriquée du compte de démo.</li>
+</ul>
+<p><b>Refait</b></p>
+<ul>
+<li>Le compte porte le courriel du client dès la création. Un courriel, un compte : un courriel déjà connu renvoie à la connexion.</li>
+<li>Le plafond : 5 offres en tout. Le ruban, la page des formules, le courriel de confirmation avec son lien.</li>
+<li>La durée de garde (G-6). Les 33 textes du commercial : aide à la vente, questions, animation de 44 secondes.</li>
+<li>Le chiffre 4 des conditions et la page Protection des données.</li>
+</ul>
+<p><b>Gardé</b></p>
+<ul>
+<li>La démo d'entraînement du commercial : trois, puis une par mois, supprimée comme aujourd'hui.</li>
+<li>« Offrir des offres » sur la fiche d'un client. Le suivi du commercial.</li>
+</ul>
+</div>
+<article class="decision reglee" data-code="G-8">
+  <header><span class="code">G-8</span></header>
+  <p class="question">Les offres et les prix d'exemple :</p>
+  <p class="regle"><b>Réglé le 28.11 :</b> A. Effacés à l'abonnement, avec l'écran actuel.</p>
+</article>
+
+<p class="meta">Le lot 13 du plan porte le compte, l'écran de création, le courriel, le plafond, le ruban, la page des formules et la suppression à 30 jours d'un compte jamais confirmé. Le lot 14 porte les textes du commercial, la garde de 12 mois, le retrait du code mort et les conditions. Le site crée le même compte (son choix N2) : ce code sert aux deux.</p>
+
+<h2 id="relecteur" data-toc="Relecteur">Au choix, selon le relecteur XtraDev</h2>
+<div class="cadre">
+<p>Deux tours de relecture après tes réponses, verdict final « Prêt ». Corrigé à sa demande : un bouton par formule, « pour 3 personnes », « comme jusqu'ici ». Reste à ton choix :</p>
+<ul>
+<li>« Pour 3 personnes » remplace ton « 3 comptes » sur cet écran. Le site dit encore « 3 comptes » : il faut un seul mot pour les deux.</li>
+<li>« Demander un appel » ne dit pas qui rappelle : « Être rappelé par Nina Rey », ou par toi.</li>
+<li>Courriel : « 5 offres gratuites à dicter », pour que personne ne compte les deux offres d'exemple.</li>
+<li>Sous les formules : « Prix final, sans TVA. »</li>
+<li>Écran d'entrée : « deux offres d'exemple d'un peintre ».</li>
+<li>Du premier passage, toujours à ton choix : « Envoyer le lien par message », « une heure » en lettres, « Informaticien indépendant » dans la signature.</li>
+</ul>
+</div>
+
+<h2 id="copier" data-toc="Copier">Récapitulatif à copier</h2>
+<div class="outils"><button type="button" id="b-copier">Copier le texte</button></div>
+<textarea id="texte" readonly aria-label="Texte à coller dans le chat"></textarea>
+</main>
+<script>
+(function () {
+  'use strict';
+  // Les réponses de Xavier : gardées dans le navigateur, rassemblées pour le chat.
+  var CLE = 'compte-gratuit-v2-2026-11-28', reponses = {};
+  try { reponses = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { reponses = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(reponses)); } catch (e) {} }
+  var decisions = Array.prototype.slice.call(document.querySelectorAll('.decision:not(.reglee)'));
+  decisions.sort(function (a, b) { return a.getAttribute('data-code').localeCompare(b.getAttribute('data-code')); });
+  function peindre(art) {
+    var v = reponses[art.getAttribute('data-code')] || {};
+    Array.prototype.forEach.call(art.querySelectorAll('.choix button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-r') === v.r ? 'true' : 'false'); });
+    if (v.r) { art.setAttribute('data-etat', v.r); } else { art.removeAttribute('data-etat'); }
+    var z = art.querySelector('textarea'); if (document.activeElement !== z) { z.value = v.n || ''; }
+  }
+  function texte() {
+    var l = ['Compte gratuit et codes de réduction, choix restants, réponses du ' + new Date().toLocaleDateString('fr-CH')];
+    decisions.forEach(function (art) {
+      var c = art.getAttribute('data-code'), v = reponses[c] || {};
+      l.push('- ' + c + ' : ' + (v.r || 'sans réponse') + (v.n ? ' (' + v.n.replace(/\s+/g, ' ').trim() + ')' : ''));
+    });
+    return l.join('\n');
+  }
+  function bilan() { document.getElementById('texte').value = texte(); }
+  decisions.forEach(function (art) {
+    var c = art.getAttribute('data-code'); peindre(art);
+    art.querySelector('.choix').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-r]'); if (!b) { return; }
+      var v = reponses[c] || {}, r = b.getAttribute('data-r'); v.r = v.r === r ? null : r; reponses[c] = v; garder(); peindre(art); bilan();
+    });
+    var z = art.querySelector('textarea');
+    z.addEventListener('input', function () { var v = reponses[c] || {}; v.n = z.value; reponses[c] = v; garder(); bilan(); });
+  });
+  document.getElementById('b-copier').addEventListener('click', function () {
+    var zone = document.getElementById('texte'), b = this; zone.value = texte();
+    function fini() { b.textContent = 'Copié'; setTimeout(function () { b.textContent = 'Copier le texte'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(zone.value).then(fini, function () { zone.select(); document.execCommand('copy'); fini(); }); }
+    else { zone.select(); document.execCommand('copy'); fini(); }
+  });
+  bilan();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

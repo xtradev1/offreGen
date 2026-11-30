@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace OffreGen\Http\Controleur;
 
 use OffreGen\Compte\Authentification;
+use OffreGen\Compte\CompteGratuit;
 use OffreGen\Compte\LiensAcces;
 use OffreGen\Compte\MotDePasse;
 use OffreGen\Compte\ResultatConnexion;
+use OffreGen\Donnees\Portee;
+use OffreGen\Http\Arrivee;
 use OffreGen\Http\Conteneur;
 use OffreGen\Http\Flash;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -47,7 +50,7 @@ final class MotDePasseControleur
         if ($artisan === null) {
             return $this->page('mot_de_passe_perime.html.twig', [], 410);
         }
-        return $this->page('mot_de_passe_nouveau.html.twig', ['action' => '/mot-de-passe/' . $p['jeton'], 'erreur' => null, 'courriel_compte' => $this->courriel($artisan)]);
+        return $this->page('mot_de_passe_nouveau.html.twig', ['action' => '/mot-de-passe/' . $p['jeton'], 'erreur' => null, 'courriel_compte' => $this->courriel($artisan)] + $this->creation($artisan));
     }
 
     /** @param array<string, string> $p */
@@ -58,10 +61,12 @@ final class MotDePasseControleur
         if ($artisan === null) {
             return $this->page('mot_de_passe_perime.html.twig', [], 410);
         }
+        $creation = $this->creation($artisan);
         $motDePasse = $requete->request->getString('mot_de_passe');
-        $erreur = MotDePasse::erreur($motDePasse, $requete->request->getString('confirmation'));
+        // Un seul champ quand le client crée son premier mot de passe : il n'y a rien à confirmer.
+        $erreur = MotDePasse::erreur($motDePasse, $creation['creation'] ? $motDePasse : $requete->request->getString('confirmation'));
         if ($erreur !== null) {
-            return $this->page('mot_de_passe_nouveau.html.twig', ['action' => $action, 'erreur' => $erreur, 'courriel_compte' => $this->courriel($artisan)], 422);
+            return $this->page('mot_de_passe_nouveau.html.twig', ['action' => $action, 'erreur' => $erreur, 'courriel_compte' => $this->courriel($artisan)] + $creation, 422);
         }
         $resultat = $this->c->liensAcces()->utiliser($p['jeton'], $motDePasse);
         if ($resultat === null) {
@@ -72,7 +77,23 @@ final class MotDePasseControleur
             $this->c->apresReponse()->ajouter(fn () => $this->c->liensAcces()->prevenirMotDePasseChange($resultat['artisan']));
         }
         Flash::dire($requete, 'info', 'Mot de passe enregistré.');
-        return new RedirectResponse('/', 303);
+        return new RedirectResponse($creation['offre'] !== null ? '/offres/' . $creation['offre'] : Arrivee::page($this->c, $resultat['artisan']), 303);
+    }
+
+    /**
+     * Le client d'un compte gratuit crée son premier mot de passe (onboarding, lot 13 b, R15 ; prototype du parcours,
+     * écrans m2 et m2b) : un seul champ, et le bouton ouvre sa première offre s'il en a une. Tout autre lien, « Mot de
+     * passe oublié » d'un compte qui avait déjà le sien compris, garde la page habituelle.
+     *
+     * @return array{creation: bool, offre: int|null}
+     */
+    private function creation(int $artisanId): array
+    {
+        $compte = $this->c->artisans()->parId($artisanId);
+        if ($compte === null || $compte['acces_en_attente'] !== 1 || !CompteGratuit::est($compte)) {
+            return ['creation' => false, 'offre' => null];
+        }
+        return ['creation' => true, 'offre' => $this->c->offres(new Portee($artisanId))->premiere()['id'] ?? null];
     }
 
     public function reglages(Request $requete): Response

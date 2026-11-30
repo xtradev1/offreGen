@@ -52,7 +52,11 @@ final class ActiviteDemoTest extends TestCase
         $nina->get('/admin/demos/nouvelle');
         self::assertSame(303, $nina->post('/admin/demos', ['metier' => $metier, 'metier_saisi' => '', 'entreprise' => '', 'courriel' => ''])->getStatusCode());
         $id = (int) BaseDeTest::ligne('SELECT id FROM artisan WHERE demo = 1 ORDER BY id DESC LIMIT 1')['id'];
-        self::assertSame(1, preg_match('#https://exemple\.test(/d/[A-Za-z0-9_-]{43})#', (string) $nina->get("/admin/artisans/$id/qr")->getContent(), $m));
+        $nina->get("/admin/artisans/$id");
+        self::assertSame(1, preg_match('#https://exemple\.test(/d/[A-Za-z0-9_-]{43})#', (string) $nina->post("/admin/artisans/$id/message", [])->getContent(), $m));
+        // Une démo ouverte avant le lot 13 garde son écran d'entrée et ses mots d'activité (R10) ; une démo neuve devient
+        // un compte gratuit (CompteGratuitTest).
+        BaseDeTest::pdo()->exec("INSERT INTO jeton_acces (artisan_id, empreinte, motif, cree_le, expire_le, utilise_le) VALUES ($id, '" . hash('sha256', "qr-$id") . "', 'demo_qr', '2026-11-07 09:00:00', '2026-11-07 10:00:00', '2026-11-07 09:05:00')");
         $prospect = $this->navigateur(null, '198.51.100.40');
         $entree = (string) $prospect->get($m[1] ?? '')->getContent();
         self::assertSame(303, $prospect->post($m[1] ?? '', ['courriel' => 'info@exemple.ch'])->getStatusCode());
@@ -73,7 +77,7 @@ final class ActiviteDemoTest extends TestCase
         $triees = $positions;
         sort($triees);
         self::assertSame($triees, $positions, 'chaque métier suit le titre de son activité');
-        self::assertStringContainsString('<span>Jardinier, paysagiste</span>', $page);
+        self::assertStringContainsString('<span>Paysagiste</span>', $page);
         self::assertSame(13, substr_count($page, 'name="metier" value='), 'un seul groupe de choix, treize métiers');
         // Le texte libre d'« Autre métier » reste sous son groupe, avant l'intertitre suivant (revue du 2026-11-22).
         self::assertSame(1, substr_count($page, 'name="metier_saisi"'));

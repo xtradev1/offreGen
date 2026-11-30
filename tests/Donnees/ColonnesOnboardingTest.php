@@ -32,6 +32,18 @@ final class ColonnesOnboardingTest extends TestCase
         ], $colonnes);
     }
 
+    /** Lot 13, R9 : la date de création d'un compte gratuit, d'où partent ses 30 jours sans mot de passe. */
+    public function testLaDateDuCompteGratuitEstVidePourToutAutreCompte(): void
+    {
+        $colonne = BaseDeTest::ligne(
+            "SELECT COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'artisan' AND COLUMN_NAME = 'compte_gratuit_le'"
+        );
+        self::assertSame(['datetime', 'YES', 'NULL'], array_values($colonne));
+        $jeu = new Jeu();
+        self::assertNull(BaseDeTest::ligne("SELECT compte_gratuit_le FROM artisan WHERE id = {$jeu->a}")['compte_gratuit_le']);
+    }
+
     public function testUnCompteNeufNAPasEncoreVuLesGuides(): void
     {
         $jeu = new Jeu();

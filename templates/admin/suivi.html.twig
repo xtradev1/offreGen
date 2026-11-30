@@ -30,6 +30,21 @@
       {% endfor %}
     </nav>
   {% endif %}
+  {# Les comptes gratuits que le membre a amenés et qu'il suit (chantier onboarding, lot 13, R8). #}
+  <h2 class="groupe-titre">{{ texte('s.gratuits') }}</h2>
+  {% if gratuits is empty %}
+    <p class="muted">{{ texte('s.gratuits.vide') }}</p>
+  {% else %}
+    <nav class="plus" aria-label="{{ texte('s.gratuits') }}">
+      {% for g in gratuits %}
+        <a class="plus-ligne" href="/admin/artisans/{{ g.id }}">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5l8-2v18M12 8h8v13M4 21h16"/></svg>
+          <span><b>{{ g.entreprise }}</b>
+            <small>{{ g.courriel }} · {% if g.metier_nom %}{{ g.metier_nom }} · {% endif %}{% include 'admin/_offres_gratuites.html.twig' with {dictees: g.dictees, offres_max: g.offres_max, derniere: g.derniere_dictee} only %}</small></span>
+        </a>
+      {% endfor %}
+    </nav>
+  {% endif %}
   <div class="chiffres-suivi">
     <div><span>{{ texte('s.amenes') }}</span><b>{{ chiffres.amenes }}</b></div>
     <div><span>{{ texte('s.essai') }}</span><b>{{ chiffres.essai }}</b></div>

@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrivée du commercial, version 2 : tes réponses appliquées</title>
+<style>
+@font-face { font-family:"Archivo"; font-style:normal; font-weight:500 700; font-display:swap; src:url("../../../public/fonts/archivo-latin.woff2") format("woff2"); }
+@font-face { font-family:"Inter"; font-style:normal; font-weight:400 700; font-display:swap; src:url("../../../public/fonts/inter-latin.woff2") format("woff2"); }
+:root { --mk-ink:#23272D; --mk-bg:#F4F1EA; --mk-surface:#FFFFFF; --mk-line:#DDD8CC; --mk-accent:#C4552D; --doux:#454B55; }
+[data-theme="dark"] { --mk-ink:#ECEAE6; --mk-bg:#15171A; --mk-surface:#1E2125; --mk-line:#33373D; --mk-accent:#E07A52; --doux:#B4B9C0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink:#ECEAE6; --mk-bg:#15171A; --mk-surface:#1E2125; --mk-line:#33373D; --mk-accent:#E07A52; --doux:#B4B9C0; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--mk-bg); color:var(--mk-ink); font:16px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:860px; margin:0 auto; padding:16px 16px 64px; }
+h1 { font:700 30px/1.15 "Archivo", system-ui, sans-serif; margin:10px 0 6px; }
+h2 { font:700 22px/1.2 "Archivo", system-ui, sans-serif; margin:44px 0 8px; padding-top:14px; border-top:1px solid var(--mk-line); }
+.meta { color:var(--doux); font-size:15px; margin:0 0 12px; }
+.cadre { background:var(--mk-surface); border:1px solid var(--mk-line); border-radius:12px; padding:12px 16px; margin:12px 0; }
+.cadre ul, .cadre ol { margin:6px 0; padding-left:20px; }
+.cadre li { margin:4px 0; }
+table { width:100%; border-collapse:collapse; font-size:15px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--mk-line); }
+th { font:600 13px "Archivo", system-ui, sans-serif; color:var(--doux); }
+.tableau { overflow-x:auto; }
+.ouvert { background:#FFF0B3; color:#5A4300; border-radius:4px; padding:0 5px; font-weight:600; }
+.neuf { display:inline-block; margin-left:6px; padding:0 7px; border-radius:999px; background:#E1EFE6; color:#13553A; font:600 11px "Archivo", system-ui, sans-serif; vertical-align:middle; }
+.decision { background:var(--mk-surface); border:1.5px solid var(--mk-line); border-radius:12px; padding:12px 14px; margin:12px 0; }
+.decision[data-etat] { border-color:var(--mk-accent); }
+.decision header { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+.code { font:600 14px ui-monospace, Consolas, monospace; }
+.question { margin:4px 0; font-weight:600; }
+.reco { margin:6px 0; font-size:15px; color:var(--doux); }
+.reco b { color:var(--mk-ink); }
+.choix { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 6px; }
+.choix button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); font:inherit; cursor:pointer; text-align:left; flex:1 1 200px; }
+.choix button[aria-pressed="true"] { background:var(--mk-accent); color:#fff; border-color:transparent; }
+[data-theme="dark"] .choix button[aria-pressed="true"] { color:#15171A; }
+textarea { width:100%; min-height:44px; font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); resize:vertical; }
+.outils { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.outils button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--mk-accent); background:var(--mk-accent); color:#fff; font:inherit; cursor:pointer; }
+#texte { min-height:260px; font:14px/1.4 ui-monospace, Consolas, monospace; }
+
+/* ---------- Le téléphone de la maquette : les écrans restent clairs, comme l'application en thème clair. ---------- */
+.tp { width:390px; max-width:100%; height:780px; margin:14px auto 8px; display:flex; flex-direction:column; overflow:hidden; border:1px solid #BDB7AA; border-radius:30px; background:#F4F1EA; color:#23272D; font:16px/1.45 "Inter", system-ui, sans-serif; }
+.tp-barre { flex:none; display:flex; align-items:center; justify-content:space-between; min-height:56px; padding:6px 16px; background:#23272D; color:#fff; border-bottom:3px solid #C4552D; }
+.tp-barre img { height:26px; width:auto; display:block; }
+.tp-role { border:1.5px solid #C4552D; border-radius:999px; padding:3px 10px; font:700 11px "Archivo", system-ui, sans-serif; letter-spacing:.06em; }
+.tp-corps { flex:1; min-height:0; overflow-y:auto; padding:16px; }
+.tp-ecran { display:grid; gap:12px; align-content:start; }
+.tp-ecran[hidden] { display:none; }
+.tp-haut { display:flex; align-items:center; gap:10px; }
+.tp-points { display:flex; gap:6px; }
+.tp-points i { width:8px; height:8px; border-radius:50%; background:#DDD8CC; }
+.tp-points i.ici { width:22px; border-radius:4px; background:#23272D; }
+.tp-rang { margin:0; color:#454B55; font-size:14px; }
+.tp h3 { margin:0; font:700 26px/1.15 "Archivo", system-ui, sans-serif; }
+.tp h4 { margin:0; font:700 24px/1.15 "Archivo", system-ui, sans-serif; }
+.tp p { margin:0; }
+.tp-fort { font-size:18px; }
+.tp-doux { color:#454B55; font-size:15px; }
+.tp-liste { margin:0; padding-left:20px; display:grid; gap:8px; }
+.tp-note { padding:10px 12px; border-radius:10px; background:#EBE7DE; font-size:15px; }
+.tp-cartes { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.tp-cartes li { display:grid; gap:4px; padding:12px 14px; border:1px solid #DDD8CC; border-radius:12px; background:#fff; }
+.tp-cartes b { font:600 17px "Archivo", system-ui, sans-serif; }
+.tp-cartes span { font-size:15px; color:#454B55; }
+.tp-cartes .montrer { color:#23272D; }
+.tp-prix li { grid-template-columns:1fr auto; align-items:baseline; column-gap:10px; }
+.tp-prix em { font:700 20px "Archivo", system-ui, sans-serif; font-style:normal; white-space:nowrap; }
+.tp-prix span { grid-column:1 / -1; }
+.tp-lancement { padding:10px 12px; border:1.5px solid #C4552D; border-radius:12px; background:#fff; font-size:15px; }
+.tp-lancement b { display:block; font:700 13px "Archivo", system-ui, sans-serif; letter-spacing:.05em; text-transform:uppercase; color:#A2431F; }
+.tp-dire { padding:10px 12px; border-radius:10px; background:#EBE7DE; }
+.tp-dire small { display:block; font:600 12px "Archivo", system-ui, sans-serif; letter-spacing:.05em; text-transform:uppercase; color:#454B55; }
+.tp-dire q { font:600 17px/1.3 "Archivo", system-ui, sans-serif; quotes:"«\00a0" "\00a0»"; }
+.tp-lien { color:#23272D; font-size:15px; text-decoration:underline; }
+.tp-pied { flex:none; display:flex; gap:8px; padding:10px 16px; background:#fff; border-top:1px solid #DDD8CC; }
+.tp-pied[hidden] { display:none; }
+.tp-btn { flex:1; min-height:56px; padding:6px 10px; border-radius:14px; border:1px solid #23272D; background:#23272D; color:#fff; font:600 16px/1.2 "Archivo", system-ui, sans-serif; cursor:pointer; }
+.tp-btn.clair { background:#fff; color:#23272D; border-color:#7C838C; }
+.tp-onglets { flex:none; display:flex; background:#fff; border-top:1px solid #DDD8CC; }
+.tp-onglets span { flex:1; padding:10px 0 12px; text-align:center; font-size:12px; color:#454B55; }
+.tp-onglets .ici { font-weight:700; color:#23272D; }
+.tp.cinema .tp-barre, .tp.cinema .tp-onglets, .tp.cinema .tp-titre-anim { display:none; }
+.tp details { background:#fff; border:1px solid #DDD8CC; border-radius:14px; }
+.tp summary { min-height:56px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 16px; font:600 18px "Archivo", system-ui, sans-serif; cursor:pointer; list-style:none; }
+.tp summary::-webkit-details-marker { display:none; }
+.tp summary::after { content:"+"; font-size:24px; font-weight:400; }
+.tp details[open] > summary::after { content:"\2212"; }
+.tp details > :not(summary) { margin:0 16px 16px; }
+.tp details ol { padding-left:22px; display:grid; gap:10px; }
+.tp details ol.tp-cartes { padding-left:0; }
+.tp dl { display:grid; gap:4px; margin:0; }
+.tp dt { font-weight:700; margin-top:10px; }
+.tp dt:first-child { margin-top:0; }
+.tp dd { margin:0; }
+.calc { display:grid; gap:12px; padding:12px; border:1px solid #DDD8CC; border-radius:12px; background:#F4F1EA; }
+.calc label { display:grid; grid-template-columns:1fr auto; gap:2px 8px; font-size:15px; }
+.calc label b { font:700 16px "Archivo", system-ui, sans-serif; }
+.calc input { grid-column:1 / -1; width:100%; height:32px; accent-color:#C4552D; }
+.calc-res { display:grid; gap:2px; padding:10px 12px; border-radius:10px; background:#fff; border:1px solid #DDD8CC; }
+.calc-res strong { font:700 24px/1.15 "Archivo", system-ui, sans-serif; }
+.calc-res span { font-size:14px; color:#454B55; }
+.calc-res strong { margin-bottom:6px; }
+.calc-res .formule { padding-top:8px; border-top:1px solid #DDD8CC; font-size:16px; font-weight:600; color:#23272D; }
+.regle { margin:6px 0 0; padding:8px 10px; border-radius:8px; background:var(--mk-bg); font-size:15px; }
+.regle b { color:var(--mk-accent); }
+.saut { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:0 0 6px; }
+.saut button { min-width:44px; min-height:44px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-surface); color:var(--mk-ink); font:inherit; cursor:pointer; }
+.saut button[aria-pressed="true"] { background:var(--mk-ink); color:var(--mk-bg); }
+
+/* L'animation de la bienvenue d'un commercial (chantier onboarding, lot 12 ; maquette
+   docs/plans/2026-11-21_onboarding/MAQUETTE-animation-commercial.html). Deux téléphones dessinés, le sien et celui
+   du client. Aucun style en ligne dans le balisage (CSP) : animation-demo.js écrit par le CSSOM. Le tour de
+   l'animation suit le thème ; les écrans des téléphones restent clairs. */
+.dx { --dx-marque:#C4552D; --dx-encre:#23272D; --dx-doux:#454B55; --dx-trait:#DDD8CC; --dx-fond:#F4F1EA; --dx-carte:#FFFFFF; --dx-puce:#EBE7DE;
+  --dx-ok:#13553A; --dx-ok-doux:#E1EFE6; --dx-alerte:#5A4300; --dx-alerte-doux:#FFF0B3;
+  /* Le tour de l'animation (bouton, traits, légende) suit le thème ; les écrans des téléphones restent clairs. */
+  --dx-texte:#23272D; --dx-page:#F4F1EA; --dx-filet:#DDD8CC; --dx-accent:#C4552D; --dx-sourd:#454B55; max-width:720px; margin:0 auto; }
+@media (prefers-color-scheme: dark) { .dx { --dx-texte:#ECEAE6; --dx-page:#15171A; --dx-filet:#33373D; --dx-accent:#E07A52; --dx-sourd:#B4B9C0; } }
+.dx-tete { display:flex; align-items:center; gap:10px; margin:0 0 8px; }
+.dx-jouer { flex:none; width:44px; height:44px; border-radius:50%; border:0; background:var(--dx-texte); color:var(--dx-page); display:grid; place-items:center; cursor:pointer; }
+.dx-jouer svg { width:18px; height:18px; fill:currentColor; }
+.dx-jouer .ic-pause { display:none; }
+.dx-jouer.lecture .ic-pause { display:block; }
+.dx-jouer.lecture .ic-lire { display:none; }
+.dx-actes { flex:1; display:flex; gap:6px; min-width:0; }
+.dx-actes button { flex:1 1 0; height:44px; min-width:0; padding:0; border:0; background:none; cursor:pointer; display:flex; align-items:center; }
+.dx-actes button i { position:relative; display:block; width:100%; height:5px; border-radius:3px; background:var(--dx-filet); overflow:hidden; }
+.dx-actes button i::after { content:""; position:absolute; inset:0; background:var(--dx-accent); transform-origin:0 50%; transform:scaleX(var(--k, 0)); }
+.dx-scene { position:relative; overflow:hidden; border-radius:22px; border:1px solid var(--dx-filet); background:radial-gradient(120% 80% at 50% 0%, #FCFAF5 0%, #EAE5D9 78%); }
+@media (prefers-color-scheme: dark) { .dx-scene { background:radial-gradient(120% 80% at 50% 0%, #2B2F36 0%, #17191C 78%); } }
+.dx-plan { position:absolute; left:0; top:0; width:720px; height:620px; transform-origin:0 0; will-change:transform; }
+.dx-qui { position:absolute; top:6px; height:20px; padding:0 10px; border-radius:10px; margin-left:-40px; width:80px; text-align:center; font:600 11px/20px "Archivo", system-ui, sans-serif; letter-spacing:.02em; color:#fff; background:var(--dx-encre); box-shadow:0 0 0 1px rgba(255,255,255,.22); white-space:nowrap; }
+.dx-qui.a { left:195px; }
+.dx-qui.b { left:525px; background:var(--dx-marque); }
+.dx-tel { position:absolute; top:34px; width:270px; height:560px; padding:9px; border-radius:40px; background:#14171B; box-shadow:inset 0 0 0 1.5px #3D434B, 0 28px 50px -22px rgba(20,23,27,.6), 0 6px 14px rgba(20,23,27,.18); transform-origin:50% 60%; }
+.dx-tel.a { left:60px; }
+.dx-tel.b { left:390px; }
+.dx-tel::after { content:""; position:absolute; top:16px; left:50%; width:56px; height:15px; margin-left:-28px; border-radius:8px; background:#07090B; z-index:5; }
+.dx-ecran { position:relative; width:252px; height:542px; border-radius:31px; overflow:hidden; background:var(--dx-fond); color:var(--dx-encre); font:11px/1.35 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.dx-vue { position:absolute; inset:0; display:flex; flex-direction:column; background:var(--dx-fond); opacity:0; visibility:hidden; }
+.dx-vue.nuit { background:#101317; color:#fff; align-items:center; }
+.dx-vue.gris { background:#3A4048; }
+.dx-ecran p { margin:0; }
+.dx-ecran b { font-weight:600; }
+.dx-ecran i { font-style:normal; }
+.dx-ecran svg { display:block; }
+.dx-ecran [data-ic] { display:inline-flex; }
+.dx-ecran [data-ic] svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.dx-barre { flex:none; display:flex; align-items:center; gap:7px; height:66px; padding:28px 12px 0; background:var(--dx-encre); color:#fff; font:600 12px "Archivo", system-ui, sans-serif; white-space:nowrap; }
+.dx-barre img { height:17px; width:auto; margin-left:auto; }
+.dx-barre.equipe img { margin-left:0; }
+.dx-role { margin-left:auto; padding:4px 7px; border:1px solid var(--dx-marque); border-radius:9px; font:600 7px/1 "Archivo", system-ui, sans-serif; letter-spacing:.12em; color:#DADCDF; }
+.dx-retour { display:inline-flex; align-items:center; gap:1px; font-weight:500; color:#D5D8DC; }
+.dx-retour [data-ic] svg { width:12px; height:12px; }
+.dx-ruban { flex:none; display:flex; align-items:center; justify-content:space-between; height:34px; padding:0 10px 0 12px; background:var(--dx-carte); border-bottom:1px solid var(--dx-trait); box-shadow:inset 3px 0 0 var(--dx-marque); }
+.dx-mini { display:inline-flex; align-items:center; height:22px; padding:0 8px; border:1px solid #7C838C; border-radius:7px; font:600 9px "Archivo", system-ui, sans-serif; background:var(--dx-carte); }
+.dx-mini.sombre { background:var(--dx-encre); border-color:var(--dx-encre); color:#fff; }
+.dx-corps { flex:1; min-height:0; display:flex; flex-direction:column; gap:8px; padding:12px; }
+.dx-corps.haut { padding-top:52px; gap:10px; }
+.dx-corps.centre { align-items:center; text-align:center; gap:6px; }
+.dx-corps.serre { gap:6px; padding-top:10px; }
+.dx-h1 { font:700 18px/1.15 "Archivo", system-ui, sans-serif; }
+.dx-doux { color:var(--dx-doux); }
+.dx-petit { font-size:9.5px; }
+.dx-sur { margin-top:4px !important; font:600 8.5px/1 "Archivo", system-ui, sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--dx-doux); }
+.dx-carte { background:var(--dx-carte); border:1px solid var(--dx-trait); border-radius:11px; padding:8px 10px; }
+.dx-carte > b { display:block; font:600 12px/1.25 "Archivo", system-ui, sans-serif; }
+.dx-carte > span { display:block; font-size:9.5px; color:var(--dx-doux); }
+.dx-btn { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; height:36px; border-radius:10px; background:var(--dx-encre); color:#fff; font:600 12px "Archivo", system-ui, sans-serif; white-space:nowrap; }
+.dx-btn.clair { background:var(--dx-carte); color:var(--dx-encre); box-shadow:inset 0 0 0 1px #7C838C; }
+.dx-btn [data-ic] svg { width:13px; height:13px; }
+.dx-pied { flex:none; display:flex; gap:6px; padding:8px 12px 10px; background:var(--dx-carte); border-top:1px solid var(--dx-trait); }
+.dx-pied.deux { flex-direction:column; }
+.dx-pied.deux .dx-btn { flex:none; }
+.dx-pied.fin { padding-bottom:18px; }
+.dx-onglets { flex:none; display:flex; height:54px; padding:6px 2px 12px; background:var(--dx-carte); border-top:1px solid var(--dx-trait); }
+.dx-onglets > span { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:7.5px; color:var(--dx-doux); white-space:nowrap; }
+.dx-onglets > span.ici { color:var(--dx-encre); font-weight:700; }
+.dx-onglets > span.dx-micro { flex:none; align-self:flex-start; width:46px; height:46px; margin:-22px 4px 0; border-radius:50%; background:var(--dx-marque); color:#fff; box-shadow:0 0 0 4px var(--dx-carte), 0 0 0 5px var(--dx-trait); }
+.dx-onglets > span.dx-micro svg { width:20px; height:20px; }
+.dx-pile { position:relative; height:74px; }
+.dx-pile > * { position:absolute; left:0; right:0; top:0; }
+.dx-demo em { font-style:normal; font-weight:700; color:var(--dx-encre); }
+.dx-tuiles { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+.dx-tuiles > span { display:block; background:var(--dx-carte); border:1px solid var(--dx-trait); border-radius:10px; padding:7px 8px; font-size:8.5px; line-height:1.25; color:var(--dx-doux); }
+.dx-tuiles b { display:block; margin-top:3px; font:700 18px/1 "Archivo", system-ui, sans-serif; color:var(--dx-encre); transform-origin:0 60%; }
+.dx-metiers { display:flex; flex-wrap:wrap; gap:5px; }
+.dx-metiers span { height:26px; padding:0 10px; display:inline-flex; align-items:center; border-radius:13px; border:1px solid #7C838C; background:var(--dx-carte); font:600 10px "Archivo", system-ui, sans-serif; }
+.dx-metiers span.choisi { background:var(--dx-encre); border-color:var(--dx-encre); color:#fff; }
+.dx-etq { margin-top:4px !important; font:600 10px "Archivo", system-ui, sans-serif; }
+.dx-etq i { font:400 9px "Inter", system-ui, sans-serif; color:var(--dx-doux); margin-left:4px; }
+.dx-champ { display:flex; align-items:center; height:32px; padding:0 9px; border:1px solid #7C838C; border-radius:9px; background:var(--dx-carte); font-size:11px; }
+.dx-champ.actif { border-color:var(--dx-marque); box-shadow:0 0 0 2px rgba(196,85,45,.22); }
+.dx-curseur { width:1.5px; height:15px; margin-left:1px; background:var(--dx-encre); }
+.dx-qr-carte { padding:12px; margin:6px 0 4px; }
+.dx-qr { width:142px; height:142px; }
+.dx-qr svg { width:100%; height:100%; fill:#0B0D10; }
+.dx-logo { height:26px; width:auto; align-self:flex-start; margin-bottom:8px; }
+.dx-heure { margin-top:120px !important; font:600 54px/1 "Archivo", system-ui, sans-serif; letter-spacing:-.02em; }
+.dx-date { margin-top:6px !important; font-size:12px; color:#B9BDC3; }
+.dx-viseur { position:relative; margin-top:150px; width:168px; height:168px; }
+.dx-viseur .dx-qr { position:absolute; left:14px; top:14px; width:140px; height:140px; padding:10px; border-radius:10px; background:#F4F1EA; }
+.dx-coins { position:absolute; inset:0; }
+.dx-coins i { position:absolute; width:26px; height:26px; border:3px solid #FFD60A; }
+.dx-coins i:nth-child(1) { left:0; top:0; border-right:0; border-bottom:0; border-top-left-radius:9px; }
+.dx-coins i:nth-child(2) { right:0; top:0; border-left:0; border-bottom:0; border-top-right-radius:9px; }
+.dx-coins i:nth-child(3) { left:0; bottom:0; border-right:0; border-top:0; border-bottom-left-radius:9px; }
+.dx-coins i:nth-child(4) { right:0; bottom:0; border-left:0; border-top:0; border-bottom-right-radius:9px; }
+.dx-lien { display:inline-flex; align-items:center; gap:6px; height:30px; margin-top:16px; padding:0 13px 0 6px; border-radius:15px; background:#FFD60A; color:#14171B; font:600 12px "Archivo", system-ui, sans-serif; }
+.dx-lien img { width:20px; height:20px; border-radius:5px; }
+.dx-declencheur { position:absolute; left:50%; bottom:30px; width:52px; height:52px; margin-left:-26px; border-radius:50%; background:#fff; box-shadow:0 0 0 3px #101317, 0 0 0 5px #fff; }
+.dx-offre { display:grid; grid-template-columns:1fr auto; gap:2px 8px; align-items:center; }
+.dx-offre > b { font:600 11.5px/1.25 "Archivo", system-ui, sans-serif; }
+.dx-offre > span { font-size:9px; color:var(--dx-doux); }
+.dx-offre > .dx-etat { justify-self:end; padding:2px 7px; border-radius:9px; background:var(--dx-ok-doux); color:var(--dx-ok); font:600 8.5px "Archivo", system-ui, sans-serif; }
+.dx-offre > .dx-prix { justify-self:end; font:700 10.5px "Archivo", system-ui, sans-serif; color:var(--dx-encre); }
+.dx-offre.neuve { border-color:var(--dx-marque); }
+.dx-offre[hidden] { display:none; }
+.dx-voile { position:absolute; inset:0; z-index:2; background:rgba(16,19,23,.6); opacity:0; visibility:hidden; }
+.dx-feuille { position:absolute; left:0; right:0; bottom:0; z-index:3; height:322px; padding:14px 14px 18px; display:flex; flex-direction:column; align-items:center; gap:8px; border-radius:20px 20px 0 0; background:#1B1E23; color:#fff; visibility:hidden; }
+.dx-rec-haut { display:flex; justify-content:space-between; width:100%; font-size:9.5px; color:#C9CCD1; }
+.dx-rec-haut span:first-child { display:inline-flex; align-items:center; gap:5px; color:#fff; font-weight:600; }
+.dx-point { width:7px; height:7px; border-radius:50%; background:#E8643A; }
+.dx-minuteur { font:700 32px/1 "Archivo", system-ui, sans-serif; font-variant-numeric:tabular-nums; margin-top:4px !important; }
+.dx-ondes { display:flex; align-items:center; justify-content:center; gap:2.5px; height:38px; width:100%; }
+.dx-ondes i { width:3px; height:34px; border-radius:2px; background:#E8643A; transform:scaleY(.08); }
+.dx-conseil { width:100%; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.08); }
+.dx-conseil small { display:block; font:600 7.5px/1 "Archivo", system-ui, sans-serif; letter-spacing:.1em; text-transform:uppercase; color:#B9BDC3; }
+.dx-conseil p { margin-top:4px; font-size:10.5px; line-height:1.35; }
+.dx-commandes { display:flex; align-items:flex-start; justify-content:space-between; width:100%; margin-top:auto; padding:0 6px; }
+.dx-cmd { display:flex; flex-direction:column; align-items:center; gap:4px; width:60px; padding-top:14px; font-size:8.5px; color:#C9CCD1; }
+.dx-cmd [data-ic] { width:32px; height:32px; align-items:center; justify-content:center; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(255,255,255,.35); }
+.dx-cmd [data-ic] svg { width:13px; height:13px; }
+.dx-stop { display:flex; flex-direction:column; align-items:center; gap:5px; font:600 10px "Archivo", system-ui, sans-serif; }
+.dx-stop > i { display:grid; place-items:center; width:60px; height:60px; border-radius:50%; background:var(--dx-marque); box-shadow:0 0 0 4px rgba(232,100,58,.25); }
+.dx-stop > i u { width:19px; height:19px; border-radius:5px; background:#fff; }
+.dx-anneau { position:relative; width:118px; height:118px; margin-top:132px; }
+.dx-anneau svg { width:100%; height:100%; transform:rotate(-90deg); }
+.dx-anneau circle { fill:none; stroke-width:7; }
+.dx-anneau .fond { stroke:rgba(255,255,255,.14); }
+.dx-anneau .trait { stroke:#E8643A; stroke-linecap:round; stroke-dasharray:263.9; stroke-dashoffset:263.9; }
+.dx-anneau img { position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:11px; }
+.dx-etapes { list-style:none; margin:26px 0 0; padding:0; display:flex; flex-direction:column; gap:10px; font-size:11px; color:#8F959D; }
+.dx-etapes li { display:flex; align-items:center; gap:8px; }
+.dx-etapes [data-ic] { width:17px; height:17px; align-items:center; justify-content:center; border-radius:50%; box-shadow:inset 0 0 0 1.5px #5B616A; }
+.dx-etapes [data-ic] svg { width:10px; height:10px; stroke-width:3; opacity:0; }
+.dx-etapes li.encours { color:#fff; }
+.dx-etapes li.encours [data-ic] { box-shadow:inset 0 0 0 1.5px #E8643A; }
+.dx-etapes li.fait { color:#DADCDF; }
+.dx-etapes li.fait [data-ic] { background:#E8643A; box-shadow:none; color:#fff; }
+.dx-etapes li.fait [data-ic] svg { opacity:1; }
+.dx-lignes { display:flex; flex-direction:column; background:var(--dx-carte); border:1px solid var(--dx-trait); border-radius:11px; overflow:hidden; }
+.dx-ligne { display:grid; grid-template-columns:1fr auto; gap:1px 8px; padding:7px 10px; border-top:1px solid var(--dx-trait); transition:background-color .3s; }
+.dx-ligne:first-child { border-top:0; }
+.dx-ligne > b { font:600 10.5px/1.25 "Archivo", system-ui, sans-serif; }
+.dx-ligne > em { grid-row:span 2; align-self:center; font:700 10.5px "Archivo", system-ui, sans-serif; font-style:normal; font-variant-numeric:tabular-nums; }
+.dx-ligne > span { font-size:9px; color:var(--dx-doux); }
+.dx-ligne.doute { background:var(--dx-alerte-doux); }
+.dx-verif { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; margin-top:5px !important; max-height:26px; overflow:hidden; transition:max-height .3s, opacity .25s, margin .3s; }
+.dx-jaune { font:600 9px "Archivo", system-ui, sans-serif; color:var(--dx-alerte); }
+.dx-ligne.confirme { background:var(--dx-carte); }
+.dx-ligne.confirme .dx-verif { max-height:0; opacity:0; margin-top:0 !important; }
+.dx-total { display:flex; justify-content:space-between; align-items:baseline; padding:2px 4px 0; font:600 11px "Archivo", system-ui, sans-serif; }
+.dx-total b { font:700 15px "Archivo", system-ui, sans-serif; font-variant-numeric:tabular-nums; }
+.dx-corps.pdf { position:relative; align-items:center; padding-top:16px; }
+.dx-page { width:204px; height:288px; padding:13px 13px 10px; background:#fff; color:#14171B; font-size:5.6px; line-height:1.4; box-shadow:0 8px 22px rgba(0,0,0,.35); transform-origin:50% 40%; }
+.dx-page .p-ent { font:700 8px "Archivo", system-ui, sans-serif; padding-bottom:9px; border-bottom:.6px solid #555; }
+.dx-page .p-adr { margin:9px 0 0 108px; }
+.dx-page .p-titre { margin-top:9px; font:700 8.5px "Archivo", system-ui, sans-serif; }
+.dx-page .p-titre span { color:#1F4E79; }
+.dx-page .p-tab { margin-top:8px; border-top:.8px solid #14171B; }
+.dx-page .p-tab > span { display:grid; grid-template-columns:1fr 30px 26px 34px; gap:4px; padding:3px 0; border-bottom:.4px solid #C9CCD1; }
+.dx-page .p-tab > span > i { text-align:right; font-variant-numeric:tabular-nums; }
+.dx-page .p-tab > span:first-child { font:600 4.6px "Archivo", system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#555; }
+.dx-page .p-tot { margin:6px 0 0 96px; }
+.dx-page .p-tot > span { display:flex; justify-content:space-between; padding:2px 0; }
+.dx-page .p-tot > span:last-child { margin-top:2px; border-top:.8px solid #14171B; font:700 7px "Archivo", system-ui, sans-serif; padding-top:4px; }
+.dx-page .p-sig { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:26px; }
+.dx-page .p-sig span { border-top:.5px solid #777; padding-top:2px; color:#555; }
+.dx-toast { position:absolute; left:16px; right:16px; bottom:12px; display:flex; align-items:center; justify-content:center; gap:6px; height:34px; border-radius:10px; background:var(--dx-ok-doux); color:var(--dx-ok); font:600 11px "Archivo", system-ui, sans-serif; opacity:0; }
+.dx-toast [data-ic] svg { width:13px; height:13px; stroke-width:2.6; }
+.dx-appui { filter:brightness(.82); }
+.dx-doigt, .dx-rond { position:absolute; left:-15px; top:-15px; width:30px; height:30px; border-radius:50%; z-index:6; opacity:0; pointer-events:none; }
+.dx-doigt { background:rgba(35,39,45,.34); border:2px solid rgba(255,255,255,.92); box-shadow:0 3px 8px rgba(0,0,0,.28); }
+.dx-rond { border:2px solid #E8643A; }
+.dx-bulle { position:absolute; left:403px; top:112px; width:244px; z-index:7; padding:10px 12px 11px; border-radius:14px; background:#fff; color:#23272D; font:12px/1.5 "Inter", system-ui, sans-serif; box-shadow:0 10px 26px rgba(0,0,0,.3); opacity:0; }
+.dx-bulle span { opacity:0; }
+.dx-bulle span.courant { color:#C4552D; font-weight:600; }
+.dx-cadenas { position:absolute; left:341px; top:292px; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:#fff; color:#23272D; box-shadow:0 0 0 2px #C4552D, 0 8px 18px rgba(0,0,0,.22); opacity:0; }
+.dx-cadenas svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.dx-fin { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; text-align:center; background:rgba(244,241,234,.95); color:#23272D; opacity:0; visibility:hidden; }
+.dx-fin img { width:60px; height:60px; border-radius:14px; }
+.dx-fin p { margin:0; max-width:420px; font:700 26px/1.15 "Archivo", system-ui, sans-serif; text-wrap:balance; }
+.dx-fin p b { font-weight:inherit; white-space:nowrap; }
+.dx-fin span { display:inline-flex; align-items:center; height:46px; padding:0 20px; border-radius:13px; background:#23272D; color:#fff; font:600 15px "Archivo", system-ui, sans-serif; }
+.dx-legende { display:flex; flex-direction:column; align-items:center; gap:6px; min-height:112px; padding:12px 6px 0; text-align:center; }
+.dx-chip { display:inline-block; height:22px; padding:0 11px; border-radius:11px; background:var(--dx-texte); color:var(--dx-page); font:600 12px/22px "Archivo", system-ui, sans-serif; }
+.dx-chip.b { background:#C4552D; color:#fff; }
+.dx-phrase { margin:0; max-width:560px; color:var(--dx-texte); font:600 20px/1.3 "Archivo", system-ui, sans-serif; text-wrap:balance; }
+.dx-phrase span { text-decoration:underline 2px transparent; text-underline-offset:5px; transition:color .25s, text-decoration-color .25s; }
+.dx-phrase span.dit { color:var(--dx-accent); text-decoration-color:var(--dx-accent); }
+.dx.etroit .dx-phrase { font-size:16px; }
+.dx.etroit .dx-legende { min-height:100px; }
+.dx-lu { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); }
+
+/* Dans la bienvenue : le rang et les points sur une ligne, l'animation sur toute la largeur. Au téléphone, l'animation
+   prend l'écran : l'en-tête, le titre et le menu du bas se retirent le temps de cet écran (le titre reste lu par les
+   lecteurs d'écran), « Suivant » reste. animation-demo.js donne à la scène la hauteur qui reste. */
+.bienvenue-equipe:has(.dx) { grid-template-columns:auto 1fr; align-items:center; column-gap:10px; row-gap:8px; }
+.bienvenue-equipe:has(.dx) > .petit { margin:0; }
+.bienvenue-equipe:has(.dx) > h1, .bienvenue-equipe > .dx { grid-column:1 / -1; }
+.bienvenue-equipe:has(.dx) > h1 { font-size:22px; }
+.bienvenue-equipe > .dx { width:100%; }
+@media (max-width: 700px) {
+  body.admin:has(.bienvenue-equipe > .dx) .bar, body.admin:has(.bienvenue-equipe > .dx) .tabs { display:none; }
+  .bienvenue-equipe:has(.dx) > h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+}
+
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<h1>Arrivée du commercial, version 2 : tes réponses appliquées</h1>
+<p class="meta">28.11.2026, après tes deux séries de réponses. Les écrans de cette page sont codés dans la copie de travail, sans commit : rien n'est sur le site de test. Un seul choix reste : W-2.</p>
+
+<div class="cadre">
+<p><b>Ce qui cloche encore</b></p>
+<ul>
+<li><b>« Les 50 premiers abonnés » peut encore changer, tu l'as dit.</b> Le nombre vit dans quatre textes d'un seul fichier. Le commercial doit pouvoir dire combien de places restent : sans compteur, c'est une rareté qu'il ne peut pas prouver. J'ai compté Solo et Équipe ensemble, tu ne l'as pas précisé.</li>
+<li><b>« Il garde ce prix tant qu'il reste abonné » t'engage sans limite de durée.</b> La promesse doit figurer dans les conditions d'abonnement.</li>
+<li><b>Personne ne peut s'abonner.</b> Aucun paiement n'existe. Le code promet toujours « un mois gratuit, 50 offres » au passage à l'essai : la formule à 20 offres et les 5 offres gratuites ne sont codées nulle part.</li>
+<li><b>« Les 5 premières offres sont gratuites » reste hors des textes du commercial,</b> tant que sa démo donne 10 offres en 7 jours (W-2).</li>
+<li><b>L'espace de démonstration du commercial (V-1) n'est pas codé.</b> L'onglet garde son nom et la question « Est-ce que j'ai un compte à moi ? » attend : les écrire avant le code serait faux.</li>
+</ul>
+</div>
+<div class="cadre">
+<p><b>Codé sur ton second message</b></p>
+<ul>
+<li><b>La première dictée d'une démo ne compte pas.</b> Celle du rendez-vous, où le client apprend le geste. Il lui reste ses 10 offres ensuite. Le suivi du commercial écrit « première offre faite le … », puis « 1 offre sur 10 » à la suivante. La fiche du client compte « Offres comptées 0 / 10 ».</li>
+<li><b>Offrir plus d'offres par le commercial : le geste existe déjà.</b> Depuis le 19.11, un commercial peut offrir des offres sur la fiche d'un client, dans une limite. Un quota plus gros d'office ferait deux règles et deux discours pour un gain mince. Ma réponse : garder le geste à la main, plus la première dictée offerte.</li>
+</ul>
+</div>
+<div class="cadre">
+<p><b>Au choix, selon le relecteur XtraDev</b> (« Prêt » après correction)</p>
+<ul>
+<li>Dans le suivi, « première dictée, offerte, le … » à la place de « première offre faite le … ».</li>
+<li>« Son offre du jour » se comprend mal : « L'offre de sa dictée, prête avant la fin du rendez-vous. »</li>
+<li>« Moins qu'une heure de régie » et « Une heure de régie suffit à payer le mois » valent pour Solo. Pour Équipe à 88 francs, il en faut un peu plus.</li>
+<li>« Des prix vérifiés » à la place de « contrôlés ». « Tout de suite » peut se couper dans le geste 4 de « Conclure ».</li>
+<li>Ton argument « faire plus d'offres, donc vendre plus » est devenu « Des offres en plus » : la première version promettait un résultat que rien ne mesure.</li>
+</ul>
+</div>
+
+<h2 id="compte" data-toc="Son compte">Le compte du commercial : ta mémoire est juste, le code ne suit pas</h2>
+<div class="cadre">
+<p><b>Ce que tu as décidé le 23.11</b> (chantier des commerciaux, questions 1 et 2) : l'espace du commercial est un espace de démonstration, marqué « Démonstration » sur chaque PDF, qui ne peut rien envoyer à un client. Son activité propre va sur un compte d'artisan séparé, payant.</p>
+<p><b>Ce que fait le code aujourd'hui :</b> rien de cela n'est construit. Un commercial ajouté reçoit un espace d'artisan ordinaire de 10 offres, sans marque, qui peut envoyer. À sa première visite de « Mon espace », l'application lui demande son entreprise, sa TVA et son logo.</p>
+</div>
+<article class="decision" data-code="V-1">
+  <header><span class="code">V-1</span></header>
+  <p class="question">L'espace du commercial :</p>
+  <p class="reco"><b>Ma recommandation</b> A. L'onglet dit alors ce que c'est, et l'assistant d'entreprise disparaît pour lui : une démo d'exemple l'attend.</p>
+  <div class="choix" role="group" aria-label="Réponse V-1"><button type="button" data-r="A">A : je confirme le 23.11, et l'onglet « Mon espace » devient « Ma démo »</button><button type="button" data-r="B">B : je confirme le 23.11, l'onglet garde son nom</button><button type="button" data-r="C">C : autre (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-1"></textarea>
+</article>
+
+<h2 id="bienvenue" data-toc="Bienvenue">La bienvenue, refaite autour du client</h2>
+<p class="meta">Cinq écrans. Touche « Suivant », ou un numéro sous le téléphone. Les écrans 1, 2 et 5 sont ceux d'hier. Les écrans 3 et 4 sont neufs : ils remplacent « Ce que le client reçoit » et « Ce qui fait la différence ».</p>
+
+<div class="tp" data-tel="bienvenue">
+  <div class="tp-barre"><img src="../../../public/img/dicta-logo-sombre.svg" alt="Dicta" data-no-zoom><span class="tp-role">COMMERCIAL</span></div>
+  <div class="tp-corps">
+    <div class="tp-haut"><div class="tp-points" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p class="tp-rang" data-rang>1 sur 5</p></div>
+    <section class="tp-ecran" data-e>
+      <h3>Bienvenue dans l'équipe, Nina</h3>
+      <p class="tp-fort">Vous présentez Dicta à vos clients. Ils dictent leur offre, la vérifient et l'envoient.</p>
+      <ul class="tp-liste"><li>Vous créez la démo du client pendant le rendez-vous.</li><li>Vous suivez les démos et les essais de vos clients.</li><li>Vous ne voyez jamais le contenu de leurs offres.</li></ul>
+    </section>
+    <section class="tp-ecran" data-e data-cinema hidden>
+      <h3 class="tp-titre-anim">Une démo, du début à la fin</h3>
+<div class="dx" data-dx>
+  <div class="dx-tete">
+    <button class="dx-jouer" type="button" aria-label="Lire l'animation" data-lire="Lire l'animation" data-pause="Mettre en pause" data-revoir="Revoir l'animation"><svg class="ic-lire" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg></button>
+    <div class="dx-actes" role="group" aria-label="Parties de l'animation">
+      <button type="button" aria-label="Partie 1 sur 4"><i></i></button><button type="button" aria-label="Partie 2 sur 4"><i></i></button><button type="button" aria-label="Partie 3 sur 4"><i></i></button><button type="button" aria-label="Partie 4 sur 4"><i></i></button>
+    </div>
+  </div>
+  <div class="dx-scene" aria-hidden="true">
+    <div class="dx-plan" data-k="plan">
+      <span class="dx-qui a" data-k="qui-a">Vous</span>
+      <span class="dx-qui b" data-k="qui-b">Le client</span>
+
+      <div class="dx-tel a" data-k="tel-a"><div class="dx-ecran" data-k="ecran-a">
+        <div class="dx-vue" data-k="a-suivi">
+          <div class="dx-barre equipe"><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""><span class="dx-role">COMMERCIAL</span></div>
+          <div class="dx-corps">
+            <p class="dx-h1">Mon suivi</p>
+            <p class="dx-doux">Novembre</p>
+            <p class="dx-sur">Démos en cours</p>
+            <div class="dx-pile">
+              <p class="dx-doux" data-k="a-vide">Aucune démo ouverte.</p>
+              <div class="dx-carte dx-demo" data-k="a-demo"><b>Démo Peintre</b><span>j.roux@exemple.ch · Peintre · ouverte le 28.11.2026 · <em>première offre faite</em> · 7 jours restants</span></div>
+            </div>
+            <div class="dx-tuiles"><span>Amenés par vous<b data-k="a-amenes">0</b></span><span>À l'essai<b>0</b></span><span>Abonnés<b>0</b></span></div>
+          </div>
+          <div class="dx-pied"><span class="dx-btn">Créer une démo</span></div>
+          <div class="dx-onglets" data-barre="equipe" data-ici="0"></div>
+        </div>
+        <div class="dx-vue" data-k="a-clients">
+          <div class="dx-barre equipe"><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""><span class="dx-role">COMMERCIAL</span></div>
+          <div class="dx-corps">
+            <p class="dx-h1">Clients</p>
+            <p class="dx-doux">0 client amené par Nina Rey</p>
+          </div>
+          <div class="dx-pied"><span class="dx-btn" data-k="a-creer1">Créer une démo</span></div>
+          <div class="dx-onglets" data-barre="equipe" data-ici="2"></div>
+        </div>
+        <div class="dx-vue" data-k="a-nouvelle">
+          <div class="dx-barre equipe"><span class="dx-retour"><i data-ic="retour"></i>Clients</span><span class="dx-role">COMMERCIAL</span></div>
+          <div class="dx-corps">
+            <p class="dx-h1">Nouvelle démo</p>
+            <p class="dx-sur">Bâtiment</p>
+            <div class="dx-metiers"><span data-k="a-peintre">Peintre</span><span>Plâtrier</span><span>Carreleur</span><span>Maçon</span><span>Menuisier</span><span>Sols</span></div>
+            <p class="dx-sur">Extérieur</p>
+            <div class="dx-metiers"><span>Jardinier, paysagiste</span></div>
+            <p class="dx-etq">Entreprise<i>facultatif</i></p>
+            <div class="dx-champ"></div>
+            <p class="dx-etq">Courriel du prospect<i>facultatif</i></p>
+            <div class="dx-champ"></div>
+          </div>
+          <div class="dx-pied fin"><span class="dx-btn" data-k="a-creer2">Créer la démo</span></div>
+        </div>
+        <div class="dx-vue" data-k="a-qr">
+          <div class="dx-barre equipe"><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""><span class="dx-role">COMMERCIAL</span></div>
+          <div class="dx-corps centre">
+            <p class="dx-h1">Démo Peintre</p>
+            <p class="dx-doux">Démo · Peintre</p>
+            <div class="dx-carte dx-qr-carte"><div class="dx-qr" data-qr data-k="a-qrimg"></div></div>
+            <p class="dx-doux dx-petit">Faites scanner ce code avec l'appareil photo du téléphone. Il est valable 1 heure et sert une seule fois.</p>
+          </div>
+          <div class="dx-pied deux"><span class="dx-btn clair">Envoyer par message</span><span class="dx-btn" data-k="a-termine">Terminé</span></div>
+          <div class="dx-onglets" data-barre="equipe" data-ici="2"></div>
+        </div>
+        <i class="dx-rond" data-k="rond-a"></i><i class="dx-doigt" data-k="doigt-a"></i>
+      </div></div>
+
+      <div class="dx-tel b" data-k="tel-b"><div class="dx-ecran" data-k="ecran-b">
+        <div class="dx-vue nuit" data-k="b-veille">
+          <p class="dx-heure">14:32</p>
+          <p class="dx-date">samedi 28 novembre</p>
+        </div>
+        <div class="dx-vue nuit" data-k="b-camera">
+          <div class="dx-viseur"><div class="dx-qr" data-qr data-k="b-qrimg"></div><div class="dx-coins" data-k="b-coins"><i></i><i></i><i></i><i></i></div></div>
+          <span class="dx-lien" data-k="b-lien"><img data-no-zoom src="../../../public/img/dicta-icone.svg" alt="">Dicta</span>
+          <span class="dx-declencheur"></span>
+        </div>
+        <div class="dx-vue" data-k="b-entrer">
+          <div class="dx-corps haut">
+            <img data-no-zoom class="dx-logo" src="../../../public/img/dicta-logo-clair.svg" alt="">
+            <p class="dx-h1">Votre démo est prête.</p>
+            <p class="dx-doux">Un catalogue d'exemple (peintre) et deux offres vous attendent. Indiquez votre courriel, puis dictez votre première visite.</p>
+            <p class="dx-etq">Votre courriel</p>
+            <div class="dx-champ actif"><span data-k="b-courriel"></span><i class="dx-curseur" data-k="b-curseur"></i></div>
+          </div>
+          <div class="dx-pied fin"><span class="dx-btn" data-k="b-commencer">Commencer</span></div>
+        </div>
+        <div class="dx-vue" data-k="b-offres">
+          <div class="dx-barre"><span>Mes offres</span><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+          <div class="dx-ruban"><span><b>Démo</b> · 7 jours restants</span><span class="dx-mini">Passer à l'essai</span></div>
+          <div class="dx-corps">
+            <p class="dx-sur">Offres</p>
+            <div class="dx-carte dx-offre neuve" data-k="b-neuve" hidden><b>Peinture du séjour</b><span class="dx-etat">Envoyée</span><span>Madame Modèle · Offre 3</span><span class="dx-prix">CHF 2’110.10</span></div>
+            <div class="dx-carte dx-offre"><b>Rafraîchissement du séjour</b><span class="dx-etat">Prête</span><span>Famille Exemple · Offre 2</span><span class="dx-prix">CHF 3’106.80</span></div>
+            <div class="dx-carte dx-offre"><b>Façade de la maison</b><span class="dx-etat">Prête</span><span>Monsieur Modèle · Offre 1</span><span class="dx-prix">CHF 8’496.65</span></div>
+          </div>
+          <div class="dx-onglets" data-barre="app" data-ici="0"></div>
+        </div>
+        <div class="dx-vue nuit" data-k="b-attente">
+          <div class="dx-anneau"><svg viewBox="0 0 100 100"><circle class="fond" cx="50" cy="50" r="42"/><circle class="trait" data-k="b-anneau" cx="50" cy="50" r="42"/></svg><img data-no-zoom src="../../../public/img/dicta-icone.svg" alt=""></div>
+          <ul class="dx-etapes">
+            <li data-k="b-e1"><i data-ic="coche"></i>Envoi de l'enregistrement</li><li data-k="b-e2"><i data-ic="coche"></i>Transcription de la dictée</li><li data-k="b-e3"><i data-ic="coche"></i>Lignes de l'offre</li>
+          </ul>
+        </div>
+        <div class="dx-vue" data-k="b-offre">
+          <div class="dx-barre"><span class="dx-retour"><i data-ic="retour"></i>Offres</span><span>Offre 3</span><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+          <div class="dx-ruban"><span><b>Démo</b> · 7 jours restants</span><span class="dx-mini">Passer à l'essai</span></div>
+          <div class="dx-corps serre">
+            <div class="dx-carte"><b>Madame Modèle</b><span>Rue du Test 4, 2800 Delémont</span></div>
+            <div class="dx-carte"><b>Peinture du séjour</b><span>Objet de l'offre</span></div>
+            <p class="dx-sur">Séjour</p>
+            <div class="dx-lignes">
+              <div class="dx-ligne" data-k="b-l0"><b>Peinture des murs, 2 couches</b><em>1’176.00</em><span>42 m² × 28.00</span></div>
+              <div class="dx-ligne" data-k="b-l1"><b>Peinture du plafond</b><em>576.00</em><span>18 m² × 32.00</span></div>
+              <div class="dx-ligne doute" data-k="b-l2"><b>Laquage de porte, 2 faces</b><em>200.00</em><span>1 pce × 200.00</span><p class="dx-verif"><span class="dx-jaune">À vérifier</span><span class="dx-mini sombre" data-k="b-juste">C'est juste</span></p></div>
+            </div>
+            <div class="dx-total"><span>Total TTC</span><b data-k="b-total">CHF 0.00</b></div>
+          </div>
+          <div class="dx-pied fin"><span class="dx-btn" data-k="b-generer">Générer l'offre</span></div>
+        </div>
+        <div class="dx-vue gris" data-k="b-pdf">
+          <div class="dx-barre"><span class="dx-retour"><i data-ic="retour"></i>Offre</span><span>Offre 3 · PDF</span><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+          <div class="dx-corps pdf">
+            <div class="dx-page" data-k="b-page">
+              <p class="p-ent">Démo Peintre</p>
+              <p class="p-adr">Madame Modèle<br>Rue du Test 4<br>2800 Delémont</p>
+              <p class="p-titre"><span>Offre n° 3</span> · Peinture du séjour</p>
+              <p class="p-tab">
+                <span><b>Désignation</b><i>Quantité</i><i>Prix</i><i>Montant</i></span>
+                <span><b>Peinture des murs, 2 couches</b><i>42 m²</i><i>28.00</i><i>1’176.00</i></span>
+                <span><b>Peinture du plafond</b><i>18 m²</i><i>32.00</i><i>576.00</i></span>
+                <span><b>Laquage de porte, 2 faces</b><i>1 pce</i><i>200.00</i><i>200.00</i></span>
+              </p>
+              <p class="p-tot"><span><b>Sous-total HT</b><i>1’952.00</i></span><span><b>TVA 8,1 %</b><i>158.11</i></span><span><b>Arrondi</b><i>-0.01</i></span><span><b>Total TTC</b><i>CHF 2’110.10</i></span></p>
+              <p class="p-sig"><span>L'entreprise</span><span>Bon pour accord</span></p>
+            </div>
+            <span class="dx-toast" data-k="b-toast"><i data-ic="coche"></i>Offre 3 envoyée</span>
+          </div>
+          <div class="dx-pied fin"><span class="dx-btn clair">Modifier</span><span class="dx-btn clair">Facturer</span><span class="dx-btn" data-k="b-envoyer"><i data-ic="avion"></i>Envoyer</span></div>
+        </div>
+        <div class="dx-voile" data-k="b-voile"></div>
+        <div class="dx-feuille" data-k="b-feuille">
+          <p class="dx-rec-haut"><span><i class="dx-point" data-k="b-point"></i>Enregistrement</span><span>Nouvelle offre</span></p>
+          <p class="dx-minuteur" data-k="b-minuteur">00:00</p>
+          <div class="dx-ondes" data-k="b-ondes"></div>
+          <div class="dx-conseil"><small>Conseil 2 sur 3</small><p>Puis pièce par pièce : les travaux, les surfaces, les quantités.</p></div>
+          <div class="dx-commandes">
+            <span class="dx-cmd"><i data-ic="croix"></i>Abandonner</span>
+            <span class="dx-stop"><i data-k="b-terminer"><u></u></i>Terminer</span>
+            <span class="dx-cmd"><i data-ic="pause"></i>Pause</span>
+          </div>
+        </div>
+        <i class="dx-rond" data-k="rond-b"></i><i class="dx-doigt" data-k="doigt-b"></i>
+      </div></div>
+
+      <p class="dx-bulle" data-k="bulle">Pour Madame Modèle, à Delémont. Dans le séjour : les murs, quarante-deux mètres carrés, deux couches. Le plafond, dix-huit mètres carrés. Une porte à laquer, environ deux cents francs.</p>
+      <div class="dx-cadenas" data-k="cadenas"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    </div>
+  </div>
+  <div class="dx-legende"><span class="dx-chip" data-k="chip"></span><p class="dx-phrase" data-k="phrase"></p></div>
+  <ol class="dx-lu">
+    <li data-qui="a" data-de="0" data-a="8.4">Vous créez la démo du client pendant le rendez-vous.</li>
+    <li data-qui="b" data-de="8.4" data-a="15.6">Le client scanne ce code avec l'appareil photo de son téléphone, puis tape son courriel.</li>
+    <li data-qui="b" data-de="15.6" data-a="22.9">Le client <span data-v="1">dicte</span> son offre, la <span data-v="2">vérifie</span> et l'<span data-v="3">envoie</span>.</li>
+    <li data-qui="a" data-de="22.9" data-a="28.1">Dicta rédige l'offre en quelques minutes. Au rendez-vous, montrez pendant ce temps l'offre d'exemple.</li>
+    <li data-qui="b" data-de="28.1" data-a="36.6" aria-hidden="true">Le client <span data-v="1">dicte</span> son offre, la <span data-v="2">vérifie</span> et l'<span data-v="3">envoie</span>.</li>
+    <li data-qui="a" data-de="36.6" data-a="40.5">Vous suivez les démos et les essais de vos clients.</li>
+    <li data-qui="a" data-de="40.5" data-a="44">Vous ne voyez jamais le contenu de leurs offres.</li>
+  </ol>
+</div>
+
+    </section>
+    <section class="tp-ecran" data-e hidden>
+      <h3>Ce que votre client y gagne</h3>
+      <p class="tp-fort">Parlez de son temps et de son argent. Chaque gain se montre pendant la démo.</p>
+      <ol class="tp-cartes">
+        <li><b>Du temps</b><span>Il dicte pendant la visite. Dicta rédige l'offre en quelques minutes, avec les prix de son catalogue.</span></li>
+        <li><b>Des offres en plus</b><span>Une offre vite faite peut partir le jour de la visite. Si des visites restent sans offre faute de temps, elles peuvent en recevoir une. Chaque offre envoyée est une chance de vendre.</span></li>
+        <li><b>De l'argent</b><span>Le temps qu'il passe à rédiger ses offres, il ne le facture à personne. Comptez avec lui ce que vaut le temps gagné, à son tarif horaire.</span></li>
+        <li><b>Des prix contrôlés</b><span>Dicta compare chaque prix dicté à son catalogue et lui montre l'écart avant l'envoi.</span></li>
+        <li><b>De la confiance</b><span>L'offre part en PDF à son en-tête, avec son logo. Sa voix et ses données sont traitées et stockées en Suisse, chez Infomaniak.</span></li>
+      </ol>
+      <p class="tp-note">Les phrases à dire et la calculette sont dans l'aide à la vente.</p>
+    </section>
+    <section class="tp-ecran" data-e hidden>
+      <h3>Le prix à annoncer</h3>
+      <ul class="tp-cartes tp-prix">
+        <li><b>Solo</b><em>CHF 44</em><span>par mois · 20 offres par mois</span></li>
+        <li><b>Équipe</b><em>CHF 88</em><span>par mois · 100 offres par mois</span></li>
+        <li><b>Sur mesure</b><em>sur appel</em></li>
+      </ul>
+      <p class="tp-lancement"><b>Prix de lancement</b>CHF 44 au lieu de CHF 55, CHF 88 au lieu de CHF 110, pour les 50 premiers abonnés. Le client garde ce prix tant qu'il reste abonné.</p>
+      <p class="tp-dire"><small>À dire</small><q>44 francs par mois, c'est moins qu'une heure de régie.</q></p>
+    </section>
+    <section class="tp-ecran" data-e hidden>
+      <h3>Faites-la d'abord vous-même</h3>
+      <p class="tp-fort">Un guide vous montre chaque geste : créer la démo, l'ouvrir, dicter, relire l'offre. Vous verrez ce que verra le client.</p>
+      <p class="tp-note">Cette démo d'entraînement ne compte ni dans vos démos ni dans vos clients.</p>
+      <p><span class="tp-lien">Vos questions</span></p>
+    </section>
+  </div>
+  <div class="tp-pied" data-pied="suivant"><button class="tp-btn" type="button" data-suivant>Suivant</button></div>
+  <div class="tp-pied" data-pied="fin" hidden><button class="tp-btn clair" type="button" data-debut>Plus tard</button><button class="tp-btn" type="button" data-debut>Faire ma démo d'entraînement</button></div>
+  <div class="tp-onglets" aria-hidden="true"><span class="ici">Mon suivi</span><span>Prospects</span><span>Clients</span><span>Mon espace</span><span>Plus</span></div>
+</div>
+<div class="saut" role="group" aria-label="Écrans de la bienvenue" data-saut="bienvenue"><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button></div>
+<p class="meta">Dans la maquette, les deux boutons du dernier écran ramènent au premier.</p>
+
+<article class="decision" data-code="V-2">
+  <header><span class="code">V-2</span></header>
+  <p class="question">Les cinq écrans, dans cet ordre (bienvenue, animation, gains du client, prix, à vous) :</p>
+  <p class="reco"><b>Ce qui sort de la bienvenue</b> « Ce que le client reçoit » (7 jours, 10 offres, catalogue du métier) passe dans « Vos questions ». « Ce qui fait la différence » se fond dans les gains 3 et 4.</p>
+  <div class="choix" role="group" aria-label="Réponse V-2"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="À revoir">À revoir (dis quoi)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-2"></textarea>
+</article>
+<article class="decision" data-code="V-3">
+  <header><span class="code">V-3</span></header>
+  <p class="question">Écran 3, les quatre gains du client :</p>
+  <p class="reco"><b>Relecteur XtraDev</b> « À corriger » au premier tour : « ce temps » laissait compter toute la rédaction, alors que la calculette compte le temps gagné. Corrigé. Au choix : « Des prix vérifiés » à la place de « contrôlés ».</p>
+  <div class="choix" role="group" aria-label="Réponse V-3"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="À revoir">À revoir (dis quoi)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-3"></textarea>
+</article>
+
+<h2 id="prix" data-toc="Prix de lancement">Le prix de lancement : trois décisions avant de dire « aujourd'hui »</h2>
+<p class="meta">Arrêté le 27.11 : Solo 44 francs pour 20 offres par mois, Équipe 88 pour 100, « Sur mesure » sur appel, 5 offres gratuites. Encore ouvert dans le chantier du site de vente : le prix plein et la durée du lancement.</p>
+<article class="decision" data-code="V-4">
+  <header><span class="code">V-4</span></header>
+  <p class="question">Le prix plein, celui que le lancement remplace :</p>
+  <p class="reco"><b>À savoir</b> 55 est ton hypothèse du 27.11, 110 est ma lecture (même remise de 20 %). Le juge du site de vente trouve que des prix barrés tirent l'impression haut de gamme vers le bas.</p>
+  <div class="choix" role="group" aria-label="Réponse V-4"><button type="button" data-r="A">A : 55 et 110, dits « au lieu de »</button><button type="button" data-r="B">B : « prix de lancement », sans dire le prix plein</button><button type="button" data-r="C">C : autres montants (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-4"></textarea>
+</article>
+<article class="decision" data-code="V-5">
+  <header><span class="code">V-5</span></header>
+  <p class="question">Jusqu'à quand vaut le prix de lancement ?</p>
+  <p class="reco"><b>Ma recommandation</b> A. Une date se dit en une phrase et se vérifie. Sans échéance (C), le commercial n'a aucune raison honnête de dire « aujourd'hui ».</p>
+  <div class="choix" role="group" aria-label="Réponse V-5"><button type="button" data-r="A">A : jusqu'à une date (écris-la)</button><button type="button" data-r="B">B : pour les premiers abonnés (écris combien)</button><button type="button" data-r="C">C : sans échéance pour l'instant</button></div>
+  <textarea rows="1" placeholder="La date, ou le nombre d'abonnés" aria-label="Commentaire V-5"></textarea>
+</article>
+<article class="decision" data-code="V-6">
+  <header><span class="code">V-6</span></header>
+  <p class="question">Celui qui s'abonne pendant le lancement garde son prix :</p>
+  <p class="reco"><b>Pourquoi la question compte</b> C'est la vraie raison de se décider vite. « Il garde 44 francs » pèse plus qu'une remise.</p>
+  <div class="choix" role="group" aria-label="Réponse V-6"><button type="button" data-r="A">A : tant qu'il reste abonné</button><button type="button" data-r="B">B : pendant 12 mois</button><button type="button" data-r="C">C : rien de promis</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-6"></textarea>
+</article>
+<article class="decision" data-code="V-7">
+  <header><span class="code">V-7</span></header>
+  <p class="question">Après la démo, pour un client amené par un commercial :</p>
+  <p class="reco"><b>Ma recommandation</b> B, si tu veux une vraie raison de signer au rendez-vous : un avantage que le site ne donne pas. Ta décision du 23.11 allait dans ce sens (le code du commercial donne un mois gratuit).</p>
+  <div class="choix" role="group" aria-label="Réponse V-7"><button type="button" data-r="A">A : 5 offres gratuites, comme sur le site</button><button type="button" data-r="B">B : un mois gratuit, réservé aux clients des commerciaux</button><button type="button" data-r="C">C : autre (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-7"></textarea>
+</article>
+
+<article class="decision" data-code="W-1">
+  <header><span class="code">W-1</span></header>
+  <p class="question">« Les 50 premiers abonnés » : le nombre, et ce qu'il compte.</p>
+  <p class="reco"><b>Ma recommandation</b> A. Un seul compteur, simple à dire. Il démarre à zéro le jour où le paiement existe. Dès ce jour, l'aide à la vente devra afficher les places restantes.</p>
+  <div class="choix" role="group" aria-label="Réponse W-1"><button type="button" data-r="A">A : 50, Solo et Équipe ensemble</button><button type="button" data-r="B">B : un autre nombre (commentaire)</button><button type="button" data-r="C">C : plutôt une date, dans 3 à 6 mois (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire W-1"></textarea>
+</article>
+<article class="decision" data-code="W-2">
+  <header><span class="code">W-2</span></header>
+  <p class="question">Ta question : la démo du commercial devient-elle le compte gratuit ?</p>
+  <p class="reco"><b>Ce que tu as répondu</b> « En démo la première ne coûte rien » : codé, et la règle vaut dans les deux cas ci-dessous. Tu n'as pas dit lequel. <b>Ma recommandation</b> A. Le code QR du commercial ouvre le même compte gratuit que le site : 5 offres après celle du rendez-vous, sans carte, sans limite de jours, avec le catalogue du métier et les offres d'exemple, et le client reste noté comme amené par lui. Un seul discours, plus de passage à l'essai, plus de démo supprimée. <b>Ce que ça coûte</b> La limite des 7 jours disparaît : seul le prix de lancement presse. L'écran de fin de démo, le mois gratuit et la suppression à 30 jours, déjà codés, sont à défaire.</p>
+  <div class="choix" role="group" aria-label="Réponse W-2"><button type="button" data-r="A">A : oui, un seul compte gratuit, ouvert par le site ou par le commercial</button><button type="button" data-r="B">B : la démo reste (7 jours, 10 offres), puis 5 offres gratuites</button><button type="button" data-r="C">C : autre (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire W-2"></textarea>
+</article>
+
+<h2 id="aide" data-toc="Aide à la vente">L'aide à la vente : compter, annoncer, conclure</h2>
+<p class="meta">La page que le commercial relit avant un rendez-vous. Ouvre les rubriques et bouge les curseurs : la calculette compte pour de bon. Deux rubriques neuves, trois objections neuves, le reste inchangé.</p>
+
+<div class="tp" data-tel="aide">
+  <div class="tp-barre"><span>‹ Plus</span><span class="tp-role">COMMERCIAL</span></div>
+  <div class="tp-corps">
+    <div class="tp-ecran">
+      <div><h4>Aide à la vente</h4><p class="tp-doux">À relire avant un rendez-vous</p></div>
+      <details>
+        <summary>La démo au rendez-vous</summary>
+        <ol>
+          <li>Demandez au client sa dernière offre : quel chantier, combien de temps pour la rédiger.</li>
+          <li>Créez la démo de son métier et montrez le code QR. Il le scanne avec l'appareil photo de son téléphone, tape son courriel, et sa démo s'ouvre.</li>
+          <li>Faites-lui dicter une pièce de ce chantier, sur son téléphone. Laissez-le faire seul.</li>
+          <li>Dicta rédige en quelques minutes. Pendant ce temps, montrez l'offre d'exemple et son PDF.</li>
+          <li>Ouvrez son offre avec lui : les lignes « À vérifier », le prix dicté comparé au catalogue.</li>
+          <li>Laissez-lui la démo, 7 jours et 10 offres. Notez le jour où vous le rappelez.</li>
+        </ol>
+      </details>
+      <details open>
+        <summary><span>Ce que le client y gagne<span class="neuf">nouveau</span></span></summary>
+        <div class="calc" data-calc>
+          <label><span>Ses offres par mois</span><b data-v="offres">20</b><input type="range" min="1" max="100" step="1" value="20" data-c="offres" aria-label="Ses offres par mois"></label>
+          <label><span>Minutes gagnées par offre</span><b data-v="minutes">30</b><input type="range" min="5" max="120" step="5" value="30" data-c="minutes" aria-label="Minutes gagnées par offre"></label>
+          <label><span>Son tarif horaire</span><b data-v="tarif">CHF 90</b><input type="range" min="40" max="200" step="5" value="90" data-c="tarif" aria-label="Son tarif horaire, en francs"></label>
+          <div class="calc-res" aria-live="polite"><span>Temps gagné par mois</span><strong data-r="temps">10 heures</strong><span>Ce que vaut ce temps</span><strong data-r="valeur">CHF 900</strong><span class="formule" data-r="formule">Dicta Solo : CHF 44 par mois</span></div>
+          <p class="tp-doux">Demandez-lui ses chiffres. Ceux de départ sont un exemple.</p>
+        </div>
+        <ol class="tp-cartes">
+          <li><b>Du temps</b><span>Il dicte pendant la visite. Dicta rédige l'offre en quelques minutes, avec les prix de son catalogue.</span><span class="montrer"><b>À montrer :</b> Le minuteur de sa dictée, puis l'heure d'arrivée de l'offre.</span></li>
+          <li><b>Des offres en plus</b><span>Une offre vite faite peut partir le jour de la visite. Si des visites restent sans offre faute de temps, elles peuvent en recevoir une. Chaque offre envoyée est une chance de vendre.</span><span class="montrer"><b>À montrer :</b> Son offre du jour, prête avant la fin du rendez-vous.</span></li>
+          <li><b>De l'argent</b><span>Le temps qu'il passe à rédiger ses offres, il ne le facture à personne. Comptez avec lui ce que vaut le temps gagné, à son tarif horaire.</span><span class="montrer"><b>À montrer :</b> La calculette, avec ses chiffres.</span></li>
+          <li><b>Des prix contrôlés</b><span>Dicta compare chaque prix dicté à son catalogue et lui montre l'écart avant l'envoi.</span><span class="montrer"><b>À montrer :</b> Dans son offre : le prix dicté à côté du prix du catalogue.</span></li>
+          <li><b>De la confiance</b><span>L'offre part en PDF à son en-tête, avec son logo. Sa voix et ses données sont traitées et stockées en Suisse, chez Infomaniak.</span><span class="montrer"><b>À montrer :</b> Le PDF de son offre et la page « Protection des données ».</span></li>
+        </ol>
+      </details>
+      <details>
+        <summary><span>Conclure<span class="neuf">nouveau</span></span></summary>
+        <ol>
+          <li>Refaites le calcul avec ses chiffres, sur votre téléphone.</li>
+          <li>Annoncez le prix : CHF 44 par mois pour 20 offres.</li>
+          <li>Dites que c'est le prix de lancement, réservé aux 50 premiers abonnés, et qu'il le garde tant qu'il reste abonné.</li>
+          <li>Proposez-lui de continuer tout de suite, par le bouton « Passer à l'essai » de sa démo.</li>
+          <li>S'il veut réfléchir : sa démo reste ouverte 7 jours. Notez le jour où vous le rappelez.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>Les objections</summary>
+        <dl>
+          <dt>« C'est combien ? »<span class="neuf">changé</span></dt><dd>CHF 44 par mois pour 20 offres. C'est le prix de lancement, au lieu de 55 : vous le gardez tant que vous restez abonné.</dd>
+          <dt>« C'est cher. »<span class="neuf">nouveau</span></dt><dd>Comptons ensemble : vos offres par mois, le temps gagné sur chacune, votre tarif horaire. Une heure de régie suffit à payer le mois.</dd>
+          <dt>« Je vais réfléchir. »<span class="neuf">nouveau</span></dt><dd>Votre démo reste ouverte 7 jours : dictez une vraie visite. Le prix de lancement est réservé aux 50 premiers abonnés.</dd>
+          <dt>« Où vont mes enregistrements ? »</dt><dd>Votre voix est transcrite et l'offre rédigée par l'IA d'Infomaniak, dans ses centres de données en Suisse. Selon Infomaniak, vos dictées ne sont ni conservées ni utilisées pour entraîner ses modèles.</dd>
+          <dt>« Et si elle se trompe ? »</dt><dd>Dans tous les tests effectués, 95 % des lignes rédigées sont correctes par rapport à ce qui a été dit. Une information absente vous est transmise.</dd>
+          <dt>« Je n'ai pas de catalogue. »</dt><dd>Vous pouvez facilement importer depuis vos dernières factures le catalogue de vos produits usuels.</dd>
+          <dt>« Mon client sera là pendant la visite. »</dt><dd>S'il parle pendant la dictée, il faut son accord. S'il refuse, dictez juste après, dans la voiture.</dd>
+        </dl>
+      </details>
+      <details>
+        <summary>Le message de démo</summary>
+        <p class="tp-doux">Inchangé.</p>
+      </details>
+    </div>
+  </div>
+  <div class="tp-onglets" aria-hidden="true"><span>Mon suivi</span><span>Prospects</span><span>Clients</span><span>Mon espace</span><span class="ici">Plus</span></div>
+</div>
+
+<article class="decision" data-code="V-8">
+  <header><span class="code">V-8</span></header>
+  <p class="question">La calculette et ses chiffres de départ (20 offres, 30 minutes gagnées par offre, 90 francs de l'heure) :</p>
+  <p class="reco"><b>À savoir</b> Ce sont les chiffres de la calculette du site de vente, pour que le commercial et le site disent la même chose. Les « 30 minutes » ne viennent d'aucune mesure. Au-dessus de 20 offres par mois, la calculette propose Équipe.</p>
+  <div class="choix" role="group" aria-label="Réponse V-8"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Autres chiffres">Autres chiffres de départ (commentaire)</button><button type="button" data-r="Sans calculette">Sans calculette</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-8"></textarea>
+</article>
+<article class="decision" data-code="V-9">
+  <header><span class="code">V-9</span></header>
+  <p class="question">« Conclure » et les trois objections neuves :</p>
+  <p class="reco"><b>Au choix, selon le relecteur</b> Répondre à « Je vais réfléchir » par la date de fin met de la pression : c'est honnête seulement si la date est arrêtée et tenue. « Une heure de régie suffit à payer le mois » vaut pour Solo, pas pour Équipe à 88 francs.</p>
+  <div class="choix" role="group" aria-label="Réponse V-9"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="À revoir">À revoir (dis quoi)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-9"></textarea>
+</article>
+
+<h2 id="questions" data-toc="Questions">Vos questions : ce qui change</h2>
+<div class="tableau"><table>
+<thead><tr><th>Question</th><th>Réponse</th><th>État</th></tr></thead>
+<tbody>
+<tr><td>Est-ce que j'ai un compte à moi ?</td><td>Votre espace sert aux démonstrations : ses PDF portent la mention « Démonstration » et rien ne part à un client. Pour votre propre activité, ouvrez un compte à part.</td><td>En attente du code de V-1 : absente de l'application.</td></tr>
+<tr><td>Combien ça coûte au client ?</td><td>CHF 44 par mois pour 20 offres, CHF 88 pour 100. Ce sont les prix de lancement, réservés aux 50 premiers abonnés.</td><td>Codée.</td></tr>
+<tr><td>Comment sait-on que le client vient de moi ?</td><td>Chaque client dont vous créez la démo reste noté comme amené par vous.</td><td>Codée. Ton texte validé, sorti de la bienvenue.</td></tr>
+<tr><td>Que reçoit le client ?</td><td>Une démo de 7 jours, avec 10 offres et le catalogue de son métier. Il scanne un code QR avec l'appareil photo de son téléphone, tape son courriel, et il dicte.</td><td>Codée. Ton texte validé, sorti de la bienvenue.</td></tr>
+<tr><td>Que se passe-t-il après les 7 jours ?</td><td>La démo se ferme. Le client peut passer à l'essai ou demander un appel. S'il ne passe pas à l'essai, sa démo est supprimée 30 jours plus tard.</td><td>Inchangée ; à revoir selon W-2.</td></tr>
+<tr><td>La dictée du rendez-vous compte-t-elle ?</td><td>Non. La première dictée d'une démo, celle où le client apprend le geste, ne compte pas dans ses 10 offres.</td><td>Codée.</td></tr>
+<tr><td colspan="3">Les sept autres questions du 27.11 restent telles quelles : douze questions en tout.</td></tr>
+</tbody></table></div>
+<article class="decision" data-code="V-10">
+  <header><span class="code">V-10</span></header>
+  <p class="question">« Comment suis-je payé ? », toujours absente :</p>
+  <p class="reco"><b>Décidé</b> 10 %, taux propre possible, sur les paiements arrivés, hors TVA. <b>Ouvert</b> La durée, le départ du commercial, le remboursement.</p>
+  <div class="choix" role="group" aria-label="Réponse V-10"><button type="button" data-r="A">A : attendre la règle complète</button><button type="button" data-r="B">B : écrire « 10 % des paiements de vos clients, hors TVA. Le détail est dans votre contrat. »</button><button type="button" data-r="C">C : autre texte (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-10"></textarea>
+</article>
+<article class="decision" data-code="V-11">
+  <header><span class="code">V-11</span></header>
+  <p class="question">« Qu'est-ce que je ne dois pas dire ? », avec une ligne de plus sur le prix :</p>
+  <p class="reco"><b>Texte proposé</b> « IA suisse » : l'IA tourne en Suisse, elle a été conçue ailleurs. « Sécurisé », « garanti » ou « 100 % » sans le fait qui va avec. « En un instant » : l'offre arrive en quelques minutes. « Seulement aujourd'hui » : le prix de lancement a une date de fin, dites cette date.</p>
+  <div class="choix" role="group" aria-label="Réponse V-11"><button type="button" data-r="A">A : l'ajouter aux questions</button><button type="button" data-r="B">B : toujours en attente</button><button type="button" data-r="C">C : autre texte (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-11"></textarea>
+</article>
+
+<h2 id="hier" data-toc="Déjà codé">Ce qui est déjà codé, à confirmer</h2>
+<p class="meta">Codé le 27.11 dans la copie de travail, sans commit. Ces deux points ne changent pas avec la version 2.</p>
+<article class="decision" data-code="V-12">
+  <header><span class="code">V-12</span></header>
+  <p class="question">Après le choix de son mot de passe, le commercial arrive sur la bienvenue de l'équipe (avant : dans l'assistant de son espace) :</p>
+  <div class="choix" role="group" aria-label="Réponse V-12"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="À revoir">À revoir (dis quoi)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-12"></textarea>
+</article>
+<article class="decision" data-code="V-13">
+  <header><span class="code">V-13</span></header>
+  <p class="question">L'écran de l'animation, comme sur le téléphone ci-dessus : sans en-tête ni menu au téléphone, 44 secondes, arrêt sur « Vous ne voyez jamais le contenu de leurs offres. » sans carte de fin :</p>
+  <div class="choix" role="group" aria-label="Réponse V-13"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="À revoir">À revoir (dis quoi)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-13"></textarea>
+</article>
+
+<h2 id="copier" data-toc="Copier">Récapitulatif à copier</h2>
+<div class="outils"><button type="button" id="b-copier">Copier le texte</button></div>
+<textarea id="texte" readonly aria-label="Texte à coller dans le chat"></textarea>
+</main>
+<script>
+// L'animation de la bienvenue d'un commercial (templates/admin/_animation_demo.html.twig, chantier onboarding,
+// lot 12). Chaque propriété est une fonction du temps t : pause, saut et reprise sont exacts. Elle démarre quand
+// elle est visible, se met en pause hors de l'écran, et montre une image fixe par partie si le téléphone demande
+// moins de mouvements. Les libellés des barres du bas reprennent ceux de templates/admin/_menu.html.twig.
+(function () {
+  'use strict';
+  var IC = {
+    suivi: '<path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/>',
+    fiche: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.5 1.7-2.3 3-2.3s2.4.8 3 2.3M15 10h3.5M15 13.5h2.5"/>',
+    gens: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.5c1.8.9 3 2.8 3 5"/>',
+    echange: '<path d="M5 8h13l-3-3M19 16H6l3 3"/>',
+    points: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/>',
+    doc: '<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>',
+    recu: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+    micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    avion: '<path d="M21 3L3 10.5l7 2.5 2.5 7z"/>',
+    coche: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    retour: '<path d="M14 6l-6 6 6 6"/>',
+    croix: '<path d="M6 6l12 12M18 6L6 18"/>',
+    pause: '<path d="M9 6v12M15 6v12" stroke-width="2.6"/>'
+  };
+  var BARRES = {
+    equipe: [['suivi', 'Mon suivi'], ['fiche', 'Prospects'], ['gens', 'Clients'], ['echange', 'Mon espace'], ['points', 'Plus']],
+    app: [['doc', 'Offres'], ['gens', 'Clients'], null, ['recu', 'Factures'], ['points', 'Plus']]
+  };
+  var ACTES = [0, 8.4, 15.6, 36.6, 44], T = 44;
+  var POSES = [7.4, 13.6, 31.4, 42.5];
+  var COURRIEL = 'j.roux@exemple.ch';
+  var VUES = {
+    'a-suivi': [[0, 1.45], [37.45, 99]], 'a-clients': [[1.45, 2.75]], 'a-nouvelle': [[2.75, 5.35]], 'a-qr': [[5.35, 37.45]],
+    'b-veille': [[0, 8.8]], 'b-camera': [[8.8, 11.05]], 'b-entrer': [[11.05, 14.25]], 'b-offres': [[14.25, 23.05], [37.1, 99]],
+    'b-attente': [[23.05, 28.2]], 'b-offre': [[28.2, 32.25]], 'b-pdf': [[32.25, 37.1]]
+  };
+  var TAPS = {
+    a: [['[data-k="a-suivi"] .dx-onglets > span:nth-child(3)', 1.3], ['[data-k="a-creer1"]', 2.6], ['[data-k="a-peintre"]', 4.0], ['[data-k="a-creer2"]', 5.2], ['[data-k="a-termine"]', 37.3]],
+    b: [['[data-k="b-lien"]', 10.9], ['[data-k="b-commencer"]', 14.1], ['[data-k="b-micro"]', 16.4], ['[data-k="b-terminer"]', 22.9], ['[data-k="b-juste"]', 30.6], ['[data-k="b-generer"]', 32.1], ['[data-k="b-envoyer"]', 34.0]]
+  };
+
+  function borne(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function seg(t, a, b) { return borne((t - a) / (b - a)); }
+  function eo(x) { return 1 - Math.pow(1 - x, 3); }
+  function eio(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function mix(a, b, k) { return a + (b - a) * k; }
+  function bosse(t, a, b) { return t <= a || t >= b ? 0 : Math.sin(Math.PI * (t - a) / (b - a)); }
+  function alea(n) { var x = Math.sin(n * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); }
+  function chf(x) { var s = x.toFixed(2).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '’') + '.' + s[1]; }
+  function deux(n) { return (n < 10 ? '0' : '') + n; }
+
+  function codeQr(el) {
+    var N = 25, c = [], i, j, s;
+    for (i = 0; i < N * N; i++) { c[i] = alea(i + 11) > 0.52 ? 1 : 0; }
+    function repere(x, y) {
+      for (i = -1; i < 8; i++) { for (j = -1; j < 8; j++) {
+        var X = x + i, Y = y + j; if (X < 0 || X >= N || Y < 0 || Y >= N) { continue; }
+        var dedans = i >= 0 && i <= 6 && j >= 0 && j <= 6;
+        c[Y * N + X] = dedans && (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4)) ? 1 : 0;
+      } }
+    }
+    repere(0, 0); repere(N - 7, 0); repere(0, N - 7);
+    s = '<svg viewBox="0 0 ' + N + ' ' + N + '" shape-rendering="crispEdges">';
+    for (j = 0; j < N; j++) { for (i = 0; i < N; i++) { if (c[j * N + i]) { s += '<rect x="' + i + '" y="' + j + '" width="1.03" height="1.03"/>'; } } }
+    el.innerHTML = s + '</svg>';
+  }
+
+  function Animation(racine) {
+    function q(s) { return racine.querySelector(s); }
+    function k(n) { return q('[data-k="' + n + '"]'); }
+    var scene = q('.dx-scene'), plan = k('plan'), jouer = q('.dx-jouer'), actes = racine.querySelectorAll('.dx-actes button');
+    var pied = q('.dx-legende'), bas = document.querySelector('.bas');
+    var chip = k('chip'), phrase = k('phrase'), legendes = Array.prototype.slice.call(racine.querySelectorAll('.dx-lu li'));
+    var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var t = 0, joue = false, dernier = 0, S = 1, decalage = 0, mobile = false, legende = -2, vu = false, pauseAuto = false, i;
+
+    Array.prototype.forEach.call(racine.querySelectorAll('[data-barre]'), function (b) {
+      var ici = +b.getAttribute('data-ici');
+      b.innerHTML = BARRES[b.getAttribute('data-barre')].map(function (e, n) {
+        if (!e) { return '<span class="dx-micro" data-k="b-micro"><i data-ic="micro"></i></span>'; }
+        return '<span' + (n === ici ? ' class="ici"' : '') + '><i data-ic="' + e[0] + '"></i>' + e[1] + '</span>';
+      }).join('');
+    });
+    Array.prototype.forEach.call(racine.querySelectorAll('[data-ic]'), function (e) { e.innerHTML = '<svg viewBox="0 0 24 24">' + IC[e.getAttribute('data-ic')] + '</svg>'; });
+    Array.prototype.forEach.call(racine.querySelectorAll('[data-qr]'), codeQr);
+    var ondes = k('b-ondes'), barres = [];
+    for (i = 0; i < 34; i++) { barres.push(ondes.appendChild(document.createElement('i'))); }
+    var bulle = k('bulle'), mots = bulle.textContent.trim().split(/ +/), cumul = 0, heures = [];
+    bulle.textContent = '';
+    mots = mots.map(function (m) {
+      var s = document.createElement('span'); s.textContent = m + ' '; bulle.appendChild(s);
+      heures.push(cumul); cumul += m.length + 2 + (/[.:]$/.test(m) ? 7 : /,$/.test(m) ? 3 : 0);
+      return s;
+    });
+    heures = heures.map(function (h) { return 17.2 + 5.1 * h / cumul; });
+
+    var vues = Object.keys(VUES).map(function (n) { return { el: k(n), iv: VUES[n] }; });
+    var ecrans = { a: k('ecran-a'), b: k('ecran-b') };
+    var taps = {};
+    ['a', 'b'].forEach(function (tel) { taps[tel] = TAPS[tel].map(function (d) { return { el: q(d[0]), t: d[1], c: [0, 0] }; }); });
+    function centre(el, base) { var x = el.offsetWidth / 2, y = el.offsetHeight / 2, n = el; while (n && n !== base) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return [x, y]; }
+    function reperer() { ['a', 'b'].forEach(function (tel) { taps[tel].forEach(function (n) { n.c = centre(n.el, ecrans[tel]); }); }); }
+
+    var E = {};
+    ['tel-a', 'tel-b', 'qui-a', 'qui-b', 'a-vide', 'a-demo', 'a-amenes', 'a-peintre', 'a-qrimg', 'b-qrimg', 'b-coins', 'b-lien', 'b-courriel', 'b-curseur', 'b-neuve',
+      'b-voile', 'b-feuille', 'b-point', 'b-minuteur', 'b-anneau', 'b-e1', 'b-e2', 'b-e3', 'b-l0', 'b-l1', 'b-l2', 'b-total', 'b-page', 'b-toast',
+      'doigt-a', 'rond-a', 'doigt-b', 'rond-b', 'cadenas'].forEach(function (n) { E[n] = k(n); });
+
+    function mesurer() {
+      var w = scene.clientWidth; if (!w) { return; }
+      mobile = w < 560; racine.classList.toggle('etroit', mobile);
+      var large = mobile ? 330 : 720, haut = mobile ? 470 : 580;
+      // La scène et sa légende tiennent au-dessus de la barre du bas de l'application, sans défilement.
+      if (bas) { haut = Math.max(320, Math.min(haut, window.innerHeight - bas.offsetHeight - scene.getBoundingClientRect().top - window.pageYOffset - pied.offsetHeight - 32)); }
+      S = Math.min(w / large, haut / 620); decalage = (w - large * S) / 2;
+      scene.style.height = Math.round(620 * S) + 'px';
+      dessiner(t);
+    }
+
+    function doigt(tel) {
+      var liste = taps[tel], el = E['doigt-' + tel], rond = E['rond-' + tel], o = 0, cible = -1, n, i;
+      for (i = 0; i < liste.length; i++) {
+        n = liste[i];
+        o = Math.max(o, seg(t, n.t - 0.9, n.t - 0.62) * (1 - seg(t, n.t + 0.3, n.t + 0.5)));
+        n.el.classList.toggle('dx-appui', t >= n.t - 0.03 && t < n.t + 0.2);
+        if (cible < 0 && t <= n.t + 0.5) { cible = i; }
+      }
+      if (cible < 0) { el.style.opacity = 0; rond.style.opacity = 0; return; }
+      n = liste[cible];
+      var avant = liste[cible - 1], de = avant && n.t - avant.t < 1.7 ? avant.c : [n.c[0] + 30, n.c[1] + 56];
+      var kd = eio(seg(t, n.t - 0.72, n.t - 0.12)), kr = seg(t, n.t, n.t + 0.5);
+      el.style.opacity = o;
+      el.style.transform = 'translate(' + mix(de[0], n.c[0], kd) + 'px,' + mix(de[1], n.c[1], kd) + 'px) scale(' + (1 - 0.2 * bosse(t, n.t - 0.1, n.t + 0.16)) + ')';
+      rond.style.opacity = t >= n.t ? (1 - kr) * 0.85 : 0;
+      rond.style.transform = 'translate(' + n.c[0] + 'px,' + n.c[1] + 'px) scale(' + (0.5 + 1.8 * kr) + ')';
+    }
+
+    function dessiner(t) {
+      var x, y, i, kk;
+      // La caméra : au téléphone, elle glisse d'un appareil à l'autre.
+      var cam = mobile ? mix(mix(30, 360, eio(seg(t, 8.4, 9.3))), 48, eio(seg(t, 36.6, 37.5))) : 0;
+      plan.style.transform = 'translate(' + (decalage - cam * S) + 'px,0) scale(' + S + ')';
+      var oA = mix(mix(1, 0.42, seg(t, 15.6, 16.2)), 1, seg(t, 36.4, 37));
+      var oB = mix(mix(mix(0.42, 1, seg(t, 8.2, 8.9)), 0.6, seg(t, 36.6, 37.2)), 1, seg(t, 40.5, 41));
+      var cloche = eio(seg(t, 8.7, 9.6)) * (1 - eio(seg(t, 10.9, 11.6)));
+      if (mobile) { oA = 1; oB = 1; cloche = 0; }
+      E['tel-a'].style.opacity = oA; E['tel-a'].style.transform = 'scale(' + mix(0.965, 1, (oA - 0.42) / 0.58) + ')';
+      E['tel-b'].style.opacity = oB; E['tel-b'].style.transform = 'translateX(' + (-22 * cloche) + 'px) rotate(' + (-5 * cloche) + 'deg) scale(' + mix(0.965, 1, (oB - 0.42) / 0.58) + ')';
+      E['qui-a'].style.opacity = mix(0.4, 1, (oA - 0.42) / 0.58); E['qui-b'].style.opacity = mix(0.4, 1, (oB - 0.42) / 0.58);
+
+      vues.forEach(function (v) {
+        kk = 0;
+        v.iv.forEach(function (iv) { if (t >= iv[0]) { kk = Math.max(kk, (iv[0] <= 0 ? 1 : eo(seg(t, iv[0], iv[0] + 0.32))) * (1 - seg(t, iv[1], iv[1] + 0.22))); } });
+        v.el.style.opacity = kk; v.el.style.visibility = kk > 0 ? 'visible' : 'hidden'; v.el.style.transform = 'translateX(' + ((1 - kk) * 14) + 'px)';
+      });
+
+      // Le téléphone du commercial.
+      E['a-peintre'].classList.toggle('choisi', t >= 4);
+      kk = eo(seg(t, 5.45, 6.15)); E['a-qrimg'].style.opacity = kk; E['a-qrimg'].style.transform = 'scale(' + mix(0.88, 1, kk) + ')';
+      E['a-vide'].style.opacity = 1 - seg(t, 37.55, 37.7);
+      kk = eo(seg(t, 37.7, 38.2)); E['a-demo'].style.opacity = kk; E['a-demo'].style.transform = 'translateY(' + ((1 - kk) * 10) + 'px)';
+      E['a-amenes'].textContent = t >= 38.6 ? '1' : '0'; E['a-amenes'].style.transform = 'scale(' + (1 + 0.3 * bosse(t, 38.6, 39.05)) + ')';
+      E['a-amenes'].style.color = t >= 38.6 && t < 40.3 ? '#C4552D' : '';
+
+      // Le téléphone du client : l'appareil photo, le courriel.
+      kk = eo(seg(t, 8.9, 10)); E['b-qrimg'].style.transform = 'scale(' + mix(0.5, 1, kk) + ') rotate(' + mix(-10, 2, kk) + 'deg)'; E['b-qrimg'].style.filter = 'blur(' + mix(2.5, 0, kk) + 'px)';
+      E['b-coins'].style.opacity = seg(t, 9.4, 9.7); E['b-coins'].style.transform = 'scale(' + mix(1.32, 1, eo(seg(t, 9.5, 10.15))) + ')';
+      kk = eo(seg(t, 10.15, 10.45)); E['b-lien'].style.opacity = kk; E['b-lien'].style.transform = 'translateY(' + ((1 - kk) * -8) + 'px)';
+      E['b-courriel'].textContent = COURRIEL.slice(0, Math.round(COURRIEL.length * seg(t, 11.7, 13.4)));
+      E['b-curseur'].style.opacity = Math.floor(t * 2.4) % 2 ? 1 : 0.15;
+      E['b-neuve'].hidden = t < 37.1;
+
+      // La dictée.
+      kk = eo(seg(t, 16.5, 16.95)) * (1 - seg(t, 22.98, 23.12));
+      E['b-voile'].style.opacity = kk; E['b-voile'].style.visibility = kk > 0 ? 'visible' : 'hidden';
+      E['b-feuille'].style.visibility = kk > 0 ? 'visible' : 'hidden'; E['b-feuille'].style.transform = 'translateY(' + ((1 - kk) * 100) + '%)';
+      E['b-point'].style.opacity = 0.45 + 0.55 * Math.abs(Math.sin(t * 3.1));
+      x = Math.floor(seg(t, 17, 22.9) * 19); E['b-minuteur'].textContent = '00:' + deux(x);
+      var souffle = seg(t, 17.05, 17.4) * (1 - seg(t, 22.4, 22.9)) * (0.4 + 0.6 * Math.abs(Math.sin(t * 2.3 + 1)));
+      for (i = 0; i < barres.length; i++) { barres[i].style.transform = 'scaleY(' + (0.08 + 0.92 * souffle * (0.2 + 0.8 * Math.abs(Math.sin(i * 0.9 + t * 7.3) * Math.cos(i * 0.37 - t * 4.1)))) + ')'; }
+      kk = eo(seg(t, 17, 17.3)) * (1 - seg(t, 22.9, 23.1)); bulle.style.opacity = kk; bulle.style.transform = 'translateY(' + ((1 - kk) * 8) + 'px)';
+      y = -1;
+      for (i = 0; i < mots.length; i++) { mots[i].style.opacity = seg(t, heures[i], heures[i] + 0.14); if (t >= heures[i]) { y = i; } }
+      for (i = 0; i < mots.length; i++) { mots[i].classList.toggle('courant', i === y && t < 22.5); }
+
+      // L'attente, l'offre, le PDF.
+      E['b-anneau'].style.strokeDashoffset = 263.9 * (1 - eio(seg(t, 23.2, 27.95)));
+      [['b-e1', 24.3], ['b-e2', 26.1], ['b-e3', 27.9]].forEach(function (e, n, tout) {
+        E[e[0]].classList.toggle('fait', t >= e[1]); E[e[0]].classList.toggle('encours', t < e[1] && (n === 0 || t >= tout[n - 1][1]));
+      });
+      for (i = 0; i < 3; i++) { kk = eo(seg(t, 28.45 + i * 0.28, 28.85 + i * 0.28)); E['b-l' + i].style.opacity = kk; E['b-l' + i].style.transform = 'translateY(' + ((1 - kk) * 8) + 'px)'; }
+      E['b-total'].textContent = 'CHF ' + chf(2110.1 * eo(seg(t, 29.2, 30.1)));
+      E['b-l2'].classList.toggle('confirme', t >= 30.6);
+      kk = eo(seg(t, 32.3, 32.8)); x = eio(seg(t, 34.15, 34.9));
+      E['b-page'].style.opacity = kk * (1 - seg(t, 34.6, 34.9));
+      E['b-page'].style.transform = 'translate(' + (64 * x) + 'px,' + ((1 - kk) * 40 - 250 * x) + 'px) rotate(' + (14 * x) + 'deg) scale(' + (mix(0.94, 1, kk) * (1 - 0.82 * x)) + ')';
+      kk = eo(seg(t, 34.7, 35)) * (1 - seg(t, 36.7, 37)); E['b-toast'].style.opacity = kk; E['b-toast'].style.transform = 'translateY(' + ((1 - kk) * 8) + 'px)';
+
+      doigt('a'); doigt('b');
+
+      kk = eo(seg(t, 40.7, 41.2)); E.cadenas.style.opacity = kk; E.cadenas.style.transform = 'scale(' + mix(0.4, 1, kk) + ')';
+
+      // La légende : les phrases de la liste lue par les lecteurs d'écran.
+      var n = -1;
+      for (i = 0; i < legendes.length; i++) { if (t >= +legendes[i].getAttribute('data-de') && t < +legendes[i].getAttribute('data-a')) { n = i; } }
+      if (n < 0 && t >= T) { n = legendes.length - 1; }
+      if (n !== legende) {
+        legende = n;
+        var li = legendes[n];
+        phrase.innerHTML = li ? li.innerHTML : '';
+        chip.textContent = li ? (li.getAttribute('data-qui') === 'a' ? E['qui-a'] : E['qui-b']).textContent : '';
+        chip.className = 'dx-chip' + (li && li.getAttribute('data-qui') === 'b' ? ' b' : '');
+        chip.style.visibility = li ? 'visible' : 'hidden';
+      }
+      if (legendes[n]) {
+        var de = +legendes[n].getAttribute('data-de'), a = +legendes[n].getAttribute('data-a');
+        kk = (de <= 0 ? 1 : seg(t, de, de + 0.3)) * (a >= T ? 1 : 1 - seg(t, a - 0.22, a));
+        phrase.style.opacity = kk; chip.style.opacity = kk;
+        var verbe = t < 28.1 ? 1 : t < 32.1 ? 2 : 3;
+        Array.prototype.forEach.call(phrase.querySelectorAll('[data-v]'), function (s) { s.classList.toggle('dit', +s.getAttribute('data-v') === verbe); });
+      }
+      for (i = 0; i < actes.length; i++) { actes[i].firstElementChild.style.setProperty('--k', seg(t, ACTES[i], ACTES[i + 1])); }
+    }
+
+    function etat() {
+      jouer.classList.toggle('lecture', joue);
+      jouer.setAttribute('aria-label', jouer.getAttribute(joue ? 'data-pause' : t >= T ? 'data-revoir' : 'data-lire'));
+    }
+    function tic(maintenant) {
+      if (!joue) { return; }
+      t += Math.min(0.1, (maintenant - dernier) / 1000); dernier = maintenant;
+      if (t >= T) { t = T; joue = false; etat(); }
+      dessiner(t);
+      if (joue) { requestAnimationFrame(tic); }
+    }
+    function lire() { if (joue) { return; } if (t >= T) { t = 0; } joue = true; dernier = performance.now(); etat(); requestAnimationFrame(tic); }
+    function arreter() { joue = false; etat(); }
+    function aller(x) { joue = false; t = Math.max(0, Math.min(T, x)); etat(); dessiner(t); }
+
+    jouer.addEventListener('click', function () { pauseAuto = false; if (joue) { arreter(); } else { lire(); } });
+    Array.prototype.forEach.call(actes, function (b, n) {
+      b.style.flexGrow = ACTES[n + 1] - ACTES[n];
+      b.addEventListener('click', function () { pauseAuto = false; if (reduit) { aller(POSES[n]); } else { t = ACTES[n]; dessiner(t); lire(); } });
+    });
+    if (window.ResizeObserver) { new ResizeObserver(mesurer).observe(scene); }
+    window.addEventListener('resize', mesurer);
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (es) {
+        var r = es[0].intersectionRatio;
+        if (r >= 0.55 && !reduit && (!vu || pauseAuto)) { vu = true; pauseAuto = false; lire(); }
+        if (r < 0.15 && joue) { pauseAuto = true; arreter(); }
+      }, { threshold: [0, 0.15, 0.55, 1] }).observe(scene);
+    }
+    reperer(); mesurer();
+    if (reduit) { aller(POSES[0]); }
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { reperer(); dessiner(t); }); }
+    return { aller: aller, lire: lire, arreter: arreter, duree: T, mesurer: mesurer, reperer: reperer };
+  }
+
+  window.dxAnimations = Array.prototype.map.call(document.querySelectorAll('[data-dx]'), Animation);
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  // Les téléphones : la bienvenue se parcourt écran par écran.
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tel="bienvenue"]'), function (tel) {
+    var ecrans = tel.querySelectorAll('[data-e]'), points = tel.querySelectorAll('.tp-points i'), rang = tel.querySelector('[data-rang]');
+    var sauts = document.querySelectorAll('[data-saut="bienvenue"] button'), corps = tel.querySelector('.tp-corps'), ici = 0;
+    function montrer(n) {
+      ici = (n + ecrans.length) % ecrans.length;
+      Array.prototype.forEach.call(ecrans, function (e, i) { e.hidden = i !== ici; });
+      Array.prototype.forEach.call(points, function (p, i) { p.className = i === ici ? 'ici' : ''; });
+      Array.prototype.forEach.call(sauts, function (b, i) { b.setAttribute('aria-pressed', i === ici ? 'true' : 'false'); });
+      rang.textContent = (ici + 1) + ' sur ' + ecrans.length;
+      tel.classList.toggle('cinema', ecrans[ici].hasAttribute('data-cinema'));
+      tel.querySelector('[data-pied="suivant"]').hidden = ici === ecrans.length - 1;
+      tel.querySelector('[data-pied="fin"]').hidden = ici !== ecrans.length - 1;
+      corps.scrollTop = 0;
+      var anim = (window.dxAnimations || [])[0];
+      if (anim) { if (ecrans[ici].hasAttribute('data-cinema')) { anim.mesurer(); anim.reperer(); } else { anim.arreter(); } }
+    }
+    tel.querySelector('[data-suivant]').addEventListener('click', function () { montrer(ici + 1); });
+    Array.prototype.forEach.call(tel.querySelectorAll('[data-debut]'), function (b) { b.addEventListener('click', function () { montrer(0); }); });
+    Array.prototype.forEach.call(sauts, function (b, i) { b.addEventListener('click', function () { montrer(i); }); });
+    montrer(0);
+  });
+
+  // La calculette : les chiffres du client, rien de mesuré.
+  function milliers(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '’'); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-calc]'), function (c) {
+    function lire(n) { return +c.querySelector('[data-c="' + n + '"]').value; }
+    function ecrire(sel, t) { c.querySelector(sel).textContent = t; }
+    function compter() {
+      var offres = lire('offres'), minutes = lire('minutes'), tarif = lire('tarif'), total = offres * minutes, h = Math.floor(total / 60), m = total % 60;
+      ecrire('[data-v="offres"]', offres); ecrire('[data-v="minutes"]', minutes); ecrire('[data-v="tarif"]', 'CHF ' + tarif);
+      ecrire('[data-r="temps"]', (h ? h + (h > 1 ? ' heures' : ' heure') : '') + (h && m ? ' ' : '') + (m || !h ? m + ' minutes' : ''));
+      ecrire('[data-r="valeur"]', 'CHF ' + milliers(total / 60 * tarif));
+      ecrire('[data-r="formule"]', offres <= 20 ? 'Dicta Solo : CHF 44 par mois' : 'Dicta Équipe : CHF 88 par mois');
+    }
+    Array.prototype.forEach.call(c.querySelectorAll('input'), function (i) { i.addEventListener('input', compter); });
+    compter();
+  });
+
+  // Les réponses de Xavier : gardées dans le navigateur, rassemblées pour le chat.
+  var REGLE = {
+    'V-1': 'A. Espace de démonstration confirmé, onglet « Ma démo ». À coder avec le chantier des commerciaux.',
+    'V-2': 'validé. Codé.', 'V-3': 'validé. Codé, avec un cinquième gain (ta remarque de V-8).',
+    'V-4': 'A. 55 et 110, dits « au lieu de ». Codé.',
+    'V-5': 'B. Les premiers abonnés ; le nombre reste à confirmer (W-1).',
+    'V-6': 'A. Il garde son prix tant qu\'il reste abonné. Codé dans les textes.',
+    'V-7': 'A. 5 offres gratuites, comme sur le site ; ta question est reprise en W-2.',
+    'V-8': 'validé. Codé, avec l\'argument « Des offres en plus ».', 'V-9': 'validé. Codé.',
+    'V-10': 'A. On attend la règle complète.', 'V-11': 'B. Toujours en attente.',
+    'V-12': 'validé.', 'V-13': 'validé.',
+    'W-1': '50 abonnés (« ça peut encore changer, mais allons là-dessus »). Solo et Équipe comptés ensemble : mon hypothèse.'
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.decision'), function (art) {
+    var r = REGLE[art.getAttribute('data-code')]; if (!r) { return; }
+    art.classList.add('reglee');
+    ['.choix', 'textarea', '.reco'].forEach(function (s) { var e = art.querySelector(s); if (e) { e.parentNode.removeChild(e); } });
+    var p = document.createElement('p'), b = document.createElement('b');
+    p.className = 'regle'; b.textContent = 'Réglé le 28.11\u00a0: '; p.appendChild(b); p.appendChild(document.createTextNode(r.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'))); art.appendChild(p);
+  });
+  var CLE = 'arrivee-commercial-v2c-2026-11-28', reponses = {};
+  try { reponses = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { reponses = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(reponses)); } catch (e) {} }
+  var decisions = Array.prototype.slice.call(document.querySelectorAll('.decision:not(.reglee)'));
+  function peindre(art) {
+    var v = reponses[art.getAttribute('data-code')] || {};
+    Array.prototype.forEach.call(art.querySelectorAll('.choix button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-r') === v.r ? 'true' : 'false'); });
+    if (v.r) { art.setAttribute('data-etat', v.r); } else { art.removeAttribute('data-etat'); }
+    var z = art.querySelector('textarea'); if (document.activeElement !== z) { z.value = v.n || ''; }
+  }
+  function texte() {
+    var l = ['Arrivée du commercial, version 2, choix restants, réponses du ' + new Date().toLocaleDateString('fr-CH')];
+    decisions.forEach(function (art) {
+      var c = art.getAttribute('data-code'), v = reponses[c] || {};
+      l.push('- ' + c + ' : ' + (v.r || 'sans réponse') + (v.n ? ' (' + v.n.replace(/\s+/g, ' ').trim() + ')' : ''));
+    });
+    return l.join('\n');
+  }
+  function bilan() { document.getElementById('texte').value = texte(); }
+  decisions.forEach(function (art) {
+    var c = art.getAttribute('data-code'); peindre(art);
+    art.querySelector('.choix').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-r]'); if (!b) { return; }
+      var v = reponses[c] || {}, r = b.getAttribute('data-r'); v.r = v.r === r ? null : r; reponses[c] = v; garder(); peindre(art); bilan();
+    });
+    var z = art.querySelector('textarea');
+    z.addEventListener('input', function () { var v = reponses[c] || {}; v.n = z.value; reponses[c] = v; garder(); bilan(); });
+  });
+  document.getElementById('b-copier').addEventListener('click', function () {
+    var zone = document.getElementById('texte'), b = this; zone.value = texte();
+    function fini() { b.textContent = 'Copié'; setTimeout(function () { b.textContent = 'Copier le texte'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(zone.value).then(fini, function () { zone.select(); document.execCommand('copy'); fini(); }); }
+    else { zone.select(); document.execCommand('copy'); fini(); }
+  });
+  bilan();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

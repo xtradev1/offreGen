@@ -26,6 +26,7 @@ use OffreGen\Audio\ValidateurAudio;
 use OffreGen\Compte\Activite;
 use OffreGen\Compte\Authentification;
 use OffreGen\Compte\Comptes;
+use OffreGen\Compte\CompteGratuit;
 use OffreGen\Compte\DemandesAppel;
 use OffreGen\Compte\DemandesEssai;
 use OffreGen\Compte\Demos;
@@ -307,6 +308,19 @@ final class Conteneur
         return $this->une(ArtisansEquipe::class, fn (): ArtisansEquipe => new ArtisansEquipe($this->base(), $this->depotEquipe(), $this->journalAdmin(), $this->horloge()));
     }
 
+    /** La création d'un compte gratuit par le client (chantier onboarding, lot 13, R4). */
+    public function comptesGratuits(): CompteGratuit
+    {
+        return $this->une(CompteGratuit::class, fn (): CompteGratuit => new CompteGratuit($this->base(), $this->liensAcces(), $this->artisans(), $this->depotEquipe(), $this->journalAdmin(), $this->horloge()));
+    }
+
+    /** L'adresse où arrivent les réponses au courriel de confirmation d'un compte gratuit : le contact de XtraDev (lot 13, R5). */
+    public function adresseDeContact(): string
+    {
+        $adresse = $this->parametre('COURRIELS_REPONSE_A');
+        return $adresse === '' ? 'info@xtradev.ch' : $adresse;
+    }
+
     public function liensAcces(): LiensAcces
     {
         return $this->une(LiensAcces::class, fn (): LiensAcces => new LiensAcces(
@@ -329,6 +343,13 @@ final class Conteneur
             $this->journal(), $this->nomApplication(), $this->parametre('APP_URL', 'http://localhost:8000'));
     }
 
+    /** Les courriels des comptes gratuits (onboarding, lot 13 b, R12) : à la création, puis à la première offre. */
+    public function bienvenueGratuite(): \OffreGen\Compte\BienvenueGratuite
+    {
+        return new \OffreGen\Compte\BienvenueGratuite($this->base(), $this->depotEquipe(), $this->liensAcces(), $this->messagerie(), $this->textes(),
+            $this->horloge(), $this->journal(), $this->nomApplication(), rtrim($this->parametre('APP_URL', 'http://localhost:8000'), '/'), $this->adresseDeContact());
+    }
+
     /** Le nom affiché dans les pages et les courriels. Dicta : choix de Xavier du 2026-11-18 (docs/identite/). */
     public function nomApplication(): string
     {
@@ -345,7 +366,25 @@ final class Conteneur
     {
         $compte = $this->artisans()->parId($artisanId);
         $offresMax = $compte['offres_max'] ?? null;
-        return $offresMax === null ? null : PlafondEssai::de($offresMax, $this->enregistrements(new Portee($artisanId))->recus(), ($compte['essai_fin'] ?? null) !== null);
+        if ($compte === null || $offresMax === null) {
+            return null;
+        }
+        // Un compte gratuit refuse la dictée avec la phrase du fichier des textes (lot 13, R7).
+        $refus = !CompteGratuit::est($compte) ? null
+            : ($offresMax === 1 ? $this->textes()->texte('cg.d.refus.un') : $this->textes()->texte('cg.d.refus', ['offres' => $offresMax]));
+        return PlafondEssai::de($offresMax, $this->enregistrements(new Portee($artisanId))->recus(), $compte['essai_fin'] !== null, $refus);
+    }
+
+    /**
+     * Le ruban et la page des formules d'un compte gratuit (lot 13, R6 et R7) ; null pour tout autre compte.
+     *
+     * @return array{offres: int, restantes: int, epuise: bool}|null
+     */
+    public function etatCompteGratuit(int $artisanId): ?array
+    {
+        $compte = $this->artisans()->parId($artisanId);
+        $plafond = $compte === null || !CompteGratuit::est($compte) ? null : $this->plafondEssai($artisanId);
+        return $plafond === null ? null : ['offres' => $plafond->offresMax, 'restantes' => $plafond->restantes, 'epuise' => $plafond->epuise()];
     }
 
     public function offres(Portee $p): DepotOffres
@@ -511,6 +550,11 @@ final class Conteneur
             $twig->addFunction(new TwigFunction('essai', function (): ?PlafondEssai {
                 $id = $this->garde()->artisanCourant();
                 return $id === null ? null : $this->plafondEssai($id);
+            }));
+            // Le ruban du compte gratuit et le micro qui mène aux formules (lot 13, R6 et R7). Null pour tout autre compte.
+            $twig->addFunction(new TwigFunction('compte_gratuit', function (): ?array {
+                $id = $this->garde()->artisanCourant();
+                return $id === null ? null : $this->etatCompteGratuit($id);
             }));
             // Les mots des écrans selon l'activité du compte connecté (Compte\Activite) ; sans session, le Bâtiment.
             $twig->addFunction(new TwigFunction('activite', fn (): Activite => $this->activiteCourante()));

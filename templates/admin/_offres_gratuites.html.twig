@@ -1,0 +1,3 @@
+{# Les offres d'un compte gratuit, dans le suivi et la liste des clients (chantier onboarding, lot 13, R8) :
+   « 2 offres sur 5, la dernière le 07.11.2026 ». Variables : dictees, offres_max, derniere (date UTC ou null). #}
+{{- dictees }} offre{{ dictees > 1 ? 's' : '' }} sur {{ offres_max }}{% if derniere is not null %}, la dernière le {{ derniere|jour }}{% endif -%}

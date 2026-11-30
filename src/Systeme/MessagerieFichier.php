@@ -21,13 +21,17 @@ final class MessagerieFichier implements MessagerieMiseEnForme
     }
 
     /** Les deux versions dans un même fichier, comme elles partent : le texte d'abord, le HTML ensuite. */
-    public function envoyerMisEnForme(string $destinataire, string $sujet, string $texte, string $html): void
+    public function envoyerMisEnForme(string $destinataire, string $sujet, string $texte, string $html, ?string $repondreA = null): void
     {
+        if ($repondreA !== null && filter_var($repondreA, FILTER_VALIDATE_EMAIL) === false) {
+            throw new \InvalidArgumentException("Adresse de réponse invalide : $repondreA");
+        }
         $limite = '=_dicta_' . bin2hex(random_bytes(8));
         $this->ecrire(
             $destinataire,
             $sujet,
-            "MIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"$limite\"\r\n\r\n"
+            ($repondreA === null ? '' : "Reply-To: $repondreA\r\n")
+            . "MIME-Version: 1.0\r\nContent-Type: multipart/alternative; boundary=\"$limite\"\r\n\r\n"
             . "--$limite\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n$texte\r\n"
             . "--$limite\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n$html\r\n"
             . "--$limite--\r\n",

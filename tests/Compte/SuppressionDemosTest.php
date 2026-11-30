@@ -31,7 +31,7 @@ final class SuppressionDemosTest extends TestCase
         $this->dossiers->effacer();
     }
 
-    /** @return array{supprimees: int, erreurs: int} */
+    /** @return array{supprimees: int, gratuits: int, erreurs: int} */
     private function supprimer(): array
     {
         return Monde::conteneur(new MockClock('2026-11-07 10:00:00', 'UTC'), $this->dossiers->env())->suppressionDemos()->supprimer();
@@ -78,7 +78,7 @@ final class SuppressionDemosTest extends TestCase
         $pdo->exec("INSERT INTO journal_connexion (artisan_id, courriel_essaye, ip, reussi, quand) VALUES ($a, 'a@exemple.ch', '127.0.0.1', 1, '2026-10-01 00:00:00')");
         $pdo->exec("INSERT INTO journal_admin (acteur_id, artisan_id, geste, quand) VALUES ({$this->jeu->b}, $a, 'demo_creee', '2026-10-01 00:00:00')");
 
-        self::assertSame(['supprimees' => 1, 'erreurs' => 0], $this->supprimer());
+        self::assertSame(['supprimees' => 1, 'gratuits' => 0, 'erreurs' => 0], $this->supprimer());
 
         self::assertFalse(self::valeur("SELECT 1 FROM artisan WHERE id = $a"));
         self::assertSame([], $this->restes($a));
@@ -94,12 +94,12 @@ final class SuppressionDemosTest extends TestCase
     public function testRienAvantTrenteJoursNiPourUnEssaiNiPourUneDemonstrationPartagee(): void
     {
         $this->demo($this->jeu->a, '2026-10-08 10:01:00');
-        self::assertSame(['supprimees' => 0, 'erreurs' => 0], $this->supprimer());
+        self::assertSame(['supprimees' => 0, 'gratuits' => 0, 'erreurs' => 0], $this->supprimer());
         // Démonstration partagée : pas de date de fin.
         $this->demo($this->jeu->a, null);
         // Essai : plus une démo, même avec une ancienne date.
         BaseDeTest::pdo()->exec("UPDATE artisan SET demo = 0, demo_fin = '2026-09-01 00:00:00', offres_max = 10 WHERE id = {$this->jeu->b}");
-        self::assertSame(['supprimees' => 0, 'erreurs' => 0], $this->supprimer());
+        self::assertSame(['supprimees' => 0, 'gratuits' => 0, 'erreurs' => 0], $this->supprimer());
         self::assertSame(2, (int) self::valeur("SELECT COUNT(*) FROM artisan WHERE id IN ({$this->jeu->a}, {$this->jeu->b})"));
     }
 
@@ -107,7 +107,48 @@ final class SuppressionDemosTest extends TestCase
     {
         $this->demo($this->jeu->a, '2026-09-01 00:00:00');
         BaseDeTest::pdo()->exec("UPDATE artisan SET role = 'commercial' WHERE id = {$this->jeu->a}");
-        self::assertSame(['supprimees' => 0, 'erreurs' => 0], $this->supprimer());
+        self::assertSame(['supprimees' => 0, 'gratuits' => 0, 'erreurs' => 0], $this->supprimer());
+    }
+
+    /**
+     * R9 du lot 13 (G-6 A, Xavier, 2026-11-28) : un compte gratuit dont aucun mot de passe n'a été choisi part 30 jours
+     * après sa création, avec tout ce qui lui appartient. L'horloge est au 2026-11-07 10:00 UTC.
+     */
+    public function testUnCompteGratuitSansMotDePassePartTrenteJoursApresSaCreation(): void
+    {
+        $a = $this->jeu->a;
+        $pdo = BaseDeTest::pdo();
+        $gratuit = static fn (int $id, string $cree, int $enAttente): int|false => $pdo->exec(
+            "UPDATE artisan SET demo = 0, demo_fin = NULL, offres_max = 5, essai_fin = NULL, compte_gratuit_le = '$cree', acces_en_attente = $enAttente WHERE id = $id",
+        );
+        // 29 jours et 23 heures : gardé.
+        $gratuit($a, '2026-10-08 10:01:00', 1);
+        self::assertSame(['supprimees' => 0, 'gratuits' => 0, 'erreurs' => 0], $this->supprimer());
+        // Un mot de passe choisi : gardé, même vieux.
+        $gratuit($a, '2026-09-01 00:00:00', 0);
+        self::assertSame(['supprimees' => 0, 'gratuits' => 0, 'erreurs' => 0], $this->supprimer());
+        // Un membre invité qui n'a pas encore choisi le sien n'est pas un compte gratuit.
+        $gratuit($a, '2026-09-01 00:00:00', 1);
+        $pdo->exec("UPDATE artisan SET role = 'commercial' WHERE id = $a");
+        self::assertSame(['supprimees' => 0, 'gratuits' => 0, 'erreurs' => 0], $this->supprimer());
+        $pdo->exec("UPDATE artisan SET role = NULL WHERE id = $a");
+
+        // 30 jours après, sans mot de passe : supprimé, audio compris ; l'autre compte n'a rien perdu.
+        $gratuit($a, '2026-10-08 09:59:00', 1);
+        mkdir($this->dossiers->racine . "/audio/$a", 0700, true);
+        file_put_contents($this->dossiers->racine . "/audio/$a/{$this->jeu->uuid['a']}.m4a", 'audio');
+        self::assertSame(['supprimees' => 0, 'gratuits' => 1, 'erreurs' => 0], $this->supprimer());
+        self::assertFalse(self::valeur("SELECT 1 FROM artisan WHERE id = $a"));
+        self::assertSame([], $this->restes($a));
+        self::assertFileDoesNotExist($this->dossiers->racine . "/audio/$a/{$this->jeu->uuid['a']}.m4a");
+        self::assertNotSame([], $this->restes($this->jeu->b));
+    }
+
+    /** R2 du lot 13 : un compte préparé que le client n'a jamais ouvert reste une démo, supprimée comme elles. */
+    public function testUnComptePrepareJamaisOuvertPartCommeUneDemo(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE artisan SET demo = 1, offres_max = 5, demo_fin = '2026-10-08 09:59:00' WHERE id = {$this->jeu->a}");
+        self::assertSame(['supprimees' => 1, 'gratuits' => 0, 'erreurs' => 0], $this->supprimer());
     }
 
     private static function valeur(string $sql): mixed

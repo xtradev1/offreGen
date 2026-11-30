@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+{% set sans_ruban = true %}
+
+{# Les formules (chantier onboarding, lot 13, R7 ; G-5 et H-1 de Xavier, 2026-11-28). Ouverte par le ruban d'un compte
+   gratuit, et par le micro quand ses offres sont utilisées : le titre dit alors ce qui s'est passé. Les boutons
+   « Choisir Solo » et « Choisir Équipe » (textes cg.d.solo.bouton, cg.d.equipe.bouton) attendent le paiement (tâche
+   Origin 469) : aucune route de paiement n'existe, ils ne sont pas rendus. La phrase des 50 premiers et les « au lieu
+   de » s'éteignent avec le prix de lancement (FormulesControleur::PRIX_DE_LANCEMENT).
+   Lot 13 b, R14 (Q-4 de Xavier, 2026-11-30 : « ils ont l'impression d'acheter quelque chose ») : chaque carte liste ce
+   qu'elle contient, les cinq points communs compris, et Sur mesure s'ajoute aux deux formules. #}
+{% block titre %}{{ texte('cg.d.titre') }} · {{ nom_application }}{% endblock %}
+{% block entete %}{{ texte('cg.d.titre') }}{% endblock %}
+{% block ecran_classe %} gris{% endblock %}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/formules.css') }}">{% endblock %}
+
+{% macro inclus() %}
+  <li>{{ texte('cg.d.inclus.suisse') }}</li>
+  <li>{{ texte('cg.d.inclus.dictee', {minutes: duree_max_secondes // 60}) }}</li>
+  <li>{{ texte('cg.d.inclus.pdf') }}</li>
+  <li>{{ texte('cg.d.inclus.qr') }}</li>
+  <li>{{ texte('cg.d.inclus.exemples') }}</li>
+{% endmacro %}
+
+{% block contenu %}
+  {% if epuise %}
+    <h2 class="formules-titre">{{ offres == 1 ? texte('cg.d.titre.fin.un') : texte('cg.d.titre.fin', {offres: offres}) }}</h2>
+    <p>{{ offres == 1 ? texte('cg.d.texte.fin.un') : texte('cg.d.texte.fin') }}</p>
+  {% endif %}
+  <div class="formules">
+    {% for f in formules %}
+      <section class="card formule" aria-labelledby="formule-{{ f.cle }}">
+        <h3 id="formule-{{ f.cle }}">{{ texte('cg.d.' ~ f.cle ~ '.nom') }}</h3>
+        <p class="muted">{{ texte('cg.d.' ~ f.cle ~ '.pour') }}</p>
+        <p class="formule-prix"><b>{{ texte('cg.d.prix', {prix: lancement ? f.lancement : f.plein}) }}</b>{% if lancement %} <span class="muted">{{ texte('cg.d.avant', {plein: f.plein}) }}</span>{% endif %}</p>
+        <p class="formule-quota">{{ texte('cg.d.' ~ f.cle ~ '.offres') }}</p>
+        <ul class="formule-inclus">
+          <li>{{ texte('cg.d.' ~ f.cle ~ '.comptes') }}</li>
+          {{ _self.inclus() }}
+        </ul>
+      </section>
+    {% endfor %}
+    <section class="card formule" aria-labelledby="formule-mesure">
+      <h3 id="formule-mesure">{{ texte('cg.d.mesure.nom') }}</h3>
+      <p class="muted">{{ texte('cg.d.mesure.pour') }}</p>
+      <p class="formule-prix"><b>{{ texte('cg.d.mesure.prix') }}</b></p>
+      <ul class="formule-inclus">
+        <li>{{ texte('cg.d.mesure.comptes') }}</li>
+        <li>{{ texte('cg.d.mesure.offres') }}</li>
+        {{ _self.inclus() }}
+      </ul>
+      <a class="btn" href="/demander-un-appel">{{ texte('cg.d.mesure.bouton') }}</a>
+    </section>
+  </div>
+  <p class="muted">{% if lancement %}{{ texte('cg.d.lancement') }} {% endif %}{{ texte('cg.d.engagement') }}</p>
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar">
+    <a class="btn" href="/demander-un-appel">{{ texte('cg.d.appel') }}</a>
+    <a class="btn primary" href="/">{{ texte('cg.d.mesoffres') }}</a>
+  </div>
+{% endblock %}

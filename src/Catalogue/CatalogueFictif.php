@@ -22,7 +22,7 @@ final class CatalogueFictif
         'sanitaire' => 'Sanitaire',
         'menuisier' => 'Menuisier',
         'sols' => 'Poseur de sols',
-        'paysagiste' => 'Jardinier, paysagiste',
+        'paysagiste' => 'Paysagiste',
         'autre' => 'Autre métier',
         // Prestations (décision de Xavier du 2026-11-22) : leur activité est fixée par Compte\Activite::duMetier.
         'informatique' => 'Informatique',

@@ -37,8 +37,17 @@ final class AdminControleur
     public const GUIDE_EQUIPE = 'guide_equipe';
     /** La démo d'entraînement du guide reste à créer : à usage unique (entrainementACreer). */
     public const ENTRAINEMENT_A_CREER = 'entrainement_a_creer';
-    /** Les trois écrans de bienvenue d'un commercial (O11 de Xavier). */
-    public const ECRANS_BIENVENUE = 3;
+    /**
+     * Les écrans de bienvenue d'un commercial : trois à l'origine (O11 de Xavier), cinq depuis le lot 12 du chantier
+     * onboarding (l'animation d'une démo en 2, les gains du client en 3, le prix à annoncer en 4).
+     */
+    public const ECRANS_BIENVENUE = 5;
+
+    /**
+     * La calculette de l'aide à la vente : les chiffres de départ, donnés comme un exemple (aucun temps gagné par
+     * offre n'est mesuré ; mêmes chiffres que la calculette du site de vente), et le plafond de la formule Solo.
+     */
+    public const CALCULETTE = ['offres' => 20, 'minutes' => 30, 'tarif' => 90, 'solo_max' => 20];
 
     public function __construct(private readonly Conteneur $c)
     {
@@ -53,19 +62,25 @@ final class AdminControleur
         return new RedirectResponse($this->role()->accueil(), 303);
     }
 
-    /** Un des trois écrans de bienvenue (O11) ; ?ecran=1 à 3. Toujours rouvrable depuis l'aide à la vente. */
+    /** Un des écrans de bienvenue, ?ecran=1 à ECRANS_BIENVENUE. Toujours rouvrable depuis l'aide à la vente. */
     public function bienvenue(Request $requete): Response
     {
         $ecran = max(1, min(self::ECRANS_BIENVENUE, $requete->query->getInt('ecran', 1)));
-        $nom = (string) ($this->c->artisans()->parId($this->acteur())['entreprise'] ?? '');
+        $nom = trim((string) ($this->c->artisans()->parId($this->acteur())['entreprise'] ?? ''));
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
         return $this->page('admin/bienvenue.html.twig', [
             'actif' => 'suivi',
             'titre' => 'Bienvenue',
             'ecran' => $ecran,
             'total' => self::ECRANS_BIENVENUE,
-            'prenom' => explode(' ', trim($nom))[0],
+            'prenom' => explode(' ', $nom)[0],
             'jours' => Demos::JOURS,
             'offres' => Demos::OFFRES,
+            // L'animation (écran 2) dessine le suivi du membre : son nom, le mois et le jour courants.
+            'membre' => $nom,
+            'mois' => self::mois($maintenant),
+            'jour' => $maintenant->setTimezone(new \DateTimeZone('Europe/Zurich'))->format('d.m.Y'),
+            'jour_long' => self::enMots($maintenant, 'EEEE d MMMM'),
         ]);
     }
 
@@ -164,13 +179,13 @@ final class AdminControleur
         if ($finGuide) {
             $requete->getSession()->remove(self::GUIDE_EQUIPE);
         }
-        $mois = new \IntlDateFormatter('fr_CH', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'Europe/Zurich', null, 'LLLL');
         return $this->page('admin/suivi.html.twig', [
             'actif' => 'suivi',
             'titre' => $this->role() === Role::Commercial ? 'Mon suivi' : 'Suivi',
-            'mois' => mb_convert_case((string) $mois->format($maintenant), MB_CASE_TITLE),
+            'mois' => self::mois($maintenant),
             'appels' => $this->aRappeler($maintenant),
             'demos' => $demos,
+            'gratuits' => array_map(static fn (array $g): array => $g + ['metier_nom' => self::metier($g)], $this->c->depotEquipe()->comptesGratuits($this->portee())),
             'chiffres' => $this->c->depotEquipe()->chiffres($this->acteur()),
             'guide' => $this->entrainementACreer(),
             'fin_guide' => $finGuide,
@@ -240,6 +255,33 @@ final class AdminControleur
             'jours' => Demos::JOURS,
             'offres' => Demos::OFFRES,
             'message' => self::messageDemo($this->c->nomApplication(), '[le lien de la démo]'),
+            'calculette' => self::CALCULETTE,
+        ]);
+    }
+
+    /**
+     * « Vos questions » (chantier onboarding, lot 12) : ce qu'un commercial demande en arrivant. La page montre toutes
+     * les questions du fichier des textes (q.1.q, q.2.q, …) : en ajouter une n'y demande que ses deux textes.
+     */
+    public function questions(): Response
+    {
+        $textes = $this->c->textes();
+        $nombre = 0;
+        while (isset($textes->tous()['q.' . ($nombre + 1) . '.q'])) {
+            $nombre++;
+        }
+        return $this->page('admin/questions.html.twig', [
+            'actif' => 'plus',
+            'titre' => $textes->texte('q.titre'),
+            'nombre' => $nombre,
+            'variables' => [
+                'jours' => Demos::JOURS,
+                'offres' => Demos::OFFRES,
+                'par_jour' => Demos::PAR_JOUR,
+                'arrivee' => Demos::ENTRAINEMENTS_D_ARRIVEE,
+                'par_mois' => Demos::ENTRAINEMENTS_PAR_MOIS,
+                'gardee' => Demos::JOURS_GARDEE,
+            ],
         ]);
     }
 
@@ -305,9 +347,10 @@ final class AdminControleur
     /** @param array{metier: string, metier_saisi: string, entreprise: string, courriel: string}|null $saisie */
     public function demoNouvelle(?array $saisie = null, ?string $erreur = null, int $code = 200): Response
     {
+        // Hors démo d'entraînement, le commercial prépare un compte gratuit (lot 13, R2).
         return $this->page('admin/demo_nouvelle.html.twig', [
             'actif' => 'artisans',
-            'titre' => 'Nouvelle démo',
+            'titre' => $this->entrainementACreer() ? 'Nouvelle démo' : $this->c->textes()->texte('cg.e.titre'),
             // Les métiers sous leur activité : Bâtiment, Extérieur, Prestations (Compte\Activite, 2026-11-22).
             'groupes' => Activite::grouper(CatalogueFictif::libelles()),
             'saisie' => $saisie ?? ['metier' => '', 'metier_saisi' => '', 'entreprise' => '', 'courriel' => ''],
@@ -349,10 +392,11 @@ final class AdminControleur
     {
         $demo = $this->demo((int) $p['id']);
         $lien = $this->c->liensAcces()->emettreDemo($demo['id'], LiensAcces::DEMO_QR);
-        // Sa démo d'entraînement : « Ouvrir la démo sur cet appareil » devient un formulaire POST (le lien en GET
-        // n'écrit rien ; revue du 2026-11-22), et le guide y montre son étape 4.
+        // Sa démo d'entraînement : « Ouvrir la démo sur cet appareil » est un formulaire POST (le lien en GET n'écrit
+        // rien ; revue du 2026-11-22), et le guide y montre son étape 4. Un compte gratuit préparé n'a pas ce bouton : le
+        // client le crée sur son téléphone (lot 13, R3 ; G-2).
         $entrainement = ($this->c->depotEquipe()->demo($demo['id'])['entrainement'] ?? 0) === 1;
-        return $this->page('admin/demo_prete.html.twig', ['actif' => 'artisans', 'titre' => $demo['entreprise'], 'compte' => $demo, 'metier' => self::metier($demo), 'lien' => $lien, 'qr' => QrLien::svg($lien),
+        return $this->page('admin/demo_prete.html.twig', ['actif' => 'artisans', 'titre' => $demo['entreprise'], 'compte' => $demo, 'metier' => self::metier($demo), 'qr' => QrLien::svg($lien),
             'entrainement' => $entrainement, 'lien_chemin' => (string) parse_url($lien, PHP_URL_PATH), 'guide' => $entrainement && $this->guideEquipe()]);
     }
 
@@ -509,6 +553,18 @@ final class AdminControleur
             'moi' => $this->acteur(),
             'erreur' => $erreur,
         ], $code);
+    }
+
+    /** Le mois en toutes lettres, au calendrier de Zurich : « Novembre ». */
+    private static function mois(\DateTimeInterface $date): string
+    {
+        return mb_convert_case(self::enMots($date, 'LLLL'), MB_CASE_TITLE);
+    }
+
+    /** Une date en français, au calendrier de Zurich, selon un motif ICU (« LLLL », « EEEE d MMMM »). */
+    private static function enMots(\DateTimeInterface $date, string $motif): string
+    {
+        return (string) (new \IntlDateFormatter('fr_CH', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'Europe/Zurich', null, $motif))->format($date);
     }
 
     /** @param array<string, mixed> $vars */

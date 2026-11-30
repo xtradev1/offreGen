@@ -160,14 +160,15 @@ final class ArtisansEquipeTest extends TestCase
         $plein = $this->creer('plein@exemple.ch', 'Toiture Pleine', false);
         BaseDeTest::pdo()->exec("UPDATE artisan SET offres_max = NULL WHERE id = $plein");
         $essais = (string) $chef->get('/admin/artisans?type=essais')->getContent();
-        self::assertStringContainsString('Entreprise B <i class="badge role">Essai</i>', $essais);
+        // Sans mois gratuit, c'est un compte gratuit (lot 13, R6).
+        self::assertStringContainsString('Entreprise B <i class="badge role">Compte gratuit</i>', $essais);
         self::assertStringNotContainsString('Sanitaire Durand', $essais);
         self::assertStringNotContainsString('Toiture Pleine', $essais);
         $comptes = (string) $chef->get('/admin/artisans?type=comptes')->getContent();
         self::assertStringContainsString('Toiture Pleine <i class="badge role">Compte</i>', $comptes);
         self::assertStringNotContainsString('Entreprise B', $comptes);
         self::assertStringNotContainsString('Sanitaire Durand', $comptes);
-        self::assertStringContainsString('Essai · ', (string) $chef->get("/admin/artisans/{$this->jeu->b}")->getContent());
+        self::assertStringContainsString('Compte gratuit · ', (string) $chef->get("/admin/artisans/{$this->jeu->b}")->getContent());
         $cherche = (string) $chef->get('/admin/artisans?q=sanit')->getContent();
         self::assertStringContainsString('Sanitaire Durand', $cherche);
         self::assertStringNotContainsString('Entreprise B', $cherche);

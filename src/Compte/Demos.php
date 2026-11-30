@@ -20,6 +20,10 @@ use Psr\Clock\ClockInterface;
  */
 final class Demos
 {
+    /**
+     * Offres d'une démo d'entraînement. Un compte gratuit préparé reçoit les siennes (CompteGratuit::OFFRES) ; les
+     * textes du commercial citent encore ce nombre (lot 14 du chantier onboarding).
+     */
     public const OFFRES = 10;
     public const JOURS = 7;
     /** Offres d'un essai ouvert depuis une démo, en plus de celles déjà dictées pendant la démo. */
@@ -103,7 +107,8 @@ final class Demos
         }
         $adresse = 'demo-' . bin2hex(random_bytes(8)) . '@demo.invalid';
         return $this->base->transaction(function () use ($p, $metier, $metierSaisi, $entreprise, $courriel, $adresse, $maintenant, $entrainement): int {
-            $this->comptes->creer($adresse, $entreprise, true, null, self::OFFRES, $metier, $metierSaisi === '' ? null : $metierSaisi);
+            // Hors démo d'entraînement, le compte gratuit que le client créera (lot 13, R2) : ses offres dès la préparation.
+            $this->comptes->creer($adresse, $entreprise, true, null, $entrainement ? self::OFFRES : CompteGratuit::OFFRES, $metier, $metierSaisi === '' ? null : $metierSaisi);
             $id = $this->artisans->parCourriel($adresse)['id'] ?? throw new \LogicException('Démo créée introuvable.');
             $this->depot->poserDemo($id, $p->acteurId, $maintenant, $maintenant->modify('+' . self::JOURS . ' days'), $courriel);
             if ($entrainement) {

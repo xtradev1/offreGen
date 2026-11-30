@@ -32,6 +32,25 @@ final class Textes
         return strtr($texte, $remplacements);
     }
 
+    /**
+     * Le texte sans balise ni échappement, pour un courriel (Systeme\Courriel échappe sa version HTML) ou un message
+     * d'erreur que le gabarit échappe. Seul le gras est retiré : un texte avec un lien n'a rien à faire ici.
+     *
+     * @param array<string, string|int> $variables
+     */
+    public function enClair(string $id, array $variables = []): string
+    {
+        $texte = str_replace(['<b>', '</b>'], '', $this->tous()[$id] ?? throw new \OutOfBoundsException("Texte inconnu : $id"));
+        if (str_contains($texte, '<')) {
+            throw new \LogicException("Le texte $id porte du HTML : il ne se lit pas en clair.");
+        }
+        $remplacements = [];
+        foreach ($variables as $cle => $valeur) {
+            $remplacements['{' . $cle . '}'] = (string) $valeur;
+        }
+        return strtr($texte, $remplacements);
+    }
+
     /** @return array<string, string> */
     public function tous(): array
     {

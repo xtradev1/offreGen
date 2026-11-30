@@ -163,3 +163,63 @@ Ordre : 0, 1, 1bis, puis 2, 3, 4, 5, 6, 7, 8. Les lots 9 et 10 attendent des ch
 - Administration (`2026-11-19_admin-comptes`) : ligne de reprise des lots 6 et 7 dans son `ETAT.md`, écrite au premier commit de code de ce chantier. Exigence pour B3 : la table des paiements note le taux du commercial à l'arrivée du paiement.
 - Support (`2026-11-21_support`) : la route de « Aide et questions » débloque le lot 10. Le passage de `role` à `equipe_membre` (T5) touche `Role` et `PorteeEquipe`, que les lots 6 à 8 lisent : relire au début du lot 6 si son code est arrivé sur la branche.
 - `public/js/app.js` et `public/css/app.css` restent intouchés (modifiés par d'autres sessions) : le guide vit dans `guide.js` et `guide.css`.
+
+## Lot 12 : arrivée du commercial, version 2 (2026-11-27)
+
+Ajouté après coup, sur la demande de Xavier du 27.11. Fait en code, en attente de ses réponses (`MAQUETTE-arrivee-commercial.html`).
+
+- Arrivée : après la connexion ou le choix du mot de passe, un commercial qui n'a pas vu la bienvenue y arrive (`src/Http/Arrivee.php`, `ConnexionControleur`, `MotDePasseControleur`).
+- Bienvenue en cinq écrans (`AdminControleur::ECRANS_BIENVENUE`, `templates/admin/bienvenue.html.twig`) : l'animation en 2 (`_animation_demo.html.twig`, `animation-demo.css`, `animation-demo.js`), les arguments en 4.
+- « Vos questions » : `/admin/questions`, `templates/admin/questions.html.twig`, entrée dans « Plus », liens depuis la bienvenue et l'aide à la vente. Une question de plus : deux textes `q.N.q` et `q.N.r`.
+- Aide à la vente : rubrique « Ce qui fait la différence », avec « À montrer ».
+- Textes : `c.an.*`, `c.v*.*`, `q.*` dans `config/textes-onboarding.json`.
+- Tests : `AnimationDemoTest`, `QuestionsEquipeTest`, deux tests de l'arrivée et les numéros d'écran dans `ArriveeCommercialTest`.
+- Reste après les réponses de Xavier : appliquer ses choix de texte, commit, déploiement sur le test, recette sur iPhone avec un vrai courriel d'accès.
+
+## Lot 13 : le compte gratuit ouvert par un commercial (2026-11-28)
+
+Décidé par Xavier le 28.11 (« la démo devient créer un compte free »), maquette `MAQUETTE-compte-gratuit.html`, réponses G-1 à G-8 dans `ETAT.md`. Les textes des écrans sont dans `TEXTES-compte-gratuit.md` (relus par le relecteur XtraDev) : ils se copient tels quels dans `config/textes-onboarding.json`.
+
+### Règles
+
+- **R1, 5 offres en tout.** Un compte gratuit reçoit `CompteGratuit::OFFRES = 5` dictées, celle du rendez-vous comprise (Xavier, 28.11 : « 5 gratuit et c'est tout »). La règle « première dictée offerte » du même soir est retirée : `Demos::OFFERTES`, `Demos::comptees()`, leur emploi dans `Conteneur::plafondEssai` et dans les gabarits `admin/suivi`, `admin/artisan`, `admin/artisans`, la question `q.12`, le libellé « première offre faite » de l'animation et `PremiereOfferteTest`.
+- **R2, le commercial prépare.** `/admin/demos/nouvelle` hors démo d'entraînement : titre « Nouveau compte gratuit », « Courriel du client », bouton « Préparer le compte ». Le compte préparé reste techniquement une démo (`demo = 1`, adresse fabriquée, `demo_fin` à 7 jours) tant que le client ne l'a pas ouvert ; jamais ouvert, il est supprimé par `SuppressionDemos` comme aujourd'hui.
+- **R3, l'écran du code QR.** Sous-titre « Compte gratuit · métier », texte F. Le lien « Ouvrir la démo sur cet appareil » ne reste que pour la démo d'entraînement (G-2).
+- **R4, le client crée son compte.** `GET /d/{jeton}` d'un compte préparé : écran A, avec le nom de la personne qui a présenté Dicta, le métier, les liens `/conditions` et `/protection-des-donnees`. `POST /d/{jeton}` : le courriel (tapé, ou déjà saisi par le commercial) ne doit appartenir à aucun compte, sinon 422 et le message du fichier de textes. Dans une transaction : `courriel` = le courriel tapé, `demo = 0`, `demo_fin = NULL`, `offres_max = CompteGratuit::OFFRES`, `cree_par` et `apporte_par` gardés, journal `compte_gratuit_cree`. La session s'ouvre, le client arrive sur ses offres. La démo d'entraînement d'un membre garde tout son parcours actuel.
+- **R5, le courriel de confirmation (G-1 A, G-3).** Après la réponse : le courriel B, avec un lien de premier accès (7 jours, une fois) pour choisir le mot de passe, la réponse dirigée vers l'adresse de contact de XtraDev. Si le site n'envoie pas de courriels : le choix du mot de passe s'ouvre tout de suite, comme dans `DemoControleur::passer`. « Mot de passe oublié » doit marcher pour un compte qui n'a encore choisi aucun mot de passe.
+- **R6, le ruban.** Un compte à plafond total, sans mois gratuit et hors démo, est un compte gratuit, qu'il vienne d'un commercial ou de l'administration : ruban « Compte gratuit · n offres restantes » (textes C), bouton « Voir les formules » vers `/formules`. Le ruban de la démo ne sert plus qu'à la démo d'entraînement.
+- **R7, les formules et la fin (G-5).** Page `/formules` (compte connecté) : les deux formules et la phrase du prix de lancement (textes D), « Demander un appel », « Voir mes offres ». Quand les 5 offres sont utilisées, la même page porte le titre « Vous avez utilisé vos 5 offres gratuites » ; toucher le micro y mène, et le refus de l'import dit la phrase du fichier de textes. Le bouton « Choisir ma formule » attend le paiement (tâche Origin 469) : il n'est pas rendu tant qu'aucune route de paiement n'existe. Corriger et envoyer une offre restent possibles au plafond : un test le prouve.
+- **R8, le suivi du commercial.** Un compte gratuit qu'il a amené reste dans son suivi et dans sa liste de clients, avec « n offres sur 5, la dernière le … ». Les libellés dessinés par l'animation de la bienvenue suivent les vrais écrans (`AnimationDemoTest` fait foi).
+- **R9, la garde (G-6 A), première moitié.** Un compte gratuit dont aucun mot de passe n'a été choisi est supprimé 30 jours après sa création, par le passage de nuit qui supprime déjà les démos. La règle des 12 mois sans connexion vient au lot 14.
+- **R10, ce qui ne bouge pas.** La démo d'entraînement (trois, puis une par mois), « Offrir des offres », le mois gratuit et « Passer à l'essai » (devenus inatteignables pour un client : retirés au lot 14), les rappels de fin de démo (ils ne trouvent plus de démo de client).
+
+### Preuves attendues
+
+- Tests écrits avant le code, par règle ; un test de non-régression pour la démo d'entraînement.
+- Suite complète et `vendor/bin/phpstan analyse` verts ; `TextesOnboardingTest` vert (identifiants appelés, typographie).
+- Parcours au navigateur sur le serveur local : préparer, scanner, créer, dicter jusqu'au plafond, page des formules.
+
+### Lot 14, ensuite
+
+Les 33 textes du commercial qui parlent encore de démo, de 7 jours et de 10 offres (aide à la vente, questions, bienvenue), passés par le relecteur ; la garde de 12 mois avec son courriel 30 jours avant ; le retrait du code mort (mois gratuit, passage à l'essai, rappels, écran de fin de démo pour un client) ; le chiffre 4 des conditions et la page Protection des données ; les données d'exemple effacées à l'abonnement (G-8 A, avec le paiement).
+
+## Lot 13 b : retouches après la deuxième version du parcours (2026-11-30)
+
+Décidé par Xavier le 30.11 sur `MAQUETTE-parcours-compte-gratuit.html` (Q-1 à Q-7, réponses dans `ETAT.md`). Les textes sont ceux du prototype, passés trois fois par le relecteur XtraDev ; ce qui en change ici repasse par lui.
+
+### Règles
+
+- **R11, les offres d'exemple partent à la création (Q-2 A).** Dans la transaction de `CompteGratuit::creer` : factures des offres d'exemple, offres d'exemple, clients d'exemple sans offre effacés, par les méthodes du passage à l'essai (`effacerDesOffresExemple`, `effacerExemples`, `effacerExemplesSansOffre`). Le catalogue garde ses lignes et ses prix d'exemple : ils chiffrent la première offre. La première offre dictée porte le numéro 1.
+- **R12, deux courriels (Q-1, revu par Xavier le 30.11 au soir : « que ça fasse un mail direct. Et une fois que le gars a fait sa première offre, il reçoit un deuxième mail »).** Le premier part dès la création (prototype m1b) : créer son mot de passe, lien de premier accès (7 jours, une fois). Le second part à la première offre, par la passe de chaque minute de `bin/traiter-file` (`artisan.premiere_offre_courriel_le`) : sans mot de passe créé, il le redemande (prototype m1) ; mot de passe créé, il mène à l'offre (« Voir mon offre »). Aucun délai d'attente. Le courriel « offre prête » ne part ni à un compte sans mot de passe, ni pour la première offre d'un compte gratuit. Le site qui n'envoie pas de courriels ouvre le choix du mot de passe tout de suite. La phrase du registre du commerce attend le lot de la mise en route.
+- **R13, la fenêtre de la dernière offre (Q-3).** La page d'une offre d'un compte gratuit dont les offres sont utilisées ouvre une fois (`artisan.fin_gratuite_vue_le`) la fenêtre du bas du prototype (d5) : « C'était votre dernière offre gratuite », la phrase des offres gardées, Solo et son prix (prix de lancement s'il est allumé), « Voir les formules » vers `/formules`, « Plus tard » vers la même offre. Sans JavaScript.
+- **R14, les cartes des formules (Q-4).** `/formules` montre trois cartes : Solo, Équipe, Sur mesure. Chacune : sa phrase « pour », son quota, sa liste (le nombre de comptes, puis les cinq points communs : données en Suisse, dictée jusqu'à 30 minutes, offre en PDF à votre en-tête, facture avec QR-facture, lignes et prix d'exemple pour votre métier). Sur mesure : « Parlons-en », « Le nombre de comptes qu'il vous faut », « Le nombre d'offres qu'il vous faut » (ajout de Xavier), « Réserver un appel » vers `/demander-un-appel`. Les cinq points existent dans le code (vérifié le 30.11 : `DUREE_MAX_SECONDES` 1800, `Facture\QrFacture`, PDF de l'offre, `CatalogueFictif` pour 13 métiers, hébergement Infomaniak).
+- **R16, une dictée en échec est rendue** (Xavier, 30.11 : « Toute offre qui n'est pas allée jusqu'au bout de la démarche, on la rend »). Le plafond ne compte pas les imports en échec (`DepotEnregistrements::recus`), pour tous les comptes à plafond.
+- **R17, 10 offres au plus pour un compte gratuit** (Xavier, 30.11 : « limiter à 10 »). À la création : 5, plus les offres déjà offertes par le commercial, 10 au plus (8 offertes avant : 10 ; 3 : 8). Après : « Offrir des offres » par un commercial s'arrête à 10 en tout. L'administration n'a pas cette limite.
+- **R18, retouches de texte** (Xavier, 30.11) : le singulier quand le compte n'a qu'une offre (« votre offre gratuite ») ; « En francs suisses. TVA en sus dès l'assujettissement. » sous les formules (Xavier : « il paye hors TVA. Et puis dès que la TVA s'ajoute, ben, j'ajouterai les éléments ») ; pas de numéro de téléphone dans la signature (« pour l'instant, je veux pas ») ; le métier « Paysagiste » au lieu de « Jardinier, paysagiste ».
+- **Sans code pour l'instant.** Q-5 (portée des codes, tâche Origin 641, après l'appel Payrexx 568), Q-6 A (comportement actuel, rien à faire), Q-7 A (arrêt de l'abonnement à l'année : conditions et paiement), la bascule « À l'année », le titre « Vous avez chiffré », la mise en route par le registre (lot suivant).
+
+### Preuves attendues
+
+- Tests écrits avant le code, par règle ; migration additive (`bienvenue_le`, `fin_gratuite_vue_le`) ; suite complète, `phpstan` et `TextesOnboardingTest` verts.
+- Les deux courriels lus dans `var/` (version texte et HTML), puis relus par le relecteur XtraDev.
+- Parcours au navigateur : créer, dicter, recevoir le courriel, dicter jusqu'à la 5e offre, la fenêtre, les formules.

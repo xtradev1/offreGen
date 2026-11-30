@@ -52,15 +52,20 @@ final class ArriveeCommercialTest extends TestCase
     private function demo(Navigateur $nina, bool $entrainement, bool $champSeul = false): array
     {
         if ($entrainement && !$champSeul) {
-            $nina->get('/admin/bienvenue?ecran=3');
+            $nina->get('/admin/bienvenue?ecran=5');
             self::assertSame(303, $nina->post('/admin/bienvenue/vue', ['suite' => 'guide'])->getStatusCode());
         }
         $nina->get('/admin/demos/nouvelle');
         $champs = ['metier' => 'peintre', 'metier_saisi' => '', 'entreprise' => '', 'courriel' => ''] + ($entrainement ? ['entrainement' => '1'] : []);
         self::assertSame(303, $nina->post('/admin/demos', $champs)->getStatusCode());
         $id = (int) BaseDeTest::ligne('SELECT id FROM artisan WHERE demo = 1 ORDER BY id DESC LIMIT 1')['id'];
-        // Démo de prospect : le lien complet ; démo d'entraînement : le formulaire POST vers son chemin.
-        self::assertSame(1, preg_match('#(?:https://exemple\.test)?(/d/[A-Za-z0-9_-]{43})#', (string) $nina->get("/admin/artisans/$id/qr")->getContent(), $m));
+        // Démo d'entraînement : le formulaire POST vers son chemin, sur la page du code. Compte gratuit préparé : la page du
+        // code n'écrit plus le lien (lot 13, G-2), il se lit dans le message.
+        $page = (string) $nina->get("/admin/artisans/$id/qr")->getContent();
+        if (!str_contains($page, 'data-ouvrir-entrainement')) {
+            $page = (string) $nina->post("/admin/artisans/$id/message", [])->getContent();
+        }
+        self::assertSame(1, preg_match('#(?:https://exemple\.test)?(/d/[A-Za-z0-9_-]{43})#', $page, $m));
         return [$id, $m[1] ?? ''];
     }
 
@@ -70,8 +75,8 @@ final class ArriveeCommercialTest extends TestCase
         self::assertSame('/admin/bienvenue', $nina->get('/admin')->headers->get('Location'));
         $un = (string) $nina->get('/admin/bienvenue')->getContent();
         self::assertStringContainsString("Bienvenue dans l'équipe, Nina", $un);
-        self::assertStringContainsString('7 jours, avec 10 offres', (string) $nina->get('/admin/bienvenue?ecran=2')->getContent());
-        self::assertStringContainsString('Faire ma démo d\'entraînement', (string) $nina->get('/admin/bienvenue?ecran=3')->getContent());
+        self::assertStringContainsString('Ce que votre client y gagne', (string) $nina->get('/admin/bienvenue?ecran=3')->getContent());
+        self::assertStringContainsString('Faire ma démo d\'entraînement', (string) $nina->get('/admin/bienvenue?ecran=5')->getContent());
         self::assertSame('/admin/suivi?guide=depart', $nina->post('/admin/bienvenue/vue', ['suite' => 'guide'])->headers->get('Location'));
         self::assertNotNull(BaseDeTest::ligne("SELECT guide_equipe_le FROM artisan WHERE id = {$this->jeu->a}")['guide_equipe_le']);
         self::assertSame('/admin/suivi', $nina->get('/admin')->headers->get('Location'));
@@ -99,7 +104,7 @@ final class ArriveeCommercialTest extends TestCase
         // Les trois d'arrivée, pas une de plus ce mois-ci.
         $this->demo($nina, true);
         $this->demo($nina, true);
-        $nina->get('/admin/bienvenue?ecran=3');
+        $nina->get('/admin/bienvenue?ecran=5');
         $nina->post('/admin/bienvenue/vue', ['suite' => 'guide']);
         $nina->get('/admin/demos/nouvelle');
         $refus = $nina->post('/admin/demos', ['metier' => 'peintre', 'metier_saisi' => '', 'entreprise' => '', 'courriel' => '', 'entrainement' => '1']);
@@ -116,7 +121,7 @@ final class ArriveeCommercialTest extends TestCase
         $nina = $this->navigateur('a@exemple.ch', '127.0.0.1', $horloge);
         // Les trois d'arrivée datent de septembre : une en novembre.
         $this->demo($nina, true);
-        $nina->get('/admin/bienvenue?ecran=3');
+        $nina->get('/admin/bienvenue?ecran=5');
         $nina->post('/admin/bienvenue/vue', ['suite' => 'guide']);
         $nina->get('/admin/demos/nouvelle');
         $refus = $nina->post('/admin/demos', ['metier' => 'peintre', 'metier_saisi' => '', 'entreprise' => '', 'courriel' => '', 'entrainement' => '1']);
@@ -222,5 +227,40 @@ final class ArriveeCommercialTest extends TestCase
         $nina2->get('/');
         BaseDeTest::pdo()->exec("UPDATE artisan SET role = NULL WHERE id = {$this->jeu->a}");
         self::assertSame(404, $nina2->post('/retour-espace', [])->getStatusCode());
+    }
+
+    public function testApresSaConnexionLeCommercialArriveSurLaBienvenueTantQuIlNeLAPasVue(): void
+    {
+        $nina = $this->navigateur(null);
+        self::assertSame('/admin/bienvenue', $nina->connecter('a@exemple.ch')->headers->get('Location'));
+        $nina->get('/admin/bienvenue?ecran=5');
+        self::assertSame(303, $nina->post('/admin/bienvenue/vue', [])->getStatusCode());
+        // Bienvenue vue : son espace, comme tout autre compte.
+        self::assertSame('/', $this->navigateur(null)->connecter('a@exemple.ch')->headers->get('Location'));
+        // Un artisan, puis un modérateur qui n'a jamais vu de bienvenue : leur espace.
+        self::assertSame('/', $this->navigateur(null)->connecter('b@exemple.ch')->headers->get('Location'));
+        BaseDeTest::pdo()->exec("UPDATE artisan SET role = 'moderateur', guide_equipe_le = NULL WHERE id = {$this->jeu->b}");
+        $moderateur = $this->navigateur(null);
+        self::assertSame('/', $moderateur->connecter('b@exemple.ch')->headers->get('Location'));
+    }
+
+    public function testApresLeChoixDeSonMotDePasseLeCommercialArriveSurLaBienvenue(): void
+    {
+        $n = $this->navigateur(null);
+        $n->get('/mot-de-passe/oubli');
+        $n->post('/mot-de-passe/oubli', ['courriel' => 'a@exemple.ch']);
+        $n->c->apresReponse()->executer();
+        $lien = null;
+        foreach ($this->dossiers->courriels() as $f) {
+            if (preg_match('#https://exemple\.test(/mot-de-passe/[A-Za-z0-9_-]{43})\b#', (string) file_get_contents($f), $m) === 1) {
+                $lien = $m[1];
+            }
+        }
+        self::assertNotNull($lien);
+        $n->get($lien);
+        $reponse = $n->post($lien, ['mot_de_passe' => 'Un-mot-de-passe-de-test-27', 'confirmation' => 'Un-mot-de-passe-de-test-27']);
+        self::assertSame(303, $reponse->getStatusCode());
+        self::assertSame('/admin/bienvenue', $reponse->headers->get('Location'));
+        self::assertStringContainsString("Bienvenue dans l'équipe, Nina", (string) $n->get('/admin/bienvenue')->getContent());
     }
 }

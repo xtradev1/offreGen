@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrivée du commercial : ce qui est codé, ce qui reste à trancher</title>
+<style>
+@font-face { font-family:"Archivo"; font-style:normal; font-weight:500 700; font-display:swap; src:url("../../../public/fonts/archivo-latin.woff2") format("woff2"); }
+@font-face { font-family:"Inter"; font-style:normal; font-weight:400 700; font-display:swap; src:url("../../../public/fonts/inter-latin.woff2") format("woff2"); }
+:root { --mk-ink:#23272D; --mk-bg:#F4F1EA; --mk-surface:#FFFFFF; --mk-line:#DDD8CC; --mk-accent:#C4552D; --doux:#454B55; }
+[data-theme="dark"] { --mk-ink:#ECEAE6; --mk-bg:#15171A; --mk-surface:#1E2125; --mk-line:#33373D; --mk-accent:#E07A52; --doux:#B4B9C0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink:#ECEAE6; --mk-bg:#15171A; --mk-surface:#1E2125; --mk-line:#33373D; --mk-accent:#E07A52; --doux:#B4B9C0; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--mk-bg); color:var(--mk-ink); font:16px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:860px; margin:0 auto; padding:16px 16px 64px; }
+h1 { font:700 30px/1.15 "Archivo", system-ui, sans-serif; margin:10px 0 6px; }
+h2 { font:700 22px/1.2 "Archivo", system-ui, sans-serif; margin:44px 0 8px; padding-top:14px; border-top:1px solid var(--mk-line); }
+.meta { color:var(--doux); font-size:15px; margin:0 0 12px; }
+.cadre { background:var(--mk-surface); border:1px solid var(--mk-line); border-radius:12px; padding:12px 16px; margin:12px 0; }
+.cadre ul, .cadre ol { margin:6px 0; padding-left:20px; }
+.cadre li { margin:4px 0; }
+figure { margin:14px 0; }
+figure img { display:block; max-width:100%; height:auto; margin:0 auto; border-radius:10px; border:1px solid var(--mk-line); }
+figcaption { color:var(--doux); font-size:14px; text-align:center; margin-top:6px; }
+table { width:100%; border-collapse:collapse; font-size:15px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--mk-line); }
+th { font:600 13px "Archivo", system-ui, sans-serif; color:var(--doux); }
+.tableau { overflow-x:auto; }
+.decision { background:var(--mk-surface); border:1.5px solid var(--mk-line); border-radius:12px; padding:12px 14px; margin:12px 0; }
+.decision[data-etat] { border-color:var(--mk-accent); }
+.decision header { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+.code { font:600 14px ui-monospace, Consolas, monospace; }
+.question { margin:4px 0; font-weight:600; }
+.reco { margin:6px 0; font-size:15px; color:var(--doux); }
+.reco b { color:var(--mk-ink); }
+.choix { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 6px; }
+.choix button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); font:inherit; cursor:pointer; text-align:left; flex:1 1 200px; }
+.choix button[aria-pressed="true"] { background:var(--mk-accent); color:#fff; border-color:transparent; }
+[data-theme="dark"] .choix button[aria-pressed="true"] { color:#15171A; }
+textarea { width:100%; min-height:44px; font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); resize:vertical; }
+.outils { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.outils button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--mk-accent); background:var(--mk-accent); color:#fff; font:inherit; cursor:pointer; }
+#texte { min-height:200px; font:14px/1.4 ui-monospace, Consolas, monospace; }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<h1>Arrivée du commercial : ce qui est codé, ce qui reste à trancher</h1>
+<p class="meta">27.11.2026. Chantier onboarding, lot 12. Captures prises sur le serveur local, dans Chromium. Le code est dans la copie de travail, sans commit : rien n'est sur le site de test.</p>
+
+<div class="cadre">
+<p><b>Ce qui cloche, d'abord</b></p>
+<ul>
+<li><b>Une base existait déjà.</b> Depuis le lot 8 (23.11), un commercial ajouté voyait trois écrans de bienvenue, puis la démo d'entraînement guidée. Ce lot la complète.</li>
+<li><b>Un défaut de l'existant, trouvé en jouant le parcours.</b> Après le choix de son mot de passe, le commercial arrivait dans l'assistant de son propre espace (entreprise, TVA, logo). La bienvenue attendait derrière « Plus ». Corrigé ici, à valider (AR-1).</li>
+<li><b>« Premium » n'est écrit nulle part.</b> Le mot ne dit rien de vérifiable au commercial. À toi de dire ce qu'il change (AR-6).</li>
+<li><b>« Sécurité » : des faits, sans le mot.</b> Ta décision du 19.11 écarte « sécurisé » employé seul. Et <code>docs/SECURITE.md</code> porte 6 lignes cochées sur 48 : la liste est à relire avant que quiconque vende la sécurité.</li>
+<li><b>Le prix de l'aide à la vente date.</b> « C'est combien ? » répond CHF 44.90 pour 50 offres, premier mois gratuit. Ta demande du 27.11 pour le site de vente dit autre chose. Je n'y ai pas touché.</li>
+<li><b>« Comment suis-je payé ? » manque.</b> Le taux de 10 % est décidé, la règle complète ne l'est pas (AR-8).</li>
+<li><b>Vu dans Chromium seulement.</b> Ni iPhone, ni Safari. Sur un iPhone à petit écran (4,7 pouces), la légende de l'animation passe sous « Suivant ».</li>
+</ul>
+</div>
+
+<h2 id="arrivee" data-toc="Arrivée">Quand tu ajoutes un commercial</h2>
+<div class="cadre">
+<ol>
+<li>Tu ouvres « Équipe », « Ajouter un membre », rôle Commercial. Rien ne change ici.</li>
+<li>Il reçoit son lien d'accès et choisit son mot de passe.</li>
+<li><b>Nouveau :</b> il arrive sur la bienvenue de l'équipe. Avant, il arrivait dans l'assistant de son propre espace.</li>
+<li>Cinq écrans, puis « Faire ma démo d'entraînement » lance le guide existant, sans changement.</li>
+<li>Une fois la bienvenue vue, chaque connexion l'amène dans son espace, comme avant.</li>
+</ol>
+</div>
+<article class="decision" data-code="AR-1">
+  <header><span class="code">AR-1</span></header>
+  <p class="question">Après son mot de passe, le commercial arrive sur la bienvenue de l'équipe :</p>
+  <p class="reco"><b>Ma recommandation</b> Valider. L'assistant de son espace (entreprise, TVA, logo) l'attend toujours sous « Mon espace ».</p>
+  <div class="choix" role="group" aria-label="Réponse AR-1"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="À revoir">À revoir (dis quoi)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire AR-1"></textarea>
+</article>
+
+<h2 id="ecrans" data-toc="Cinq écrans">La bienvenue en cinq écrans</h2>
+<p class="meta">Les écrans 1, 3 et 5 sont ceux du lot 8, mot pour mot. L'écran 2 est l'animation, l'écran 4 les arguments. Le dernier écran gagne un lien « Vos questions ».</p>
+<figure><img src="MAQUETTE-arrivee-commercial-img/ecrans-1-3-5.jpg" alt="Les écrans 1, 3 et 5 de la bienvenue, au téléphone : bienvenue dans l'équipe, ce que le client reçoit, faites-la d'abord vous-même"><figcaption>Écrans 1, 3 et 5, au téléphone.</figcaption></figure>
+<article class="decision" data-code="AR-2">
+  <header><span class="code">AR-2</span></header>
+  <p class="question">Cinq écrans, alors que tu avais demandé « 2 ou 3 petites bienvenue » (O11) :</p>
+  <p class="reco"><b>Ma recommandation</b> A. Chaque écran se lit en dix secondes, l'animation dure 44 secondes, et « Plus tard » reste au bout.</p>
+  <div class="choix" role="group" aria-label="Réponse AR-2"><button type="button" data-r="A">A : garder cinq écrans</button><button type="button" data-r="B">B : quatre, sans « Ce que le client reçoit » (l'animation le montre)</button><button type="button" data-r="C">C : autre (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire AR-2"></textarea>
+</article>
+
+<h2 id="animation" data-toc="Animation">L'animation, dans l'application</h2>
+<p class="meta">Écran 2. La même animation que la maquette du 26.11, branchée sur l'application : le nom du commercial, le mois et le jour sont les siens, les légendes sont tes textes validés, les trois étapes de l'attente sont lues dans le code du vrai écran.</p>
+<figure><img src="MAQUETTE-arrivee-commercial-img/animation-telephone.jpg" alt="Six instants de l'animation au téléphone : le code QR, le courriel du client, la dictée, l'attente, l'offre à vérifier, le suivi du commercial"><figcaption>Six instants, au téléphone (390 x 844).</figcaption></figure>
+<article class="decision" data-code="AR-3">
+  <header><span class="code">AR-3</span></header>
+  <p class="question">Au téléphone, l'en-tête, le titre et le menu du bas se retirent le temps de cet écran :</p>
+  <p class="reco"><b>Pourquoi</b> Avec eux, la barre du bas recouvrait la légende. « Suivant » reste, tout revient à l'écran suivant. Sur PC et sur tablette, rien ne se retire.</p>
+  <div class="choix" role="group" aria-label="Réponse AR-3"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="À revoir">À revoir (dis quoi)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire AR-3"></textarea>
+</article>
+<article class="decision" data-code="AR-4">
+  <header><span class="code">AR-4</span></header>
+  <p class="question">Dans l'application, l'animation s'arrête sur « Vous ne voyez jamais le contenu de leurs offres. », sans la carte de fin :</p>
+  <p class="reco"><b>Pourquoi</b> La carte de fin dessinait un bouton « Faire ma démo d'entraînement » qui ne se touche pas, trois écrans avant le vrai. La vidéo du 26.11 garde sa carte de fin.</p>
+  <div class="choix" role="group" aria-label="Réponse AR-4"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Remettre la carte de fin">Remettre la carte de fin</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire AR-4"></textarea>
+</article>
+<figure><img src="MAQUETTE-arrivee-commercial-img/pc.jpg" alt="L'animation sur PC : les deux téléphones côte à côte, le suivi du commercial à gauche, les offres du client à droite"><figcaption>Sur PC : les deux téléphones côte à côte.</figcaption></figure>
+<figure><img src="MAQUETTE-arrivee-commercial-img/petits-ecrans.jpg" alt="Deux petits écrans : à 390 x 664 la légende tient au-dessus de Suivant, à 375 x 553 elle passe dessous"><figcaption>Petits écrans : à gauche 390 x 664 (la scène rétrécit, tout tient), à droite 375 x 553 (la légende passe sous « Suivant », il faut faire défiler).</figcaption></figure>
+<figure><img src="MAQUETTE-arrivee-commercial-img/pc-sombre.jpg" alt="L'animation sur PC en thème sombre"><figcaption>Thème sombre, sur PC.</figcaption></figure>
+
+<h2 id="arguments" data-toc="Arguments">Ce qui fait la différence</h2>
+<p class="meta">Écran 4 de la bienvenue, à gauche. La même rubrique dans l'aide à la vente, à droite, avec ce qu'il faut montrer au client. Relus par le relecteur XtraDev : « À corriger » au premier tour, « Prêt » au second.</p>
+<figure><img src="MAQUETTE-arrivee-commercial-img/arguments.jpg" alt="L'écran des quatre arguments dans la bienvenue, et la rubrique de l'aide à la vente avec la ligne À montrer sous chaque argument"><figcaption>Les quatre arguments : dans la bienvenue, puis dans l'aide à la vente.</figcaption></figure>
+<div class="tableau"><table>
+<thead><tr><th>Ce que tu as demandé</th><th>Ce que le commercial lit</th><th>Ce qui le prouve</th></tr></thead>
+<tbody>
+<tr><td>Données uniquement en Suisse</td><td>Sa voix et ses données sont traitées en Suisse</td><td>Pages légales de l'application ; le code n'appelle qu'Infomaniak et le géoservice de la Confédération</td></tr>
+<tr><td>Fiabilité</td><td>Dicta montre ce qu'il faut vérifier</td><td>Ligne « À vérifier », prix dicté comparé au catalogue, envoi par le client seul : écrans en service</td></tr>
+<tr><td>Sécurité</td><td>Vous ne voyez pas ses offres</td><td>Tests d'isolation entre comptes, verts dans la suite</td></tr>
+<tr><td>Qualité</td><td>Ses offres et ses factures sont à son image</td><td>PDF à son en-tête, QR-facture : écrans en service</td></tr>
+<tr><td>Premium</td><td>Rien</td><td>Voir AR-6</td></tr>
+</tbody></table></div>
+<article class="decision" data-code="AR-5">
+  <header><span class="code">AR-5</span></header>
+  <p class="question">Les quatre arguments et leur ligne « À montrer » :</p>
+  <p class="reco"><b>Au choix, selon le relecteur</b> Le titre « Ce qui fait la différence » sonne comme une plaquette, « Quatre faits à dire au client » suffirait. Dans le premier argument, « ses clients » désigne les clients de l'artisan : le commercial peut hésiter.</p>
+  <div class="choix" role="group" aria-label="Réponse AR-5"><button type="button" data-r="Valider">Valider tels quels</button><button type="button" data-r="Titre : Quatre faits à dire au client">Changer le titre : « Quatre faits à dire au client »</button><button type="button" data-r="À revoir">À revoir (dis quoi)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire AR-5"></textarea>
+</article>
+<article class="decision" data-code="AR-6">
+  <header><span class="code">AR-6</span></header>
+  <p class="question">« Premium » : que doit-il changer pour le commercial ?</p>
+  <p class="reco"><b>Ma recommandation</b> A. Le commercial dit des faits, le client conclut seul. Si « premium » veut dire un prix plus haut que les concurrents, il faut une réponse à « pourquoi plus cher ? », et elle dépend du prix que tu arrêtes pour le site de vente.</p>
+  <div class="choix" role="group" aria-label="Réponse AR-6"><button type="button" data-r="A">A : rien, le mot reste entre nous</button><button type="button" data-r="B">B : une objection « Pourquoi plus cher ? », quand le prix est arrêté</button><button type="button" data-r="C">C : une phrase que je te dicte (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire AR-6"></textarea>
+</article>
+
+<h2 id="questions" data-toc="Questions">Vos questions</h2>
+<p class="meta">Page neuve, sous « Plus », pour les trois rôles de l'équipe. Neuf questions, une ouverte à la fois. Les chiffres (10 par jour, 7 jours, 30 jours) sont lus dans le code. Ajouter une question demande deux lignes dans le fichier des textes.</p>
+<figure><img src="MAQUETTE-arrivee-commercial-img/questions.jpg" alt="La page Vos questions au téléphone, la quatrième question ouverte, et le menu Plus avec la nouvelle entrée"><figcaption>« Vos questions », puis son entrée dans « Plus ».</figcaption></figure>
+<div class="tableau"><table>
+<thead><tr><th>Question</th><th>Réponse</th></tr></thead>
+<tbody>
+<tr><td>Qu'est-ce que je vends ?</td><td>Une application pour les artisans du bâtiment. Le client dicte sa visite de chantier. Dicta rédige l'offre avec les prix de son catalogue. Le client la vérifie et l'envoie en PDF.</td></tr>
+<tr><td>À qui ?</td><td>Aux artisans qui rédigent eux-mêmes leurs offres. À la création d'une démo, vous choisissez le métier du client dans la liste.</td></tr>
+<tr><td>Que faut-il pour une démo ?</td><td>Votre téléphone, celui du client et une connexion internet. Dicta s'ouvre dans le navigateur, sans installation.</td></tr>
+<tr><td>Combien de démos puis-je créer ?</td><td>10 par jour. Vos démos d'entraînement comptent à part : 3 à votre arrivée, puis 1 par mois.</td></tr>
+<tr><td>Que se passe-t-il après les 7 jours ?</td><td>La démo se ferme. Le client peut passer à l'essai ou demander un appel. S'il ne passe pas à l'essai, sa démo est supprimée 30 jours plus tard.</td></tr>
+<tr><td>Est-ce que je vois ses offres ?</td><td>Non. Vous voyez que sa démo est ouverte, combien d'offres il a dictées et s'il passe à l'essai.</td></tr>
+<tr><td>Le client a une question après le rendez-vous. Qui répond ?</td><td>Vous. Dans sa démo, il touche « Plus », puis « Demander un appel », et laisse son numéro. Vous recevez un courriel, et sa demande s'affiche dans votre suivi, sous « À rappeler ».</td></tr>
+<tr><td>L'offre tarde pendant le rendez-vous. Je fais quoi ?</td><td>Dicta rédige en quelques minutes. Montrez pendant ce temps une offre d'exemple et son PDF. Si le réseau tombe, la dictée reste sur le téléphone du client.</td></tr>
+<tr><td>Combien ça coûte au client ?</td><td>Le prix à annoncer est dans l'aide à la vente, sous « C'est combien ? ».</td></tr>
+</tbody></table></div>
+<article class="decision" data-code="AR-7">
+  <header><span class="code">AR-7</span></header>
+  <p class="question">Les neuf questions et leurs réponses :</p>
+  <p class="reco"><b>Au choix, selon le relecteur</b> « C'est vous. » est moins sec que « Vous. ». « Que faire ? » est plus neutre que « Je fais quoi ? ». Deux ajouts possibles : « À 10 offres, il ne peut plus dicter, mais sa démo reste ouverte jusqu'à la fin des 7 jours. » et « Après la fin de la démo, le bouton est sur l'écran de fin. »</p>
+  <div class="choix" role="group" aria-label="Réponse AR-7"><button type="button" data-r="Valider">Valider telles quelles</button><button type="button" data-r="Valider avec les quatre retouches du relecteur">Valider avec les quatre retouches du relecteur</button><button type="button" data-r="À revoir">À revoir (dis quoi)</button></div>
+  <textarea rows="1" placeholder="Une question qui manque ? Écris-la ici." aria-label="Commentaire AR-7"></textarea>
+</article>
+<article class="decision" data-code="AR-8">
+  <header><span class="code">AR-8</span></header>
+  <p class="question">« Comment suis-je payé ? » : la première question d'un commercial, absente de la page.</p>
+  <p class="reco"><b>Ce qui est décidé</b> 10 %, un taux propre possible, sur les paiements arrivés, hors TVA (O32, O33). <b>Ce qui manque</b> La durée, le départ du commercial, le remboursement : sept points ouverts dans le chantier des commerciaux.</p>
+  <div class="choix" role="group" aria-label="Réponse AR-8"><button type="button" data-r="A">A : attendre la règle complète</button><button type="button" data-r="B">B : écrire tout de suite « 10 % des paiements de vos clients, hors TVA. Le détail est dans votre contrat. »</button><button type="button" data-r="C">C : autre texte (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire AR-8"></textarea>
+</article>
+<article class="decision" data-code="AR-9">
+  <header><span class="code">AR-9</span></header>
+  <p class="question">« Qu'est-ce que je ne dois pas dire ? » : la rubrique que tu avais mise en attente (O31).</p>
+  <p class="reco"><b>Texte proposé, relu</b> « IA suisse » : l'IA tourne en Suisse, elle a été conçue ailleurs. « Sécurisé », « garanti » ou « 100 % » sans le fait qui va avec. « En un instant » : l'offre arrive en quelques minutes. <b>Ma recommandation</b> A : un commercial qui vend la Suisse et la sécurité dira ces mots-là si personne ne l'en empêche.</p>
+  <div class="choix" role="group" aria-label="Réponse AR-9"><button type="button" data-r="A">A : l'ajouter aux questions</button><button type="button" data-r="B">B : toujours en attente</button><button type="button" data-r="C">C : autre texte (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire AR-9"></textarea>
+</article>
+
+<h2 id="preuves" data-toc="Preuves">Ce qui est vérifié</h2>
+<div class="cadre">
+<ul>
+<li><b>Parcours joué au navigateur, sur le serveur local :</b> un administrateur ajoute « Nina Rey », elle ouvre son lien, choisit son mot de passe, arrive sur la bienvenue, passe les cinq écrans par « Suivant », ouvre « Vos questions » et l'aide à la vente, puis lance sa démo d'entraînement. Aucune erreur JavaScript, aucune réponse en erreur, aucun refus de la CSP.</li>
+<li><b>Tests :</b> suite complète verte, 1689 tests, dont 34 neufs pour ce lot. Les sept tests de contenu échouaient avant le code, les deux tests de l'arrivée échouent si on retire la règle.</li>
+<li><b>Le dessin suit le produit :</b> 25 libellés dessinés dans l'animation sont comparés aux vrais écrans par un test. Un écran qui change de libellé fait échouer le test.</li>
+<li><b>Analyse statique :</b> propre.</li>
+</ul>
+<p><b>Ce qui ne l'est pas :</b> un vrai iPhone, Safari, le site de test, un courriel d'accès réellement reçu (le serveur local affiche le lien à l'écran).</p>
+</div>
+
+<h2 id="copier" data-toc="Copier">Récapitulatif à copier</h2>
+<div class="outils"><button type="button" id="b-copier">Copier le texte</button></div>
+<textarea id="texte" readonly aria-label="Texte à coller dans le chat"></textarea>
+</main>
+<script>
+(function () {
+  'use strict';
+  var CLE = 'arrivee-commercial-2026-11-27', reponses = {};
+  try { reponses = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { reponses = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(reponses)); } catch (e) {} }
+  var decisions = Array.prototype.slice.call(document.querySelectorAll('.decision'));
+  function peindre(art) {
+    var v = reponses[art.getAttribute('data-code')] || {};
+    Array.prototype.forEach.call(art.querySelectorAll('.choix button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-r') === v.r ? 'true' : 'false'); });
+    if (v.r) { art.setAttribute('data-etat', v.r); } else { art.removeAttribute('data-etat'); }
+    var z = art.querySelector('textarea'); if (document.activeElement !== z) { z.value = v.n || ''; }
+  }
+  function texte() {
+    var l = ['Arrivée du commercial, réponses du ' + new Date().toLocaleDateString('fr-CH')];
+    decisions.forEach(function (art) {
+      var c = art.getAttribute('data-code'), v = reponses[c] || {};
+      l.push('- ' + c + ' : ' + (v.r || 'sans réponse') + (v.n ? ' (' + v.n.replace(/\s+/g, ' ').trim() + ')' : ''));
+    });
+    return l.join('\n');
+  }
+  function bilan() { document.getElementById('texte').value = texte(); }
+  decisions.forEach(function (art) {
+    var c = art.getAttribute('data-code'); peindre(art);
+    art.querySelector('.choix').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-r]'); if (!b) { return; }
+      var v = reponses[c] || {}, r = b.getAttribute('data-r'); v.r = v.r === r ? null : r; reponses[c] = v; garder(); peindre(art); bilan();
+    });
+    var z = art.querySelector('textarea');
+    z.addEventListener('input', function () { var v = reponses[c] || {}; v.n = z.value; reponses[c] = v; garder(); bilan(); });
+  });
+  document.getElementById('b-copier').addEventListener('click', function () {
+    var zone = document.getElementById('texte'), b = this; zone.value = texte();
+    function fini() { b.textContent = 'Copié'; setTimeout(function () { b.textContent = 'Copier le texte'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(zone.value).then(fini, function () { zone.select(); document.execCommand('copy'); fini(); }); }
+    else { zone.select(); document.execCommand('copy'); fini(); }
+  });
+  bilan();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

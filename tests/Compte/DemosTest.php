@@ -75,11 +75,32 @@ final class DemosTest extends TestCase
         return [$m[1] ?? '', $m[2] ?? ''];
     }
 
+    /**
+     * Le lien du message que le commercial envoie (24 heures, une fois). La page du code QR n'écrit plus son lien en
+     * clair (lot 13, G-2) : seul le dessin du code le porte.
+     *
+     * @return array{string, string} son chemin et son jeton
+     */
+    private function message(Navigateur $nina, int $id): array
+    {
+        $nina->get("/admin/artisans/$id");
+        return $this->lien($nina->post("/admin/artisans/$id/message", []));
+    }
+
+    /**
+     * Le prospect est déjà entré dans cette démo avant le lot 13 (un lien d'entrée a servi) : elle garde le parcours de
+     * la démo (R10). Une démo neuve devient un compte gratuit à l'entrée (tests/Http/CompteGratuitTest.php).
+     */
+    private function ouverteAvantLeLot13(int $id): void
+    {
+        BaseDeTest::pdo()->exec("INSERT INTO jeton_acces (artisan_id, empreinte, motif, cree_le, expire_le, utilise_le) VALUES ($id, '" . hash('sha256', "qr-$id") . "', 'demo_qr', '2026-11-07 09:00:00', '2026-11-07 10:00:00', '2026-11-07 09:05:00')");
+    }
+
     public function testLeCommercialCreeUneDemoPourUnMetier(): void
     {
         $nina = $this->navigateur('a@exemple.ch');
         $formulaire = (string) $nina->get('/admin/demos/nouvelle')->getContent();
-        foreach (['Peintre', 'Carreleur', 'Poseur de sols', 'Autre métier', 'Créer la démo'] as $texte) {
+        foreach (['Peintre', 'Carreleur', 'Poseur de sols', 'Autre métier', 'Préparer le compte'] as $texte) {
             self::assertStringContainsString($texte, $formulaire, $texte);
         }
 
@@ -88,7 +109,7 @@ final class DemosTest extends TestCase
         $demo = $this->demo();
         self::assertSame("/admin/artisans/{$demo['id']}/qr", $reponse->headers->get('Location'));
         self::assertSame(
-            ['Carrelage Buchs', 1, 10, null, $this->jeu->a, $this->jeu->a, 'carreleur', null],
+            ['Carrelage Buchs', 1, 5, null, $this->jeu->a, $this->jeu->a, 'carreleur', null],
             [$demo['entreprise'], $demo['demo'], $demo['offres_max'], $demo['plafond_jour'], $demo['cree_par'], $demo['apporte_par'], $demo['metier'], $demo['courriel_saisi']],
         );
         // Une adresse fabriquée, que personne ne peut recevoir ; la démo vaut sept jours.
@@ -136,9 +157,12 @@ final class DemosTest extends TestCase
         self::assertSame(200, $page->getStatusCode());
         self::assertStringContainsString('<svg', (string) $page->getContent());
         self::assertStringContainsString('no-store', (string) $page->headers->get('Cache-Control'));
-        [$lien] = $this->lien($page);
         $jeton = BaseDeTest::ligne('SELECT motif, TIMESTAMPDIFF(MINUTE, cree_le, expire_le) AS minutes FROM jeton_acces ORDER BY id DESC LIMIT 1');
         self::assertSame(['demo_qr', 60], [$jeton['motif'], (int) $jeton['minutes']]);
+        // Le parcours d'une démo déjà ouverte (R10 du lot 13) : on y entre par un lien neuf, celui du message.
+        BaseDeTest::pdo()->exec('DELETE FROM jeton_acces');
+        [$lien] = $this->message($nina, $demo['id']);
+        $this->ouverteAvantLeLot13($demo['id']);
 
         // Ouvrir la page ne consomme rien : les aperçus de lien des messageries la chargent aussi.
         $prospect = $this->navigateur(null, '198.51.100.20');
@@ -195,7 +219,8 @@ final class DemosTest extends TestCase
         // Nina choisit le nom qui signera le courriel de ses démos (M3 de Xavier, 2026-11-23).
         $nina->get('/admin/plus');
         self::assertSame(303, $nina->post('/admin/plus/nom', ['nom' => 'Nina Rey-Monnier'])->getStatusCode());
-        [$lien] = $this->lien($nina->get("/admin/artisans/{$demo['id']}/qr"));
+        [$lien] = $this->message($nina, $demo['id']);
+        $this->ouverteAvantLeLot13($demo['id']);
         $prospect = $this->navigateur(null, '198.51.100.20');
         $prospect->get($lien);
         self::assertSame(303, $prospect->post($lien, ['courriel' => 'info@peinture-morand.ch'])->getStatusCode());
@@ -221,14 +246,14 @@ final class DemosTest extends TestCase
             self::assertSame(200, $ailleurs->get('/catalogue')->getStatusCode());
         }
         // Revenir, ou rentrer par un nouveau code avec le même courriel, n'envoie rien de plus.
-        [$lien2] = $this->lien($nina->get("/admin/artisans/{$demo['id']}/qr"));
+        [$lien2] = $this->message($nina, $demo['id']);
         $prospect->get($lien2);
         self::assertSame(303, $prospect->post($lien2, ['courriel' => 'info@peinture-morand.ch'])->getStatusCode());
         self::assertSame(0, $prospect->c->apresReponse()->nombre());
         self::assertCount(1, $this->dossiers->courriels());
 
         // Le courriel corrigé reçoit un lien neuf ; celui de l'ancienne adresse ne vaut plus.
-        [$lien3] = $this->lien($nina->get("/admin/artisans/{$demo['id']}/qr"));
+        [$lien3] = $this->message($nina, $demo['id']);
         $prospect->get($lien3);
         self::assertSame(303, $prospect->post($lien3, ['courriel' => 'contact@peinture-morand.ch'])->getStatusCode());
         $prospect->c->apresReponse()->executer();
@@ -257,7 +282,8 @@ final class DemosTest extends TestCase
         $this->creer($nina, ['courriel' => 'info@peinture-morand.ch']);
         $demo = $this->demo();
         self::assertSame('info@peinture-morand.ch', $demo['courriel_saisi']);
-        [$lien] = $this->lien($nina->get("/admin/artisans/{$demo['id']}/qr"));
+        [$lien] = $this->message($nina, $demo['id']);
+        $this->ouverteAvantLeLot13($demo['id']);
         $prospect = $this->navigateur(null, '198.51.100.20');
         self::assertStringContainsString('value="info@peinture-morand.ch"', (string) $prospect->get($lien)->getContent());
         self::assertSame(303, $prospect->post($lien, ['courriel' => ''])->getStatusCode());
@@ -291,7 +317,7 @@ final class DemosTest extends TestCase
         $nina = $this->navigateur('a@exemple.ch');
         $this->creer($nina);
         $demo = $this->demo();
-        [, $jeton] = $this->lien($nina->get("/admin/artisans/{$demo['id']}/qr"));
+        [, $jeton] = $this->message($nina, $demo['id']);
         $visiteur = $this->navigateur(null, '198.51.100.20');
         self::assertSame(410, $visiteur->get("/mot-de-passe/$jeton")->getStatusCode());
         $visiteur->get('/connexion');

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace OffreGen\Donnees;
 
 /**
- * Les démos de l'équipe finies depuis longtemps, et leur effacement complet (Compte\SuppressionDemos). Hors portée
- * d'artisan par nature : ne sert qu'à la tâche de nuit bin/supprimer-demos.
+ * Les démos de l'équipe finies depuis longtemps, les comptes gratuits jamais confirmés, et leur effacement complet
+ * (Compte\SuppressionDemos). Hors portée d'artisan par nature : ne sert qu'à la tâche de nuit bin/supprimer-demos.
  */
 final class DepotDemosFinies
 {
@@ -47,23 +47,43 @@ final class DepotDemosFinies
     }
 
     /**
-     * Efface le compte et tout ce qui lui appartient, en une transaction. Relu dans la transaction : une démo passée à
-     * l'essai entre-temps n'est pas touchée.
+     * Les comptes gratuits créés avant cette limite dont aucun mot de passe n'a été choisi (chantier onboarding, lot 13,
+     * R9). Jamais un membre de l'équipe, même invité sans mot de passe.
      *
-     * @throws \RuntimeException si le compte n'est plus une démo finie avant la limite (rien n'est effacé)
+     * @return list<array{id: int, logo_fichier: string|null}>
      */
-    public function effacer(int $id, \DateTimeImmutable $limite): void
+    public function gratuitsSansMotDePasseAvant(\DateTimeImmutable $limite): array
     {
-        $this->base->transaction(function () use ($id, $limite): void {
+        /** @var list<array{id: int, logo_fichier: string|null}> */
+        return $this->base->lire(
+            'SELECT id, logo_fichier FROM artisan WHERE ' . self::GRATUIT_SANS_MOT_DE_PASSE . ' ORDER BY id',
+            ['l' => Dates::versBase($limite)],
+        );
+    }
+
+    /** Un compte gratuit jamais confirmé, créé avant la limite :l. */
+    private const GRATUIT_SANS_MOT_DE_PASSE = 'demo = 0 AND compte_gratuit_le IS NOT NULL AND compte_gratuit_le <= :l AND acces_en_attente = 1
+        AND offres_max IS NOT NULL AND essai_fin IS NULL AND administrateur = 0 AND role IS NULL';
+
+    /**
+     * Efface le compte et tout ce qui lui appartient, en une transaction. Relu dans la transaction : une démo passée à
+     * l'essai entre-temps n'est pas touchée, ni un compte gratuit dont le mot de passe vient d'être choisi.
+     *
+     * @param bool $gratuit un compte gratuit sans mot de passe (gratuitsSansMotDePasseAvant) ; sinon une démo finie
+     * @throws \RuntimeException si le compte n'est plus ce qu'il était à la lecture (rien n'est effacé)
+     */
+    public function effacer(int $id, \DateTimeImmutable $limite, bool $gratuit = false): void
+    {
+        $this->base->transaction(function () use ($id, $limite, $gratuit): void {
             foreach (self::EFFACER as $sql) {
                 $this->base->ecrire($sql, ['a' => $id]);
             }
             $effaces = $this->base->ecrire(
-                'DELETE FROM artisan WHERE id = :a AND demo = 1 AND demo_fin <= :l AND administrateur = 0 AND role IS NULL',
+                'DELETE FROM artisan WHERE id = :a AND ' . ($gratuit ? self::GRATUIT_SANS_MOT_DE_PASSE : 'demo = 1 AND demo_fin <= :l AND administrateur = 0 AND role IS NULL'),
                 ['a' => $id, 'l' => Dates::versBase($limite)],
             );
             if ($effaces !== 1) {
-                throw new \RuntimeException("la démo $id a changé pendant la suppression, rien n'est effacé");
+                throw new \RuntimeException("le compte $id a changé pendant la suppression, rien n'est effacé");
             }
         });
     }

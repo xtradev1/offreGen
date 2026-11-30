@@ -28,9 +28,13 @@ final class MessagerieSmtp implements MessagerieMiseEnForme
         $this->transport->send($this->courriel($destinataire, $sujet, $texte));
     }
 
-    public function envoyerMisEnForme(string $destinataire, string $sujet, string $texte, string $html): void
+    public function envoyerMisEnForme(string $destinataire, string $sujet, string $texte, string $html, ?string $repondreA = null): void
     {
-        $this->transport->send($this->courriel($destinataire, $sujet, $texte)->html($html));
+        $courriel = $this->courriel($destinataire, $sujet, $texte)->html($html);
+        if ($repondreA !== null) {
+            $courriel->replyTo(Address::create($repondreA));
+        }
+        $this->transport->send($courriel);
     }
 
     private function courriel(string $destinataire, string $sujet, string $texte): Email

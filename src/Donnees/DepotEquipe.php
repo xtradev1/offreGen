@@ -9,7 +9,7 @@ namespace OffreGen\Donnees;
  * nature : ces lectures traversent les comptes. Elles ne servent que des routes réservées à l'équipe.
  *
  * @phpstan-type Membre array{id: int, courriel: string, entreprise: string, role: string, offres_max: int|null, acces_en_attente: int, artisans: int, invite_le: string|null}
- * @phpstan-type Compte array{id: int, courriel: string, entreprise: string, demo: int, offres_max: int|null, offres_offertes: int, demo_fin: string|null, cree_par: int|null, apporte_par: int|null, cree_le: string, createur: string|null, apporteur: string|null, metier: string|null, metier_saisi: string|null, courriel_saisi: string|null, dictees: int, derniere: string|null}
+ * @phpstan-type Compte array{id: int, courriel: string, entreprise: string, demo: int, offres_max: int|null, offres_offertes: int, demo_fin: string|null, essai_fin: string|null, cree_par: int|null, apporte_par: int|null, cree_le: string, createur: string|null, apporteur: string|null, metier: string|null, metier_saisi: string|null, courriel_saisi: string|null, dictees: int, derniere: string|null}
  * @phpstan-type Evenement array{quand: string, sorte: string, detail: string|null, precision: string|null, acteur: string|null}
  */
 final class DepotEquipe
@@ -25,7 +25,7 @@ final class DepotEquipe
      * Les artisans : ni un administrateur, ni un membre de l'équipe ; et, pour un commercial, seulement les siens.
      * « createur » suit l'artisan aujourd'hui (cree_par) ; « apporteur » l'a amené et ne change jamais (apporte_par).
      */
-    private const COMPTES = "SELECT a.id, a.courriel, a.entreprise, a.demo, a.offres_max, a.offres_offertes, a.demo_fin, a.cree_par, a.apporte_par, a.cree_le, a.metier, a.metier_saisi, a.courriel_saisi,
+    private const COMPTES = "SELECT a.id, a.courriel, a.entreprise, a.demo, a.offres_max, a.offres_offertes, a.demo_fin, a.essai_fin, a.cree_par, a.apporte_par, a.cree_le, a.metier, a.metier_saisi, a.courriel_saisi,
                 c.entreprise AS createur, ap.entreprise AS apporteur,
                 (SELECT COUNT(*) FROM enregistrement e WHERE e.artisan_id = a.id) AS dictees,
                 (SELECT MAX(e.recu_le) FROM enregistrement e WHERE e.artisan_id = a.id) AS derniere
@@ -76,17 +76,20 @@ final class DepotEquipe
 
     /**
      * Ajoute des offres au plafond d'un artisan de la portée. $limite : total d'offres offertes à ne pas dépasser sur
-     * ce compte ; null, aucune limite. Un compte sans plafond n'en reçoit pas.
+     * ce compte ; null, aucune limite. Un compte sans plafond n'en reçoit pas. Avec une limite, un compte gratuit ne
+     * dépasse pas $plafondGratuit offres en tout (lot 13 b ; Xavier, 2026-11-30 : « limiter à 10 »).
      *
      * @return bool false si rien n'a été écrit
      */
-    public function ajouterOffres(PorteeEquipe $p, int $id, int $ajout, ?int $limite): bool
+    public function ajouterOffres(PorteeEquipe $p, int $id, int $ajout, ?int $limite, int $plafondGratuit): bool
     {
         return $this->base->ecrire(
             'UPDATE artisan SET offres_max = offres_max + :n1, offres_offertes = offres_offertes + :n2
              WHERE id = :id AND offres_max IS NOT NULL AND administrateur = 0 AND role IS NULL
-               AND (:tout = 1 OR cree_par = :acteur) AND (:sans = 1 OR offres_offertes + :n3 <= :limite)',
-            self::portee($p) + ['n1' => $ajout, 'n2' => $ajout, 'n3' => $ajout, 'id' => $id, 'sans' => $limite === null ? 1 : 0, 'limite' => $limite ?? 0],
+               AND (:tout = 1 OR cree_par = :acteur) AND (:sans = 1 OR offres_offertes + :n3 <= :limite)
+               AND (:sans2 = 1 OR compte_gratuit_le IS NULL OR offres_max + :n4 <= :plafond)',
+            self::portee($p) + ['n1' => $ajout, 'n2' => $ajout, 'n3' => $ajout, 'n4' => $ajout, 'id' => $id, 'sans' => $limite === null ? 1 : 0,
+                'sans2' => $limite === null ? 1 : 0, 'limite' => $limite ?? 0, 'plafond' => $plafondGratuit],
         ) === 1;
     }
 
@@ -133,6 +136,53 @@ final class DepotEquipe
              ORDER BY a.demo_fin, a.id",
             self::portee($p) + ['maintenant' => Dates::versBase($maintenant)],
         );
+    }
+
+    /**
+     * Les comptes gratuits de la portée du membre (chantier onboarding, lot 13, R8) : à plafond total, sans mois gratuit,
+     * hors démo, hors démos d'entraînement. Les plus récemment actifs d'abord, 200 au plus.
+     *
+     * @return list<array{id: int, entreprise: string, courriel: string, metier: string|null, metier_saisi: string|null, offres_max: int, dictees: int, derniere_dictee: string|null}>
+     */
+    public function comptesGratuits(PorteeEquipe $p): array
+    {
+        /** @var list<array{id: int, entreprise: string, courriel: string, metier: string|null, metier_saisi: string|null, offres_max: int, dictees: int, derniere_dictee: string|null}> */
+        return $this->base->lire(
+            "SELECT a.id, a.entreprise, a.courriel, a.metier, a.metier_saisi, a.offres_max,
+                    (SELECT COUNT(*) FROM enregistrement e WHERE e.artisan_id = a.id) AS dictees,
+                    (SELECT MAX(e.recu_le) FROM enregistrement e WHERE e.artisan_id = a.id) AS derniere_dictee
+             FROM artisan a
+             WHERE a.administrateur = 0 AND a.role IS NULL AND (:tout = 1 OR a.cree_par = :acteur)
+               AND a.demo = 0 AND a.offres_max IS NOT NULL AND a.essai_fin IS NULL AND a.entrainement = 0
+             ORDER BY COALESCE(derniere_dictee, a.compte_gratuit_le, a.cree_le) DESC, a.id DESC LIMIT 200",
+            self::portee($p),
+        );
+    }
+
+    /**
+     * Le compte préparé devient le compte gratuit du client (lot 13, R4), en une requête : son courriel, plus de date de
+     * fin de démo, ses offres (plus celles que l'équipe lui a déjà offertes), et la marque « aucun mot de passe choisi »
+     * que lève le premier mot de passe (DepotArtisans::remplacerMotDePasse). Celui qui l'a préparé et amené reste noté.
+     *
+     * @return bool faux si le compte n'est plus une démo préparée (déjà créé, ou démo d'entraînement)
+     */
+    public function devenirCompteGratuit(int $id, string $courriel, int $offres, int $plafond, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire(
+            'UPDATE artisan SET courriel = :c, demo = 0, demo_fin = NULL, plafond_jour = NULL, essai_fin = NULL, offres_max = LEAST(:plafond, :n + offres_offertes),
+                    acces_en_attente = 1, compte_gratuit_le = :q
+             WHERE id = :id AND demo = 1 AND entrainement = 0 AND administrateur = 0 AND role IS NULL',
+            ['c' => DepotArtisans::normaliser($courriel), 'n' => $offres, 'plafond' => $plafond, 'q' => Dates::versBase($quand), 'id' => $id],
+        ) === 1;
+    }
+
+    /** Le prospect est déjà entré dans cette démo : un de ses liens d'entrée (code QR, message) a servi. */
+    public function demoOuverte(int $id): bool
+    {
+        return $this->base->valeur(
+            "SELECT 1 FROM jeton_acces WHERE artisan_id = :id AND motif IN ('demo_qr', 'demo_msg') AND utilise_le IS NOT NULL LIMIT 1",
+            ['id' => $id],
+        ) !== false;
     }
 
     /**
@@ -268,7 +318,9 @@ final class DepotEquipe
 
     /**
      * Les démos de l'équipe dont la fin tombe dans la fenêtre des rappels (Xavier, 2026-11-24) et qui n'ont pas encore
-     * reçu le dernier : ouvertes, avec un courriel tapé par le prospect, hors démos d'entraînement.
+     * reçu le dernier : ouvertes, avec un courriel tapé par le prospect, hors démos d'entraînement. Ouvertes : un de leurs
+     * liens d'entrée a servi. Un compte gratuit préparé que le client n'a pas créé ne reçoit rien (lot 13, G-7 A : aucune
+     * relance automatique), même avec le courriel tapé par le commercial.
      *
      * @return list<array{id: int, demo_fin: string, courriel_saisi: string, demo_rappel_2j_le: string|null, presente_par: string|null}>
      */
@@ -280,6 +332,7 @@ final class DepotEquipe
              FROM artisan a LEFT JOIN artisan c ON c.id = a.cree_par
              WHERE a.demo = 1 AND a.entrainement = 0 AND a.courriel_saisi IS NOT NULL AND a.demo_rappel_12h_le IS NULL
                AND a.demo_fin > :m AND a.demo_fin <= :f
+               AND EXISTS (SELECT 1 FROM jeton_acces j WHERE j.artisan_id = a.id AND j.motif IN (\'demo_qr\', \'demo_msg\') AND j.utilise_le IS NOT NULL)
              ORDER BY a.demo_fin, a.id',
             ['m' => Dates::versBase($maintenant), 'f' => Dates::versBase($finAvant)],
         );
@@ -297,6 +350,51 @@ final class DepotEquipe
         return $dernier
             ? $this->base->ecrire('UPDATE artisan SET demo_rappel_12h_le = :q, demo_rappel_2j_le = COALESCE(demo_rappel_2j_le, :q2) WHERE id = :id AND demo = 1 AND demo_rappel_12h_le IS NULL', ['q' => $q, 'q2' => $q, 'id' => $id]) === 1
             : $this->base->ecrire('UPDATE artisan SET demo_rappel_2j_le = :q WHERE id = :id AND demo = 1 AND demo_rappel_2j_le IS NULL', ['q' => $q, 'id' => $id]) === 1;
+    }
+
+    /**
+     * Les comptes gratuits créés par leur client (lot 13 b, R12) dont la première offre existe et n'a pas encore eu son
+     * courriel. Un compte gratuit de l'administration n'a pas de compte_gratuit_le.
+     *
+     * @return list<array{id: int, courriel: string, offres_max: int, acces_en_attente: int, presente_par: string|null}>
+     */
+    public function premieresOffresAEnvoyer(): array
+    {
+        /** @var list<array{id: int, courriel: string, offres_max: int, acces_en_attente: int, presente_par: string|null}> */
+        return $this->base->lire(
+            'SELECT a.id, a.courriel, a.offres_max, a.acces_en_attente, ' . self::PRESENTE_PAR . ' AS presente_par
+             FROM artisan a LEFT JOIN artisan c ON c.id = a.cree_par
+             WHERE a.demo = 0 AND a.compte_gratuit_le IS NOT NULL AND a.premiere_offre_courriel_le IS NULL
+               AND a.offres_max IS NOT NULL AND a.essai_fin IS NULL
+               AND EXISTS (SELECT 1 FROM offre o WHERE o.artisan_id = a.id AND o.archivee_le IS NULL AND o.supprimee_le IS NULL)
+             ORDER BY a.id LIMIT 200',
+        );
+    }
+
+    /**
+     * Note le courriel de la première offre avant de l'envoyer, en une requête : deux passages en même temps n'en envoient
+     * qu'un.
+     *
+     * @return bool vrai si ce passage a gagné le droit d'envoyer
+     */
+    public function noterPremiereOffre(int $id, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire(
+            'UPDATE artisan SET premiere_offre_courriel_le = :q WHERE id = :id AND premiere_offre_courriel_le IS NULL',
+            ['q' => Dates::versBase($quand), 'id' => $id],
+        ) === 1;
+    }
+
+    /**
+     * La fenêtre de la dernière offre gratuite (lot 13 b, R13) se montre une fois : vrai pour le premier affichage
+     * seulement, deux onglets ouverts en même temps compris.
+     */
+    public function noterFinGratuiteVue(int $id, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire(
+            'UPDATE artisan SET fin_gratuite_vue_le = :q WHERE id = :id AND fin_gratuite_vue_le IS NULL',
+            ['q' => Dates::versBase($quand), 'id' => $id],
+        ) === 1;
     }
 
     /**

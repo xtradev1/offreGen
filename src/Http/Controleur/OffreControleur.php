@@ -49,7 +49,25 @@ final class OffreControleur
             'liste_pc' => ['offres' => $offres, 'totaux' => $totaux, 'a_relire' => $aRelire, 'textes' => AccueilControleur::textes($offres)],
             // La ligne de recherche au bas du tableau, sur PC (maquette 25, E7).
             'catalogue' => LigneControleur::catalogue($this->c, $portee),
+            'fin_gratuite' => $this->finGratuite($portee->artisanId),
         ]));
+    }
+
+    /**
+     * La fenêtre de la dernière offre gratuite (onboarding, lot 13 b, R13 ; Q-3 de Xavier, 2026-11-30) : un compte
+     * gratuit dont les offres sont utilisées la voit une fois, sur la page d'une offre, au moment où il vient de voir ce
+     * que Dicta fait pour lui. Solo et son prix, celui de la page des formules.
+     *
+     * @return array{offres: int, lancement: bool, prix: int, plein: int}|null
+     */
+    private function finGratuite(int $artisanId): ?array
+    {
+        $etat = $this->c->etatCompteGratuit($artisanId);
+        if ($etat === null || !$etat['epuise'] || !$this->c->depotEquipe()->noterFinGratuiteVue($artisanId, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()))) {
+            return null;
+        }
+        $solo = FormulesControleur::FORMULES[0];
+        return ['offres' => $etat['offres'], 'lancement' => FormulesControleur::PRIX_DE_LANCEMENT, 'prix' => $solo['lancement'], 'plein' => $solo['plein']];
     }
 
     /**

@@ -9,7 +9,8 @@
 {% block contenu %}
   {% set m = mots() %}
   <p class="muted ent">{{ entreprise }}{% if demo %} (compte de démonstration){% endif %}</p>
-  {% set essai_compte = essai() %}{% if essai_compte %}<p class="muted ent">{{ demo ? essai_compte.reste|replace({"Compte d'essai": 'Démo'}) : essai_compte.reste }}</p>{% endif %}
+  {# Un compte gratuit a son ruban (lot 13, R6) : un seul compteur à l'écran. #}
+  {% set essai_compte = compte_gratuit() ? null : essai() %}{% if essai_compte %}<p class="muted ent">{{ demo ? essai_compte.reste|replace({"Compte d'essai": 'Démo'}) : essai_compte.reste }}</p>{% endif %}
   {# Archivées et supprimées comprises ; un échec n'a pas donné d'offre et ne compte pas. #}
   <p class="compteur">{{ du_mois }} offre{% if du_mois > 1 %}s{% endif %} ce mois</p>
 
@@ -104,7 +105,10 @@
         </div>
       {% endfor %}
     </details>
-  {% if guide_artisan() %}{% include '_guide_artisan.html.twig' with {page: 'offres'} %}{% endif %}
+  {# Un compte gratuit au bout de ses offres n'a plus rien à dicter : le guide du micro ne se montre pas, il couvrirait
+     le micro devenu lien vers les formules (lot 13, parcours du 2026-11-29). #}
+  {% set gratuit_guide = compte_gratuit() %}
+  {% if guide_artisan() and not (gratuit_guide and gratuit_guide.epuise) %}{% include '_guide_artisan.html.twig' with {page: 'offres'} %}{% endif %}
   {% set demo_fenetre = demo() %}
   {% if demo_fenetre and not demo_fenetre.terminee and demo_fenetre.avant_fin in [1, 2] and not guide_artisan() %}{% include '_fenetre_demo.html.twig' with {jours: demo_fenetre.avant_fin} %}{% endif %}
 {% endblock %}

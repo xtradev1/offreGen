@@ -1,0 +1,20 @@
+{% extends 'admin/base.html.twig' %}
+
+{# « Vos questions » (chantier onboarding, lot 12 ; demande de Xavier du 2026-11-27) : ce qu'un commercial demande en
+   arrivant. Une question ouverte à la fois (public/js/aide-vente.js). Les textes viennent de
+   config/textes-onboarding.json : une question de plus n'y demande que ses deux textes (q.N.q, q.N.r). #}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/aide-vente.css') }}"><script src="{{ fichier('/js/aide-vente.js') }}" defer></script>{% endblock %}
+{% block retour %}<a class="back" href="/admin/plus">Plus</a>{% endblock %}
+{% block sous %}<p>{{ texte('q.sous') }}</p>{% endblock %}
+
+{% block contenu %}
+  <div class="aide-vente">
+    {% for i in 1..nombre %}
+      <details class="rubrique"{% if i == 1 %} open{% endif %}>
+        <summary>{{ texte('q.' ~ i ~ '.q', variables) }}</summary>
+        <p class="reponse">{{ texte('q.' ~ i ~ '.r', variables) }}</p>
+      </details>
+    {% endfor %}
+    <a class="lien revoir-bienvenue" href="/admin/aide-vente">{{ texte('k.titre') }}</a>
+  </div>
+{% endblock %}
