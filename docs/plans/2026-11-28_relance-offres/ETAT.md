@@ -1,0 +1,416 @@
+---
+chantier: Relance des offres
+slug: 2026-11-28_relance-offres
+phase: 1
+statut: gate_ouvert
+gate_attendu: intention
+profil: .claude/atoz-profile.md
+---
+
+## Prochaine action
+
+Recevoir l'accord de Xavier sur `SPEC.md` et sur ma lecture de X3 (deux rappels, classement seul, « Classer sans réponse », « Réactualiser l'offre »). Puis entrer en phase 5 par le lot 0 (traceur) de `PLAN.md`. Avant le premier lot : relire `CODING_RULES.md` en entier et rafraîchir la copie (`git fetch`, la branche `chantier-voix-offre` bouge avec les autres sessions). La page publique est à l'arrêt : ne pas y toucher avant que Xavier ait validé l'onboarding (chantier `~/offreGen-onboarding`, autre session) ; ensuite lire ce chantier, y reprendre ses données et ses chiffres, et refaire la page comme sa suite.
+
+## En attente de toi
+
+- Relire `SPEC.md` : confirmer le périmètre et surtout le hors périmètre (aucun réglage des délais ni du texte des messages, aucun message de Dicta vers ton client, pas d'onglet « Chiffres »).
+- Dire oui ou non à ma lecture de X3 : deux rappels et pas plus (7 jours après l'envoi, 7 jours après la première relance), aucun rappel lié à la validité, classement seul 14 jours après la fin de validité, « Classer sans réponse » à la main à tout moment, « Réactualiser l'offre » qui la remet à la date du jour et la passe « À renvoyer ».
+- Me dire quand l'onboarding est validé : la page publique reprend à ce moment-là, d'après ses données. D'ici là je n'y touche pas.
+- Trancher la période de « Mes chiffres » : l'année civile par défaut.
+- Deux précisions sur le courriel : le choix des deux jours par l'artisan dans cette version (tu l'as dit deux fois avec « on pourrait ») ou lundi et mercredi fixes ; le courriel nomme toutes les offres rouges du moment, ou chaque offre une seule fois.
+- Dire si une tâche Origin se crée pour ce chantier (projet 44) : question du 28.11 restée sans réponse.
+- Dire si le dossier se commite sur `chantier-voix-offre` (documents seuls, rien à déployer).
+- Confirmer « prévu » ou « perdu » dans la phrase de départ.
+
+## Suivi Origin
+
+Projet 44 (offreGen). Aucune tâche : question posée à Xavier le 2026-11-28. Conversation rattachée au projet sans tâche.
+
+## Journal
+
+Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
+
+- 2026-11-28 : chantier ouvert à la demande de Xavier : « fais une maquette et un plan pour ajouter un système de relance des offres, l'idée c'est la suivante : une offre non relancée est un potentiel contrat perdu » (dernier mot lu « prévu » dans son message, compris « perdu » : à lui confirmer), « trouve aussi des stats », « l'idée c'est de montrer aux gens tout ce qu'ils peuvent gagner, et de les aider dans la création de l'offre et dans le suivi ».
+- 2026-11-28 : copie propre `~/offreGen-relances`, détachée sur `72c58ca` (tête de `origin/chantier-voix-offre`). Dossier non commité.
+- 2026-11-28 : phase 0 sautée, le profil existe (`.claude/atoz-profile.md`, daté du 07.11 : ses commandes « à créer » sont périmées, la suite et PHPStan existent ; à remettre à jour hors de ce chantier).
+- 2026-11-28 : phase 1 (SPEC) repoussée après la maquette. Raison : Xavier a demandé la maquette et le plan d'un coup, et les choix d'intention (canal, délais, courriel) se tranchent mieux sur des écrans. La maquette porte ces choix (R3, R4, R7, R8).
+- 2026-11-28 : phase 2 (décomposition) sautée : un seul chantier, six lots.
+- 2026-11-28 : recherche des chiffres : 16 recherches, 17 pages lues par `web-fetch`. Résultat : `RECHERCHE-chiffres.md`. Aucun chiffre suisse, aucune mesure de l'effet d'une relance.
+- 2026-11-28 : maquette v1 écrite, kit injecté, contrôle `check.js` vert (bureau 1440, téléphone 390), parcours cliqué de la démo joué (neuf étapes), captures regardées en clair et en sombre.
+- 2026-11-28 : plan provisoire écrit (`PLAN.md`), 30 heures estimées.
+- 2026-11-28 : relecture du ton par `relecteur-xtradev` (courriel du matin, messages de relance, libellés, calculette). Verdict « À retoucher », neuf corrections appliquées : calque « je reviens vers vous », message de fin de validité, état « Relancée le 20.11, sans réponse », deuxième relance comptée depuis la première (la maquette réglait 14 jours et en appliquait 7), pluriels, toasts, pied du courriel et place de la case, libellé de la calculette. Laissé au choix de Xavier : « Dans 3 jours » ou « Reporter de 3 jours » ; le motif « Sans nouvelles » rangé sous « Refusée », ou un état « Abandonnée » ; « CHF 1 850 signés. » ou « Offre acceptée : CHF 1 850. » ; « Acceptées, sur les réponses reçues ». Second tour le même jour : verdict « À retoucher », six corrections appliquées (« De la dictée à l'envoi », Dicta ne connaît pas la date de la visite ; espaces insécables du script ; une seule formule « Prochain rappel dans » ; toast de l'envoi). Laissé au choix de Xavier : masquer « dont 0 après une relance ». Troisième tour non lancé : les textes changeront avec ses réponses.
+- 2026-11-29 : réponses de Xavier à la maquette v1, collées telles quelles :
+  - R1 : Valider · sur quel écran
+  - R2 : A, en tête de « Mes offres »
+  - R3 : A, message prêt confié au partage du téléphone, ou appel
+  - R4 : A, 7 jours après l'envoi, puis 7 jours après la première relance
+  - R5 : Valider
+  - R6 : A, quatre motifs facultatifs
+  - R7 : C, un courriel les matins où une offre attend, un par jour au plus
+  - R8 : A, 2 jours
+  - R9 : A, l'écran et la statistique d'ensemble · ou se trouve cet écran statistiques?
+  - R10 : Chercher plus loin avant de trancher · et j'aimerais ensuite une page de présentation
+  - R11 : A, coder maintenant et déployer sur le test · avant de coder il faut repasser une couche ux/ui pour vraiment proposer une interface simple et efficace qui n'embete pas, j'ai trouvé le premier jet bon mais il me manque tous le parcours utilisateur et un démo testable pour vraiment voir les frein. Et l'intégration avec la modification d'une offre etc. l'interface doit et super simple et clair et la je pense qu'on a 1 clic qui fais 2 choses différentes.
+- 2026-11-29 : deux mots en marge reposés à Xavier, pas appliqués : « sur quel écran » (R1) devient la question V10 ; « ou se trouve cet écran statistiques? » (R9) reçoit sa réponse et le choix V6.
+- 2026-11-29 : recherche étendue (R10) : 10 recherches, 6 pages lues par `web-fetch`. Un apport : Proposify, 1 280 657 propositions, rappels automatiques « 10% more likely to close ». Aucun chiffre suisse (baromètre renovero lu : rien sur les offres), « 24 % et 17 % sans relance (CAPEB) » introuvable à la source. Ajout daté dans `RECHERCHE-chiffres.md`.
+- 2026-11-29 : relecture de la v1 geste par geste : six endroits où un toucher faisait deux choses ou deux boutons la même. Listés dans la v2 (section « Un clic »). Lequel Xavier a vu : question V8.
+- 2026-11-29 : maquette v2 (`MAQUETTE-relances-v2.html`) : parcours complet jouable sur les écrans réels (liste, offre et sa barre, PDF et « Envoyer »), horloge, journal « un toucher, un effet », partage et appel du téléphone simulés, prix modifiable, dictée résumée. Écrans figés de la page produits en rejouant les touchers de la démo. Contrôle `check.js` vert, huit scénarios cliqués par Playwright, captures regardées.
+- 2026-11-29 : la démo a montré un frein avant Xavier : en avançant de 35 jours sans rien toucher, une offre « Prête depuis 39 jours » restait en tête et déclenchait le courriel chaque matin. Borne ajoutée : une offre prête et jamais envoyée quitte « À faire » après 14 jours (proposée en V7).
+- 2026-11-29 : phase 3 rejouée (deuxième tour de maquette) à la demande de Xavier ; le gate visuel reste ouvert. La page de présentation attend V11 et V12.
+- 2026-11-29 : relecture du ton de la v2 par `relecteur-xtradev`, trois tours (le maximum), verdict « À retoucher » à chacun, « Prêt » non obtenu. Tour 1 : six corrections de libellés appliquées (« Remettre en attente » pour un seul geste, « Acceptées » au lieu de « Signé », « Part acceptée », ordre des mots du premier message). Tour 2 : deux défauts de logique, corrigés et prouvés par clics (rappel annoncé à 7 jours quand la fin de validité tombe avant : « Prochain rappel dans 5 jours » ; offre classée puis remise en attente). Tour 3 : quatre cas limites de la fin de validité, corrigés (date « Plus valable depuis le », report plafonné au dernier jour, offre refusée rouverte après l'échéance, « demain »), non rejugés. Constat : chaque tour trouve un cas limite de plus dans la règle des états ; elle s'écrira en tests, jour par jour, dans le lot 1.
+- 2026-11-29 : laissés au choix de Xavier par le relecteur : « Pas eu au téléphone » ou « Personne n'a décroché » ; « Sans réponse, rappel dans 7 jours. » ou « Rappel dans 7 jours si le client ne répond pas. » ; un seul ordre entre « Sans réponse, classée » et « Classée sans réponse » ; un seul séparateur dans « Refusée · trop cher » ; « Bonjour, » ou « Bonjour Madame Rochat, » ; le compteur « ce mois » face à « Depuis le 1er novembre » dans « Mes chiffres ».
+- 2026-11-30 : retour de Xavier sur la maquette v2, dicté, collé tel quel (deux blocs) :
+  - « Il faut quelque chose de simple. Là où on va travailler, c'est déjà de côte à côte, je veux que tu aies l'ancien système d'offres et le nouveau. Parce que concrètement, il faut que quand on clique, on puisse voir les offres. Mais il faut aussi qu'on ait peut-être, moi je mettrais presque un autre bouton ou du moins un switch quelque part quelque chose qui montre que c'est propre, parce que là actuellement je vois mes offres, je dis ah ouais j'ai 8450, je clique, le client a répondu oui, refusé, blabla, on peut mettre les différents éléments, il a accepté, ok. Mais on c'est pas très clair. Si maintenant je veux voir l'offre, ouais ok je vois en fait, tu l'as mis en fait en dessous, ok. Donc, dans une même interface. Ouais il faut que tu me fasses alors l'interface vraiment de manière propre. Et que tu affiches les choses de manière super clean. Quitte à ce que ce soit un panneau tout en haut avec l'historique qui est cliquable. C'est-à-dire, en dessus du client, on a la donnée, ou en bas, enfin, je sais pas, il faut propose-moi d'autres approches. Là, je suis pas convaincu du passage, parce que là, quand on clique, moi, il faut que je puisse aller à mon offre, comme d'hab. Elle se met à la limite en rouge, ça je veux bien, donc des offres qui ont été envoyées, une offre qui a été acceptée. Il faut un filtre. Pour faire ça propre. Et l'aperçu, ça peut être sympa, mais il faut le faire bien aussi. Un aperçu vraiment visible. Qui doit être accessible d'autre part. Je me demande si comment on fait là avec 4 points pour éviter de mettre tous les trucs dans plus. Est-ce que le plus c'est la meilleure approche ou pas? Je sais pas. Je suis pas convaincu. Pour la partie accepter, refuser, je trouve que c'est assez bien. Il faut faire ça un peu plus design, un peu plus UX, UI. Un peu plus propre. Enfin vraiment avec ce que j'utilise moi. Et pas forcément besoin de mettre dans une case. Pour que vraiment, bah voilà, le client, on arrive dessus. Ouais, que à la limite, ça remplace Je sais pas, il faut vraiment que ce soit simple. Que au bout de 7 jours, qu'on a un endroit où on peut cliquer facilement offre accepter, boum, puis c'est accepté. Ou alors, non, elle n'a pas été acceptée. Enfin, il faut, fais vraiment, mets-toi en mode UI, UX, propre, et essaye de comprendre comment on fait pour faire le truc le plus intéressant d'un point de vue expérience utilisateur et simplicité. On est vraiment sur un outil qui doit être simple à utiliser. On parle, dans l'idée, ça doit pouvoir être utilisable par un artisan qui n'a aucune notion d'informatique. »
+  - « J'aime bien la relance par message ou par appel. Et l'affichage du résultat. Il faut juste voir à quel point tu arrives à faire ça propre et que ce soit suivi. C'est-à-dire que la personne, elle clique, elle appelle, ok, tac, elle annule son appel, elle clique, offre accepté, offre refusé, décision plus tard, pas au téléphone. Paf. Ça peut vraiment être bien. C'est bien le fait de l'avoir modifié, de pouvoir cliquer renvoyer, puis renvoyer, ça repasse. Maintenant, il faut juste un point pour dire qu'en fait, on l'a pas envoyé, parce que je sais pas exactement à quel point, tant que je fais pas de mail moi-même, je peux pas savoir si j'ai envoyé ou si j'ai pas envoyé. Donc ça, il faut faire propre. Et il faut toujours pouvoir renvoyer une offre à tout moment. Simplement. Donc ça, c'est important que ça reste comme ça. Parce que, voilà, on peut avoir tout à coup le client qui a perdu l'offre, on renvoie et puis c'est fini. Les chiffres, je trouve ça bien. Qu'on ait un peu une idée. J'aimerais juste savoir comment on fait pour que ce soit accessible facilement. Est-ce que dans le plus ça va? Parce que l'idée c'est vraiment de faire une offre et puis on peut aller un peu plus loin ou pas. Enfin, c'est vraiment à voir. Mon problème dans la V1 c'est que je veux vraiment que les informations soient accessibles, mais pas trop nombreuses. Je veux que quand je clique sur une offre, je sais que je suis sur une offre. Maintenant, je veux bien rajouter quelques éléments à l'offre en disant, voilà, maintenant on peut dire si on a validé l'offre ou pas validé l'offre, pour créer la facture, enfin à la limite la verrouiller ou quelque chose comme ça. Ça, j'ai pas de souci. Mais il faut vraiment être dans le bon truc. Pour la V11, ce qui est important pour moi, c'est bien de prendre des pourcentages, c'est top. Mais il faut que ces pourcentages ensuite puissent être utilisés dans tout ce qui est onboarding et dans la publicité. pour puis là tu peux aussi me rajouter un petit point où vraiment on est là, ok, je gagne des sous. Puis on a ces éléments là. Qui se mettent en avant. »
+- 2026-11-30 : lu dans ce retour. Validé de vive voix : la relance par message ou par appel et son résultat (V4), la modification et « Renvoyer » (V5), les chiffres. À refaire : l'écran de l'offre (« quand je clique sur une offre, je sais que je suis sur une offre »), d'autres approches demandées dont un interrupteur et un panneau en tête ; la liste avec un filtre et du rouge ; « Acceptée » et « Refusée » hors d'une case. À ajouter : retirer un envoi noté à tort, renvoyer à tout moment, verrouiller une offre validée, le gain mis en avant, les pourcentages pour l'accueil de la fonction et la publicité. Question de Xavier reposée avec un avis, pas tranchée à sa place : « est-ce que le plus c'est la meilleure approche ? » (W3).
+- 2026-11-30 : cause du reproche trouvée dans le code : la v2 dessinait l'offre en deux cartes et une liste de prix, loin de `templates/offre.html.twig` (cartes client et objet, lignes avec quantité, unité, prix, total, corbeille, total dans le bouton). La v3 reprend les écrans réels, lus dans les gabarits et sur deux captures du 23.11 (`2026-11-23_sans-rechargement/COMPARATIF-sans-rechargement-img/`).
+- 2026-11-30 : maquette v3 (`MAQUETTE-relances-v3.html`) : deux téléphones jouables côte à côte sur une même horloge (« Aujourd'hui », « Avec le suivi »), trois approches de l'écran de l'offre au choix dans la démo (A pastille et bandeau du bas, B interrupteur « Offre | Suivi », C panneau en tête), filtre à quatre cases, offres à faire en rouge, aperçu des chiffres en tête de liste, « Pas envoyée », « Renvoyer l'offre », offre acceptée verrouillée, accueil de la fonction et trois visuels de publicité. Troisième tour de la phase 3 ; le gate visuel reste ouvert.
+- 2026-11-30 : mesure prise dans la démo (téléphone de 740 pixels) : hauteur de lignes visible à l'ouverture d'une offre. Aujourd'hui 236. A : 216, et 122 quand la question est posée. B : 175, et 158 à 7 jours. C : 176, et 0 quand le panneau s'ouvre. Recommandation A, avec son prix écrit dans la maquette.
+- 2026-11-30 : correction d'un chiffre par rapport à la v2 : pour l'accueil et la publicité, 41 % (adultes laissés sans nouvelles par un artisan, 2 000 adultes, base publiée) à la place de 38 % (même sondage, base non publiée). Le 16 % américain (une quarantaine de réponses) reste pour l'oral et la page de présentation, avec sa base. Proposé en W7.
+- 2026-11-30 : V8 (le toucher à deux effets de la v1) fermée sans réponse : Xavier n'en a pas reparlé après la v2. V1, V2, V6 reposées en W2, W1, W3 ; V3 reposée en W6 ; V11 suivie en W7.
+- 2026-11-30 : relecture du ton de la v3 par `relecteur-xtradev`, deux tours. Tour 1 : « À retoucher », quinze points. Quatorze appliqués : « des adultes britanniques » pour le 41 % ; « rappels automatiques au client, en vente entre entreprises » pour le + 10 % ; « Dicta vous signale le matin les offres à relancer » ; le signe « + » retiré devant le montant accepté après une relance (il affirmait une cause) ; messages après l'envoi alignés sur « Relance notée. » (« Envoi noté. », « Renvoi noté. », « Renvoi noté, l'offre reste acceptée. ») ; case de filtre « En attente » à la place de « Envoyées » (une offre acceptée a aussi été envoyée) ; libellé de « Part acceptée » ; quatre phrases de la page. Le quinzième (trace du 41 %) était déjà dans `RECHERCHE-chiffres.md`, que l'agent ne pouvait pas lire sous WSL. Tour 2 : « Prêt ». Sa dernière suggestion appliquée ensuite, non rejugée : « vous signale chacune 7 jours après l'envoi » dans le troisième visuel.
+- 2026-11-30 : laissés au choix de Xavier par le relecteur : garder le + 10 % en publicité (il mesure des rappels automatiques au client, en vente entre entreprises, là où Dicta prépare une relance que l'artisan envoie à un particulier) ; le 41 % devant un artisan, que certains liront comme un reproche ; la pastille « Classée », peu parlante seule (« Sans suite » partout, ou « Refusées ou classées » dans les chiffres) ; les visuels sans adresse ni suite (selon V12) ; « Combien ? » suivi de « Combien valent » ; deux formats de montant (centimes dans les cartes, arrondi dans les totaux) ; « Royaume-Uni » en petit sous une phrase qui dit déjà « britanniques ». Restent aussi ceux de la v2 non tranchés : « Pas eu au téléphone » ou « Personne n'a décroché », « Bonjour, » ou le nom du client.
+- 2026-11-30 : réponses de Xavier à la maquette v3, collées telles quelles :
+  - W2 : A, en rouge et en tête de liste · le courriel est dans le mail, pas besoin qu'il s'affiche comme un pop up pas 'dinfos a double, il voit tout seul en rouge les offres a relancer. en revanche plusieur couleur jaune pour à envoyer peut etre en desus de a relancer
+  - W1 : B, l'interrupteur « Offre | Suivi » · c'est beaucoup plus clair le suivi ne marche pas sur l'offre chaque zone est bien défini et ça reste simple c'est ça qu'il faut.
+  - W4 : Valider
+  - W9 : A, par le PDF, comme aujourd'hui
+  - W5 : A, verrouillée, « Remettre en attente » pour la corriger · avec un petit message si la personne veut changer une offre pour la guider si besoin
+  - W6 : A, facturer note l'offre acceptée · petite message pour informer et valider, par exemple l'offre n'est pas encore accepté cliquer pour accepter puis facturé un truc du style
+  - W3 : A, l'aperçu en tête de « Mes offres » et une entrée dans « Plus »
+  - W8 : A, « Acceptées après une relance »
+  - W7 : A, 41 % et + 10 % partout, 16 % seulement avec sa base
+  - V7 : B, classée 14 jours après la fin de la validité · et doit demander une relance comme ça elle disparait pas tout seul et un petit recapitulatif pour que les gens savent que c'est partie
+  - V9 : Du lundi au vendredi · pas plus de 2 mails iol fautz essayer de regrouper sinon les gens lise plus
+  - V10 :  · c'est bon
+  - V12 : A, une page publique du site de Dicta
+- 2026-11-30 : gate visuel franchi sur ces réponses. Xavier a choisi B contre mon avis (A) : « chaque zone est bien définie ». Quatre de ses commentaires ajoutent du neuf qu'il n'a pas vu à l'écran ; je les ai lus ainsi, et je les lui montre dans une maquette de reprise (v4, questions X1 à X4) :
+  - « jaune pour à envoyer peut-être en dessus de à relancer » : les offres à envoyer et à renvoyer en jaune, au-dessus des rouges. Le jaune marque déjà « à relire » dans l'application (`.status.a-verifier`) : même famille, l'offre n'est pas encore partie.
+  - « pas besoin qu'il s'affiche comme un pop up » : la démo dessinait le courriel du matin dans le téléphone ; il sort de l'application, il n'existe que dans la boîte de courriel.
+  - W5 et W6 : deux fenêtres courtes. Toucher un prix d'une offre acceptée explique le verrou et propose « Remettre en attente et modifier ». « Facturer » sur une offre en attente dit qu'elle n'est pas encore acceptée et propose « Accepter et facturer ». Son commentaire de W6 décrit l'option B (demander d'abord) plus que l'option A qu'il a cochée : je suis le commentaire.
+  - V7 : à la fin de la validité, l'offre demande un dernier rappel et reste rouge ; elle se classe seule 14 jours après la fin ; le courriel suivant dit lesquelles ont été classées.
+  - V9 : « pas plus de 2 mails », lu « deux courriels par semaine au plus ». Cela remplace R7 (un par jour au plus). Proposé : le lundi et le jeudi à 7 h, quand une offre attend. Autre lecture possible (deux par jour, deux par offre) : reposée en X4.
+- 2026-11-30 : maquette de reprise v4 (`MAQUETTE-relances-v4.html`), quatrième tour de la phase 3, sans gate propre : elle montre ce qui est retenu (approche B seule, réponses affichées comme réglées) et pose quatre confirmations (X1 à X4) sous leurs écrans. Démo rebasée sur le lundi 30.11 pour montrer le courriel du lundi et du jeudi. Le courriel est dessiné hors du téléphone.
+- 2026-11-30 : la démo jouée jour par jour sur 30 jours a montré ce que la règle de V7 coûte : une offre sans réponse sollicite quatre fois avant de se classer, et quatre des six offres d'exemple restent rouges tant que personne ne répond. Écrit dans la maquette (X3) et dans les risques de la SPEC.
+- 2026-11-30 : phase 1 jouée après la maquette, comme annoncé le 28.11 : `SPEC.md` écrit d'après les réponses R, V et W. Le brainstorming question par question est remplacé par les trois tours de maquette. Gate intention ouvert.
+- 2026-11-30 : phase 4 : `PLAN.md` réécrit (contrat technique vérifié dans le code, signatures, trois décisions fragiles, dix lots, 46 heures). L'ancien plan est dans `_archives/`. Constaté en traçant le flux : la fin de validité du PDF se compte depuis la date de l'offre (`OffreControleur::vueDocument`), pas depuis l'envoi comme dans les démos ; « suivi » désigne déjà le suivi d'un commercial dans le code, le chantier s'appelle `SuiviOffre` ; `Flash` porte déjà un message avec action (« Annuler »).
+- 2026-11-30 : page de présentation (V12, A) : brouillon `MAQUETTE-page-suivi.html`, bâti sur `public/css/site.css`, avec quatre captures tirées de la démo v4, la calculette (dernière case : l'estimation de l'artisan), les trois chiffres avec leur source, « Ce que Dicta ne fait pas ». Deux questions (P1, P2). Rien ne part en ligne avant la mise en service du suivi.
+- 2026-11-30 : relecture du ton par `relecteur-xtradev`, trois tours, sur la page publique et les textes nouveaux de l'application. Tour 1 : « À retoucher » pour les deux. Page : treize points, tous appliqués (réserve écrite sous le + 10 % : « Ces rappels partent seuls chez le client. Dicta prépare la relance, vous l'envoyez. » ; « je n'ai trouvé aucune enquête suisse » ; base du 16 % réécrite ; titre de la calculette ; le numéro du client « s'il figure dans sa fiche » ; « Dicta » au féminin partout, comme le pied de page en service). Textes : « rappel » se lit en Suisse romande comme le courrier envoyé au client, remplacé par « Dicta vous la rappelle » ; le classement tombait 15 jours après la fin de validité dans la démo, ramené à 14 ; montants du courriel sans centimes. Tour 2 : « À retoucher » : la page promettait « pas plus de quatre fois » alors que le courriel et le report dépassent ce compte, réécrit ; calculette aux petites valeurs ; état « Dicta vous la rappelle le ». Tour 3 : « Prêt » pour les deux.
+- 2026-11-30 : laissés au choix de Xavier par le relecteur : le bouton « Accepter et facturer » (ses mots à lui, gardés) ou « Noter comme acceptée et facturer » (c'est le client qui accepte) ; « par an » sur les deux fins de phrase de la calculette ; une demi-phrase qui relie les enquêtes (le silence des artisans) au sujet de la page (le silence du client) ; un contact direct dans le pied de page ; la parenthèse de l'objet du courriel, qui ne dit pas ce qu'elle additionne. Restent ceux de la v3 et de la v2 (journal plus haut).
+- 2026-11-30 : délégation de ce tour : trois tours de `relecteur-xtradev` (Opus), environ 3 $. Aucun autre agent.
+- 2026-11-30 : retour dicté de Xavier après la v4 et la page publique, collé tel quel (deux blocs) :
+  - « En fait, pour ce qui est du mail, ce qui est important, c'est pas forcément de mettre une limite ou un truc qui est très complexe, c'est plutôt Imaginons que j'ai un artisan qui a 1 relance par jour. En fait, il reçoit un mail chaque jour pour une relance je ne sais pas si c'est pertinent. Est-ce que ce ne serait pas plus intéressant de dire il y a une relance entre 7 à 10 jours, c'est-à-dire que sur l'application, ça va lui mettre attention, il y a une relance à 7 jours, mais pour les mails, ça prend, ça envoie un mail le lundi et peut-être le mercredi, puisqu'on ne bosse pas le week-end, et le lundi, il reçoit les mails qu'il peut relancer qui ont 7 ou plus, enfin, de 7 à 10 jours, et le mercredi, il a ceux qui sont de 7 à 10 jours, enfin dans ces eaux-là. Et comme ça, il reçoit 2 mails, ah voilà les relances de la semaine, voilà, qui pourra bien sûr désactiver s'il veut, mais ça c'est son choix. Mais comme ça, on a quelque chose où il n'y a pas chaque jour un mail. Il peut dire, voilà, lundi et mercredi, je fais mes éléments, quoi. Et dans l'idée, on pourrait imaginer qu'il puisse lui-même choisir les jours où il a ses relevés hebdomadaires. Selon moi, la fin de validité... c'est quand le PDF a été créé. Et puis s'il veut régénérer la date, il peut régénérer la date. »
+  - « Il faut aussi que tu enlèves les phrases du style « sont déjà saisies » sont un exemple, remplacez-les, blablabla. Faites le compte avec vos chiffres, c'est déjà hyper clair. Il n'y a pas besoin de mettre plus. Et le texte, il est super. Les textes, il faut vraiment faire simple, pas dire trop de choses, ça suffit. Je suis pas hyper fan de la manière dont sont affichés ce que Dicta fait pour vous dans cette version-là. Ça fait des images, ça fait un peu des trucs, je suis pas ouais, il faut pas le présenter comme des screenshots, il faut vraiment montrer le produit, quoi. Et comme j'ai dit sur les enquêtes, il faut utiliser des chiffres un peu différents. Mais je propose que tu ailles regarder avant de modifier. Il faut que cet élément-là, donc tu vas pas travailler plus pour l'instant, tu vas t'arrêter là. Il faut qu'ensuite, une fois que j'ai validé l'onboarding, tu récupères les données de l'onboarding et que cette page, ce soit une suite pour présenter le suivi des offres. Ça n'a pas besoin d'être une vente, enfin l'idée c'est de revendre par là Dicta, mais c'est une page d'explication des suivis d'offres. Un peu une page d'un mini petit produit. »
+- 2026-11-30 : lu dans ce retour. X4 répondu : deux courriels par semaine à jours fixes, le lundi et le mercredi, que l'artisan peut couper ; l'application met l'offre en rouge dès le septième jour, sans attendre le courriel. Fin de validité : celle du PDF (décision fragile 1 du plan, confirmée). Page publique : arrêt demandé. À sa reprise : retirer la phrase « Ceux déjà saisis sont un exemple : remplacez-les par les vôtres. » (ajoutée sur l'avis du relecteur, Xavier la refuse) ; textes courts ; « Ce que Dicta fait pour vous » montre le produit, pas trois captures d'écran ; chiffres d'enquête à reprendre de l'onboarding ; la page devient la suite de l'onboarding, une page d'explication d'un petit produit, pas une page de vente.
+- 2026-11-30 : trois points de ce retour reposés à Xavier, pas tranchés à sa place : « on pourrait imaginer qu'il puisse lui-même choisir les jours » (idée ou demande pour cette version) ; « régénérer la date » (aucun bouton n'existe, la date du PDF suit la dernière modification de l'offre) ; « de 7 à 10 jours » (du mercredi au lundi il y a cinq jours : une offre rouge le jeudi n'est dite par courriel que le lundi, à 11 jours).
+- 2026-11-30 : contradiction notée, pas tranchée : W7 du matin (« 41 % et + 10 % partout ») et « il faut utiliser des chiffres un peu différents » de l'après-midi, dit « comme j'ai dit sur les enquêtes » dans une autre conversation dont cette session n'a aucune trace. L'écran « Nouveau » du lot 8 porte ces deux chiffres : il attend l'onboarding, comme la page.
+- 2026-11-30 : Xavier sur le chapô de la calculette de la page, collé tel quel : « Moi, je veux juste qu'on garde, faites le compte avec vos chiffres. Si c'est le correcteur qui t'a rajouté ça, il faut repimper le correcteur pour qu'il arrête de dire des trucs inutiles. Il faut qu'il soit moins verbeux. L'idée, c'est qu'on va droit au but, on travaille tranquille, on donne les infos. Le déjà saisis sont un exemple. Remplacez-les par les vôtres. La dernière case est votre estimation, aucune requête. Toute cette merde là que tu continues, oust. C'est trop. Il fait juste, faites le compte avec vos chiffres. Combien de travail vos relances peuvent-elles ramener? Faites le compte avec votre chiffre. Ils savent que c'est du coup un exemple. »
+- 2026-11-30 : appliqué. Chapô de la calculette : « Faites le compte avec vos chiffres. », rien d'autre (page rebâtie, contrôle vert). La réserve « aucune enquête ne mesure ce qu'une relance fait signer » a disparu de la page avec le reste : dit une fois à Xavier. Agent `relecteur-xtradev` (`~/.claude/agents/`) : règle « Ne rallonge jamais » ajoutée avec ses mots, rapport resserré (dix points au plus, trois lignes par point, tours suivants sans rappel). Copie d'avant dans le scratchpad de la session.
+- 2026-11-30 : réponses de Xavier à la maquette v4, collées telles quelles :
+  - X1 : A, jaune pour « À envoyer » et « À renvoyer », au-dessus des rouges
+  - X2 : Valider · possible que je modifie encore un peu les textes
+  - X3 :  · ça joue pas concrètement l'artisan va mettre un délai pour se protéger, il peut ensuite sans autre la classé l'idée c'est qu'il relance 1x, 2x puis c'est bon et ensuite l'offre se range d'elle meme mais a tout moment il peut la réactualiser.
+  et il faut que ces infos aille dans le mail bihebdomadaire
+  - X4 :  · je pensais lundi mercredi mais on pourrait mettre aux choix de l'artisan
+- 2026-11-30 : lu dans X3. Ma lecture de V7 (un rappel avant la fin de validité, un dernier après) est refusée. Retenu : deux rappels et pas plus, 7 jours après l'envoi puis 7 jours après la première relance ; la validité est un délai que l'artisan pose pour se protéger, aucun rappel n'en dépend ; l'offre se range seule (classement 14 jours après la fin de validité, son choix V7 B, que X3 ne retire pas) ; l'artisan peut la classer lui-même ; il peut la réactualiser à tout moment ; le courriel du lundi et du mercredi nomme les offres rangées. Deux mots lus par moi, à lui faire confirmer : « sans autre la classer » devient un lien « Classer sans réponse » ; « réactualiser » (et « régénérer la date » de l'après-midi) devient « Réactualiser l'offre », qui la remet à la date du jour et la passe « À renvoyer ».
+- 2026-11-30 : la démo v4 n'est pas rebâtie : ses sections X3 (quatre rappels) et X4 (jeudi) sont périmées, le reste tient. La règle se prouvera par les tests jour par jour du lot 2. La page publique dit encore « plus de quatre fois » : à reprendre avec elle.
+
+## Décisions
+
+Ce qui a été tranché sans demander, et pourquoi.
+
+| Date | Décision | Raison |
+|---|---|---|
+| 2026-11-28 | Première version sans courriel de Dicta vers le client final | L'application n'envoie aucun courriel au client de l'artisan aujourd'hui ; le droit de relancer par courriel est ouvert (Origin 463). Proposé à Xavier en R3, il peut choisir autrement |
+| 2026-11-28 | La maquette montre l'état d'une offre sur une ligne à part, sous le client | « Sans réponse depuis 9 jours » ne tient pas à droite du titre sur 360 px (titre coupé sur trois lignes à la première capture) |
+| 2026-11-28 | Aucun chiffre d'étude dans la calculette | Aucune étude ne chiffre ce qu'une relance fait signer ; la dernière case est une hypothèse que l'artisan remplit |
+| 2026-11-28 | Chiffres « 80 % / 5 relances » et « 78 % premier qui répond » classés « à ne pas citer » | Sources lues : sondage de 1942 sur moins de 40 personnes, pages de vendeurs |
+| 2026-11-28 | Cartes de la maquette sans filet sur un seul côté | Règle du projet (mémoire « Filet d'une carte ») |
+| 2026-11-29 | Plus aucun bouton dans une carte de la liste ; une section « À faire aujourd'hui » remplace le bloc et les puces | Demande de Xavier : un toucher, une chose ; le numéro de téléphone de la v1 ouvrait la feuille de relance |
+| 2026-11-29 | « Appeler » compose le numéro et rien d'autre ; le résultat se demande au retour | La v1 notait la relance au toucher, sans savoir si le client avait décroché |
+| 2026-11-29 | La réponse du client se note à un seul endroit, la carte de l'offre | La v1 la proposait aussi dans la feuille de relance |
+| 2026-11-29 | Chaque envoi remet l'offre en attente et relance le délai ; « Renvoyer » passe devant « Relancer » | Intégration avec la modification d'une offre, demandée par Xavier ; le bandeau « Modifiée depuis l'envoi » existe déjà dans l'application |
+| 2026-11-29 | Offre échue classée seule « Sans réponse » ; offre prête jamais envoyée hors de « À faire » après 14 jours | « Une interface qui n'embête pas » ; constat de la démo jouée sur 35 jours. Proposé en V7, Xavier tranche |
+| 2026-11-29 | Page de présentation non écrite dans ce tour | Destinataire inconnu (site public, rendez-vous, bloc de l'accueil) et chiffres non arrêtés : questions V11 et V12 |
+| 2026-11-30 | La v3 reprend les écrans réels (gabarits et captures), montants au format de l'application (`CHF 8’450.00`) | Reproche de Xavier : « avec ce que j'utilise moi », « je sais que je suis sur une offre » |
+| 2026-11-30 | Aucun ajout au-dessus des lignes dans l'approche recommandée ; le suivi passe par la pastille d'état et le bandeau du bas | Les lignes ont été remontées à la demande de Xavier le 26.11 (constat 3 de l'analyse des parcours) |
+| 2026-11-30 | Le filtre remplace la rangée des tris, qui passent derrière « Trier » | Deux rangées de puces sur 360 px ; proposé en W2, Xavier tranche |
+| 2026-11-30 | « Pas envoyée » permis tant qu'aucune relance ni réponse n'est notée depuis l'envoi ; l'offre retrouve son état d'avant | Un partage réussi ne prouve pas l'envoi (Xavier : « je peux pas savoir si j'ai envoyé ») ; au-delà, retirer l'envoi rendrait l'historique faux |
+| 2026-11-30 | Une offre acceptée que l'on renvoie reste acceptée | « Le client a perdu l'offre, on renvoie et c'est fini » : un renvoi de complaisance ne doit pas rouvrir le suivi |
+| 2026-11-30 | Pas d'onglet « Chiffres » dans la démo ; aperçu en tête de « Mes offres » et entrée dans « Plus » | Avis donné à Xavier, l'autre voie est montrée ; proposé en W3 |
+| 2026-11-30 | Mot du gain : « Acceptées après une relance » | Dicta ne sait pas si l'offre aurait été acceptée sans la relance ; « Gagné grâce aux relances » proposé en W8 |
+| 2026-11-30 | « À renvoyer » en jaune comme « À envoyer » | Dans les deux cas l'offre à jour n'est pas chez le client ; le rouge reste réservé à la relance. Proposé en X1 |
+| 2026-11-30 | « Facturer » sur une offre en attente pose d'abord une question | Xavier a coché A (facturer note l'offre acceptée) et décrit dans son commentaire un message « pour informer et valider » : le commentaire l'emporte. Proposé en X2 |
+| 2026-11-30 | Après la fin de validité, un dernier rappel, puis le classement à 14 jours ; le récapitulatif vit dans le courriel | « elle doit demander une relance, comme ça elle ne disparaît pas toute seule » ; « pas d'infos à double » exclut une alerte dans l'application. Proposé en X3. Refusé par Xavier en X3 : deux rappels, aucun lié à la validité |
+| 2026-11-30 | Courriel le lundi et le jeudi à 7 h | « pas plus de 2 mails, il faut essayer de regrouper » : des jours fixes regroupent mieux qu'un envoi au fil de l'eau. Proposé en X4. Remplacé l'après-midi par Xavier : le lundi et le mercredi |
+| 2026-11-30 | Aucun réglage des délais ni du texte des messages dans cette version | Xavier demande un outil simple et n'a demandé aucun réglage ; le plan provisoire en prévoyait quatre. Écrit au hors périmètre de la SPEC, à confirmer au gate |
+| 2026-11-30 | « À faire » réunit aussi les offres à relire | Le filtre remplace le tri « À relire d'abord » : sans cela une offre à relire n'apparaîtrait plus nulle part en tête |
+| 2026-11-30 | Fin de validité comptée comme sur le PDF | Le client lit cette date ; un suivi qui en compterait une autre enverrait un message faux. Confirmé par Xavier l'après-midi : « c'est quand le PDF a été créé » |
+| 2026-11-30 | « Classer sans réponse » à la main et « Réactualiser l'offre » (date du jour, puis « À renvoyer ») | Lecture de « il peut ensuite sans autre la classer » et de « à tout moment il peut la réactualiser » (X3), et de « régénérer la date ». À confirmer par Xavier |
+
+## Artefacts
+
+| Chemin | Phase | État |
+|---|---|---|
+| `MAQUETTE-relances.html` | 3 | v1, contrôlée, en attente des réponses |
+| `RECHERCHE-chiffres.md` | 1 | fait, recherche non exhaustive |
+| `PLAN.md` | 4 | réécrit le 30.11 : contrat technique, dix lots, 46 heures |
+| `_archives/PLAN-2026-11-28-provisoire.md` | 4 | l'ancien plan et ses deux sections de corrections |
+| `SPEC.md` | 1 | écrit le 30.11, en attente de l'accord de Xavier |
+| `MAQUETTE-relances-v2.html` | 3 | v2, remplacée par la v3 le 30.11 |
+| `MAQUETTE-relances-v3.html` | 3 | v3, répondue par Xavier le 30.11 |
+| `MAQUETTE-relances-v4.html` | 3 | v4, répondue le 30.11 ; référence visuelle du code, sauf ses sections X3 et X4, périmées (deux rappels, lundi et mercredi) |
+| `MAQUETTE-page-suivi.html`, `MAQUETTE-page-suivi-img/` | 3 | brouillon de la page publique, refusé en l'état par Xavier le 30.11 ; à refaire après la validation de l'onboarding |
+| `sources-maquette/` | 3 | sources des maquettes v3 et v4 et de la page (`batir_v4.sh` rebâtit la v4, `poser_page.py` pose la page), parcours et mesures |
+
+## Preuves
+
+### Phase 3 (maquette)
+
+```
+$ python scripts/inject_kit.py MAQUETTE-relances.html ; node scripts/check.js MAQUETTE-relances.html captures
+bureau : largeur 1440/1440, images 0, cassées 0, kit oui
+telephone : largeur 390/390, images 0, cassées 0, kit oui
+OK.
+```
+
+« images 0 » : les seuls `<img>` sont les logos, marqués `data-no-zoom`. Premier passage en échec (« la page défile de côté », 601/390) : la grille avant / après laissait le téléphone s'élargir ; corrigé par `min-width: 0`, relancé.
+
+```
+$ node deborde.js MAQUETTE-relances.html captures parcours   (script du scratchpad, Chromium 1243)
+largeur [390,[]]
+1 depart   : À FAIRE AUJOURD'HUI 3 offres à relancer CHF 15 950 › 1 offre prête, pas envoyée CHF 3 900 › En attente : CHF 28 550 Mes chiffres
+2 filtre   : 3 cartes
+4 relancee : À FAIRE AUJOURD'HUI 2 offres à relancer CHF 7 500 › [...] | Relance notée. Prochain rappel dans 7 jours.
+5 acceptee : Acceptée | CHF 5 200 signés.
+6 refusee  : Refusée · trop cher
+7 envoyee  : RIEN À RELANCER AUJOURD'HUI En attente : CHF 24 950 Mes chiffres
+8 bilan    : Signé ce mois CHF 7 050 2 offres acceptées, dont 2 après une relance (CHF 7 050) En attente de réponse CHF 24 950 3 offres [...] Refusées 1 CHF 2 300 Offres acceptées, sur celles qui ont eu une réponse 2 sur 3
+9 calc     : CHF 15 360 par an ; 9b (5 sur dix sans réponse) : CHF 19 200 par an
+erreurs JS : aucune
+```
+
+```
+$ grep -cP sur les trois formes du tiret long (cadratin, demi-cadratin, entité HTML), MAQUETTE-relances.html, grep de WSL
+0
+```
+
+Non vérifié : la maquette sur un vrai téléphone ; Safari.
+
+### Phase 3, deuxième tour (maquette v2, 2026-11-29)
+
+```
+$ python assembler_v2.py ; python scripts/inject_kit.py MAQUETTE-relances-v2.html ; node scripts/check.js MAQUETTE-relances-v2.html cap2
+bureau : largeur 1440/1440, images 0, cassées 0, kit oui
+telephone : largeur 390/390, images 0, cassées 0, kit oui
+OK.
+```
+
+```
+$ node parcours_v2.js MAQUETTE-relances-v2.html cap2   (script du scratchpad, Chromium 1243, clics réels)
+0 depart : À FAIRE AUJOURD'HUI 4 · CHF 19 850 | compteur : 6 offres ce mois · CHF 28 550 en attente
+A message : 4 touchers | Relance notée. Prochain rappel dans 7 jours.
+A liste   : Relancée le 28.11 | À FAIRE AUJOURD'HUI 3 · CHF 11 400
+A annuler : Sans réponse depuis 9 jours (inchangé attendu) | « Annuler » du téléphone | rien n'est noté
+B appel   : 5 touchers | Appel noté. Dernier rappel 5 jours avant la fin de validité.
+C accepte : 2 touchers | Acceptée le 28.11 Changer | Offre acceptée : CHF 12 600. Annuler
+C annule  : Le client a répondu ? Acceptée Refusée
+D modifie : Modifiée depuis l'envoi du 25.11 Renvoyer | bandeaux : 1
+D renvoi  : 3 touchers | Offre renvoyée. Sans réponse, rappel dans 7 jours. | barre : Facturer Renvoyer Retour aux offres
+E dictee  : 5 touchers | Offre envoyée. Sans réponse, rappel dans 7 jours.
+F +7 j    : Samedi 5 décembre 2026 | à faire 4 | notif 1
+F +14 j   : Samedi 12 décembre 2026 | à faire 3 | Valable encore 1 jour / Prête, pas envoyée | notif 1
+F +21 j   : Samedi 19 décembre 2026 | à faire 2 | Dernier jour de validité | notif 1
+F +28 j   : Samedi 26 décembre 2026 | à faire 0 | quatre offres « Sans réponse, classée » | notif 0
+F +35 j   : Samedi 2 janvier 2027 | à faire 0 | notif 0
+G refuse  : Refusée le 28.11 · trop cher Changer ; après prix modifié et renvoi : Envoyée aujourd'hui
+H facture : Acceptée le 28.11 Changer
+H chiffres: Signé CHF 10 300, 2 offres acceptées, dont 1 après une relance (CHF 1 850) ; En attente CHF 20 100, 3 offres
+H par Plus: Mes chiffres
+mobile    : largeur 390 / 390
+erreurs JS : aucune
+```
+
+Premier passage du scénario F, avant la borne de 14 jours : « Prête depuis 39 jours, pas envoyée », à faire 1, notif 1 au 2 janvier ; et la date affichait « 2 janvier 2026 » (année écrite en dur, corrigée).
+
+Non vérifié : un vrai téléphone, Safari, le lecteur d'écran ; le retour réel dans l'application après un appel (la démo le simule).
+
+```
+$ node cas_limites_v2.js MAQUETTE-relances-v2.html   (après le tour 2 du relecteur)
+1 jour    : Mardi 15 décembre 2026 | Sans réponse depuis 20 jours Relancer
+1 toast   : Relance notée. Prochain rappel dans 5 jours.
+2 classee : Classée sans réponse le 03.12 Remettre en attente
+2 rouverte: Validité dépassée le 02.12 | bandeaux : 0
+2 lendemain: Validité dépassée le 02.12 | carte : Le client a répondu ? Acceptée Refusée
+erreurs JS : aucune
+```
+
+### Phase 3, troisième tour (maquette v3, 2026-11-30)
+
+```
+$ python assembler_v3.py ; python scripts/inject_kit.py MAQUETTE-relances-v3.html ; node scripts/check.js MAQUETTE-relances-v3.html cap3
+bureau : largeur 1440/1440, images 0, cassées 0, kit oui
+telephone : largeur 390/390, images 0, cassées 0, kit oui
+OK.
+```
+
+```
+$ node parcours_v3.js MAQUETTE-relances-v3.html cap3   (clics réels, Chromium 1243 ; « avant » et « gauche » : le téléphone « Aujourd'hui »)
+0 avant   : Prête / Prête / Prête / Prête / Prête / Prête
+0 apres   : À relancer / À relancer / À envoyer / À relancer / Envoyée / Acceptée | rouges 4
+0 apercu  : Depuis le 1er novembre Mes chiffres › Acceptées CHF 1’850 En attente de réponse CHF 28’550 CHF 1’850 acceptés après une relance
+0 filtre  : afaire 4 cartes | À relancer / À relancer / À envoyer / À relancer
+0 filtre  : envoyees 4 cartes | À relancer / À relancer / Envoyée / À relancer
+0 filtre  : acceptees 1 cartes | Acceptée
+0 filtre  : toutes 6 cartes | À relancer / À relancer / À envoyer / À relancer / Envoyée / Acceptée
+A offre   : Sans réponse depuis 9 jours Enregistrée le 17.11.2026 Suivi › | bandeau : Où en est cette offre ? Acceptée Refusée Relancer
+A message : 4 touchers | Relance notée. Prochain rappel dans 7 jours.
+A liste   : Relancée
+B appel   : 5 touchers | Appel noté. Dernier rappel 5 jours avant la fin de validité.
+C accepte : 2 touchers | Offre acceptée : CHF 8’450.00. Annuler | Acceptée le 28.11 Enregistrée le 17.11.2026 Suivi › | bandeaux 0
+C verrou  : Offre acceptée, verrouillée. Pour la corriger : « Suivi », puis « Remettre en attente ». | Ligne grisé : true
+C2 calme  : 3 touchers | Offre acceptée : CHF 12’600.00. Annuler
+C2 annule : Envoyée le 25.11 Enregistrée le 24.11.2026 Suivi ›
+D modifie : Modifiée depuis l'envoi du 25.11 Renvoyer | bandeaux : 1
+D renvoi  : 3 touchers | Renvoi noté. Rappel dans 7 jours si le client ne répond pas. Pas envoyée
+D liste   : Envoyée
+E envoi   : 4 touchers | Envoi noté. Rappel dans 7 jours si le client ne répond pas. Pas envoyée
+E retire  : Envoi retiré. L'offre est de nouveau prête, pas envoyée.
+E offre   : Prête depuis 4 jours, pas envoyée Enregistrée le 24.11.2026 | bouton : Générer l'offre CHF 3’900.00
+E suivi   : 3 touchers | Envoi retiré. L'offre est de nouveau prête, pas envoyée. | Prête depuis 4 jours, pas envoyée Enregistrée le 24.11.2026
+E relancee: lien « pas envoyée » présent : 0 (0 attendu : une relance est notée)
+F renvoi  : 5 touchers | Renvoi noté, l'offre reste acceptée.
+F liste   : Acceptée
+F2 refus  : Refusée le 28.11, trop cher Enregistrée le 01.11.2026 Suivi › | bandeaux 0
+F2 renvoi : Envoyée
+G +7 j   : Samedi 5 décembre 2026 | rouges 4 | À relancer / À relancer / À envoyer / À relancer / Classée / Acceptée | courriel 1 | gauche : Prête
+G +14 j   : Samedi 12 décembre 2026 | rouges 3 | À relancer / À relancer / À relancer / Prête / Classée / Acceptée | courriel 1 | gauche : Prête
+G +21 j   : Samedi 19 décembre 2026 | rouges 2 | À relancer / À relancer / Classée / Prête / Classée / Acceptée | courriel 1 | gauche : Prête
+G +28 j   : Samedi 26 décembre 2026 | rouges 0 | Classée / Classée / Prête / Classée / Classée / Acceptée | courriel 0 | gauche : Prête
+G +35 j   : Samedi 2 janvier 2027 | rouges 0 | Classée / Classée / Prête / Classée / Classée / Acceptée | courriel 0 | gauche : Prête
+H facture : Acceptée le 28.11 Enregistrée le 17.11.2026 Suivi ›
+H chiffres: Acceptées après une relance CHF 1’850 1 offre restée sans réponse, relancée, puis acceptée Acceptées CHF 10’300 2 offres En attente de réponse CHF 20’100 3 offres Prêtes, pas envoyées CHF 3’900 1 offre Refusées ou sans réponse CHF 0 0 offre Part acceptée 2 sur 2 parmi les offres acceptées, refusées ou classées
+H par Plus: Mes chiffres
+I B offre : point rouge 1 | bandeaux 0
+I B       : 3 touchers | Offre acceptée : CHF 8’450.00. Annuler
+I C due   : panneau ouvert 1
+I C       : 2 touchers | Offre acceptée : CHF 8’450.00. Annuler
+I C calme : panneau ouvert 0
+I C calme : 3 touchers
+J gauche  : Envoyée le 19.11.2026 Enregistrée le 17.11.2026 | suivi 0 | bandeaux 0 | bouton : Facturer CHF 8’450.00
+mobile    : largeur 390 / 390
+erreurs JS : aucune
+```
+
+```
+$ node mesure_v3.js ; node mesure_liste.js   (téléphone de la démo, 740 pixels de haut)
+aujourd'hui, offre à relancer : première ligne à 344 px, lignes visibles sur 236 px
+aujourd'hui, offre calme      : première ligne à 344 px, lignes visibles sur 236 px
+A, offre à relancer : première ligne à 364 px, lignes visibles sur 122 px
+A, offre calme      : première ligne à 364 px, lignes visibles sur 216 px
+B, offre à relancer : première ligne à 422 px, lignes visibles sur 158 px
+B, offre calme      : première ligne à 405 px, lignes visibles sur 175 px
+C, offre à relancer : première ligne à 713 px, lignes visibles sur 0 px
+C, offre calme      : première ligne à 404 px, lignes visibles sur 176 px
+liste, aujourd'hui : première carte à 278 px
+liste, avec le suivi : première carte à 397 px
+```
+
+Captures regardées : la démo à deux téléphones en clair et en sombre, les deux paires avant / après, les trois approches au calme et à 7 jours, « Pas envoyée », « Mes chiffres », l'accueil, les trois visuels, la page à 390 px.
+
+Non vérifié : un vrai téléphone, Safari, le lecteur d'écran ; le retour réel dans l'application après un appel ou un partage (la démo les simule) ; la page du sondage HomeServe, lue par un sous-agent et pas par Claude.
+
+### Phase 3, quatrième tour (maquette v4 et page publique, 2026-11-30)
+
+```
+$ sh sources-maquette/batir_v4.sh   (monter, retoucher, assembler, injecter le kit, check.js sur les deux pages)
+MAQUETTE-relances-v4.html
+bureau : largeur 1440/1440, images 0, cassées 0, kit oui
+telephone : largeur 390/390, images 0, cassées 0, kit oui
+OK.
+MAQUETTE-page-suivi.html
+bureau : largeur 1440/1440, images 4, cassées 0, kit oui
+telephone : largeur 390/390, images 4, cassées 0, kit oui
+OK.
+```
+
+Premier passage de la v4 en échec (« la page défile de côté », 431/390) : le courriel dessiné hors du téléphone dépassait ; corrigé par `box-sizing` et une largeur maximale, relancé. Second défaut trouvé par le parcours : le bouton « Ligne » grisé portait `aria-disabled`, que le test refuse de toucher ; l'attribut est retiré, le bouton ouvre la fenêtre du verrou.
+
+```
+$ node sources-maquette/parcours_v4.js MAQUETTE-relances-v4.html cap4   (clics réels, Chromium 1243 ; lignes coupées à 230 caractères)
+0 gauche  : Prête / Prête / Prête / Prête / Prête / Prête
+0 droite  : À envoyer / À relancer / À relancer / À relancer / Envoyée / Acceptée | jaune rouge rouge rouge - -
+0 jour    : Lundi 30 novembre 2026 | courriel : De Dicta · lundi 30 novembre, 7 h 3 offres à relancer, 1 offre à envoyer (CHF 19’850) Salle de bain, rénovation · CHF 8’450 Mme Rochat · Sans réponse depuis 9 jours Cage d'escalie...
+0 notif   : dans le téléphone 0 (0 attendu)
+0 à faire : À envoyer / À relancer / À relancer / À relancer | jaune rouge rouge rouge
+A offre   : onglet actif Offre | point rouge 1 | bandeau question 0 | état : Sans réponse depuis 9 jours Enregistrée le 19.11.2026
+A message : 5 touchers | Relance notée. Dicta vous la rappelle dans 7 jours.
+A liste   : À envoyer / À relancer / À relancer / Relancée / Envoyée / Acceptée
+B accepte : 3 touchers | Offre acceptée : CHF 8’450.00. Annuler
+B verrou  : Offre acceptée, verrouillée Mme Rochat · Salle de bain, rénovation · CHF 8’450.00 Votre client a accepté cette version : ses lignes et ses prix ne changent plus. Pour la corriger, remettez-la en attente. Une fois co...
+B rouvre  : Offre remise en attente, de nouveau modifiable. | onglet Offre | état : Sans réponse depuis 9 jours Enregistrée le 19.11.2026
+B ligne   : Offre acceptée, verrouillée
+C facture : Cette offre n'est pas encore acceptée Mme Froidevaux · Façade nord, crépi · CHF 12’600.00 En la facturant, vous la notez comme acceptée : elle se verrouille et Dicta ne vous la rappelle plus. Accepter et facturer An...
+C annule  : Envoyée le 27.11 Enregistrée le 26.11.2026
+C accepte : Offre acceptée. La facture s'ouvre ici : écran existant, hors de cette démo. | Acceptée le 30.11 Enregistrée le 26.11.2026
+C liste   : À envoyer / À relancer / À relancer / À relancer / Acceptée / Acceptée
+D modifie : Modifiée depuis l'envoi du 27.11 Renvoyer | point jaune 1 | état : Modifiée depuis l'envoi Enregistrée le 30.11.2026
+D liste   : À envoyer / À renvoyer / À relancer / À relancer / À relancer / Acceptée | jaune jaune rouge rouge rouge -
+E prête   : onglets 0 (0 attendu : jamais envoyée)
+E envoi   : 4 touchers | Envoi noté. Sans réponse de votre client, Dicta vous rappelle l'offre dans 7 jours. Pas envoyée
+E retire  : Envoi retiré. L'offre est de nouveau prête, pas envoyée.
+F Mardi 1er décembre 2026      | À envoyer / À relancer / À relancer / À relancer / Envoyée / Acceptée | jaune rouge rouge rouge - -
+F Jeudi 3 décembre 2026        | À envoyer / À relancer / À relancer / À relancer / Envoyée / Acceptée | jaune rouge rouge rouge - - | COURRIEL : De Dicta · jeudi 3 décembre, 7 h 3 offres à relancer, 1 offre à envoyer (CHF 19’8...
+F Vendredi 4 décembre 2026     | À envoyer / À relancer / À relancer / À relancer / À relancer / Acceptée | jaune rouge rouge rouge rouge -
+F Lundi 7 décembre 2026        | À envoyer / À relancer / À relancer / À relancer / À relancer / Acceptée | jaune rouge rouge rouge rouge - | COURRIEL : De Dicta · lundi 7 décembre, 7 h 4 offres à relancer, 1 offre à envoyer (C...
+F Jeudi 10 décembre 2026       | À envoyer / À relancer / À relancer / À relancer / À relancer / Acceptée | jaune rouge rouge rouge rouge - | COURRIEL : De Dicta · jeudi 10 décembre, 7 h 4 offres à relancer, 1 offre à envoyer (...
+F Vendredi 11 décembre 2026    | À relancer / À relancer / À relancer / À relancer / Prête / Acceptée | rouge rouge rouge rouge - -
+F Lundi 14 décembre 2026       | À relancer / À relancer / À relancer / À relancer / Prête / Acceptée | rouge rouge rouge rouge - - | COURRIEL : De Dicta · lundi 14 décembre, 7 h 4 offres à relancer (CHF 28’550) Salle de bain, ...
+F Jeudi 17 décembre 2026       | À relancer / À relancer / À relancer / À relancer / Prête / Acceptée | rouge rouge rouge rouge - - | COURRIEL : De Dicta · jeudi 17 décembre, 7 h 4 offres à relancer (CHF 28’550) Salle de bain, ...
+F Vendredi 18 décembre 2026    | À relancer / À relancer / À relancer / Prête / Classée / Acceptée | rouge rouge rouge - - -
+F Lundi 21 décembre 2026       | À relancer / À relancer / À relancer / Prête / Classée / Acceptée | rouge rouge rouge - - - | COURRIEL : De Dicta · lundi 21 décembre, 7 h 3 offres à relancer (CHF 26’250) Salle de bain, rénovat...
+F Jeudi 24 décembre 2026       | À relancer / À relancer / À relancer / Prête / Classée / Acceptée | rouge rouge rouge - - - | COURRIEL : De Dicta · jeudi 24 décembre, 7 h 3 offres à relancer (CHF 26’250) Salle de bain, rénovat...
+F Lundi 28 décembre 2026       | À relancer / À relancer / À relancer / Prête / Classée / Acceptée | rouge rouge rouge - - - | COURRIEL : De Dicta · lundi 28 décembre, 7 h 3 offres à relancer (CHF 26’250) Salle de bain, rénovat...
+F Mardi 29 décembre 2026       | À relancer / À relancer / Classée / Prête / Classée / Acceptée | rouge rouge - - - -
+F gauche  : Prête / Prête / Prête / Prête / Prête / Prête
+G suivi   : Plus valable depuis le 05.12
+G message : Bonjour, mon offre du 4 novembre pour le ponçage et le vernis des volets était valable jusqu'au 4 décembre. Si le projet vous intéresse toujours, je la mets à jour volontiers. Meilleures salutations, Luc Morand
+G relance : Relance notée. Sans réponse d'ici là, l'offre sera classée le 18.12. | Relancée le 06.12, sera classée le 18.12
+G liste   : À envoyer / À relancer / À relancer / À relancer / Relancée / Acceptée
+H classée : Classée sans réponse le 18.12 | historique : 18.12 Classée sans réponse, 14 jours après la fin de validité
+H rouvre  : Offre remise en attente, de nouveau modifiable. | Plus valable depuis le 05.12 Enregistrée le 03.11.2026
+mobile    : largeur 390 / 390
+espaces   : 0 (0 attendu)
+erreurs JS : aucune
+```
+
+```
+$ node sources-maquette/vue_page.js MAQUETTE-page-suivi.html cap-page
+calcul : Offres acceptées après une relance, en francs par an CHF 11’520 Environ 29 offres sans réponse par an. Si 1 sur 10 est acceptée après votre relance, cela fait environ 3 offres acceptées en plus.
+calcul 20, 2 : Offres acceptées après une relance, en francs par an CHF 57’600 Environ 72 offres sans réponse par an. Si 2 sur 10 sont acceptées après votre relance, cela fait environ 14 offres acceptées en plus.
+mobile : 390 | espaces : 0 | erreurs : aucune
+```
+
+Captures regardées : la démo en clair et en sombre, la liste jaune et rouge, les deux fenêtres (verrou, facturer), la fin sans réponse et son courriel, la vie d'une offre ; la page publique en tête (bureau et 390 px), ses sections « compte », « gestes », « enquêtes », « limites ».
+
+Non vérifié : un vrai téléphone, Safari, le lecteur d'écran ; le retour réel dans l'application après un appel ou un partage ; la page publique dans le gabarit Twig du site (elle charge `public/css/site.css` par un chemin relatif, hors de l'application).
+
+### Phase 1 (SPEC) et phase 4 (plan), 2026-11-30
+
+Aucune commande ne prouve une SPEC. Le contrat technique du plan cite des chemins lus ce jour sur `72c58ca` :
+
+```
+$ grep -n 'offre_envoyee\|offre_facturer' config/routes.php
+157: new Route('offre_envoyee', '/offres/{id}/envoyee', ['POST'], ... OffreControleur ... envoyee ..., Route::ARTISAN),
+206: new Route('offre_facturer', '/offres/{id}/facturer', ['GET'], ... nouvelle ..., Route::ARTISAN),
+209: new Route('offre_facturer_creer', '/offres/{id}/facturer', ['POST'], ... creer ..., Route::ARTISAN),
+$ sed -n '250,251p' src/Http/Controleur/OffreControleur.php
+$date = new \DateTimeImmutable($offre['modifiee_le'] ?? $offre['cree_le'], new \DateTimeZone('UTC'));
+$valable = $date->setTimezone(new \DateTimeZone('Europe/Zurich'))->modify('+' . $r->validiteJours . ' days')->format('d.m.Y');
+$ grep -n "Flash::dire" src/Http/Controleur/RangementControleur.php | head -1
+34: Flash::dire($requete, 'annuler', ['action' => "/offres/{$offre['id']}/restaurer", 'texte' => Flash::cite($offre['titre']) . ' archivée']);
+$ git fetch origin ; git log --oneline HEAD..origin/chantier-voix-offre | wc -l
+0
+```
+
+Non vérifié dans le plan : le rendu du libellé du bouton d'un message avec action (`templates/base.html.twig`, ligne 36, lue par grep seulement) ; les outils de test `Jeu`, `Monde`, `Navigateur`, connus par leur nom.

@@ -1,0 +1,9 @@
+{# « Offre | Suivi » sous l'en-tête d'une offre envoyée (W1, B ; Xavier, 2026-11-30 : « chaque zone est bien définie »).
+   On arrive toujours sur « Offre » ; « Suivi » porte un point rouge quand une relance est due, jaune quand l'offre est à
+   envoyer ou à renvoyer. Le conteneur reste dans la page d'une offre jamais envoyée, vide : c'est un morceau de page. #}
+<div id="onglets-offre">{% if offre.envoyee_le %}
+  <nav class="onglets-offre" aria-label="Offre ou suivi">
+    <a href="/offres/{{ offre.id }}"{% if actif == 'offre' %} aria-current="page"{% endif %}>Offre</a>
+    <a href="/offres/{{ offre.id }}/suivi"{% if actif == 'suivi' %} aria-current="page"{% endif %}>Suivi{% if etat.couleur %}<span class="point {{ etat.couleur }}" role="img" aria-label="{{ etat.pastille }}"></span>{% endif %}</a>
+  </nav>
+{% endif %}</div>

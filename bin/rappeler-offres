@@ -1,0 +1,22 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Lancé par cron toutes les dix minutes (chantier 2026-11-28_relance-offres) : range les offres sans réponse 14 jours
+// après la fin de leur validité, et le lundi et le mercredi dès 7 h à Zurich, envoie à chaque artisan le courriel de ses
+// offres à relancer, une fois par jour au plus.
+// Usage : bin/rappeler-offres
+
+use OffreGen\Http\Conteneur;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$envoyes = Conteneur::depuisEnvironnement(dirname(__DIR__))->rappelsOffres()->envoyer();
+if ($envoyes > 0) {
+    echo "$envoyes courriel(s) de suivi des offres envoyé(s).\n";
+}
+exit(0);

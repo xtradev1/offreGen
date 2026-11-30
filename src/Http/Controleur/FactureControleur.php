@@ -188,6 +188,11 @@ final class FactureControleur
                     }
                     return $this->formulaireNouvelle($requete, $offre, $possibles, $champs, ['numero' => 'Ce numéro est déjà pris par une autre facture.'], 422);
                 }
+                // Facturer note l'offre acceptée, dans la même transaction (W6, Xavier, 2026-11-30) : une émission refusée
+                // n'accepte rien.
+                if ($offre['acceptee_le'] === null) {
+                    $this->c->suiviOffres($portee)->accepter($offre['id'], $this->c->horloge()->now());
+                }
                 if (!$corriger) {
                     $f = $this->c->factures($portee)->parId($id) ?? throw new PageIntrouvable();
                     $raison = $this->emettreFacture($requete, $f);

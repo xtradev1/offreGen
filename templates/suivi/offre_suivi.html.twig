@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{# L'onglet « Suivi » d'une offre envoyée (SPEC, point 8) : où elle en est, la réponse du client, la relance, le renvoi,
+   l'historique. Les gestes rechargent l'onglet ; ceux des fenêtres n'en remplacent que le contenu. #}
+{% block titre %}Suivi · {{ offre.titre }} · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/">Offres</a>{% endblock %}
+{% block entete %}Offre {{ offre.numero }}{% endblock %}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}"><script src="{{ fichier('/js/suivi-offres.js') }}" defer></script>{% endblock %}
+
+{% block contenu %}
+  <div class="suivi-tete">
+    <b>{{ offre.titre }}</b>
+    <span>{% if offre.client_nom %}{{ offre.client_nom }} · {% endif %}{{ total|chf }}</span>
+  </div>
+  {% include 'suivi/_onglets_offre.html.twig' with {actif: 'suivi'} %}
+  {% set id = offre.id %}
+  <section class="suivi" id="suivi-offre">
+    <p class="suivi-etat"><span class="status {{ etat.classe }}">{{ etat.pastille }}</span><span>{{ etat.phrase }}</span></p>
+
+    {% if etat.enAttente %}
+      <a class="btn grand{{ etat.cle == 'a_relancer' ? ' primary' }}" href="/offres/{{ id }}/relancer" data-en-feuille>Relancer</a>
+      <div class="suivi-reponse">
+        <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="acceptee">
+          <button class="btn grand accepter" type="submit">Acceptée</button></form>
+        <a class="btn grand" href="/offres/{{ id }}/refus" data-en-feuille>Refusée</a>
+      </div>
+    {% endif %}
+
+    <div class="suivi-liens">
+      <a class="btn" href="/offres/{{ id }}/apercu">Renvoyer l'offre</a>
+      {% if etat.cle in ['refusee', 'classee', 'acceptee'] %}
+        <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="attente">
+          <button class="btn" type="submit">Remettre en attente</button></form>
+      {% endif %}
+    </div>
+    <div class="suivi-autres">
+      {% if pas_envoyee %}
+        <form method="post" action="/offres/{{ id }}/annuler/envoi"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lien" type="submit">Je ne l'ai pas envoyée</button></form>
+      {% endif %}
+      {% if etat.enAttente %}
+        <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="classee"><button class="lien" type="submit">Classer sans réponse</button></form>
+      {% endif %}
+      {% if etat.cle != 'acceptee' %}
+        <form method="post" action="/offres/{{ id }}/reactualiser"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lien" type="submit">Réactualiser l'offre</button></form>
+      {% endif %}
+    </div>
+
+    {% if historique is not empty %}
+      <h2 class="suivi-h">Historique</h2>
+      <ol class="historique">{% for h in historique %}<li><span>{{ h.texte }}</span><time>{{ h.date }}</time></li>{% endfor %}</ol>
+    {% endif %}
+    {% if factures is not empty %}<p class="suivi-factures">{% for f in factures %}<a class="etiquette facture{% if f.statut == 'annulee' %} annulee{% endif %}" href="/factures/{{ f.id }}{{ f.statut != 'brouillon' ? '/apercu' }}">{{ f.numero ? 'Facture ' ~ f.numero : 'Brouillon de facture' }}</a>{% endfor %}</p>{% endif %}
+  </section>
+{% endblock %}
+
+{% block actions %}
+  {% include '_feuille.html.twig' with {options: {rafraichir: '#suivi-offre,#onglets-offre'}} %}
+  <div class="actionbar" id="actions-suivi">
+    <a class="btn primary grand" href="/offres/{{ offre.id }}/facturer{{ offre.acceptee_le ? '' : '/accepter' }}" data-en-feuille><span class="libelle-total"><span>Facturer</span><small>{{ total|chf }}</small></span>
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+  </div>
+{% endblock %}
+
+{% block onglets %}{% include '_onglets.html.twig' with {actif: 'offres'} %}{% endblock %}

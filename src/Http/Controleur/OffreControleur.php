@@ -20,6 +20,7 @@ use OffreGen\Offre\Offerte;
 use OffreGen\Offre\Options;
 use OffreGen\Offre\Rabais;
 use OffreGen\Offre\Saisie;
+use OffreGen\Offre\SuiviOffre;
 use OffreGen\Offre\Totaux;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -45,7 +46,11 @@ final class OffreControleur
         $portee = new Portee($requete->attributes->getInt('_artisan'));
         $offres = $this->c->offres($portee)->liste();
         [$totaux, $aRelire] = AccueilControleur::totauxEtARelire($this->c, $portee, $offres);
-        return new Response($this->c->twig()->render('offre.html.twig', $this->avecFactures($requete, $this->donnees($requete, $parametres)) + [
+        $d = $this->donnees($requete, $parametres);
+        $offre = $d['offre'];
+        return new Response($this->c->twig()->render('offre.html.twig', $this->avecFactures($requete, $d) + [
+            // Le point de l'onglet « Suivi » (W1, B).
+            'etat' => SuiviOffreControleur::etats($this->c, $portee, [$offre], [$offre['id'] => $d['manque'] + $d['doute']])[$offre['id']],
             'liste_pc' => ['offres' => $offres, 'totaux' => $totaux, 'a_relire' => $aRelire, 'textes' => AccueilControleur::textes($offres)],
             // La ligne de recherche au bas du tableau, sur PC (maquette 25, E7).
             'catalogue' => LigneControleur::catalogue($this->c, $portee),
@@ -152,8 +157,10 @@ final class OffreControleur
     public function envoyee(Request $requete, array $parametres): Response
     {
         $offre = $this->offre($requete, $parametres);
-        $this->offres($requete)->marquerEnvoyee($offre['id'], $this->c->horloge()->now());
-        Flash::dire($requete, 'info', 'Offre ' . $offre['numero'] . ' envoyée');
+        $this->c->suiviOffres(new Portee($requete->attributes->getInt('_artisan')))->noterEnvoi($offre['id'], \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
+        // « Pas envoyée » dans le message (W4) : l'envoi noté à tort se retire, l'offre retrouve son état d'avant.
+        Flash::dire($requete, 'annuler', ['action' => '/offres/' . $offre['id'] . '/annuler/envoi', 'bouton' => 'Pas envoyée',
+            'texte' => 'Envoi noté. Sans réponse, Dicta vous la rappelle dans ' . SuiviOffre::RELANCE_JOURS . ' jours.']);
         return new RedirectResponse('/offres/' . $offre['id'], 303);
     }
 

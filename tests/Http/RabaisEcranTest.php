@@ -136,6 +136,9 @@ final class RabaisEcranTest extends TestCase
         $this->page($this->offre . '/facturer');
         $this->a->post($this->offre . '/facturer', ['genre' => 'acompte', 'pourcent' => '80', 'numero' => '', 'date' => '2026-11-07', 'echeance' => '2026-12-07', 'suite' => 'creer']);
         self::assertSame(1, BaseDeTest::compter('facture', "offre_id = {$this->jeu->offre['a']} AND statut = 'emise'"));
+        // Facturer accepte l'offre, qui se verrouille (suivi des offres, W5 et W6) : l'artisan la remet en attente pour la modifier.
+        $this->page($this->offre);
+        $this->a->post($this->offre . '/reponse', ['reponse' => 'attente']);
         self::assertStringContainsString('Des acomptes sont déjà facturés', $this->page($this->offre . '/rabais'));
         $page = $this->envoyer($this->offre . '/rabais', ['libelle' => 'Rabais', 'choix' => 'pct', 'valeur' => '30'], 422);
         self::assertStringContainsString('passerait sous les acomptes déjà facturés', html_entity_decode($page, ENT_QUOTES));
@@ -150,10 +153,16 @@ final class RabaisEcranTest extends TestCase
     {
         $this->page($this->offre . '/facturer');
         $this->a->post($this->offre . '/facturer', ['genre' => 'acompte', 'pourcent' => '30', 'numero' => '', 'date' => '2026-11-07', 'echeance' => '2026-12-07', 'suite' => 'creer']);
+        // Facturer accepte l'offre, qui se verrouille (suivi des offres, W5 et W6) : l'artisan la remet en attente pour la modifier.
+        $this->page($this->offre);
+        $this->a->post($this->offre . '/reponse', ['reponse' => 'attente']);
         self::assertStringContainsString('Des acomptes sont déjà facturés', $this->page($this->offre . '/rabais'));
         $this->page($this->offre . '/facturer');
         $this->a->post($this->offre . '/facturer', ['genre' => 'finale', 'numero' => '', 'date' => '2026-11-07', 'echeance' => '2026-12-07', 'suite' => 'creer']);
         self::assertSame(1, BaseDeTest::compter('facture', "offre_id = {$this->jeu->offre['a']} AND genre = 'finale' AND statut = 'emise'"));
+        // Facturer accepte l'offre, qui se verrouille (suivi des offres, W5 et W6) : l'artisan la remet en attente pour la modifier.
+        $this->page($this->offre);
+        $this->a->post($this->offre . '/reponse', ['reponse' => 'attente']);
         $page = html_entity_decode($this->page($this->offre . '/rabais'), ENT_QUOTES);
         self::assertStringContainsString('La facture finale est déjà émise', $page);
         self::assertStringNotContainsString('suivront le nouveau total', $page);
@@ -183,6 +192,9 @@ final class RabaisEcranTest extends TestCase
         $this->a->post($this->offre . '/facturer', ['genre' => 'finale', 'numero' => '2026-050', 'date' => '2026-11-07', 'echeance' => '2026-12-07', 'suite' => 'creer']);
         $f = BaseDeTest::ligne("SELECT id, rabais, ht, ttc FROM facture WHERE offre_id = {$this->jeu->offre['a']}");
         self::assertSame(['[{"libelle":"Rabais fidélité","pour_dix_mille":1000,"centimes":null}]', 20812, 22500], [$f['rabais'], (int) $f['ht'], (int) $f['ttc']]);
+        // Facturer accepte l'offre, qui se verrouille (suivi des offres, W5 et W6) : l'artisan la remet en attente pour la modifier.
+        $this->page($this->offre);
+        $this->a->post($this->offre . '/reponse', ['reponse' => 'attente']);
         // Retirer le rabais de l'offre ensuite ne change pas la facture émise : la liste la recalcule avec ses rabais à elle.
         $this->envoyer($this->offre . '/rabais/1/retirer', []);
         self::assertNotNull(BaseDeTest::ligne("SELECT rabais FROM facture WHERE id = {$f['id']}")['rabais']);

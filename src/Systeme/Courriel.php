@@ -129,6 +129,40 @@ final readonly class Courriel
     }
 
     /**
+     * Le courriel du lundi et du mercredi (suivi des offres, PLAN.md, lot 7) : les offres à relancer, puis celles qui
+     * viennent d'être classées sans réponse, chacune sur sa ligne avec son montant, son client et où elle en est.
+     *
+     * @param list<array{titre: string, montant: int, qui: string, etat: string}> $aRelancer
+     * @param list<array{titre: string, montant: int, qui: string, etat: string}> $classees
+     */
+    public static function offresASuivre(array $aRelancer, array $classees, string $lien): self
+    {
+        $nb = "\u{00A0}";
+        $chf = static fn (int $centimes): string => 'CHF' . $nb . \OffreGen\Http\Formats::montant($centimes);
+        $ligne = static fn (array $o): string => $o['titre'] . ' · ' . $chf($o['montant']) . ($o['qui'] === '' ? '' : ' · ' . $o['qui']) . '. ' . $o['etat'];
+        $n = count($aRelancer);
+        $c = count($classees);
+        $sujet = $n > 0
+            ? ($n === 1 ? '1 offre à relancer' : "$n offres à relancer") . ' (' . $chf((int) array_sum(array_column($aRelancer, 'montant'))) . ')'
+            : ($c === 1 ? '1 offre classée sans réponse' : "$c offres classées sans réponse");
+        $apres = array_map($ligne, $aRelancer);
+        if ($c > 0) {
+            $apres[] = ($c === 1 ? 'Offre classée sans réponse' : 'Offres classées sans réponse') . "{$nb}:";
+            array_push($apres, ...array_map($ligne, $classees));
+            $apres[] = "Une offre classée se réactualise depuis son onglet «{$nb}Suivi{$nb}».";
+        }
+        return new self(
+            $sujet,
+            $n > 0 ? 'Vos relances de la semaine' : $sujet,
+            $n > 0 ? ($n === 1 ? 'Une offre attend votre relance.' : "$n offres attendent votre relance.") : 'Sans réponse, une offre se range seule.',
+            'Ouvrir mes offres',
+            $lien,
+            $apres,
+            "Ce courriel part le lundi et le mercredi. Pour ne plus le recevoir{$nb}: Réglages, Courriels.",
+        );
+    }
+
+    /**
      * Au membre de l'équipe qui a présenté la démo, quand elle devient un essai (Xavier, 2026-11-24). Un constat, sans
      * consigne : le commercial est indépendant (docs/commerciaux, section 3).
      */

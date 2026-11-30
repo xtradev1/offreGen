@@ -3,7 +3,8 @@
 {% block titre %}{{ offre.titre }} · {{ nom_application }}{% endblock %}
 {% block retour %}<a class="back" href="/">Offres</a>{% endblock %}
 {% block entete %}Offre {{ offre.numero }}{% endblock %}
-{% block ecran_donnees %} data-resume="etat-offre sauvegarde totaux options total-fixe renvoi actions-offre pc-{{ offre.id }}" data-fenetre="carte-client carte-representant carte-objet factures-offre avant-lignes carte-conditions lignes"{% endblock %}
+{% block ecran_donnees %} data-resume="etat-offre sauvegarde totaux options total-fixe renvoi actions-offre onglets-offre pc-{{ offre.id }}" data-fenetre="carte-client carte-representant carte-objet factures-offre onglets-offre avant-lignes carte-conditions lignes"{% endblock %}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}"><script src="{{ fichier('/js/suivi-offres.js') }}" defer></script>{% endblock %}
 
 {% block colonne %}{% include '_liste_offres_pc.html.twig' with {liste: liste_pc, courante: offre.id} %}{% endblock %}
 
@@ -11,7 +12,7 @@
   <form class="texte-offre" method="post" action="/offres/{{ offre.id }}/textes" data-texte-offre>
     <input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="ou" value="{{ ou }}">
     <label for="texte-{{ ou }}">{{ libelle }}</label>
-    <textarea id="texte-{{ ou }}" name="texte" rows="2" maxlength="1000" placeholder="{{ indice }}">{{ offre['texte_' ~ ou] }}</textarea>
+    <textarea id="texte-{{ ou }}" name="texte" rows="2" maxlength="1000" placeholder="{{ indice }}"{% if offre.acceptee_le %} readonly{% endif %}>{{ offre['texte_' ~ ou] }}</textarea>
     <button class="lien" type="submit" data-sans-js>Enregistrer le texte</button>
   </form>
 {% endmacro %}
@@ -35,6 +36,8 @@
       <button class="btn pc-seul doc-cote" type="button" data-doc-cote="/offres/{{ offre.id }}/document" aria-pressed="false" hidden>Document à côté</button></span>
   </div>
 
+  {% include 'suivi/_onglets_offre.html.twig' with {actif: 'offre'} %}
+
   {# Revue du 2026-11-18 (A13) : des postes dictés au-delà du plafond de l'offre n'y sont pas ; l'artisan le sait. #}
   {% if offre.postes_coupes > 0 %}<p class="alerte warn" role="alert">La dictée comptait {{ offre.postes_coupes }} poste{{ offre.postes_coupes > 1 ? 's' }} de plus que les 300 d'une offre : ils n'y sont pas. Dictez la suite dans une seconde offre.</p>{% endif %}
 
@@ -49,13 +52,15 @@
   {% set sans_representant = not offre.representant_nom %}
   {% set sans_texte_avant = (offre.texte_avant ?? '') == '' %}
   <div id="avant-lignes">
+  {# Acceptée, l'offre est verrouillée (W5) : le bandeau le dit, toucher une ligne ouvre la fenêtre du verrou. #}
+  {% if offre.acceptee_le %}<a class="bandeau-verrou" href="/offres/{{ offre.id }}/verrou" data-en-feuille data-verrou><span>Acceptée le {{ offre.acceptee_le|date_locale|slice(0, 10) }}, verrouillée</span><b>Modifier</b></a>{% endif %}
   {% if not sans_texte_avant %}{{ texte_avant }}{% endif %}
   <div class="ajouts-offre" id="ajouts-offre"{% if not (sans_representant or sans_texte_avant) %} hidden{% endif %}>
     {% if sans_representant %}<a class="lien" href="/offres/{{ offre.id }}/representant" data-en-feuille>+ Représentant</a>{% endif %}
     {% if sans_texte_avant %}<details><summary>+ Texte avant les lignes</summary>{{ texte_avant }}</details>{% endif %}
   </div>
   </div>
-  {% include '_lignes.html.twig' with {base: '/offres/' ~ offre.id, modifiable: true, ranger: true, vide:"Aucun poste dans cette offre. « Ajouter », en bas, en ajoute un."} %}
+  {% include '_lignes.html.twig' with {base: '/offres/' ~ offre.id, modifiable: not offre.acceptee_le, ranger: true, vide:"Aucun poste dans cette offre. « Ajouter », en bas, en ajoute un."} %}
   {% include '_ajout_pc.html.twig' with {base: '/offres/' ~ offre.id} %}
 
   {# La TVA par taux dès que l'offre en a plusieurs (D11, 2026-11-15). #}
@@ -75,13 +80,13 @@
   <div class="options" id="options" data-options>{% if options is not empty %}
     <div class="rows une">
       <div class="cat"><h5>Options <span class="st">hors du total</span></h5><span class="ch">Qté</span><span class="ch">Prix</span><span class="ch">Total</span><span></span></div>
-      {% for o in options %}{% include '_rangee.html.twig' with {r: o, sorte: 'option', base: '/offres/' ~ offre.id, modifiable: true, ranger: true} %}{% endfor %}
+      {% for o in options %}{% include '_rangee.html.twig' with {r: o, sorte: 'option', base: '/offres/' ~ offre.id, modifiable: not offre.acceptee_le, ranger: true} %}{% endfor %}
     </div>
     {% if totaux.avec_options %}<div class="totals"><div class="r avec"><span>Total avec toutes les options</span><span>{{ totaux.avec_options.ttc|chf }}</span></div></div>{% endif %}
   {% endif %}</div>
   <a class="carte-lien conditions" id="carte-conditions" href="/offres/{{ offre.id }}/conditions" data-en-feuille><span><small>Conditions</small><b>Valable {{ r.validiteJours }} jours, paiement {{ r.conditions.paiementType == 'acomptes' ? 'par ' }}{{ r.conditions.resumePaiement }}</b><small>{{ r.phraseEscompte ?? "Pas d'escompte" }}</small></span></a>
   {{ o.texte(offre, 'apres', "Texte après les lignes", lettre ? 'Facultatif, avant la formule de politesse' : 'Facultatif') }}
-  <p class="muted petit mobile-seul">Touchez une quantité ou un prix pour le corriger, une désignation pour la ligne entière.</p>
+  {% if not offre.acceptee_le %}<p class="muted petit mobile-seul">Touchez une quantité ou un prix pour le corriger, une désignation pour la ligne entière.</p>{% endif %}
   <p class="aide-clavier pc-seul"><kbd>Tab</kbd> champ suivant · <kbd>Entrée</kbd> ligne suivante · <kbd>J</kbd> c'est juste · <kbd>Suppr</kbd> retirer la ligne (avec Annuler) · <kbd>D</kbd> dicter une offre</p>
   {# Les repères 1, 2, 3 du guide, sur une offre dictée, jamais sur une offre d'exemple (chantier onboarding, lot 3). #}
   {% if guide_artisan() and offre.enregistrement_id %}{% include '_guide_artisan.html.twig' with {page: 'offre'} %}{% endif %}
@@ -125,7 +130,7 @@
         <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="libelle-total"><span>Relire {{ a_relire }} ligne{{ a_relire > 1 ? 's' : '' }}</span><small data-total-bouton>{{ totaux.ttc|chf }}</small></span></a>
     {% elseif offre.envoyee_le %}
       {# Envoyée : le geste suivant est de facturer (décision D3), dans une feuille par-dessus l'offre (maquette 25, E1). #}
-      <a class="btn primary grand" href="/offres/{{ offre.id }}/facturer" data-en-feuille><span class="libelle-total"><span>Facturer</span><small data-total-bouton>{{ totaux.ttc|chf }}</small></span>
+      <a class="btn primary grand" href="/offres/{{ offre.id }}/facturer{{ offre.acceptee_le ? '' : '/accepter' }}" data-en-feuille><span class="libelle-total"><span>Facturer</span><small data-total-bouton>{{ totaux.ttc|chf }}</small></span>
         <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
     {% elseif offre.client_id is null %}
       {# E6 : le client se confirme avant le PDF (« Pour qui est cette offre ? »), plus jamais au moment de facturer. #}

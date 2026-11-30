@@ -41,6 +41,8 @@ final class IsolationRoutesTest extends TestCase
             $this->ligne[$nom] = (int) BaseDeTest::ligne("SELECT id FROM ligne WHERE offre_id = {$this->jeu->offre[$nom]}")['id'];
             // Une pièce, pour les routes de renommage (sous-chantier 28).
             BaseDeTest::pdo()->exec("UPDATE ligne SET piece = 'Salon' WHERE id = {$this->ligne[$nom]}");
+            // Envoyée, pour les routes du suivi (chantier 2026-11-28_relance-offres).
+            BaseDeTest::pdo()->exec("UPDATE offre SET envoyee_le = '2026-10-20 08:00:00', premier_envoi_le = '2026-10-20 08:00:00' WHERE id = {$this->jeu->offre[$nom]}");
             // Un rabais, pour les routes qui le désignent par sa place (chantier 2026-11-21_lignes-conditions).
             BaseDeTest::pdo()->exec("UPDATE offre SET rabais = '[{\"libelle\":\"Rabais\",\"pour_dix_mille\":500,\"centimes\":null}]' WHERE id = {$this->jeu->offre[$nom]}");
             // Un brouillon de facture par artisan, avec la ligne de son offre (sous-chantier 18).
@@ -120,6 +122,12 @@ final class IsolationRoutesTest extends TestCase
             'facture_entete' => [$this->cheminFacture('a', '/modifier'), $this->cheminFacture('b', '/modifier')],
             'facture_ajout' => [$this->cheminFacture('a', '/ajouter'), $this->cheminFacture('b', '/ajouter')],
             'facture_ligne' => [$this->cheminLigneFacture('a'), $this->cheminLigneFacture('b')],
+            'suivi_offre' => ['/offres/' . $this->jeu->offre['a'] . '/suivi', '/offres/' . $this->jeu->offre['b'] . '/suivi'],
+            'suivi_relancer' => ['/offres/' . $this->jeu->offre['a'] . '/relancer', '/offres/' . $this->jeu->offre['b'] . '/relancer'],
+            'suivi_appel' => ['/offres/' . $this->jeu->offre['a'] . '/appel', '/offres/' . $this->jeu->offre['b'] . '/appel'],
+            'suivi_refus' => ['/offres/' . $this->jeu->offre['a'] . '/refus', '/offres/' . $this->jeu->offre['b'] . '/refus'],
+            'suivi_verrou' => ['/offres/' . $this->jeu->offre['a'] . '/verrou', '/offres/' . $this->jeu->offre['b'] . '/verrou'],
+            'suivi_facturer_accepter' => ['/offres/' . $this->jeu->offre['a'] . '/facturer/accepter', '/offres/' . $this->jeu->offre['b'] . '/facturer/accepter'],
         ];
     }
 
@@ -188,6 +196,11 @@ final class IsolationRoutesTest extends TestCase
             'facture_ligne_juste' => [$this->cheminLigneFacture('b', '/juste'), []],
             'facture_ligne_supprimer' => [$this->cheminLigneFacture('b', '/supprimer'), []],
             'facture_ligne_restaurer' => [$this->cheminLigneFacture('b', '/restaurer'), []],
+            'suivi_relances' => ['/offres/' . $this->jeu->offre['b'] . '/relances', ['canal' => 'message']],
+            'suivi_rappel' => ['/offres/' . $this->jeu->offre['b'] . '/rappel', ['appel' => '1']],
+            'suivi_reponse' => ['/offres/' . $this->jeu->offre['b'] . '/reponse', ['reponse' => 'acceptee']],
+            'suivi_reactualiser' => ['/offres/' . $this->jeu->offre['b'] . '/reactualiser', []],
+            'suivi_annuler' => ['/offres/' . $this->jeu->offre['b'] . '/annuler/envoi', []],
         ];
     }
 
@@ -198,7 +211,7 @@ final class IsolationRoutesTest extends TestCase
         $tout = [];
         foreach (['artisan' => "id = $b", 'offre' => "artisan_id = $b", 'ligne' => "artisan_id = $b", 'produit' => "artisan_id = $b",
                   'enregistrement' => "artisan_id = $b", 'client' => "artisan_id = $b", 'facture' => "artisan_id = $b",
-                  'facture_ligne' => "artisan_id = $b", 'facture_pdf' => "artisan_id = $b"] as $table => $condition) {
+                  'facture_ligne' => "artisan_id = $b", 'facture_pdf' => "artisan_id = $b", 'offre_evenement' => "artisan_id = $b"] as $table => $condition) {
             $requete = BaseDeTest::pdo()->query("SELECT * FROM $table WHERE $condition ORDER BY 1");
             self::assertNotFalse($requete);
             $tout[$table] = $requete->fetchAll(\PDO::FETCH_ASSOC);

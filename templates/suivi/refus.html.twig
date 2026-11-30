@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{# « Offre refusée » (R6) : trois motifs facultatifs. #}
+{% block titre %}Offre refusée · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/offres/{{ offre.id }}/suivi">Suivi</a>{% endblock %}
+{% block entete %}Offre refusée{% endblock %}
+
+{% block contenu %}
+  <form method="post" action="/offres/{{ offre.id }}/reponse">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="refusee">
+    {% for cle, libelle in motifs %}<button class="btn large" type="submit" name="motif" value="{{ cle }}">{{ libelle }}</button>{% endfor %}
+    <button class="lien" type="submit" name="motif" value="">Sans motif</button>
+  </form>
+{% endblock %}

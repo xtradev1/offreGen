@@ -11,6 +11,7 @@ use OffreGen\Donnees\Portee;
 use OffreGen\Donnees\Statut;
 use OffreGen\Http\Conteneur;
 use OffreGen\Offre\Arrivee;
+use OffreGen\Offre\EtatSuivi;
 use OffreGen\Offre\Rabais;
 use OffreGen\Offre\Totaux;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -30,6 +31,9 @@ final class AccueilControleur
     public const FIN_VUE = 'fin_demo_vue';
 
     public const TRIS = ['recent' => 'Récentes', 'client' => 'Client', 'montant' => 'Montant', 'relire' => 'À relire d\'abord'];
+
+    /** Le filtre de la liste (SPEC, point 3) : clé de l'adresse (?filtre=) et libellé. « toutes » est le défaut. */
+    public const FILTRES = ['toutes' => 'Toutes', 'afaire' => 'À faire', 'attente' => 'En attente', 'acceptees' => 'Acceptées'];
 
     public function __construct(private readonly Conteneur $c)
     {
@@ -55,6 +59,14 @@ final class AccueilControleur
         [$totaux, $aRelire] = self::totauxEtARelire($this->c, $portee, [...$offres, ...$archives]);
         $tri = $requete->query->getString('tri');
         $tri = array_key_exists($tri, self::TRIS) ? $tri : 'recent';
+        $filtre = $requete->query->getString('filtre');
+        $filtre = array_key_exists($filtre, self::FILTRES) ? $filtre : 'toutes';
+        // Le suivi (chantier 2026-11-28_relance-offres) : jaune puis rouge en tête (X1), le reste dans l'ordre d'avant.
+        $etats = SuiviOffreControleur::etats($this->c, $portee, $offres, $aRelire);
+        $offres = self::enTete($offres, $etats);
+        $aFaire = count(array_filter($offres, static fn (array $o): bool => self::garde($etats[$o['id']], 'afaire')));
+        $affichees = array_values(array_filter($offres, static fn (array $o): bool => self::garde($etats[$o['id']], $filtre)));
+        $envoyees = array_filter([...$offres, ...$archives], static fn (array $o): bool => $o['envoyee_le'] !== null) !== [];
 
         $enCours = $this->c->enregistrements($portee)->enCours();
         return new Response($this->c->twig()->render('accueil.html.twig', [
@@ -62,10 +74,17 @@ final class AccueilControleur
             'demo' => ($artisan['demo'] ?? 0) === 1,
             'en_preparation' => array_values(array_filter($enCours, static fn (array $e): bool => $e['statut'] !== Statut::ECHEC)),
             'echecs' => array_values(array_filter($enCours, static fn (array $e): bool => $e['statut'] === Statut::ECHEC)),
-            'offres' => self::trier($offres, $tri, $totaux, $aRelire),
+            'offres' => self::trier($affichees, $tri, $totaux, $aRelire),
+            'etats' => $etats,
+            'filtre' => $filtre,
+            'filtres' => self::FILTRES,
+            'a_faire' => $aFaire,
+            'toutes' => count($offres),
+            // L'aperçu des chiffres (W3) remplace « N offres ce mois » dès qu'une offre est partie.
+            'apercu' => $envoyees ? SuiviOffreControleur::compter($this->c, $portee) : null,
             // Le rang de chaque offre dans l'ordre par défaut : le tri se refait dans le navigateur, sans requête (chantier sans
             // rechargement, lot 3), et revient à cet ordre pour « Récentes ».
-            'rangs' => array_flip(array_column($offres, 'id')),
+            'rangs' => array_flip(array_column($affichees, 'id')),
             'archives' => $archives,
             'totaux' => $totaux,
             'a_relire' => $aRelire,
@@ -76,6 +95,31 @@ final class AccueilControleur
             'du_mois' => $depot->creeesDepuis($this->debutDuMois()),
             'vos_prix' => $this->vosPrix($requete, $portee, ($artisan['demo'] ?? 0) === 1),
         ]));
+    }
+
+    /**
+     * Les offres jaunes d'abord, puis les rouges, puis les autres ; dans chaque groupe, l'ordre reçu (usort est stable).
+     *
+     * @param list<Offre> $offres
+     * @param array<int, EtatSuivi> $etats
+     * @return list<Offre>
+     */
+    private static function enTete(array $offres, array $etats): array
+    {
+        $rang = static fn (array $o): int => match ($etats[$o['id']]->couleur) { EtatSuivi::JAUNE => 0, EtatSuivi::ROUGE => 1, default => 2 };
+        usort($offres, static fn (array $a, array $b): int => $rang($a) <=> $rang($b));
+        return $offres;
+    }
+
+    /** Vrai si l'offre est dans ce filtre. « À faire » : jaune, rouge, ou des lignes à relire. */
+    private static function garde(EtatSuivi $e, string $filtre): bool
+    {
+        return match ($filtre) {
+            'afaire' => $e->aFaire() || $e->cle === 'a_relire',
+            'attente' => $e->enAttente(),
+            'acceptees' => $e->cle === 'acceptee',
+            default => true,
+        };
     }
 
     /**

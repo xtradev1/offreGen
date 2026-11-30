@@ -68,8 +68,9 @@ final class EnvoyerFacturerTest extends TestCase
         self::assertNotNull(BaseDeTest::ligne("SELECT envoyee_le FROM offre WHERE id = {$this->jeu->offre['a']}")['envoyee_le']);
         $offre = $this->page($this->offre);
         self::assertMatchesRegularExpression('#<span id="etat-offre" class="status pret">Envoyée le \d{2}\.\d{2}\.\d{4}</span>#', $offre);
-        // E1 : « Facturer » ouvre la feuille par-dessus l'offre (la page seule sans JavaScript).
-        self::assertMatchesRegularExpression("#<a class=\"btn primary grand\" href=\"{$this->offre}/facturer\" data-en-feuille><span class=\"libelle-total\"><span>Facturer</span>#", $offre);
+        // E1 : « Facturer » ouvre la feuille par-dessus l'offre (la page seule sans JavaScript). Pas encore acceptée, la
+        // fenêtre « Cette offre n'est pas encore acceptée » vient d'abord (suivi des offres, W6).
+        self::assertMatchesRegularExpression("#<a class=\"btn primary grand\" href=\"{$this->offre}/facturer/accepter\" data-en-feuille><span class=\"libelle-total\"><span>Facturer</span>#", $offre);
     }
 
     /** La feuille : l'acompte suivant choisi, les puces, le bouton qui dit le montant ; plus de « Vérifier avant d'émettre ». */

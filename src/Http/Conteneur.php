@@ -42,6 +42,7 @@ use OffreGen\Donnees\DepotFactures;
 use OffreGen\Donnees\DepotEnregistrements;
 use OffreGen\Donnees\DepotEnvois;
 use OffreGen\Donnees\DepotOffres;
+use OffreGen\Donnees\DepotSuiviOffres;
 use OffreGen\Donnees\DepotProduits;
 use OffreGen\Donnees\DepotReglages;
 use OffreGen\Donnees\FabriqueConnexion;
@@ -343,6 +344,12 @@ final class Conteneur
             $this->journal(), $this->nomApplication(), $this->parametre('APP_URL', 'http://localhost:8000'));
     }
 
+    /** Le suivi des offres dans le temps (chantier 2026-11-28_relance-offres) : classement et courriel groupé. */
+    public function rappelsOffres(): \OffreGen\Compte\RappelsOffres
+    {
+        return new \OffreGen\Compte\RappelsOffres($this, new \OffreGen\Donnees\DepotRappelsOffres($this->base()));
+    }
+
     /** Les courriels des comptes gratuits (onboarding, lot 13 b, R12) : à la création, puis à la première offre. */
     public function bienvenueGratuite(): \OffreGen\Compte\BienvenueGratuite
     {
@@ -390,6 +397,11 @@ final class Conteneur
     public function offres(Portee $p): DepotOffres
     {
         return new DepotOffres($this->base(), $p);
+    }
+
+    public function suiviOffres(Portee $p): DepotSuiviOffres
+    {
+        return new DepotSuiviOffres($this->base(), $p);
     }
 
     public function produits(Portee $p): DepotProduits

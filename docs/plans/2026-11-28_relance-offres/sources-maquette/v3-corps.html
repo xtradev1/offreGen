@@ -1,0 +1,705 @@
+<style>
+/* Ajouts de la v3 : écrans fidèles à l'application (liste, offre, lignes), téléphone à hauteur fixe, trois approches. */
+.tel { height: 740px; min-height: 0; }
+.corps { overflow-y: auto; min-height: 0; padding-top: 12px; scrollbar-width: thin; }
+.corps > * { flex-shrink: 0; }
+.bande .titre-b { font: 600 18px "Archivo", system-ui, sans-serif; letter-spacing: -.2px; }
+.bande .roue { display: inline-flex; color: var(--sur-bande); } .bande .roue svg { width: 24px; height: 24px; }
+.bande .droite { display: flex; align-items: center; gap: 14px; }
+.essai3 { display: grid; grid-template-columns: 360px 360px minmax(0, 1fr); gap: 18px; align-items: start; margin: 14px 0 6px; }
+.essai3 > * { min-width: 0; } .essai3 figure { margin: 0; }
+.cote-titre { margin: 0 0 6px; font: 700 13px "Archivo", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--doux); }
+@media (max-width: 1100px) { .essai3 { grid-template-columns: repeat(2, minmax(0, 360px)); } .essai3 .banc { grid-column: 1 / -1; } }
+@media (max-width: 780px) { .essai3 { grid-template-columns: minmax(0, 1fr); } }
+.banc { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+.banc h3 { margin: 6px 0 0; font-size: 16px; }
+.banc .jour { font: 700 20px "Archivo", system-ui, sans-serif; margin: 0; }
+.banc .horloge { display: flex; flex-wrap: wrap; gap: 8px; }
+.banc button { font: 600 15px "Archivo", system-ui, sans-serif; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--bord); background: var(--fond); color: var(--encre); cursor: pointer; }
+.banc button.fort, .banc button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--sur-acc); }
+.banc button:focus-visible { outline: 3px solid var(--mic); outline-offset: 2px; }
+.banc ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; max-height: 250px; overflow: auto; }
+.banc ol li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; padding: 6px 8px; border-radius: 8px; background: var(--fond); }
+.banc ol li:first-child { box-shadow: inset 0 0 0 1.5px var(--encre); }
+.banc ol li span:last-child { color: var(--doux); }
+.banc ul { margin: 0; padding-left: 18px; font-size: 14.5px; } .banc ul li { margin: 3px 0; }
+.notif { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; width: calc(100% - 20px); margin: 10px 10px 0; padding: 9px 12px; border-radius: 14px; border: 1px solid var(--trait); background: var(--carte); text-align: left; font-size: 13.5px; box-shadow: 0 4px 14px rgba(0, 0, 0, .14); flex: none; }
+.notif b { display: block; font-size: 14px; } .notif i { font-style: normal; color: var(--doux); }
+/* La liste, comme dans l'application */
+.ent-l { margin: 0 2px; font-size: 14px; color: var(--doux); }
+.cat-l { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px; border-bottom: 1px solid var(--trait); margin-top: 4px; }
+.cat-l h5 { margin: 0; font: 700 12px "Archivo", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--doux); }
+.cat-l h5 span { margin-left: 6px; letter-spacing: 0; }
+.cat-l button { background: none; border: 0; padding: 0; min-height: 28px; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.cherche { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--bord); border-radius: 12px; background: var(--carte); color: var(--doux); font-size: 14.5px; text-align: left; }
+.cherche svg { width: 20px; height: 20px; flex: none; }
+.tris { display: flex; gap: 6px; overflow: hidden; }
+.tris span { flex: none; font-size: 13px; border: 1px solid var(--bord); background: var(--carte); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+.tris span.on { background: var(--encre); border-color: var(--encre); color: var(--carte); }
+.filtre { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--bord); border-radius: 12px; overflow: hidden; background: var(--carte); }
+.filtre button { min-height: 48px; padding: 0 2px; border: 0; border-left: 1px solid var(--trait); background: none; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.filtre button:first-child { border-left: 0; }
+.filtre button[aria-pressed="true"] { background: var(--encre); color: var(--carte); }
+.filtre .nb { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--err); color: var(--fond); font-size: 12px; line-height: 18px; text-align: center; }
+.ocard .l1 { align-items: flex-start; } .ocard .l1 b { font-family: "Archivo", system-ui, sans-serif; font-size: 16px; }
+.ocard .l2 > span { min-width: 0; }
+.ocard .ouvre { cursor: pointer; }
+.ocard.due { border: 2px solid var(--err); }
+.etat.gagne { background: var(--ok); color: var(--fond); }
+.etat svg { width: 13px; height: 13px; }
+.apercu { display: grid; width: 100%; padding: 0; border: 1px solid var(--trait); border-radius: 14px; background: var(--carte); overflow: hidden; text-align: left; }
+.apercu .ap-t { display: flex; justify-content: space-between; padding: 8px 14px 0; font-size: 12.5px; color: var(--doux); }
+.apercu .ap-t b { font-size: 13px; font-weight: 600; color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
+.apercu .ap-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 2px 14px 10px; }
+.apercu .ap-2 > span { display: grid; min-width: 0; } .apercu small { font-size: 12.5px; color: var(--doux); }
+.apercu .ap-2 b { font: 700 19px "Archivo", system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.apercu .vert b { color: var(--ok); }
+.apercu .gain { padding: 8px 14px; background: var(--ok-fond); color: var(--ok); font-weight: 600; font-size: 14px; }
+/* L'offre, comme dans l'application */
+.clien { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 14px; border: 1px solid var(--trait); border-radius: 14px; background: var(--carte); }
+.clien > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.clien b { font-weight: 600; font-size: 16px; } .clien.obj b { font: 700 17px "Archivo", system-ui, sans-serif; } .clien small { color: var(--doux); font-size: 14px; }
+.clien svg { width: 22px; height: 22px; color: var(--doux); flex: none; } .clien .fl { color: var(--doux); font-size: 24px; line-height: 1; font-style: normal; }
+.meta { display: flex; gap: 4px 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--doux); min-height: 32px; }
+.suivi-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; padding: 0; background: none; border: 0; text-align: left; }
+.suivi-ligne > span:first-child { display: grid; gap: 3px; justify-items: start; font-size: 13px; color: var(--doux); }
+.va { font: 600 14.5px "Archivo", system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.ajouts { display: flex; gap: 18px; font-size: 14px; font-weight: 600; }
+.gr { display: flex; align-items: baseline; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--trait); margin-top: 4px; }
+.gr h5 { margin: 0; font: 700 12px "Archivo", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--doux); }
+.gr b { font-size: 13px; font-variant-numeric: tabular-nums; }
+.chs, .lg .v { display: grid; grid-template-columns: 52px 40px 84px minmax(0, 1fr); gap: 8px; align-items: center; }
+.chs { font-size: 12px; color: var(--doux); padding: 6px 0 0; }
+.chs span:first-child { grid-column: 1 / 3; padding-left: 7px; } .chs span:nth-child(2) { padding-left: 7px; } .chs span:last-child { text-align: right; }
+.lg { padding: 8px 0 10px; border-bottom: 1px solid var(--trait); display: grid; gap: 6px; }
+.lg .d { display: flex; justify-content: space-between; gap: 8px; font-size: 15.5px; } .lg .d svg { width: 20px; height: 20px; color: var(--doux); flex: none; }
+.bx { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px; border: 1px solid var(--bord); border-radius: 10px; background: var(--carte); font-size: 17px; font-variant-numeric: tabular-nums; }
+.lg .u { font-size: 13px; color: var(--doux); } .lg .v b { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+.verrou .bx { background: var(--etiquette); border-color: var(--trait); color: var(--doux); }
+.tot-l { display: flex; justify-content: space-between; align-items: center; min-height: 32px; font-size: 14px; color: var(--doux); font-variant-numeric: tabular-nums; }
+.lt { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.15; } .lt small { font-size: 14px; font-weight: 500; }
+.btn[disabled] { opacity: .45; }
+.lien { background: none; border: 0; padding: 0; min-height: 44px; font: 600 14.5px "Archivo", system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; }
+.bandeau { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px 8px 16px; background: var(--att-fond); color: var(--att); font-size: 14.5px; font-weight: 600; flex: none; }
+.bandeau .btn { min-height: 48px; font-size: 15px; background: var(--acc); color: var(--sur-acc); box-shadow: none; flex: none; }
+.bandeau.q { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 16px 10px; background: var(--err-fond); color: var(--err); }
+.bandeau.q .trois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bandeau.q .btn { font-size: 14.5px; padding: 0 4px; gap: 4px; background: var(--carte); color: var(--encre); box-shadow: inset 0 0 0 1.5px var(--bord); }
+.bandeau.q .btn.oui { background: var(--ok-fond); color: var(--ok); box-shadow: inset 0 0 0 1.5px var(--ok); }
+.bandeau.q .btn.principal { background: var(--acc); color: var(--sur-acc); box-shadow: none; }
+.bandeau.q .btn svg { width: 16px; height: 16px; }
+.actionbar { flex: none; } .nav { flex: none; }
+.actionbar.ligne { flex-direction: row; } .actionbar.ligne .btn { flex: 1; min-height: 64px; } .actionbar.ligne .btn.court { flex: none; }
+.actionbar.ligne .btn.principal { justify-content: space-between; padding: 0 18px; }
+.actionbar.trois { flex-direction: row; flex-wrap: wrap; } .actionbar.trois .btn { flex: 1; } .actionbar.trois .btn.principal { flex: 1 0 100%; order: 3; }
+.inter { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 16px; background: var(--carte); border-bottom: 1px solid var(--trait); flex: none; }
+.inter button { min-height: 44px; border: 1px solid var(--bord); border-radius: 10px; background: none; font: 600 15px "Archivo", system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.inter button[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: var(--carte); }
+.inter .pt { width: 9px; height: 9px; border-radius: 50%; background: var(--err); }
+.pan { border: 1px solid var(--trait); border-radius: 14px; background: var(--carte); overflow: hidden; }
+.pan.err { border: 2px solid var(--err); }
+.pan-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 0 12px; background: none; border: 0; }
+.pan-corps { padding: 10px 12px 12px; border-top: 1px solid var(--trait); }
+.panneau { display: grid; gap: 10px; }
+.panneau .deux { display: flex; gap: 8px; } .panneau .deux .btn { flex: 1; min-height: 52px; font-size: 15px; padding: 0 8px; white-space: nowrap; }
+.panneau .p-etat { margin: 0; font-weight: 600; } .panneau .p-etat.err { color: var(--err); }
+.panneau h3 { margin: 4px 0 -4px; font: 700 12px "Archivo", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--doux); }
+.panneau .liens { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.feuille { max-height: 94%; overflow-y: auto; }
+.feuille .issues { display: grid; gap: 8px; }
+.feuille .prix { display: flex; gap: 8px; align-items: center; } .feuille .prix b { flex: 1; text-align: center; font: 700 22px "Archivo", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.pdf { background: #FFFFFF; color: #23272D; border: 1px solid var(--trait); border-radius: 4px; padding: 16px 14px; font-size: 12.5px; display: grid; gap: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, .12); }
+.pdf h3 { margin: 0; font: 700 15px "Archivo", system-ui, sans-serif; } .pdf .ent { display: flex; justify-content: space-between; gap: 10px; color: #454B55; }
+.pdf table { width: 100%; border-collapse: collapse; } .pdf td { padding: 4px 0; border-bottom: 1px solid #DDD8CC; } .pdf td:last-child { text-align: right; white-space: nowrap; }
+.pdf .tot td { font-weight: 700; border-bottom: 0; }
+.os { position: absolute; inset: 0; background: rgba(0, 0, 0, .72); display: flex; flex-direction: column; justify-content: flex-end; }
+.os .tiroir { background: #E9EAEE; color: #111418; border-radius: 16px 16px 0 0; padding: 14px 14px 18px; display: grid; gap: 12px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.os .tiroir small { color: #4A4F58; } .os .tiroir b { font-size: 15px; }
+.os .apps { display: flex; gap: 10px; }
+.os .apps button { flex: 1; min-height: 64px; border-radius: 14px; border: 0; background: #FFFFFF; color: #111418; font-weight: 600; font-size: 14px; }
+.os .quitter { min-height: 52px; border-radius: 14px; border: 0; background: #FFFFFF; color: #B3261E; font-weight: 600; font-size: 16px; }
+.os.appel { background: #101317; justify-content: center; align-items: center; gap: 18px; color: #FFFFFF; text-align: center; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.os.appel b { font-size: 26px; } .os.appel .quitter { width: 180px; background: #B3261E; color: #FFFFFF; border-radius: 999px; }
+.os .marque-os { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #4A4F58; }
+.os.appel .marque-os { color: #C9CCD2; }
+.toast { display: flex; justify-content: space-between; align-items: center; gap: 10px; bottom: 164px; }
+.toast button { flex: none; min-height: 40px; padding: 0 4px; border: 0; background: none; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.onde { height: 54px; border-radius: 12px; background: repeating-linear-gradient(90deg, var(--mic) 0 4px, transparent 4px 10px); opacity: .7; }
+.menu-plus { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; }
+.menu-plus button { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 56px; padding: 0 14px; background: none; border: 0; border-top: 1px solid var(--trait); text-align: left; font-size: 16px; }
+.menu-plus button:first-child { border-top: 0; } .menu-plus .neuf { font-weight: 600; }
+.bienv { display: grid; gap: 12px; } .bienv h2 { margin: 6px 0 0; font: 600 22px/1.2 "Archivo", system-ui, sans-serif; letter-spacing: -.3px; } .bienv p { margin: 0; }
+.bienv .ch { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 12px 14px; display: grid; gap: 2px; }
+.bienv .ch b { font: 700 28px "Archivo", system-ui, sans-serif; color: var(--ok); } .bienv .ch small { color: var(--doux); font-size: 12.5px; }
+/* La page */
+.approches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; max-width: 1116px; }
+.approche { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; }
+.approche.reco { border: 2px solid var(--mic); }
+.approche h3 { margin: 0; font-size: 17px; } .approche p { margin: 0; font-size: 14.5px; } .approche .t { font-weight: 600; }
+.pubs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; max-width: 1040px; }
+.pub { background: #23272D; color: #FFFFFF; border-radius: 14px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.pub b { font: 700 30px/1.1 "Archivo", system-ui, sans-serif; } .pub p { margin: 0; font-size: 15.5px; } .pub small { color: #C9CCD2; font-size: 12px; }
+@media (max-width: 860px) { .approches, .pubs { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="doc">
+<nav id="mk-toc"></nav>
+<h1>Relance des offres, v3 : l'ancien et le nouveau côte à côte</h1>
+<p>Ton retour du 30.11 tient en une phrase : quand tu touches une offre, tu arrives sur ton offre, comme d'habitude. La v2 posait une carte au-dessus et dessinait l'offre à la va-vite. Cette version reprend l'écran réel de Dicta (client, objet, lignes avec quantité et prix, barre du bas) et y ajoute le moins possible. <span class="exemple">Noms, numéros et montants d'exemple</span></p>
+
+<h2 id="retour" data-toc="Ton retour">Ce que tu as dit le 30.11</h2>
+<p class="regle"><b>Gardé.</b> La relance par message ou par appel, puis le résultat en quatre réponses. La modification : « Renvoyer » remet l'offre en attente.</p>
+<p class="regle"><b>Refait.</b> L'écran de l'offre, en trois approches à comparer (W1). La liste : un filtre, les offres à faire en rouge (W2). Les boutons « Acceptée » et « Refusée », posés dans le bandeau du bas et dans le suivi.</p>
+<p class="regle"><b>Ajouté.</b> « Pas envoyée », pour retirer un envoi noté à tort. « Renvoyer l'offre », à tout moment. L'offre acceptée se verrouille. Le gain mis en avant. Les pourcentages placés dans l'accueil et la publicité (W7).</p>
+<p class="regle"><b>Ta question sur « Plus ».</b> Ma réponse en W3.</p>
+
+<h2 id="demo" data-toc="Côte à côte">Côte à côte : aujourd'hui, et avec le suivi</h2>
+<p>Les deux téléphones se jouent et partagent l'horloge. À gauche, Dicta tel qu'il est : une offre envoyée reste « Prête » dans la liste, et rien ne bouge quand les jours passent. À droite, les mêmes offres avec le suivi. Les boutons A, B et C changent l'écran de l'offre du téléphone de droite.</p>
+<div class="essai3">
+  <figure><p class="cote-titre">Aujourd'hui</p><div data-tel="demo-avant" data-mode="avant" data-banc="2"></div></figure>
+  <figure><p class="cote-titre">Avec le suivi</p><div data-tel="demo" data-banc="1"></div></figure>
+  <div class="banc">
+    <p class="jour" id="b-jour"></p>
+    <div class="horloge"><button type="button" class="fort" id="b-1">Jour suivant</button><button type="button" id="b-7">+ 7 jours</button><button type="button" id="b-0">Recommencer</button></div>
+    <h3>L'écran de l'offre, à droite</h3>
+    <div class="horloge"><button type="button" data-var-choix="A" aria-pressed="true">A · Pastille</button><button type="button" data-var-choix="B" aria-pressed="false">B · Interrupteur</button><button type="button" data-var-choix="C" aria-pressed="false">C · Panneau</button></div>
+    <h3>À jouer</h3>
+    <ul>
+      <li><b>La même offre des deux côtés.</b> Ouvre « Salle de bain » à gauche, puis à droite.</li>
+      <li><b>Relancer.</b> « Salle de bain », « Relancer », puis « Envoyer ce message » ou « Appeler » et le résultat.</li>
+      <li><b>Accepter.</b> « Acceptée » : l'offre se verrouille, « Facturer » reste.</li>
+      <li><b>Envoyer, puis « Pas envoyée ».</b> « Parquet du séjour », « Générer l'offre », « Envoyer », une application, puis « Pas envoyée ».</li>
+      <li><b>Renvoyer.</b> « Façade nord », « Suivi », « Renvoyer l'offre ».</li>
+      <li><b>Le filtre.</b> « À faire », « En attente », « Acceptées ».</li>
+      <li><b>Laisser passer.</b> « + 7 jours » : à gauche, rien ne change.</li>
+    </ul>
+    <h3>Journal du téléphone de droite</h3>
+    <ol id="b-journal"></ol>
+  </div>
+</div>
+
+<h2 id="liste" data-toc="La liste">« Mes offres » : avant, après</h2>
+<p>La liste garde ses cartes et leur ordre de lecture : titre, pastille, client, montant. Quatre changements. La pastille dit où en est l'offre, en un ou deux mots. Les offres qui demandent un geste passent en rouge et en tête. La rangée des tris devient un filtre à quatre cases ; les tris passent derrière « Trier ». La ligne « 6 offres ce mois » devient l'aperçu de tes chiffres. Son prix, mesuré dans la démo : la première offre descend de 119 pixels.</p>
+<div class="mk-compare">
+  <figure><div data-tel="liste-avant" data-mode="avant"></div><figcaption>Aujourd'hui : toutes « Prête », envoyées ou non</figcaption></figure>
+  <figure><div data-tel="liste"></div><figcaption>Avec le suivi : quatre offres à faire, en rouge, et l'aperçu en tête</figcaption></figure>
+</div>
+<div class="choix" data-cle="W2"><p class="q"><b>W2</b> · La liste : filtre à quatre cases (Toutes, À faire, En attente, Acceptées), offres à faire en rouge.</p><div class="opts"><button type="button" data-q="W2" data-v="A, en rouge et en tête de liste">A · En rouge et en tête de liste (recommandé)</button><button type="button" data-q="W2" data-v="B, en rouge, à leur place habituelle">B · En rouge, à leur place habituelle</button><button type="button" data-q="W2" data-v="Pas valider">Pas valider</button></div><textarea data-c="W2" rows="2" placeholder="Commentaire (facultatif) : les cases du filtre, les tris derrière « Trier »"></textarea></div>
+
+<h2 id="offre" data-toc="L'offre">L'offre : avant, après</h2>
+<p>À gauche, l'écran d'aujourd'hui. À droite, le même, avec deux ajouts à des endroits qui existent déjà. La pastille d'état devient l'entrée du suivi. Le bandeau du bas, celui de « Modifiée depuis l'envoi », pose la question quand 7 jours ont passé. Tu as fait remonter les lignes le 26.11 : ici, la première descend de 20 pixels, pas plus.</p>
+<div class="mk-compare">
+  <figure><div data-tel="offre-avant" data-mode="avant"></div><figcaption>Aujourd'hui : « Envoyée le 19.11.2026 », et plus rien ensuite</figcaption></figure>
+  <figure><div data-tel="offre-due" data-var="A"></div><figcaption>Avec le suivi (approche A) : 9 jours sans réponse, trois réponses possibles sous le pouce</figcaption></figure>
+</div>
+
+<h2 id="approches" data-toc="Trois approches">Trois approches pour l'écran de l'offre</h2>
+<p>Tu m'as demandé d'autres approches, dont un interrupteur et un panneau en tête. Les voici toutes les trois, jouables dans la démo. Le contenu du suivi est le même partout : la réponse du client, « Relancer », « Renvoyer l'offre », l'historique. Mesure prise dans la démo, sur un téléphone de 740 pixels de haut : aujourd'hui, l'offre montre 236 pixels de lignes à l'ouverture.</p>
+<div class="approches">
+  <div class="approche reco"><h3>A · La pastille et le bandeau</h3><p class="t">Recommandée</p><p>Aucune rangée de plus en haut : la pastille existe déjà, sa rangée grandit de 20 pixels. Elle ouvre « Suivi » par-dessus l'offre. À 7 jours, le bandeau du bas propose « Acceptée », « Refusée », « Relancer ».</p><p>Accepter une offre à relancer : 2 touchers depuis la liste. Avant 7 jours : 3.</p><p>Lignes visibles à l'ouverture : 216 pixels, 122 quand la question est posée.</p></div>
+  <div class="approche"><h3>B · L'interrupteur « Offre | Suivi »</h3><p>L'offre reste intacte, le suivi a son écran. Une rangée de plus en haut, sur chaque offre envoyée.</p><p>Accepter : 3 touchers, et un point rouge à remarquer.</p><p>Lignes visibles à l'ouverture : 175 pixels, 158 à 7 jours.</p></div>
+  <div class="approche"><h3>C · Le panneau en tête</h3><p class="t">Ton idée du 30.11</p><p>Au-dessus du client, une ligne qui se déplie avec l'historique. Elle s'ouvre seule à 7 jours et pousse alors l'offre vers le bas.</p><p>Accepter une offre à relancer : 2 touchers. Avant 7 jours : 3.</p><p>Lignes visibles à l'ouverture : 176 pixels, aucune quand le panneau s'ouvre.</p></div>
+</div>
+<p><b>Offre envoyée il y a 3 jours, rien à faire.</b></p>
+<div class="ecrans">
+  <figure><div data-tel="offre-calme" data-var="A"></div><figcaption>A · La pastille, « Suivi » à droite</figcaption></figure>
+  <figure><div data-tel="offre-calme" data-var="B"></div><figcaption>B · L'interrupteur sous le titre</figcaption></figure>
+  <figure><div data-tel="offre-calme" data-var="C"></div><figcaption>C · Le panneau replié, au-dessus du client</figcaption></figure>
+</div>
+<p><b>9 jours sans réponse, le suivi ouvert.</b></p>
+<div class="ecrans">
+  <figure><div data-tel="due-feuille" data-var="A"></div><figcaption>A · « Suivi » touché : la fenêtre par-dessus l'offre</figcaption></figure>
+  <figure><div data-tel="due-onglet" data-var="B"></div><figcaption>B · L'écran « Suivi »</figcaption></figure>
+  <figure><div data-tel="offre-due" data-var="C"></div><figcaption>C · Le panneau ouvert seul : l'offre commence plus bas</figcaption></figure>
+</div>
+<p class="moi"><b>Mon avis : A.</b> C'est elle qui garde le plus de lignes à l'écran tant que rien n'est à faire, et elle réutilise deux endroits que tu connais, la pastille et le bandeau du bas. Les boutons tombent sous le pouce. Son prix : à 7 jours, la question occupe le bas et il reste 122 pixels de lignes, moins que B. À ce moment-là, tu ouvres l'offre pour répondre à la question : les lignes comptent moins. B range le suivi derrière un onglet que l'artisan peut ne jamais ouvrir. C refait le défaut de la v2 dès que le panneau s'ouvre : l'offre descend sous l'écran.</p>
+<div class="choix" data-cle="W1"><p class="q"><b>W1</b> · L'écran de l'offre</p><div class="opts"><button type="button" data-q="W1" data-v="A, la pastille et le bandeau du bas">A · La pastille et le bandeau du bas (recommandé)</button><button type="button" data-q="W1" data-v="B, l'interrupteur « Offre | Suivi »">B · L'interrupteur « Offre | Suivi »</button><button type="button" data-q="W1" data-v="C, le panneau en tête">C · Le panneau en tête</button><button type="button" data-q="W1" data-v="Aucune des trois">Aucune des trois</button></div><textarea data-c="W1" rows="2" placeholder="Ce qui te gêne encore dans celle que tu choisis"></textarea></div>
+
+<h2 id="envoi" data-toc="Pas envoyée">« Pas envoyée », et renvoyer à tout moment</h2>
+<p>Le téléphone dit à Dicta que le partage a abouti. Il ne dit jamais que le courriel est parti. Dicta note donc l'envoi et te laisse le retirer : « Pas envoyée » dans le message qui suit l'envoi, puis « Je ne l'ai pas envoyée » dans le suivi tant qu'aucune relance ni réponse n'est notée. L'offre retrouve alors son état d'avant.</p>
+<p>« Renvoyer l'offre » est dans le suivi de chaque offre envoyée, acceptée ou refusée comprise : il ouvre le PDF à jour, puis le partage. Aujourd'hui, sur une offre envoyée et inchangée, « Renvoyer » n'apparaît que sur l'écran du PDF. Une offre acceptée que tu renvoies reste acceptée.</p>
+<div class="ecrans">
+  <figure><div data-tel="envoi-note" data-var="A"></div><figcaption>Juste après le partage : l'envoi est noté, « Pas envoyée » le retire</figcaption></figure>
+  <figure><div data-tel="suivi-calme" data-var="A"></div><figcaption>Plus tard, dans le suivi : « Renvoyer l'offre » et « Je ne l'ai pas envoyée »</figcaption></figure>
+</div>
+<div class="choix" data-cle="W4"><p class="q"><b>W4</b> · « Pas envoyée » dans le message qui suit l'envoi, « Je ne l'ai pas envoyée » dans le suivi.</p><div class="opts"><button type="button" data-q="W4" data-v="Valider">Valider</button><button type="button" data-q="W4" data-v="Pas valider">Pas valider</button></div><textarea data-c="W4" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<div class="choix" data-cle="W9"><p class="q"><b>W9</b> · « Renvoyer l'offre » : dans la démo il ouvre le PDF, comme le « Renvoyer » du bandeau d'aujourd'hui, puis le partage (3 touchers depuis l'offre, puis l'application). Il peut aussi ouvrir le partage tout de suite.</p><div class="opts"><button type="button" data-q="W9" data-v="A, par le PDF, comme aujourd'hui">A · Par le PDF, comme aujourd'hui (recommandé : un seul comportement pour « Renvoyer »)</button><button type="button" data-q="W9" data-v="B, le partage tout de suite">B · Le partage tout de suite : un toucher de moins</button></div><textarea data-c="W9" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="acceptee" data-toc="Acceptée">Offre acceptée : verrouillée, puis facturée</h2>
+<p>Tu proposes de verrouiller l'offre une fois validée. Dans la démo : les prix et « Ligne » se grisent, la pastille dit « Acceptée », « Facturer » reste le bouton principal. Pour la corriger, « Remettre en attente » dans le suivi la déverrouille.</p>
+<div class="ecrans">
+  <figure><div data-tel="acceptee" data-var="A"></div><figcaption>Acceptée : prix grisés, « Facturer » devant</figcaption></figure>
+</div>
+<div class="choix" data-cle="W5"><p class="q"><b>W5</b> · Une offre acceptée</p><div class="opts"><button type="button" data-q="W5" data-v="A, verrouillée, « Remettre en attente » pour la corriger">A · Verrouillée, « Remettre en attente » pour la corriger (recommandé)</button><button type="button" data-q="W5" data-v="B, elle reste modifiable">B · Elle reste modifiable</button></div><textarea data-c="W5" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+<div class="choix" data-cle="W6"><p class="q"><b>W6</b> · « Facturer » sur une offre encore en attente (question V3 de la v2, restée sans réponse). Je propose que facturer vaille acceptation : l'offre passe « Acceptée » et l'historique le dit.</p><div class="opts"><button type="button" data-q="W6" data-v="A, facturer note l'offre acceptée">A · Facturer note l'offre acceptée (recommandé)</button><button type="button" data-q="W6" data-v="B, facturer demande d'abord « Offre acceptée ? »">B · Facturer demande d'abord « Offre acceptée ? »</button></div><textarea data-c="W6" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="chiffres" data-toc="Chiffres">Les chiffres : visibles, sans onglet de plus</h2>
+<p>Ta question : « est-ce que le plus, c'est la meilleure approche ? » Mon avis : les cinq onglets restent. Les chiffres se regardent de temps en temps, alors qu'un onglet occupe chaque écran, tous les jours. L'aperçu en tête de « Mes offres » les met sous tes yeux à chaque ouverture et mène à « Mes chiffres » ; « Plus » garde la seconde entrée. En tête de l'écran, ce que tu demandes : le montant accepté après une relance, en vert.</p>
+<p>L'autre voie, à droite : « Chiffres » prend la place de « Plus », et les réglages passent derrière une icône en haut. Elle change une habitude pour tout ce qui vit dans « Plus » : catalogue, réglages, aide.</p>
+<div class="ecrans">
+  <figure><div data-tel="chiffres" data-var="A"></div><figcaption>A · « Mes chiffres », ouvert depuis l'aperçu : le gain en tête</figcaption></figure>
+  <figure><div data-tel="nav-b" data-var="A"></div><figcaption>B · Un onglet « Chiffres » à la place de « Plus », les réglages en haut</figcaption></figure>
+</div>
+<div class="choix" data-cle="W3"><p class="q"><b>W3</b> · L'accès aux chiffres</p><div class="opts"><button type="button" data-q="W3" data-v="A, l'aperçu en tête de « Mes offres » et une entrée dans « Plus »">A · L'aperçu en tête de « Mes offres » et une entrée dans « Plus » (recommandé)</button><button type="button" data-q="W3" data-v="B, un onglet « Chiffres » à la place de « Plus »">B · Un onglet « Chiffres » à la place de « Plus »</button></div><textarea data-c="W3" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+<div class="choix" data-cle="W8"><p class="q"><b>W8</b> · Le mot du gain. Dicta sait qu'une offre a été acceptée après une relance. Il ne sait pas si elle l'aurait été sans.</p><div class="opts"><button type="button" data-q="W8" data-v="A, « Acceptées après une relance »">A · « Acceptées après une relance » (recommandé : exact)</button><button type="button" data-q="W8" data-v="B, « Gagné grâce aux relances »">B · « Gagné grâce aux relances » (affirme une cause)</button></div><textarea data-c="W8" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="pourcentages" data-toc="Pourcentages">Les pourcentages : dans l'accueil et dans la publicité</h2>
+<p>Trois emplacements. L'accueil de la fonction, montré une fois quand le suivi arrive dans l'application. La publicité, en trois visuels. Et « Mes chiffres », où le chiffre de l'artisan remplace ceux des études. Chaque pourcentage porte sa source et son année sur la même image, et son pays quand la source le donne.</p>
+<p class="moi"><b>Une correction par rapport à la v2.</b> Pour une publicité, je retiens 41 % à la place de 38 %. Les deux viennent du même sondage (Opinium pour HomeServe, Royaume-Uni, 2023). Le 41 % est calculé sur les 2 000 adultes interrogés ; la base du 38 % n'est pas publiée. Le 16 % américain repose sur une quarantaine de réponses : je le garde pour l'oral et la page de présentation, avec sa base.</p>
+<div class="ecrans">
+  <figure><div data-tel="bienvenue" data-var="A"></div><figcaption>L'accueil de la fonction, une seule fois</figcaption></figure>
+</div>
+<div class="pubs">
+  <div class="pub"><b>41 %</b><p>des adultes britanniques disent avoir été laissés sans nouvelles par un artisan. Avec Dicta, votre offre se dicte sur place et peut partir le jour même.</p><small>Royaume-Uni, mars 2023, 2 000 adultes. Opinium pour HomeServe.</small></div>
+  <div class="pub"><b>+ 10 %</b><p>de chances d'être signée pour une proposition suivie de rappels automatiques au client, en vente entre entreprises. Dicta vous signale le matin les offres à relancer.</p><small>Proposify, rapport 2024, 1,28 million de propositions.</small></div>
+  <div class="pub"><b>Combien ?</b><p>Combien valent vos offres restées sans réponse ? Dicta fait le total et vous signale chacune 7 jours après l'envoi.</p><small>Sans chiffre d'étude : le vôtre, dans « Mes chiffres ».</small></div>
+</div>
+<div class="choix" data-cle="W7"><p class="q"><b>W7</b> · Les pourcentages de l'accueil et de la publicité (suite de V11)</p><div class="opts"><button type="button" data-q="W7" data-v="A, 41 % et + 10 % partout, 16 % seulement avec sa base">A · 41 % et + 10 % partout, 16 % seulement avec sa base (recommandé)</button><button type="button" data-q="W7" data-v="B, les trois partout : 16 %, 38 % et + 10 %">B · Les trois partout : 16 %, 38 % et + 10 %</button><button type="button" data-q="W7" data-v="C, aucun chiffre d'étude en publicité">C · Aucun chiffre d'étude en publicité</button></div><textarea data-c="W7" rows="2" placeholder="Commentaire (facultatif) : les textes des trois visuels"></textarea></div>
+
+<h2 id="restent" data-toc="Restent ouverts">Restent ouverts de la v2</h2>
+<p>Tu as validé de vive voix la relance et son résultat (V4) et la modification (V5). La liste (V1), la place de la réponse (V2) et l'accès aux chiffres (V6) sont reposés plus haut. Je ferme V8, le toucher à deux effets : tu n'en as pas reparlé après la v2. Quatre questions restent.</p>
+<div class="choix" data-cle="V7"><p class="q"><b>V7</b> · Une offre dont la validité est dépassée se classe seule « sans réponse », compte comme perdue dans les chiffres et se rouvre d'un toucher. Une offre prête et jamais envoyée cesse de réclamer après 14 jours.</p><div class="opts"><button type="button" data-q="V7" data-v="A, classée seule à la fin de la validité">A · Classée seule à la fin de la validité (recommandé)</button><button type="button" data-q="V7" data-v="B, classée 14 jours après la fin de la validité">B · Classée 14 jours après la fin de la validité</button><button type="button" data-q="V7" data-v="C, jamais classée seule">C · Jamais classée seule</button></div><textarea data-c="V7" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+<div class="choix" data-cle="V9"><p class="q"><b>V9</b> · Le courriel du matin : tous les jours, ou du lundi au vendredi ?</p><div class="opts"><button type="button" data-q="V9" data-v="Tous les jours">Tous les jours</button><button type="button" data-q="V9" data-v="Du lundi au vendredi">Du lundi au vendredi (recommandé)</button></div><textarea data-c="V9" rows="2" placeholder="Commentaire (facultatif) : l'heure"></textarea></div>
+<div class="choix" data-cle="V10"><p class="q"><b>V10</b> · Sous R1 tu avais écrit « sur quel écran ». Que voulais-tu savoir ?</p><textarea data-c="V10" rows="2" placeholder="Ta question, ou « réglé » si la v3 y répond"></textarea></div>
+<div class="choix" data-cle="V12"><p class="q"><b>V12</b> · La page de présentation : pour qui ? Elle reprendra les trois visuels ci-dessus, la démo et la calculette.</p><div class="opts"><button type="button" data-q="V12" data-v="A, une page publique du site de Dicta">A · Une page publique du site de Dicta</button><button type="button" data-q="V12" data-v="B, une page à montrer en rendez-vous">B · Une page à montrer en rendez-vous</button><button type="button" data-q="V12" data-v="C, un bloc de la page d'accueil">C · Un bloc de la page d'accueil</button></div><textarea data-c="V12" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="copier-texte" data-toc="Copier">Copier le texte</h2>
+<p><button id="copier" type="button">Copier le texte</button></p>
+<textarea id="texte" readonly></textarea>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NB = String.fromCharCode(160), APO = String.fromCharCode(8217);
+  var LOGO = '<img data-no-zoom src="../../identite/logo/dicta-logo-sombre.svg" alt="Dicta">';
+  var ICO = {
+    offres: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+    clients: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>',
+    factures: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    tel: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+    envoi: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    loupe: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    corbeille: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    coche: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    chevron: '<path d="m9 18 6-6-6-6"/>',
+    barres: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
+    roue: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>'
+  };
+  function svg(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[n] + '</svg>'; }
+  // Montants comme dans l'application : apostrophe des milliers, deux décimales.
+  function mille(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, APO); }
+  function nu(n) { return mille(n) + '.00'; }
+  function chf(n) { return 'CHF' + NB + nu(n); }
+  function rond(n) { return 'CHF' + NB + mille(n); }
+  function ech(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function jours(n) { return n + (n > 1 ? ' jours' : ' jour'); }
+  function nOffres(n) { return n + (n > 1 ? ' offres' : ' offre'); }
+  // Typographie : espace insécable devant la ponctuation haute et dans les guillemets, posée à l'affichage.
+  function fr(h) { return h.replace(/ ([:;!?»%])/g, NB + '$1').replace(/« /g, '«' + NB); }
+
+  var BASE = new Date(2026, 10, 28);
+  var SEMAINE = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  function date(j) { var d = new Date(BASE.getTime()); d.setDate(d.getDate() + j); return d; }
+  function court(j) { var d = date(j); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  function plein(j) { return court(j) + '.' + date(j).getFullYear(); }
+  function moyen(j) { var d = date(j); return (d.getDate() === 1 ? '1er' : d.getDate()) + ' ' + MOIS[d.getMonth()]; }
+  function long(j) { return SEMAINE[date(j).getDay()] + ' ' + moyen(j); }
+
+  var R = { prete: 2, preteFin: 14, d1: 7, d2: 7, fin: 5, valid: 30 };
+  var DICTEES = [
+    { titre: 'Chambre, peinture', objet: 'la peinture de la chambre', client: 'Mme Voisard', adresse: 'Rue des Prés 12, Delémont', tel: '079 555 01 88', lignes: [['Protection des sols', 1, 'forfait', 180], ['Murs, 2 couches', 58, 'm²', 25], ['Plafond, 2 couches', 1, 'forfait', 620]] },
+    { titre: 'Garage, sol', objet: 'le sol du garage', client: 'M. Queloz', adresse: 'Chemin du Moulin 3, Courroux', tel: '079 555 01 15', lignes: [['Dégraissage et ponçage', 1, 'forfait', 700], ['Résine, 2 couches', 30, 'm²', 70]] }
+  ];
+  function depart(variante) {
+    var S = { j: 0, tic: 10, vue: 'liste', id: null, feuille: null, os: null, toast: null, annuler: null, retirer: null, motif: null, courriel: false, journal: [], num: 44, dictees: 0, filtre: 'toutes', variante: variante, onglet: 'offre', ouvert: false, navB: false, offres: [
+      { id: 1, num: 41, titre: 'Salle de bain, rénovation', objet: 'la rénovation de votre salle de bain', client: 'Mme Rochat', adresse: 'Rue du Stand 4, Delémont', tel: '079 555 01 23', lignes: [['Dépose de l\'ancien carrelage', 1, 'forfait', 1250], ['Carrelage mural, pose', 43, 'm²', 100], ['Plafond, 2 couches', 1, 'forfait', 2900]], cree: -11, envoi: -9, premier: -9, envoiT: 2, modifT: 0, relances: [], report: null, reponse: null, hist: [[-11, 'Dictée'], [-9, 'Envoyée']] },
+      { id: 2, num: 38, titre: 'Cage d\'escalier, peinture', objet: 'la peinture de la cage d\'escalier', client: 'Régie du Tilleul', adresse: 'Avenue de la Gare 21, Delémont', tel: '032 555 01 40', lignes: [['Protection et échafaudage', 1, 'forfait', 900], ['Murs, 2 couches', 124, 'm²', 25], ['Boiseries', 1, 'forfait', 1200]], cree: -16, envoi: -15, premier: -15, envoiT: 2, modifT: 0, relances: [{ j: -8, canal: 'message' }], report: null, reponse: null, hist: [[-16, 'Dictée'], [-15, 'Envoyée'], [-8, 'Relancée par message']] },
+      { id: 3, num: 44, titre: 'Parquet du séjour', objet: 'le parquet de votre séjour', client: 'M. Chapatte', adresse: 'Rue de l\'Église 7, Bassecourt', tel: '079 555 01 77', lignes: [['Ponçage', 30, 'm²', 50], ['Vitrification, 3 couches', 30, 'm²', 80]], cree: -4, envoi: null, premier: null, envoiT: 0, modifT: 0, relances: [], report: null, reponse: null, hist: [[-4, 'Dictée']] },
+      { id: 4, num: 43, titre: 'Façade nord, crépi', objet: 'le crépi de la façade nord', client: 'Mme Froidevaux', adresse: 'Route de Bâle 58, Courrendlin', tel: '079 555 01 62', lignes: [['Échafaudage', 1, 'forfait', 3800], ['Crépi de finition', 110, 'm²', 80]], cree: -4, envoi: -3, premier: -3, envoiT: 2, modifT: 0, relances: [], report: null, reponse: null, hist: [[-4, 'Dictée'], [-3, 'Envoyée']] },
+      { id: 5, num: 36, titre: 'Volets, ponçage et vernis', objet: 'le ponçage et le vernis des volets', client: 'M. Girardin', adresse: 'Rue du Jura 15, Porrentruy', tel: '079 555 01 09', lignes: [['Ponçage', 12, 'pce', 75], ['Vernis, 2 couches', 1, 'forfait', 1400]], cree: -27, envoi: -26, premier: -26, envoiT: 2, modifT: 0, relances: [{ j: -12, canal: 'telephone' }], report: null, reponse: null, hist: [[-27, 'Dictée'], [-26, 'Envoyée'], [-12, 'Relancée par téléphone']] },
+      { id: 6, num: 40, titre: 'Cuisine, crédence', objet: 'la crédence de votre cuisine', client: 'M. Lachat', adresse: 'Rue des Tilleuls 9, Vicques', tel: '079 555 01 31', lignes: [['Crédence, peinture laquée', 1, 'forfait', 1850]], cree: -19, envoi: -18, premier: -18, envoiT: 2, modifT: 0, relances: [{ j: -4, canal: 'telephone' }], report: null, reponse: 'acceptee', repJ: -4, apres: true, hist: [[-19, 'Dictée'], [-18, 'Envoyée'], [-4, 'Relancée par téléphone'], [-4, 'Acceptée au téléphone']] }
+    ] };
+    // Chaque envoi garde ce qu'il a remplacé : « Pas envoyée » le rend.
+    S.offres.forEach(function (o) { o.envois = o.envoi === null ? [] : [{ j: null, T: 0, rep: null, repJ: null, motif: null, rouverte: false, report: null }]; });
+    return S;
+  }
+  // Chaque écran figé de la page rejoue des touchers de la démo : il montre ce que la démo produit, rien d'autre.
+  var PREP = {
+    'offre-avant': [['ouvrir', 1]],
+    'offre-due': [['ouvrir', 1]],
+    'offre-calme': [['ouvrir', 4]],
+    'due-feuille': [['ouvrir', 1], ['suivi', 1]],
+    'due-onglet': [['ouvrir', 1], ['onglet', null, 'suivi']],
+    'envoi-note': [['ouvrir', 3], ['generer', 3], ['envoyer', 3], ['os-app', null, 'Mail']],
+    'suivi-calme': [['ouvrir', 4], ['suivi', 4]],
+    'acceptee': [['ouvrir', 6]],
+    'chiffres': [['chiffres']],
+    'nav-b': [['nav-b']],
+    'bienvenue': [['bienvenue']]
+  };
+  var TELS = [];
+
+  function Tel(racine) {
+    var avant = racine.getAttribute('data-mode') === 'avant', banc = racine.getAttribute('data-banc');
+    var S = depart(racine.getAttribute('data-var') || 'A');
+    function trouve(id) { return S.offres.filter(function (o) { return o.id === id; })[0]; }
+    function total(o) { return o.lignes.reduce(function (t, l) { return t + l[1] * l[3]; }, 0); }
+    function somme(liste) { return liste.reduce(function (t, o) { return t + total(o); }, 0); }
+    function relancesDepuis(o) { return o.relances.filter(function (r) { return r.j >= o.envoi; }); }
+    function modifiee(o) { return o.envoi !== null && o.modifT > o.envoiT; }
+    function retirable(o) { return o.envoi !== null && o.reponse === null && o.envois.length > 0 && relancesDepuis(o).length === 0; }
+
+    // La règle unique : l'état d'une offre, lu par la liste, l'offre, le courriel et les chiffres.
+    // puce : le mot de la liste ; texte : la phrase de l'écran de l'offre.
+    function suivi(o) {
+      var j = S.j;
+      if (o.reponse === 'acceptee') { return { cle: 'acceptee', puce: 'Acceptée', cls: 'gagne', texte: 'Acceptée le ' + court(o.repJ) }; }
+      if (o.reponse === 'refusee') { return { cle: 'refusee', puce: 'Refusée', cls: '', texte: 'Refusée le ' + court(o.repJ) + (o.motif ? ', ' + o.motif.toLowerCase() : '') }; }
+      if (o.reponse === 'classee') { return { cle: 'classee', puce: 'Classée', cls: '', texte: 'Classée sans réponse le ' + court(o.repJ) }; }
+      if (o.envoi === null) {
+        // Rappelée du 2e au 14e jour, puis plus : une offre que l'artisan n'enverra pas ne réclame pas sans fin.
+        if (j - o.cree > R.preteFin) { return { cle: 'prete', puce: 'Prête', cls: 'ok', texte: 'Prête, pas envoyée' }; }
+        return j - o.cree >= R.prete ? { cle: 'envoyer', du: true, puce: 'À envoyer', cls: 'err', texte: 'Prête depuis ' + jours(j - o.cree) + ', pas envoyée' } : { cle: 'prete', puce: 'Prête', cls: 'ok', texte: 'Prête' };
+      }
+      if (o.modifT > o.envoiT) { return { cle: 'modifiee', du: true, puce: 'À renvoyer', cls: 'err', texte: 'Modifiée depuis l\'envoi' }; }
+      if (o.report !== null && o.report > j) { return { cle: 'attente', puce: 'Envoyée', cls: '', texte: 'Rappel le ' + court(o.report) }; }
+      var rel = relancesDepuis(o), der = rel.length ? rel[rel.length - 1].j : null, fin = o.envoi + R.valid - j;
+      // Offre classée puis remise en attente : sa validité est passée, plus rien à relancer, seul un renvoi la relance.
+      if (fin < 0) { return { cle: 'attente', puce: 'Envoyée', cls: '', texte: 'Plus valable depuis le ' + court(o.envoi + R.valid + 1) }; }
+      if (fin <= R.fin && !(der !== null && der >= o.envoi + R.valid - R.fin)) { return { cle: 'relancer', du: true, puce: 'À relancer', cls: 'err', fin: fin, texte: fin > 0 ? 'Valable encore ' + jours(fin) : 'Dernier jour de validité' }; }
+      if (rel.length === 0 && j - o.envoi >= R.d1) { return { cle: 'relancer', du: true, puce: 'À relancer', cls: 'err', texte: 'Sans réponse depuis ' + jours(j - o.envoi) }; }
+      if (rel.length === 1 && j - der >= R.d2) { return { cle: 'relancer', du: true, puce: 'À relancer', cls: 'err', texte: 'Relancée le ' + court(der) + ', sans réponse' }; }
+      return { cle: 'attente', puce: der !== null ? 'Relancée' : 'Envoyée', cls: '', texte: der !== null ? 'Relancée le ' + court(der) : (j === o.envoi ? 'Envoyée aujourd\'hui' : 'Envoyée le ' + court(o.envoi)) };
+    }
+    function dues() { return S.offres.filter(function (o) { return suivi(o).du; }); }
+    function attente() { return S.offres.filter(function (o) { return o.envoi !== null && o.reponse === null; }); }
+    function message(o) {
+      var s = suivi(o);
+      if (s.fin !== undefined) { return 'Bonjour, mon offre du ' + moyen(o.envoi) + ' pour ' + o.objet + ' est valable jusqu\'au ' + moyen(o.envoi + R.valid) + '. Si elle vous convient, je vous réserve des dates. Meilleures salutations, Luc Morand'; }
+      if (relancesDepuis(o).length > 0) { return 'Bonjour, je vous recontacte au sujet de mon offre du ' + moyen(o.envoi) + ' pour ' + o.objet + '. Où en est votre projet ? Meilleures salutations, Luc Morand'; }
+      return 'Bonjour, le ' + moyen(o.envoi) + ', je vous ai envoyé mon offre pour ' + o.objet + '. Avez-vous pu la regarder ? Je réponds volontiers à vos questions. Meilleures salutations, Luc Morand';
+    }
+    // Ce qui suit une relance : dit toujours quand viendra le prochain rappel, ou qu'il n'y en aura plus.
+    function suite(o) {
+      if (S.j >= o.envoi + R.valid - R.fin) { return 'C\'était le dernier rappel de cette offre.'; }
+      return relancesDepuis(o).length >= 2 ? 'Dernier rappel 5 jours avant la fin de validité.' : 'Prochain rappel ' + dans(Math.min(R.d2, o.envoi + R.valid - R.fin - S.j)) + '.';
+    }
+    function dans(n) { return n <= 1 ? 'demain' : 'dans ' + jours(n); }
+    // Un rappel reporté ne dépasse jamais le dernier jour de validité : après, l'offre est classée.
+    function reporter(o, n) {
+      var dernier = o.envoi + R.valid;
+      if (S.j >= dernier) { o.report = null; return 'L\'offre sera classée sans réponse demain.'; }
+      o.report = Math.min(S.j + n, dernier);
+      return 'Prochain rappel ' + dans(o.report - S.j) + '.';
+    }
+    function note(geste, effet) { S.journal.unshift([geste, effet]); S.journal = S.journal.slice(0, 14); }
+    function garder(o) { S.annuler = { id: o.id, copie: JSON.stringify(o) }; }
+    function accepter(o, comment) {
+      garder(o);
+      o.reponse = 'acceptee'; o.repJ = S.j; o.apres = relancesDepuis(o).length > 0; o.report = null;
+      o.hist.push([S.j, comment || 'Acceptée']); S.feuille = null;
+      S.toast = 'Offre acceptée : ' + chf(total(o)) + (o.apres ? ', après votre relance.' : '.');
+    }
+
+    function nav(actif) {
+      var on = function (n) { return actif === n ? ' class="on"' : ''; };
+      var dernier = S.navB ? '<span data-a="chiffres" role="button" tabindex="0" style="cursor:pointer"' + on('chiffres') + '>' + svg('barres') + 'Chiffres</span>' : '<span data-a="plus" role="button" tabindex="0" style="cursor:pointer"' + on('plus') + '><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Plus</span>';
+      return '<div class="nav"><span data-a="liste" role="button" tabindex="0" style="cursor:pointer"' + on('offres') + '>' + svg('offres') + 'Offres</span><span data-a="hors">' + svg('clients') + 'Clients</span><button type="button" class="micro" data-a="micro" aria-label="Dicter une offre" style="background:none;border:0"><i>' + svg('micro') + '</i></button><span data-a="hors">' + svg('factures') + 'Factures</span>' + dernier + '</div>';
+    }
+    function bandeTitre(t) { return '<div class="bande"><b class="titre-b">' + t + '</b><span class="droite">' + (S.navB ? '<span class="roue" data-a="hors">' + svg('roue') + '</span>' : '') + LOGO + '</span></div>'; }
+    function carte(o) {
+      var s = suivi(o), debut = '<button type="button" class="ouvre" data-a="ouvrir" data-id="' + o.id + '"><span class="l1"><b>' + ech(o.titre) + '</b>';
+      if (avant) { return '<div class="ocard">' + debut + '<span class="etat ok">Prête</span></span><span class="l2"><span>' + ech(o.client) + ' · Offre ' + o.num + ' · ' + plein(o.cree) + '</span><b>' + chf(total(o)) + '</b></span></button></div>'; }
+      var quand = o.reponse === 'acceptee' ? 'acceptée le ' + court(o.repJ) : o.envoi !== null ? 'envoyée le ' + court(o.envoi) : 'créée le ' + court(o.cree);
+      return '<div class="ocard' + (s.du ? ' due' : '') + '">' + debut + '<span class="etat ' + s.cls + '">' + (s.cle === 'acceptee' ? svg('coche') : '') + s.puce + '</span></span><span class="l2"><span>' + ech(o.client) + ' · Offre ' + o.num + ' · ' + quand + '</span><b>' + chf(total(o)) + '</b></span></button></div>';
+    }
+    function cherche() { return '<button type="button" class="cherche" data-a="hors">' + svg('loupe') + 'Chercher une offre, un client</button>'; }
+    function liste() {
+      var h = bandeTitre('Mes offres'), d = dues();
+      if (avant) {
+        h += '<div class="corps"><p class="ent-l">Peinture Morand</p><p class="ent-l">' + nOffres(S.offres.filter(function (o) { return date(o.cree).getMonth() === date(S.j).getMonth(); }).length) + ' ce mois</p>';
+        h += '<div class="cat-l"><h5>Offres</h5><span>' + S.offres.length + '</span></div>' + cherche() + '<div class="tris"><span class="on">Récentes</span><span>Client</span><span>Montant</span><span>À relire d\'abord</span></div>';
+        return h + S.offres.map(carte).join('') + '</div>' + nav('offres');
+      }
+      if (S.courriel && d.length) { h += '<button type="button" class="notif" data-a="courriel"><span><b>Courriel de 7 h, de Dicta</b>' + nOffres(d.length) + ' vous ' + (d.length > 1 ? 'attendent' : 'attend') + ' ce matin (' + rond(somme(d)) + ')</span><i>Fermer</i></button>'; }
+      var acc = S.offres.filter(function (o) { return o.reponse === 'acceptee'; }), apres = acc.filter(function (o) { return o.apres; });
+      h += '<div class="corps"><p class="ent-l">Peinture Morand</p>';
+      h += '<button type="button" class="apercu" data-a="chiffres"><span class="ap-t"><span>Depuis le 1er novembre</span><b>Mes chiffres ›</b></span><span class="ap-2"><span class="vert"><small>Acceptées</small><b>' + rond(somme(acc)) + '</b></span><span><small>En attente de réponse</small><b>' + rond(somme(attente())) + '</b></span></span>' + (apres.length ? '<span class="gain">' + rond(somme(apres)) + ' acceptés après une relance</span>' : '') + '</button>';
+      var F = { toutes: S.offres.filter(function (o) { return suivi(o).du; }).concat(S.offres.filter(function (o) { return !suivi(o).du; })), afaire: d, envoyees: attente(), acceptees: acc };
+      var vue = F[S.filtre];
+      h += '<div class="cat-l"><h5>Offres<span>' + vue.length + '</span></h5><button type="button" data-a="hors">Trier</button></div>' + cherche();
+      h += '<div class="filtre">' + [['toutes', 'Toutes'], ['afaire', 'À faire'], ['envoyees', 'En attente'], ['acceptees', 'Acceptées']].map(function (f) { return '<button type="button" data-a="filtre" data-x="' + f[0] + '" aria-pressed="' + (S.filtre === f[0]) + '">' + f[1] + (f[0] === 'afaire' && d.length ? '<span class="nb">' + d.length + '</span>' : '') + '</button>'; }).join('') + '</div>';
+      var vide = { toutes: 'Aucune offre pour l\'instant.', afaire: 'Rien à faire aujourd\'hui.', envoyees: 'Aucune offre en attente de réponse.', acceptees: 'Aucune offre acceptée pour l\'instant.' };
+      return h + (vue.length ? vue.map(carte).join('') : '<p class="note">' + vide[S.filtre] + '</p>') + '</div>' + nav('offres');
+    }
+    // Le suivi d'une offre : le même contenu dans la fenêtre (A), l'écran « Suivi » (B) et le panneau (C).
+    function panneau(o, s, sansEtat) {
+      var id = ' data-id="' + o.id + '"', h = '<div class="panneau">', b = '', l = '';
+      if (!sansEtat) { h += '<p class="p-etat' + (s.du ? ' err' : '') + '">' + ech(s.texte) + (o.reponse === 'acceptee' ? ', verrouillée' : '') + '</p>'; }
+      if (o.reponse === null) { h += '<div class="deux"><button type="button" class="btn oui" data-a="accepter"' + id + '>' + svg('coche') + 'Acceptée</button><button type="button" class="btn" data-a="refuser"' + id + '>Refusée</button></div>'; }
+      if (o.reponse === null && !modifiee(o)) { b += '<button type="button" class="btn' + (s.cle === 'relancer' ? ' principal' : '') + '" data-a="relancer"' + id + '>Relancer</button>'; }
+      b += '<button type="button" class="btn" data-a="generer"' + id + '>' + svg('envoi') + 'Renvoyer l\'offre</button>';
+      h += '<div class="deux">' + b + '</div><h3>Historique</h3><div class="fil">' + o.hist.slice(-5).reverse().map(function (f) { return '<div><time>' + court(f[0]) + '</time><span>' + ech(f[1]) + '</span></div>'; }).join('') + '</div>';
+      if (retirable(o)) { l += '<button type="button" class="lien" data-a="pas-envoyee"' + id + '>Je ne l\'ai pas envoyée</button>'; }
+      if (o.reponse !== null) { l += '<button type="button" class="lien" data-a="rouvrir"' + id + '>Remettre en attente</button>'; }
+      return h + (l ? '<div class="liens">' + l + '</div>' : '') + '</div>';
+    }
+    function offre() {
+      var o = trouve(S.id), s = suivi(o), V = avant ? '' : S.variante, envoyee = o.envoi !== null, ferme = !avant && o.reponse === 'acceptee', id = ' data-id="' + o.id + '"';
+      var h = '<div class="bande"><button type="button" class="retour" data-a="retour">‹ Offres</button><b class="titre-b">Offre ' + o.num + '</b></div>';
+      var enreg = '<span>Enregistrée le ' + plein(o.modifJ === undefined ? o.cree : o.modifJ) + '</span>';
+      var puce = '<span class="etat ' + s.cls + '">' + (s.cle === 'acceptee' ? svg('coche') : '') + ech(s.texte) + '</span>';
+      if (V === 'B' && envoyee) {
+        h += '<div class="inter"><button type="button" data-a="onglet" data-x="offre" aria-pressed="' + (S.onglet === 'offre') + '">Offre</button><button type="button" data-a="onglet" data-x="suivi" aria-pressed="' + (S.onglet === 'suivi') + '">Suivi' + (s.du ? '<span class="pt"></span>' : '') + '</button></div>';
+        if (S.onglet === 'suivi') { return h + '<div class="corps">' + panneau(o, s) + '</div>' + nav('offres'); }
+      }
+      h += '<div class="corps">';
+      if (V === 'C' && envoyee) { h += '<div class="pan' + (s.du ? ' err' : '') + '"><button type="button" class="pan-tete" data-a="plier">' + puce + '<span class="va">' + (S.ouvert ? 'Fermer' : 'Suivi') + '</span></button>' + (S.ouvert ? '<div class="pan-corps">' + panneau(o, s, true) + '</div>' : '') + '</div>'; }
+      h += '<div class="clien"><span><b>' + ech(o.client) + '</b><small>' + ech(o.adresse) + '</small></span>' + svg('loupe') + '</div><div class="clien obj"><span><b>' + ech(o.titre) + '</b><small>Objet de l\'offre</small></span><i class="fl">›</i></div>';
+      if (avant) { h += '<div class="meta"><span class="etat ' + (envoyee ? '' : 'ok') + '">' + (envoyee ? 'Envoyée le ' + plein(o.envoi) : 'Prête') + '</span>' + enreg + '</div>'; }
+      else if (V === 'A' && envoyee) { h += '<button type="button" class="suivi-ligne" data-a="suivi"' + id + '><span>' + puce + enreg + '</span><span class="va">Suivi ›</span></button>'; }
+      else if (V === 'C' && envoyee) { h += '<div class="meta">' + enreg + '</div>'; }
+      else { h += '<div class="meta">' + puce + enreg + '</div>'; }
+      h += '<div class="ajouts"><span>+ Représentant</span><span>+ Texte avant les lignes</span></div>';
+      h += '<div' + (ferme ? ' class="verrou"' : '') + '><div class="gr"><h5>Postes</h5><b>' + nu(total(o)) + '</b></div><div class="chs"><span>Qté</span><span>Prix</span><span>Total</span></div>';
+      h += o.lignes.map(function (l, i) { return '<div class="lg"><div class="d"><span>' + ech(l[0]) + '</span>' + svg('corbeille') + '</div><div class="v"><span class="bx">' + l[1] + '</span><span class="u">' + l[2] + '</span><button type="button" class="bx" data-a="prix"' + id + ' data-x="' + i + '" aria-label="Prix de ' + ech(l[0]) + '">' + mille(l[3]) + '</button><b>' + nu(l[1] * l[3]) + '</b></div></div>'; }).join('') + '</div>';
+      h += '<div class="tot-l"><span>Total TTC</span><span>' + nu(total(o)) + '</span></div><div class="clien"><span><small>Conditions</small><b>Valable 30 jours, paiement à 30 jours</b></span><i class="fl">›</i></div></div>';
+      if (modifiee(o)) { h += '<div class="bandeau"><span>Modifiée depuis l\'envoi du ' + court(o.envoi) + '</span><button type="button" class="btn" data-a="generer"' + id + '>Renvoyer</button></div>'; }
+      else if (V === 'A' && s.cle === 'relancer') { h += '<div class="bandeau q"><span>Où en est cette offre ?</span><div class="trois"><button type="button" class="btn oui" data-a="accepter"' + id + '>' + svg('coche') + 'Acceptée</button><button type="button" class="btn" data-a="refuser"' + id + '>Refusée</button><button type="button" class="btn principal" data-a="relancer"' + id + '>Relancer</button></div></div>'; }
+      h += '<div class="actionbar ligne"><button type="button" class="btn court" data-a="hors"' + (ferme ? ' disabled' : '') + '>' + svg('plus') + 'Ligne</button>';
+      h += '<button type="button" class="btn principal" data-a="' + (envoyee ? 'facturer' : 'generer') + '"' + id + '><span class="lt"><span>' + (envoyee ? 'Facturer' : 'Générer l\'offre') + '</span><small>' + chf(total(o)) + '</small></span>' + svg('chevron') + '</button>';
+      return h + '</div>' + nav('offres');
+    }
+    function apercu() {
+      var o = trouve(S.id), aJour = o.envoi !== null && o.modifT <= o.envoiT;
+      var h = '<div class="bande"><button type="button" class="retour" data-a="retour">‹ Offre</button><b class="titre-b">Offre ' + o.num + ' · PDF</b></div><div class="corps"><div class="pdf"><div class="ent"><b>Peinture Morand</b><span>' + moyen(S.j) + ' ' + date(S.j).getFullYear() + '</span></div><span>' + ech(o.client) + '</span><h3>Offre n° ' + o.num + ' · ' + ech(o.titre) + '</h3><table>' + o.lignes.map(function (l) { return '<tr><td>' + ech(l[0]) + '</td><td>' + nu(l[1] * l[3]) + '</td></tr>'; }).join('') + '<tr class="tot"><td>Total TTC</td><td>' + chf(total(o)) + '</td></tr></table><span>Offre valable 30 jours. Paiement à 30 jours.</span></div></div>';
+      if (aJour) { h += '<div class="actionbar trois"><button type="button" class="btn" data-a="facturer" data-id="' + o.id + '">Facturer</button><button type="button" class="btn" data-a="envoyer" data-id="' + o.id + '">' + svg('envoi') + 'Renvoyer</button><button type="button" class="btn principal grand" data-a="liste">Retour aux offres</button></div>'; }
+      else { h += '<div class="actionbar ligne"><button type="button" class="btn court" data-a="modifier">Modifier</button><button type="button" class="btn principal" style="justify-content:center" data-a="envoyer" data-id="' + o.id + '">' + svg('envoi') + (o.envoi === null ? 'Envoyer' : 'Renvoyer') + '</button></div>'; }
+      return h;
+    }
+    function plus() {
+      return bandeTitre('Plus') + '<div class="corps"><div class="menu-plus">' + (avant ? '' : '<button type="button" class="neuf" data-a="chiffres"><span>Mes chiffres</span><span>›</span></button>') + '<button type="button" data-a="hors"><span>Catalogue</span><span>›</span></button><button type="button" data-a="hors"><span>Réglages</span><span>›</span></button><button type="button" data-a="hors"><span>Aide</span><span>›</span></button></div></div>' + nav('plus');
+    }
+    function chiffres() {
+      var acc = S.offres.filter(function (o) { return o.reponse === 'acceptee'; }), apres = acc.filter(function (o) { return o.apres; });
+      var perdu = S.offres.filter(function (o) { return o.reponse === 'refusee' || o.reponse === 'classee'; }), att = attente(), dort = S.offres.filter(function (o) { return o.envoi === null; });
+      var rep = acc.length + perdu.length;
+      var h = '<div class="bande"><button type="button" class="retour" data-a="liste">‹ Offres</button><b class="titre-b">Mes chiffres</b></div><div class="corps"><p class="ent-l">Depuis le 1er novembre</p><div class="bilan">';
+      h += '<div class="large gagne"><small>Acceptées après une relance</small><b>' + rond(somme(apres)) + '</b><span>' + (apres.length ? nOffres(apres.length) + (apres.length > 1 ? ' restées sans réponse, relancées, puis acceptées' : ' restée sans réponse, relancée, puis acceptée') : 'Pas encore. Les offres à relancer sont en rouge dans « Mes offres ».') + '</span></div>';
+      h += '<div><small>Acceptées</small><b>' + rond(somme(acc)) + '</b><span>' + nOffres(acc.length) + '</span></div>';
+      h += '<div><small>En attente de réponse</small><b>' + rond(somme(att)) + '</b><span>' + nOffres(att.length) + '</span></div>';
+      h += '<div><small>Prêtes, pas envoyées</small><b>' + rond(somme(dort)) + '</b><span>' + nOffres(dort.length) + '</span></div>';
+      h += '<div><small>Refusées ou sans réponse</small><b>' + rond(somme(perdu)) + '</b><span>' + nOffres(perdu.length) + '</span></div>';
+      h += '<div class="large"><small>Part acceptée</small><b>' + (rep ? acc.length + ' sur ' + rep : 'Pas encore') + '</b><span>' + (rep ? 'parmi les offres acceptées, refusées ou classées' : 'aucune réponse notée') + '</span></div>';
+      return h + '</div></div>' + nav(S.navB ? 'chiffres' : 'offres');
+    }
+    function bienvenue() {
+      var h = bandeTitre('Nouveau') + '<div class="corps"><div class="bienv"><h2>Vos offres envoyées, suivies jusqu\'à la réponse</h2><p>Après 7 jours sans réponse, Dicta vous signale l\'offre le matin, avec un message prêt ou le numéro à appeler.</p>';
+      h += '<div class="ch"><b>41 %</b><span>des adultes britanniques disent avoir été laissés sans nouvelles par un artisan.</span><small>Royaume-Uni, mars 2023, 2' + NB + '000 adultes. Opinium pour HomeServe.</small></div>';
+      h += '<div class="ch"><b>+ 10 %</b><span>de chances d\'être signée pour une proposition suivie de rappels automatiques au client, en vente entre entreprises.</span><small>Proposify, rapport 2024, 1,28 million de propositions.</small></div>';
+      return h + '<p>Vos propres chiffres se remplissent dans « Mes chiffres », dès la première réponse notée.</p></div></div><div class="actionbar"><button type="button" class="btn principal grand large" data-a="liste">Voir mes offres</button></div>';
+    }
+    function feuille() {
+      var f = S.feuille, o = f.id ? trouve(f.id) : null, h = '<button type="button" class="voile" data-a="fermer" aria-label="Fermer"></button><div class="feuille"><span class="poignee"></span>';
+      if (f.genre === 'suivi') {
+        h += '<h2>Suivi de l\'offre</h2><p class="note">' + ech(o.client) + ' · ' + ech(o.titre) + ' · ' + chf(total(o)) + '</p>' + panneau(o, suivi(o));
+      } else if (f.genre === 'relance') {
+        h += '<h2>Relancer ' + ech(o.client) + '</h2><p class="note">Offre ' + o.num + ' · ' + chf(total(o)) + ' · envoyée le ' + court(o.envoi) + '</p><div class="message">' + ech(message(o)) + '</div>';
+        h += '<button type="button" class="btn principal grand large" data-a="message" data-id="' + o.id + '">' + svg('envoi') + 'Envoyer ce message</button><button type="button" class="btn large" data-a="appeler" data-id="' + o.id + '">' + svg('tel') + 'Appeler ' + ech(o.tel) + '</button><button type="button" class="lien" data-a="report" data-id="' + o.id + '">Pas maintenant, rappel dans 3 jours</button>';
+      } else if (f.genre === 'issue') {
+        h += '<h2>Résultat de l\'appel</h2><p class="note">' + ech(o.client) + ' · ' + ech(o.titre) + ' · ' + chf(total(o)) + '</p><div class="issues"><button type="button" class="btn oui large" data-a="issue-oui" data-id="' + o.id + '">Offre acceptée</button><button type="button" class="btn large" data-a="refuser" data-id="' + o.id + '">Offre refusée</button><button type="button" class="btn large" data-a="issue-tard" data-id="' + o.id + '">Décision plus tard</button><button type="button" class="btn large" data-a="issue-rien" data-id="' + o.id + '">Pas eu au téléphone</button></div>';
+      } else if (f.genre === 'refus') {
+        h += '<h2>Offre refusée</h2><p class="note">' + ech(o.client) + ' · ' + ech(o.titre) + ' · ' + chf(total(o)) + '</p><p class="note">Pourquoi ? Facultatif.</p><div class="motifs">' + ['Trop cher', 'Un autre artisan', 'Projet reporté'].map(function (m) { return '<button type="button" data-a="motif" data-x="' + m + '" aria-pressed="' + (S.motif === m) + '">' + m + '</button>'; }).join('') + '</div><button type="button" class="btn principal grand large" data-a="refus-ok" data-id="' + o.id + '">Enregistrer</button>';
+      } else if (f.genre === 'prix') {
+        h += '<h2>' + ech(o.lignes[f.l][0]) + '</h2><p class="note">Prix de la ligne. Dans l\'application, il se tape au clavier.</p><div class="prix"><button type="button" class="btn" data-a="prix-moins">- ' + f.pas + '</button><b>' + mille(f.v) + '</b><button type="button" class="btn" data-a="prix-plus">+ ' + f.pas + '</button></div><button type="button" class="btn principal grand large" data-a="prix-ok">Enregistrer</button>';
+      } else if (f.genre === 'dictee') {
+        h += '<h2>Dictée en cours</h2><p class="note">Écran existant, résumé ici en une fenêtre.</p><div class="onde"></div><button type="button" class="btn principal grand large" data-a="dictee-ok">Terminer la dictée</button>';
+      }
+      return h + '</div>';
+    }
+    function os() {
+      var o = trouve(S.os.id);
+      if (S.os.genre === 'appel') { return '<div class="os appel"><span class="marque-os">Téléphone, hors de Dicta</span><b>' + ech(o.tel) + '</b><span>' + ech(o.client) + ' · appel en cours</span><button type="button" class="quitter" data-a="raccrocher" data-id="' + o.id + '">Raccrocher</button></div>'; }
+      var quoi = S.os.quoi === 'offre' ? 'Offre ' + o.num + '.pdf' : 'Message de relance, et l\'offre ' + o.num + ' en PDF';
+      return '<div class="os"><div class="tiroir"><span class="marque-os">Partage du téléphone, hors de Dicta</span><span><b>' + ech(quoi) + '</b><br><small>Pour ' + ech(o.client) + '</small></span><div class="apps">' + ['Messages', 'WhatsApp', 'Mail'].map(function (a) { return '<button type="button" data-a="os-app" data-x="' + a + '">' + a + '</button>'; }).join('') + '</div><button type="button" class="quitter" data-a="os-annuler">Annuler</button></div></div>';
+    }
+    function rendre() {
+      var h = S.vue === 'offre' ? offre() : S.vue === 'apercu' ? apercu() : S.vue === 'plus' ? plus() : S.vue === 'chiffres' ? chiffres() : S.vue === 'bienvenue' ? bienvenue() : liste();
+      if (S.feuille) { h += feuille(); }
+      if (S.os) { h += os(); }
+      if (S.toast) { h += '<div class="toast" role="status"><span>' + ech(S.toast) + '</span>' + (S.retirer ? '<button type="button" data-a="pas-envoyee" data-id="' + S.retirer + '">Pas envoyée</button>' : S.annuler ? '<button type="button" data-a="annuler">Annuler</button>' : '') + '</div>'; }
+      racine.innerHTML = fr(h);
+      if (banc === '1') {
+        document.getElementById('b-jour').textContent = long(S.j).replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + date(S.j).getFullYear();
+        document.getElementById('b-journal').innerHTML = S.journal.length ? fr(S.journal.map(function (l) { return '<li><span>' + ech(l[0]) + '</span><span>' + ech(l[1]) + '</span></li>'; }).join('')) : '<li><span>Aucun toucher</span><span>La démo attend</span></li>';
+      }
+    }
+    function avancer(n) {
+      for (var k = 0; k < n; k++) {
+        S.j++;
+        S.offres.forEach(function (o) {
+          if (!avant && o.envoi !== null && o.reponse === null && !o.rouverte && o.modifT <= o.envoiT && o.envoi + R.valid - S.j < 0) { o.reponse = 'classee'; o.repJ = S.j; o.hist.push([S.j, 'Classée sans réponse, validité dépassée']); }
+        });
+      }
+      var d = dues();
+      S.courriel = !avant && d.length > 0; S.vue = 'liste'; S.feuille = null; S.os = null;
+      note('Horloge : ' + long(S.j), d.length ? 'courriel de 7 h, ' + nOffres(d.length) + ' à suivre' : 'aucun courriel, rien n\'attend');
+    }
+    function agir(a, id, x) {
+      var o = id ? trouve(id) : null, ann = S.annuler, f = S.feuille;
+      S.toast = null; S.annuler = null; S.retirer = null;
+      if (a === 'ouvrir') { S.vue = 'offre'; S.id = id; S.onglet = 'offre'; S.ouvert = suivi(o).cle === 'relancer'; note('Carte « ' + o.titre + ' »', 'ouvre l\'offre'); }
+      else if (a === 'retour') { S.vue = S.vue === 'apercu' ? 'offre' : 'liste'; S.feuille = null; }
+      else if (a === 'liste') { S.vue = 'liste'; }
+      else if (a === 'filtre') { S.filtre = x; note('Filtre', x === 'toutes' ? 'toutes les offres' : x === 'afaire' ? 'les offres à faire' : x === 'envoyees' ? 'les offres en attente de réponse' : 'les offres acceptées'); }
+      else if (a === 'plus') { S.vue = 'plus'; note('« Plus »', 'ouvre le menu'); }
+      else if (a === 'chiffres') { S.vue = 'chiffres'; note('« Mes chiffres »', 'ouvre les chiffres'); }
+      else if (a === 'bienvenue') { S.vue = 'bienvenue'; }
+      else if (a === 'nav-b') { S.navB = true; }
+      else if (a === 'hors') { S.toast = 'Écran existant, hors de cette démo.'; }
+      else if (a === 'courriel') { S.courriel = false; note('Courriel du matin', 'fermé'); }
+      else if (a === 'fermer') { S.feuille = null; }
+      else if (a === 'suivi') { S.feuille = { genre: 'suivi', id: id }; note('« Suivi »', 'ouvre le suivi par-dessus l\'offre'); }
+      else if (a === 'onglet') { S.onglet = x; note('« ' + (x === 'suivi' ? 'Suivi' : 'Offre') + ' »', x === 'suivi' ? 'montre le suivi' : 'montre l\'offre'); }
+      else if (a === 'plier') { S.ouvert = !S.ouvert; note('Panneau de suivi', S.ouvert ? 'déplié' : 'replié'); }
+      else if (a === 'variante') { S.variante = x; S.feuille = null; S.onglet = 'offre'; S.ouvert = false; }
+      else if (a === 'generer') { S.vue = 'apercu'; S.id = id; S.feuille = null; note(o.envoi === null ? '« Générer l\'offre »' : '« Renvoyer »', 'ouvre le PDF à jour'); }
+      else if (a === 'modifier') { S.vue = 'offre'; }
+      else if (a === 'envoyer') { S.os = { genre: 'partage', quoi: 'offre', id: id }; note(o.envoi === null ? '« Envoyer »' : '« Renvoyer »', 'ouvre le partage du téléphone'); }
+      else if (a === 'relancer') { S.feuille = { genre: 'relance', id: id }; note('« Relancer »', 'ouvre le message prêt'); }
+      else if (a === 'message') { S.os = { genre: 'partage', quoi: 'relance', id: id }; note('« Envoyer ce message »', 'ouvre le partage du téléphone'); }
+      else if (a === 'appeler') { S.os = { genre: 'appel', id: id }; note('« Appeler »', 'compose le numéro, rien n\'est noté'); }
+      else if (a === 'os-annuler') { S.os = null; note('« Annuler » du téléphone', 'rien n\'est noté'); }
+      else if (a === 'os-app') {
+        o = trouve(S.os.id);
+        if (S.os.quoi === 'offre') {
+          var renvoi = o.envoi !== null;
+          o.envois.push({ j: o.envoi, T: o.envoiT, rep: o.reponse, repJ: o.repJ, motif: o.motif, rouverte: o.rouverte, report: o.report });
+          o.envoi = S.j; o.envoiT = ++S.tic; o.rouverte = false; if (o.premier === null) { o.premier = S.j; }
+          if (o.reponse === 'refusee' || o.reponse === 'classee') { o.reponse = null; o.motif = null; }
+          o.report = null; o.hist.push([S.j, renvoi ? 'Renvoyée' : 'Envoyée']);
+          if (!avant) {
+            S.toast = o.reponse === 'acceptee' ? 'Renvoi noté, l\'offre reste acceptée.' : (renvoi ? 'Renvoi noté.' : 'Envoi noté.') + ' Rappel dans 7 jours si le client ne répond pas.';
+            if (retirable(o)) { S.retirer = o.id; }
+          }
+          note('« ' + x + ' » dans le partage', o.reponse === 'acceptee' ? 'renvoi noté, l\'offre reste acceptée' : renvoi ? 'offre notée renvoyée, en attente, délai remis à 7 jours' : 'offre notée envoyée, délai de 7 jours lancé');
+        } else {
+          o.relances.push({ j: S.j, canal: 'message' }); o.report = null; o.hist.push([S.j, 'Relancée par message']); S.feuille = null;
+          S.toast = 'Relance notée. ' + suite(o);
+          note('« ' + x + ' » dans le partage', 'relance notée');
+        }
+        S.os = null;
+      }
+      else if (a === 'pas-envoyee') {
+        var e = o.envois.pop();
+        o.envoi = e.j; o.envoiT = e.T; o.reponse = e.rep; o.repJ = e.repJ; o.motif = e.motif; o.rouverte = e.rouverte; o.report = e.report;
+        if (o.envoi === null) { o.premier = null; }
+        o.hist.push([S.j, 'Envoi retiré : pas envoyée']); S.feuille = null;
+        S.toast = 'Envoi retiré. ' + (o.envoi === null ? 'L\'offre est de nouveau prête, pas envoyée.' : 'L\'envoi du ' + court(o.envoi) + ' reste noté.');
+        note('« Pas envoyée »', 'envoi retiré, l\'offre retrouve son état d\'avant');
+      }
+      else if (a === 'raccrocher') { S.os = null; S.feuille = { genre: 'issue', id: id }; note('Fin de l\'appel', 'Dicta demande le résultat'); }
+      else if (a === 'issue-oui') { accepter(o, 'Acceptée au téléphone'); note('« Offre acceptée »', 'offre acceptée et verrouillée, rappels arrêtés'); }
+      else if (a === 'issue-tard') { o.relances.push({ j: S.j, canal: 'telephone' }); o.report = null; o.hist.push([S.j, 'Relancée par téléphone']); S.feuille = null; S.toast = 'Appel noté. ' + suite(o); note('« Décision plus tard »', 'relance notée'); }
+      else if (a === 'issue-rien') { S.toast = reporter(o, 1); o.hist.push([S.j, 'Appel sans réponse']); S.feuille = null; note('« Pas eu au téléphone »', 'aucune relance comptée, rappel demain'); }
+      else if (a === 'report') { S.toast = reporter(o, 3); o.hist.push([S.j, 'Rappel reporté']); S.feuille = null; note('« Pas maintenant »', 'rappel dans 3 jours'); }
+      else if (a === 'accepter') { accepter(o); note('« Acceptée »', 'offre acceptée et verrouillée, rappels arrêtés'); }
+      else if (a === 'refuser') { S.motif = null; S.feuille = { genre: 'refus', id: id }; note('« Refusée »', 'demande le motif, facultatif'); }
+      else if (a === 'motif') { S.motif = S.motif === x ? null : x; S.feuille = f; }
+      else if (a === 'refus-ok') { garder(o); o.reponse = 'refusee'; o.repJ = S.j; o.motif = S.motif; o.report = null; o.hist.push([S.j, 'Refusée' + (S.motif ? ', ' + S.motif.toLowerCase() : '')]); S.feuille = null; S.toast = 'Offre refusée, plus de rappel.'; note('« Enregistrer »', 'offre refusée, rappels arrêtés'); }
+      else if (a === 'rouvrir') { if (o.envoi + R.valid < S.j) { o.rouverte = true; } o.reponse = null; o.motif = null; o.hist.push([S.j, 'Remise en attente']); S.feuille = null; S.toast = 'Offre remise en attente, de nouveau modifiable.'; note('« Remettre en attente »', 'offre remise en attente et déverrouillée'); }
+      else if (a === 'annuler' && ann) { var k = S.offres.indexOf(trouve(ann.id)); S.offres[k] = JSON.parse(ann.copie); note('« Annuler »', 'réponse retirée'); }
+      else if (a === 'facturer') {
+        if (!avant && o.reponse !== 'acceptee') { accepter(o, 'Acceptée (facture créée)'); S.annuler = null; }
+        S.toast = avant ? 'La facture s\'ouvre ici : écran existant, hors de cette démo.' : 'Offre acceptée. La facture s\'ouvre ici : écran existant, hors de cette démo.'; note('« Facturer »', 'ouvre la facture ; l\'offre passe acceptée');
+      }
+      else if (a === 'prix') {
+        if (!avant && o.reponse === 'acceptee') { S.toast = 'Offre acceptée, verrouillée. Pour la corriger : « Suivi », puis « Remettre en attente ».'; note('Un prix', 'rien : l\'offre est verrouillée'); }
+        else { var v = o.lignes[Number(x)][3]; S.feuille = { genre: 'prix', id: id, l: Number(x), v: v, pas: v >= 1000 ? 100 : 5 }; }
+      }
+      else if (a === 'prix-moins') { f.v = Math.max(0, f.v - f.pas); S.feuille = f; }
+      else if (a === 'prix-plus') { f.v = f.v + f.pas; S.feuille = f; }
+      else if (a === 'prix-ok') {
+        o = trouve(f.id);
+        if (o.lignes[f.l][3] !== f.v) { o.lignes[f.l][3] = f.v; o.modifT = ++S.tic; o.modifJ = S.j; if (o.envoi !== null) { o.hist.push([S.j, 'Prix modifié']); } note('« Enregistrer » le prix', o.envoi !== null ? 'offre modifiée depuis l\'envoi' : 'prix enregistré'); }
+        S.feuille = null;
+      }
+      else if (a === 'micro') { S.feuille = { genre: 'dictee' }; note('Micro', 'ouvre la dictée'); }
+      else if (a === 'dictee-ok') {
+        var m = DICTEES[S.dictees % DICTEES.length]; S.dictees++; S.num++;
+        var n = { id: 100 + S.dictees, num: S.num, titre: m.titre, objet: m.objet, client: m.client, adresse: m.adresse, tel: m.tel, lignes: JSON.parse(JSON.stringify(m.lignes)), cree: S.j, envoi: null, premier: null, envoiT: 0, modifT: 0, relances: [], report: null, reponse: null, envois: [], hist: [[S.j, 'Dictée']] };
+        S.offres.unshift(n); S.feuille = null; S.vue = 'offre'; S.id = n.id; S.onglet = 'offre'; S.ouvert = false; note('« Terminer la dictée »', 'offre créée, prête');
+      }
+      else if (a === 'avancer') { avancer(x); }
+      else if (a === 'zero') { S = depart(S.variante); }
+    }
+    racine.className = 'tel';
+    racine.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]');
+      if (!b) { return; }
+      agir(b.getAttribute('data-a'), Number(b.getAttribute('data-id')) || null, b.getAttribute('data-x'));
+      rendre();
+    });
+    (PREP[racine.getAttribute('data-tel')] || []).forEach(function (p) { agir(p[0], p[1] || null, p[2] === undefined ? null : p[2]); });
+    S.journal = [];
+    TELS.push({ banc: banc, agir: agir, rendre: rendre });
+    rendre();
+  }
+  document.querySelectorAll('[data-tel]').forEach(Tel);
+
+  // Le banc d'essai : une horloge pour les deux téléphones, le choix de l'approche pour celui de droite.
+  function tous(a, x, qui) { TELS.forEach(function (t) { if (t.banc && (!qui || t.banc === qui)) { t.agir(a, null, x); t.rendre(); } }); }
+  document.getElementById('b-1').addEventListener('click', function () { tous('avancer', 1); });
+  document.getElementById('b-7').addEventListener('click', function () { tous('avancer', 7); });
+  document.getElementById('b-0').addEventListener('click', function () { tous('zero'); });
+  document.querySelectorAll('[data-var-choix]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      tous('variante', b.getAttribute('data-var-choix'), '1');
+      document.querySelectorAll('[data-var-choix]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+
+  // Les réponses de Xavier, gardées dans le navigateur.
+  var CLE = 'maquette-relances-v3-2026-11-30', rep = {};
+  try { rep = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { rep = {}; }
+  function garderRep() { try { localStorage.setItem(CLE, JSON.stringify(rep)); } catch (e) {} }
+  function texte() {
+    var lignes = [];
+    document.querySelectorAll('.choix').forEach(function (c) {
+      var q = c.getAttribute('data-cle'), e = rep[q] || {};
+      if (e.v || e.c) { lignes.push('- ' + q + ' : ' + (e.v || '') + (e.c ? ' · ' + e.c : '')); }
+    });
+    document.getElementById('texte').value = lignes.length ? 'Réponses, maquette Relance des offres v3 (30.11) :\n' + lignes.join('\n') : '';
+  }
+  document.querySelectorAll('.opts button').forEach(function (b) {
+    var q = b.getAttribute('data-q');
+    b.setAttribute('aria-pressed', (rep[q] && rep[q].v === b.getAttribute('data-v')) ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      rep[q] = rep[q] || {};
+      rep[q].v = b.getAttribute('data-v');
+      document.querySelectorAll('.opts button[data-q="' + q + '"]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      garderRep(); texte();
+    });
+  });
+  document.querySelectorAll('textarea[data-c]').forEach(function (t) {
+    var q = t.getAttribute('data-c');
+    t.value = (rep[q] && rep[q].c) || '';
+    t.addEventListener('input', function () { rep[q] = rep[q] || {}; rep[q].c = t.value; garderRep(); texte(); });
+  });
+  document.getElementById('copier').addEventListener('click', function () {
+    texte();
+    var t = document.getElementById('texte');
+    t.select();
+    try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); }
+  });
+  texte();
+})();
+</script>
+</body>
+</html>

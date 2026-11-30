@@ -36,7 +36,7 @@
     {% for a in msg.annuler ?? [] %}
       <form class="snack" role="status" method="post" action="{{ a.action ?? ('/offres/' ~ a.offre ~ '/lignes/' ~ a.ligne ~ '/restaurer') }}" data-disparait>
         <input type="hidden" name="_csrf" value="{{ csrf() }}">
-        <span>{% if a.texte is defined %}{{ a.texte }}{% else %}«&nbsp;{{ a.designation }}&nbsp;» supprimée{% endif %}</span><button type="submit">Annuler</button>
+        <span>{% if a.texte is defined %}{{ a.texte }}{% else %}«&nbsp;{{ a.designation }}&nbsp;» supprimée{% endif %}</span><button type="submit">{{ a.bouton ?? 'Annuler' }}</button>
       </form>
     {% endfor %}
     {% for id in msg.focus ?? [] %}<span hidden data-focus-ligne="{{ id }}"></span>{% endfor %}

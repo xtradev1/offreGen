@@ -37,6 +37,7 @@ use OffreGen\Http\Controleur\RangementControleur;
 use OffreGen\Http\Controleur\RelectureControleur;
 use OffreGen\Http\Controleur\RepresentantControleur;
 use OffreGen\Http\Controleur\SanteControleur;
+use OffreGen\Http\Controleur\SuiviOffreControleur;
 use OffreGen\Http\Controleur\TextesARelireControleur;
 use OffreGen\Http\Controleur\VosPrixControleur;
 use OffreGen\Http\Route;
@@ -312,11 +313,26 @@ return static function (Conteneur $c): array {
         $routes[] = new Route("bienvenue_$nom", "/bienvenue/$nom", ['GET'], static fn (Request $r): Response => $reglages()->etape($r, $nom), Route::ARTISAN);
         $routes[] = new Route("bienvenue_{$nom}_enregistrer", "/bienvenue/$nom", ['POST'], static fn (Request $r): Response => $reglages()->enregistrerEtape($r, $nom), Route::ARTISAN);
     }
+    // Le suivi des offres (docs/plans/2026-11-28_relance-offres) : l'onglet « Suivi », ses fenêtres et ses gestes. Les
+    // routes « suivi_ » restent ouvertes sur une offre acceptée (SuiviOffreControleur::verrouiller).
+    $suivi = static fn (): SuiviOffreControleur => new SuiviOffreControleur($c);
+    $routes[] = new Route('suivi_offre', '/offres/{id}/suivi', ['GET'], static fn (Request $r, array $p): Response => $suivi()->suivi($r, $p), Route::ARTISAN);
+    $routes[] = new Route('suivi_relancer', '/offres/{id}/relancer', ['GET'], static fn (Request $r, array $p): Response => $suivi()->relancer($r, $p), Route::ARTISAN);
+    $routes[] = new Route('suivi_relances', '/offres/{id}/relances', ['POST'], static fn (Request $r, array $p): Response => $suivi()->relances($r, $p), Route::ARTISAN);
+    $routes[] = new Route('suivi_appel', '/offres/{id}/appel', ['GET'], static fn (Request $r, array $p): Response => $suivi()->appel($r, $p), Route::ARTISAN);
+    $routes[] = new Route('suivi_rappel', '/offres/{id}/rappel', ['POST'], static fn (Request $r, array $p): Response => $suivi()->rappel($r, $p), Route::ARTISAN);
+    $routes[] = new Route('suivi_refus', '/offres/{id}/refus', ['GET'], static fn (Request $r, array $p): Response => $suivi()->refus($r, $p), Route::ARTISAN);
+    $routes[] = new Route('suivi_reponse', '/offres/{id}/reponse', ['POST'], static fn (Request $r, array $p): Response => $suivi()->reponse($r, $p), Route::ARTISAN);
+    $routes[] = new Route('suivi_reactualiser', '/offres/{id}/reactualiser', ['POST'], static fn (Request $r, array $p): Response => $suivi()->reactualiser($r, $p), Route::ARTISAN);
+    $routes[] = new Route('suivi_annuler', '/offres/{id}/annuler/{genre}', ['POST'], static fn (Request $r, array $p): Response => $suivi()->annuler($r, $p), Route::ARTISAN);
+    $routes[] = new Route('suivi_facturer_accepter', '/offres/{id}/facturer/accepter', ['GET'], static fn (Request $r, array $p): Response => $suivi()->facturerAccepter($r, $p), Route::ARTISAN);
+    $routes[] = new Route('suivi_verrou', '/offres/{id}/verrou', ['GET'], static fn (Request $r, array $p): Response => $suivi()->verrou($r, $p), Route::ARTISAN);
+    $routes[] = new Route('suivi_chiffres', '/chiffres', ['GET'], static fn (Request $r): Response => $suivi()->chiffres($r), Route::ARTISAN);
     // La relecture des textes par un correcteur (chantier 2026-11-24_relecture-textes) : seulement là où le .env porte
     // RELECTURE_TEXTES=1, le site de test. Ailleurs, production comprise, la route n'existe pas. Ses fichiers sont dans
     // public/relecture-textes : un dossier public/relecture ferait rediriger /relecture vers /relecture/ par Apache.
     if ($c->parametre('RELECTURE_TEXTES') === '1') {
         $routes[] = new Route('relecture_textes', '/relecture', ['GET'], static fn (): Response => (new TextesARelireControleur($c->racine() . '/relecture/index.html'))->page(), Route::PUBLIC);
     }
-    return $routes;
+    return SuiviOffreControleur::verrouiller($routes, $c);
 };

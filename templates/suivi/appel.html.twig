@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{# « Résultat de l'appel » (SPEC, point 12) : l'appel lui-même ne note rien. #}
+{% block titre %}Résultat de l'appel · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/offres/{{ offre.id }}/suivi">Suivi</a>{% endblock %}
+{% block entete %}Résultat de l'appel{% endblock %}
+
+{% block contenu %}
+  {% set action = '/offres/' ~ offre.id %}
+  <form method="post" action="{{ action }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="acceptee">
+    <button class="btn large" type="submit">Offre acceptée</button></form>
+  <a class="btn large" href="{{ action }}/refus">Offre refusée</a>
+  <form method="post" action="{{ action }}/relances"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="canal" value="telephone">
+    <button class="btn large" type="submit">Décision plus tard</button></form>
+  <form method="post" action="{{ action }}/rappel"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="appel" value="1">
+    <button class="btn large" type="submit">Pas eu au téléphone</button></form>
+{% endblock %}

@@ -1,0 +1,99 @@
+<body>
+<div class="doc">
+<nav id="mk-toc"></nav>
+<h1>Relance des offres, v4 : ce qui est retenu, et quatre points à confirmer</h1>
+<p>Tes réponses du 30.11 ferment la maquette v3. Cette page montre le suivi tel qu'il sera codé : l'interrupteur « Offre | Suivi », le jaune et le rouge, les deux messages que tu as demandés, la fin sans réponse et le courriel. Quatre de tes commentaires ajoutent du neuf que tu n'as pas vu à l'écran. Je les ai lus d'une façon : dis-moi si c'est la bonne (X1 à X4). <span class="exemple">Noms, numéros et montants d'exemple</span></p>
+
+<h2 id="regle" data-toc="Réglé">Réglé par tes réponses</h2>
+<p class="regle"><b>W1 · L'écran de l'offre.</b> B, l'interrupteur « Offre | Suivi ». Ton mot : « chaque zone est bien définie ». Son prix, mesuré dans la démo : 175 pixels de lignes visibles à l'ouverture, 236 aujourd'hui.</p>
+<p class="regle"><b>W2 · La liste.</b> Les offres à faire en tête, filtre à quatre cases. Les couleurs : X1.</p>
+<p class="regle"><b>W3 · Les chiffres.</b> L'aperçu en tête de « Mes offres », une entrée dans « Plus ».</p>
+<p class="regle"><b>W4 · « Pas envoyée ».</b> Validé.</p>
+<p class="regle"><b>W5, W6 · Offre acceptée.</b> Verrouillée ; « Facturer » la note acceptée. Les deux messages que tu demandes : X2.</p>
+<p class="regle"><b>W7 · Pourcentages.</b> 41 % et + 10 % partout, 16 % seulement avec sa base.</p>
+<p class="regle"><b>W8 · Le mot du gain.</b> « Acceptées après une relance ».</p>
+<p class="regle"><b>W9 · « Renvoyer l'offre ».</b> Par le PDF, comme aujourd'hui.</p>
+<p class="regle"><b>V7 · La fin sans réponse.</b> Classée 14 jours après la fin de la validité, après un dernier rappel : X3.</p>
+<p class="regle"><b>V9 · Le courriel.</b> Du lundi au vendredi, deux au plus : X4.</p>
+<p class="regle"><b>V10.</b> Réglé. <b>V12 · La page de présentation.</b> Une page publique du site de Dicta : son brouillon est dans <code>MAQUETTE-page-suivi.html</code>, dans le même dossier.</p>
+
+<h2 id="demo" data-toc="La démo">La démo : aujourd'hui, et avec le suivi</h2>
+<p>Les deux téléphones se jouent et partagent l'horloge. À droite, le suivi retenu. Le courriel n'apparaît plus dans le téléphone : il est dessiné à part, là où il arrive, dans la boîte de courriel.</p>
+<div class="essai3">
+  <figure><p class="cote-titre">Aujourd'hui</p><div data-tel="demo-avant" data-mode="avant" data-banc="2"></div></figure>
+  <figure><p class="cote-titre">Avec le suivi</p><div data-tel="demo" data-banc="1"></div></figure>
+  <div class="banc">
+    <p class="jour" id="b-jour"></p>
+    <div class="horloge"><button type="button" class="fort" id="b-1">Jour suivant</button><button type="button" id="b-7">+ 7 jours</button><button type="button" id="b-0">Recommencer</button></div>
+    <h3>Dernier courriel de Dicta</h3>
+    <div id="b-mail"></div>
+    <h3>À jouer</h3>
+    <ul>
+      <li><b>L'interrupteur.</b> Ouvre « Salle de bain » : tu es sur l'offre. « Suivi » porte un point rouge.</li>
+      <li><b>Relancer.</b> « Suivi », « Relancer », puis le message ou l'appel et son résultat.</li>
+      <li><b>Le verrou.</b> Ouvre « Cuisine, crédence », acceptée, et touche un prix.</li>
+      <li><b>Facturer.</b> Ouvre « Façade nord », en attente, et touche « Facturer ».</li>
+      <li><b>Le jaune.</b> Change un prix de « Façade nord » : elle passe « À renvoyer », en jaune.</li>
+      <li><b>Laisser passer.</b> « + 7 jours », trois fois : « Volets » demande un dernier rappel, puis se classe, et le courriel du lundi le dit.</li>
+    </ul>
+    <h3>Journal du téléphone de droite</h3>
+    <ol id="b-journal"></ol>
+  </div>
+</div>
+
+<h2 id="retenu" data-toc="L'offre retenue">L'offre : ce que tu as choisi</h2>
+<p>Une offre envoyée porte deux onglets sous son titre. « Offre » : l'écran que tu connais, rien d'ajouté. « Suivi » : la réponse du client, « Relancer », « Renvoyer l'offre », l'historique. Tu arrives toujours sur « Offre » ; quand un geste t'attend, « Suivi » porte un point rouge. Une offre jamais envoyée n'a pas d'onglets.</p>
+<div class="ecrans">
+  <figure><div data-tel="offre-avant" data-mode="avant"></div><figcaption>Aujourd'hui</figcaption></figure>
+  <figure><div data-tel="offre-due"></div><figcaption>Avec le suivi : la même offre, 9 jours sans réponse, le point rouge</figcaption></figure>
+  <figure><div data-tel="due-onglet"></div><figcaption>« Suivi » touché : trois réponses possibles</figcaption></figure>
+</div>
+
+<h2 id="jaune" data-toc="X1 · Le jaune">X1 · Le jaune et le rouge</h2>
+<p>Tu as écrit : « plusieurs couleurs, jaune pour à envoyer, peut-être en dessus de à relancer ». Je l'ai lu ainsi. Jaune : l'offre n'est pas chez le client, soit prête depuis 2 jours et pas envoyée, soit modifiée depuis son envoi. Rouge : l'offre est chez le client et attend une relance. Les jaunes passent au-dessus des rouges. Le jaune marque déjà « à relire » dans Dicta : la famille reste la même, une offre qui n'est pas encore partie.</p>
+<div class="ecrans">
+  <figure><div data-tel="liste"></div><figcaption>Une offre à envoyer en jaune, trois à relancer en rouge</figcaption></figure>
+  <figure><div data-tel="liste-jaune"></div><figcaption>Un prix de « Façade nord » a changé après l'envoi : « À renvoyer », en jaune aussi</figcaption></figure>
+</div>
+<div class="choix" data-cle="X1"><p class="q"><b>X1</b> · Les couleurs de la liste</p><div class="opts"><button type="button" data-q="X1" data-v="A, jaune pour « À envoyer » et « À renvoyer », au-dessus des rouges">A · Jaune pour « À envoyer » et « À renvoyer », au-dessus des rouges (ce que j'ai compris)</button><button type="button" data-q="X1" data-v="B, jaune pour « À envoyer » seulement, « À renvoyer » reste rouge">B · Jaune pour « À envoyer » seulement, « À renvoyer » reste rouge</button><button type="button" data-q="X1" data-v="C, jaune, mais sous les rouges">C · Jaune, mais sous les rouges</button></div><textarea data-c="X1" rows="2" placeholder="Commentaire (facultatif) : la teinte, l'ordre"></textarea></div>
+
+<h2 id="messages" data-toc="X2 · Deux messages">X2 · Les deux messages qui guident</h2>
+<p>Tu demandes « un petit message si la personne veut changer une offre », et pour « Facturer » un message « pour informer et valider ». Les voici, chacun dans une fenêtre courte, avec un seul bouton principal. Le premier s'ouvre quand on touche un prix, une quantité ou « Ligne » d'une offre acceptée. Le second quand on touche « Facturer » sur une offre que le client n'a pas encore acceptée. Ton commentaire de W6 décrit une question avant de facturer : je l'ai suivi.</p>
+<div class="ecrans">
+  <figure><div data-tel="verrou"></div><figcaption>Un prix touché sur une offre acceptée</figcaption></figure>
+  <figure><div data-tel="facture"></div><figcaption>« Facturer » touché sur une offre en attente</figcaption></figure>
+</div>
+<div class="choix" data-cle="X2"><p class="q"><b>X2</b> · Les deux messages</p><div class="opts"><button type="button" data-q="X2" data-v="Valider">Valider</button><button type="button" data-q="X2" data-v="À retoucher">À retoucher</button></div><textarea data-c="X2" rows="2" placeholder="Si à retoucher : les mots que tu veux lire"></textarea></div>
+
+<h2 id="fin" data-toc="X3 · La fin">X3 · La fin sans réponse</h2>
+<p>Tu as choisi le classement 14 jours après la fin de la validité, et ajouté : l'offre « doit demander une relance, comme ça elle ne disparaît pas toute seule », avec « un petit récapitulatif pour que les gens sachent que c'est parti ». Lu ainsi : le lendemain du dernier jour de validité, l'offre repasse en rouge pour un dernier rappel, avec un message prêt qui propose de la mettre à jour. Elle reste rouge jusqu'à ce rappel, ou 14 jours. Ensuite Dicta la classe « sans réponse », et le courriel suivant nomme chaque offre classée. Elle se rouvre d'un toucher.</p>
+<p>La vie d'une offre envoyée le 1er décembre, valable 30 jours, si le client ne répond jamais :</p>
+<ol class="vie">
+  <li><b>1er décembre</b><span><span class="etat">Envoyée</span></span><span>Rien à faire pendant 7 jours.</span></li>
+  <li><b>8 décembre</b><span><span class="etat err">À relancer</span></span><span>« Sans réponse depuis 7 jours ». Tu la relances le jour même.</span></li>
+  <li><b>15 décembre</b><span><span class="etat err">À relancer</span></span><span>« Relancée le 08.12, sans réponse ». Deuxième relance.</span></li>
+  <li><b>26 décembre</b><span><span class="etat err">À relancer</span></span><span>« Valable encore 5 jours ». Le message rappelle la date de fin.</span></li>
+  <li><b>1er janvier</b><span><span class="etat err">À relancer</span></span><span>« Plus valable depuis le 01.01 ». Le dernier rappel : le message propose de mettre l'offre à jour.</span></li>
+  <li><b>14 janvier</b><span><span class="etat">Classée</span></span><span>Classée sans réponse. Le courriel suivant la nomme.</span></li>
+</ol>
+<div class="ecrans">
+  <figure><div data-tel="fin"></div><figcaption>« Volets », deux jours après la fin de sa validité : le dernier rappel</figcaption></figure>
+  <figure><div data-tel="classee"></div><figcaption>La même, classée : « Remettre en attente » la rouvre</figcaption></figure>
+  <figure><div data-tel="mail-classee" data-montre="courriel"></div><figcaption>Le courriel du lundi suivant : le récapitulatif est en bas</figcaption></figure>
+</div>
+<p class="moi"><b>Ce que cette lecture coûte.</b> Une offre sans réponse te sollicite quatre fois avant de se classer, cinq si tu comptes le courriel du classement. Tu as écrit « une interface qui n'embête pas » : si quatre rappels sont de trop, le rappel « valable encore 5 jours » est celui que je retirerais.</p>
+<div class="choix" data-cle="X3"><p class="q"><b>X3</b> · La fin sans réponse</p><div class="opts"><button type="button" data-q="X3" data-v="A, dernier rappel à la fin de la validité, classée 14 jours après, récapitulatif dans le courriel">A · Dernier rappel à la fin de la validité, classée 14 jours après, récapitulatif dans le courriel (ce que j'ai compris)</button><button type="button" data-q="X3" data-v="B, comme A, et le récapitulatif aussi en tête de « Mes offres »">B · Comme A, et le récapitulatif aussi en tête de « Mes offres »</button><button type="button" data-q="X3" data-v="C, comme A, sans le rappel « valable encore 5 jours »">C · Comme A, sans le rappel « valable encore 5 jours »</button><button type="button" data-q="X3" data-v="Autre lecture">Autre lecture</button></div><textarea data-c="X3" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="courriel" data-toc="X4 · Le courriel">X4 · Le courriel : deux par semaine</h2>
+<p>Tu as écrit : « pas plus de 2 mails, il faut essayer de regrouper, sinon les gens ne lisent plus ». Lu : deux courriels par semaine au plus. Cela remplace ta réponse R7 du 29.11 (un par jour au plus). Je propose deux jours fixes, le lundi et le jeudi à 7 h, et seulement quand une offre attend : chaque courriel regroupe tout. Son prix : une offre qui passe au rouge un mardi n'est dite par courriel que le jeudi. Dans l'application, elle est rouge dès le mardi.</p>
+<p>Le courriel ne s'affiche jamais dans l'application : tu l'as demandé, la liste montre déjà les mêmes offres en couleur.</p>
+<div class="ecrans">
+  <figure><div data-tel="mail-lundi" data-montre="courriel"></div><figcaption>Le courriel du lundi 30 novembre, 7 h</figcaption></figure>
+</div>
+<div class="choix" data-cle="X4"><p class="q"><b>X4</b> · Le rythme du courriel</p><div class="opts"><button type="button" data-q="X4" data-v="A, le lundi et le jeudi, quand une offre attend">A · Le lundi et le jeudi, quand une offre attend (recommandé)</button><button type="button" data-q="X4" data-v="B, deux par semaine au plus, envoyés dès qu'une offre attend">B · Deux par semaine au plus, envoyés dès qu'une offre attend</button><button type="button" data-q="X4" data-v="C, un seul, le lundi">C · Un seul, le lundi</button><button type="button" data-q="X4" data-v="Je voulais dire autre chose">Je voulais dire autre chose</button></div><textarea data-c="X4" rows="2" placeholder="Si autre chose : deux par jour ? deux par offre ? l'heure ?"></textarea></div>
+
+<h2 id="copier-texte" data-toc="Copier">Copier le texte</h2>
+<p><button id="copier" type="button">Copier le texte</button></p>
+<textarea id="texte" readonly></textarea>
+</div>
+

@@ -167,7 +167,10 @@ rappels="*/10 * * * * cd \$HOME/$app/current && $php bin/rappeler-demos >> \$HOM
 # Suppression des démos finies depuis 30 jours, chaque nuit à 3 h 27 (écran de fin K1, chantier onboarding, E1). La
 # garde « test -f » couvre le retour arrière vers une version qui n'a pas encore la commande.
 demos="27 3 * * * cd \$HOME/$app/current && test -f bin/supprimer-demos && $php bin/supprimer-demos >> \$HOME/$app/partage/var/log/cron.log 2>&1"
-( crontab -l 2>/dev/null | grep -v -e 'bin/traiter-file' -e 'bin/purger-audio' -e 'bin/rappeler-demos' -e 'bin/supprimer-demos' || true; echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos" ) | crontab -
+# Suivi des offres (chantier 2026-11-28_relance-offres) : classement des offres échues et courriel du lundi et du mercredi
+# dès 7 h à Zurich, une fois par jour au plus (noté avant l'envoi).
+offres="*/10 * * * * cd \$HOME/$app/current && test -f bin/rappeler-offres && $php bin/rappeler-offres >> \$HOME/$app/partage/var/log/cron.log 2>&1"
+( crontab -l 2>/dev/null | grep -v -e 'bin/traiter-file' -e 'bin/purger-audio' -e 'bin/rappeler-demos' -e 'bin/supprimer-demos' -e 'bin/rappeler-offres' || true; echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres" ) | crontab -
 echo "$precedent"
 DISTANT
 )"

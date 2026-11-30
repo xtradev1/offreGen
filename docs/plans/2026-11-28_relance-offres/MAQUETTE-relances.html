@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relance des offres, maquette v1</title>
+<style>
+/* Charte Dicta du 19.11 : jetons et composants repris de MAQUETTE-prospects.html (validée le 24.11). */
+@font-face { font-family: "Archivo"; font-weight: 500 700; font-display: swap; src: url("../../../public/fonts/archivo-latin.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 400 700; font-display: swap; src: url("../../../public/fonts/inter-latin.woff2") format("woff2"); }
+:root {
+  --mk-ink: #23272D; --mk-bg: #F4F1EA; --mk-surface: #FFFFFF; --mk-line: #DDD8CC; --mk-accent: #23272D;
+  --fond: #F4F1EA; --carte: #FFFFFF; --encre: #23272D; --doux: #454B55; --trait: #DDD8CC; --etiquette: #EBE7DE; --bord: #7C838C;
+  --bande: #23272D; --sur-bande: #FFFFFF; --acc: #23272D; --sur-acc: #FFFFFF; --mic: #C4552D; --sur-mic: #FFFFFF; --mic-texte: #A8431F;
+  --ok: #13553A; --ok-fond: #E1EFE6; --att: #5A4300; --att-fond: #FFF0B3; --err: #8C1D18; --err-fond: #FBE7E4;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --mk-ink: #ECEAE6; --mk-bg: #15171A; --mk-surface: #1E2125; --mk-line: #33373D; --mk-accent: #ECEAE6;
+  --fond: #15171A; --carte: #1E2125; --encre: #ECEAE6; --doux: #B4B9C0; --trait: #33373D; --etiquette: #26292E; --bord: #868C94;
+  --bande: #0F1113; --acc: #ECEAE6; --sur-acc: #15171A; --mic-texte: #F0916B;
+  --ok: #7DD3A8; --ok-fond: #183126; --att: #F0B860; --att-fond: #3A2A10; --err: #FF9A91; --err-fond: #3B1613; } }
+:root[data-theme="dark"] {
+  --mk-ink: #ECEAE6; --mk-bg: #15171A; --mk-surface: #1E2125; --mk-line: #33373D; --mk-accent: #ECEAE6;
+  --fond: #15171A; --carte: #1E2125; --encre: #ECEAE6; --doux: #B4B9C0; --trait: #33373D; --etiquette: #26292E; --bord: #868C94;
+  --bande: #0F1113; --acc: #ECEAE6; --sur-acc: #15171A; --mic-texte: #F0916B;
+  --ok: #7DD3A8; --ok-fond: #183126; --att: #F0B860; --att-fond: #3A2A10; --err: #FF9A91; --err-fond: #3B1613; }
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--mk-bg); color: var(--mk-ink); font: 16px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.doc { max-width: 1180px; margin: 0 auto; padding: 16px; }
+.doc > h1, .doc > h2, .doc h3 { font-family: "Archivo", system-ui, sans-serif; letter-spacing: -.3px; }
+.doc > h1 { font-size: 28px; line-height: 1.2; margin: 18px 0 8px; }
+.doc > h2 { font-size: 22px; line-height: 1.25; margin: 40px 0 8px; scroll-margin-top: 64px; }
+.doc > p, .doc li { max-width: 820px; }
+.exemple { font-size: 13px; font-weight: 600; color: var(--doux); background: var(--etiquette); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.regle, .moi { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 10px 14px; margin: 8px 0; max-width: 820px; }
+.moi { border-color: var(--mic); }
+.regle b { color: var(--ok); } .moi > b:first-child { color: var(--mic-texte); }
+
+/* Les trois fuites */
+.fuites { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.fuite { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.fuite h3 { margin: 0; font-size: 18px; line-height: 1.25; }
+.fuite .n { font: 700 12px "Archivo", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--mic-texte); }
+.fuite p { margin: 0; font-size: 15px; }
+.fuite .chiffre { background: var(--fond); border-radius: 10px; padding: 9px 11px; font-size: 14px; }
+.fuite .chiffre b { font: 700 22px "Archivo", system-ui, sans-serif; display: block; line-height: 1.15; }
+.fuite .dicta { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--trait); font-size: 14.5px; }
+.fuite .dicta b { color: var(--ok); }
+.fiab { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.fiab.a { background: var(--ok-fond); color: var(--ok); } .fiab.b { background: var(--att-fond); color: var(--att); } .fiab.c { background: var(--err-fond); color: var(--err); }
+@media (max-width: 860px) { .fuites { grid-template-columns: 1fr; } }
+
+/* Le téléphone */
+.ecrans { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; margin: 14px 0 6px; }
+.ecrans figure, .mk-compare figure { margin: 0; width: 360px; max-width: 100%; }
+.mk-compare > * { min-width: 0; }
+.corps, .corps > * { min-width: 0; }
+.ecrans figcaption, .mk-compare figcaption { font-size: 14px; color: var(--doux); margin-top: 6px; }
+.ecrans .cote { flex: 1; min-width: 260px; max-width: 520px; }
+.cote ol { padding-left: 20px; margin: 6px 0; } .cote li { margin: 4px 0; }
+.tel { position: relative; border: 1px solid var(--trait); border-radius: 22px; overflow: hidden; background: var(--fond); color: var(--encre); display: flex; flex-direction: column; min-height: 720px; font-size: 15px; }
+.tel button { font: inherit; color: inherit; cursor: pointer; }
+.tel h1, .tel h2, .tel h3, .tel .btn, .tel .etat { font-family: "Archivo", system-ui, sans-serif; }
+.bande { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; min-height: 54px; background: var(--bande); color: var(--sur-bande); border-bottom: 3px solid var(--mic); }
+.bande img { display: block; height: 26px; width: auto; }
+.bande .retour { display: flex; align-items: center; gap: 4px; background: none; border: 0; padding: 0; min-height: 28px; color: var(--sur-bande); font: 600 15px "Archivo", system-ui, sans-serif; }
+.tete { padding: 18px 16px 10px; }
+.tete h1 { font-size: 24px; font-weight: 600; letter-spacing: -.4px; line-height: 1.2; margin: 0; text-wrap: balance; }
+.tete .sous { color: var(--doux); margin: 4px 0 0; font-size: 14.5px; }
+.corps { flex: 1; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.groupe { font: 700 12px "Archivo", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--doux); margin: 8px 2px -2px; display: flex; justify-content: space-between; }
+.etat { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 12.5px; padding: 3px 9px; border-radius: 999px; background: var(--etiquette); color: var(--encre); white-space: nowrap; }
+.etat.ok { background: var(--ok-fond); color: var(--ok); } .etat.att { background: var(--att-fond); color: var(--att); } .etat.err { background: var(--err-fond); color: var(--err); }
+.afaire { background: var(--carte); border: 2px solid var(--mic); border-radius: 14px; overflow: hidden; }
+.afaire h2 { margin: 0; padding: 10px 14px 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mic-texte); }
+.afaire button { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; width: 100%; min-height: 52px; padding: 6px 14px; background: none; border: 0; border-top: 1px solid var(--trait); text-align: left; }
+.afaire button b { font-weight: 600; } .afaire button .m { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; } .afaire button .fl { color: var(--doux); font-size: 20px; }
+.afaire .pied { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--trait); font-size: 14px; color: var(--doux); background: var(--fond); }
+.afaire .pied b { color: var(--encre); white-space: nowrap; }
+.afaire .pied button { all: unset; white-space: nowrap; cursor: pointer; font: 600 14px "Archivo", system-ui, sans-serif; color: var(--encre); text-decoration: underline; text-underline-offset: 3px; min-height: 32px; display: inline-flex; align-items: center; }
+.afaire.calme { border: 1px solid var(--trait); }
+.afaire.calme h2 { color: var(--ok); }
+.puces { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.puces button { flex: none; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--bord); background: var(--carte); font-size: 13.5px; white-space: nowrap; }
+.puces button[aria-pressed="true"] { background: var(--encre); border-color: var(--encre); color: var(--carte); font-weight: 600; }
+.ocard { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; overflow: hidden; }
+.ocard .ouvre { display: grid; gap: 4px; width: 100%; padding: 11px 14px; background: none; border: 0; text-align: left; }
+.ocard .l1, .ocard .l2 { display: flex; justify-content: space-between; gap: 10px; align-items: center; min-width: 0; }
+.ocard .l1 b { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.ocard .l2 { font-size: 13.5px; color: var(--doux); } .ocard .l2 b { color: var(--encre); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ocard .l1 .m { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ocard .l3 { display: flex; margin-top: 2px; }
+.ocard .gestes { display: flex; gap: 8px; padding: 0 12px 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 16px; min-height: 56px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--carte); color: var(--encre); box-shadow: inset 0 0 0 1.5px var(--bord); text-align: center; text-decoration: none; }
+.btn.principal { background: var(--acc); color: var(--sur-acc); box-shadow: none; }
+.btn.grand { min-height: 64px; font-size: 17px; }
+.btn.large { width: 100%; }
+.btn.moyen { min-height: 48px; font-size: 15px; padding: 0 12px; flex: 1; white-space: nowrap; }
+.btn.oui { background: var(--ok-fond); color: var(--ok); box-shadow: inset 0 0 0 1.5px var(--ok); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.tel button:focus-visible, .opts button:focus-visible, #copier:focus-visible, .calc input:focus-visible { outline: 3px solid var(--mic); outline-offset: 2px; }
+.actionbar { display: flex; flex-direction: column; gap: 8px; padding: 10px 16px 14px; background: var(--carte); border-top: 1px solid var(--trait); }
+.actionbar .deux { display: flex; gap: 8px; }
+.nav { height: 70px; background: var(--carte); border-top: 1px solid var(--trait); display: grid; align-items: center; grid-template-columns: 1fr 1fr 1.15fr 1fr 1fr; position: relative; }
+.nav span { color: var(--doux); font-size: 11.5px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.nav span svg { width: 22px; height: 22px; } .nav span.on { color: var(--encre); font-weight: 600; }
+.nav .micro { position: relative; height: 100%; }
+.nav .micro i { position: absolute; left: 50%; top: -22px; transform: translateX(-50%); width: 68px; height: 68px; border-radius: 50%; background: var(--mic); color: var(--sur-mic); display: grid; place-items: center; border: 5px solid var(--carte); }
+.nav .micro svg { width: 28px; height: 28px; }
+.fiche { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; }
+.fiche .tot { font: 700 22px "Archivo", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.fil { display: grid; background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; }
+.fil div { display: grid; grid-template-columns: 54px 1fr; gap: 8px; padding: 9px 14px; border-top: 1px solid var(--trait); font-size: 14px; }
+.fil div:first-child { border-top: 0; } .fil time { color: var(--doux); font-variant-numeric: tabular-nums; }
+.fil .suite { color: var(--doux); background: var(--fond); border-radius: 0 0 14px 14px; }
+.note { font-size: 13.5px; color: var(--doux); margin: 0; }
+.voile { position: absolute; inset: 0; background: rgba(15, 17, 19, .58); border: 0; width: 100%; }
+.feuille { position: absolute; left: 0; right: 0; bottom: 0; background: var(--carte); border-radius: 22px 22px 0 0; padding: 10px 16px 18px; display: grid; gap: 10px; }
+.feuille .poignee { width: 40px; height: 4px; border-radius: 2px; background: var(--trait); justify-self: center; }
+.feuille h2 { margin: 0; font: 600 21px/1.2 "Archivo", system-ui, sans-serif; letter-spacing: -.3px; }
+.feuille .message { border: 1px solid var(--bord); border-radius: 12px; padding: 10px 12px; font-size: 15px; background: var(--fond); }
+.feuille .deux { display: flex; gap: 8px; }
+.feuille .rep { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--doux); padding-top: 8px; border-top: 1px solid var(--trait); }
+.feuille .motifs { display: flex; flex-wrap: wrap; gap: 6px; }
+.feuille .motifs button { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--carte); box-shadow: inset 0 0 0 1.5px var(--bord); font-size: 14.5px; font-weight: 600; }
+.feuille .motifs button[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--encre); }
+.toast { position: absolute; left: 12px; right: 12px; bottom: 84px; background: var(--bande); color: var(--sur-bande); border-radius: 12px; padding: 10px 14px; font-size: 14.5px; box-shadow: 0 6px 18px rgba(0, 0, 0, .28); }
+.bilan { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bilan div { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 10px 12px; display: grid; gap: 2px; }
+.bilan small { color: var(--doux); font-size: 13px; } .bilan b { font: 700 20px "Archivo", system-ui, sans-serif; font-variant-numeric: tabular-nums; } .bilan span { font-size: 13.5px; color: var(--doux); }
+.bilan .large { grid-column: 1 / -1; } .bilan .gagne { border-color: var(--ok); background: var(--ok-fond); } .bilan .gagne b, .bilan .gagne small, .bilan .gagne span { color: var(--ok); }
+.reglage { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; }
+.reglage div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; min-height: 52px; border-top: 1px solid var(--trait); }
+.reglage div:first-child { border-top: 0; }
+.reglage .v { flex: none; min-width: 74px; text-align: center; border: 1px solid var(--bord); border-radius: 10px; padding: 7px 8px; font-weight: 600; background: var(--fond); }
+.reglage .coche { flex: none; width: 26px; height: 26px; border-radius: 7px; background: var(--acc); color: var(--sur-acc); display: grid; place-items: center; font-weight: 700; }
+
+/* Le courriel du matin */
+.courriel { width: 420px; max-width: 100%; background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; overflow: hidden; font-size: 15px; }
+.courriel .ent { padding: 10px 14px; border-bottom: 1px solid var(--trait); font-size: 13.5px; color: var(--doux); display: grid; gap: 2px; }
+.courriel .ent b { color: var(--encre); font-size: 15px; }
+.courriel .bandeau { background: #23272D; padding: 12px 14px; border-bottom: 3px solid #C4552D; }
+.courriel .bandeau img { height: 24px; display: block; }
+.courriel .txt { padding: 14px; display: grid; gap: 10px; }
+.courriel .txt p { margin: 0; }
+.courriel ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.courriel li { background: var(--fond); border-radius: 10px; padding: 8px 10px; display: grid; gap: 1px; }
+.courriel li span { font-size: 13.5px; color: var(--doux); }
+.courriel .pied { font-size: 13px; color: var(--doux); }
+
+/* Chiffres pour la vente */
+.table { width: 100%; max-width: 1040px; border-collapse: collapse; font-size: 14.5px; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; }
+.table th, .table td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--trait); }
+.table th { font: 700 12px "Archivo", system-ui, sans-serif; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+.table td:first-child { font-weight: 600; }
+.table a { color: inherit; }
+.defile { overflow-x: auto; }
+.calc { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 14px; max-width: 820px; display: grid; gap: 10px; }
+.calc .champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.calc label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.calc label small { font-weight: 400; color: var(--doux); }
+.calc input { font: inherit; font-size: 16px; min-height: 48px; padding: 8px 10px; border: 1px solid var(--bord); border-radius: 10px; background: var(--fond); color: var(--encre); width: 100%; }
+.calc output { display: block; background: var(--ok-fond); color: var(--ok); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+.calc output b { font: 700 26px "Archivo", system-ui, sans-serif; display: block; }
+@media (max-width: 560px) { .calc .champs { grid-template-columns: 1fr; } }
+
+/* Décisions */
+.choix { background: var(--mk-surface); border: 1px solid var(--mk-line); border-radius: 12px; padding: 12px 14px; margin: 12px 0 22px; max-width: 980px; }
+.choix .q { margin: 0 0 8px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.opts button { font: inherit; font-size: 15px; min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--bord); background: var(--carte); color: var(--encre); cursor: pointer; text-align: left; }
+.opts button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--sur-acc); font-weight: 600; }
+.choix textarea, #texte { width: 100%; font: inherit; font-size: 15px; border: 1px solid var(--bord); border-radius: 10px; padding: 8px 10px; background: var(--carte); color: var(--encre); }
+#texte { min-height: 190px; }
+#copier { font: 600 16px "Archivo", system-ui, sans-serif; min-height: 52px; padding: 10px 20px; border-radius: 12px; border: 0; background: var(--acc); color: var(--sur-acc); cursor: pointer; }
+@media (max-width: 420px) { .ecrans figure, .mk-compare figure { width: 100%; } }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<div class="doc">
+<nav id="mk-toc"></nav>
+<h1>Relance des offres : une offre qui dort est un contrat qui attend (v1)</h1>
+<p>Aujourd'hui, Dicta s'arrête à « Envoyer ». La liste des offres affiche « Prête » sur une offre partie il y a trois semaines comme sur une offre dictée ce matin, et rien ne dit laquelle attend une réponse. Cette maquette ajoute le suivi : ce qui n'est pas parti, ce qui attend, ce qu'il faut relancer aujourd'hui, et ce que tout cela représente en francs. <span class="exemple">Noms, numéros et montants d'exemple</span></p>
+<p class="moi"><b>Ce que la recherche a donné.</b> L'idée tient, les chiffres sont maigres. Aucune étude ne mesure la part des clients qui auraient signé s'ils avaient été rappelés, et je n'ai trouvé aucun chiffre suisse. Les chiffres connus des blogs de vente (« 80 % des ventes demandent cinq relances », « 78 % des clients prennent le premier qui répond ») viennent d'un sondage de moins de 40 personnes en 1942 et de pages de vendeurs. Le détail, source par source, est dans la section « Chiffres » et dans <code>RECHERCHE-chiffres.md</code>.</p>
+
+<h2 id="constat" data-toc="Constat">Trois endroits où le travail se perd</h2>
+<div class="fuites">
+  <div class="fuite">
+    <span class="n">Fuite 1</span>
+    <h3>La visite est faite, l'offre ne part jamais</h3>
+    <p>Déplacement, mesures, discussion : tout est payé par l'artisan, et le client attend toujours.</p>
+    <div class="chiffre"><b>16 %</b>des entrepreneurs venus sur place n'ont jamais remis leur devis. <span class="fiab b">Indicatif</span><br>États-Unis, 2017, 240 propriétaires ; chiffre tiré des 18 % qui ont reçu moins de devis que demandé.</div>
+    <div class="chiffre"><b>38 %</b>des personnes qui ont demandé un devis n'ont jamais eu de nouvelles, malgré leurs rappels. <span class="fiab b">Indicatif</span><br>Royaume-Uni, 2023, Opinium pour HomeServe, 2 000 adultes.</div>
+    <p class="dicta"><b>Dans Dicta :</b> une offre prête et pas envoyée remonte après deux jours, avec son montant.</p>
+  </div>
+  <div class="fuite">
+    <span class="n">Fuite 2</span>
+    <h3>L'offre est partie, personne ne la suit</h3>
+    <p>Le client compare, repousse, oublie. L'artisan est sur un autre chantier et ne rappelle pas.</p>
+    <div class="chiffre"><b>Aucun chiffre fiable</b>sur la part des offres jamais relancées. <span class="fiab c">À ne pas citer</span><br>La presse artisanale allemande écrit « plus de la moitié », sans étude, et reconnaît en 2026 qu'il n'existe pas de chiffres fiables.</div>
+    <div class="chiffre"><b>3 devis</b>demandés en moyenne avant de choisir, d'après la CAPEB (2022, sans source). 95 % des propriétaires américains demandent plus d'un devis (2021, plus de 1 000 personnes). <span class="fiab b">Indicatif</span></div>
+    <p class="dicta"><b>Dans Dicta :</b> après sept jours sans réponse, l'offre passe « À relancer » avec un message prêt et le numéro à toucher.</p>
+  </div>
+  <div class="fuite">
+    <span class="n">Fuite 3</span>
+    <h3>L'artisan ne sait pas ce qui dort</h3>
+    <p>Sans état « acceptée » ou « refusée », personne ne connaît le montant en attente ni la part d'offres signées.</p>
+    <div class="chiffre"><b>Ses propres chiffres</b>sont le seul argument solide : le montant de ses offres sans réponse, lu dans son compte. <span class="fiab a">Mesuré chez lui</span></div>
+    <div class="chiffre"><b>+ 6 %</b>d'épargne chez des clients de banque qui reçoivent un rappel, + 16 % quand le rappel cite leur projet. <span class="fiab b">Analogie</span><br>Trois expériences tirées au sort (Karlan et al., 2016). Autre domaine : cela montre qu'un rappel fait agir, rien de plus.</div>
+    <p class="dicta"><b>Dans Dicta :</b> « Acceptée » ou « Refusée » d'un toucher, puis « Mes chiffres » : en attente, signé, signé après une relance.</p>
+  </div>
+</div>
+
+<h2 id="demo" data-toc="Démo">La démo : touchez</h2>
+<div class="ecrans">
+  <figure><div data-tel="accueil"></div><figcaption>1. « Mes offres » de Luc Morand, peintre, le samedi 28 novembre. Tout se touche.</figcaption></figure>
+  <div class="cote">
+    <p><b>À essayer, dans l'ordre :</b></p>
+    <ol>
+      <li>Touchez « 3 offres à relancer » : la liste ne garde que celles-là.</li>
+      <li>« Relancer » sur la salle de bain : le message est prêt. « Envoyer le message » le confie au partage du téléphone, comme l'offre elle-même.</li>
+      <li>Ouvrez « Cage d'escalier » : l'histoire de l'offre, puis « Acceptée ».</li>
+      <li>Ouvrez « Volets » puis « Refusée » : quatre motifs, facultatifs.</li>
+      <li>« Parquet du séjour » : prête depuis quatre jours, jamais partie.</li>
+      <li>« Mes chiffres », au bas du bloc « À faire » : les montants ont suivi vos gestes.</li>
+    </ol>
+    <p class="note">La démo repart de zéro quand on recharge la page.</p>
+  </div>
+</div>
+<div class="choix" data-cle="R1"><p class="q"><b>R1</b> · Le principe : le bloc « À faire aujourd'hui » en tête de « Mes offres », un état sur chaque offre, des filtres, l'histoire de l'offre et « Mes chiffres »</p><div class="opts"><button type="button" data-q="R1" data-v="Valider">Valider</button><button type="button" data-q="R1" data-v="Pas valider">Pas valider</button></div><textarea data-c="R1" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="avant-apres" data-toc="Avant / après">Avant / après : « Mes offres »</h2>
+<p>À gauche, l'écran en service sur le test : six offres, six fois « Prête », y compris celles parties depuis deux semaines. À droite, la même liste avec le suivi.</p>
+<div class="mk-compare">
+  <figure><div data-tel="avant"></div><figcaption>Avant : rien ne distingue une offre envoyée d'une offre qui dort</figcaption></figure>
+  <figure><div data-tel="accueil"></div><figcaption>Après : ce qu'il y a à faire, et pour combien</figcaption></figure>
+</div>
+<div class="choix" data-cle="R2"><p class="q"><b>R2</b> · Où vit le suivi. Les écrans montrent A. La barre du bas a déjà quatre entrées et le micro : B demande d'en retirer une ou de passer par « Plus ».</p><div class="opts"><button type="button" data-q="R2" data-v="A, en tête de « Mes offres »">A · En tête de « Mes offres » (recommandé)</button><button type="button" data-q="R2" data-v="B, un écran « Suivi » à part, rangé dans « Plus »">B · Un écran « Suivi » à part, rangé dans « Plus »</button></div><textarea data-c="R2" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="relance" data-toc="Relancer">La relance : un message prêt, un numéro, un report</h2>
+<p>Dicta n'envoie aujourd'hui aucun courriel au client de l'artisan : l'offre part par le partage du téléphone. La relance suit le même chemin dans cette première version. L'artisan garde la main, le message part de son numéro ou de sa messagerie, et Dicta note la date et le canal.</p>
+<div class="ecrans">
+  <figure><div data-tel="accueil" data-feuille="1"></div><figcaption>2. Première relance : le message cite la date et l'objet de l'offre</figcaption></figure>
+  <figure><div data-tel="accueil" data-feuille="5"></div><figcaption>3. Fin de validité : le message change, la date limite est dedans</figcaption></figure>
+</div>
+<p class="note">Dicta connaît le nom du client, pas sa civilité : le message commence par « Bonjour, » et l'artisan le complète s'il veut. Le texte se règle une fois pour toutes dans les réglages.</p>
+<div class="choix" data-cle="R3"><p class="q"><b>R3</b> · Comment part la relance. Je recommande A pour la première version : rien à ouvrir côté juridique ni côté messagerie. B demande l'envoi de courriels au nom de l'artisan (adresse de réponse, délivrabilité, lot juridique Origin 463) ; C ajoute le consentement du client final.</p><div class="opts"><button type="button" data-q="R3" data-v="A, message prêt confié au partage du téléphone, ou appel">A · Message prêt, parti par le partage du téléphone, ou appel (recommandé)</button><button type="button" data-q="R3" data-v="B, courriel envoyé par Dicta d'un toucher, en plus">B · En plus, un courriel envoyé par Dicta d'un toucher</button><button type="button" data-q="R3" data-v="C, relance automatique sans toucher">C · Relance automatique, sans toucher</button></div><textarea data-c="R3" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+<div class="choix" data-cle="R4"><p class="q"><b>R4</b> · Les délais par défaut, que l'artisan peut changer. Les conseils lus se contredisent : deux à trois jours (Jobber), « plusieurs jours » (CAPEB), deux à quatre semaines (un coach allemand). Aucun n'est mesuré. Ta note du 24.11 disait dix jours.</p><div class="opts"><button type="button" data-q="R4" data-v="A, 7 jours après l'envoi, puis 7 jours après la première relance">A · 7 jours après l'envoi, puis 7 jours après la première relance (recommandé)</button><button type="button" data-q="R4" data-v="B, 3 jours après l'envoi, puis 7 jours après la première relance">B · 3 jours après l'envoi, puis 7 jours après la première relance</button><button type="button" data-q="R4" data-v="C, 10 jours, une seule relance">C · 10 jours, une seule relance</button></div><textarea data-c="R4" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="fiche" data-toc="L'offre">L'offre : son histoire et sa réponse</h2>
+<p>L'écran de l'offre gagne un bloc « Suivi » : chaque envoi et chaque relance, avec sa date, et le prochain rappel. « Acceptée » mène à « Facturer », qui existe déjà. « Refusée » demande un motif facultatif : au bout de quelques mois, l'artisan voit pourquoi il perd ses offres.</p>
+<div class="ecrans">
+  <figure><div data-tel="offre" data-id="2"></div><figcaption>4. Une offre relancée une fois, sans réponse depuis quinze jours</figcaption></figure>
+  <figure><div data-tel="offre" data-id="5" data-refus="1"></div><figcaption>5. « Refusée » : quatre motifs, aucun obligatoire</figcaption></figure>
+  <figure><div data-tel="offre" data-id="6"></div><figcaption>6. Une offre acceptée après un appel : la suite est « Facturer »</figcaption></figure>
+</div>
+<div class="choix" data-cle="R5"><p class="q"><b>R5</b> · Dans cette version, l'artisan marque lui-même la réponse. L'acceptation en ligne par le client reste l'étape suivante de ta note du 24.11 (20 à 30 heures, page publique et preuve à cadrer).</p><div class="opts"><button type="button" data-q="R5" data-v="Valider">Valider</button><button type="button" data-q="R5" data-v="Pas valider">Pas valider</button></div><textarea data-c="R5" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+<div class="choix" data-cle="R6"><p class="q"><b>R6</b> · Le motif du refus</p><div class="opts"><button type="button" data-q="R6" data-v="A, quatre motifs facultatifs">A · Quatre motifs facultatifs : trop cher, un autre artisan, projet reporté, sans nouvelles (recommandé)</button><button type="button" data-q="R6" data-v="B, pas de motif">B · Pas de motif, « Refusée » suffit</button></div><textarea data-c="R6" rows="2" placeholder="Commentaire (facultatif) : d'autres motifs ?"></textarea></div>
+
+<h2 id="rappel" data-toc="Rappel">Le rappel hors de l'application</h2>
+<p>L'artisan qui oublie de relancer est aussi celui qui n'ouvre pas l'application. Le rappel doit donc venir à lui. Le socle existe : les courriels « offre prête » et « dictée en échec », la rubrique « Courriels » des réglages, et un passage de cron toutes les dix minutes.</p>
+<div class="ecrans">
+  <figure>
+    <div class="courriel">
+      <div class="ent"><span>De : Dicta · samedi 28 novembre, 07:00</span><b>4 offres vous attendent ce matin (CHF 19 850)</b></div>
+      <div class="bandeau"><img data-no-zoom src="../../identite/logo/dicta-logo-sombre.svg" alt="Dicta"></div>
+      <div class="txt">
+        <p>Bonjour Luc,</p>
+        <p>Voici vos offres à suivre aujourd'hui.</p>
+        <ul>
+          <li><b>Salle de bain, rénovation · CHF 8 450</b><span>Mme Rochat · sans réponse depuis 9 jours</span></li>
+          <li><b>Cage d'escalier, peinture · CHF 5 200</b><span>Régie du Tilleul · relancée le 20.11, sans réponse</span></li>
+          <li><b>Volets, ponçage et vernis · CHF 2 300</b><span>M. Girardin · offre valable encore 4 jours</span></li>
+          <li><b>Parquet du séjour · CHF 3 900</b><span>M. Chapatte · prête depuis 4 jours, pas envoyée</span></li>
+        </ul>
+        <p><span class="btn principal large">Ouvrir mes offres à suivre</span></p>
+        <p class="pied">Ce courriel part les matins où une offre vous attend, une fois par jour au plus. Pour l'arrêter : Réglages, puis Courriels.</p>
+      </div>
+    </div>
+    <figcaption>7. Le courriel du matin, dans le bandeau des courriels de Dicta</figcaption>
+  </figure>
+  <figure>
+    <div class="tel" style="min-height: 0">
+      <div class="bande"><span class="retour">‹ Réglages</span></div>
+      <div class="tete"><h1>Suivi des offres</h1></div>
+      <div class="corps">
+        <div class="reglage">
+          <div><span>Offre prête, pas envoyée : me le rappeler après</span><span class="v">2 jours</span></div>
+          <div><span>Première relance après</span><span class="v">7 jours</span></div>
+          <div><span>Deuxième relance, après la première</span><span class="v">7 jours</span></div>
+          <div><span>Me prévenir avant la fin de validité</span><span class="v">5 jours</span></div>
+          <div><span>Courriel du matin</span><span class="v">Courriels ›</span></div>
+        </div>
+        <span class="groupe">Mon message de relance</span>
+        <div class="fiche"><span>Bonjour, je vous ai envoyé le [date] mon offre pour [objet]. Avez-vous pu la regarder ? Je réponds volontiers à vos questions. Meilleures salutations, Luc Morand</span></div>
+        <p class="note">[date] et [objet] se remplissent tout seuls.</p>
+      </div>
+      <div class="actionbar"><span class="btn principal grand">Enregistrer</span></div>
+    </div>
+    <figcaption>8. Les réglages : quatre délais et un message. Le courriel du matin se coupe dans « Courriels », avec les autres</figcaption>
+  </figure>
+</div>
+<div class="choix" data-cle="R7"><p class="q"><b>R7</b> · Le rappel par courriel à l'artisan. Je recommande C : avec des délais en jours, un courriel du lundi arrive trop tard pour une offre qui expire le jeudi.</p><div class="opts"><button type="button" data-q="R7" data-v="A, aucun courriel, tout dans l'application">A · Aucun courriel, tout dans l'application</button><button type="button" data-q="R7" data-v="B, un courriel le lundi matin">B · Un courriel le lundi matin</button><button type="button" data-q="R7" data-v="C, un courriel les matins où une offre attend, un par jour au plus">C · Un courriel les matins où une offre attend, un par jour au plus (recommandé)</button></div><textarea data-c="R7" rows="2" placeholder="Commentaire (facultatif) : heure d'envoi, jours ouvrables seulement ?"></textarea></div>
+<div class="choix" data-cle="R8"><p class="q"><b>R8</b> · L'offre dictée mais jamais envoyée : au bout de combien de jours la faire remonter. 28 % des propriétaires américains interrogés en 2021 attendent le devis sur place ou le jour même.</p><div class="opts"><button type="button" data-q="R8" data-v="A, 2 jours">A · 2 jours (recommandé)</button><button type="button" data-q="R8" data-v="B, 5 jours">B · 5 jours</button><button type="button" data-q="R8" data-v="C, pas de rappel">C · Pas de rappel</button></div><textarea data-c="R8" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="mes-chiffres" data-toc="Mes chiffres">« Mes chiffres » : ce que l'artisan peut gagner, lu chez lui</h2>
+<p>Le meilleur argument est le sien : le montant de ses offres sans réponse et ce qu'il a signé après une relance. Cet écran le montre sans calcul de sa part. Il devient aussi la preuve à montrer à un prospect, une fois que quelques artisans s'en servent.</p>
+<div class="ecrans">
+  <figure><div data-tel="bilan"></div><figcaption>9. Novembre chez Luc Morand</figcaption></figure>
+  <div class="cote">
+    <p class="moi"><b>Une mesure à nous.</b> Dans six mois, Dicta saura sur ses propres comptes quelle part des offres relancées est signée, et quelle part des offres non relancées. Ce chiffre n'existe nulle part aujourd'hui. Il demande une ligne dans la politique de confidentialité (statistique d'ensemble, sans nom d'artisan ni de client) et ton accord.</p>
+  </div>
+</div>
+<div class="choix" data-cle="R9"><p class="q"><b>R9</b> · L'écran « Mes chiffres » dans cette version, et la statistique d'ensemble (anonyme) à préparer</p><div class="opts"><button type="button" data-q="R9" data-v="A, l'écran et la statistique d'ensemble">A · L'écran, et la statistique d'ensemble préparée (recommandé)</button><button type="button" data-q="R9" data-v="B, l'écran seulement">B · L'écran seulement</button><button type="button" data-q="R9" data-v="C, ni l'un ni l'autre pour l'instant">C · Ni l'un ni l'autre pour l'instant</button></div><textarea data-c="R9" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="chiffres" data-toc="Chiffres">Chiffres : ce qu'on peut dire à un artisan</h2>
+<p>Lecture du 28 novembre 2026. « Indicatif » : sondage réel, mais d'un autre pays, petit ou commandé par un vendeur. Aucun de ces chiffres ne vient de Suisse.</p>
+<div class="defile">
+<table class="table">
+  <tr><th>Chiffre</th><th>Ce qu'il mesure vraiment</th><th>Source</th><th>Usage</th></tr>
+  <tr><td>16 %</td><td>Part des entrepreneurs qui ne remettent jamais leur devis après la visite. Calculé sur les 18 % de 240 propriétaires qui ont reçu moins de devis que demandé : une quarantaine de personnes.</td><td><a href="https://finehomebuilding.com/2017/03/30/self-taught-mba-measure">Fine Homebuilding</a>, enquête Russell Research pour le Home Improvement Research Institute, États-Unis, 2017</td><td><span class="fiab b">Indicatif</span> avec le pays et l'année</td></tr>
+  <tr><td>45 %</td><td>Part des entrepreneurs généraux contactés qui n'ont pas rappelé.</td><td>Même enquête</td><td><span class="fiab b">Indicatif</span></td></tr>
+  <tr><td>38 %</td><td>« Après une demande de devis, quatre sur dix n'ont jamais eu de nouvelles, malgré leurs rappels. » Demande de devis, visite ou non ; la base de la question n'est pas publiée.</td><td><a href="https://www.homeserve.co.uk/about/homeserve-media-centre/Ghosted-Tradespeople">HomeServe</a>, Opinium, 2 000 adultes, Royaume-Uni, mars 2023</td><td><span class="fiab b">Indicatif</span> avec le pays et l'année</td></tr>
+  <tr><td>75 %</td><td>Propriétaires mécontents de la difficulté à obtenir un devis après la visite d'un artisan.</td><td><a href="https://www.buildingtalk.com/tradesmen-and-homeowner-relationships-explored-in-new-survey-2/">Buildingtalk</a>, sondage Powered Now (éditeur de logiciel), Royaume-Uni, 2015 ; l'article lu ne donne pas l'échantillon</td><td><span class="fiab b">Indicatif</span>, ancien</td></tr>
+  <tr><td>37 % à 76 %</td><td>Part des demandes auxquelles les artisans répondent, selon le métier : couvreurs 37 %, plâtriers 54 %, fenêtres 76 %. Demandes écrites, avant toute visite.</td><td><a href="https://www.aroundhome.de/neuigkeiten/grosser-handwerker-check-wer-antwortet-und-wer-laesst-auf-sich-warten/">Aroundhome</a>, 100 demandes par métier dans dix villes, Allemagne, 2026 (plateforme de mise en relation)</td><td><span class="fiab b">Indicatif</span></td></tr>
+  <tr><td>2,66 contactés, 2,37 devis reçus</td><td>Un entrepreneur contacté sur neuf ne remet pas de devis (mon calcul : 0,29 sur 2,66).</td><td><a href="https://roofingcontractor.com/articles/89568-homeowners-survey?page=1">Roofing Contractor</a>, 1 200 questionnaires envoyés, toiture, États-Unis, 2012 ; nombre de réponses non publié</td><td><span class="fiab b">Indicatif</span>, ancien</td></tr>
+  <tr><td>95 % et 28 %</td><td>95 % des propriétaires demandent plus d'un devis ; 28 % attendent le devis sur place ou le jour même.</td><td><a href="https://www.arcsite.com/blog/2022-homeowner-survey-report">ArcSite</a> (éditeur de logiciel), ResearchScape, plus de 1 000 propriétaires, États-Unis, fin 2021</td><td><span class="fiab b">Indicatif</span></td></tr>
+  <tr><td>8 heures par semaine</td><td>Temps d'administratif déclaré par 167 patrons de petites entreprises, dont 13 % d'artisans. Plus d'un tiers mettent plus de 20 minutes par devis.</td><td><a href="https://www.electricaltimes.co.uk/uk-tradespeople-losing-ten-working-weeks-a-year-to-admin-they-could-automate-survey-finds/">Electrical Times</a>, sondage HeyBRB (cabinet d'automatisation), Royaume-Uni, mars 2026</td><td><span class="fiab c">À ne pas citer</span> : trop peu d'artisans</td></tr>
+  <tr><td>+ 6 % et + 16 %</td><td>Épargne en plus chez des clients de banque qui reçoivent un rappel ; + 16 % quand il cite leur objectif. Bolivie, Pérou, Philippines.</td><td><a href="https://www.nber.org/papers/w16205">Karlan, McConnell, Mullainathan, Zinman</a>, Management Science, 2016. Chiffres lus dans un résumé, pas dans l'article</td><td><span class="fiab b">Analogie</span> : jamais présenté comme un chiffre de devis</td></tr>
+  <tr><td>23 % ne répondent jamais</td><td>2 241 entreprises américaines testées par une demande en ligne ; répondre dans l'heure multiplie par sept les chances de poursuivre l'échange.</td><td><a href="https://hbr.org/2011/03/the-short-life-of-online-sales-leads">Harvard Business Review</a>, Oldroyd, 2011. Article sous abonnement, chiffres lus dans des reprises</td><td><span class="fiab b">Non vérifié</span> à la source ; vente entre entreprises</td></tr>
+  <tr><td>55 % à 60 %, 1 million de dollars</td><td>Taux de signature d'un client de ServiceTitan après ses relances automatiques, et chiffre d'affaires « récupéré ». Deux témoignages de clients.</td><td><a href="https://www.servicetitan.com/blog/automation-follow-ups-unsold-estimates">ServiceTitan</a> (éditeur), 2026</td><td><span class="fiab c">À ne pas citer</span> : publicité</td></tr>
+  <tr><td>« 80 % des ventes demandent 5 relances », « 44 % abandonnent après une »</td><td>Sondage de moins de 40 vendeurs d'une section locale en 1942, repris dans une chronique de 2009. Aucune étude derrière le 44 %.</td><td><a href="https://smei.org/sales-statistics/">SMEI</a>, <a href="https://venturebeat.com/business/these-incredible-sales-stats-everyone-cites-are-actually-completely-false">VentureBeat</a></td><td><span class="fiab c">À ne pas citer</span></td></tr>
+  <tr><td>« 78 % prennent le premier qui répond »</td><td>Repris de blog en blog chez des vendeurs de logiciels ; aucune enquête trouvée.</td><td>Pages commerciales</td><td><span class="fiab c">À ne pas citer</span></td></tr>
+  <tr><td>« Plus de la moitié ne relancent pas »</td><td>Phrase d'un article sans étude ; le même journal écrit en 2026 qu'il n'existe pas de chiffres fiables sur l'effet d'un rappel.</td><td><a href="https://www.deutsche-handwerks-zeitung.de/?p=153025">Deutsche Handwerks Zeitung</a>, 2011 et <a href="https://www.deutsche-handwerks-zeitung.de/?p=380885">2026</a></td><td><span class="fiab c">À ne pas citer</span></td></tr>
+</table>
+</div>
+<h3>La calculette : ses chiffres à lui</h3>
+<p>Faute d'étude, l'argument honnête est un calcul que l'artisan fait avec ses propres nombres. Les valeurs de départ sont un exemple, et la dernière est une hypothèse qu'aucune étude ne chiffre.</p>
+<div class="calc" id="calc">
+  <div class="champs">
+    <label>Offres envoyées par mois<input type="number" id="c-n" value="8" min="0" max="500" inputmode="numeric"></label>
+    <label>Montant moyen d'une offre, en francs<input type="number" id="c-m" value="4000" min="0" step="100" inputmode="numeric"></label>
+    <label>Offres restées sans réponse, sur dix<input type="number" id="c-s" value="4" min="0" max="10" inputmode="numeric"></label>
+    <label>Sur dix offres sans réponse, combien un rappel en ferait signer ? <small>Votre estimation</small><input type="number" id="c-r" value="1" min="0" max="10" inputmode="numeric"></label>
+  </div>
+  <output id="c-out" for="c-n c-m c-s c-r"></output>
+</div>
+<div class="choix" data-cle="R10"><p class="q"><b>R10</b> · Les arguments de vente. Je propose : les chiffres « Indicatif » toujours cités avec leur pays et leur année, la calculette sur le site avec les nombres de l'artisan, et rien de la colonne « À ne pas citer ».</p><div class="opts"><button type="button" data-q="R10" data-v="Valider">Valider</button><button type="button" data-q="R10" data-v="Pas valider">Pas valider</button><button type="button" data-q="R10" data-v="Chercher plus loin avant de trancher">Chercher plus loin avant de trancher (recherche étendue, une à deux heures)</button></div><textarea data-c="R10" rows="2" placeholder="Commentaire (facultatif) : un sondage auprès de tes propres contacts artisans ?"></textarea></div>
+
+<h2 id="plan" data-toc="Plan">Le plan en six lots</h2>
+<p>Détail dans <code>PLAN.md</code>. Heures estimées par moi, sans mesure. Aucune ligne de code avant tes réponses.</p>
+<div class="defile">
+<table class="table">
+  <tr><th>Lot</th><th>Contenu</th><th>Heures</th></tr>
+  <tr><td>1 · États et dates</td><td>Acceptée, refusée et motif sur l'offre ; journal des relances ; une seule règle qui dit l'état d'une offre (à envoyer, en attente, à relancer, fin de validité), testée jour par jour au fuseau de Zurich</td><td>5</td></tr>
+  <tr><td>2 · « Mes offres » et l'offre</td><td>Bloc « À faire », états sur les cartes, filtres, bloc « Suivi » de l'offre, « Acceptée » et « Refusée »</td><td>6</td></tr>
+  <tr><td>3 · La relance</td><td>Feuille du bas, message prêt, appel, partage du téléphone, report, relance notée</td><td>5</td></tr>
+  <tr><td>4 · Réglages et courriel du matin</td><td>Quatre délais, message, case du courriel ; commande de cron, un courriel par jour au plus, redirection du test respectée</td><td>5</td></tr>
+  <tr><td>5 · « Mes chiffres »</td><td>Le mois : envoyé, signé, en attente, refusé, signé après relance</td><td>4</td></tr>
+  <tr><td>6 · Revue et recette</td><td>Revue lourde (accès aux données, courriels), isolation route par route, parcours Playwright sur le test, guide de la démo rejoué</td><td>5</td></tr>
+  <tr><td>Total</td><td>Première version, sans courriel au client final ni acceptation en ligne</td><td>30</td></tr>
+</table>
+</div>
+<div class="choix" data-cle="R11"><p class="q"><b>R11</b> · La suite. Ta note du 24.11 plaçait ce sujet à trois ou six mois, après la mise en production, et proposait d'attendre trois artisans payants qui le demandent.</p><div class="opts"><button type="button" data-q="R11" data-v="A, coder maintenant et déployer sur le test">A · Coder maintenant et déployer sur le test</button><button type="button" data-q="R11" data-v="B, après la mise en production">B · Après la mise en production</button><button type="button" data-q="R11" data-v="C, seulement les lots 1 à 3 maintenant">C · Seulement les lots 1 à 3 maintenant (16 heures)</button></div><textarea data-c="R11" rows="2" placeholder="Commentaire (facultatif) : tâche Origin, oui ou non"></textarea></div>
+
+<h2 id="copier-texte" data-toc="Copier">Copier le texte</h2>
+<p><button id="copier" type="button">Copier le texte</button></p>
+<textarea id="texte" readonly></textarea>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var LOGO = '<img data-no-zoom src="../../identite/logo/dicta-logo-sombre.svg" alt="Dicta">';
+  var ICO = {
+    offres: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+    clients: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.700-6 6-6s6 2.700 6 6"/>',
+    factures: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    tel: '<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+    envoi: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>'
+  };
+  function svg(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[n] + '</svg>'; }
+  function chf(n) { return 'CHF\u00a0' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function ech(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  var NAV = '<div class="nav"><span class="on">' + svg('offres') + 'Offres</span><span>' + svg('clients') + 'Clients</span><span class="micro"><i>' + svg('micro') + '</i></span><span>' + svg('factures') + 'Factures</span><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Plus</span></div>';
+
+  function depart() {
+    return [
+      { id: 1, titre: 'Salle de bain, rénovation', objet: 'la rénovation de votre salle de bain', client: 'Mme Rochat', tel: '079 555 01 23', montant: 8450, num: 41, etat: 'envoyee', jours: 9, envoi: '19 novembre', relances: 0, fil: [['17.11', 'Dictée après la visite'], ['19.11', 'Envoyée']] },
+      { id: 2, titre: "Cage d'escalier, peinture", objet: "la peinture de la cage d'escalier", client: 'Régie du Tilleul', tel: '032 555 01 40', montant: 5200, num: 38, etat: 'envoyee', jours: 15, envoi: '13 novembre', relances: 1, depuis: 8, derniere: '20.11', fil: [['12.11', 'Dictée après la visite'], ['13.11', 'Envoyée'], ['20.11', 'Relancée par message']] },
+      { id: 3, titre: 'Parquet du séjour', objet: 'le parquet de votre séjour', client: 'M. Chapatte', tel: '079 555 01 77', montant: 3900, num: 44, etat: 'prete', jours: 4, fil: [['24.11', 'Dictée après la visite']] },
+      { id: 4, titre: 'Façade nord, crépi', objet: 'le crépi de la façade nord', client: 'Mme Froidevaux', tel: '079 555 01 62', montant: 12600, num: 43, etat: 'envoyee', jours: 3, envoi: '25 novembre', relances: 0, fil: [['24.11', 'Dictée après la visite'], ['25.11', 'Envoyée']] },
+      { id: 5, titre: 'Volets, ponçage et vernis', objet: 'le ponçage et le vernis des volets', client: 'M. Girardin', tel: '079 555 01 09', montant: 2300, num: 36, etat: 'envoyee', jours: 26, envoi: '2 novembre', relances: 1, depuis: 12, derniere: '16.11', fil: [['02.11', 'Envoyée'], ['16.11', 'Relancée par téléphone']] },
+      { id: 6, titre: 'Cuisine, crédence', objet: 'la crédence de votre cuisine', client: 'M. Lachat', tel: '079 555 01 31', montant: 1850, num: 40, etat: 'acceptee', apresRelance: true, fil: [['10.11', 'Envoyée'], ['24.11', 'Relancée par téléphone'], ['24.11', 'Acceptée']] }
+    ];
+  }
+  var VALIDITE = 30, D1 = 7, D2 = 7, PRETE = 2, AVANT_FIN = 5;
+  function jours(n) { return n + (n > 1 ? ' jours' : ' jour'); }
+  function offres(n) { return n + (n > 1 ? ' offres' : ' offre'); }
+
+  // La règle unique : l'état d'une offre, lu partout (carte, bloc « À faire », offre, courriel).
+  function suivi(o) {
+    if (o.etat === 'acceptee') { return { cle: 'acceptee', texte: 'Acceptée', cls: 'ok' }; }
+    if (o.etat === 'refusee') { return { cle: 'refusee', texte: 'Refusée' + (o.motif ? ' · ' + o.motif.toLowerCase() : ''), cls: '' }; }
+    if (o.etat === 'prete') {
+      return o.jours >= PRETE ? { cle: 'envoyer', texte: 'Prête depuis ' + jours(o.jours), cls: 'att', du: true } : { cle: 'prete', texte: 'Prête', cls: 'ok' };
+    }
+    if (o.faitAuj) { return { cle: 'attente', texte: o.faitAuj, cls: '' }; }
+    var reste = VALIDITE - o.jours;
+    if (reste <= AVANT_FIN) { return { cle: 'relancer', texte: 'Valable encore ' + jours(reste), cls: 'err', du: true, fin: reste }; }
+    if (o.relances === 0 && o.jours >= D1) { return { cle: 'relancer', texte: 'Sans réponse depuis ' + jours(o.jours), cls: 'att', du: true }; }
+    if (o.relances === 1 && o.depuis >= D2) { return { cle: 'relancer', texte: 'Relancée le ' + o.derniere + ', sans réponse', cls: 'att', du: true }; }
+    return { cle: 'attente', texte: o.jours === 0 ? "Envoyée aujourd'hui" : 'Envoyée il y a ' + jours(o.jours), cls: '' };
+  }
+  function message(o) {
+    var s = suivi(o);
+    if (s.fin) { return 'Bonjour, mon offre du ' + o.envoi + ' pour ' + o.objet + ' est valable jusqu\'au 2 décembre. Si elle vous convient, je vous réserve des dates. Meilleures salutations, Luc Morand'; }
+    if (o.relances > 0) { return 'Bonjour, je vous recontacte au sujet de mon offre du ' + o.envoi + ' pour ' + o.objet + '. Où en est votre projet ? Meilleures salutations, Luc Morand'; }
+    return 'Bonjour, je vous ai envoyé le ' + o.envoi + ' mon offre pour ' + o.objet + '. Avez-vous pu la regarder ? Je réponds volontiers à vos questions. Meilleures salutations, Luc Morand';
+  }
+
+  function Tel(racine) {
+    var mode = racine.getAttribute('data-tel');
+    var etat = { offres: depart(), vue: mode === 'avant' ? 'avant' : mode, id: Number(racine.getAttribute('data-id')) || null, filtre: 'toutes', feuille: null, toast: null, motif: null };
+    if (racine.getAttribute('data-feuille')) { etat.feuille = { genre: 'relance', id: Number(racine.getAttribute('data-feuille')) }; }
+    if (racine.getAttribute('data-refus')) { etat.feuille = { genre: 'refus', id: etat.id }; }
+    function trouve(id) { return etat.offres.filter(function (o) { return o.id === id; })[0]; }
+    function somme(liste) { return liste.reduce(function (t, o) { return t + o.montant; }, 0); }
+    function par(cle) { return etat.offres.filter(function (o) { return suivi(o).cle === cle; }); }
+
+    function carte(o, avecGestes) {
+      var s = suivi(o), h = '<div class="ocard"><button type="button" class="ouvre" data-a="ouvrir" data-id="' + o.id + '"><span class="l1"><b>' + ech(o.titre) + '</b><b class="m">' + chf(o.montant) + '</b></span><span class="l2"><span>' + ech(o.client) + ' · Offre ' + o.num + '</span></span><span class="l3"><span class="etat ' + s.cls + '">' + ech(s.texte) + '</span></span></button>';
+      if (avecGestes && s.cle === 'relancer') { h += '<div class="gestes"><button type="button" class="btn moyen" data-a="appeler" data-id="' + o.id + '">' + svg('tel') + ech(o.tel) + '</button><button type="button" class="btn moyen principal" data-a="relancer" data-id="' + o.id + '">Relancer</button></div>'; }
+      if (avecGestes && s.cle === 'envoyer') { h += '<div class="gestes"><button type="button" class="btn moyen principal" data-a="envoyer" data-id="' + o.id + '">' + svg('envoi') + 'Voir le PDF et envoyer</button></div>'; }
+      return h + '</div>';
+    }
+    function accueil() {
+      var rel = par('relancer'), env = par('envoyer'), att = rel.concat(par('attente'));
+      var h = '<div class="bande">' + LOGO + '</div><div class="tete"><h1>Mes offres</h1><p class="sous">Peinture Morand · ' + etat.offres.length + ' offres ce mois</p></div><div class="corps">';
+      if (rel.length || env.length) {
+        h += '<div class="afaire"><h2>À faire aujourd\'hui</h2>';
+        if (rel.length) { h += '<button type="button" data-a="filtre" data-f="relancer"><b>' + rel.length + (rel.length > 1 ? ' offres à relancer' : ' offre à relancer') + '</b><span class="m">' + chf(somme(rel)) + '</span><span class="fl">›</span></button>'; }
+        if (env.length) { h += '<button type="button" data-a="filtre" data-f="envoyer"><b>' + env.length + (env.length > 1 ? ' offres prêtes, pas envoyées' : ' offre prête, pas envoyée') + '</b><span class="m">' + chf(somme(env)) + '</span><span class="fl">›</span></button>'; }
+      } else {
+        h += '<div class="afaire calme"><h2>Rien à relancer aujourd\'hui</h2>';
+      }
+      h += '<div class="pied"><span>En attente : <b>' + chf(somme(att)) + '</b></span><button type="button" data-a="bilan">Mes chiffres</button></div></div>';
+      var F = [['toutes', 'Toutes'], ['relancer', 'À relancer'], ['envoyer', 'À envoyer'], ['attente', 'En attente'], ['acceptee', 'Acceptées'], ['refusee', 'Refusées']];
+      h += '<div class="puces">' + F.map(function (f) {
+        var n = f[0] === 'toutes' ? etat.offres.length : par(f[0]).length;
+        return (f[0] === 'refusee' && !n) ? '' : '<button type="button" data-a="filtre" data-f="' + f[0] + '" aria-pressed="' + (etat.filtre === f[0]) + '">' + f[1] + ' · ' + n + '</button>';
+      }).join('') + '</div>';
+      var liste = etat.filtre === 'toutes' ? etat.offres.slice() : par(etat.filtre);
+      liste.sort(function (a, b) { return (suivi(b).du ? 1 : 0) - (suivi(a).du ? 1 : 0); });
+      h += liste.length ? liste.map(function (o) { return carte(o, true); }).join('') : '<p class="note">Aucune offre dans cet état.</p>';
+      return h + '</div>' + NAV;
+    }
+    function avant() {
+      var h = '<div class="bande">' + LOGO + '</div><div class="tete"><h1>Mes offres</h1><p class="sous">Peinture Morand · 6 offres ce mois</p></div><div class="corps"><span class="groupe"><span>Offres</span><span>6</span></span>';
+      h += etat.offres.map(function (o) { return '<div class="ocard"><div class="ouvre"><span class="l1"><b>' + ech(o.titre) + '</b><span class="etat ok">Prête</span></span><span class="l2"><span>' + ech(o.client) + ' · Offre ' + o.num + '</span><b>' + chf(o.montant) + '</b></span></div></div>'; }).join('');
+      return h + '</div>' + NAV;
+    }
+    function offre() {
+      var o = trouve(etat.id), s = suivi(o);
+      var h = '<div class="bande"><button type="button" class="retour" data-a="retour">‹ Offres</button></div><div class="tete"><h1>' + ech(o.titre) + '</h1><p class="sous">' + ech(o.client) + ' · Offre ' + o.num + '</p></div><div class="corps">';
+      h += '<div class="fiche"><span class="l1"><span class="etat ' + s.cls + '">' + ech(s.texte) + '</span></span><span class="tot">' + chf(o.montant) + '</span><span class="note">12 lignes · valable 30 jours · paiement à 30 jours</span></div>';
+      h += '<span class="groupe">Suivi</span><div class="fil">' + o.fil.map(function (f) { return '<div><time>' + f[0] + '</time><span>' + ech(f[1]) + '</span></div>'; }).join('');
+      var suite = s.cle === 'relancer' ? "À relancer aujourd'hui" : s.cle === 'attente' ? (o.report ? 'Prochain rappel dans ' + jours(o.report) : o.relances >= 2 ? 'Prochain rappel ' + jours(AVANT_FIN) + ' avant la fin de validité' : o.faitAuj ? 'Prochain rappel dans ' + jours(D2) : 'Prochain rappel dans ' + jours(D1 - o.jours)) : s.cle === 'envoyer' ? 'Pas encore envoyée' : '';
+      if (suite) { h += '<div class="suite"><time>Suite</time><span>' + suite + '</span></div>'; }
+      h += '</div></div><div class="actionbar">';
+      if (o.etat === 'prete') { h += '<button type="button" class="btn principal grand" data-a="envoyer" data-id="' + o.id + '">' + svg('envoi') + 'Voir le PDF et envoyer</button>'; }
+      else if (o.etat === 'envoyee') { h += '<button type="button" class="btn principal grand" data-a="relancer" data-id="' + o.id + '">Relancer</button><div class="deux"><button type="button" class="btn moyen oui" data-a="accepter" data-id="' + o.id + '">Acceptée</button><button type="button" class="btn moyen" data-a="refuser" data-id="' + o.id + '">Refusée</button></div>'; }
+      else if (o.etat === 'acceptee') { h += '<span class="btn principal grand">Facturer</span><button type="button" class="btn moyen" data-a="rouvrir" data-id="' + o.id + '">Remettre en attente</button>'; }
+      else { h += '<button type="button" class="btn moyen" data-a="rouvrir" data-id="' + o.id + '">Remettre en attente</button>'; }
+      return h + '</div>';
+    }
+    function bilan() {
+      var envoyees = etat.offres.filter(function (o) { return o.etat !== 'prete'; }), acc = par('acceptee'), ref = par('refusee');
+      var att = par('relancer').concat(par('attente')), dort = par('envoyer').concat(par('prete')), apres = acc.filter(function (o) { return o.apresRelance; });
+      var repondu = acc.length + ref.length;
+      var h = '<div class="bande"><button type="button" class="retour" data-a="retour">‹ Offres</button></div><div class="tete"><h1>Mes chiffres</h1><p class="sous">Novembre 2026</p></div><div class="corps"><div class="bilan">';
+      h += '<div class="large gagne"><small>Signé ce mois</small><b>' + chf(somme(acc)) + '</b><span>' + acc.length + (acc.length > 1 ? ' offres acceptées' : ' offre acceptée') + ', dont ' + apres.length + ' après une relance (' + chf(somme(apres)) + ')</span></div>';
+      h += '<div><small>En attente de réponse</small><b>' + chf(somme(att)) + '</b><span>' + offres(att.length) + '</span></div>';
+      h += '<div><small>Prêtes, pas envoyées</small><b>' + chf(somme(dort)) + '</b><span>' + dort.length + (dort.length > 1 ? ' offres' : ' offre') + '</span></div>';
+      h += '<div><small>Envoyées</small><b>' + envoyees.length + '</b><span>' + chf(somme(envoyees)) + '</span></div>';
+      h += '<div><small>Refusées</small><b>' + ref.length + '</b><span>' + (ref.length ? chf(somme(ref)) : 'aucune') + '</span></div>';
+      h += '<div class="large"><small>Offres acceptées, sur celles qui ont eu une réponse</small><b>' + (repondu ? acc.length + ' sur ' + repondu : 'pas encore de réponse') + '</b><span>De la dictée à l\'envoi : 1 jour en moyenne</span></div>';
+      h += '</div><p class="note">Après trois mois, vos motifs de refus s\'afficheront ici.</p></div>' + NAV;
+      return h;
+    }
+    function feuille() {
+      var o = trouve(etat.feuille.id), h = '<button type="button" class="voile" data-a="fermer" aria-label="Fermer"></button><div class="feuille"><span class="poignee"></span>';
+      if (etat.feuille.genre === 'refus') {
+        var M = ['Trop cher', 'Un autre artisan', 'Projet reporté', 'Sans nouvelles'];
+        h += '<h2>Offre refusée</h2><p class="note">' + ech(o.client) + ' · ' + ech(o.titre) + ' · ' + chf(o.montant) + '</p><p class="note">Pourquoi ? Facultatif.</p><div class="motifs">' + M.map(function (m) { return '<button type="button" data-a="motif" data-m="' + m + '" aria-pressed="' + (etat.motif === m) + '">' + m + '</button>'; }).join('') + '</div><button type="button" class="btn principal grand large" data-a="refus-ok" data-id="' + o.id + '">Enregistrer</button>';
+      } else {
+        h += '<h2>Relancer ' + ech(o.client) + '</h2><p class="note">Offre ' + o.num + ' · ' + ech(o.titre) + ' · ' + chf(o.montant) + ' · envoyée le ' + o.envoi + '</p><div class="message">' + ech(message(o)) + '</div><button type="button" class="btn principal grand large" data-a="relance-ok" data-id="' + o.id + '">' + svg('envoi') + 'Envoyer le message</button><div class="deux"><button type="button" class="btn moyen" data-a="appel-ok" data-id="' + o.id + '">' + svg('tel') + ech(o.tel) + '</button><button type="button" class="btn moyen" data-a="plus-tard" data-id="' + o.id + '">Dans 3 jours</button></div><div class="rep"><span>Déjà une réponse ?</span><button type="button" class="btn moyen oui" data-a="accepter" data-id="' + o.id + '">Acceptée</button><button type="button" class="btn moyen" data-a="refuser" data-id="' + o.id + '">Refusée</button></div>';
+      }
+      return h + '</div>';
+    }
+    function rendre() {
+      var h = etat.vue === 'avant' ? avant() : etat.vue === 'offre' ? offre() : etat.vue === 'bilan' ? bilan() : accueil();
+      if (etat.feuille) { h += feuille(); }
+      if (etat.toast) { h += '<div class="toast" role="status">' + ech(etat.toast) + '</div>'; }
+      racine.innerHTML = h;
+    }
+    function note(o, texte, statut, toast, report) {
+      o.fil.push(['28.11', texte]); o.faitAuj = statut; o.relances = (o.relances || 0) + (report ? 0 : 1); o.depuis = 0; o.report = report || null;
+      if (!report) { o.derniere = '28.11'; toast += o.relances >= 2 ? ' Prochain rappel ' + jours(AVANT_FIN) + ' avant la fin de validité.' : ' Prochain rappel dans ' + jours(D2) + '.'; }
+      etat.feuille = null; etat.toast = toast;
+    }
+    racine.className = 'tel';
+    racine.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]');
+      if (!b || etat.vue === 'avant') { return; }
+      var a = b.getAttribute('data-a'), o = trouve(Number(b.getAttribute('data-id')));
+      etat.toast = null;
+      if (a === 'filtre') { etat.filtre = b.getAttribute('data-f'); }
+      else if (a === 'ouvrir') { etat.vue = 'offre'; etat.id = o.id; }
+      else if (a === 'retour') { etat.vue = 'accueil'; etat.feuille = null; }
+      else if (a === 'bilan') { etat.vue = 'bilan'; }
+      else if (a === 'relancer' || a === 'appeler') { etat.feuille = { genre: 'relance', id: o.id }; }
+      else if (a === 'fermer') { etat.feuille = null; }
+      else if (a === 'relance-ok') { note(o, 'Relancée par message', "Relancée aujourd'hui", 'Relance notée.'); }
+      else if (a === 'appel-ok') { note(o, 'Relancée par téléphone', "Relancée aujourd'hui", 'Appel noté.'); }
+      else if (a === 'plus-tard') { note(o, 'Relance reportée de 3 jours', 'Prochain rappel dans 3 jours', 'Rappel reporté à mardi.', 3); }
+      else if (a === 'envoyer') { o.etat = 'envoyee'; o.jours = 0; o.relances = 0; o.envoi = '28 novembre'; o.fil.push(['28.11', 'Envoyée']); etat.toast = 'Offre envoyée. Sans réponse, rappel dans 7 jours.'; }
+      else if (a === 'accepter') { o.etat = 'acceptee'; o.apresRelance = (o.relances || 0) > 0; o.fil.push(['28.11', 'Acceptée']); etat.feuille = null; etat.toast = chf(o.montant) + ' signés.'; }
+      else if (a === 'refuser') { etat.motif = null; etat.feuille = { genre: 'refus', id: o.id }; }
+      else if (a === 'motif') { etat.motif = etat.motif === b.getAttribute('data-m') ? null : b.getAttribute('data-m'); }
+      else if (a === 'refus-ok') { o.etat = 'refusee'; o.motif = etat.motif; o.fil.push(['28.11', 'Refusée' + (etat.motif ? ' : ' + etat.motif.toLowerCase() : '')]); etat.feuille = null; etat.toast = 'Offre classée, plus de rappel.'; }
+      else if (a === 'rouvrir') { o.etat = 'envoyee'; o.jours = o.jours || 4; o.relances = o.relances || 0; o.depuis = 0; o.faitAuj = 'En attente'; o.motif = null; o.fil.push(['28.11', 'Remise en attente']); }
+      rendre();
+    });
+    rendre();
+  }
+  document.querySelectorAll('[data-tel]').forEach(Tel);
+
+  // La calculette : les nombres de l'artisan, aucun chiffre d'étude.
+  var cn = document.getElementById('c-n'), cm = document.getElementById('c-m'), cs = document.getElementById('c-s'), cr = document.getElementById('c-r'), out = document.getElementById('c-out');
+  function borne(el, max) { var v = Number(el.value); return isFinite(v) && v > 0 ? Math.min(v, max) : 0; }
+  function calcul() {
+    var n = borne(cn, 500), m = borne(cm, 1000000), s = borne(cs, 10), r = borne(cr, 10);
+    var dort = n * 12 * m * s / 10, gagne = dort * r / 10;
+    out.innerHTML = '<b>' + chf(gagne) + ' par an</b>' + chf(dort) + ' d\'offres restent sans réponse chaque année. Si un rappel en fait signer ' + r + ' sur 10, cela fait ' + chf(gagne) + ' de travaux en plus, pour des offres déjà écrites.';
+  }
+  [cn, cm, cs, cr].forEach(function (el) { el.addEventListener('input', calcul); });
+  calcul();
+
+  // Les réponses de Xavier, gardées dans le navigateur.
+  var CLE = 'maquette-relances-v1-2026-11-28', rep = {};
+  try { rep = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { rep = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(rep)); } catch (e) {} }
+  function texte() {
+    var lignes = [];
+    document.querySelectorAll('.choix').forEach(function (c) {
+      var q = c.getAttribute('data-cle'), e = rep[q] || {};
+      if (e.v || e.c) { lignes.push('- ' + q + ' : ' + (e.v || '') + (e.c ? ' · ' + e.c : '')); }
+    });
+    document.getElementById('texte').value = lignes.length ? 'Réponses, maquette Relance des offres v1 (28.11) :\n' + lignes.join('\n') : '';
+  }
+  document.querySelectorAll('.opts button').forEach(function (b) {
+    var q = b.getAttribute('data-q');
+    b.setAttribute('aria-pressed', (rep[q] && rep[q].v === b.getAttribute('data-v')) ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      rep[q] = rep[q] || {};
+      rep[q].v = b.getAttribute('data-v');
+      document.querySelectorAll('.opts button[data-q="' + q + '"]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      garder(); texte();
+    });
+  });
+  document.querySelectorAll('textarea[data-c]').forEach(function (t) {
+    var q = t.getAttribute('data-c');
+    t.value = (rep[q] && rep[q].c) || '';
+    t.addEventListener('input', function () { rep[q] = rep[q] || {}; rep[q].c = t.value; garder(); texte(); });
+  });
+  document.getElementById('copier').addEventListener('click', function () {
+    texte();
+    var t = document.getElementById('texte');
+    t.select();
+    try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); }
+  });
+  texte();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

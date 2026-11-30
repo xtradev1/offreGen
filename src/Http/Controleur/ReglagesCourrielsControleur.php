@@ -27,6 +27,7 @@ final class ReglagesCourrielsControleur
         return new Response($this->c->twig()->render('reglages_courriels.html.twig', [
             'offre_prete' => $reglages->courrielOffrePrete(),
             'dictee_echec' => $reglages->courrielDicteeEchec(),
+            'suivi' => $reglages->courrielSuivi(),
         ]));
     }
 
@@ -35,6 +36,7 @@ final class ReglagesCourrielsControleur
         $reglages = $this->c->reglages(new Portee($requete->attributes->getInt('_artisan')));
         $reglages->changerCourrielOffrePrete($requete->request->getString('offre_prete') === '1');
         $reglages->changerCourrielDicteeEchec($requete->request->getString('dictee_echec') === '1');
+        $reglages->changerCourrielSuivi($requete->request->getString('suivi') === '1');
         Flash::dire($requete, 'info', 'Enregistré.');
         return new RedirectResponse('/reglages/courriels', 303);
     }

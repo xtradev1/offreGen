@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{# Une offre acceptée est verrouillée (W5 et son commentaire, Xavier, 2026-11-30 : « un petit message si la personne veut
+   changer une offre, pour la guider »). S'ouvre à la place de toute fenêtre de modification de l'offre. #}
+{% block titre %}Offre acceptée · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/offres/{{ offre.id }}">Offre</a>{% endblock %}
+{% block entete %}Offre acceptée, verrouillée{% endblock %}
+
+{% block contenu %}
+  <p>Votre client a accepté cette version&nbsp;: ses lignes et ses prix ne changent plus.</p>
+  <p>Pour la corriger, remettez-la en attente. Une fois corrigée, renvoyez-la à votre client.</p>
+  <form method="post" action="/offres/{{ offre.id }}/reponse">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="attente"><input type="hidden" name="suite" value="modifier">
+    <button class="btn primary large" type="submit">Remettre en attente et modifier</button>
+  </form>
+  <button class="lien" type="button" data-fermer>Laisser l'offre telle quelle</button>
+{% endblock %}

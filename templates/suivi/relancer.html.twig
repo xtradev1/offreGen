@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{# La fenêtre « Relancer » (SPEC, points 10 à 13) : le message prêt part par le partage du téléphone avec le PDF, et la
+   relance est notée quand le partage aboutit (suivi-offres.js) ; « Appeler » compose le numéro, puis la fenêtre
+   « Résultat de l'appel » attend le retour dans l'application. #}
+{% block titre %}Relancer · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/offres/{{ offre.id }}/suivi">Suivi</a>{% endblock %}
+{% block entete %}Relancer{% endblock %}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}"><script src="{{ fichier('/js/suivi-offres.js') }}" defer></script>{% endblock %}
+
+{% block contenu %}
+  <p class="message-relance" id="message-relance">{{ message }}</p>
+  <form method="post" action="/offres/{{ offre.id }}/relances" data-relance-message data-texte="{{ message }}" data-pdf="/offres/{{ offre.id }}/pdf" data-fichier="Offre-{{ offre.numero }}.pdf">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="canal" value="message">
+    <button class="btn primary large" type="submit">Envoyer ce message</button>
+  </form>
+  {% if telephone %}
+    <a class="btn large" href="tel:{{ telephone|replace({' ': '', '.': ''}) }}" data-sortir data-appeler>Appeler le {{ telephone }}</a>
+    <a href="/offres/{{ offre.id }}/appel" data-resultat-appel hidden>Résultat de l'appel</a>
+  {% endif %}
+  <form method="post" action="/offres/{{ offre.id }}/rappel">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    <button class="lien" type="submit">Pas maintenant, rappel dans 3 jours</button>
+  </form>
+{% endblock %}
