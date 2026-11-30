@@ -1,30 +1,27 @@
 ---
 chantier: Relance des offres
 slug: 2026-11-28_relance-offres
-phase: 1
-statut: gate_ouvert
-gate_attendu: intention
+phase: 5
+statut: en_cours
+gate_attendu: visuel
 profil: .claude/atoz-profile.md
 ---
 
 ## Prochaine action
 
-Recevoir l'accord de Xavier sur `SPEC.md` et sur ma lecture de X3 (deux rappels, classement seul, « Classer sans réponse », « Réactualiser l'offre »). Puis entrer en phase 5 par le lot 0 (traceur) de `PLAN.md`. Avant le premier lot : relire `CODING_RULES.md` en entier et rafraîchir la copie (`git fetch`, la branche `chantier-voix-offre` bouge avec les autres sessions). La page publique est à l'arrêt : ne pas y toucher avant que Xavier ait validé l'onboarding (chantier `~/offreGen-onboarding`, autre session) ; ensuite lire ce chantier, y reprendre ses données et ses chiffres, et refaire la page comme sa suite.
+Recette de Xavier sur le site de test (lots 0 à 7 en service). Recevoir ses retours, les porter, redéployer. Restent hors de ce déploiement : l'écran « Nouveau » et la page publique (lot 8, à l'arrêt jusqu'à la validation de l'onboarding), la revue lourde (lot 9). Le courriel groupé part dès ce lundi soir (premier passage du cron après le déploiement, comptes 16 et 44), puis le mercredi 2 décembre à 7 h, vers la redirection du test.
 
 ## En attente de toi
 
-- Relire `SPEC.md` : confirmer le périmètre et surtout le hors périmètre (aucun réglage des délais ni du texte des messages, aucun message de Dicta vers ton client, pas d'onglet « Chiffres »).
-- Dire oui ou non à ma lecture de X3 : deux rappels et pas plus (7 jours après l'envoi, 7 jours après la première relance), aucun rappel lié à la validité, classement seul 14 jours après la fin de validité, « Classer sans réponse » à la main à tout moment, « Réactualiser l'offre » qui la remet à la date du jour et la passe « À renvoyer ».
-- Me dire quand l'onboarding est validé : la page publique reprend à ce moment-là, d'après ses données. D'ici là je n'y touche pas.
-- Trancher la période de « Mes chiffres » : l'année civile par défaut.
-- Deux précisions sur le courriel : le choix des deux jours par l'artisan dans cette version (tu l'as dit deux fois avec « on pourrait ») ou lundi et mercredi fixes ; le courriel nomme toutes les offres rouges du moment, ou chaque offre une seule fois.
-- Dire si une tâche Origin se crée pour ce chantier (projet 44) : question du 28.11 restée sans réponse.
-- Dire si le dossier se commite sur `chantier-voix-offre` (documents seuls, rien à déployer).
-- Confirmer « prévu » ou « perdu » dans la phrase de départ.
+- Tester en live sur https://easy-offres.xtradev.ch (compte et offres inventés, voir « Preuves ») : envoyer une offre puis « Pas envoyée », relancer par message et par appel, accepter, toucher une ligne d'une offre acceptée, facturer une offre en attente, « Mes chiffres ».
+- Mes choix par défaut, à corriger si besoin : ma lecture de X3 (« Classer sans réponse », « Réactualiser l'offre » datée du jour puis « À renvoyer ») ; lundi et mercredi fixes, sans choix des jours par l'artisan ; le courriel nomme toutes les offres rouges du moment, et chaque offre classée une seule fois ; « Mes chiffres » depuis le 1er janvier.
+- Une conséquence de W5 et W6 à trancher : facturer accepte l'offre et la verrouille, acomptes compris. Pour corriger une offre après un acompte, l'artisan la remet en attente ; elle redevient alors une offre à relancer.
+- Me dire quand l'onboarding est validé : la page publique et l'écran « Nouveau » reprennent à ce moment-là.
+- Dire si une tâche Origin se crée pour ce chantier (projet 44).
 
 ## Suivi Origin
 
-Projet 44 (offreGen). Aucune tâche : question posée à Xavier le 2026-11-28. Conversation rattachée au projet sans tâche.
+Projet 44 (offreGen). Aucune tâche : question posée à Xavier le 2026-11-28, reposée le 30.11.
 
 ## Journal
 
@@ -114,6 +111,11 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
   - X4 :  · je pensais lundi mercredi mais on pourrait mettre aux choix de l'artisan
 - 2026-11-30 : lu dans X3. Ma lecture de V7 (un rappel avant la fin de validité, un dernier après) est refusée. Retenu : deux rappels et pas plus, 7 jours après l'envoi puis 7 jours après la première relance ; la validité est un délai que l'artisan pose pour se protéger, aucun rappel n'en dépend ; l'offre se range seule (classement 14 jours après la fin de validité, son choix V7 B, que X3 ne retire pas) ; l'artisan peut la classer lui-même ; il peut la réactualiser à tout moment ; le courriel du lundi et du mercredi nomme les offres rangées. Deux mots lus par moi, à lui faire confirmer : « sans autre la classer » devient un lien « Classer sans réponse » ; « réactualiser » (et « régénérer la date » de l'après-midi) devient « Réactualiser l'offre », qui la remet à la date du jour et la passe « À renvoyer ».
 - 2026-11-30 : la démo v4 n'est pas rebâtie : ses sections X3 (quatre rappels) et X4 (jeudi) sont périmées, le reste tient. La règle se prouvera par les tests jour par jour du lot 2. La page publique dit encore « plus de quatre fois » : à reprendre avec elle.
+- 2026-11-30, soir : Xavier, collé tel quel : « Ce que je propose, tu me pushes tout, enfin tu fais le code, tu commits et tu pushes, et tu mets direct tout en test. On va vraiment avancer, et comme ça je peux tester en live, et ensuite on avance là-dessus. Avec les mails du coup redirigés automatiquement sur mon adresse, et comme ça je vois tout. »
+- 2026-11-30, soir : lu comme le franchissement du gate intention, et comme l'accord pour commiter, pousser sur `chantier-voix-offre` et déployer sur le test ce déploiement-ci. Les points restés ouverts prennent mes avis par défaut (« En attente de toi »).
+- 2026-11-30, soir : lots 0 à 7 codés dans `~/offreGen-relances`, base de test du chantier `offregen_relances_test`, base de recette locale `offregen_relances_vue` (à supprimer à la clôture).
+- 2026-11-30, soir : trois écarts au plan, choisis en codant. (1) Le verrou de l'offre acceptée est posé sur les routes (`SuiviOffreControleur::verrouiller`) et non dans chaque écriture de `DepotOffres` : toute route `/offres/{id}/…` hors d'une liste permise refuse d'écrire (409) et montre la fenêtre du verrou ; une route ajoutée plus tard est verrouillée d'office, ce que la décision fragile 3 du plan craignait. (2) « Facturer » d'une offre pas encore acceptée passe par une route à part, `/offres/{id}/facturer/accepter` : le formulaire de facture reste où il était, seize tests existants auraient sinon changé. (3) `rouverte_le` sert à « Remettre en attente » ; « Réactualiser » change la date de l'offre, donc du PDF.
+- 2026-11-30, soir : tests existants retouchés, deux comportements voulus : « Facturer » d'une offre envoyée mène à la fenêtre d'acceptation (`EnvoyerFacturerTest`) ; une offre facturée est verrouillée, les tests des rabais la remettent en attente avant de la modifier (`RabaisEcranTest`). Le test d'isolation couvre les routes nouvelles et la table `offre_evenement`.
 
 ## Décisions
 
@@ -414,3 +416,13 @@ $ git fetch origin ; git log --oneline HEAD..origin/chantier-voix-offre | wc -l
 ```
 
 Non vérifié dans le plan : le rendu du libellé du bouton d'un message avec action (`templates/base.html.twig`, ligne 36, lue par grep seulement) ; les outils de test `Jeu`, `Monde`, `Navigateur`, connus par leur nom.
+
+### Phase 5, lots 0 à 7 (2026-11-30, soir)
+
+- Suite complète avant tout changement : `OK (1727 tests, 14761 assertions)`. Après : `OK (1773 tests, 15315 assertions)`, PHPStan sans erreur. Tests nouveaux : `SuiviOffreTest` (18, calendrier jour par jour, minuit à Zurich), `SuiviOffreGestesTest` (12), `VerrouOffreTest` (5, les 20 routes d'écriture d'une offre refusent une offre acceptée), `ListeSuiviTest` (5), `RappelsOffresTest` (6, lundi et mercredi dès 7 h, une fois par jour).
+- Tirets longs : 0 dans le code, les gabarits, les tests et ce dossier (`grep -rlP`).
+- Recette locale par Playwright (base `offregen_relances_vue`, 390 px, clair et sombre) : ordre « À renvoyer, À envoyer, À relancer, … », partage simulé appelé une fois puis relance notée, fenêtre « Résultat de l'appel » ouverte après « Appeler », refus avec motif, ligne d'une offre acceptée qui ouvre le verrou, fenêtre « pas encore acceptée », « Mes chiffres ». Largeur 390 partout, aucune erreur JavaScript. Captures regardées.
+- Commit `ecafa6d` poussé sur `chantier-voix-offre` après rebase sur `229f610`. Déployé par `outils/deployer-test.sh` depuis `~/offreGen-deploiement-relances` : « SONDE VERTE », `/sante` rend `ecafa6d`, migrations à jour ; cron `bin/rappeler-offres` posé (1 ligne).
+- Courriels du test : `MESSAGERIE=smtp`, `COURRIELS_REDIRIGER_VERS` posé, fenêtre d'envoi réel fermée. Au premier passage du cron (lundi soir), un seul compte existant a des offres envoyées depuis plus de 7 jours (n° 16) : un courriel, redirigé.
+- Compte de recette inventé sur le test : `suivi-recette@exemple.ch` (n° 44), mot de passe dans `~/.offregen-test-suivi-recette-compte` (WSL) ; huit offres, une par état ; téléphones des clients mis à 000 000 00 00. Recette en lecture seule sur le test : ordre des pastilles juste, onglet « Suivi » de l'offre 1 « À relancer », fenêtre de relance, « Mes chiffres », largeur 390, aucune erreur.
+- Non vérifié : vrai iPhone (partage du message avec le PDF, retour d'un appel), Safari, lecteur d'écran.
