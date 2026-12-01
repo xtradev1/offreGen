@@ -37,6 +37,9 @@ main.en-suivi ~ .bas #actions-offre .ajout { display: none; }
 #liste-offres[data-a-plat] > [data-groupe] { display: none; }
 #liste-offres[data-a-plat] .status .p-bloc { display: none; }
 #liste-offres[data-a-plat] .status .p-plat { display: inline; }
+/* Les mêmes blocs dans la colonne des offres sur PC, plus serrés ; le point jaune ou rouge devant l'état. */
+.colonne-liste .bloc-offres { margin: 12px 0 2px; }
+.colonne-liste .lcard .point { width: 8px; height: 8px; margin-right: 6px; vertical-align: 1px; }
 
 /* L'aperçu des chiffres en tête de « Mes offres ». */
 .apercu-chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 8px; text-decoration: none; color: var(--ink); }

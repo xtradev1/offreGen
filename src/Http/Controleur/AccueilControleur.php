@@ -146,12 +146,12 @@ final class AccueilControleur
 
     /**
      * Les titres des blocs non vides et leurs offres, dans l'ordre de la page, chacun avec son rang : le tri du navigateur
-     * revient à cet ordre pour « Récentes » (chantier sans rechargement, lot 3).
+     * revient à cet ordre pour « Récentes » (chantier sans rechargement, lot 3). Sert aussi à la colonne des offres sur PC.
      *
      * @param array<string, list<Offre>> $blocs
      * @return list<array{groupe?: string, titre?: string, sous?: string|null, n?: int, offre?: Offre, rang: int}>
      */
-    private static function elements(array $blocs): array
+    public static function elements(array $blocs): array
     {
         $elements = [];
         foreach ($blocs as $cle => $offres) {

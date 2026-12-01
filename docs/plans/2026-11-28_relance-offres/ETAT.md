@@ -19,7 +19,7 @@ Recette de Xavier sur le site de test (lots 0 à 7, puis les onglets en une seul
 - Mes choix par défaut, à corriger si besoin : ma lecture de X3 (« Classer sans réponse », « Réactualiser l'offre » datée du jour puis « À renvoyer ») ; lundi et mercredi fixes, sans choix des jours par l'artisan ; le courriel nomme toutes les offres rouges du moment, et chaque offre classée une seule fois ; « Mes chiffres » depuis le 1er janvier.
 - Une conséquence de W5 et W6 à trancher : facturer accepte l'offre et la verrouille, acomptes compris. Pour corriger une offre après un acompte, l'artisan la remet en attente ; elle redevient alors une offre à relancer.
 - Me dire quand l'onboarding est validé : la page publique et l'écran « Nouveau » reprennent à ce moment-là.
-- Accord pour pousser et déployer sur le test les blocs de « Mes offres » et les boutons du panneau « Suivi » (commit local du 01.12, après-midi).
+- Recette sur le test des blocs de « Mes offres » et des boutons du panneau « Suivi » (`df041df`), dont « Renvoyer l'offre » sur un vrai iPhone.
 - Dire si une tâche Origin se crée pour ce chantier (projet 44).
 
 ## Suivi Origin
@@ -143,6 +143,8 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-01, après-midi : lus par moi dans les réponses, à confirmer : S3 B s'applique aussi à « Je ne l'ai pas envoyée » ; une quatrième nouvelle « Prête » va dans « Les autres », une quatrième « à relire » dans « À envoyer » ; une offre à relire de plus de deux jours va dans « À envoyer ». Sans nom, adresse ou TVA de l'entreprise, « Renvoyer l'offre » ouvre le PDF (R25) au lieu du partage. Archiver une offre redemande la liste au serveur (compte de chaque bloc juste), au lieu de la seule carte retirée.
 - 2026-12-01, après-midi : base de recette locale `offregen_relances_vue` : mot de passe du compte inventé posé (`~/.offregen-relances-vue-compte`), nom, NPA, localité et TVA inventés ajoutés (sans eux, le renvoi direct est bloqué). Une commande de lecture du `.env` local a affiché les clés d'API de transcription dans la session (masque incomplet) : rien n'est sorti ailleurs, dit à Xavier.
 - 2026-12-01, après-midi : non fait : la colonne des offres de l'écran d'une offre sur PC reste par date, sans blocs (hors de la demande, à proposer).
+- 2026-12-01, après-midi : Xavier, collé tel quel : « Oui, pousse et déploie sur le test ». `df041df` poussé sur `chantier-voix-offre` (la branche était à `e97ebfc`, sans autre commit), déployé depuis `~/offreGen-deploiement-relances` : « SONDE VERTE », `/sante` rend `df041df`. Lecture seule sur le test (compte n° 44) : Nouvelles (Bureau), À envoyer (Chambre « Modifiée », Séjour « Depuis 5 jours »), À relancer (Salle de bain « Depuis 13 jours », Façade « Depuis 10 jours »), Les autres ; boutons du suivi tous à 358 × 56 ; aucune erreur JavaScript.
+- 2026-12-01, après-midi : Xavier, collé tel quel : « Oui, aligne aussi la colonne des offres sur PC ». Fait : la colonne à côté d'une offre (PC, 1280 px et plus) suit les mêmes blocs, titres sans ligne d'explication (colonne étroite) ; sous chaque offre, le client puis l'état du bloc (« Depuis 10 jours », « Modifiée », « Prête »), précédé du point jaune ou rouge de l'onglet « Suivi ». Test écrit avant (échouait), suite complète verte (1807 tests), PHPStan vert. Recette locale par Playwright à 1280 px clair et 1440 px sombre : ordre des blocs, recherche « fa » qui cache les blocs vides et recompte, aucune erreur JavaScript, aucune page plus large que l'écran. Commit local, déploiement à redemander.
 
 ## Décisions
 

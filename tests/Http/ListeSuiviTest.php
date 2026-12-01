@@ -108,6 +108,24 @@ final class ListeSuiviTest extends TestCase
         self::assertCount(11, $this->sequence($parClient));
     }
 
+    /**
+     * La colonne des offres sur PC, à côté d'une offre (Xavier, 2026-12-01 : « aligne aussi la colonne des offres sur
+     * PC ») : les mêmes blocs, dans le même ordre ; l'état dit depuis quand, avec le point jaune ou rouge.
+     */
+    public function testLaColonneDuPcSuitLesMemesBlocs(): void
+    {
+        $page = $this->page('/offres/' . $this->o['prete']);
+        self::assertSame(1, preg_match('#<aside class="colonne-liste".*?</aside>#s', $page, $m));
+        $colonne = $m[0] ?? '';
+        preg_match_all('#data-groupe="(\w+)"|<b>Offre (\w+)</b>#', $colonne, $x, PREG_SET_ORDER);
+        $sequence = array_map(static fn (array $e): string => ($e[1] ?? '') !== '' ? '#' . $e[1] : ($e[2] ?? ''), $x);
+        self::assertSame(['#nouvelles', 'prete', '#a_envoyer', 'a_renvoyer', 'a_envoyer', '#a_relancer', 'a_relancer', '#autres', 'refusee', 'acceptee', 'envoyee'], $sequence);
+        self::assertStringContainsString('<h5>À relancer</h5><span data-compte>1</span></div></div>', $colonne);
+        self::assertMatchesRegularExpression('#id="pc-' . $this->o['a_relancer'] . '"[^>]*>\s*<span class="l1"><b>Offre a_relancer</b>.*?</span>\s*<small><span class="point rouge"></span>[^<]*· Depuis 17 jours</small>#s', $colonne);
+        self::assertMatchesRegularExpression('#id="pc-' . $this->o['a_renvoyer'] . '"[^>]*>.*?<small><span class="point jaune"></span>[^<]*· Modifiée</small>#s', $colonne);
+        self::assertMatchesRegularExpression('#id="pc-' . $this->o['prete'] . '"[^>]*aria-current="page"[^>]*>.*?<small>[^<]*· Prête</small>#s', $colonne);
+    }
+
     /** « Dictée aujourd'hui ou hier, pas encore envoyée, trois au plus » (L2) : la quatrième va avec les autres. */
     public function testTroisNouvellesAuPlusDAujourdhuiOuDHier(): void
     {

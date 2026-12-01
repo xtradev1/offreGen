@@ -50,12 +50,15 @@ final class OffreControleur
         [$totaux, $aRelire] = AccueilControleur::totauxEtARelire($this->c, $portee, $offres);
         $d = $this->donnees($requete, $parametres);
         $offre = $d['offre'];
+        // La colonne sur PC suit les blocs de « Mes offres » (Xavier, 2026-12-01 : « aligne aussi la colonne »).
+        $etats = SuiviOffreControleur::etats($this->c, $portee, $offres, $aRelire);
         return new Response($this->c->twig()->render('offre.html.twig', $this->avecFactures($requete, $d) + [
             // L'onglet ouvert et le panneau « Suivi », dans la même page (Xavier, 2026-12-01 : « ça doit vraiment être switch »).
             'onglet' => $onglet,
             'etat' => SuiviOffreControleur::etats($this->c, $portee, [$offre], [$offre['id'] => $d['manque'] + $d['doute']])[$offre['id']],
             ...SuiviOffreControleur::panneau($this->c, $portee, $offre['id']),
-            'liste_pc' => ['offres' => $offres, 'totaux' => $totaux, 'a_relire' => $aRelire, 'textes' => AccueilControleur::textes($offres)],
+            'liste_pc' => ['elements' => AccueilControleur::elements(AccueilControleur::blocs($offres, $etats)), 'etats' => $etats,
+                'totaux' => $totaux, 'textes' => AccueilControleur::textes($offres)],
             // La ligne de recherche au bas du tableau, sur PC (maquette 25, E7).
             'catalogue' => LigneControleur::catalogue($this->c, $portee),
             'fin_gratuite' => $this->finGratuite($portee->artisanId),
