@@ -75,6 +75,8 @@
   {% set icone_envoi %}<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>{% endset %}
   <div class="actionbar{{ (envoyee ?? false) ? ' apres-envoi' }}" id="actions-apercu">
     {% if envoyee ?? false %}
+      {# « Modifier » revient à l'offre (Xavier, 2026-12-01 : « comment je fais pour revoir mon offre ? »). #}
+      {% if modifier %}<a class="btn grand" href="{{ modifier }}">Modifier</a>{% endif %}
       {% if facturer %}<a class="btn grand" href="{{ facturer }}" data-en-feuille>Facturer</a>{% endif %}
       <a class="btn grand" href="{{ pdf }}" download="{{ fichier }}" data-partager data-titre="{{ partage }}">
         {{ icone_envoi }}Renvoyer</a>

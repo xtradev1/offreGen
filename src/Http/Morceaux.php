@@ -89,7 +89,13 @@ final class Morceaux
         if ($requete->headers->has(self::PAGE) || $ici === null || !self::local($ici) || !self::local($cible)) {
             return false;
         }
-        return parse_url($ici, PHP_URL_PATH) !== parse_url($cible, PHP_URL_PATH);
+        return self::ecran((string) parse_url($ici, PHP_URL_PATH)) !== self::ecran((string) parse_url($cible, PHP_URL_PATH));
+    }
+
+    /** L'écran d'un chemin : l'offre et son onglet « Suivi » sont une seule page (Xavier, 2026-12-01). */
+    public static function ecran(string $chemin): string
+    {
+        return preg_replace('#^(/offres/\d+)/suivi$#', '$1', $chemin) ?? $chemin;
     }
 
     /** Une adresse du site : un chemin qui commence par une seule barre, sans hôte ni barre oblique inverse. */

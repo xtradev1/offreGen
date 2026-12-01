@@ -3,7 +3,9 @@
 {% block titre %}{{ offre.titre }} · {{ nom_application }}{% endblock %}
 {% block retour %}<a class="back" href="/">Offres</a>{% endblock %}
 {% block entete %}Offre {{ offre.numero }}{% endblock %}
-{% block ecran_donnees %} data-resume="etat-offre sauvegarde totaux options total-fixe renvoi actions-offre onglets-offre pc-{{ offre.id }}" data-fenetre="carte-client carte-representant carte-objet factures-offre onglets-offre avant-lignes carte-conditions lignes"{% endblock %}
+{% block ecran_donnees %} data-resume="etat-offre sauvegarde totaux options total-fixe renvoi actions-offre onglets-offre suivi-offre pc-{{ offre.id }}" data-fenetre="carte-client carte-representant carte-objet factures-offre onglets-offre suivi-offre avant-lignes carte-conditions lignes"{% endblock %}
+{# « en-suivi » : l'onglet « Suivi » ouvert ; suivi-offres.js la pose et la retire au changement d'onglet. #}
+{% block ecran_classe %}{{ onglet == 'suivi' ? ' en-suivi' }}{% endblock %}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}"><script src="{{ fichier('/js/suivi-offres.js') }}" defer></script>{% if (carte_entreprise ?? false) or not r.tvaDefinie %}<link rel="stylesheet" href="{{ fichier('/css/mise-en-route.css') }}">{% endif %}{% endblock %}
 
 {% block colonne %}{% include '_liste_offres_pc.html.twig' with {liste: liste_pc, courante: offre.id} %}{% endblock %}
@@ -18,6 +20,8 @@
 {% endmacro %}
 
 {% block contenu %}
+  {% include 'suivi/_onglets_offre.html.twig' %}
+  <div id="panneau-offre" data-panneau="offre"{% if onglet == 'suivi' %} hidden{% endif %}>
   {# Tant que le nom, l'adresse ou la TVA de l'entreprise manquent, en tête de chaque offre (lot 15, R23 ; C-1 et P-3 de
      Xavier). « Ajouter mon entreprise » ouvre la mise en route, qui ramène ici. #}
   {% if carte_entreprise ?? false %}<div class="card carte-entreprise"><p><b>Votre entreprise n'est pas sur vos offres.</b></p><a class="btn primary" href="/bienvenue/entreprise?retour={{ ('/offres/' ~ offre.id)|url_encode }}">Ajouter mon entreprise</a></div>{% endif %}
@@ -38,8 +42,6 @@
       {# Sur PC, le document à côté des lignes, qui suit chaque correction (D13). Sans JavaScript, le bouton reste caché. #}
       <button class="btn pc-seul doc-cote" type="button" data-doc-cote="/offres/{{ offre.id }}/document" aria-pressed="false" hidden>Document à côté</button></span>
   </div>
-
-  {% include 'suivi/_onglets_offre.html.twig' with {actif: 'offre'} %}
 
   {# Revue du 2026-11-18 (A13) : des postes dictés au-delà du plafond de l'offre n'y sont pas ; l'artisan le sait. #}
   {% if offre.postes_coupes > 0 %}<p class="alerte warn" role="alert">La dictée comptait {{ offre.postes_coupes }} poste{{ offre.postes_coupes > 1 ? 's' }} de plus que les 300 d'une offre : ils n'y sont pas. Dictez la suite dans une seconde offre.</p>{% endif %}
@@ -95,6 +97,8 @@
   <p class="aide-clavier pc-seul"><kbd>Tab</kbd> champ suivant · <kbd>Entrée</kbd> ligne suivante · <kbd>J</kbd> c'est juste · <kbd>Suppr</kbd> retirer la ligne (avec Annuler) · <kbd>D</kbd> dicter une offre</p>
   {# Les repères 1, 2, 3 du guide, sur une offre dictée, jamais sur une offre d'exemple (chantier onboarding, lot 3). #}
   {% if guide_artisan() and offre.enregistrement_id %}{% include '_guide_artisan.html.twig' with {page: 'offre'} %}{% endif %}
+  </div>
+  {% include 'suivi/_panneau.html.twig' %}
 {% endblock %}
 
 {% block actions %}

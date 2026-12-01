@@ -42,7 +42,7 @@ final class OffreControleur
     }
 
     /** @param array<string, string> $parametres */
-    public function afficher(Request $requete, array $parametres): Response
+    public function afficher(Request $requete, array $parametres, string $onglet = 'offre'): Response
     {
         // Sur PC, la liste des offres en cours reste dans sa colonne (D12) ; le téléphone la cache.
         $portee = new Portee($requete->attributes->getInt('_artisan'));
@@ -51,8 +51,10 @@ final class OffreControleur
         $d = $this->donnees($requete, $parametres);
         $offre = $d['offre'];
         return new Response($this->c->twig()->render('offre.html.twig', $this->avecFactures($requete, $d) + [
-            // Le point de l'onglet « Suivi » (W1, B).
+            // L'onglet ouvert et le panneau « Suivi », dans la même page (Xavier, 2026-12-01 : « ça doit vraiment être switch »).
+            'onglet' => $onglet,
             'etat' => SuiviOffreControleur::etats($this->c, $portee, [$offre], [$offre['id'] => $d['manque'] + $d['doute']])[$offre['id']],
+            ...SuiviOffreControleur::panneau($this->c, $portee, $offre['id']),
             'liste_pc' => ['offres' => $offres, 'totaux' => $totaux, 'a_relire' => $aRelire, 'textes' => AccueilControleur::textes($offres)],
             // La ligne de recherche au bas du tableau, sur PC (maquette 25, E7).
             'catalogue' => LigneControleur::catalogue($this->c, $portee),
@@ -137,7 +139,8 @@ final class OffreControleur
             'partage' => 'Offre n° ' . $offre['numero'] . ' · ' . $offre['titre'],
             'marquer' => $base . '/envoyee',
             'modifier' => $base,
-            'facturer' => $base . '/facturer',
+            // Pas encore acceptée : la fenêtre le dit avant la facture (W6), depuis l'aperçu aussi (recette du 2026-12-01).
+            'facturer' => $base . '/facturer' . ($offre['acceptee_le'] === null ? '/accepter' : ''),
             // Envoyée et inchangée depuis : le geste suivant est de revenir aux offres (analyse des parcours, 2026-11-26).
             'envoyee' => $offre['envoyee_le'] !== null && !($offre['modifiee_le'] !== null && $offre['modifiee_le'] > $offre['envoyee_le']),
             // Sans nom, adresse et TVA, « Envoyer » ouvre la feuille « Votre entreprise d'abord » (lot 15, R25).

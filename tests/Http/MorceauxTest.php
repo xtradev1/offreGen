@@ -152,6 +152,20 @@ final class MorceauxTest extends TestCase
         self::assertNull($r->headers->get(Morceaux::ALLER));
     }
 
+    /**
+     * L'offre et son onglet « Suivi » sont une seule page (Xavier, 2026-12-01 : « ça doit vraiment être switch ») : un
+     * geste de l'offre parti pendant que l'onglet « Suivi » est ouvert revient en morceaux, sans changer de page.
+     */
+    public function testLOngletSuiviEstLeMemeEcranQueLOffre(): void
+    {
+        $r = $this->morceaux("{$this->offre}/lignes/{$this->ligne}", ['quantite' => '20'], 'totaux suivi-offre', [Morceaux::ICI => "{$this->offre}/suivi"]);
+        self::assertNull($r->headers->get(Morceaux::ALLER));
+        self::assertStringContainsString('id="suivi-offre"', (string) $r->getContent());
+        self::assertSame('/offres/12', Morceaux::ecran('/offres/12/suivi'));
+        self::assertSame('/offres/12/apercu', Morceaux::ecran('/offres/12/apercu'));
+        self::assertSame('/factures/12/suivi', Morceaux::ecran('/factures/12/suivi'));
+    }
+
     public function testUnGetRelitDesMorceauxSansRienEcrire(): void
     {
         $r = $this->a->c->noyau()->traiter((function (): Request {

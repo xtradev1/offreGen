@@ -40,9 +40,10 @@ final class ApercuPdfTest extends TestCase
         $page = (string) $r->getContent();
         self::assertMatchesRegularExpression("#<div class=\"pdf-pages\" data-pdf=\"{$this->offre}/pdf\" data-worker=\"/js/vendor/pdfjs-[0-9.]+/pdf\.worker\.min\.js\">#", $page);
         self::assertMatchesRegularExpression('#<script type="module" src="/js/apercu-pdf\.js\?v=[0-9a-f]{12}"></script>#', $page);
-        // Les gestes suivants restent en bas : Modifier, Facturer, et le PDF à télécharger.
+        // Les gestes suivants restent en bas : Modifier, Facturer, et le PDF à télécharger. L'offre pas encore acceptée,
+        // « Facturer » ouvre d'abord la fenêtre qui le dit (W6 ; recette de Xavier, 2026-12-01).
         self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}\">Modifier</a>", $page);
-        self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}/facturer\" data-en-feuille>Facturer</a>", $page);
+        self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}/facturer/accepter\" data-en-feuille>Facturer</a>", $page);
         // « Envoyer » (lot 6, D8) : le lien du PDF, que le partage du téléphone prend en charge.
         self::assertMatchesRegularExpression("#<a class=\"btn primary grand\" href=\"{$this->offre}/pdf\" download=\"Offre-\d+\.pdf\" data-partager#", $page);
         // Sans JavaScript, un lien ouvre le PDF.
@@ -51,7 +52,8 @@ final class ApercuPdfTest extends TestCase
 
     /**
      * Constat 7 de l'analyse des parcours (Xavier, 2026-11-26) : l'offre envoyée, le bouton principal devient « Retour
-     * aux offres » ; « Renvoyer » et « Facturer » restent à côté. Modifiée depuis l'envoi, elle retrouve « Envoyer ».
+     * aux offres » ; « Renvoyer » et « Facturer » restent à côté, et « Modifier » ramène à l'offre (Xavier, 2026-12-01 :
+     * « comment je fais pour revoir mon offre ? »). Modifiée depuis l'envoi, elle retrouve « Envoyer ».
      */
     public function testEnvoyeeLeBoutonPrincipalRameneAuxOffres(): void
     {
@@ -62,8 +64,14 @@ final class ApercuPdfTest extends TestCase
         $barre = $m[1] ?? '';
         self::assertStringContainsString('<a class="btn primary grand" href="/">Retour aux offres</a>', $barre);
         self::assertMatchesRegularExpression("#<a class=\"btn grand\" href=\"{$this->offre}/pdf\" download=\"Offre-\d+\.pdf\" data-partager data-titre=\"[^\"]+\">.*Renvoyer</a>#s", $barre);
-        self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}/facturer\" data-en-feuille>Facturer</a>", $barre);
-        self::assertStringNotContainsString('Modifier', $barre);
+        self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}/facturer/accepter\" data-en-feuille>Facturer</a>", $barre);
+        self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}\">Modifier</a>", $barre);
+
+        // Acceptée, « Facturer » ouvre la facture tout de suite.
+        BaseDeTest::pdo()->exec("UPDATE offre SET acceptee_le = '2026-11-08 09:00:00' WHERE id = $id");
+        $page = (string) $this->a->get($this->offre . '/apercu')->getContent();
+        self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}/facturer\" data-en-feuille>Facturer</a>", $page);
+        BaseDeTest::pdo()->exec("UPDATE offre SET acceptee_le = NULL WHERE id = $id");
         self::assertSame(1, substr_count($barre, 'primary'));
 
         BaseDeTest::pdo()->exec("UPDATE offre SET modifiee_le = '2026-11-07 12:00:00' WHERE id = $id");

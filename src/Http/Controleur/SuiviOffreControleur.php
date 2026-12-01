@@ -93,22 +93,23 @@ final class SuiviOffreControleur
     /** @param array<string, string> $parametres */
     public function suivi(Request $requete, array $parametres): Response
     {
-        $portee = $this->portee($requete);
-        $offre = $this->offre($requete, $parametres);
-        if ($offre['envoyee_le'] === null) {
-            return new RedirectResponse('/offres/' . $offre['id'], 303);
-        }
-        [$totaux, $aRelire] = AccueilControleur::totauxEtARelire($this->c, $portee, [$offre]);
-        $etat = self::etats($this->c, $portee, [$offre], $aRelire)[$offre['id']];
-        $suivi = $this->c->suiviOffres($portee);
-        return new Response($this->c->twig()->render('suivi/offre_suivi.html.twig', [
-            'offre' => $offre,
-            'etat' => $etat,
-            'total' => $totaux[$offre['id']] ?? 0,
-            'historique' => array_map(self::ligneHistorique(...), $suivi->historique($offre['id'])),
-            'pas_envoyee' => $suivi->dernierGesteEst($offre['id'], DepotSuiviOffres::ENVOI),
-            'factures' => $this->c->factures($portee)->deOffre($offre['id']),
-        ]));
+        // L'écran de l'offre, onglet « Suivi » ouvert : les deux panneaux sont dans la même page (Xavier, 2026-12-01).
+        return (new OffreControleur($this->c))->afficher($requete, $parametres, 'suivi');
+    }
+
+    /**
+     * Ce que le panneau « Suivi » montre en plus de l'offre : l'historique, et « Je ne l'ai pas envoyée » tant que l'envoi
+     * est le dernier geste.
+     *
+     * @return array{historique: list<array{texte: string, date: string}>, pas_envoyee: bool}
+     */
+    public static function panneau(Conteneur $c, Portee $portee, int $offreId): array
+    {
+        $suivi = $c->suiviOffres($portee);
+        return [
+            'historique' => array_map(self::ligneHistorique(...), $suivi->historique($offreId)),
+            'pas_envoyee' => $suivi->dernierGesteEst($offreId, DepotSuiviOffres::ENVOI),
+        ];
     }
 
     /**
@@ -268,7 +269,9 @@ final class SuiviOffreControleur
         }
         Flash::dire($requete, 'info', $genre === DepotSuiviOffres::ENVOI ? 'Envoi retiré.' : 'Annulé.');
         $offre = $this->offre($requete, $parametres);
-        return $offre['envoyee_le'] === null ? new RedirectResponse('/offres/' . $offre['id'], 303) : $this->versSuivi($offre);
+        // Depuis le panneau « Suivi » (retour=suivi), on y reste ; « Pas envoyée » du message mène à l'offre.
+        return $offre['envoyee_le'] === null && $requete->request->getString('retour') !== 'suivi'
+            ? new RedirectResponse('/offres/' . $offre['id'], 303) : $this->versSuivi($offre);
     }
 
     /**

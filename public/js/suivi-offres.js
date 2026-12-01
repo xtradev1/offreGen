@@ -4,6 +4,8 @@
 // - « Appeler » compose le numéro ; la fenêtre « Résultat de l'appel » prend la place de la fenêtre pendant l'appel,
 //   l'artisan la trouve à son retour.
 // - Sur une offre acceptée, toucher une ligne ouvre la fenêtre du verrou.
+// - « Offre | Suivi » : les deux panneaux sont dans la page, l'onglet bascule sans recharger (Xavier, 2026-12-01 : « ça
+//   doit vraiment être switch ») ; l'adresse suit, le retour du navigateur revient à l'onglet d'avant.
 // La CSP refuse le JavaScript en ligne : tout passe par ce fichier.
 'use strict';
 
@@ -44,6 +46,37 @@
       if (form.requestSubmit) form.requestSubmit(); else form.submit();
     });
   }, true);
+
+  const SUIVI = /^\/offres\/\d+\/suivi$/;
+  const ongletDe = (chemin) => (SUIVI.test(chemin) ? 'suivi' : 'offre');
+  // L'onglet voulu, posé sur la page : panneaux, onglet allumé, classe de l'écran. Rappelé après chaque morceau reçu, qui
+  // vient d'une page rendue pour l'un ou l'autre onglet.
+  const montrer = (onglet) => {
+    const offre = document.getElementById('panneau-offre');
+    const suivi = document.getElementById('suivi-offre');
+    if (!offre || !suivi) return false;
+    offre.hidden = onglet !== 'offre';
+    suivi.hidden = onglet !== 'suivi';
+    document.querySelectorAll('.onglets-offre a[data-onglet]').forEach((a) => {
+      if (a.dataset.onglet === onglet) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    const ecran = document.querySelector('main.screen');
+    if (ecran) ecran.classList.toggle('en-suivi', onglet === 'suivi');
+    return true;
+  };
+  document.addEventListener('click', (e) => {
+    const lien = e.target.closest && e.target.closest('a[data-onglet]');
+    if (!lien || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const onglet = lien.dataset.onglet;
+    const adresse = new URL(lien.href, window.location.href).pathname;
+    if (!montrer(onglet)) return;
+    e.preventDefault();
+    if (adresse !== window.location.pathname) history.pushState({ onglet }, '', adresse);
+    const barre = document.getElementById('onglets-offre');
+    if (barre && barre.getBoundingClientRect().top <= 0) window.scrollTo(0, 0);
+  });
+  window.addEventListener('popstate', () => { montrer(ongletDe(window.location.pathname)); });
+  document.addEventListener('morceaux-poses', () => { montrer(ongletDe(window.location.pathname)); });
 
   document.addEventListener('click', (e) => {
     const appeler = e.target.closest && e.target.closest('a[data-appeler]');

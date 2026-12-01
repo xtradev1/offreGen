@@ -268,7 +268,9 @@ const fluide = (() => {
     if (n > 0) demandes.set(id, n); else demandes.delete(id);
   });
 
-  const memeEcran = (item) => item.ici.split('?')[0] === window.location.pathname;
+  // L'offre et son onglet « Suivi » sont une seule page (Morceaux::ecran) : un geste fait sur l'une revient sur l'autre.
+  const ecranDe = (chemin) => String(chemin || '').split('?')[0].replace(/^(\/offres\/\d+)\/suivi$/, '$1');
+  const memeEcran = (item) => ecranDe(item.ici) === ecranDe(window.location.pathname);
   // L'offre (ou la facture) d'un geste : celle de son adresse, sinon celle de l'écran où il a été fait.
   const BASE_OFFRE = /^\/(offres|factures)\/\d+/;
   const baseDe = (adresse) => (BASE_OFFRE.exec(String(adresse || '').split('?')[0]) || [null])[0];
@@ -752,6 +754,16 @@ const fluide = (() => {
 
     const geste = gestePourFormulaire(form, bouton);
     if (geste) { e.preventDefault(); geste(); return; }
+
+    // Le panneau « Suivi » de l'offre et ses « Annuler » : la réponse revient en morceaux, l'onglet reste ouvert (Xavier,
+    // 2026-12-01 : « il n'y a pas de rechargement »). Ce que la fenêtre change (verrou, lignes, onglets) suit.
+    const annulerSuivi = form.matches('.snack') && /^\/offres\/\d+\/annuler\/[a-z]+$/.test(action);
+    if (form.closest('#suivi-offre') || annulerSuivi) {
+      e.preventDefault();
+      envoyer(form, { bouton, morceaux: liste(ecran().dataset.fenetre) });
+      if (annulerSuivi) { form.remove(); messages.empiler(); }
+      return;
+    }
 
     // Liste des offres : archiver ou supprimer en glissant ; la carte part, « Annuler » à elle.
     const carte = form.closest('.glisse[data-glisse]');

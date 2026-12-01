@@ -71,13 +71,58 @@ final class SuiviOffreGestesTest extends TestCase
         self::assertStringContainsString('>Pas envoyée</button>', $page);
         // Les onglets « Offre | Suivi ».
         self::assertStringContainsString('<nav class="onglets-offre"', $page);
-        self::assertStringContainsString('href="' . $this->offre . '/suivi">Suivi</a>', $page);
+        self::assertStringContainsString('href="' . $this->offre . '/suivi" data-onglet="suivi">Suivi', $page);
     }
 
-    public function testUneOffreJamaisEnvoyeeNAPasDOnglets(): void
+    /**
+     * Les onglets sont là avant l'envoi aussi (Xavier, 2026-12-01 : « je vois pas l'onglet Suivi ») ; « Suivi » dit que
+     * le suivi commence à l'envoi et y mène.
+     */
+    public function testUneOffreJamaisEnvoyeeALesOngletsEtMeneALEnvoi(): void
     {
-        self::assertStringNotContainsString('<nav class="onglets-offre"', $this->page($this->offre));
-        self::assertSame(303, $this->a->get($this->offre . '/suivi')->getStatusCode());
+        $page = $this->page($this->offre);
+        self::assertStringContainsString('<nav class="onglets-offre"', $page);
+        $suivi = $this->page($this->offre . '/suivi');
+        self::assertStringContainsString('Le suivi commence quand vous envoyez l', $suivi);
+        // Le bouton du bas mène à l'envoi ; le panneau n'en ajoute pas un second.
+        self::assertSame(1, substr_count($suivi, 'class="btn primary grand"'));
+        self::assertStringNotContainsString('Renvoyer l\'offre', $suivi);
+        self::assertStringNotContainsString('Réactualiser', $suivi);
+    }
+
+    /**
+     * Une seule page, deux panneaux (Xavier, 2026-12-01 : « ça doit vraiment être switch ») : /offres/N ouvre « Offre »,
+     * /offres/N/suivi ouvre « Suivi » ; l'autre panneau est dans la page, caché.
+     */
+    public function testLesDeuxPanneauxSontDansLaMemePage(): void
+    {
+        $this->envoyer();
+        $offre = $this->page($this->offre);
+        self::assertStringContainsString('<div id="panneau-offre" data-panneau="offre">', $offre);
+        self::assertStringContainsString('<section class="suivi" id="suivi-offre" data-panneau="suivi" hidden>', $offre);
+        self::assertStringContainsString('<a href="' . $this->offre . '" data-onglet="offre" aria-current="page">Offre</a>', $offre);
+
+        $suivi = $this->page($this->offre . '/suivi');
+        self::assertStringContainsString('<div id="panneau-offre" data-panneau="offre" hidden>', $suivi);
+        self::assertStringContainsString('<section class="suivi" id="suivi-offre" data-panneau="suivi">', $suivi);
+        self::assertStringContainsString('data-onglet="suivi" aria-current="page"', $suivi);
+        self::assertStringContainsString('<main class="screen en-suivi"', $suivi);
+        // Les lignes de l'offre y sont aussi : le changement d'onglet ne demande rien au serveur.
+        self::assertStringContainsString('id="lignes"', $suivi);
+        self::assertStringContainsString('>Voir l\'offre</a>', $suivi);
+    }
+
+    /** « Je ne l'ai pas envoyée » depuis le panneau « Suivi » y reste ; « Pas envoyée » du message mène à l'offre. */
+    public function testPasEnvoyeeDepuisLeSuiviResteDansLeSuivi(): void
+    {
+        $this->envoyer();
+        $this->page($this->offre . '/suivi');
+        $r = $this->a->post($this->offre . '/annuler/envoi', ['retour' => 'suivi']);
+        self::assertSame($this->offre . '/suivi', $r->headers->get('Location'));
+        self::assertNull($this->enBase()['envoyee_le']);
+        $this->envoyer();
+        $this->page($this->offre);
+        self::assertSame($this->offre, $this->a->post($this->offre . '/annuler/envoi', [])->headers->get('Location'));
     }
 
     public function testPasEnvoyeeRendLEtatDAvant(): void

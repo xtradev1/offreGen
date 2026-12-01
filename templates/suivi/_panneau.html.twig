@@ -1,0 +1,54 @@
+{# Le panneau « Suivi » de l'écran de l'offre (SPEC, point 8) : où elle en est, la réponse du client, la relance, le renvoi,
+   l'historique. Dans la même page que l'offre (Xavier, 2026-12-01 : « ça doit vraiment être switch ») : caché tant que
+   l'onglet « Offre » est ouvert. Ses gestes partent par fluide.js et reviennent en morceaux, sans recharger. #}
+{% set id = offre.id %}
+<section class="suivi" id="suivi-offre" data-panneau="suivi"{% if onglet != 'suivi' %} hidden{% endif %}>
+  <div class="suivi-tete">
+    <b>{{ offre.titre }}</b>
+    <span>{% if offre.client_nom %}{{ offre.client_nom }} · {% endif %}{{ totaux.ttc|chf }}</span>
+  </div>
+  <p class="suivi-etat"><span class="status {{ etat.classe }}">{{ etat.pastille }}</span><span>{{ etat.phrase }}</span></p>
+
+  {% if not offre.envoyee_le and not etat.close %}
+    {# Pas encore envoyée : le suivi commence à l'envoi (Xavier, 2026-12-01 : « à quel moment c'est envoyé ? »). Le
+       bouton du bas y mène déjà (« Générer l'offre », « Relire ») : pas de second bouton principal ici. #}
+    <p class="suivi-aide">Le suivi commence quand vous envoyez l'offre depuis son PDF («&nbsp;Générer l'offre&nbsp;», puis «&nbsp;Envoyer&nbsp;»). Dicta vous rappelle ensuite de la relancer.</p>
+  {% endif %}
+
+  {% if etat.enAttente %}
+    <a class="btn grand{{ etat.cle == 'a_relancer' ? ' primary' }}" href="/offres/{{ id }}/relancer" data-en-feuille>Relancer</a>
+    <div class="suivi-reponse">
+      <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="acceptee">
+        <button class="btn grand accepter" type="submit">Acceptée</button></form>
+      <a class="btn grand" href="/offres/{{ id }}/refus" data-en-feuille>Refusée</a>
+    </div>
+  {% endif %}
+
+  <div class="suivi-liens">
+    {# Revenir à l'offre pour la relire ou la changer, sans passer par le PDF (Xavier, 2026-12-01 : « comment je fais pour
+       revoir mon offre ? »). #}
+    <a class="btn" href="/offres/{{ id }}" data-onglet="offre">Voir l'offre</a>
+    {% if offre.envoyee_le %}<a class="btn" href="/offres/{{ id }}/apercu">Renvoyer l'offre</a>{% endif %}
+    {% if etat.cle in ['refusee', 'classee', 'acceptee'] %}
+      <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="attente">
+        <button class="btn" type="submit">Remettre en attente</button></form>
+    {% endif %}
+  </div>
+  <div class="suivi-autres">
+    {% if pas_envoyee %}
+      <form method="post" action="/offres/{{ id }}/annuler/envoi"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="retour" value="suivi"><button class="lien" type="submit">Je ne l'ai pas envoyée</button></form>
+    {% endif %}
+    {% if etat.enAttente %}
+      <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="classee"><button class="lien" type="submit">Classer sans réponse</button></form>
+    {% endif %}
+    {% if offre.envoyee_le and etat.cle != 'acceptee' %}
+      <form method="post" action="/offres/{{ id }}/reactualiser"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lien" type="submit">Réactualiser l'offre</button></form>
+    {% endif %}
+  </div>
+
+  {% if historique is not empty %}
+    <h2 class="suivi-h">Historique</h2>
+    <ol class="historique">{% for h in historique %}<li><span>{{ h.texte }}</span><time>{{ h.date }}</time></li>{% endfor %}</ol>
+  {% endif %}
+  {% if factures is not empty %}<p class="suivi-factures">{% for f in factures %}<a class="etiquette facture{% if f.statut == 'annulee' %} annulee{% endif %}" href="/factures/{{ f.id }}{{ f.statut != 'brouillon' ? '/apercu' }}">{{ f.numero ? 'Facture ' ~ f.numero : 'Brouillon de facture' }}</a>{% endfor %}</p>{% endif %}
+</section>
