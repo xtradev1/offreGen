@@ -121,11 +121,11 @@ final class DepotEtapes
         return is_string($v) ? self::depuisBase($v) : null;
     }
 
-    /** Vrai tant que la dictée n'a que sa réception (et l'envoi du téléphone) : le traitement n'a pas commencé. */
+    /** Vrai tant que la dictée n'a que son arrivée (transfert, réception, envoi du téléphone) : le traitement n'a pas commencé. */
     public function seulementReception(int $enregistrementId): bool
     {
         return (int) $this->base->valeur(
-            "SELECT COUNT(*) FROM dictee_etape WHERE enregistrement_id = :e AND rejeu_id IS NULL AND etape NOT IN ('reception', 'envoi')",
+            "SELECT COUNT(*) FROM dictee_etape WHERE enregistrement_id = :e AND rejeu_id IS NULL AND etape NOT IN ('transfert', 'reception', 'envoi')",
             ['e' => $enregistrementId],
         ) === 0;
     }

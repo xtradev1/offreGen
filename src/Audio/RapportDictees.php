@@ -11,15 +11,18 @@ namespace OffreGen\Audio;
  *
  * @phpstan-type Dictee array{id: int, uuid: string, artisan_id: int, recu_le: string, pret_le: string|null, statut: string, tentatives: int, taille: int, type_mime: string, navigateur: string|null, origine: string|null, duree_ms: int|null, offre_id: int|null}
  * @phpstan-type Etape array{enregistrement_id: int, etape: string, tentative: int, processus: string, debut: string, fin: string|null, duree_ms: int|null, issue: string, erreur: string|null, modele: string|null, jetons_envoyes: int|null, jetons_recus: int|null, premier_octet_ms: int|null}
- * @phpstan-type Ligne array{dictee: Dictee, colonnes: array<string, int|null>, detail: array<string, int>, jetons: array<string, array{int, int}>, total: int|null, hors: int|null, essais: int, accroc: bool, modele_ia: string|null, modele_transcription: string|null, lentes: list<string>}
+ * @phpstan-type Ligne array{dictee: Dictee, colonnes: array<string, int|null>, detail: array<string, int>, jetons: array<string, array{int, int}>, total: int|null, hors: int|null, essais: int, accroc: bool, modele_ia: string|null, modele_transcription: string|null, lentes: list<string>, debit: int|null, reseau_lent: bool}
  * @phpstan-type Stat array{n: int, mediane: float|null, centile90: int|null, max: int|null, max_id: int|null}
+ * @phpstan-type StatDebit array{n: int, mediane: float|null, centile10: int|null, min: int|null, min_id: int|null}
+ * @phpstan-type Statistiques array{colonnes: array<string, Stat>, par_jetons: array<string, Stat>, debit: StatDebit}
  */
 final class RapportDictees
 {
     /** Les colonnes de la liste et les étapes qu'elles additionnent (tentatives comprises). */
     public const COLONNES = [
-        // L'envoi du téléphone et sa réception au serveur : la dictée arrive.
-        'envoi' => ['envoi', 'reception'],
+        // La dictée arrive : l'attente du téléphone, le transfert et la réception au serveur. Ils se chevauchent : la
+        // colonne garde la plus longue des deux mesures (ligne()), jamais leur somme.
+        'envoi' => ['envoi', 'transfert', 'reception'],
         'attente' => ['attente', 'reprise'],
         'transcription' => ['mesure', 'conversion', 'transcription_envoi', 'transcription'],
         'extraction' => ['ia_extraction'],
@@ -37,11 +40,14 @@ final class RapportDictees
     public const APPELS = ['extraction' => 'ia_extraction', 'pieces' => 'ia_pieces', 'options' => 'ia_options'];
 
     /** Les étapes dans l'ordre du CSV. */
-    public const ETAPES = ['envoi', 'reception', 'attente', 'reprise', 'mesure', 'conversion', 'transcription_envoi', 'transcription',
+    public const ETAPES = ['envoi', 'transfert', 'reception', 'attente', 'reprise', 'mesure', 'conversion', 'transcription_envoi', 'transcription',
         'ia_extraction', 'ia_pieces', 'ia_options', 'ecriture'];
 
     /** Une durée n'est marquée que si elle dépasse aussi cette valeur : 40 ms contre 15 ms ne dit rien. */
     public const SEUIL_MARQUE_MS = 1000;
+
+    /** Au-delà, l'envoi est lent : le téléphone affiche « Réseau lent » au même seuil (app.js, chantier envoi-reseau-faible). */
+    public const SEUIL_RESEAU_LENT_MS = 3000;
 
     /**
      * @param list<Dictee> $dictees
@@ -100,6 +106,13 @@ final class RapportDictees
             $presentes = array_intersect_key($detail, array_flip($noms));
             $colonnes[$colonne] = $presentes === [] ? null : array_sum($presentes);
         }
+        // L'attente du téléphone (jusqu'à la réponse) contient le transfert et la réception ; avant le chantier
+        // envoi-reseau-faible, la réception contenait le transfert et l'envoi finissait trop tôt sur iPhone. Dans les deux
+        // cas, la plus longue des deux mesures est l'attente réelle.
+        $arrivee = isset($detail['transfert']) || isset($detail['reception']) ? ($detail['transfert'] ?? 0) + ($detail['reception'] ?? 0) : null;
+        $colonnes['envoi'] = $arrivee === null && !isset($detail['envoi']) ? null : max($detail['envoi'] ?? 0, $arrivee ?? 0);
+        // Ko/s : la taille sur le temps que le fichier a mis à arriver au serveur.
+        $debit = ($detail['transfert'] ?? 0) > 0 ? (int) round($d['taille'] * 1000 / 1024 / $detail['transfert']) : null;
         $total = $debut === null ? null : self::ecart($debut, (string) $fin);
         // Hors étapes : ce que le total contient sans qu'aucune étape le mesure (lecture du catalogue, temps entre deux passages).
         $hors = $total === null ? null : max(0, $total - array_sum(array_filter($colonnes, static fn (?int $v): bool => $v !== null)));
@@ -107,7 +120,8 @@ final class RapportDictees
         // compte toutes ses tentatives, une dictée prête en a une de plus que ses échecs).
         $essais = $essais > 0 ? $essais : ($d['statut'] === 'echec' ? max(1, $d['tentatives']) : $d['tentatives'] + 1);
         return ['dictee' => $d, 'colonnes' => $colonnes, 'detail' => $detail, 'jetons' => $jetons, 'total' => $total, 'hors' => $hors, 'essais' => $essais,
-            'accroc' => $accroc, 'modele_ia' => $modeleIa, 'modele_transcription' => $modeleTranscription, 'lentes' => []];
+            'accroc' => $accroc, 'modele_ia' => $modeleIa, 'modele_transcription' => $modeleTranscription, 'lentes' => [], 'debit' => $debit,
+            'reseau_lent' => ($colonnes['envoi'] ?? 0) > self::SEUIL_RESEAU_LENT_MS];
     }
 
     /**
@@ -116,7 +130,7 @@ final class RapportDictees
      * cause qu'un appel long avec peu.
      *
      * @param list<Ligne> $lignes
-     * @return array{colonnes: array<string, Stat>, par_jetons: array<string, Stat>}
+     * @return Statistiques
      */
     public static function statistiques(array $lignes): array
     {
@@ -142,14 +156,41 @@ final class RapportDictees
             }
             $parJetons[$colonne] = self::stat($valeurs);
         }
-        return ['colonnes' => $colonnes, 'par_jetons' => $parJetons];
+        $debits = [];
+        foreach ($lignes as $l) {
+            if ($l['debit'] !== null) {
+                $debits[$l['dictee']['id']] = $l['debit'];
+            }
+        }
+        return ['colonnes' => $colonnes, 'par_jetons' => $parJetons, 'debit' => self::statDebit($debits)];
+    }
+
+    /**
+     * Le débit se lit par le bas (chantier envoi-reseau-faible) : la médiane, le 10e centile (10 % des envois sont plus
+     * lents) et le plus lent, avec sa dictée.
+     *
+     * @param array<int, int> $valeurs débit par dictée, Ko/s
+     * @return StatDebit
+     */
+    public static function statDebit(array $valeurs): array
+    {
+        if ($valeurs === []) {
+            return ['n' => 0, 'mediane' => null, 'centile10' => null, 'min' => null, 'min_id' => null];
+        }
+        $triees = array_values($valeurs);
+        sort($triees);
+        $n = count($triees);
+        $mediane = $n % 2 === 1 ? (float) $triees[intdiv($n, 2)] : ($triees[$n / 2 - 1] + $triees[$n / 2]) / 2.0;
+        $min = min($valeurs);
+        return ['n' => $n, 'mediane' => $mediane, 'centile10' => $triees[max(0, (int) ceil(0.1 * $n) - 1)], 'min' => $min,
+            'min_id' => (int) array_search($min, $valeurs, true)];
     }
 
     /**
      * Une durée plus de deux fois la médiane de sa colonne, et au-delà de SEUIL_MARQUE_MS, est marquée (D2 de Xavier).
      *
      * @param list<Ligne> $lignes
-     * @param array{colonnes: array<string, Stat>, par_jetons: array<string, Stat>} $stats
+     * @param Statistiques $stats
      * @return list<Ligne>
      */
     public static function marquer(array $lignes, array $stats): array
@@ -187,7 +228,7 @@ final class RapportDictees
     }
 
     public const NOMS_ETAPES = [
-        'envoi' => 'Envoi', 'reception' => 'Réception', 'attente' => 'Attente', 'reprise' => 'Reprise', 'mesure' => 'Mesure',
+        'envoi' => 'Envoi', 'transfert' => 'Transfert', 'reception' => 'Réception', 'attente' => 'Attente', 'reprise' => 'Reprise', 'mesure' => 'Mesure',
         'conversion' => 'Conversion', 'transcription_envoi' => 'Transcription, envoi', 'transcription' => 'Transcription',
         'ia_extraction' => 'IA, extraction', 'ia_pieces' => 'IA, pièces', 'ia_options' => 'IA, options', 'ecriture' => 'Écriture',
         'erreur' => 'Erreur',
@@ -201,7 +242,7 @@ final class RapportDictees
 
     /** Famille de couleur de chaque étape sur la frise (palette validée, MAQUETTE-chronometre.html). */
     private const FAMILLES = [
-        'envoi' => 'f1', 'reception' => 'f1', 'mesure' => 'f2', 'conversion' => 'f2', 'transcription_envoi' => 'f2', 'transcription' => 'f2',
+        'envoi' => 'f1', 'transfert' => 'f1', 'reception' => 'f1', 'mesure' => 'f2', 'conversion' => 'f2', 'transcription_envoi' => 'f2', 'transcription' => 'f2',
         'ia_extraction' => 'f3', 'ia_pieces' => 'f3', 'ia_options' => 'f3', 'ecriture' => 'f4', 'attente' => 'fa', 'reprise' => 'fa',
     ];
 

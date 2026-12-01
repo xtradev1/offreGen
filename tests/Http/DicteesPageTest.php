@@ -88,6 +88,32 @@ final class DicteesPageTest extends TestCase
             [$b[$colonnes['recue']], $b[$colonnes['tentatives']], $b[$colonnes['ia_extraction_ms']], $b[$colonnes['reprise_ms']], $b[$colonnes['lentes']]]);
     }
 
+    /** Chantier envoi-reseau-faible : le transfert mesuré donne le débit, à l'écran et au CSV ; un envoi lent est signalé. */
+    public function testLeDebitEtLeReseauLentSAffichentEtPartentAuCsv(): void
+    {
+        $a = $this->jeu->enregistrement['a'];
+        BaseDeTest::pdo()->exec('UPDATE enregistrement SET taille = ' . (401 * 1024) . " WHERE id = $a");
+        (new DepotEtapes($this->jeu->base))->ajouter($a, null, 1, 'transfert', 'web',
+            new \DateTimeImmutable('2026-11-24 09:59:30', new \DateTimeZone('UTC')), new \DateTimeImmutable('2026-11-24 10:00:00', new \DateTimeZone('UTC')));
+        $n = $this->admin();
+
+        $page = (string) $n->get('/admin/dictees')->getContent();
+        self::assertStringContainsString('<th class="n">Débit</th>', $page);
+        $liste = explode('Dictées</h2>', $page)[1] ?? '';
+        self::assertMatchesRegularExpression('#<td class="n lent">13&nbsp;Ko/s<small class="sous-info">réseau lent</small></td>#', $liste, 'la cellule, pas la phrase des statistiques');
+        self::assertStringNotContainsString('&amp;nbsp;', $page);
+        $rapport = (string) $n->get('/admin/dictees/' . $a)->getContent();
+        self::assertStringContainsString('<dd>13&nbsp;Ko/s, réseau lent</dd>', $rapport);
+        self::assertStringContainsString('réseau lent', $page);
+        self::assertStringContainsString('Débit d\'envoi', $page);
+
+        $texte = (string) $n->get('/admin/dictees.csv')->getContent();
+        $lignes = array_map(static fn (string $l): array => str_getcsv($l, ';', '"', ''), explode("\n", trim(substr($texte, 3))));
+        $colonnes = array_flip(array_map('strval', $lignes[0]));
+        $ligneA = array_values(array_filter($lignes, static fn (array $l): bool => ($l[0] ?? '') === '2026-11-24 11:00:00'))[0];
+        self::assertSame(['30000', '13'], [$ligneA[$colonnes['transfert_ms']], $ligneA[$colonnes['debit_ko_s']]]);
+    }
+
     /** Revue sécurité : une valeur qu'Excel prendrait pour une formule sort précédée d'une apostrophe. */
     public function testLeCsvNeutraliseLesFormules(): void
     {

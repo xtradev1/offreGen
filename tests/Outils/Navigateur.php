@@ -34,9 +34,11 @@ final class Navigateur
      * @param array<string, string|array<array-key, mixed>> $champs sans _csrf, il est repris de la dernière page ; un tableau comme p[0][choix]
      * @param array<string, UploadedFile|list<UploadedFile>> $fichiers une liste comme suite[] (dictée continuée)
      * @param array<string, string> $entetes
+     * @param array<string, float|string> $serveur variables du serveur posées telles quelles (REQUEST_TIME_FLOAT, OFFREGEN_DEBUT_SCRIPT)
      */
-    public function post(string $chemin, array $champs, array $fichiers = [], bool $avecJeton = true, bool $json = false, array $entetes = []): Response
+    public function post(string $chemin, array $champs, array $fichiers = [], bool $avecJeton = true, bool $json = false, array $entetes = [], array $serveur = []): Response
     {
+        $variables = $serveur;
         if ($avecJeton && !isset($champs['_csrf'])) {
             $champs['_csrf'] = $this->jeton();
         }
@@ -47,7 +49,7 @@ final class Navigateur
             $serveur['HTTP_' . strtoupper(str_replace('-', '_', $nom))] = $valeur;
         }
         $page = $this->dernierePage;
-        $reponse = $this->envoyer(Request::create($chemin, 'POST', $champs, files: $fichiers, server: $serveur));
+        $reponse = $this->envoyer(Request::create($chemin, 'POST', $champs, files: $fichiers, server: $variables + $serveur));
         // Des morceaux ne sont pas une page : le jeton de la page affichée reste celui du formulaire suivant.
         if ($json || $entetes !== []) {
             // Le JSON n'a pas de formulaire : le jeton de la page affichée reste valable, comme dans le navigateur.

@@ -112,8 +112,9 @@ final class EnregistrementControleur
     }
 
     /**
-     * D6 de Xavier (2026-11-24) : le téléphone envoie, après coup, la durée de l'envoi du fichier qu'il a mesurée. Une
-     * seule fois par dictée ; ses heures se déduisent du début de la réception, jamais de l'horloge du téléphone.
+     * D6 de Xavier (2026-11-24) : le téléphone envoie, après coup, l'attente qu'il a mesurée, du début de l'envoi à la
+     * réponse du serveur (chantier envoi-reseau-faible : avant, jusqu'à la fin de l'envoi vue par le navigateur, que Safari
+     * annonce trop tôt). Une seule fois par dictée ; elle finit avec la réception, jamais à l'heure du téléphone.
      *
      * @param array<string, string> $parametres
      */
@@ -126,7 +127,7 @@ final class EnregistrementControleur
         }
         $etapes = $this->c->etapes();
         if ($etapes->debutDe($e['id'], 'envoi') === null) {
-            $fin = $etapes->debutDe($e['id'], 'reception') ?? Dates::depuisBase($e['recu_le']);
+            $fin = $etapes->finReception($e['id']) ?? Dates::depuisBase($e['recu_le']);
             $etapes->ajouter($e['id'], null, 1, 'envoi', Chronometre::TELEPHONE, $fin->modify("-$ms milliseconds"), $fin);
         }
         return new Response('', 204);

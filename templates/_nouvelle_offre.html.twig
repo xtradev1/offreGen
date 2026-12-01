@@ -53,6 +53,9 @@
       <span><b data-anneau-part>0&nbsp;%</b><small data-anneau-reste></small></span>
     </div>
     {% include '_etapes.html.twig' with {etapes: etapes_depart} %}
+    {# Chantier envoi-reseau-faible (Xavier, 2026-12-01) : l'envoi dure plus de 3 s. app.js l'affiche et le cache à la
+       réponse du serveur ; la seconde phrase seulement si la dictée est vraiment gardée sur le téléphone. #}
+    <p class="alerte warn" role="status" data-reseau-lent hidden><b>Réseau lent&nbsp;: l'envoi peut durer un peu plus longtemps.</b> <span data-reseau-lent-garde>Votre dictée est gardée sur ce téléphone.</span></p>
     {# L'audio au serveur, la préparation continue sans l'écran (Xavier, 2026-11-26 : « un bouton avec écrit mettre en
        arrière-plan pour travailler sur autre chose »). app.js ferme la fenêtre, garde le suivi et annonce l'offre prête
        par un bandeau. Caché pendant l'envoi, et sur la page Import, qui n'a pas de fenêtre. Après un échec : « Fermer ». #}

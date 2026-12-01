@@ -42,10 +42,13 @@ final class ChronoEnvoiTest extends TestCase
         return $n;
     }
 
-    /** @param array<string, string> $champs */
-    private function importer(Navigateur $n, array $champs): string
+    /**
+     * @param array<string, string> $champs
+     * @param array<string, float> $serveur
+     */
+    private function importer(Navigateur $n, array $champs, array $serveur = []): string
     {
-        $r = $n->post('/import', $champs, ['audio' => $this->dossiers->envoi('visite.m4a')], entetes: ['User-Agent' => self::SAFARI]);
+        $r = $n->post('/import', $champs, ['audio' => $this->dossiers->envoi('visite.m4a')], entetes: ['User-Agent' => self::SAFARI], serveur: $serveur);
         self::assertSame(303, $r->getStatusCode(), (string) $r->getContent());
         return basename((string) $r->headers->get('Location'));
     }
@@ -102,7 +105,44 @@ final class ChronoEnvoiTest extends TestCase
         $etapes = $this->etapes($uuid);
         self::assertSame(['envoi', 'reception'], array_column($etapes, 'etape'));
         self::assertSame(['telephone', 3800], [$etapes[0]['processus'], $etapes[0]['duree_ms']]);
-        self::assertSame($etapes[1]['debut'], $etapes[0]['fin'], 'l\'envoi finit où la réception commence');
+        // Chantier envoi-reseau-faible : le téléphone mesure jusqu'à la réponse, qui part à la fin de la réception.
+        self::assertSame($etapes[1]['fin'], $etapes[0]['fin'], 'l\'envoi finit avec la réception');
+    }
+
+    /**
+     * Chantier envoi-reseau-faible (lot 1) : PHP lit le corps de la requête avant de lancer le script. De l'arrivée de la
+     * requête (REQUEST_TIME_FLOAT) au début du script, c'est le transfert du fichier ; ensuite, le travail du serveur.
+     * Dictée 86 du test : 30 s de « réception » dont 0,1 s de travail.
+     */
+    public function testLeTransfertEtLaReceptionSontSepares(): void
+    {
+        $n = $this->navigateur();
+        $maintenant = microtime(true);
+        $uuid = $this->importer($n, ['origine' => 'micro'], ['REQUEST_TIME_FLOAT' => $maintenant - 5.0, 'OFFREGEN_DEBUT_SCRIPT' => $maintenant - 0.2]);
+
+        $etapes = $this->etapes($uuid);
+        self::assertSame([['transfert', 'web'], ['reception', 'web']], array_map(static fn (array $e): array => [$e['etape'], $e['processus']], $etapes));
+        self::assertEqualsWithDelta(4800, $etapes[0]['duree_ms'], 2, 'transfert : de l\'arrivée de la requête au début du script');
+        self::assertGreaterThanOrEqual(200, $etapes[1]['duree_ms']);
+        self::assertLessThan(3000, $etapes[1]['duree_ms'], 'réception : le travail du serveur seulement');
+        self::assertSame($etapes[1]['debut'], $etapes[0]['fin'], 'la réception commence où le transfert finit');
+
+        $n->get("/enregistrements/$uuid");
+        self::assertSame(204, $n->post("/enregistrements/$uuid/envoi", ['envoi_ms' => '5100', '_csrf' => $n->jeton()])->getStatusCode());
+        $etapes = $this->etapes($uuid);
+        self::assertSame(['envoi', 'transfert', 'reception'], array_column($etapes, 'etape'));
+        self::assertSame($etapes[2]['fin'], $etapes[0]['fin'], 'l\'attente du téléphone finit avec la réponse');
+        // Le traitement n'a pas commencé : le chronomètre notera l'attente depuis la fin de la réception (Chronometre).
+        $id = (int) $this->dictee($uuid)['id'];
+        self::assertTrue(Monde::conteneur(env: $this->dossiers->env())->etapes()->seulementReception($id));
+    }
+
+    /** Une heure de début du script avant l'arrivée de la requête ne veut rien dire : la réception seule, comme avant. */
+    public function testDesHeuresIncoherentesDonnentLaReceptionSeule(): void
+    {
+        $maintenant = microtime(true);
+        $uuid = $this->importer($this->navigateur(), [], ['REQUEST_TIME_FLOAT' => $maintenant - 0.2, 'OFFREGEN_DEBUT_SCRIPT' => $maintenant - 5.0]);
+        self::assertSame(['reception'], array_column($this->etapes($uuid), 'etape'));
     }
 
     public function testSansJetonLEnvoiEstRefuse(): void

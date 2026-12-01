@@ -5,6 +5,10 @@ declare(strict_types=1);
 use OffreGen\Http\Conteneur;
 use Symfony\Component\HttpFoundation\Request;
 
+// Chronomètre des dictées (chantier envoi-reseau-faible) : PHP a déjà lu tout le corps de la requête quand cette ligne
+// s'exécute. De REQUEST_TIME_FLOAT à cette heure, c'est le transfert du fichier ; ensuite, le travail du serveur.
+$_SERVER['OFFREGEN_DEBUT_SCRIPT'] = microtime(true);
+
 // Serveur intégré de PHP en développement : un fichier statique autorisé est servi tel quel,
 // comme le fait public/.htaccess chez l'hébergeur.
 if (PHP_SAPI === 'cli-server') {

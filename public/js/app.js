@@ -612,8 +612,11 @@ function nouvelleOffre() {
   garder.addEventListener('click', (e) => { if (fichiers.length > 1) { e.preventDefault(); telecharger(fichiers); } });
   // Chronomètre des dictées (sous-chantier 31) : la durée de la dictée vue par le téléphone ; 0 si elle est inconnue.
   let dureeAudioMs = 0;
-  // Après l'envoi, la durée de l'envoi du fichier part par un petit message (D6 de Xavier, 2026-11-24). Seule la durée
-  // compte : le serveur n'utilise jamais l'horloge du téléphone.
+  // Après l'envoi, l'attente part par un petit message (D6 de Xavier, 2026-11-24) : du début de l'envoi à la réponse du
+  // serveur (chantier envoi-reseau-faible ; la fin de l'envoi vue par xhr.upload arrive trop tôt sur iPhone : 14 s
+  // annoncées pour 30 s réelles, dictée 86 du test). Seule la durée compte : le serveur n'utilise jamais l'horloge du
+  // téléphone.
+  const SEUIL_RESEAU_LENT_MS = 3000; // RapportDictees::SEUIL_RESEAU_LENT_MS
   const signalerEnvoi = (uuid, ms) => {
     const f = new FormData();
     f.append('_csrf', form.querySelector('input[name=_csrf]').value);
@@ -646,10 +649,16 @@ function nouvelleOffre() {
     const xhr = new XMLHttpRequest();
     let signe = 0;
     let debutEnvoi = 0;
-    let finEnvoi = 0;
     xhr.open('POST', '/import');
     xhr.upload.addEventListener('loadstart', () => { debutEnvoi = performance.now(); });
-    xhr.upload.addEventListener('load', () => { finEnvoi = performance.now(); });
+    // « Réseau lent » (Xavier, 2026-12-01) : l'envoi dure plus de 3 s, l'artisan sait que l'attente vient du réseau. Sur
+    // le temps écoulé : Safari ne dit rien du réseau et sa progression de l'envoi ment. Même seuil que la page des dictées.
+    const lent = el('[data-reseau-lent]');
+    lent.hidden = true;
+    // « Gardée sur ce téléphone » : vrai pour un fichier choisi, et pour une dictée dont la copie est à l'abri.
+    el('[data-reseau-lent-garde]').hidden = duMicro && !copieAbri;
+    const minuterieLent = setTimeout(() => { lent.hidden = false; }, SEUIL_RESEAU_LENT_MS);
+    xhr.addEventListener('loadend', () => { clearTimeout(minuterieLent); lent.hidden = true; });
     xhr.upload.addEventListener('progress', (e) => {
       // Signe de vie : un autre onglet ne propose pas une dictée en cours d'envoi.
       if (cle && Date.now() - signe > 5000) { signe = Date.now(); abri.modifier(cle, { vu: signe }); }
@@ -663,6 +672,7 @@ function nouvelleOffre() {
     tenir(cle);
     xhr.addEventListener('loadend', lacher);
     xhr.addEventListener('load', () => {
+      const finEnvoi = performance.now();
       // Le serveur répond par une redirection vers la page de préparation, que XHR suit. L'envoi est
       // fait : l'audio est au serveur, la fenêtre peut se fermer. Les étapes suivantes avancent ici.
       if (xhr.status === 200 && xhr.responseURL.includes('/enregistrements/')) {

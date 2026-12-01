@@ -10,6 +10,7 @@
     <div><dt>Compte</dt><dd>n°&nbsp;{{ d.artisan_id }}</dd></div>
     <div><dt>Audio</dt><dd>{{ d.duree_ms|duree_ms }}</dd></div>
     <div><dt>Taille, format</dt><dd>{{ (d.taille / 1024)|round }}&nbsp;Ko, {{ d.type_mime }}</dd></div>
+    <div><dt>Débit d'envoi</dt><dd>{% if ligne.debit is null %}non mesuré{% else %}{{ ligne.debit }}&nbsp;Ko/s{% endif %}{% if ligne.reseau_lent %}, réseau lent{% endif %}</dd></div>
     <div><dt>Navigateur</dt><dd>{{ ligne.navigateur }}</dd></div>
     <div><dt>Origine</dt><dd>{{ d.origine ?? '-' }}</dd></div>
     <div><dt>Total</dt><dd>{{ ligne.total|duree_ms }}, {{ ligne.essais }} tentative{{ ligne.essais > 1 ? 's' : '' }}</dd></div>

@@ -36,6 +36,9 @@
       </tbody>
     </table>
   </div>
+  {# Chantier envoi-reseau-faible : le débit se lit par le bas. #}
+  {% set sd = stats.debit %}
+  <p class="dictees-debit">{% if sd.n > 0 %}Débit d'envoi, sur {{ sd.n }} dictée{{ sd.n > 1 ? 's' : '' }} mesurée{{ sd.n > 1 ? 's' : '' }}&nbsp;: médiane {{ sd.mediane|round }}&nbsp;Ko/s, 10&nbsp;% des envois sous {{ sd.centile10 }}&nbsp;Ko/s, le plus lent <a href="/admin/dictees/{{ sd.min_id }}">{{ sd.min }}&nbsp;Ko/s</a>.{% else %}Débit d'envoi&nbsp;: aucune dictée mesurée dans cette période (mesure en service depuis le 2 décembre 2026).{% endif %}</p>
 
   <h2 class="dictees-titre">Dictées{% if pages > 1 %}, page {{ page_n }} sur {{ pages }}{% endif %}</h2>
   {% if lignes is empty %}
@@ -46,7 +49,7 @@
         <thead><tr>
           <th>Reçue</th><th class="n">Offre</th><th>Audio</th><th class="n">Total</th>
           {% for colonne, libelle in colonnes %}<th class="n">{{ libelle }}</th>{% endfor %}
-          <th class="n">Hors étapes</th><th class="n">Tent.</th>
+          <th class="n">Débit</th><th class="n">Hors étapes</th><th class="n">Tent.</th>
         </tr></thead>
         <tbody>
           {% for l in lignes %}
@@ -59,6 +62,7 @@
                 {% set v = l.colonnes[colonne] %}
                 <td class="n{% if colonne in l.lentes %} lent{% endif %}"{% if colonne in l.lentes %} title="plus de deux fois la médiane ({{ (stats.colonnes[colonne].mediane|round)|duree_ms }})"{% endif %}>{{ v|duree_ms }}{% if colonne in l.lentes %}&nbsp;▲{% endif %}</td>
               {% endfor %}
+              <td class="n{% if l.reseau_lent %} lent{% endif %}">{% if l.debit is null %}-{% else %}{{ l.debit }}&nbsp;Ko/s{% endif %}{% if l.reseau_lent %}<small class="sous-info">réseau lent</small>{% endif %}</td>
               <td class="n">{{ l.hors|duree_ms }}</td>
               <td class="n">{{ l.essais }}</td>
             </tr>
@@ -71,12 +75,12 @@
         <li><a href="/admin/dictees/{{ l.dictee.id }}">
           <span class="dc-haut"><span>{% if l.dictee.offre_id %}Offre {{ l.dictee.offre_id }}, {% endif %}{{ l.dictee.recu_le|date_locale }}</span><b>{{ l.total|duree_ms }}</b></span>
           <svg class="barre-parts" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true">{% for p in l.parts %}<rect class="c-{{ p.colonne }}" x="{{ p.x }}" y="0" width="{{ p.largeur }}" height="12"/>{% endfor %}</svg>
-          <span class="dc-bas">{{ l.navigateur }}, {{ l.dictee.duree_ms|duree_ms }} d'audio{% if l.essais > 1 %}, {{ l.essais }} tentatives{% endif %}</span>
+          <span class="dc-bas">{{ l.navigateur }}, {{ l.dictee.duree_ms|duree_ms }} d'audio{% if l.debit is not null %}, {{ l.debit }}&nbsp;Ko/s{% endif %}{% if l.reseau_lent %}, réseau lent{% endif %}{% if l.essais > 1 %}, {{ l.essais }} tentatives{% endif %}</span>
           {% if l.pire %}<span class="dc-lent">▲ {{ libelles[l.pire] }}&nbsp;: {{ l.colonnes[l.pire]|duree_ms }}</span>{% endif %}
         </a></li>
       {% endfor %}
     </ul>
-    <p class="muted petit">Envoi : envoi du téléphone et réception au serveur. Attente : avant traitement et reprise après une panne. Transcription : mesure, conversion, envoi à Infomaniak et attente du texte. Le rapport de chaque dictée les sépare. « - » : étape absente.</p>
+    <p class="muted petit">Envoi : l'attente du téléphone, de l'envoi à la réponse du serveur, ou l'arrivée au serveur si elle est plus longue (avant le 2 décembre 2026, la plus longue des deux mesures). Débit : la taille sur le temps de transfert au serveur ; réseau lent : envoi de plus de 3&nbsp;s. Attente : avant traitement et reprise après une panne. Transcription : mesure, conversion, envoi à Infomaniak et attente du texte. Le rapport de chaque dictée les sépare. « - » : étape absente.</p>
     {% if pages > 1 %}
       <nav class="dictees-pages" aria-label="Pages">
         {% if page_n > 1 %}<a class="btn" href="?{{ {du: criteres.du, au: criteres.au, filtre: criteres.filtre, page: page_n - 1}|url_encode }}">Plus récentes</a>{% endif %}

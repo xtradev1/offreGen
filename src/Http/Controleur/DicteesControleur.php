@@ -67,7 +67,7 @@ final class DicteesControleur
                 $entetes[] = $etape . '_jetons_recus';
             }
         }
-        array_push($entetes, 'hors_etapes_ms', 'total_ms', 'lentes', 'modele_ia', 'modele_transcription');
+        array_push($entetes, 'hors_etapes_ms', 'total_ms', 'debit_ko_s', 'lentes', 'modele_ia', 'modele_transcription');
         fputcsv($sortie, $entetes, ';', '"', '');
         foreach ($lignes as $l) {
             $d = $l['dictee'];
@@ -80,7 +80,7 @@ final class DicteesControleur
                     $ligne[] = $l['jetons'][$etape][1] ?? null;
                 }
             }
-            array_push($ligne, $l['hors'], $l['total'], implode(' ', $l['lentes']), $l['modele_ia'], $l['modele_transcription']);
+            array_push($ligne, $l['hors'], $l['total'], $l['debit'], implode(' ', $l['lentes']), $l['modele_ia'], $l['modele_transcription']);
             fputcsv($sortie, array_map(self::cellule(...), $ligne), ';', '"', '');
         }
         rewind($sortie);

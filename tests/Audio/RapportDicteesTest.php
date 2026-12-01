@@ -124,4 +124,57 @@ final class RapportDicteesTest extends TestCase
         self::assertSame('reprise', $blocs[1]['reprise']['etape'] ?? null);
         self::assertSame(['ecriture'], array_column($blocs[1]['lignes'], 'etape'));
     }
+
+    /**
+     * Chantier envoi-reseau-faible : la dictée 86 du test, mesurée avant le chantier. L'envoi du téléphone (14,4 s, fin
+     * annoncée trop tôt par Safari) et la réception (30,2 s, transfert compris) se chevauchent : la colonne garde la plus
+     * longue, pas leur somme (44,6 s). Sans transfert mesuré, pas de débit.
+     */
+    public function testLaColonneEnvoiNAdditionnePlusDeuxMesuresQuiSeChevauchent(): void
+    {
+        [$l] = RapportDictees::lignes([self::dictee(86)], [
+            self::etape(86, 'envoi', '2026-12-01 18:10:00.000', '2026-12-01 18:10:14.408'),
+            self::etape(86, 'reception', '2026-12-01 18:10:14.408', '2026-12-01 18:10:44.611'),
+        ]);
+        self::assertSame(30203, $l['colonnes']['envoi']);
+        self::assertNull($l['debit']);
+        self::assertTrue($l['reseau_lent']);
+    }
+
+    /** Une dictée mesurée par le chantier : l'attente du téléphone, le transfert, le débit (401 Ko en 30 s : 13 Ko/s). */
+    public function testUneDicteeNouvelleDonneSonAttenteEtSonDebit(): void
+    {
+        $lente = ['taille' => 401 * 1024] + self::dictee(1);
+        $rapide = ['taille' => 82000] + self::dictee(2);
+        $lignes = RapportDictees::lignes([$lente, $rapide], [
+            self::etape(1, 'envoi', '2026-12-02 10:00:00.000', '2026-12-02 10:00:31.000'),
+            self::etape(1, 'transfert', '2026-12-02 10:00:00.500', '2026-12-02 10:00:30.500'),
+            self::etape(1, 'reception', '2026-12-02 10:00:30.500', '2026-12-02 10:00:31.000'),
+            self::etape(2, 'envoi', '2026-12-02 11:00:00.000', '2026-12-02 11:00:00.150'),
+            self::etape(2, 'transfert', '2026-12-02 11:00:00.030', '2026-12-02 11:00:00.080'),
+            self::etape(2, 'reception', '2026-12-02 11:00:00.080', '2026-12-02 11:00:00.140'),
+        ]);
+        self::assertSame([31000, 150], [$lignes[0]['colonnes']['envoi'], $lignes[1]['colonnes']['envoi']]);
+        self::assertSame([13, 1602], [$lignes[0]['debit'], $lignes[1]['debit']]);
+        self::assertSame([true, false], [$lignes[0]['reseau_lent'], $lignes[1]['reseau_lent']]);
+        // Un téléphone resté sur l'ancien app.js annonce une attente trop courte : le serveur la rattrape.
+        [$cache] = RapportDictees::lignes([self::dictee(3)], [
+            self::etape(3, 'envoi', '2026-12-02 12:00:00.000', '2026-12-02 12:00:08.000'),
+            self::etape(3, 'transfert', '2026-12-02 12:00:00.000', '2026-12-02 12:00:14.000'),
+            self::etape(3, 'reception', '2026-12-02 12:00:14.000', '2026-12-02 12:00:14.100'),
+        ]);
+        self::assertSame(14100, $cache['colonnes']['envoi']);
+    }
+
+    /** Le débit se lit par le bas : la médiane, les 10 % les plus lents et le plus lent. */
+    public function testLesStatistiquesDuDebitRegardentLesPlusLents(): void
+    {
+        self::assertSame(['n' => 4, 'mediane' => 424.0, 'centile10' => 13, 'min' => 13, 'min_id' => 1],
+            RapportDictees::statDebit([1 => 13, 2 => 1602, 3 => 800, 4 => 48]));
+        self::assertSame(['n' => 0, 'mediane' => null, 'centile10' => null, 'min' => null, 'min_id' => null], RapportDictees::statDebit([]));
+        $lignes = RapportDictees::lignes([['taille' => 401 * 1024] + self::dictee(1), self::dictee(2)], [
+            self::etape(1, 'transfert', '2026-12-02 10:00:00.000', '2026-12-02 10:00:30.000'),
+        ]);
+        self::assertSame(1, RapportDictees::statistiques($lignes)['debit']['n'], 'une dictée sans transfert ne compte pas');
+    }
 }

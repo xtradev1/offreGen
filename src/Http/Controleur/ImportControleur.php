@@ -128,16 +128,30 @@ final class ImportControleur
     }
 
     /**
-     * L'étape « réception » du chronomètre : de l'arrivée de la requête à la réponse. Sa durée vient de l'horloge du
-     * processus (REQUEST_TIME_FLOAT), ses heures de l'horloge de l'application. Jamais bloquante pour l'import.
+     * Les étapes « transfert » et « réception » du chronomètre. Transfert : de l'arrivée de la requête (REQUEST_TIME_FLOAT)
+     * au début du script (OFFREGEN_DEBUT_SCRIPT, public/index.php), le temps que le fichier arrive. Réception : du début
+     * du script à la réponse. Sans heure de début du script, une seule réception, de l'arrivée à la réponse, comme avant
+     * le chantier envoi-reseau-faible. Durées de l'horloge du processus, heures de l'horloge de l'application. Jamais
+     * bloquant pour l'import.
      */
     private function noterReception(Request $requete, int $enregistrementId): void
     {
         try {
+            $maintenant = microtime(true);
             $arrivee = $requete->server->get('REQUEST_TIME_FLOAT');
-            $ms = is_float($arrivee) ? max(0, (int) round((microtime(true) - $arrivee) * 1000)) : 0;
+            $debutScript = $requete->server->get('OFFREGEN_DEBUT_SCRIPT');
             $fin = $this->c->horloge()->now();
-            $this->c->etapes()->ajouter($enregistrementId, null, 1, 'reception', Chronometre::WEB, $fin->modify("-$ms milliseconds"), $fin);
+            $etapes = $this->c->etapes();
+            if (is_float($arrivee) && is_float($debutScript) && $debutScript >= $arrivee && $debutScript <= $maintenant) {
+                $transfert = (int) round(($debutScript - $arrivee) * 1000);
+                $reception = (int) round(($maintenant - $debutScript) * 1000);
+                $debutReception = $fin->modify("-$reception milliseconds");
+                $etapes->ajouter($enregistrementId, null, 1, 'transfert', Chronometre::WEB, $debutReception->modify("-$transfert milliseconds"), $debutReception);
+                $etapes->ajouter($enregistrementId, null, 1, 'reception', Chronometre::WEB, $debutReception, $fin);
+                return;
+            }
+            $ms = is_float($arrivee) ? max(0, (int) round(($maintenant - $arrivee) * 1000)) : 0;
+            $etapes->ajouter($enregistrementId, null, 1, 'reception', Chronometre::WEB, $fin->modify("-$ms milliseconds"), $fin);
         } catch (\Throwable $e) {
             $this->c->journal()->warning('offreGen, chronomètre de la réception : ' . $e::class);
         }
