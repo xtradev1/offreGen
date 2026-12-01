@@ -18,6 +18,7 @@ use OffreGen\Http\Controleur\ConditionsControleur;
 use OffreGen\Http\Controleur\LigneCatalogueControleur;
 use OffreGen\Http\Controleur\LigneControleur;
 use OffreGen\Http\Controleur\ReglagesControleur;
+use OffreGen\Http\Controleur\RegistreControleur;
 use OffreGen\Http\Controleur\ReglagesCourrielsControleur;
 use OffreGen\Http\Arrivee;
 use OffreGen\Http\Controleur\ConnexionControleur;
@@ -129,6 +130,9 @@ return static function (Conteneur $c): array {
         new Route('offre_entete', '/offres/{id}/modifier', ['GET'], static fn (Request $r, array $p): Response => (new OffreControleur($c))->entete($r, $p), Route::ARTISAN),
         new Route('offre_entete_enregistrer', '/offres/{id}/modifier', ['POST'], static fn (Request $r, array $p): Response => (new OffreControleur($c))->modifierEntete($r, $p), Route::ARTISAN),
         // Rabais sous le sous-total (chantier 2026-11-21_lignes-conditions, D4 B) : un nouveau, puis chacun par sa place.
+        // La TVA de l'entreprise, choisie depuis une offre (lot 15, R24).
+        new Route('offre_tva', '/offres/{id}/tva', ['GET'], static fn (Request $r, array $p): Response => (new OffreControleur($c))->tva($r, $p), Route::ARTISAN),
+        new Route('offre_tva_enregistrer', '/offres/{id}/tva', ['POST'], static fn (Request $r, array $p): Response => (new OffreControleur($c))->enregistrerTva($r, $p), Route::ARTISAN),
         new Route('offre_rabais', '/offres/{id}/rabais', ['GET'], static fn (Request $r, array $p): Response => (new RabaisControleur($c))->fenetre($r, $p), Route::ARTISAN),
         new Route('offre_rabais_ajouter', '/offres/{id}/rabais', ['POST'], static fn (Request $r, array $p): Response => (new RabaisControleur($c))->enregistrer($r, $p), Route::ARTISAN),
         new Route('offre_rabais_voir', '/offres/{id}/rabais/{rang}', ['GET'], static fn (Request $r, array $p): Response => (new RabaisControleur($c))->fenetre($r, $p), Route::ARTISAN),
@@ -230,6 +234,9 @@ return static function (Conteneur $c): array {
         new Route('reglages', '/reglages', ['GET'], static fn (Request $r): Response => $reglages()->afficher($r), Route::ARTISAN),
         new Route('reglages_enregistrer', '/reglages', ['POST'], static fn (Request $r): Response => $reglages()->enregistrer($r), Route::ARTISAN),
         new Route('bienvenue_passer', '/bienvenue/passer', ['POST'], static fn (Request $r): Response => $reglages()->passer($r), Route::ARTISAN),
+        // L'étape 1 de la mise en route par le registre du commerce (lot 15, R19 et R20).
+        new Route('bienvenue_registre', '/bienvenue/entreprise/registre', ['POST'], static fn (Request $r): Response => $reglages()->reprendre($r), Route::ARTISAN),
+        new Route('registre_recherche', '/registre/recherche', ['GET'], static fn (Request $r): Response => (new RegistreControleur($c))->recherche($r), Route::ARTISAN),
     ];
     // Administration (docs/plans/2026-11-19_admin-comptes/PLAN-lot-A.md) : 404 pour qui n'a pas le rôle.
     $routes[] = new Route('admin', '/admin', ['GET'], static fn (Request $r): Response => $admin()->accueil($r), Route::EQUIPE);

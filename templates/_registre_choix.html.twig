@@ -1,0 +1,7 @@
+{# Une entreprise trouvée au registre du commerce (lot 15, R19) : la toucher la reprend (ReglagesControleur::reprendre).
+   registre.js fabrique les mêmes éléments pour les résultats qui arrivent pendant la frappe. Variable : e (versJson). #}
+<form method="post" action="/bienvenue/entreprise/registre">
+  <input type="hidden" name="_csrf" value="{{ csrf() }}">
+  {% for k in ['nom', 'ide', 'rue', 'numero', 'npa', 'localite'] %}<input type="hidden" name="{{ k }}" value="{{ e[k] }}">{% endfor %}
+  <button type="submit"><b>{{ e.nom }}</b><br><span class="muted petit">{{ e.lieu }}</span></button>
+</form>

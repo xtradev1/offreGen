@@ -637,6 +637,7 @@ final class EcransTest extends TestCase
     public function testDocumentSignaleCeQuiManque(): void
     {
         BaseDeTest::pdo()->exec("UPDATE ligne SET prix_centimes = 0 WHERE id = {$this->ligne}");
+        Jeu::sansAdresse($this->jeu->a);
         $doc = $this->page("{$this->offre}/document");
         self::assertStringContainsString('1 ligne sans prix', $doc);
         self::assertStringContainsString('Client à compléter', $doc);

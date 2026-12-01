@@ -216,40 +216,100 @@
   "texte": "La corbeille retire une ligne ; « Annuler » la remet."
  },
  {
-  "id": "e.ent.titre",
+  "id": "e.ent.sous.cherche",
   "ecran": "Artisan · mise en route de l'essai",
   "lecteur": "artisan",
-  "texte": "Votre entreprise"
+  "texte": "Trouvez-la dans le registre du commerce : Dicta reprend son nom et son adresse."
  },
  {
-  "id": "e.ent.sous",
+  "id": "e.ent.sous.repris",
   "ecran": "Artisan · mise en route de l'essai",
   "lecteur": "artisan",
-  "texte": "Elle figure sur chaque offre et chaque facture."
+  "texte": "Repris du registre du commerce. Corrigez l'adresse si vos offres doivent en porter une autre."
  },
  {
-  "id": "e.iban",
+  "id": "e.ent.sous.main",
   "ecran": "Artisan · mise en route de l'essai",
   "lecteur": "artisan",
-  "texte": "Pour la QR-facture. Vous pouvez l'ajouter plus tard."
+  "texte": "Tapez le nom et l'adresse de votre entreprise."
  },
  {
-  "id": "e.tva.titre",
+  "id": "e.ent.chercher",
   "ecran": "Artisan · mise en route de l'essai",
   "lecteur": "artisan",
-  "texte": "La TVA"
+  "texte": "Chercher"
  },
  {
-  "id": "e.tva.sous",
+  "id": "e.ent.aucune",
   "ecran": "Artisan · mise en route de l'essai",
   "lecteur": "artisan",
-  "texte": "Touchez votre taux. Il s'applique à chaque offre."
+  "texte": "Aucune entreprise de ce nom au registre."
  },
  {
-  "id": "e.tva.non",
+  "id": "e.ent.source",
   "ecran": "Artisan · mise en route de l'essai",
   "lecteur": "artisan",
-  "texte": "Non assujetti"
+  "texte": "Source : registre du commerce (Zefix)"
+ },
+ {
+  "id": "e.ent.absente",
+  "ecran": "Artisan · mise en route de l'essai",
+  "lecteur": "artisan",
+  "texte": "Elle n'est pas au registre"
+ },
+ {
+  "id": "e.ent.loi",
+  "ecran": "Artisan · mise en route de l'essai",
+  "lecteur": "artisan",
+  "texte": "Tel qu'il est inscrit au registre : la loi le demande sur vos offres."
+ },
+ {
+  "id": "e.ent.autre",
+  "ecran": "Artisan · mise en route de l'essai",
+  "lecteur": "artisan",
+  "texte": "Ce n'est pas la bonne : chercher à nouveau"
+ },
+ {
+  "id": "e.ent.rechercher",
+  "ecran": "Artisan · mise en route de l'essai",
+  "lecteur": "artisan",
+  "texte": "Chercher à nouveau dans le registre"
+ },
+ {
+  "id": "e.ent.panne",
+  "ecran": "Artisan · mise en route de l'essai",
+  "lecteur": "artisan",
+  "texte": "Le registre du commerce ne répond pas : remplissez les champs vous-même."
+ },
+ {
+  "id": "e.joindre.sous",
+  "ecran": "Artisan · mise en route de l'essai",
+  "lecteur": "artisan",
+  "texte": "Ces coordonnées figurent sur vos offres."
+ },
+ {
+  "id": "e.cat.sous",
+  "ecran": "Artisan · mise en route de l'essai",
+  "lecteur": "artisan",
+  "texte": "Vos anciennes offres en PDF : Dicta y lit vos produits et vos prix."
+ },
+ {
+  "id": "e.cat.importer",
+  "ecran": "Artisan · mise en route de l'essai",
+  "lecteur": "artisan",
+  "texte": "Importer mes anciennes offres"
+ },
+ {
+  "id": "e.cat.plus_tard",
+  "ecran": "Artisan · mise en route de l'essai",
+  "lecteur": "artisan",
+  "texte": "Plus tard : menu Plus, « Importer d'anciennes offres »."
+ },
+ {
+  "id": "e.plus_tard",
+  "ecran": "Artisan · mise en route de l'essai",
+  "lecteur": "artisan",
+  "texte": "Plus tard"
  },
  {
   "id": "e.logo.titre",
@@ -330,24 +390,6 @@
   "texte": "Fermer"
  },
  {
-  "id": "e.prix.titre",
-  "ecran": "Artisan · mise en route de l'essai",
-  "lecteur": "artisan",
-  "texte": "Vos prix"
- },
- {
-  "id": "e.prix.sous",
-  "ecran": "Artisan · mise en route de l'essai",
-  "lecteur": "artisan",
-  "texte": "Les produits de la démo sont gardés, sans prix. Pour chacun, Dicta propose le prix de la démo : gardez-le ou mettez le vôtre."
- },
- {
-  "id": "e.passer",
-  "ecran": "Artisan · mise en route de l'essai",
-  "lecteur": "artisan",
-  "texte": "Passer le guide"
- },
- {
   "id": "e.fin.titre",
   "ecran": "Artisan · mise en route de l'essai",
   "lecteur": "artisan",
@@ -361,27 +403,27 @@
  },
  {
   "id": "w.titre",
-  "ecran": "Artisan · avant l'envoi",
+  "ecran": "Artisan · envoi sans les données de base",
   "lecteur": "artisan",
-  "texte": "Votre offre porte encore « {entreprise} »"
+  "texte": "Votre entreprise d'abord"
  },
  {
   "id": "w.texte",
-  "ecran": "Artisan · avant l'envoi",
+  "ecran": "Artisan · envoi sans les données de base",
   "lecteur": "artisan",
-  "texte": "Votre client verra ce nom. Complétez votre entreprise avant d'envoyer, ou envoyez tel quel."
+  "texte": "Ajoutez le nom, l'adresse et la TVA de votre entreprise, puis envoyez."
  },
  {
   "id": "w.b1",
-  "ecran": "Artisan · avant l'envoi",
+  "ecran": "Artisan · envoi sans les données de base",
   "lecteur": "artisan",
-  "texte": "Compléter mon entreprise"
+  "texte": "Ajouter mon entreprise"
  },
  {
   "id": "w.b2",
-  "ecran": "Artisan · avant l'envoi",
+  "ecran": "Artisan · envoi sans les données de base",
   "lecteur": "artisan",
-  "texte": "Envoyer quand même"
+  "texte": "Revenir à l'aperçu"
  },
  {
   "id": "k.titre",

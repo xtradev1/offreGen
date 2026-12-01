@@ -44,6 +44,8 @@ final readonly class Reglages
         public PhrasesLettre $lettre = new PhrasesLettre(),
         public int $escomptePourDixMille = 0,
         public int $escompteJours = 0,
+        // Faux : l'artisan n'a pas encore choisi sa TVA (lot 15, R24). Le taux vaut alors 0 pour le calcul, et l'offre le dit.
+        public bool $tvaDefinie = true,
     ) {
     }
 
@@ -59,7 +61,15 @@ final readonly class Reglages
     {
         return new self($this->entreprise, $this->tvaPourDixMille, $this->arrondiCinqCentimes, $this->adresse, $this->telephone,
             $this->courrielContact, $this->ide, $c->validiteJours, $c->paiementType, $c->paiementJours, $c->paiementAcomptes,
-            $this->iban, $this->contactNom, $this->lettre, $c->escomptePourDixMille, $c->escompteJours);
+            $this->iban, $this->contactNom, $this->lettre, $c->escomptePourDixMille, $c->escompteJours, $this->tvaDefinie);
+    }
+
+    /** Les mêmes réglages, à ce taux de TVA, désormais défini (« + TVA » de l'offre, R24). */
+    public function avecTva(int $taux): self
+    {
+        return new self($this->entreprise, $taux, $this->arrondiCinqCentimes, $this->adresse, $this->telephone,
+            $this->courrielContact, $this->ide, $this->validiteJours, $this->paiementType, $this->paiementJours, $this->paiementAcomptes,
+            $this->iban, $this->contactNom, $this->lettre, $this->escomptePourDixMille, $this->escompteJours, true);
     }
 
     /**
@@ -113,7 +123,7 @@ final readonly class Reglages
      * Le formulaire de l'écran Réglages ; SaisieRefusee si un champ est faux.
      *
      * @param array<string, string> $champs entreprise, contact_nom, adresse_rue, adresse_numero, adresse_npa, adresse_localite,
-     *        adresse_pays, telephone, courriel_contact, ide, iban, tva,
+     *        adresse_pays, telephone, courriel_contact, ide, iban, tva (vide : pas encore définie, R24),
      *        validite_choix et validite_jours, paiement_type, paiement_jours_choix et paiement_jours,
      *        paiement_acomptes_choix et paiement_acomptes, escompte_pourcent et escompte_jours (voir
      *        Conditions::depuisSaisie). Les phrases de Lettre : voir PhrasesLettre::depuisSaisie.
@@ -149,7 +159,8 @@ final readonly class Reglages
         if ($iban === null) {
             $erreurs['iban'] = "Un IBAN suisse, par exemple CH93\u{00A0}0076\u{00A0}2011\u{00A0}6238\u{00A0}5295\u{00A0}7.";
         }
-        $taux = preg_match('/^\d{1,4}$/', $c('tva')) === 1 ? (int) $c('tva') : -1;
+        $definie = $c('tva') !== '';
+        $taux = !$definie ? 0 : (preg_match('/^\d{1,4}$/', $c('tva')) === 1 ? (int) $c('tva') : -1);
         if (!in_array($taux, self::TAUX_PERMIS, true)) {
             $erreurs['tva'] = 'Choisissez un taux de TVA.';
         }
@@ -160,7 +171,7 @@ final readonly class Reglages
         if ($nom === null || $adresse === null || $ide === null || $iban === null || $conditions === null || $lettre === null || $erreurs !== []) {
             throw new SaisieRefusee($erreurs);
         }
-        return (new self($nom, $taux, $arrondi, $adresse, $telephone, $courriel, $ide, iban: $iban, contactNom: $contact, lettre: $lettre))->avecConditions($conditions);
+        return (new self($nom, $taux, $arrondi, $adresse, $telephone, $courriel, $ide, iban: $iban, contactNom: $contact, lettre: $lettre, tvaDefinie: $definie))->avecConditions($conditions);
     }
 
     /** « che 123 456 789 tva » donne « CHE-123.456.789 » ; vide reste vide ; null si ce n'est pas un IDE. */

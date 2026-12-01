@@ -2,7 +2,10 @@
 <div class="card">
   <div class="champ">
     <label for="entreprise">Nom</label>
-    <input id="entreprise" name="entreprise" value="{{ champs.entreprise }}" maxlength="190" required autocomplete="organization"{{ f.invalide(erreurs, 'entreprise') }}>
+    {# Repris du registre du commerce (lot 15, R20) : nom et IDE figés ; la recherche à nouveau, ou la saisie à la main. #}
+    <input id="entreprise" name="entreprise" value="{{ champs.entreprise }}" maxlength="190"{% if registre %} readonly{% else %} required autocomplete="organization"{% endif %}{{ f.invalide(erreurs, 'entreprise') }}>
+    {% if registre %}<span class="muted petit">{{ texte('e.ent.loi') }}</span>
+      <a class="lien" href="/bienvenue/entreprise?chercher=1&amp;retour={{ '/reglages/entreprise'|url_encode }}">{{ texte('e.ent.autre') }}</a>{% endif %}
     {{ f.erreur(erreurs, 'entreprise') }}
   </div>
   <div class="champ">
@@ -20,15 +23,15 @@
       {{ f.erreur(erreurs, 'telephone') }}
     </div>
     <div class="champ">
-      <label for="ide">Numéro IDE{% if not champs.ide and champs.tva != '0' %} <span class="badge manque">à compléter</span>{% endif %}</label>
-      <input id="ide" name="ide" value="{{ champs.ide }}" placeholder="CHE-123.456.789" autocomplete="off"{% if not champs.ide and champs.tva != '0' %} class="manque"{% endif %}{{ f.invalide(erreurs, 'ide') }}>
+      <label for="ide">Numéro IDE{% if not champs.ide and champs.tva not in ['0', ''] %} <span class="badge manque">à compléter</span>{% endif %}</label>
+      <input id="ide" name="ide" value="{{ champs.ide }}" placeholder="CHE-123.456.789" autocomplete="off"{% if not champs.ide and champs.tva not in ['0', ''] %} class="manque"{% endif %}{% if registre %} readonly{% endif %}{{ f.invalide(erreurs, 'ide') }}>
       {{ f.erreur(erreurs, 'ide') }}
     </div>
   </div>
   <div class="champ">
     <label for="iban">IBAN{% if not champs.iban %} <span class="badge manque">à compléter</span>{% endif %}</label>
     <input id="iban" name="iban" value="{{ champs.iban }}" placeholder="CH93 0076 2011 6238 5295 7" autocomplete="off" spellcheck="false"{% if not champs.iban %} class="manque"{% endif %}{{ f.invalide(erreurs, 'iban') }}>
-    <span class="muted petit">{% if assistant %}{{ texte('e.iban') }}{% else %}Pour la section de paiement de vos factures (QR-facture). Un IBAN suisse ou liechtensteinois.{% endif %}</span>
+    <span class="muted petit">Pour la section de paiement de vos factures (QR-facture). Un IBAN suisse ou liechtensteinois.</span>
     {{ f.erreur(erreurs, 'iban') }}
   </div>
   <div class="champ">

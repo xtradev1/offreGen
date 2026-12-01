@@ -1,0 +1,265 @@
+{
+  "head" : {
+    "vars" : [
+      "o",
+      "nom",
+      "rue",
+      "npa",
+      "localite",
+      "ide",
+      "score"
+    ]
+  },
+  "results" : {
+    "bindings" : [
+      {
+        "o" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/1752951"
+        },
+        "nom" : {
+          "type" : "literal",
+          "value" : "MoreLegant, titulaire Morel"
+        },
+        "rue" : {
+          "type" : "literal",
+          "value" : "Route de Lausanne 341"
+        },
+        "npa" : {
+          "type" : "literal",
+          "value" : "1293"
+        },
+        "localite" : {
+          "type" : "literal",
+          "value" : "Bellevue"
+        },
+        "ide" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/1752951/UID/CHE224766915"
+        },
+        "score" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#double",
+          "type" : "literal",
+          "value" : "14.399394989013672"
+        }
+      },
+      {
+        "o" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/1405683"
+        },
+        "nom" : {
+          "type" : "literal",
+          "value" : "Morelius GmbH"
+        },
+        "rue" : {
+          "type" : "literal",
+          "value" : "Gasometerstrasse 27"
+        },
+        "npa" : {
+          "type" : "literal",
+          "value" : "8005"
+        },
+        "localite" : {
+          "type" : "literal",
+          "value" : "Zürich"
+        },
+        "ide" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/1405683/UID/CHE475121836"
+        },
+        "score" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#double",
+          "type" : "literal",
+          "value" : "10.604257583618164"
+        }
+      },
+      {
+        "o" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/1558802"
+        },
+        "nom" : {
+          "type" : "literal",
+          "value" : "Morelife Novak"
+        },
+        "rue" : {
+          "type" : "literal",
+          "value" : "Breitestrasse 65"
+        },
+        "npa" : {
+          "type" : "literal",
+          "value" : "8400"
+        },
+        "localite" : {
+          "type" : "literal",
+          "value" : "Winterthur"
+        },
+        "ide" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/1558802/UID/CHE269145951"
+        },
+        "score" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#double",
+          "type" : "literal",
+          "value" : "9.582761764526367"
+        }
+      },
+      {
+        "o" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/1471641"
+        },
+        "nom" : {
+          "type" : "literal",
+          "value" : "Moreleil AG"
+        },
+        "rue" : {
+          "type" : "literal",
+          "value" : "Haldenstrasse 1"
+        },
+        "npa" : {
+          "type" : "literal",
+          "value" : "6340"
+        },
+        "localite" : {
+          "type" : "literal",
+          "value" : "Baar"
+        },
+        "ide" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/1471641/UID/CHE490913425"
+        },
+        "score" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#double",
+          "type" : "literal",
+          "value" : "9.582761764526367"
+        }
+      },
+      {
+        "o" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/1462735"
+        },
+        "nom" : {
+          "type" : "literal",
+          "value" : "Swiss Morels Sàrl"
+        },
+        "rue" : {
+          "type" : "literal",
+          "value" : "c/o Paul Yerly\nRoute de l'Eglise 11"
+        },
+        "npa" : {
+          "type" : "literal",
+          "value" : "1681"
+        },
+        "localite" : {
+          "type" : "literal",
+          "value" : "Billens"
+        },
+        "ide" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/1462735/UID/CHE133587676"
+        },
+        "score" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#double",
+          "type" : "literal",
+          "value" : "8.789907455444336"
+        }
+      },
+      {
+        "o" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/122312"
+        },
+        "nom" : {
+          "type" : "literal",
+          "value" : "Morelisse Elektro AG"
+        },
+        "rue" : {
+          "type" : "literal",
+          "value" : "Herawisweg 40"
+        },
+        "npa" : {
+          "type" : "literal",
+          "value" : "7203"
+        },
+        "localite" : {
+          "type" : "literal",
+          "value" : "Trimmis"
+        },
+        "ide" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/122312/UID/CHE101347122"
+        },
+        "score" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#double",
+          "type" : "literal",
+          "value" : "8.789907455444336"
+        }
+      },
+      {
+        "o" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/441476"
+        },
+        "nom" : {
+          "type" : "literal",
+          "value" : "morell.tv Film & Fernsehproduktion GmbH"
+        },
+        "rue" : {
+          "type" : "literal",
+          "value" : "Gartenstrasse 16"
+        },
+        "npa" : {
+          "type" : "literal",
+          "value" : "8803"
+        },
+        "localite" : {
+          "type" : "literal",
+          "value" : "Rüschlikon"
+        },
+        "ide" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/441476/UID/CHE104868618"
+        },
+        "score" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#double",
+          "type" : "literal",
+          "value" : "8.391059875488281"
+        }
+      },
+      {
+        "o" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/1585666"
+        },
+        "nom" : {
+          "type" : "literal",
+          "value" : "Morel.L Sàrl en liquidation"
+        },
+        "rue" : {
+          "type" : "literal",
+          "value" : "Chemin du Giziaux 4"
+        },
+        "npa" : {
+          "type" : "literal",
+          "value" : "1066"
+        },
+        "localite" : {
+          "type" : "literal",
+          "value" : "Epalinges"
+        },
+        "ide" : {
+          "type" : "uri",
+          "value" : "https://register.ld.admin.ch/zefix/company/1585666/UID/CHE281743146"
+        },
+        "score" : {
+          "datatype" : "http://www.w3.org/2001/XMLSchema#double",
+          "type" : "literal",
+          "value" : "8.118224143981934"
+        }
+      }
+    ]
+  }
+}

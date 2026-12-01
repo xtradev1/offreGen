@@ -75,6 +75,13 @@ Jamais pour la production.
 - `.env` de production : `ADRESSES=swisstopo`. Sans cette ligne, le registre factice répond : aucune suggestion, aucune vérification, la saisie marche quand même.
 - Le serveur doit pouvoir joindre `https://api3.geo.admin.ch` en HTTPS sortant (délai de 3 secondes ; au-delà, l'écran continue sans suggestions).
 - Le répertoire des NPA (`src/Adresse/localites.php`) est copié de swisstopo. Le refaire avant une mise en production, il change quelques fois par an : la marche à suivre est en tête de `outils/localites.php`.
+
+## Registre du commerce (onboarding, lot 15)
+
+- `.env` du test et de la production : `REGISTRE_COMMERCE=lindas`. Sans cette ligne, le registre factice répond (quatre entreprises d'exemple) : la saisie à la main reste possible.
+- Le serveur doit pouvoir joindre `https://lindas.admin.ch/query` en HTTPS sortant (délai de 3 secondes ; au-delà, l'écran ouvre la saisie à la main).
+- Règles d'usage de LINDAS : un User-Agent qui nomme l'application (`Entreprise\RegistreCommerce::USER_AGENT`), 20 recherches par minute et par session au plus. Ne jamais copier le registre en série.
+- Migration `Version20261201120001` : `registre_le`, et `tva_pour_dix_mille` NULL. Retour arrière : `down()` remet les taux NULL à 810 avant que l'ancienne version ne les lise.
 - La migration 10 (`Version20261113000002`) est additive. Contrôle de compatibilité fait en local le 2026-11-13 : la version 5de18b4 passe ses 345 tests sur la base migrée.
 
 ## QR-facture (sous-chantier 18, lot 6b)

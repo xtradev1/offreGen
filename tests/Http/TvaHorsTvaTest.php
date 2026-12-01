@@ -14,7 +14,8 @@ use PHPUnit\Framework\TestCase;
  * Une ligne hors TVA dans l'offre d'une entreprise assujettie (question de Xavier du 2026-12-01 : « un article qui était
  * hors TVA, ou à un autre statut TVA, si ça fonctionne toujours »). TvaTest couvrait 2,6 et 3,8 %, pas 0 % de bout en bout.
  * Jeu : « Peinture murale a », 231.25 au taux de l'entreprise (8,1 %), plus une ligne « Débours » de 100.00 passée à 0 %.
- * Le libellé « TVA 0 % » est celui d'aujourd'hui ; « hors TVA » attend la décision de Xavier.
+ * Libellés (lot 15, R26 ; Z-1 A de Xavier, 2026-12-01) : « hors TVA » sur la ligne du document, aucune ligne « TVA 0 % »
+ * dans les totaux, ni à l'écran de l'offre, ni sur le document.
  */
 final class TvaHorsTvaTest extends TestCase
 {
@@ -36,9 +37,11 @@ final class TvaHorsTvaTest extends TestCase
         // 231.25 à 8,1 % : 18.73 ; 100.00 sans TVA : 0.00 ; 349.98 arrondi aux 5 centimes : 350.00.
         $offre = (string) $a->get($o)->getContent();
         self::assertMatchesRegularExpression('#TVA 8,1\x{00A0}% sur CHF\x{00A0}231\.25</span><span>CHF\x{00A0}18\.73#u', $offre);
-        self::assertMatchesRegularExpression('#TVA 0\x{00A0}% sur CHF\x{00A0}100\.00</span><span>CHF\x{00A0}0\.00#u', $offre);
+        self::assertDoesNotMatchRegularExpression('#TVA 0\x{00A0}%#u', $offre);
         $document = (string) $a->get("$o/document")->getContent();
-        self::assertMatchesRegularExpression('#Débours<span class="doc-tva"> · TVA 0\x{00A0}%</span>#u', $document);
+        self::assertMatchesRegularExpression('#Débours<span class="doc-tva"> · hors TVA</span>#u', $document);
+        self::assertDoesNotMatchRegularExpression('#TVA 0\x{00A0}%#u', $document);
+        self::assertMatchesRegularExpression('#TVA 8,1\x{00A0}% sur 231\.25#u', $document);
         self::assertMatchesRegularExpression('#Total TTC.{0,80}CHF\x{00A0}350\.00#su', $document);
     }
 }

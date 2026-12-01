@@ -22,6 +22,8 @@ final class ReglagesRangesTest extends TestCase
     protected function setUp(): void
     {
         $this->jeu = new Jeu();
+        // Ces tests partent d'une entreprise sans adresse.
+        Jeu::sansAdresse($this->jeu->a);
         $this->a = new Navigateur(Monde::conteneur());
         $this->a->connecter('a@exemple.ch');
     }
@@ -170,28 +172,15 @@ final class ReglagesRangesTest extends TestCase
 
     public function testLAssistantSOuvreUneFoisAuPremierLancement(): void
     {
+        // Le parcours des cinq étapes est dans MiseEnRouteTest (lot 15) ; ici, l'ouverture au premier lancement, une fois.
         BaseDeTest::pdo()->exec("UPDATE artisan SET reglages_faits_le = NULL WHERE id = {$this->jeu->a}");
         self::assertSame('/bienvenue/entreprise', $this->a->get('/')->headers->get('Location'));
         $page = $this->page('/bienvenue/entreprise');
-        self::assertStringContainsString('Étape 1 sur 4', $page);
-        self::assertStringContainsString('name="adresse_npa"', $page);
-        // Mise en route (chantier onboarding, O15) : « Passer le guide » en haut, un seul bouton en bas.
-        self::assertStringContainsString('Passer le guide', $page);
-        self::assertStringNotContainsString('Plus tard', $page);
-
-        // Entreprise, TVA, logo, modèle et couleur ; les conditions restent dans les réglages (PLAN.md, décision 2).
-        $suites = ['entreprise' => '/bienvenue/tva', 'tva' => '/bienvenue/logo', 'logo' => '/bienvenue/marque'];
-        $champs = ['entreprise' => self::ADRESSE, 'tva' => ['tva' => '0'], 'logo' => [], 'marque' => ['modele' => 'bandeau']];
-        foreach ($suites as $etape => $suite) {
-            $this->page("/bienvenue/$etape");
-            self::assertSame($suite, $this->a->post("/bienvenue/$etape", $champs[$etape])->headers->get('Location'), $etape);
-        }
-        $marque = $this->page('/bienvenue/marque');
-        self::assertStringNotContainsString('1. Logo', $marque, 'le logo a son étape à lui');
-        self::assertContains($this->a->post('/bienvenue/marque', $champs['marque'])->headers->get('Location'), ['/', '/vos-prix?mise_en_route=1']);
-        $a = $this->artisan();
-        self::assertSame(['2800', 0], [$a['adresse_npa'], $a['tva_pour_dix_mille']]);
-        self::assertNotNull($a['reglages_faits_le']);
+        self::assertStringContainsString('Étape 1 sur 5', $page);
+        self::assertStringNotContainsString('Passer le guide', $page);
+        $this->page('/bienvenue/catalogue');
+        self::assertSame('/', $this->a->post('/bienvenue/catalogue', [])->headers->get('Location'));
+        self::assertNotNull($this->artisan()['reglages_faits_le']);
         self::assertSame(200, $this->a->get('/')->getStatusCode());
     }
 

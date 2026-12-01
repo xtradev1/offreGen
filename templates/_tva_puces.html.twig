@@ -1,0 +1,10 @@
+{# La TVA de l'entreprise en pastilles (lot 15 ; M-4 C de Xavier, 2026-11-30 : « juste le taux suffit ») : à l'étape 2 de
+   la mise en route et dans la feuille « + TVA » de l'offre. choisi : le taux coché, vide si aucun ; legende : facultative ;
+   erreur : vrai si l'envoi n'avait pas de taux valable. #}
+<fieldset class="groupe choix">
+  {% if legende ?? false %}<legend>{{ legende }}</legend>{% endif %}
+  <div class="puces deux">
+    {% for t in [0, 810, 260, 380] %}<label class="puce"><input type="radio" name="tva" value="{{ t }}"{% if choisi == t ~ '' %} checked{% endif %}>{{ t == 0 ? 'Non assujetti' : t|taux }}</label>{% endfor %}
+  </div>
+  {% if erreur ?? false %}<span class="err" role="alert">Choisissez un taux de TVA.</span>{% endif %}
+</fieldset>

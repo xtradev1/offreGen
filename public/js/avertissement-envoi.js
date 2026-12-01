@@ -1,23 +1,25 @@
-// Avant l'envoi d'une offre qui porte encore le nom provisoire de la démo (templates/apercu_pdf.html.twig, chantier
-// onboarding, lot 5) : le premier toucher sur « Envoyer » montre l'avertissement ; « Envoyer quand même » rejoue le
-// toucher, que apercu-pdf.js reçoit comme d'habitude (partage du téléphone, offre notée envoyée).
+// Rien ne part sans le nom, l'adresse et la TVA de l'entreprise (templates/apercu_pdf.html.twig, lot 15, R25) : un toucher
+// sur « Envoyer » (ou « Renvoyer ») ouvre la feuille « Votre entreprise d'abord » à la place du partage ; « Revenir à
+// l'aperçu », Échap ou un toucher à côté la ferment. Le serveur refuse aussi de noter l'envoi (409).
 (function () {
   'use strict';
-  var avis = document.querySelector('[data-avertissement-envoi]');
-  if (!avis) { return; }
-  var accepte = false, lien = null;
+  var feuille = document.querySelector('[data-envoi-bloque]');
+  if (!feuille) { return; }
+  var declencheur = null;
+  function fermer() {
+    feuille.hidden = true;
+    if (declencheur) { declencheur.focus(); }
+  }
   document.addEventListener('click', function (e) {
     var l = e.target.closest && e.target.closest('[data-partager]');
-    if (!l || accepte) { return; }
+    if (!l) { return; }
     e.preventDefault();
     e.stopImmediatePropagation();
-    lien = l;
-    avis.hidden = false;
+    declencheur = l;
+    feuille.hidden = false;
+    feuille.querySelector('.btn.primary').focus();
   }, true);
-  avis.querySelector('[data-envoyer-quand-meme]').addEventListener('click', function () {
-    accepte = true;
-    avis.hidden = true;
-    if (lien) { lien.click(); }
-  });
-  avis.addEventListener('click', function (e) { if (e.target === avis) { avis.hidden = true; } });
+  feuille.querySelector('[data-revenir]').addEventListener('click', fermer);
+  feuille.addEventListener('click', function (e) { if (e.target === feuille) { fermer(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !feuille.hidden) { fermer(); } });
 })();

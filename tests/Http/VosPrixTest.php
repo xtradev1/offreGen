@@ -65,17 +65,12 @@ final class VosPrixTest extends TestCase
     }
 
     /** E8 de Xavier (2026-11-23) : après la mise en route, « Vos prix » en est la cinquième étape. */
-    public function testDepuisLaMiseEnRouteVosPrixEstLEtapeCinq(): void
+    public function testVosPrixNEstPlusUneEtapeDeLaMiseEnRoute(): void
     {
+        // Lot 15, R22 (P-5) : la mise en route a cinq étapes sans « Vos prix » ; l'ancien lien montre l'écran ordinaire.
         $page = $this->page('/vos-prix?mise_en_route=1');
-        self::assertStringContainsString('Étape 5 sur 5', $page);
-        self::assertStringContainsString('Passer le guide', $page);
-        self::assertStringNotContainsString('class="vp-quitter"', $page);
-        // Le produit suivant garde la tête ; un nouvel accès depuis le catalogue, non.
-        self::assertStringContainsString('Étape 5 sur 5', $this->page('/vos-prix?suite=1'));
-        $seul = $this->page('/vos-prix');
-        self::assertStringNotContainsString('Étape 5 sur 5', $seul);
-        self::assertStringContainsString('class="vp-quitter"', $seul);
+        self::assertStringNotContainsString('Étape 5 sur 5', $page);
+        self::assertStringContainsString('class="vp-quitter"', $page);
     }
 
     public function testLaCarteMontreLePremierProduitSansPrix(): void

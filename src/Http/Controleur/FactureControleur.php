@@ -466,6 +466,8 @@ final class FactureControleur
             'marquer' => $emise ? $base . '/envoyee' : null,
             'modifier' => null,
             'facturer' => null,
+            'envoi_bloque' => OffreControleur::envoiBloque($this->c, $requete),
+            'retour_apercu' => $base . '/apercu',
             'facture' => [
                 'f' => $f,
                 'etat' => self::etat($f, $this->aujourdhui()->format('Y-m-d')),
@@ -482,6 +484,10 @@ final class FactureControleur
     private function emettreFacture(Request $requete, array $f): ?string
     {
         $portee = $this->portee($requete);
+        // Une facture émise garde son numéro et son taux : sans nom, adresse et TVA, elle ne s'émet pas (lot 15, R25).
+        if (OffreControleur::envoiBloque($this->c, $requete)) {
+            return "ajoutez d'abord le nom, l'adresse et la TVA de votre entreprise.";
+        }
         // Un brouillon sans numéro prend le suivant au moment où il devient une facture (E5, 2026-11-15).
         $numero = $f['numero'] ?? $this->numeroPropose($requete);
         $f['numero'] = $numero;
@@ -559,6 +565,9 @@ final class FactureControleur
     public function envoyee(Request $requete, array $parametres): Response
     {
         $f = $this->facture($requete, $parametres);
+        if (OffreControleur::envoiBloque($this->c, $requete)) {
+            throw new Conflit(OffreControleur::ENVOI_BLOQUE);
+        }
         $this->c->factures($this->portee($requete))->marquerEnvoyee($f['id'], $this->c->horloge()->now());
         Flash::dire($requete, 'info', 'Facture ' . $f['numero'] . ' envoyée');
         return new RedirectResponse('/factures/' . $f['id'] . '/apercu', 303);

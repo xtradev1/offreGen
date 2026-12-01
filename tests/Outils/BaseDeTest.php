@@ -21,9 +21,9 @@ final class BaseDeTest
         $env = Conteneur::lireEnvironnement(dirname(__DIR__, 2));
         $env['APP_ENV'] = 'test';
         // Une variable du shell ne doit pas changer le comportement d'un test.
-        // ADRESSES aussi : aucun test n'appelle swisstopo.
+        // ADRESSES et REGISTRE_COMMERCE aussi : aucun test n'appelle swisstopo ni le registre du commerce (lot 15).
         // Rien ne part non plus par courriel : ni envoi réel, ni redirection, ni alerte.
-        unset($env['TRAITEMENT_IMMEDIAT'], $env['AUDIO_DOSSIER'], $env['COURRIELS_DOSSIER'], $env['TRANSCRIPTION'], $env['EXTRACTION'], $env['ADRESSES'],
+        unset($env['TRAITEMENT_IMMEDIAT'], $env['AUDIO_DOSSIER'], $env['COURRIELS_DOSSIER'], $env['TRANSCRIPTION'], $env['EXTRACTION'], $env['ADRESSES'], $env['REGISTRE_COMMERCE'],
             $env['MESSAGERIE'], $env['MAILER_DSN'], $env['COURRIELS_EXPEDITEUR'], $env['COURRIELS_REDIRIGER_VERS'], $env['COURRIELS_ENVOI_REEL_JUSQU_A'], $env['ALERTES_A'], $env['PURGE_AUDIO']);
         return $env;
     }

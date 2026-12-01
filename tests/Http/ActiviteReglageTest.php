@@ -53,8 +53,8 @@ final class ActiviteReglageTest extends TestCase
         self::assertStringContainsString('name="activite" value="exterieur">', $page);
         self::assertStringContainsString('name="activite" value="prestations">', $page);
         self::assertStringContainsString('Informatique, conseil, marketing, autres services.', $page);
-        // La première étape de l'assistant du premier lancement le montre aussi.
-        self::assertStringContainsString('<legend>Votre activité</legend>', (string) $this->a->get('/bienvenue/entreprise')->getContent());
+        // La mise en route ne la demande plus : elle reste dans les réglages (lot 15, R22).
+        self::assertStringNotContainsString('name="activite"', (string) $this->a->get('/bienvenue/entreprise')->getContent());
     }
 
     public function testChoisirLesPrestationsChangeLesMotsEtRienDAutre(): void

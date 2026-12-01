@@ -4,7 +4,7 @@
 {% block retour %}<a class="back" href="/">Offres</a>{% endblock %}
 {% block entete %}Offre {{ offre.numero }}{% endblock %}
 {% block ecran_donnees %} data-resume="etat-offre sauvegarde totaux options total-fixe renvoi actions-offre onglets-offre pc-{{ offre.id }}" data-fenetre="carte-client carte-representant carte-objet factures-offre onglets-offre avant-lignes carte-conditions lignes"{% endblock %}
-{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}"><script src="{{ fichier('/js/suivi-offres.js') }}" defer></script>{% endblock %}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}"><script src="{{ fichier('/js/suivi-offres.js') }}" defer></script>{% if (carte_entreprise ?? false) or not r.tvaDefinie %}<link rel="stylesheet" href="{{ fichier('/css/mise-en-route.css') }}">{% endif %}{% endblock %}
 
 {% block colonne %}{% include '_liste_offres_pc.html.twig' with {liste: liste_pc, courante: offre.id} %}{% endblock %}
 
@@ -18,6 +18,9 @@
 {% endmacro %}
 
 {% block contenu %}
+  {# Tant que le nom, l'adresse ou la TVA de l'entreprise manquent, en tête de chaque offre (lot 15, R23 ; C-1 et P-3 de
+     Xavier). « Ajouter mon entreprise » ouvre la mise en route, qui ramène ici. #}
+  {% if carte_entreprise ?? false %}<div class="card carte-entreprise"><p><b>Votre entreprise n'est pas sur vos offres.</b></p><a class="btn primary" href="/bienvenue/entreprise?retour={{ ('/offres/' ~ offre.id)|url_encode }}">Ajouter mon entreprise</a></div>{% endif %}
   {# Le client ouvre « Client de l'offre » par-dessus l'offre ; l'objet ouvre son écran. #}
   {# Client et objet en cartes de 60 px, touchées pour les changer (décision D3, 2026-11-15). Le client dicté reste
      « à confirmer », en orange ; la loupe dit qu'on y cherche une fiche (maquette 25, E6). #}
@@ -72,7 +75,9 @@
     {% for r in totaux.rabais %}<a class="r" href="/offres/{{ offre.id }}/rabais/{{ loop.index }}" data-en-feuille><span>{{ r.libelle }}{% if r.pour_dix_mille %}<span class="etiquette">{{ r.pour_dix_mille|taux }}</span>{% endif %}</span><span>−&nbsp;{{ r.montant|chf }}</span></a>{% endfor %}
     <a class="lien plus" href="/offres/{{ offre.id }}/rabais" data-en-feuille>+ Rabais</a>
     {% if totaux.rabais is not empty %}<div class="r"><span>Total{% if avec_tva %} HT{% endif %}</span><span>{{ totaux.ht|chf }}</span></div>{% endif %}
-    {% if totaux.par_taux|length > 1 %}{% for g in totaux.par_taux %}<div class="r"><span>TVA {{ g.taux|taux }} sur {{ g.ht|chf }}</span><span>{{ g.tva|chf }}</span></div>{% endfor %}{% elseif avec_tva %}<div class="r"><span>TVA {{ totaux.par_taux[0].taux|taux }}</span><span>{{ totaux.tva|chf }}</span></div>{% endif %}
+    {% if totaux.par_taux|length > 1 %}{% for g in totaux.par_taux|filter(g => g.taux > 0) %}<div class="r"><span>TVA {{ g.taux|taux }} sur {{ g.ht|chf }}</span><span>{{ g.tva|chf }}</span></div>{% endfor %}{% elseif avec_tva %}<div class="r"><span>TVA {{ totaux.par_taux[0].taux|taux }}</span><span>{{ totaux.tva|chf }}</span></div>{% endif %}
+    {# TVA pas encore choisie (lot 15, R24, O-2 de Xavier) : l'offre est sans TVA et le dit ; « + TVA » la règle pour l'entreprise. #}
+    {% if not r.tvaDefinie %}<div class="r"><span>Entreprise non définie, pas de TVA</span><a class="lien plus" href="/offres/{{ offre.id }}/tva" data-en-feuille>+ TVA</a></div>{% endif %}
     {% if totaux.arrondi != 0 %}<div class="r"><span>Arrondi</span><span>{{ totaux.arrondi|chf }}</span></div>{% endif %}
   </div>
   {# Options (O1, E2 A) : sous le total, hors de lui tant que le client ne les retient pas ; puis le total s'il les prend

@@ -28,12 +28,12 @@ final class DepotReglages
              FROM artisan WHERE id = :a',
             ['a' => $this->portee->artisanId],
         ) ?? throw new \RuntimeException('Compte introuvable.');
-        /** @var array{entreprise: string, adresse_rue: string|null, adresse_numero: string|null, adresse_npa: string|null, adresse_localite: string|null, adresse_pays: string|null, telephone: string|null, courriel_contact: string|null, ide: string|null, iban: string|null, tva_pour_dix_mille: int, arrondi_cinq_centimes: int, validite_jours: int, paiement_type: string, paiement_jours: int, paiement_acomptes: string|null, contact_nom: string|null, lettre_appel: string|null, lettre_offre_debut: string|null, lettre_offre_fin: string|null, lettre_facture_debut: string|null, lettre_facture_fin: string|null, lettre_partout: int, phrases_document: string|null, escompte_pour_dix_mille: int, escompte_jours: int} $l */
+        /** @var array{entreprise: string, adresse_rue: string|null, adresse_numero: string|null, adresse_npa: string|null, adresse_localite: string|null, adresse_pays: string|null, telephone: string|null, courriel_contact: string|null, ide: string|null, iban: string|null, tva_pour_dix_mille: int|null, arrondi_cinq_centimes: int, validite_jours: int, paiement_type: string, paiement_jours: int, paiement_acomptes: string|null, contact_nom: string|null, lettre_appel: string|null, lettre_offre_debut: string|null, lettre_offre_fin: string|null, lettre_facture_debut: string|null, lettre_facture_fin: string|null, lettre_partout: int, phrases_document: string|null, escompte_pour_dix_mille: int, escompte_jours: int} $l */
         $acomptes = $l['paiement_type'] === 'acomptes' ? (Reglages::acomptes($l['paiement_acomptes'] ?? '') ?? []) : [];
         // Des acomptes illisibles en base ne cassent pas l'écran : retour au paiement à N jours.
         $type = $l['paiement_type'] === 'acomptes' && $acomptes === [] ? 'jours' : $l['paiement_type'];
         return new Reglages(
-            $l['entreprise'], $l['tva_pour_dix_mille'], $l['arrondi_cinq_centimes'] === 1,
+            $l['entreprise'], $l['tva_pour_dix_mille'] ?? 0, $l['arrondi_cinq_centimes'] === 1,
             Adresse::depuisBase($l, 'adresse_'), $l['telephone'] ?? '', $l['courriel_contact'] ?? '', $l['ide'] ?? '',
             $l['validite_jours'], $type, $l['paiement_jours'], $acomptes, $l['iban'] ?? '', $l['contact_nom'] ?? '',
             new PhrasesLettre($l['lettre_appel'] === 'client', $l['lettre_offre_debut'] ?? '', $l['lettre_offre_fin'] ?? '',
@@ -41,6 +41,7 @@ final class DepotReglages
                 PhrasesLettre::reecritesDepuisJson($l['phrases_document']), $l['lettre_partout'] === 1),
             // Un escompte sans délai (ou l'inverse) ne vaut rien : pas d'escompte.
             $l['escompte_jours'] > 0 ? $l['escompte_pour_dix_mille'] : 0, $l['escompte_pour_dix_mille'] > 0 ? $l['escompte_jours'] : 0,
+            $l['tva_pour_dix_mille'] !== null,
         );
     }
 
@@ -52,6 +53,30 @@ final class DepotReglages
     {
         $v = $this->base->valeur('SELECT adresse FROM artisan WHERE id = :a AND adresse_npa IS NULL', ['a' => $this->portee->artisanId]);
         return is_string($v) ? $v : '';
+    }
+
+    /** Vrai si l'entreprise a été reprise du registre du commerce (lot 15, R20) : son nom et son IDE sont figés. */
+    public function repriseDuRegistre(): bool
+    {
+        return $this->base->valeur('SELECT 1 FROM artisan WHERE id = :a AND registre_le IS NOT NULL', ['a' => $this->portee->artisanId]) !== false;
+    }
+
+    /** Nom et IDE repris du registre, et figés ; son adresse aussi quand elle passe le contrôle (null : l'adresse reste). */
+    public function reprendreDuRegistre(string $nom, string $ide, ?Adresse $adresse, \DateTimeImmutable $quand): void
+    {
+        $sql = 'UPDATE artisan SET entreprise = :e, ide = :ide, registre_le = :q';
+        $parametres = ['e' => $nom, 'ide' => $ide === '' ? null : $ide, 'q' => Dates::versBase($quand), 'a' => $this->portee->artisanId];
+        if ($adresse !== null) {
+            $sql .= ', adresse = :texte, adresse_rue = :arue, adresse_numero = :anumero, adresse_npa = :anpa, adresse_localite = :alocalite, adresse_pays = :apays';
+            $parametres += self::colonnesAdresse($adresse) + ['texte' => $adresse->lignes()];
+        }
+        $this->base->ecrire($sql . ' WHERE id = :a', $parametres);
+    }
+
+    /** L'entreprise tapée à la main (R21) : elle n'est plus celle du registre, son nom se modifie. */
+    public function oublierRegistre(): void
+    {
+        $this->base->ecrire('UPDATE artisan SET registre_le = NULL WHERE id = :a', ['a' => $this->portee->artisanId]);
     }
 
     /** Vrai si l'assistant du premier lancement a été fait ou passé. */
@@ -160,7 +185,7 @@ final class DepotReglages
                     escompte_pour_dix_mille = :ep, escompte_jours = :ej
              WHERE id = :a',
             self::colonnesAdresse($r->adresse) + ['texte' => $vide($texte), 'e' => $r->entreprise, 'te' => $vide($r->telephone), 'co' => $vide($r->courrielContact),
-             'ide' => $vide($r->ide), 'ib' => $vide($r->iban), 'cn' => $vide($r->contactNom), 't' => $r->tvaPourDixMille, 'r' => $r->arrondiCinqCentimes ? 1 : 0,
+             'ide' => $vide($r->ide), 'ib' => $vide($r->iban), 'cn' => $vide($r->contactNom), 't' => $r->tvaDefinie ? $r->tvaPourDixMille : null, 'r' => $r->arrondiCinqCentimes ? 1 : 0,
              'v' => $r->validiteJours, 'pt' => $r->paiementType, 'pj' => $r->paiementJours,
              'pa' => $r->paiementAcomptes === [] ? null : implode(',', $r->paiementAcomptes),
              'la' => $r->lettre->appelSelonClient ? 'client' : null, 'lod' => $vide($r->lettre->offreDebut), 'lof' => $vide($r->lettre->offreFin),

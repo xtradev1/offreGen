@@ -75,7 +75,7 @@
           <tr>
             {% if pos %}<td class="doc-pos{{ z }}">{{ gi }}.{{ loop.index }}</td>{% endif %}
             {# Plusieurs taux : la ligne à un autre taux que l'entreprise le dit (LTVA, art. 26 ; D11). #}
-            <td class="{{ z|trim }}">{{ x.l.designation }}{% if d.t.par_taux|length > 1 and (x.l.tva_pour_dix_mille ?? d.t.taux) != d.t.taux %}<span class="doc-tva"> · TVA {{ x.l.tva_pour_dix_mille|taux }}</span>{% endif %}</td>
+            <td class="{{ z|trim }}">{{ x.l.designation }}{% if d.t.par_taux|length > 1 and (x.l.tva_pour_dix_mille ?? d.t.taux) != d.t.taux %}<span class="doc-tva"> · {{ x.l.tva_pour_dix_mille == 0 ? 'hors TVA' : 'TVA ' ~ x.l.tva_pour_dix_mille|taux }}</span>{% endif %}</td>
             <td class="n{{ z }}">{{ x.l.quantite_milliemes|quantite }}{% if not unite %}&nbsp;{{ x.l.unite }}{% endif %}</td>
             {% if unite %}<td class="doc-u{{ z }}">{{ x.l.unite }}</td>{% endif %}
             <td class="n{{ z }}">{{ _self.prix_unitaire(x) }}</td>
@@ -147,7 +147,7 @@
           {% set x = r.retenue ?? r %}
           <tr class="{{ loop.first ? 'doc-prem' : '' }}{{ loop.last ? ' doc-der' : '' }}">
             <td class="doc-po">{% if loop.first %}<b class="c-texte">{{ g.nom }}</b>{% if loop.last and avec_total %}<br>{{ g.total|montant }}{% endif %}{% elseif loop.index == 2 and avec_total %}{{ g.total|montant }}{% endif %}</td>
-            <td>{{ x.l.designation }}{% if d.t.par_taux|length > 1 and (x.l.tva_pour_dix_mille ?? d.t.taux) != d.t.taux %}<span class="doc-tva"> · TVA {{ x.l.tva_pour_dix_mille|taux }}</span>{% endif %}</td>
+            <td>{{ x.l.designation }}{% if d.t.par_taux|length > 1 and (x.l.tva_pour_dix_mille ?? d.t.taux) != d.t.taux %}<span class="doc-tva"> · {{ x.l.tva_pour_dix_mille == 0 ? 'hors TVA' : 'TVA ' ~ x.l.tva_pour_dix_mille|taux }}</span>{% endif %}</td>
             <td class="n">{{ x.l.quantite_milliemes|quantite }}&nbsp;{{ x.l.unite }}</td>
             <td class="n">{{ _self.prix_unitaire(x) }}</td>
             <td class="n">{{ _self.montant_ligne(x) }}</td>
@@ -180,7 +180,7 @@
   {% set rangs = [['Sous-total' ~ (d.avec_tva and t.rabais is empty ? ' HT' : ''), t.sous_total|montant]] %}
   {% for r in t.rabais %}{% set rangs = rangs|merge([[r.libelle ~ (r.pour_dix_mille ? ' ' ~ r.pour_dix_mille|taux : ''), r.montant|montant, true]]) %}{% endfor %}
   {% if t.rabais is not empty %}{% set rangs = rangs|merge([['Total' ~ (d.avec_tva ? ' HT' : ''), t.ht|montant]]) %}{% endif %}
-  {% if t.par_taux|length > 1 %}{% for g in t.par_taux %}{% set rangs = rangs|merge([['TVA ' ~ g.taux|taux ~ ' sur ' ~ g.ht|montant, g.tva|montant]]) %}{% endfor %}
+  {% if t.par_taux|length > 1 %}{% for g in t.par_taux|filter(g => g.taux > 0) %}{% set rangs = rangs|merge([['TVA ' ~ g.taux|taux ~ ' sur ' ~ g.ht|montant, g.tva|montant]]) %}{% endfor %}
   {% elseif d.avec_tva %}{% set rangs = rangs|merge([['TVA ' ~ t.par_taux[0].taux|taux, t.tva|montant]]) %}{% endif %}
   {% if t.arrondi != 0 %}{% set rangs = rangs|merge([['Arrondi', t.arrondi|montant]]) %}{% endif %}
   {# La finale liste chaque acompte déduit (D12 A, 2026-11-21) ; sans la liste, une seule ligne. #}

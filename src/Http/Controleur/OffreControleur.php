@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace OffreGen\Http\Controleur;
 
-use OffreGen\Compte\Demos;
+use OffreGen\Compte\DonneesDeBase;
 use OffreGen\Compte\Activite;
 use OffreGen\Compte\Marque;
+use OffreGen\Compte\Reglages;
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\Portee;
+use OffreGen\Http\Conflit;
 use OffreGen\Http\Conteneur;
 use OffreGen\Http\Etag;
 use OffreGen\Http\Flash;
@@ -55,6 +57,8 @@ final class OffreControleur
             // La ligne de recherche au bas du tableau, sur PC (maquette 25, E7).
             'catalogue' => LigneControleur::catalogue($this->c, $portee),
             'fin_gratuite' => $this->finGratuite($portee->artisanId),
+            // La carte « Votre entreprise n'est pas sur vos offres » (lot 15, R23) ; rien au rendez-vous, dans une démo.
+            'carte_entreprise' => ($this->c->artisans()->parId($portee->artisanId)['demo'] ?? 1) === 0 && self::envoiBloque($this->c, $requete),
         ]));
     }
 
@@ -136,16 +140,20 @@ final class OffreControleur
             'facturer' => $base . '/facturer',
             // Envoyée et inchangée depuis : le geste suivant est de revenir aux offres (analyse des parcours, 2026-11-26).
             'envoyee' => $offre['envoyee_le'] !== null && !($offre['modifiee_le'] !== null && $offre['modifiee_le'] > $offre['envoyee_le']),
-            // Avertissement avant l'envoi d'une offre au nom provisoire « Démo <métier> » (chantier onboarding, lot 5).
-            'nom_provisoire' => $this->nomProvisoire($requete),
+            // Sans nom, adresse et TVA, « Envoyer » ouvre la feuille « Votre entreprise d'abord » (lot 15, R25).
+            'envoi_bloque' => self::envoiBloque($this->c, $requete),
+            'retour_apercu' => $base . '/apercu',
         ]));
     }
 
-    /** Le nom de l'entreprise, s'il est encore le nom provisoire de sa démo ; null sinon. */
-    private function nomProvisoire(Request $requete): ?string
+    /** Message du refus de noter un envoi (409) : l'écran ouvre la feuille avant, ceci n'arrive que par un autre chemin. */
+    public const ENVOI_BLOQUE = "Ajoutez le nom, l'adresse et la TVA de votre entreprise, puis envoyez.";
+
+    /** Vrai s'il manque au compte connecté une donnée de base (Compte\DonneesDeBase) : rien ne part (R25). */
+    public static function envoiBloque(Conteneur $c, Request $requete): bool
     {
-        $a = $this->c->artisans()->parId($requete->attributes->getInt('_artisan'));
-        return $a !== null && Demos::estNomProvisoire($a['entreprise'], $a['metier'], $a['metier_saisi']) ? $a['entreprise'] : null;
+        $portee = new Portee($requete->attributes->getInt('_artisan'));
+        return DonneesDeBase::duCompte($c->reglages($portee), $c->artisans(), $portee) !== [];
     }
 
     /**
@@ -157,10 +165,45 @@ final class OffreControleur
     public function envoyee(Request $requete, array $parametres): Response
     {
         $offre = $this->offre($requete, $parametres);
+        if (self::envoiBloque($this->c, $requete)) {
+            throw new Conflit(self::ENVOI_BLOQUE);
+        }
         $this->c->suiviOffres(new Portee($requete->attributes->getInt('_artisan')))->noterEnvoi($offre['id'], \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
         // « Pas envoyée » dans le message (W4) : l'envoi noté à tort se retire, l'offre retrouve son état d'avant.
         Flash::dire($requete, 'annuler', ['action' => '/offres/' . $offre['id'] . '/annuler/envoi', 'bouton' => 'Pas envoyée',
             'texte' => 'Envoi noté. Sans réponse, Dicta vous la rappelle dans ' . SuiviOffre::RELANCE_JOURS . ' jours.']);
+        return new RedirectResponse('/offres/' . $offre['id'], 303);
+    }
+
+    /**
+     * « + TVA » de l'offre (lot 15, R24) : la TVA de l'entreprise, dans une feuille ; sans JavaScript, une page.
+     *
+     * @param array<string, string> $parametres
+     */
+    public function tva(Request $requete, array $parametres, string $choisi = '', int $code = 200): Response
+    {
+        $offre = $this->offre($requete, $parametres);
+        return new Response($this->c->twig()->render('tva_entreprise.html.twig', [
+            'offre' => $offre, 'taux' => Reglages::TAUX_PERMIS, 'choisi' => $choisi, 'erreur' => $code === 422,
+        ]), $code);
+    }
+
+    /**
+     * Le taux choisi devient celui de l'entreprise, donc de toutes ses offres. Seul le taux change.
+     *
+     * @param array<string, string> $parametres
+     */
+    public function enregistrerTva(Request $requete, array $parametres): Response
+    {
+        $offre = $this->offre($requete, $parametres);
+        $saisie = $requete->request->getString('tva');
+        $taux = preg_match('/^\d{1,4}$/', $saisie) === 1 ? (int) $saisie : -1;
+        if (!in_array($taux, Reglages::TAUX_PERMIS, true)) {
+            return $this->tva($requete, $parametres, $saisie, 422);
+        }
+        $reglages = $this->c->reglages(new Portee($requete->attributes->getInt('_artisan')));
+        $reglages->enregistrer($reglages->lire()->avecTva($taux));
+        Flash::dire($requete, 'info', 'Choix de TVA enregistré');
         return new RedirectResponse('/offres/' . $offre['id'], 303);
     }
 

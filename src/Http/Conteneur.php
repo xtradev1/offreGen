@@ -719,6 +719,17 @@ final class Conteneur
             : new RegistreFactice());
     }
 
+    /**
+     * REGISTRE_COMMERCE=lindas : la recherche d'entreprise au registre du commerce, par LINDAS (lot 15, R19). Autre valeur
+     * ou absente : registre factice, rien ne sort de la machine.
+     */
+    public function registreEntreprises(): \OffreGen\Entreprise\RegistreEntreprises
+    {
+        return $this->une(\OffreGen\Entreprise\RegistreEntreprises::class, fn (): \OffreGen\Entreprise\RegistreEntreprises => $this->parametre('REGISTRE_COMMERCE') === 'lindas'
+            ? new \OffreGen\Entreprise\RegistreCommerce($this->http())
+            : new \OffreGen\Entreprise\RegistreCommerceFactice());
+    }
+
     public function http(): HttpClientInterface
     {
         return $this->une(HttpClientInterface::class, static fn (): HttpClientInterface => HttpClient::create());

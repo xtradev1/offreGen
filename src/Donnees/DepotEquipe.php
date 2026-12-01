@@ -166,11 +166,12 @@ final class DepotEquipe
      *
      * @return bool faux si le compte n'est plus une démo préparée (déjà créé, ou démo d'entraînement)
      */
+    /** Le compte naît sans TVA définie (lot 15, R24) : l'artisan la choisit avant le premier envoi (R25). */
     public function devenirCompteGratuit(int $id, string $courriel, int $offres, int $plafond, \DateTimeImmutable $quand): bool
     {
         return $this->base->ecrire(
             'UPDATE artisan SET courriel = :c, demo = 0, demo_fin = NULL, plafond_jour = NULL, essai_fin = NULL, offres_max = LEAST(:plafond, :n + offres_offertes),
-                    acces_en_attente = 1, compte_gratuit_le = :q
+                    acces_en_attente = 1, compte_gratuit_le = :q, tva_pour_dix_mille = NULL
              WHERE id = :id AND demo = 1 AND entrainement = 0 AND administrateur = 0 AND role IS NULL',
             ['c' => DepotArtisans::normaliser($courriel), 'n' => $offres, 'plafond' => $plafond, 'q' => Dates::versBase($quand), 'id' => $id],
         ) === 1;

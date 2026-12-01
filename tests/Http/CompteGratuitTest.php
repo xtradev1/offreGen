@@ -97,7 +97,7 @@ final class CompteGratuitTest extends TestCase
     private function compte(int $id): array
     {
         return BaseDeTest::ligne("SELECT courriel, demo, demo_fin, offres_max, essai_fin, cree_par, apporte_par, acces_en_attente, compte_gratuit_le, entrainement,
-            premiere_offre_courriel_le, fin_gratuite_vue_le FROM artisan WHERE id = $id");
+            premiere_offre_courriel_le, fin_gratuite_vue_le, tva_pour_dix_mille FROM artisan WHERE id = $id");
     }
 
     /** Une offre dictée et prête, sans TVA : une ligne de CHF 2’160.00. @return int son identifiant */
@@ -293,6 +293,7 @@ final class CompteGratuitTest extends TestCase
             self::assertStringContainsString($message, self::lisible((string) $refus->getContent()));
         }
         self::assertSame(1, $this->compte($id)['demo']);
+        self::assertSame(810, $this->compte($id)['tva_pour_dix_mille']);
         self::assertSame(1, (int) BaseDeTest::ligne("SELECT COUNT(*) AS n FROM jeton_acces WHERE artisan_id = $id AND utilise_le IS NULL")['n']);
 
         $creation = $client->post($lien, ['courriel' => ' Info@Peinture-Morand.ch ']);
@@ -306,6 +307,8 @@ final class CompteGratuitTest extends TestCase
         ]);
         $journal = BaseDeTest::ligne('SELECT acteur_id, artisan_id, geste FROM journal_admin ORDER BY id DESC LIMIT 1');
         self::assertSame([$id, $id, 'compte_gratuit_cree'], array_values($journal));
+        // Le compte naît sans TVA définie (lot 15, R24) : le taux de la démo ne vaut pas choix du client.
+        self::assertNull($compte['tva_pour_dix_mille']);
 
         // La session est ouverte : le client est sur ses offres.
         self::assertSame(200, $client->get('/')->getStatusCode());
@@ -604,6 +607,10 @@ final class CompteGratuitTest extends TestCase
         $client->get("/offres/$offre/lignes/$ligne");
         self::assertSame(303, $client->post("/offres/$offre/lignes/$ligne", ['quantite' => '7'])->getStatusCode());
         self::assertSame(7000, (int) BaseDeTest::ligne("SELECT quantite_milliemes AS q FROM ligne WHERE id = $ligne")['q']);
+        // Pas avant que l'entreprise ait son nom (« Démo Peintre » est provisoire), son adresse et sa TVA (lot 15, R25) ; ensuite, oui.
+        $client->get("/offres/$offre/apercu");
+        self::assertSame(409, $client->post("/offres/$offre/envoyee", [])->getStatusCode());
+        BaseDeTest::pdo()->exec("UPDATE artisan SET entreprise = 'Peinture Morand', adresse_npa = '2800', adresse_localite = 'Delémont', tva_pour_dix_mille = 0 WHERE id = $id");
         $client->get("/offres/$offre/apercu");
         self::assertSame(303, $client->post("/offres/$offre/envoyee", [])->getStatusCode());
         self::assertNotNull(BaseDeTest::ligne("SELECT envoyee_le FROM offre WHERE id = $offre")['envoyee_le']);

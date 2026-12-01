@@ -4,11 +4,12 @@
 {# Le PDF tel que le client le recevra, offre ou facture émise (Xavier, 2026-11-15 ; décisions D7 A et D8). PDF.js le
    dessine page par page ; pincer pour agrandir. « Envoyer » passe par le partage du téléphone, le PDF joint ; sans
    partage possible, le PDF se télécharge. Variables : titre, retour {href, texte}, pdf, fichier, partage, marquer (ou
-   null), modifier (ou null), facturer (ou null), facture (pour une facture : {f, etat, annuler}, sinon absent).
+   null), modifier (ou null), facturer (ou null), facture (pour une facture : {f, etat, annuler}, sinon absent),
+   envoi_bloque et retour_apercu (R25).
    Une facture a son panneau (maquette 25, E8) : montant, état, échéance, client, offre, « Annuler la facture » ; sous
    le PDF au téléphone, à côté sur PC. #}
 {% block titre %}{{ titre }} · PDF · {{ nom_application }}{% endblock %}
-{% block entete_html %}<script type="module" src="{{ fichier('/js/apercu-pdf.js') }}"></script>{% if nom_provisoire ?? null %}<link rel="stylesheet" href="{{ fichier('/css/avertissement-envoi.css') }}"><script src="{{ fichier('/js/avertissement-envoi.js') }}" defer></script>{% endif %}{% endblock %}
+{% block entete_html %}<script type="module" src="{{ fichier('/js/apercu-pdf.js') }}"></script>{% if envoi_bloque ?? false %}<link rel="stylesheet" href="{{ fichier('/css/avertissement-envoi.css') }}"><script src="{{ fichier('/js/avertissement-envoi.js') }}" defer></script>{% endif %}{% endblock %}
 {% block retour %}<a class="back" href="{{ retour.href }}">{{ retour.texte }}</a>{% endblock %}
 {% block entete %}{{ titre }} · PDF{% endblock %}
 {% block ecran_classe %} apercu-pdf{% endblock %}
@@ -35,15 +36,16 @@
     {% endif %}
   </div>
   <noscript><p><a href="{{ pdf }}">Ouvrir le PDF</a></p></noscript>
-  {# L'offre porte encore le nom provisoire de la démo (chantier onboarding, lot 5 ; O7 de Xavier : « c'est l'utilisateur
-     qui gère ses envois, mais un warning est le bienvenu »). Avant le partage, une fois ; « Envoyer quand même » continue. #}
-  {% if nom_provisoire ?? null %}
-  <div class="avertissement-envoi" data-avertissement-envoi hidden>
-    <div class="avertissement-carte" role="alertdialog" aria-modal="true" aria-labelledby="avertissement-titre" aria-describedby="avertissement-texte">
-      <h2 id="avertissement-titre">{{ texte('w.titre', {entreprise: nom_provisoire}) }}</h2>
-      <p id="avertissement-texte">{{ texte('w.texte') }}</p>
-      <a class="btn primary" href="/reglages/entreprise">{{ texte('w.b1') }}</a>
-      <button class="btn" type="button" data-envoyer-quand-meme>{{ texte('w.b2') }}</button>
+  {# Rien ne part sans le nom, l'adresse et la TVA de l'entreprise (lot 15, R25 ; Xavier, 2026-12-01 : « dans tous les
+     cas »). Un toucher sur « Envoyer » ouvre cette feuille ; « Ajouter mon entreprise » mène à la mise en route, qui
+     ramène ici. Remplace l'avertissement du nom provisoire et son « Envoyer quand même » (O7, lot 5). #}
+  {% if envoi_bloque ?? false %}
+  <div class="avertissement-envoi" data-envoi-bloque hidden>
+    <div class="avertissement-carte" role="alertdialog" aria-modal="true" aria-labelledby="bloque-titre" aria-describedby="bloque-texte">
+      <h2 id="bloque-titre">{{ texte('w.titre') }}</h2>
+      <p id="bloque-texte">{{ texte('w.texte') }}</p>
+      <a class="btn primary" href="/bienvenue/entreprise?retour={{ retour_apercu|url_encode }}">{{ texte('w.b1') }}</a>
+      <button class="btn" type="button" data-revenir>{{ texte('w.b2') }}</button>
     </div>
   </div>
   {% endif %}

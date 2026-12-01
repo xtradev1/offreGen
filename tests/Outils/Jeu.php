@@ -52,6 +52,14 @@ final class Jeu
         }
         // Comptes déjà réglés : l'assistant du premier lancement ne s'ouvre pas (testé à part).
         BaseDeTest::pdo()->exec("UPDATE artisan SET reglages_faits_le = '2026-11-01 08:00:00' WHERE id IN ($this->a, $this->b)");
+        // Données de base complètes (nom, adresse, TVA) : l'envoi et l'émission sont permis (lot 15, R25, testé à part).
+        BaseDeTest::pdo()->exec("UPDATE artisan SET adresse_rue = 'Rue de l''Atelier', adresse_numero = '1', adresse_npa = '2800', adresse_localite = 'Delémont', adresse_pays = 'CH', adresse = 'Rue de l''Atelier 1\n2800 Delémont' WHERE id IN ($this->a, $this->b)");
+    }
+
+    /** Retire l'adresse de l'entreprise : les tests de l'adresse manquante (le jeu en donne une depuis le lot 15). */
+    public static function sansAdresse(int $artisanId): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE artisan SET adresse_rue = NULL, adresse_numero = NULL, adresse_npa = NULL, adresse_localite = NULL, adresse_pays = NULL, adresse = NULL WHERE id = $artisanId");
     }
 
     private function remplir(string $nom, Portee $portee): void
