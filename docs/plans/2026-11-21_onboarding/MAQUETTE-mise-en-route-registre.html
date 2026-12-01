@@ -120,23 +120,22 @@ html.mk-lb-open { overflow: hidden; }
 <nav id="mk-toc"></nav>
 <main>
 <h1>La mise en route par le registre du commerce</h1>
-<p class="meta">1er décembre 2026, deuxième tour. Tes réponses du 30.11 et tes remarques de ce matin sont notées comme réglées sous chaque image. Cinq choix restent : M-5 (où chercher, avec un fait nouveau), O-2 et V-1 (la TVA de la première offre), Z-1 (une ligne hors TVA), L-1 (l'étape 3). Les écrans « proposés » sont les vraies pages de l'application, sur le serveur local, leur contenu remplacé : rien n'est codé. Toutes les données sont inventées.</p>
+<p class="meta">1er décembre 2026, troisième tour. Tes réponses de ce matin sont notées comme réglées sous chaque image. Trois choix restent : O-2 (la ligne de TVA non définie), Z-1 (le libellé d'une ligne hors TVA, sans réponse ce matin) et F-1 (l'étape 5, neuve). Les écrans « proposés » sont les vraies pages de l'application, sur le serveur local, leur contenu remplacé : rien n'est codé. Toutes les données sont inventées.</p>
 
 <div class="cadre">
 <p><b>Ce qui cloche</b></p>
 <ul>
-<li><b>Je me suis trompé hier sur la lenteur du registre.</b> Mes 9,5 secondes venaient d'une recherche mal écrite, qui lisait tout le registre. Le registre a un index de recherche sur les noms : 0,25 seconde ce matin, que le nom existe ou non. Ton choix M-1 reposait sur ma mesure fausse : M-5.</li>
-<li><b>Les règles du registre déconseillent le téléchargement complet par requêtes</b>, et bloquent l'adresse IP d'un script qui charge le service sans retenue. Citations sous M-1.</li>
-<li><b>Aujourd'hui, une offre de compte gratuit part sans adresse, et sans rien dire.</b> L'avertissement avant l'envoi (ton O7) ne vise que le nom provisoire d'une démo, « Démo Peintre ». Section 7.</li>
-<li><b>La première offre est calculée avec 8,1 % de TVA sans que personne ait posé la question.</b> Ta remarque de ce matin le corrige : « Entreprise non définie, pas de TVA ». Section 4.</li>
-<li><b>Une ligne hors TVA se calcule juste, mais s'affiche « TVA 0 % ».</b> Vérifié ce matin par un test neuf : Z-1.</li>
-<li><b>Sans localité, l'offre se signe « Peinture Morel, le 30.11.2026 ».</b> La ligne de date prend le nom de l'entreprise quand l'adresse manque : en bas de l'aperçu, section 7.</li>
+<li><b>« Dans tous les cas » défait ton O7 du 21.11.</b> L'avertissement d'une démo au nom provisoire laissait « Envoyer quand même » (« c'est l'utilisateur qui gère ses envois »). Avec ta règle de ce matin, aucun compte n'envoie sans nom, adresse et TVA : démo, essai, compte gratuit, abonné. Section 8.</li>
+<li><b>Le parcours repasse à cinq écrans.</b> P-5 l'avait ramené à trois ; logo, modèle et catalogue en ajoutent deux. Chacun a son « Plus tard », mais personne ne l'a chronométré.</li>
+<li><b>L'import d'anciennes offres appelle l'IA.</b> Je n'ai vérifié ni son coût en centimes par PDF, ni s'il est plafonné pour un compte gratuit. Proposé en un clic à la fin de la mise en route, il sera plus utilisé qu'aujourd'hui.</li>
+<li><b>Je me suis trompé le 30.11 sur la lenteur du registre.</b> Mes 9,5 secondes venaient d'une recherche mal écrite ; son index répond en 0,25 seconde. Réglé : M-5.</li>
+<li><b>Sans localité, l'offre se signe « Peinture Morel, le 30.11.2026 ».</b> Le blocage de l'envoi l'empêche de partir ; l'aperçu l'écrit encore ainsi. Section 8.</li>
 <li><b>Je lis la loi, je ne suis pas juriste.</b> Ce que j'en tire pour M-2 et pour l'IDE est à confirmer.</li>
 </ul>
 </div>
 
 <h2 id="offre" data-toc="L'offre">1. Sur l'offre : la carte qui propose</h2>
-<p>La carte se montre en tête de chaque offre tant que le nom et l'adresse manquent.</p>
+<p>La carte se montre en tête de chaque offre tant que le nom, l'adresse ou la TVA manquent.</p>
 <div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/o-avant.jpg" alt="Offre aujourd'hui, sans rien sur l'entreprise" width="390"><figcaption>aujourd'hui : rien ne dit que l'entreprise manque.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/o1.jpg" alt="Offre proposée, avec la carte Votre entreprise n'est pas sur vos offres" width="390"><figcaption>proposé : une phrase, un bouton.</figcaption></figure></div>
 <article class="decision reglee" data-code="P-3">
   <header><span class="code">P-3</span></header>
@@ -152,23 +151,15 @@ html.mk-lb-open { overflow: hidden; }
 
 
 <h2 id="entreprise" data-toc="Étape 1">2. Étape 1 : trouver l'entreprise</h2>
-<p>Le nom tapé par le commercial au rendez-vous remplit déjà le champ : la recherche part à l'ouverture de l'écran. La ligne « Source » sous les résultats est demandée par la licence du registre.</p>
-<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/e-avant.jpg" alt="Étape Votre entreprise aujourd'hui, douze champs" width="390"><figcaption>aujourd'hui : étape 1 sur 5, douze champs, l'IBAN dès le départ.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/e1.jpg" alt="Étape proposée, recherche au registre avec trois résultats" width="390"><figcaption>proposé : étape 1 sur 3, un champ déjà rempli, trois résultats du registre.</figcaption></figure></div>
-<article class="decision reglee" data-code="M-1">
-  <header><span class="code">M-1</span></header>
-  <p class="question">Où Dicta cherche l'entreprise :</p>
-  <p class="regle"><b>Réglé le 30.11 :</b> A. Une copie du registre sur le serveur de Dicta, refaite chaque semaine. Rouvert ce matin : M-5.</p>
-</article>
-
-<div class="cadre"><p><b>Tes questions : la place, les différences, le temps, le blocage, les conditions</b></p><ul><li><b>La place : environ 200 Mo, sur 267 Go libres.</b> Mesuré sur le Jura : 7 279 entreprises, 83 octets utiles chacune. Pour les 798 098 de Suisse, 66 Mo de données, 150 à 250 Mo estimés avec l'index.</li><li><b>Les différences seules : impossible chez ce fournisseur.</b> Le registre date son jeu de données (mis à jour chaque jour), aucune entreprise ne porte de date de modification.</li><li><b>Le temps : 5 à 10 minutes estimées, jamais mesurées.</b> 26 requêtes, un canton à la fois, compressées : 30 Mo environ, d'après le Jura (3,8 secondes, 275 Ko). Je ne l'ai pas lancé pour mesurer : ses règles le déconseillent.</li><li><b>Le blocage : ses règles, lues ce matin</b> (base de connaissances du registre, page « How to Use LINDAS Efficiently and Responsibly »). « Avoid unbounded queries that scan large parts of the dataset. » « Be aware that queries exceeding 120 seconds execution time will be terminated. » « IP addresses may be temporarily blocked if: A high volume of requests is detected in a short period of time. Queries repeatedly consume excessive computational resources. Automated scripts generate sustained load without proper throttling. » Elles demandent aussi : « Identify your application using a meaningful User-Agent header. »</li><li><b>Les conditions : usage permis, commercial compris, en citant la source.</b> La licence du jeu Zefix : « Open use. Must provide the source. » D'où la ligne « Source : registre du commerce (Zefix) » sous les résultats.</li><li><b>Pour une copie, la voie propre est de demander l'export :</b> « For heavy or repeated workloads, consider storing subsets of data locally instead of querying the endpoint repeatedly. We might be able to provide a dump. » La demande passe par leur service desk ; c'est à toi de l'envoyer.</li></ul></div>
-<article class="decision" data-code="M-5">
+<p>Le nom tapé par le commercial au rendez-vous remplit déjà le champ : la recherche part à l'ouverture de l'écran, dans le registre en direct, par son index. La ligne « Source » est demandée par la licence du registre.</p>
+<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/e-avant.jpg" alt="Étape Votre entreprise aujourd'hui, douze champs" width="390"><figcaption>aujourd'hui : étape 1 sur 5, douze champs, l'IBAN dès le départ.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/e1.jpg" alt="Étape proposée, recherche au registre avec trois résultats" width="390"><figcaption>proposé : étape 1 sur 5, un champ déjà rempli, trois résultats du registre.</figcaption></figure></div>
+<article class="decision reglee" data-code="M-5">
   <header><span class="code">M-5</span></header>
-  <p class="question">Où Dicta cherche l'entreprise, avec ce que j'ai appris ce matin :</p>
-  <p class="reco"><b>Ma recommandation</b> B. L'index de recherche du registre répond en 0,25 seconde, trouvé ou pas, dès les premières lettres, tous les mots exigés : « peint morel » donne « Morel peinture Sàrl » en 0,27 seconde. Un artisan fait trois ou quatre recherches : aucune charge pour le registre, rien à télécharger ni à stocker, toujours à jour. La copie hebdomadaire lit tout le registre chaque semaine, ce que ses règles déconseillent. <b>Ce que ça coûte</b> Registre en panne, recherche en panne : l'artisan tape au clavier, comme celui qui n'est pas inscrit.</p>
-  <div class="choix" role="group" aria-label="Réponse M-5"><button type="button" data-r="A">A : une copie chaque semaine (ton choix d'hier)</button><button type="button" data-r="B">B : le registre en direct, par son index de recherche</button><button type="button" data-r="C">C : autre (commentaire)</button></div>
-  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire M-5"></textarea>
+  <p class="question">Où Dicta cherche l'entreprise :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> B, le registre en direct par son index : « on va pas télécharger le registre. Si c'est 0,25 secondes. » Remplace M-1 A.</p>
 </article>
 
+<div class="cadre"><p><b>Ce qui fonde M-5 : les règles du registre</b> (base de connaissances LINDAS, « How to Use LINDAS Efficiently and Responsibly », lue le 01.12)</p><ul><li>« Avoid unbounded queries that scan large parts of the dataset. » « Be aware that queries exceeding 120 seconds execution time will be terminated. »</li><li>« IP addresses may be temporarily blocked if: A high volume of requests is detected in a short period of time. […] Automated scripts generate sustained load without proper throttling. »</li><li>« Identify your application using a meaningful User-Agent header. »</li><li>La licence du jeu Zefix : « Open use. Must provide the source. »</li><li>Mesuré le 01.12 par l'index de recherche : 0,23 à 0,72 seconde, trouvé ou non. Une recherche part après trois lettres et une courte pause de frappe : quelques requêtes par artisan.</li></ul></div>
 <h3>Il a touché la sienne</h3>
 <div class="seule"><figure><img src="MAQUETTE-mise-en-route-registre-img/e2.jpg" alt="Entreprise choisie, nom, adresse et IDE repris du registre" width="390"><figcaption>Nom, adresse et IDE repris. Le nom est figé (M-2 A), l'adresse se corrige.</figcaption></figure></div>
 <article class="decision reglee" data-code="M-2">
@@ -179,11 +170,11 @@ html.mk-lb-open { overflow: hidden; }
 
 <h3>Elle n'est pas au registre</h3>
 <div class="seule"><figure><img src="MAQUETTE-mise-en-route-registre-img/e3.jpg" alt="Entreprise absente du registre, nom, adresse et IDE à taper" width="390"><figcaption>Absente du registre : le nom, l'adresse en grand, l'IDE s'il en a un.</figcaption></figure></div>
-<p class="meta">Les suggestions d'adresse de swisstopo, déjà en service sur ce champ, restent : il tape « Rue du » et choisit.</p>
+<p class="meta">Les suggestions d'adresse de swisstopo, déjà en service sur ce champ, restent : il tape « Rue du » et choisit. Ce qu'il tape n'est pas contrôlé au-delà d'un champ rempli : « si la personne veut mettre n'importe quoi, ça c'est son problème ».</p>
 <article class="decision reglee" data-code="E-3">
   <header><span class="code">E-3</span></header>
   <p class="question">Le numéro IDE hors registre :</p>
-  <p class="regle"><b>Réglé le 01.12 :</b> ajouté, facultatif. Tu avais raison : la LIDE donne un IDE à l'entreprise individuelle et à l'assujetti à la TVA qui ne sont pas au registre (art. 3 let. c ch. 2 et 3, lu sur Fedlex ce matin).</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> ajouté, facultatif. Tu avais raison : la LIDE donne un IDE à l'entreprise individuelle et à l'assujetti à la TVA qui ne sont pas au registre (art. 3 let. c ch. 2 et 3).</p>
 </article>
 
 <article class="decision reglee" data-code="P-4">
@@ -195,7 +186,7 @@ html.mk-lb-open { overflow: hidden; }
 
 <h2 id="joindre" data-toc="Étape 2">3. Étape 2 : pour le joindre, et la TVA</h2>
 <p>Les taux en pastilles, sans explication. La ligne du numéro de TVA n'apparaît qu'avec un taux ; quand l'entreprise vient du registre, elle est déjà remplie (le numéro IDE suivi de « TVA »).</p>
-<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/t-avant.jpg" alt="Étape TVA aujourd'hui" width="390"><figcaption>aujourd'hui : étape 2 sur 5, la TVA seule, et l'arrondi.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/t1.jpg" alt="Étape proposée, téléphone, courriel et TVA" width="390"><figcaption>proposé : étape 2 sur 3, 8,1 % touché : le numéro de TVA apparaît, rempli.</figcaption></figure></div>
+<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/t-avant.jpg" alt="Étape TVA aujourd'hui" width="390"><figcaption>aujourd'hui : étape 2 sur 5, la TVA seule, et l'arrondi.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/t1.jpg" alt="Étape proposée, téléphone, courriel et TVA" width="390"><figcaption>proposé : étape 2 sur 5, 8,1 % touché : le numéro de TVA apparaît, rempli.</figcaption></figure></div>
 <h3>Non assujetti : la ligne du numéro disparaît</h3>
 <div class="seule"><figure><img src="MAQUETTE-mise-en-route-registre-img/t1b.jpg" alt="Étape 2 proposée, Non assujetti touché, sans ligne de numéro" width="390"><figcaption>Non assujetti touché : pas de numéro à donner.</figcaption></figure></div>
 <article class="decision reglee" data-code="T-1">
@@ -205,7 +196,33 @@ html.mk-lb-open { overflow: hidden; }
 </article>
 
 
-<h2 id="tva-offre" data-toc="TVA de l'offre">4. La TVA de la première offre</h2>
+<h2 id="logo" data-toc="Étape 3">4. Étape 3 : le logo</h2>
+<p>L'écran d'aujourd'hui, seul sur son étape, renuméroté.</p>
+<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/l-avant.jpg" alt="Étape logo aujourd'hui" width="390"><figcaption>aujourd'hui : étape 3 sur 5, « Passer le guide ».</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/l1.jpg" alt="Étape 3 proposée, le logo" width="390"><figcaption>proposé : étape 3 sur 5, « Plus tard » ou « Suivant ».</figcaption></figure></div>
+
+<h2 id="modele" data-toc="Étape 4">5. Étape 4 : le modèle</h2>
+<p>L'écran « Modèle et couleur » d'aujourd'hui, renuméroté. Le modèle proposé pour son métier est déjà coché : « Suivant » suffit à qui ne veut pas choisir.</p>
+<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/m-avant.jpg" alt="Étape modèle et couleur aujourd'hui" width="390"><figcaption>aujourd'hui : étape 4 sur 5, « Passer le guide ».</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/m1.jpg" alt="Étape 4 proposée, modèle et couleur" width="390"><figcaption>proposé : étape 4 sur 5, le modèle du métier déjà coché.</figcaption></figure></div>
+<article class="decision reglee" data-code="L-1">
+  <header><span class="code">L-1</span></header>
+  <p class="question">Le logo et le modèle :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> séparés : « fait le logo sur une étape, tu rajoutes une étape pour le modèle. Donc ça c'est vraiment suivi de bout en bout. » Remplace P-5 A (trois étapes).</p>
+</article>
+
+
+<h2 id="catalogue" data-toc="Étape 5">6. Étape 5 : le catalogue, ou terminer</h2>
+<p>Un clic pour importer ses anciennes offres en PDF : l'import en service depuis le 20.11 (« Importer d'anciennes offres », dans Plus) lit ses produits et ses prix et remplit son catalogue. « Terminer » ramène à l'offre d'où il venait, qui porte maintenant son entreprise. La ligne du bas lui dit où retrouver l'import.</p>
+<div class="seule"><figure><img src="MAQUETTE-mise-en-route-registre-img/f1.jpg" alt="Étape 5 proposée, importer ses anciennes offres ou terminer" width="390"><figcaption>Étape 5 sur 5 : importer en un clic, ou terminer ; la ligne du bas dit où retrouver l'import.</figcaption></figure></div>
+<article class="decision" data-code="F-1">
+  <header><span class="code">F-1</span></header>
+  <p class="question">L'étape 5, importer ses anciennes offres ou terminer :</p>
+  <p class="reco"><b>Ma recommandation</b> Valider. Un clic mène à l'import en service ; « Terminer » ramène à l'offre. Le texte est celui du catalogue d'aujourd'hui, déjà relu. <b>Ce que ça coûte</b> L'import appelle l'IA : son coût et son plafond pour un compte gratuit sont à vérifier avant le code.</p>
+  <div class="choix" role="group" aria-label="Réponse F-1"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire F-1"></textarea>
+</article>
+
+
+<h2 id="tva-offre" data-toc="TVA de l'offre">7. La TVA de la première offre</h2>
 <p>Un compte gratuit neuf n'a plus de taux. L'offre est calculée sans TVA et le dit à la place de la ligne de TVA. « + TVA » ouvre les mêmes pastilles qu'à l'étape 2 ; le choix vaut pour l'entreprise, donc pour toutes ses offres.</p>
 <div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/o-avant.jpg" alt="Première offre avec TVA 8,1 % appliquée par défaut" width="390"><figcaption>aujourd'hui : TVA 8,1 %, CHF 218.05, sans que personne l'ait demandé.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/o2.jpg" alt="Première offre proposée, Entreprise non définie, pas de TVA" width="390"><figcaption>proposé : « Entreprise non définie, pas de TVA », total CHF 2’692.00.</figcaption></figure></div>
 <h3>Il touche « + TVA »</h3>
@@ -213,79 +230,64 @@ html.mk-lb-open { overflow: hidden; }
 <article class="decision reglee" data-code="M-4">
   <header><span class="code">M-4</span></header>
   <p class="question">La TVA de la première offre :</p>
-  <p class="regle"><b>Réglé le 01.12 :</b> revu, ta remarque remplace C : « au lieu de mettre TVA, tu mets juste entreprise non définie, pas de TVA. Puis là, s'il clique, il doit pouvoir rajouter une TVA. »</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> ta remarque : « au lieu de mettre TVA, tu mets juste entreprise non définie, pas de TVA. Puis là, s'il clique, il doit pouvoir rajouter une TVA. »</p>
 </article>
 
 <article class="decision" data-code="O-2">
   <header><span class="code">O-2</span></header>
-  <p class="question">La ligne « Entreprise non définie, pas de TVA » et sa feuille :</p>
-  <p class="reco"><b>Ma recommandation</b> Valider. Le total affiché est celui que l'artisan a dicté, sans TVA. « + TVA » est le même geste que « + Rabais » juste au-dessus. <b>Ce que ça coûte</b> Le choix fait ici vaut pour toute l'entreprise, comme à l'étape 2 : ses autres offres changent aussi de total.</p>
+  <p class="question">La ligne « Entreprise non définie, pas de TVA » et sa feuille, telles que dessinées :</p>
+  <p class="reco"><b>Ma recommandation</b> Valider. Le total affiché est celui que l'artisan a dicté, sans TVA. « + TVA » est le même geste que « + Rabais » juste au-dessus. <b>Ce que ça coûte</b> Le choix fait ici vaut pour toute l'entreprise : ses autres offres changent aussi de total.</p>
   <div class="choix" role="group" aria-label="Réponse O-2"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider (commentaire)</button></div>
   <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire O-2"></textarea>
 </article>
 
-<article class="decision" data-code="V-1">
+<article class="decision reglee" data-code="V-1">
   <header><span class="code">V-1</span></header>
   <p class="question">La TVA avant le premier envoi :</p>
-  <p class="reco"><b>Ma recommandation</b> A. La feuille « Votre entreprise d'abord » demande aussi la TVA tant qu'elle n'est pas définie : un toucher. Sans elle, un artisan assujetti qui a passé l'étape 2 enverrait une offre 8,1 % sous son prix. <b>Ce que ça coûte</b> Un toucher de plus, une seule fois.</p>
-  <div class="choix" role="group" aria-label="Réponse V-1"><button type="button" data-r="A">A : la TVA est demandée avant le premier envoi</button><button type="button" data-r="B">B : l'offre peut partir « pas de TVA »</button><button type="button" data-r="C">C : autre (commentaire)</button></div>
-  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire V-1"></textarea>
+  <p class="regle"><b>Réglé le 01.12 :</b> A : « Oui, il faut demander. »</p>
 </article>
 
 
-<h2 id="hors-tva" data-toc="Hors TVA">5. Une ligne hors TVA</h2>
-<p>Ta question : « un article qui était hors TVA, ou à un autre statut TVA, si ça fonctionne toujours ». Oui. Une ligne, ou un produit du catalogue, prend un autre taux que l'entreprise : 2,6 %, 3,8 % ou « sans TVA ». Les tests existants couvraient 2,6 et 3,8 % ; j'ai ajouté ce matin celui d'une ligne hors TVA (<code>tests/Http/TvaHorsTvaTest.php</code>, vert). Sur une offre de 231.25 à 8,1 % plus des débours de 100.00 hors TVA, le document affiche aujourd'hui :</p>
+<h3>Une ligne hors TVA, ou à un autre taux</h3>
+<p>Ta demande de ce matin : « vérifier si on peut mettre d'autres types de TVA et puis si ça monte ». Vérifié par les tests, verts ce matin : une ligne, ou un produit du catalogue, prend 2,6 %, 3,8 % ou « sans TVA » à la place du taux de l'entreprise (<code>tests/Http/TvaTest.php</code>, et <code>tests/Http/TvaHorsTvaTest.php</code> ajouté ce matin). Les totaux suivent : une ligne de TVA par taux, et le total juste. Sur une offre de 231.25 à 8,1 % plus des débours de 100.00 hors TVA, le document affiche aujourd'hui :</p>
 <div class="cadre"><p><code>Débours · TVA 0 %</code> sur la ligne, puis dans les totaux :<br><code>TVA 8,1 % sur 231.25 : 18.73</code><br><code>TVA 0 % sur 100.00 : 0.00</code><br><code>Total TTC : CHF 350.00</code></p></div>
-<p>Le calcul est juste (349.98, arrondi aux 5 centimes). Le libellé, lui, se discute.</p>
 <article class="decision" data-code="Z-1">
   <header><span class="code">Z-1</span></header>
-  <p class="question">Le libellé d'une ligne hors TVA :</p>
-  <p class="reco"><b>Ma recommandation</b> A. « hors TVA » se lit ; « TVA 0 % » fait croire à une erreur, et la ligne « TVA 0 % sur 100.00 : 0.00 » des totaux n'apprend rien au client. <b>Ce que ça coûte</b> Les deux gabarits du document et l'écran de l'offre, plus le test.</p>
+  <p class="question">Le libellé d'une ligne hors TVA (sans réponse ce matin) :</p>
+  <p class="reco"><b>Ma recommandation</b> A. « hors TVA » se lit ; « TVA 0 % » fait croire à une erreur, et la ligne « TVA 0 % sur 100.00 : 0.00 » des totaux n'apprend rien au client. <b>Ce que ça coûte</b> Les deux gabarits du document, l'écran de l'offre et le test.</p>
   <div class="choix" role="group" aria-label="Réponse Z-1"><button type="button" data-r="A">A : « hors TVA » sur la ligne, pas de ligne à 0 % dans les totaux</button><button type="button" data-r="B">B : laisser « TVA 0 % »</button><button type="button" data-r="C">C : autre (commentaire)</button></div>
   <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire Z-1"></textarea>
 </article>
 
 
-<h2 id="logo" data-toc="Étape 3">6. Étape 3 : le logo et le modèle</h2>
-<p>La carte du logo d'aujourd'hui, posée au-dessus de l'écran « Modèle et couleur » d'aujourd'hui. Le modèle proposé pour son métier est déjà coché. « Terminer » ramène à l'offre d'où il venait, qui porte maintenant son entreprise.</p>
-<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/l-avant.jpg" alt="Étape logo aujourd'hui" width="390"><figcaption>aujourd'hui : étape 3 sur 5, le logo seul ; le modèle vient à l'étape 4.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/l1.jpg" alt="Étape 3 proposée, logo puis modèle et couleur" width="390"><figcaption>proposé : étape 3 sur 3, le logo, puis la couleur et les douze modèles.</figcaption></figure></div>
-<article class="decision reglee" data-code="P-5">
-  <header><span class="code">P-5</span></header>
-  <p class="question">Ce qui sort de la mise en route :</p>
-  <p class="regle"><b>Réglé le 30.11 :</b> A. Trois étapes ; l'IBAN à la première facture, les prix au fil des offres. Le modèle rejoint l'étape 3, à ta demande de ce matin : « j'ajouterais dans le logo de pouvoir choisir à ce moment-là le type d'offre, le design de l'offre ».</p>
-</article>
-
-<article class="decision" data-code="L-1">
-  <header><span class="code">L-1</span></header>
-  <p class="question">L'étape 3, le logo puis le modèle :</p>
-  <p class="reco"><b>Ma recommandation</b> Valider, avec une réserve : c'est l'étape la plus longue du parcours, douze modèles à faire défiler. Le modèle proposé pour son métier est déjà coché : « Terminer » suffit à qui ne veut pas choisir. <b>Ce que ça coûte</b> Le carrousel de « Ma marque » (ton O23) prendrait moins de place ; je reprends l'écran d'aujourd'hui pour aller plus vite, comme tu l'as dit pour la TVA.</p>
-  <div class="choix" role="group" aria-label="Réponse L-1"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider (commentaire)</button></div>
-  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire L-1"></textarea>
-</article>
-
-
-<h2 id="envoi" data-toc="L'envoi">7. À l'envoi</h2>
-<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/a-avant.jpg" alt="Aperçu de l'offre aujourd'hui, en-tête sans adresse" width="390"><figcaption>aujourd'hui : l'aperçu, « Envoyer » part tel quel.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/a1.jpg" alt="Feuille Votre entreprise d'abord avant l'envoi" width="390"><figcaption>proposé (M-3 A) : l'envoi attend le nom et l'adresse.</figcaption></figure></div>
+<h2 id="envoi" data-toc="L'envoi">8. À l'envoi</h2>
+<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/a-avant.jpg" alt="Aperçu de l'offre aujourd'hui, en-tête sans adresse" width="390"><figcaption>aujourd'hui : l'aperçu, « Envoyer » part tel quel.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/a1.jpg" alt="Feuille Votre entreprise d'abord avant l'envoi" width="390"><figcaption>proposé : l'envoi attend le nom, l'adresse et la TVA, pour tous les comptes.</figcaption></figure></div>
 <article class="decision reglee" data-code="M-3">
   <header><span class="code">M-3</span></header>
   <p class="question">Envoyer une offre sans nom ni adresse :</p>
-  <p class="regle"><b>Réglé le 30.11 :</b> A. Envoi bloqué jusqu'au nom et à l'adresse. L'avertissement O7 reste pour le nom provisoire d'une démo.</p>
+  <p class="regle"><b>Réglé le 30.11 :</b> A. Envoi bloqué.</p>
+</article>
+
+<article class="decision reglee" data-code="B-1">
+  <header><span class="code">B-1</span></header>
+  <p class="question">Pour quels comptes :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> tous : « il faut que ce soit dans tous les cas, qu'on ne puisse pas envoyer si on n'a pas configuré ces données. Après, si la personne veut mettre n'importe quoi, ça c'est son problème. » Le nom, l'adresse et la TVA ; l'avertissement O7 disparaît.</p>
 </article>
 
 
 <h2 id="code" data-toc="Le code">Ce que le lot touchera</h2>
 <div class="cadre"><ul>
-<li><b>La recherche passe par notre serveur, jamais par le navigateur</b>, comme les adresses de swisstopo aujourd'hui (<code>src/Adresse/RegistreSwisstopo.php</code>). Le nom tapé ne part pas chez un tiers depuis le téléphone de ton client. Le serveur s'annonce au registre par un en-tête User-Agent, comme ses règles le demandent.</li>
-<li><b>Les écrans <code>/bienvenue/…</code> existants sont repris</b> : trois étapes au lieu de cinq pour un compte gratuit, « Plus tard » à chacune. Les réglages « Votre entreprise » reçoivent la même recherche.</li>
+<li><b>La recherche passe par notre serveur, jamais par le navigateur</b>, comme les adresses de swisstopo aujourd'hui (<code>src/Adresse/RegistreSwisstopo.php</code>). Le serveur s'annonce au registre par un en-tête User-Agent, comme ses règles le demandent. Registre en panne : l'écran ouvre la saisie à la main.</li>
+<li><b>Les écrans <code>/bienvenue/…</code> existants sont repris</b> : cinq étapes, « Plus tard » à chacune, l'étape 5 neuve. Les réglages « Votre entreprise » reçoivent la même recherche.</li>
 <li><b>Un état « TVA non définie » pour l'entreprise</b> : aujourd'hui le taux vaut 8,1 % dès la création du compte. Une migration additive, et le calcul des offres qui le lit.</li>
+<li><b>Le blocage de l'envoi pour tous les comptes</b>, au serveur et à l'écran : sans nom, adresse et TVA, l'envoi est refusé. Il remplace l'avertissement O7.</li>
 </ul></div>
 
 <h2 id="non-verifie" data-toc="Non vérifié">Non vérifié</h2>
 <div class="cadre"><ul>
 <li>Si le registre garde les entreprises radiées. Des raisons sociales « en liquidation » y figurent (relevé du 27.11 pour le Jura).</li>
-<li>La durée réelle d'un téléchargement complet : estimée, jamais mesurée, pour ne pas charger le registre (règles citées sous M-1).</li>
-<li>Si le registre fournit un export complet sur demande : ses règles disent « We might be able to provide a dump ».</li>
-<li>Le temps que met un artisan à faire les trois étapes : aucun chrono sur cet écran-ci.</li>
+<li>Le coût d'un import d'anciennes offres, et s'il est plafonné pour un compte gratuit.</li>
+<li>Le temps que met un artisan à faire les cinq étapes : aucun chrono sur cet écran-ci.</li>
 </ul></div>
 
 <h2 id="copier" data-toc="Copier">Récapitulatif à copier</h2>
@@ -308,7 +310,7 @@ html.mk-lb-open { overflow: hidden; }
     var z = art.querySelector('textarea'); if (document.activeElement !== z) { z.value = v.n || ''; }
   }
   function texte() {
-    var l = ['Mise en route par le registre, deuxième tour, réponses du ' + new Date().toLocaleDateString('fr-CH')];
+    var l = ['Mise en route par le registre, troisième tour, réponses du ' + new Date().toLocaleDateString('fr-CH')];
     decisions.forEach(function (art) {
       var c = art.getAttribute('data-code'), v = reponses[c] || {};
       l.push('- ' + c + ' : ' + (v.r || 'sans réponse') + (v.n ? ' (' + v.n.replace(/\s+/g, ' ').trim() + ')' : ''));
