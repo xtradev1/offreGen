@@ -24,3 +24,7 @@ Entrées sorties de `PROJECT_ROADMAP.md`, telles quelles.
   - Page à `/` (visiteur) et `/decouvrir`, formulaire d'essai, connexion en carte, logo de l'application vers le site, scène qui avance aussi avec « Réduire les animations ».
   - Validée par Xavier ; restent la phrase « ni conservées », les pages légales, les vignettes.
   - Détail : `docs/plans/2026-11-17_mise-en-production/ETAT.md`.
+- [2026-11-22] **Responsive livré sur le test**
+  - Audit, cinq tours de maquette et de décisions, corrections au téléphone, sur tablette et au PC ; recette par l'écran, 980 tests.
+  - Reporté depuis une copie propre après le commit des modèles ; 2a et 2b gardés dans leur version du chantier des modèles.
+  - Détail : `docs/plans/2026-11-19_responsive/ETAT.md`.
