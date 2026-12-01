@@ -223,3 +223,34 @@ Décidé par Xavier le 30.11 sur `MAQUETTE-parcours-compte-gratuit.html` (Q-1 à
 - Tests écrits avant le code, par règle ; migration additive (`bienvenue_le`, `fin_gratuite_vue_le`) ; suite complète, `phpstan` et `TextesOnboardingTest` verts.
 - Les deux courriels lus dans `var/` (version texte et HTML), puis relus par le relecteur XtraDev.
 - Parcours au navigateur : créer, dicter, recevoir le courriel, dicter jusqu'à la 5e offre, la fenêtre, les formules.
+
+## Lot 15 : la mise en route par le registre (2026-12-01)
+
+Décidé par Xavier les 30.11 et 01.12 sur `MAQUETTE-mise-en-route-registre.html` : P-3, P-4 et P-5 du prototype, puis M-1 à M-5, C-1, E-3, T-1, L-1, F-1, M-4, O-2, V-1, Z-1 et B-1 (réponses mot pour mot dans `ETAT.md`). Les textes d'écran sont ceux de la maquette, relus trois fois par le relecteur XtraDev (« Prêt ») ; ce qui en change ici repasse par lui.
+
+### Règles
+
+- **R19, la recherche au registre en direct (M-5 B).** `src/Entreprise/RegistreCommerce.php` (à créer, sur le modèle de `Adresse\RegistreSwisstopo`) interroge `https://lindas.admin.ch/query` depuis notre serveur, jamais depuis le navigateur. Requête SPARQL par l'index plein texte du registre (`luc-index:lindas_label`, début de chaque mot, tous les mots exigés), graphe `https://lindas.admin.ch/foj/zefix`, type `admin:ZefixOrganisation`, 8 résultats, une ligne par entreprise : raison de commerce (`schema:legalName`), rue, NPA, localité, IDE (identifiant `/UID/CHE…`). Délai de 3 secondes, en-tête User-Agent qui nomme Dicta (règles du registre). Route `GET /registre/recherche?q=` (`Route::ARTISAN`), JSON. Trois lettres au moins et une courte pause de frappe avant l'appel. Registre en panne ou délai dépassé : la saisie à la main s'ouvre. Sous les résultats : « Source : registre du commerce (Zefix) » (licence « Open use. Must provide the source. »). Mesuré le 01.12 : 0,23 à 0,72 seconde, trouvé ou non.
+- **R20, le nom repris est figé (M-2 A).** `artisan.registre_le` (DATETIME NULL, à créer) note la reprise. Tant qu'il est posé, Nom et IDE sont en lecture seule, à l'étape 1 comme dans les réglages « Votre entreprise », avec « Ce n'est pas la bonne : chercher à nouveau ». L'adresse reste modifiable (le registre donne le siège, parfois celui d'une fiduciaire).
+- **R21, hors registre (E-3).** Nom, adresse (suggestions swisstopo en service), IDE facultatif (LIDE art. 3 let. c ch. 2 et 3). Seul contrôle : le champ est rempli (B-1 : « si la personne veut mettre n'importe quoi, ça c'est son problème »).
+- **R22, cinq étapes (L-1, F-1, T-1, P-4).** 1 « Votre entreprise » : un champ prérempli du nom tapé au rendez-vous, la recherche part à l'ouverture, « Elle n'est pas au registre » ouvre la saisie à la main ; pas de voix. 2 « Pour vous joindre » : téléphone, courriel pour vos clients, personne de contact, TVA en pastilles (`.puces deux` : Non assujetti, 8,1 %, 2,6 %, 3,8 %), ligne « Numéro de TVA » seulement avec un taux, préremplie « IDE suivi de TVA » quand l'IDE est connu. 3 « Votre logo » et 4 « Modèle et couleur » : les écrans d'aujourd'hui, renumérotés. 5 « Votre catalogue » : « Importer mes anciennes offres » vers `/import-catalogue` (en service, 3 imports par mois et 5 offres par import, environ CHF 0.01 l'import, banc du 20.11), « Terminer », et « Plus tard : menu Plus, « Importer d'anciennes offres ». » « Plus tard » à chaque étape ; « Passer le guide » disparaît ; l'IBAN, l'arrondi et l'activité quittent l'étape 1 pour les réglages ; « Vos prix » sort de la mise en route (P-5). « Terminer » et « Plus tard » ramènent à la page d'où l'artisan est venu (`retour`).
+- **R23, la carte de l'offre (C-1, P-3).** En tête de chaque offre, tant qu'une donnée de base de R25 manque : « Votre entreprise n'est pas sur vos offres. » et « Ajouter mon entreprise ». Rien au rendez-vous.
+- **R24, la TVA non définie (M-4, O-2).** `artisan.tva_pour_dix_mille` accepte NULL (migration additive ; les comptes existants gardent leur taux). Un compte gratuit créé après ce lot naît sans taux. Son offre est calculée sans TVA ; la ligne de TVA devient « Entreprise non définie, pas de TVA » avec « + TVA », qui ouvre la feuille « TVA de l'entreprise » (les pastilles de l'étape 2, « Enregistrer ») et règle le taux de l'entreprise, donc de toutes ses offres.
+- **R25, pas d'envoi sans les données de base (M-3 A, V-1 A, B-1).** Données de base : le nom (le nom provisoire d'une démo ne compte pas), l'adresse, la TVA définie (« Non assujetti » compte). Sans elles, « Envoyer » de l'aperçu ouvre la feuille « Votre entreprise d'abord » (« Ajoutez le nom, l'adresse et la TVA de votre entreprise, puis envoyez. », « Ajouter mon entreprise », « Revenir à l'aperçu ») et rien ne part ; la route qui note l'envoi refuse aussi (409). Pour tous les comptes : démo, essai, gratuit, abonné (Xavier : « dans tous les cas »). L'avertissement du nom provisoire (O7, textes `w.*`, « Envoyer quand même ») est retiré.
+- **R26, une ligne hors TVA (Z-1 A).** « hors TVA » sur la ligne du document au lieu de « TVA 0 % » ; aucune ligne « TVA 0 % sur … : 0.00 » dans les totaux, ni sur le document, ni sur l'écran de l'offre. `tests/Http/TvaHorsTvaTest.php` passe à ces libellés avant le code.
+
+### Décisions fragiles
+
+- Un seul parcours `/bienvenue` pour tous les comptes qui y passent, pas seulement les comptes gratuits (lecture de Claude : deux parcours divergeraient).
+- Les factures suivent R25 (même geste « Envoyer », lecture de Claude). À confirmer par Xavier à la recette.
+
+### Hors lot, signalé à Xavier
+
+- L'IBAN « à la première facture » (P-5 A) n'existe pas : une facture sans IBAN sort sans section de paiement. Ni maquetté ni codé.
+- Sans localité, l'aperçu signe « Peinture Morel, le 30.11.2026 ». R25 empêche l'envoi ; l'aperçu l'écrit encore.
+
+### Preuves attendues
+
+- Tests écrits avant le code, par règle. `RegistreCommerce` testé avec un client HTTP simulé et une réponse du registre enregistrée : la suite n'appelle jamais le registre.
+- Migration additive (`registre_le`, `tva_pour_dix_mille` NULL), jouée sur la base de test et la base locale ; suite complète, `phpstan` et `TextesOnboardingTest` verts.
+- Parcours au navigateur sur le serveur local : compte gratuit, première offre, la carte, les cinq étapes avec le vrai registre (quelques recherches, à la main), la saisie hors registre, « + TVA », l'envoi refusé puis permis, une démo refusée elle aussi. Captures regardées à 390 et 1280 px.

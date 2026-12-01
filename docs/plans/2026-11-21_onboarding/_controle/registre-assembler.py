@@ -188,7 +188,7 @@ CORPS = '''
 <nav id="mk-toc"></nav>
 <main>
 <h1>La mise en route par le registre du commerce</h1>
-<p class="meta">1er décembre 2026, troisième tour. Tes réponses de ce matin sont notées comme réglées sous chaque image. Trois choix restent : O-2 (la ligne de TVA non définie), Z-1 (le libellé d'une ligne hors TVA, sans réponse ce matin) et F-1 (l'étape 5, neuve). Les écrans « proposés » sont les vraies pages de l'application, sur le serveur local, leur contenu remplacé : rien n'est codé. Toutes les données sont inventées.</p>
+<p class="meta">1er décembre 2026, troisième tour. Tes réponses de ce matin sont notées comme réglées sous chaque image. Tout est réglé : F-1, O-2 et Z-1 le 01.12 au soir. Le lot est écrit dans PLAN.md (lot 15). Les écrans « proposés » sont les vraies pages de l'application, sur le serveur local, leur contenu remplacé : rien n'est codé. Toutes les données sont inventées.</p>
 
 <div class="cadre">
 <p><b>Ce qui cloche</b></p>
@@ -325,15 +325,11 @@ DECISIONS = {
     'P-4': reglee('P-4', 'La façon de les mettre :', 'A, sans la voix : « beaucoup de risque de mal noté ». Le registre d\'abord, le clavier ensuite.'),
     'T-1': reglee('T-1', 'L\'étape 2, les taux en pastilles :', 'validé : « Laisse comme c\'est là, ça va bien, on reste dans le même style, ça avance plus vite. »', '01.12'),
     'L-1': reglee('L-1', 'Le logo et le modèle :', 'séparés : « fait le logo sur une étape, tu rajoutes une étape pour le modèle. Donc ça c\'est vraiment suivi de bout en bout. » Remplace P-5 A (trois étapes).', '01.12'),
-    'F-1': decision('F-1', 'L\'étape 5, importer ses anciennes offres ou terminer :',
-                    'Valider. Un clic mène à l\'import en service ; « Terminer » ramène à l\'offre. Le texte est celui du catalogue d\'aujourd\'hui, déjà relu. <b>Ce que ça coûte</b> L\'import appelle l\'IA : son coût et son plafond pour un compte gratuit sont à vérifier avant le code.', VALIDER),
+    'F-1': reglee('F-1', 'L\'étape 5, importer ses anciennes offres ou terminer :', 'validé.', '01.12'),
     'M-4': reglee('M-4', 'La TVA de la première offre :', 'ta remarque : « au lieu de mettre TVA, tu mets juste entreprise non définie, pas de TVA. Puis là, s\'il clique, il doit pouvoir rajouter une TVA. »', '01.12'),
-    'O-2': decision('O-2', 'La ligne « Entreprise non définie, pas de TVA » et sa feuille, telles que dessinées :',
-                    'Valider. Le total affiché est celui que l\'artisan a dicté, sans TVA. « + TVA » est le même geste que « + Rabais » juste au-dessus. <b>Ce que ça coûte</b> Le choix fait ici vaut pour toute l\'entreprise : ses autres offres changent aussi de total.', VALIDER),
+    'O-2': reglee('O-2', 'La ligne « Entreprise non définie, pas de TVA » et sa feuille :', 'validé.', '01.12'),
     'V-1': reglee('V-1', 'La TVA avant le premier envoi :', 'A : « Oui, il faut demander. »', '01.12'),
-    'Z-1': decision('Z-1', 'Le libellé d\'une ligne hors TVA (sans réponse ce matin) :',
-                    'A. « hors TVA » se lit ; « TVA 0 % » fait croire à une erreur, et la ligne « TVA 0 % sur 100.00 : 0.00 » des totaux n\'apprend rien au client. <b>Ce que ça coûte</b> Les deux gabarits du document, l\'écran de l\'offre et le test.',
-                    [('A', 'A : « hors TVA » sur la ligne, pas de ligne à 0 % dans les totaux'), ('B', 'B : laisser « TVA 0 % »'), ('C', 'C : autre (commentaire)')]),
+    'Z-1': reglee('Z-1', 'Le libellé d\'une ligne hors TVA :', 'A. « hors TVA » sur la ligne, pas de ligne à 0 % dans les totaux.', '01.12'),
     'M-3': reglee('M-3', 'Envoyer une offre sans nom ni adresse :', 'A. Envoi bloqué.'),
     'B-1': reglee('B-1', 'Pour quels comptes :', 'tous : « il faut que ce soit dans tous les cas, qu\'on ne puisse pas envoyer si on n\'a pas configuré ces données. Après, si la personne veut mettre n\'importe quoi, ça c\'est son problème. » Le nom, l\'adresse et la TVA ; l\'avertissement O7 disparaît.', '01.12'),
 }

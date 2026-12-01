@@ -120,7 +120,7 @@ html.mk-lb-open { overflow: hidden; }
 <nav id="mk-toc"></nav>
 <main>
 <h1>La mise en route par le registre du commerce</h1>
-<p class="meta">1er décembre 2026, troisième tour. Tes réponses de ce matin sont notées comme réglées sous chaque image. Trois choix restent : O-2 (la ligne de TVA non définie), Z-1 (le libellé d'une ligne hors TVA, sans réponse ce matin) et F-1 (l'étape 5, neuve). Les écrans « proposés » sont les vraies pages de l'application, sur le serveur local, leur contenu remplacé : rien n'est codé. Toutes les données sont inventées.</p>
+<p class="meta">1er décembre 2026, troisième tour. Tes réponses de ce matin sont notées comme réglées sous chaque image. Tout est réglé : F-1, O-2 et Z-1 le 01.12 au soir. Le lot est écrit dans PLAN.md (lot 15). Les écrans « proposés » sont les vraies pages de l'application, sur le serveur local, leur contenu remplacé : rien n'est codé. Toutes les données sont inventées.</p>
 
 <div class="cadre">
 <p><b>Ce qui cloche</b></p>
@@ -213,12 +213,10 @@ html.mk-lb-open { overflow: hidden; }
 <h2 id="catalogue" data-toc="Étape 5">6. Étape 5 : le catalogue, ou terminer</h2>
 <p>Un clic pour importer ses anciennes offres en PDF : l'import en service depuis le 20.11 (« Importer d'anciennes offres », dans Plus) lit ses produits et ses prix et remplit son catalogue. « Terminer » ramène à l'offre d'où il venait, qui porte maintenant son entreprise. La ligne du bas lui dit où retrouver l'import.</p>
 <div class="seule"><figure><img src="MAQUETTE-mise-en-route-registre-img/f1.jpg" alt="Étape 5 proposée, importer ses anciennes offres ou terminer" width="390"><figcaption>Étape 5 sur 5 : importer en un clic, ou terminer ; la ligne du bas dit où retrouver l'import.</figcaption></figure></div>
-<article class="decision" data-code="F-1">
+<article class="decision reglee" data-code="F-1">
   <header><span class="code">F-1</span></header>
   <p class="question">L'étape 5, importer ses anciennes offres ou terminer :</p>
-  <p class="reco"><b>Ma recommandation</b> Valider. Un clic mène à l'import en service ; « Terminer » ramène à l'offre. Le texte est celui du catalogue d'aujourd'hui, déjà relu. <b>Ce que ça coûte</b> L'import appelle l'IA : son coût et son plafond pour un compte gratuit sont à vérifier avant le code.</p>
-  <div class="choix" role="group" aria-label="Réponse F-1"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider (commentaire)</button></div>
-  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire F-1"></textarea>
+  <p class="regle"><b>Réglé le 01.12 :</b> validé.</p>
 </article>
 
 
@@ -233,12 +231,10 @@ html.mk-lb-open { overflow: hidden; }
   <p class="regle"><b>Réglé le 01.12 :</b> ta remarque : « au lieu de mettre TVA, tu mets juste entreprise non définie, pas de TVA. Puis là, s'il clique, il doit pouvoir rajouter une TVA. »</p>
 </article>
 
-<article class="decision" data-code="O-2">
+<article class="decision reglee" data-code="O-2">
   <header><span class="code">O-2</span></header>
-  <p class="question">La ligne « Entreprise non définie, pas de TVA » et sa feuille, telles que dessinées :</p>
-  <p class="reco"><b>Ma recommandation</b> Valider. Le total affiché est celui que l'artisan a dicté, sans TVA. « + TVA » est le même geste que « + Rabais » juste au-dessus. <b>Ce que ça coûte</b> Le choix fait ici vaut pour toute l'entreprise : ses autres offres changent aussi de total.</p>
-  <div class="choix" role="group" aria-label="Réponse O-2"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider (commentaire)</button></div>
-  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire O-2"></textarea>
+  <p class="question">La ligne « Entreprise non définie, pas de TVA » et sa feuille :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> validé.</p>
 </article>
 
 <article class="decision reglee" data-code="V-1">
@@ -251,12 +247,10 @@ html.mk-lb-open { overflow: hidden; }
 <h3>Une ligne hors TVA, ou à un autre taux</h3>
 <p>Ta demande de ce matin : « vérifier si on peut mettre d'autres types de TVA et puis si ça monte ». Vérifié par les tests, verts ce matin : une ligne, ou un produit du catalogue, prend 2,6 %, 3,8 % ou « sans TVA » à la place du taux de l'entreprise (<code>tests/Http/TvaTest.php</code>, et <code>tests/Http/TvaHorsTvaTest.php</code> ajouté ce matin). Les totaux suivent : une ligne de TVA par taux, et le total juste. Sur une offre de 231.25 à 8,1 % plus des débours de 100.00 hors TVA, le document affiche aujourd'hui :</p>
 <div class="cadre"><p><code>Débours · TVA 0 %</code> sur la ligne, puis dans les totaux :<br><code>TVA 8,1 % sur 231.25 : 18.73</code><br><code>TVA 0 % sur 100.00 : 0.00</code><br><code>Total TTC : CHF 350.00</code></p></div>
-<article class="decision" data-code="Z-1">
+<article class="decision reglee" data-code="Z-1">
   <header><span class="code">Z-1</span></header>
-  <p class="question">Le libellé d'une ligne hors TVA (sans réponse ce matin) :</p>
-  <p class="reco"><b>Ma recommandation</b> A. « hors TVA » se lit ; « TVA 0 % » fait croire à une erreur, et la ligne « TVA 0 % sur 100.00 : 0.00 » des totaux n'apprend rien au client. <b>Ce que ça coûte</b> Les deux gabarits du document, l'écran de l'offre et le test.</p>
-  <div class="choix" role="group" aria-label="Réponse Z-1"><button type="button" data-r="A">A : « hors TVA » sur la ligne, pas de ligne à 0 % dans les totaux</button><button type="button" data-r="B">B : laisser « TVA 0 % »</button><button type="button" data-r="C">C : autre (commentaire)</button></div>
-  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire Z-1"></textarea>
+  <p class="question">Le libellé d'une ligne hors TVA :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> A. « hors TVA » sur la ligne, pas de ligne à 0 % dans les totaux.</p>
 </article>
 
 
