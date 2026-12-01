@@ -133,7 +133,8 @@ final class OffreControleur
         return new Response($this->c->twig()->render('apercu_pdf.html.twig', [
             'pdfjs' => self::PDFJS,
             'titre' => 'Offre ' . $offre['numero'],
-            'retour' => ['href' => $base, 'texte' => 'Offre'],
+            // « Voir l'offre » du panneau « Suivi » (Xavier, 2026-12-01, S2) : la flèche y ramène.
+            'retour' => $requete->query->getString('depuis') === 'suivi' ? ['href' => $base . '/suivi', 'texte' => 'Suivi'] : ['href' => $base, 'texte' => 'Offre'],
             'pdf' => $base . '/pdf',
             'fichier' => 'Offre-' . $offre['numero'] . '.pdf',
             'partage' => 'Offre n° ' . $offre['numero'] . ' · ' . $offre['titre'],
@@ -155,7 +156,12 @@ final class OffreControleur
     /** Vrai s'il manque au compte connecté une donnée de base (Compte\DonneesDeBase) : rien ne part (R25). */
     public static function envoiBloque(Conteneur $c, Request $requete): bool
     {
-        $portee = new Portee($requete->attributes->getInt('_artisan'));
+        return self::envoiBloquePour($c, new Portee($requete->attributes->getInt('_artisan')));
+    }
+
+    /** Idem, pour un compte donné (le panneau « Suivi » et son « Renvoyer l'offre »). */
+    public static function envoiBloquePour(Conteneur $c, Portee $portee): bool
+    {
         return DonneesDeBase::duCompte($c->reglages($portee), $c->artisans(), $portee) !== [];
     }
 
@@ -172,10 +178,16 @@ final class OffreControleur
             throw new Conflit(self::ENVOI_BLOQUE);
         }
         $this->c->suiviOffres(new Portee($requete->attributes->getInt('_artisan')))->noterEnvoi($offre['id'], \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
-        // « Pas envoyée » dans le message (W4) : l'envoi noté à tort se retire, l'offre retrouve son état d'avant.
-        Flash::dire($requete, 'annuler', ['action' => '/offres/' . $offre['id'] . '/annuler/envoi', 'bouton' => 'Pas envoyée',
-            'texte' => 'Envoi noté. Sans réponse, Dicta vous la rappelle dans ' . SuiviOffre::RELANCE_JOURS . ' jours.']);
-        return new RedirectResponse('/offres/' . $offre['id'], 303);
+        // « Pas envoyée » dans le message (W4) : l'envoi noté à tort se retire, l'offre retrouve son état d'avant. Une offre
+        // acceptée qu'on renvoie le reste (DepotSuiviOffres::noterEnvoi) : aucun rappel à annoncer.
+        $texte = match (true) {
+            $offre['acceptee_le'] !== null => 'Renvoi noté, l\'offre reste acceptée.',
+            $offre['envoyee_le'] !== null => 'Renvoi noté. Sans réponse, Dicta vous la rappelle dans ' . SuiviOffre::RELANCE_JOURS . ' jours.',
+            default => 'Envoi noté. Sans réponse, Dicta vous la rappelle dans ' . SuiviOffre::RELANCE_JOURS . ' jours.',
+        };
+        Flash::dire($requete, 'annuler', ['action' => '/offres/' . $offre['id'] . '/annuler/envoi', 'bouton' => 'Pas envoyée', 'texte' => $texte]);
+        // « Renvoyer l'offre » du panneau « Suivi » : on y reste.
+        return new RedirectResponse('/offres/' . $offre['id'] . ($requete->request->getString('retour') === 'suivi' ? '/suivi' : ''), 303);
     }
 
     /**

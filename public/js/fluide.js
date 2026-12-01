@@ -772,10 +772,16 @@ const fluide = (() => {
       const remise = action.replace(/\/(archiver|supprimer)$/, '/restaurer');
       const titre = carte.querySelector('.titre');
       const fait = /archiver$/.test(action) ? 'archivée' : 'supprimée';
-      // La dernière carte partie : la liste revient avec son message « aucune offre » (revue, C).
-      const derniere = ![...document.querySelectorAll('#liste-offres > .glisse')].some((c) => c !== carte && !c.hidden);
+      // La liste revient du serveur : le compte de chaque bloc, un bloc vidé, le message « aucune offre » (revue, C). Le
+      // tri choisi et la recherche tapée se refont.
       envoyer(form, {
-        morceaux: derniere ? ['liste-offres'] : [],
+        morceaux: ['liste-offres'],
+        apres: () => {
+          const tri = document.querySelector('nav.fchips.tri a[aria-current]');
+          if (tri) trier(tri);
+          const champ = document.querySelector('input[data-filtre="#liste-offres"]');
+          if (champ && champ.value.trim()) champ.dispatchEvent(new Event('input'));
+        },
         anticiper: () => {
           retirer(remise, [carte]);
           messages.annuler(remise, '«' + NB + (titre ? titre.textContent.trim() : 'L’offre') + NB + '» ' + fait);
@@ -882,12 +888,16 @@ const fluide = (() => {
     montant: (a, b) => Number(b.dataset.montant || 0) - Number(a.dataset.montant || 0),
     relire: (a, b) => Number(b.dataset.relire || 0) - Number(a.dataset.relire || 0),
   };
+  // « Récentes » remet les blocs et leurs titres dans l'ordre du serveur (data-rang) ; un autre tri met la liste à plat,
+  // les titres cachés par la feuille de style (relance des offres, 2026-12-01).
   const trier = (lien) => {
     const conteneur = document.getElementById('liste-offres');
     const cle = new URL(lien.href, window.location.href).searchParams.get('tri') || 'recent';
     if (!conteneur || !ordres[cle]) return false;
-    const cartes = [...conteneur.querySelectorAll(':scope > .glisse')];
-    cartes.sort((a, b) => ordres[cle](a, b) || Number(a.dataset.rang) - Number(b.dataset.rang)).forEach((c) => conteneur.append(c));
+    const aPlat = cle !== 'recent';
+    conteneur.toggleAttribute('data-a-plat', aPlat);
+    const elements = [...conteneur.querySelectorAll(aPlat ? ':scope > .glisse' : ':scope > [data-rang]')];
+    elements.sort((a, b) => ordres[cle](a, b) || Number(a.dataset.rang) - Number(b.dataset.rang)).forEach((c) => conteneur.append(c));
     return true;
   };
   const choisirCategorie = (lien) => {

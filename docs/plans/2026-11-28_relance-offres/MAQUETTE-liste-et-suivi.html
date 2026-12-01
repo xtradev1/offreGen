@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes offres : les nouvelles en tête, les boutons du suivi</title>
+<style>
+:root {
+  --mk-ink: #23272D; --mk-bg: #F7F5F0; --mk-surface: #FFFFFF; --mk-line: #DDD8CC; --mk-accent: #C4542B;
+  --ink: #23272D; --muted: #454B55; --line: #DDD8CC; --surface: #FFFFFF; --bg: #F4F1EA; --chip: #EBE7DE; --bord: #7C838C;
+  --ok: #13553A; --ok-soft: #E1EFE6; --bad: #8C1D18; --bad-soft: #FBE7E4; --accent: #1F4E8C; --accent-soft: #E3ECF8;
+  --jaune: #B98900; --jaune-doux: #FFF0B3; --sur-jaune: #4A3700; --bande: #23272D; --sur-bande: #FFFFFF;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --mk-ink: #ECEAE6; --mk-bg: #121416; --mk-surface: #1E2125; --mk-line: #33373D; --mk-accent: #E07A52;
+  --ink: #ECEAE6; --muted: #B4B9C0; --line: #33373D; --surface: #1E2125; --bg: #15171A; --chip: #26292E; --bord: #868C94;
+  --ok: #7DD3A8; --ok-soft: #183126; --bad: #FF9A91; --bad-soft: #3B1613; --accent: #8DB4F0; --accent-soft: #1B2A40;
+  --jaune: #F0B860; --jaune-doux: #3A2A10; --sur-jaune: #F0B860; --bande: #0B0C0E;
+} }
+:root[data-theme="dark"] {
+  --mk-ink: #ECEAE6; --mk-bg: #121416; --mk-surface: #1E2125; --mk-line: #33373D; --mk-accent: #E07A52;
+  --ink: #ECEAE6; --muted: #B4B9C0; --line: #33373D; --surface: #1E2125; --bg: #15171A; --chip: #26292E; --bord: #868C94;
+  --ok: #7DD3A8; --ok-soft: #183126; --bad: #FF9A91; --bad-soft: #3B1613; --accent: #8DB4F0; --accent-soft: #1B2A40;
+  --jaune: #F0B860; --jaune-doux: #3A2A10; --sur-jaune: #F0B860; --bande: #0B0C0E;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--mk-bg); color: var(--mk-ink); font: 16px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 8px 16px 80px; }
+h1 { font-size: 26px; line-height: 1.25; margin: 18px 0 6px; }
+h2 { font-size: 21px; margin: 40px 0 8px; padding-top: 8px; border-top: 1px solid var(--mk-line); }
+h3 { font-size: 16px; margin: 0 0 4px; }
+p { margin: 6px 0; max-width: 780px; }
+.doux { color: var(--muted); font-size: 14px; }
+blockquote { margin: 10px 0; padding: 8px 14px; border: 1px solid var(--mk-line); border-radius: 10px; background: var(--mk-surface); max-width: 780px; font-size: 15px; }
+.cote { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; align-items: start; margin: 14px 0; }
+.cote > * { min-width: 0; }
+figure { margin: 0; }
+figure img { width: 100%; max-width: 360px; border: 1px solid var(--mk-line); border-radius: 14px; display: block; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; max-width: 360px; }
+.mesure { font-variant-numeric: tabular-nums; }
+.regle { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.pour-contre { font-size: 14px; margin: 8px 0 0; padding-left: 18px; max-width: 360px; }
+.pour-contre li { margin: 3px 0; }
+.demo-barre { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
+.demo-barre button { font: 600 15px system-ui, sans-serif; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--bord); background: var(--surface); color: var(--ink); cursor: pointer; }
+.demo-barre button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+/* Le téléphone, aux mesures de l'application (public/css/app.css et suivi-offres.css). */
+.tel { width: min(360px, 100%); border: 1px solid var(--line); border-radius: 26px; overflow: hidden; background: var(--bg); color: var(--ink); box-shadow: 0 6px 22px rgba(0, 0, 0, .10); }
+.tel.blanc { background: var(--surface); }
+.tel .bande { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 16px; background: var(--bande); color: var(--sur-bande); font-weight: 700; font-size: 18px; }
+.tel .bande small { font-weight: 400; font-size: 15px; opacity: .85; margin-right: 10px; }
+.tel .corps { padding: 6px 16px 16px; }
+.cat { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.cat h5 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cat > span { font-size: 12px; color: var(--muted); }
+.sec { margin: 18px 0 0; }
+.sec .cat { margin: 0; }
+.sec .sous { display: block; font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+.sec.jaune .cat h5 { color: var(--sur-jaune); }
+.sec.rouge .cat h5 { color: var(--bad); }
+.filtres { display: flex; gap: 6px; overflow: hidden; margin: 8px 0 2px; }
+.filtres > span { flex: none; font-size: 13px; border: 1px solid var(--bord); background: var(--surface); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+.filtres > span.on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.oc { display: grid; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 8px 0; }
+.oc.j { border: 2px solid var(--jaune); padding: 11px 13px; }
+.oc.r { border: 2px solid var(--bad); padding: 11px 13px; }
+.oc .l1, .oc .l2 { display: flex; justify-content: space-between; gap: 10px; align-items: center; min-width: 0; }
+.oc .l1 b { font-size: 16px; min-width: 0; overflow-wrap: anywhere; }
+.oc .l2 { font-size: 14px; color: var(--muted); }
+.oc .l2 > span { min-width: 0; }
+.oc .l2 b { color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.st { font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+.st.pret { background: var(--accent-soft); color: var(--accent); }
+.st.relire { background: var(--jaune-doux); color: var(--sur-jaune); }
+.st.jaune { background: var(--jaune-doux); color: var(--sur-jaune); }
+.st.rouge { background: var(--bad-soft); color: var(--bad); }
+.st.vert { background: var(--ok-soft); color: var(--ok); }
+.afaire { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; margin: 10px 0 0; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+.afaire b { font-weight: 600; }
+.afaire .pt { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.pt.j { background: var(--jaune); } .pt.r { background: var(--bad); }
+.sim-seul { display: none !important; }
+body.sim .sim-seul { display: grid !important; }
+body.sim span.sim-seul, body.sim b.sim-seul { display: inline !important; }
+body.sim .sans-sim { display: none !important; }
+.nouv { animation: arrive .5s ease both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(-8px); } }
+
+/* Le panneau « Suivi ». */
+.onglets { display: flex; gap: 4px; padding: 4px; margin: 8px 0 10px; background: var(--chip); border-radius: 12px; }
+.onglets span { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 9px; color: var(--muted); font-weight: 600; font-size: 15px; }
+.onglets span.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(35, 39, 45, .14); }
+.onglets small { font-size: 12px; font-weight: 500; }
+.onglets .point { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); display: inline-block; }
+.s-tete b { display: block; font-size: 20px; }
+.s-tete span { font-size: 14px; color: var(--muted); }
+.s-etat { display: grid; gap: 6px; justify-items: start; margin: 10px 0; font-size: 15px; }
+.b { display: flex; align-items: center; justify-content: center; min-height: 56px; border: 1px solid var(--bord); border-radius: 12px; background: var(--surface); color: var(--ink); font-weight: 600; font-size: 15px; text-align: center; padding: 0 8px; }
+.b.prim { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.b.acc { border-color: var(--ok); color: var(--ok); }
+.b.vide { visibility: hidden; }
+.pile { display: grid; gap: 8px; }
+.grille { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.liens { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 4px; font-size: 15px; }
+.liens span { text-decoration: underline; text-underline-offset: 3px; color: var(--muted); }
+.facturer { margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); }
+.facturer .b { min-height: 60px; background: var(--ink); color: var(--surface); border-color: var(--ink); flex-direction: column; line-height: 1.2; }
+.facturer .b small { font-weight: 500; }
+.hauteur { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+
+/* Les réponses. */
+.choix { background: var(--mk-surface); border: 1px solid var(--mk-line); border-radius: 12px; padding: 12px 14px; margin: 14px 0 24px; max-width: 980px; }
+.choix .q { margin: 0 0 8px; max-width: none; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.opts button { font: inherit; font-size: 15px; text-align: left; min-height: 48px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--bord); background: var(--mk-bg); color: var(--mk-ink); cursor: pointer; }
+.opts button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); border-color: var(--mk-ink); }
+.opts button:focus-visible, .demo-barre button:focus-visible, #copier:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+.choix textarea, #texte { width: 100%; font: inherit; font-size: 15px; border: 1px solid var(--bord); border-radius: 10px; padding: 8px 10px; background: var(--mk-bg); color: var(--mk-ink); }
+#copier { font: 600 15px system-ui, sans-serif; min-height: 48px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--mk-ink); color: var(--mk-bg); cursor: pointer; }
+.regle-fixe { border: 1px solid var(--mk-line); border-radius: 10px; padding: 10px 14px; background: var(--mk-surface); max-width: 780px; font-size: 15px; }
+.regle-fixe ul { margin: 4px 0 0; padding-left: 18px; }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>« Mes offres » : les nouvelles en tête, et les boutons du suivi</h1>
+<p class="doux">Chantier relance des offres, 1<sup>er</sup> décembre 2026. Captures prises ce matin sur le site de test, compte de recette inventé (n° 44). Les téléphones dessinés reprennent les mesures de l'application.</p>
+<nav id="mk-toc"></nav>
+
+<h2 id="constat">Le constat</h2>
+<blockquote>« Si je crée une nouvelle offre, même si j'ai d'autres éléments à envoyer, il faut qu'elle apparaisse tout en haut. [...] Comme ça, la personne, elle retrouve rapidement. »</blockquote>
+<div class="cote">
+  <figure>
+    <img src="MAQUETTE-liste-et-suivi-img/avant-liste.jpg" alt="La liste Mes offres aujourd'hui : deux offres jaunes, deux rouges, puis l'offre la plus récente, Bureau, peinture, en cinquième position">
+    <figcaption>Aujourd'hui sur le test. « Bureau, peinture » (offre 8, créée le 30.11) est la plus récente : elle arrive 5<sup>e</sup>, sous quatre offres plus anciennes. Recherche masquée pour la capture.</figcaption>
+  </figure>
+  <div>
+    <h3>Pourquoi</h3>
+    <p>La liste range les offres jaunes d'abord, les rouges ensuite, le reste après (<code>AccueilControleur::enTete</code>). Une offre qui vient d'être dictée est « Prête » : elle n'a pas de couleur pendant deux jours, donc elle passe sous toutes les jaunes et toutes les rouges.</p>
+    <p>Plus l'artisan a d'offres en retard, plus sa dernière dictée descend. C'est l'inverse de ce qu'il cherche en ouvrant la liste juste après une dictée.</p>
+    <p>Un défaut de mots aussi : la pastille « À relancer » est répétée sur chaque carte rouge et ne dit pas depuis quand. La phrase utile (« sans réponse depuis 13 jours ») n'existe que dans l'onglet « Suivi ».</p>
+  </div>
+</div>
+
+<h2 id="liste">La liste : trois approches</h2>
+<p>Mêmes huit offres que la capture. Le bouton ci-dessous ajoute une offre dictée à l'instant, pour voir où elle arrive.</p>
+<div class="demo-barre">
+  <button type="button" id="simuler" aria-pressed="false">Simuler une nouvelle dictée</button>
+  <span class="doux">« Vitrine, peinture », dictée aujourd'hui, 2 lignes à relire.</span>
+</div>
+
+<div class="cote">
+  <!-- A -->
+  <div>
+    <p class="regle">A · Par blocs</p>
+    <div class="tel" aria-label="Approche A">
+      <div class="bande"><span>Mes offres</span><span>Dicta</span></div>
+      <div class="corps">
+        <div class="cat"><h5>Offres</h5><span><span class="sans-sim">8</span><span class="sim-seul">9</span></span></div>
+        <div class="filtres"><span class="on">Toutes</span><span>À faire (<span class="sans-sim">4</span><span class="sim-seul">5</span>)</span><span>En attente</span></div>
+        <div class="sec">
+          <div class="cat"><h5>Nouvelles</h5><span><span class="sans-sim">1</span><span class="sim-seul">2</span></span></div>
+          <span class="sous">Dictées aujourd'hui ou hier, pas encore envoyées</span>
+        </div>
+        <div class="oc sim-seul nouv"><span class="l1"><b>Vitrine, peinture</b><span class="st relire">2 à relire</span></span><span class="l2"><span>M. Babey · Offre 9 · 01.12.2026 09:40</span><b>CHF 1’240.00</b></span></div>
+        <div class="oc"><span class="l1"><b>Bureau, peinture</b><span class="st pret">Prête</span></span><span class="l2"><span>Fiduciaire Léchot · Offre 8 · 30.11.2026 17:24</span><b>CHF 1’513.40</b></span></div>
+        <div class="sec jaune">
+          <div class="cat"><h5>À envoyer</h5><span>2</span></div>
+          <span class="sous">Pas encore chez le client</span>
+        </div>
+        <div class="oc j"><span class="l1"><b>Chambre d'enfant</b><span class="st jaune">Modifiée</span></span><span class="l2"><span>M. Hulmann · Offre 6 · modifiée le 28.11.2026 17:24</span><b>CHF 1’945.80</b></span></div>
+        <div class="oc j"><span class="l1"><b>Séjour, deux couches</b><span class="st jaune">Depuis 5 jours</span></span><span class="l2"><span>Mme Chappuis · Offre 5 · 26.11.2026 17:24</span><b>CHF 3’351.10</b></span></div>
+        <div class="sec rouge">
+          <div class="cat"><h5>À relancer</h5><span>2</span></div>
+          <span class="sous">Sans réponse depuis 7 jours ou plus</span>
+        </div>
+        <div class="oc r"><span class="l1"><b>Salle de bain, rénovation</b><span class="st rouge">Depuis 13 jours</span></span><span class="l2"><span>Mme Rochat · Offre 1 · 18.11.2026 17:24</span><b>CHF 9’134.45</b></span></div>
+        <div class="oc r"><span class="l1"><b>Façade nord, crépi</b><span class="st rouge">Depuis 10 jours</span></span><span class="l2"><span>M. Froidevaux · Offre 3 · 06.11.2026 17:24</span><b>CHF 13’620.60</b></span></div>
+        <div class="sec"><div class="cat"><h5>Les autres</h5><span>3</span></div></div>
+        <div class="oc"><span class="l1"><b>Volets, ponçage et vernis</b><span class="st">Envoyée</span></span><span class="l2"><span>M. Girardin · Offre 4 · 27.11.2026 17:24</span><b>CHF 2’486.30</b></span></div>
+        <div class="oc"><span class="l1"><b>Cage d'escalier, peinture</b><span class="st">Relancée</span></span><span class="l2"><span>Régie du Tilleul · Offre 2 · 20.11.2026 17:24</span><b>CHF 5’621.20</b></span></div>
+        <div class="oc"><span class="l1"><b>Cuisine, plafond</b><span class="st vert">Acceptée</span></span><span class="l2"><span>Mme Varin · Offre 7 · 10.11.2026 17:24</span><b>CHF 2’810.60</b></span></div>
+      </div>
+    </div>
+    <ul class="pour-contre">
+      <li>Chaque offre a sa place et on voit pourquoi : la dernière dictée en tête, puis ce qu'il faut faire.</li>
+      <li>Le titre du bloc dit l'action ; la pastille dit depuis quand (« Depuis 13 jours »).</li>
+      <li>Prix : quatre titres de plus dans la liste, la plus longue des trois.</li>
+    </ul>
+  </div>
+
+  <!-- B -->
+  <div>
+    <p class="regle">B · Par date, la couleur seule</p>
+    <div class="tel" aria-label="Approche B">
+      <div class="bande"><span>Mes offres</span><span>Dicta</span></div>
+      <div class="corps">
+        <div class="cat"><h5>Offres</h5><span><span class="sans-sim">8</span><span class="sim-seul">9</span></span></div>
+        <div class="filtres"><span class="on">Toutes</span><span>À faire (<span class="sans-sim">4</span><span class="sim-seul">5</span>)</span><span>En attente</span></div>
+        <div class="afaire"><span><span class="pt j"></span><b>2 à envoyer</b> · <span class="pt r"></span><b>2 à relancer</b></span><span aria-hidden="true">›</span></div>
+        <div class="oc sim-seul nouv"><span class="l1"><b>Vitrine, peinture</b><span class="st relire">2 à relire</span></span><span class="l2"><span>M. Babey · Offre 9 · 01.12.2026 09:40</span><b>CHF 1’240.00</b></span></div>
+        <div class="oc"><span class="l1"><b>Bureau, peinture</b><span class="st pret">Prête</span></span><span class="l2"><span>Fiduciaire Léchot · Offre 8 · 30.11.2026 17:24</span><b>CHF 1’513.40</b></span></div>
+        <div class="oc j"><span class="l1"><b>Chambre d'enfant</b><span class="st jaune">À renvoyer</span></span><span class="l2"><span>M. Hulmann · Offre 6 · modifiée le 28.11.2026 17:24</span><b>CHF 1’945.80</b></span></div>
+        <div class="oc"><span class="l1"><b>Volets, ponçage et vernis</b><span class="st">Envoyée</span></span><span class="l2"><span>M. Girardin · Offre 4 · 27.11.2026 17:24</span><b>CHF 2’486.30</b></span></div>
+        <div class="oc j"><span class="l1"><b>Séjour, deux couches</b><span class="st jaune">À envoyer</span></span><span class="l2"><span>Mme Chappuis · Offre 5 · 26.11.2026 17:24</span><b>CHF 3’351.10</b></span></div>
+        <div class="oc"><span class="l1"><b>Cage d'escalier, peinture</b><span class="st">Relancée</span></span><span class="l2"><span>Régie du Tilleul · Offre 2 · 20.11.2026 17:24</span><b>CHF 5’621.20</b></span></div>
+        <div class="oc r"><span class="l1"><b>Salle de bain, rénovation</b><span class="st rouge">À relancer</span></span><span class="l2"><span>Mme Rochat · Offre 1 · 18.11.2026 17:24</span><b>CHF 9’134.45</b></span></div>
+        <div class="oc"><span class="l1"><b>Cuisine, plafond</b><span class="st vert">Acceptée</span></span><span class="l2"><span>Mme Varin · Offre 7 · 10.11.2026 17:24</span><b>CHF 2’810.60</b></span></div>
+        <div class="oc r"><span class="l1"><b>Façade nord, crépi</b><span class="st rouge">À relancer</span></span><span class="l2"><span>M. Froidevaux · Offre 3 · 06.11.2026 17:24</span><b>CHF 13’620.60</b></span></div>
+      </div>
+    </div>
+    <ul class="pour-contre">
+      <li>L'ordre d'avant le suivi : la dernière travaillée en tête, rien ne saute.</li>
+      <li>La ligne « 2 à envoyer · 2 à relancer » ouvre le filtre « À faire ».</li>
+      <li>Prix : les rouges sont les plus vieilles, donc en bas. Ici, « Façade nord » (CHF 13’620) est la dernière de la liste.</li>
+    </ul>
+  </div>
+
+  <!-- C -->
+  <div>
+    <p class="regle">C · Les trois dernières, puis à faire</p>
+    <div class="tel" aria-label="Approche C">
+      <div class="bande"><span>Mes offres</span><span>Dicta</span></div>
+      <div class="corps">
+        <div class="cat"><h5>Offres</h5><span><span class="sans-sim">8</span><span class="sim-seul">9</span></span></div>
+        <div class="filtres"><span class="on">Toutes</span><span>À faire (<span class="sans-sim">4</span><span class="sim-seul">5</span>)</span><span>En attente</span></div>
+        <div class="sec"><div class="cat"><h5>Dernières offres</h5><span>3</span></div></div>
+        <div class="oc sim-seul nouv"><span class="l1"><b>Vitrine, peinture</b><span class="st relire">2 à relire</span></span><span class="l2"><span>M. Babey · Offre 9 · 01.12.2026 09:40</span><b>CHF 1’240.00</b></span></div>
+        <div class="oc"><span class="l1"><b>Bureau, peinture</b><span class="st pret">Prête</span></span><span class="l2"><span>Fiduciaire Léchot · Offre 8 · 30.11.2026 17:24</span><b>CHF 1’513.40</b></span></div>
+        <div class="oc j"><span class="l1"><b>Chambre d'enfant</b><span class="st jaune">À renvoyer</span></span><span class="l2"><span>M. Hulmann · Offre 6 · modifiée le 28.11.2026 17:24</span><b>CHF 1’945.80</b></span></div>
+        <div class="oc sans-sim"><span class="l1"><b>Volets, ponçage et vernis</b><span class="st">Envoyée</span></span><span class="l2"><span>M. Girardin · Offre 4 · 27.11.2026 17:24</span><b>CHF 2’486.30</b></span></div>
+        <div class="sec"><div class="cat"><h5>À faire</h5><span>3</span></div></div>
+        <div class="oc j"><span class="l1"><b>Séjour, deux couches</b><span class="st jaune">À envoyer</span></span><span class="l2"><span>Mme Chappuis · Offre 5 · 26.11.2026 17:24</span><b>CHF 3’351.10</b></span></div>
+        <div class="oc r"><span class="l1"><b>Salle de bain, rénovation</b><span class="st rouge">À relancer</span></span><span class="l2"><span>Mme Rochat · Offre 1 · 18.11.2026 17:24</span><b>CHF 9’134.45</b></span></div>
+        <div class="oc r"><span class="l1"><b>Façade nord, crépi</b><span class="st rouge">À relancer</span></span><span class="l2"><span>M. Froidevaux · Offre 3 · 06.11.2026 17:24</span><b>CHF 13’620.60</b></span></div>
+        <div class="sec"><div class="cat"><h5>Les autres</h5><span><span class="sans-sim">2</span><span class="sim-seul">3</span></span></div></div>
+        <div class="oc sim-seul nouv"><span class="l1"><b>Volets, ponçage et vernis</b><span class="st">Envoyée</span></span><span class="l2"><span>M. Girardin · Offre 4 · 27.11.2026 17:24</span><b>CHF 2’486.30</b></span></div>
+        <div class="oc"><span class="l1"><b>Cage d'escalier, peinture</b><span class="st">Relancée</span></span><span class="l2"><span>Régie du Tilleul · Offre 2 · 20.11.2026 17:24</span><b>CHF 5’621.20</b></span></div>
+        <div class="oc"><span class="l1"><b>Cuisine, plafond</b><span class="st vert">Acceptée</span></span><span class="l2"><span>Mme Varin · Offre 7 · 10.11.2026 17:24</span><b>CHF 2’810.60</b></span></div>
+      </div>
+    </div>
+    <ul class="pour-contre">
+      <li>Tes mots : « les 2 ou 3 dernières offres tout en haut », quel que soit leur état.</li>
+      <li>Une offre « À renvoyer » récente reste dans « Dernières », sa pastille jaune suffit.</li>
+      <li>Prix : une offre envoyée il y a 4 jours occupe une des trois places du haut (« Volets »), et quitte le bloc à la dictée suivante.</li>
+    </ul>
+  </div>
+</div>
+<p class="doux">Dans les trois : « Trier » par client ou par montant donne une liste simple, sans blocs. Les filtres, le courriel du lundi et du mercredi ne changent pas.</p>
+
+<div class="choix" data-cle="L1"><p class="q"><b>L1</b> · L'ordre de la liste</p><div class="opts">
+  <button type="button" data-q="L1" data-v="A, par blocs : Nouvelles, À envoyer, À relancer, Les autres">A · Par blocs : Nouvelles, À envoyer, À relancer, Les autres (recommandé)</button>
+  <button type="button" data-q="L1" data-v="B, par date, la couleur seule, et la ligne « 2 à envoyer · 2 à relancer »">B · Par date, la couleur seule</button>
+  <button type="button" data-q="L1" data-v="C, les trois dernières, puis À faire, puis Les autres">C · Les trois dernières, puis à faire</button>
+</div><textarea data-c="L1" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="nouvelle">Qu'est-ce qu'une offre « nouvelle » ?</h2>
+<p>Vaut pour A. En C, le bloc « Dernières offres » prend les trois dernières, quel que soit leur état.</p>
+<div class="regle-fixe">
+  <b>Ce que je propose pour A</b>
+  <ul>
+    <li>Une offre dictée ou importée aujourd'hui ou hier, pas encore envoyée (« Prête » ou « à relire »).</li>
+    <li>Trois au plus ; la plus récente en tête.</li>
+    <li>Elle quitte le bloc à l'envoi (elle passe dans « Les autres »), ou au deuxième jour sans envoi : elle devient alors « À envoyer », en jaune, comme aujourd'hui.</li>
+  </ul>
+</div>
+<div class="choix" data-cle="L2"><p class="q"><b>L2</b> · Ce qui reste en tête</p><div class="opts">
+  <button type="button" data-q="L2" data-v="A, dictée aujourd'hui ou hier, pas encore envoyée, trois au plus">A · Dictée aujourd'hui ou hier, pas encore envoyée, trois au plus (recommandé)</button>
+  <button type="button" data-q="L2" data-v="B, les trois dernières dictées, même envoyées">B · Les trois dernières dictées, même envoyées</button>
+  <button type="button" data-q="L2" data-v="C, toutes les offres du jour, sans limite">C · Toutes les offres du jour, sans limite</button>
+</div><textarea data-c="L2" rows="2" placeholder="Commentaire (facultatif) : deux ou trois, un autre délai"></textarea></div>
+
+<h2 id="mots">Les mots</h2>
+<blockquote>« Puis à envoyer ou à rappeler, c'est un peu écrit autrement. »</blockquote>
+<p>Je lis : le titre du bloc dit quoi faire, la carte dit depuis quand. Trois façons de l'écrire, sur les deux mêmes cartes :</p>
+<div class="cote">
+  <div>
+    <p class="regle">a · Le geste</p>
+    <div class="tel"><div class="corps">
+      <div class="sec jaune"><div class="cat"><h5>À envoyer</h5><span>2</span></div><span class="sous">Pas encore chez le client</span></div>
+      <div class="oc j"><span class="l1"><b>Séjour, deux couches</b><span class="st jaune">Depuis 5 jours</span></span><span class="l2"><span>Mme Chappuis · Offre 5</span><b>CHF 3’351.10</b></span></div>
+      <div class="sec rouge"><div class="cat"><h5>À relancer</h5><span>2</span></div><span class="sous">Sans réponse depuis 7 jours ou plus</span></div>
+      <div class="oc r"><span class="l1"><b>Salle de bain, rénovation</b><span class="st rouge">Depuis 13 jours</span></span><span class="l2"><span>Mme Rochat · Offre 1</span><b>CHF 9’134.45</b></span></div>
+    </div></div>
+  </div>
+  <div>
+    <p class="regle">b · L'état</p>
+    <div class="tel"><div class="corps">
+      <div class="sec jaune"><div class="cat"><h5>Pas encore envoyées</h5><span>2</span></div></div>
+      <div class="oc j"><span class="l1"><b>Séjour, deux couches</b><span class="st jaune">Depuis 5 jours</span></span><span class="l2"><span>Mme Chappuis · Offre 5</span><b>CHF 3’351.10</b></span></div>
+      <div class="sec rouge"><div class="cat"><h5>Sans réponse</h5><span>2</span></div></div>
+      <div class="oc r"><span class="l1"><b>Salle de bain, rénovation</b><span class="st rouge">Depuis 13 jours</span></span><span class="l2"><span>Mme Rochat · Offre 1</span><b>CHF 9’134.45</b></span></div>
+    </div></div>
+  </div>
+  <div>
+    <p class="regle">c · Comme aujourd'hui</p>
+    <div class="tel"><div class="corps">
+      <div class="sec"><div class="cat"><h5>À faire</h5><span>4</span></div></div>
+      <div class="oc j"><span class="l1"><b>Séjour, deux couches</b><span class="st jaune">À envoyer</span></span><span class="l2"><span>Mme Chappuis · Offre 5</span><b>CHF 3’351.10</b></span></div>
+      <div class="oc r"><span class="l1"><b>Salle de bain, rénovation</b><span class="st rouge">À relancer</span></span><span class="l2"><span>Mme Rochat · Offre 1</span><b>CHF 9’134.45</b></span></div>
+    </div></div>
+  </div>
+</div>
+<div class="choix" data-cle="L3"><p class="q"><b>L3</b> · Les mots des blocs et des pastilles</p><div class="opts">
+  <button type="button" data-q="L3" data-v="a, le geste : « À envoyer », « À relancer », pastille « Depuis N jours »">a · Le geste : « À envoyer », « À relancer » (recommandé)</button>
+  <button type="button" data-q="L3" data-v="b, l'état : « Pas encore envoyées », « Sans réponse », pastille « Depuis N jours »">b · L'état : « Pas encore envoyées », « Sans réponse »</button>
+  <button type="button" data-q="L3" data-v="c, comme aujourd'hui : un bloc « À faire », pastilles « À envoyer » et « À relancer »">c · Comme aujourd'hui</button>
+  <button type="button" data-q="L3" data-v="Je voulais dire autre chose">Je voulais dire autre chose</button>
+</div><textarea data-c="L3" rows="2" placeholder="Si autre chose : les mots que tu veux lire"></textarea></div>
+
+<h2 id="boutons">Le panneau « Suivi » : des boutons de même taille</h2>
+<blockquote>« J'aimerais que les boutons soient de même taille. Relancer, accepter, refuser, voir l'offre, envoyer l'offre [...] Remettre en attente. »</blockquote>
+<div class="cote">
+  <figure>
+    <img src="MAQUETTE-liste-et-suivi-img/avant-suivi-arelancer.jpg" alt="Panneau Suivi d'une offre à relancer aujourd'hui : Relancer pleine largeur, Acceptée et Refusée en deux, Voir l'offre et Renvoyer l'offre de largeurs inégales et moins hauts">
+    <figcaption>Aujourd'hui, offre à relancer. Mesuré : Relancer 358 × 56, Acceptée et Refusée 175 × 56, Voir l'offre <b>156 × 48</b>, Renvoyer l'offre <b>194 × 48</b>.</figcaption>
+  </figure>
+  <figure>
+    <img src="MAQUETTE-liste-et-suivi-img/avant-suivi-acceptee.jpg" alt="Panneau Suivi d'une offre acceptée aujourd'hui : Voir l'offre et Renvoyer l'offre de largeurs inégales, Remettre en attente pleine largeur">
+    <figcaption>Aujourd'hui, offre acceptée. Voir l'offre 156 × 48, Renvoyer l'offre 194 × 48, Remettre en attente 358 × 48. Cinq formats de bouton sur ces deux écrans.</figcaption>
+  </figure>
+</div>
+<p>Cause : les deux boutons du bas se partagent la ligne selon la longueur de leur texte, et ils n'ont pas la classe des grands boutons (48 pixels au lieu de 56).</p>
+
+<div class="cote">
+  <div>
+    <p class="regle">A · Une colonne</p>
+    <div class="tel blanc">
+      <div class="bande"><span><small>‹ Offres</small>Offre 1</span><span>Dicta</span></div>
+      <div class="corps">
+        <div class="onglets"><span>Offre</span><span class="on">Suivi <i class="point"></i><small>À relancer</small></span></div>
+        <div class="s-tete"><b>Salle de bain, rénovation</b><span>Mme Rochat · CHF 9’134.45</span></div>
+        <p class="s-etat"><span class="st rouge">À relancer</span><span>Envoyée le 18.11.2026, sans réponse depuis 13 jours.</span></p>
+        <div class="pile"><span class="b prim">Relancer</span><span class="b acc">Acceptée</span><span class="b">Refusée</span><span class="b">Renvoyer l'offre</span><span class="b">Voir l'offre</span></div>
+        <div class="liens"><span>Classer sans réponse</span><span>Réactualiser l'offre</span></div>
+        <div class="facturer"><span class="b">Facturer<small>CHF 9’134.45</small></span></div>
+      </div>
+    </div>
+    <p class="hauteur">Boutons : 312 pixels de haut.</p>
+    <div class="tel blanc" style="margin-top:14px">
+      <div class="corps">
+        <div class="onglets"><span>Offre</span><span class="on">Suivi <small>Acceptée</small></span></div>
+        <div class="s-tete"><b>Cuisine, plafond</b><span>Mme Varin · CHF 2’810.60</span></div>
+        <p class="s-etat"><span class="st vert">Acceptée</span><span>Acceptée le 25.11.2026.</span></p>
+        <div class="pile"><span class="b">Voir l'offre</span><span class="b">Renvoyer l'offre</span><span class="b">Remettre en attente</span></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <p class="regle">B · Deux colonnes</p>
+    <div class="tel blanc">
+      <div class="bande"><span><small>‹ Offres</small>Offre 1</span><span>Dicta</span></div>
+      <div class="corps">
+        <div class="onglets"><span>Offre</span><span class="on">Suivi <i class="point"></i><small>À relancer</small></span></div>
+        <div class="s-tete"><b>Salle de bain, rénovation</b><span>Mme Rochat · CHF 9’134.45</span></div>
+        <p class="s-etat"><span class="st rouge">À relancer</span><span>Envoyée le 18.11.2026, sans réponse depuis 13 jours.</span></p>
+        <div class="grille"><span class="b prim">Relancer</span><span class="b">Renvoyer l'offre</span><span class="b acc">Acceptée</span><span class="b">Refusée</span><span class="b">Voir l'offre</span><span class="b vide" aria-hidden="true"></span></div>
+        <div class="liens"><span>Classer sans réponse</span><span>Réactualiser l'offre</span></div>
+        <div class="facturer"><span class="b">Facturer<small>CHF 9’134.45</small></span></div>
+      </div>
+    </div>
+    <p class="hauteur">Boutons : 184 pixels de haut (aujourd'hui : 176).</p>
+    <div class="tel blanc" style="margin-top:14px">
+      <div class="corps">
+        <div class="onglets"><span>Offre</span><span class="on">Suivi <small>Acceptée</small></span></div>
+        <div class="s-tete"><b>Cuisine, plafond</b><span>Mme Varin · CHF 2’810.60</span></div>
+        <p class="s-etat"><span class="st vert">Acceptée</span><span>Acceptée le 25.11.2026.</span></p>
+        <div class="grille"><span class="b">Voir l'offre</span><span class="b">Renvoyer l'offre</span><span class="b">Remettre en attente</span><span class="b vide" aria-hidden="true"></span></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <h3>Ce qui ne bouge pas</h3>
+    <p>Tous les boutons font 56 pixels de haut et la même largeur, dans les deux dispositions.</p>
+    <p>En B, les gestes vont par paires : ce qu'on envoie au client (Relancer, Renvoyer), puis sa réponse (Acceptée, Refusée), puis Voir l'offre. Une case reste vide quand le nombre est impair : le bouton garde sa taille au lieu de s'étirer.</p>
+    <p>Relancer reste le seul bouton plein, et seulement quand l'offre est à relancer, comme aujourd'hui.</p>
+  </div>
+</div>
+<div class="choix" data-cle="S1"><p class="q"><b>S1</b> · La disposition des boutons</p><div class="opts">
+  <button type="button" data-q="S1" data-v="B, deux colonnes, tous de même taille">B · Deux colonnes (recommandé : 128 pixels de moins)</button>
+  <button type="button" data-q="S1" data-v="A, une colonne, tous pleine largeur">A · Une colonne</button>
+</div><textarea data-c="S1" rows="2" placeholder="Commentaire (facultatif) : l'ordre des boutons"></textarea></div>
+
+<h2 id="voir">« Voir l'offre » ouvre le PDF</h2>
+<div class="cote">
+  <figure>
+    <img src="MAQUETTE-liste-et-suivi-img/apercu-pdf.jpg" alt="L'aperçu PDF de l'offre 1, avec en bas Modifier, Facturer, Renvoyer et Retour aux offres">
+    <figcaption>L'aperçu PDF, capturé sur le test. « Renvoyer » est déjà dans sa barre.</figcaption>
+  </figure>
+  <div>
+    <h3>Le problème que ça crée</h3>
+    <p>Aujourd'hui, « Voir l'offre » bascule sur l'onglet « Offre » et « Renvoyer l'offre » ouvre ce PDF. Si « Voir l'offre » ouvre aussi le PDF, les deux boutons mènent au même écran : deux boutons pour un seul effet.</p>
+    <p>Trois sorties :</p>
+    <ul>
+      <li><b>A</b> · On garde les deux ; ils ouvrent le même PDF.</li>
+      <li><b>B</b> · « Voir l'offre » ouvre le PDF. « Renvoyer l'offre » ouvre directement le partage du téléphone avec le PDF joint, comme « Relancer » le fait déjà. Un toucher de moins pour renvoyer.</li>
+      <li><b>C</b> · Un seul bouton, « Voir l'offre » ; on renvoie depuis la barre du PDF.</li>
+    </ul>
+    <p>Dans les trois cas, la flèche du haut du PDF ramène au suivi quand on vient du suivi (aujourd'hui elle ramène à l'onglet « Offre »). Pour modifier l'offre, l'onglet « Offre » reste en haut.</p>
+    <p class="doux">Réserve sur B : le partage depuis le panneau n'est pas vérifié sur un vrai iPhone, comme « Relancer ».</p>
+  </div>
+</div>
+<div class="choix" data-cle="S2"><p class="q"><b>S2</b> · « Voir l'offre » et « Renvoyer l'offre »</p><div class="opts">
+  <button type="button" data-q="S2" data-v="B, Voir l'offre ouvre le PDF, Renvoyer ouvre directement le partage">B · Voir = le PDF, Renvoyer = le partage direct (recommandé)</button>
+  <button type="button" data-q="S2" data-v="A, les deux ouvrent le PDF">A · Les deux ouvrent le PDF</button>
+  <button type="button" data-q="S2" data-v="C, un seul bouton Voir l'offre, on renvoie depuis le PDF">C · Un seul bouton</button>
+</div><textarea data-c="S2" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="liens">Les trois liens sous les boutons</h2>
+<p>« Classer sans réponse », « Réactualiser l'offre » et « Je ne l'ai pas envoyée » sont des liens soulignés, plus petits. Tu ne les as pas cités. Je les laisserais en liens : ce sont des gestes rares, et les mettre en boutons ferait huit boutons sur une offre à relancer.</p>
+<div class="choix" data-cle="S3"><p class="q"><b>S3</b> · Les liens</p><div class="opts">
+  <button type="button" data-q="S3" data-v="A, ils restent des liens sous les boutons">A · Ils restent des liens (recommandé)</button>
+  <button type="button" data-q="S3" data-v="B, ils deviennent des boutons de même taille">B · Ils deviennent des boutons de même taille</button>
+</div><textarea data-c="S3" rows="2" placeholder="Commentaire (facultatif)"></textarea></div>
+
+<h2 id="copier-texte" data-toc="Copier">Copier le texte</h2>
+<p><button id="copier" type="button">Copier le texte</button> <span id="copie-ok" class="doux" role="status"></span></p>
+<textarea id="texte" rows="9" readonly aria-label="Réponses à copier"></textarea>
+</main>
+<script>
+(function () {
+  var CLE = 'maquette-liste-et-suivi-2026-12-01';
+  var rep = {};
+  try { rep = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { rep = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(rep)); } catch (e) {} }
+  var ordre = ['L1', 'L2', 'L3', 'S1', 'S2', 'S3'];
+  function texte() {
+    var l = ['Réponses à la maquette « Mes offres » et boutons du suivi (01.12.2026) :'];
+    ordre.forEach(function (q) {
+      var r = rep[q] || {};
+      if (!r.v && !r.c) { return; }
+      l.push('- ' + q + ' : ' + [r.v, r.c].filter(Boolean).join(' · '));
+    });
+    document.getElementById('texte').value = l.join('\n');
+  }
+  document.querySelectorAll('.opts button').forEach(function (b) {
+    var q = b.getAttribute('data-q');
+    if (rep[q] && rep[q].v === b.getAttribute('data-v')) { b.setAttribute('aria-pressed', 'true'); } else { b.setAttribute('aria-pressed', 'false'); }
+    b.addEventListener('click', function () {
+      rep[q] = rep[q] || {};
+      rep[q].v = b.getAttribute('aria-pressed') === 'true' ? '' : b.getAttribute('data-v');
+      document.querySelectorAll('.opts button[data-q="' + q + '"]').forEach(function (x) { x.setAttribute('aria-pressed', x === b && rep[q].v ? 'true' : 'false'); });
+      garder(); texte();
+    });
+  });
+  document.querySelectorAll('textarea[data-c]').forEach(function (t) {
+    var q = t.getAttribute('data-c');
+    t.value = (rep[q] && rep[q].c) || '';
+    t.addEventListener('input', function () { rep[q] = rep[q] || {}; rep[q].c = t.value.trim(); garder(); texte(); });
+  });
+  document.getElementById('copier').addEventListener('click', function () {
+    texte();
+    var t = document.getElementById('texte');
+    var ok = function () { document.getElementById('copie-ok').textContent = 'Copié.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t.value).then(ok, function () { t.select(); document.execCommand('copy'); ok(); });
+    } else { t.select(); document.execCommand('copy'); ok(); }
+  });
+  var sim = document.getElementById('simuler');
+  sim.addEventListener('click', function () {
+    var on = sim.getAttribute('aria-pressed') !== 'true';
+    sim.setAttribute('aria-pressed', on ? 'true' : 'false');
+    sim.textContent = on ? 'Retirer la dictée simulée' : 'Simuler une nouvelle dictée';
+    document.body.classList.toggle('sim', on);
+  });
+  texte();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

@@ -216,19 +216,88 @@ final class SuiviOffreGestesTest extends TestCase
         self::assertNull($this->enBase()['refus_motif']);
     }
 
-    public function testClasserPuisReactualiser(): void
+    /**
+     * Plus de « Réactualiser l'offre » (Xavier, 2026-12-01, S1 : « cela doit se faire quand il y a un changement dans
+     * l'offre et là il suffit de changer ») : une offre classée qu'on modifie prend la date du jour sur son PDF ; renvoyée,
+     * elle se rouvre.
+     */
+    public function testUneOffreClasseeModifieePuisRenvoyeeSeRouvre(): void
     {
         $this->envoyer();
         $this->geste('/reponse', ['reponse' => 'classee']);
         self::assertSame('2026-11-07 10:00:00', $this->enBase()['classee_le']);
         $this->horloge->modify('+3 days');
-        $this->geste('/reactualiser');
-        self::assertSame([null, '2026-11-10 10:00:00'], [$this->enBase()['classee_le'], $this->enBase()['modifiee_le']]);
-        $suivi = $this->page($this->offre . '/suivi');
-        self::assertStringContainsString('À renvoyer', $suivi);
-        self::assertStringContainsString('class="point jaune"', $suivi);
-        // Le PDF porte la date du jour : valable jusqu'au 10.12.2026 (30 jours).
+        $this->page($this->offre . '/modifier');
+        self::assertSame(303, $this->a->post($this->offre . '/modifier', ['titre' => 'Façade, deuxième version'])->getStatusCode());
+        self::assertSame('2026-11-10 10:00:00', $this->enBase()['modifiee_le']);
+        // Le PDF porte la date du changement : valable jusqu'au 10.12.2026 (30 jours).
         self::assertStringContainsString('10.12.2026', $this->page($this->offre . '/document'));
+        $this->envoyer();
+        self::assertNull($this->enBase()['classee_le']);
+        self::assertStringContainsString('Envoyée le 10.11.2026.', $this->page($this->offre . '/suivi'));
+        self::assertSame(404, $this->a->post($this->offre . '/reactualiser', [])->getStatusCode());
+    }
+
+    /** Le panneau « Suivi » d'une offre, de son ouverture à sa fermeture. */
+    private function panneau(): string
+    {
+        $page = $this->page($this->offre . '/suivi');
+        $debut = strpos($page, '<section class="suivi" id="suivi-offre"');
+        self::assertNotFalse($debut);
+        return substr($page, $debut, (int) strpos($page, '</section>', $debut) - $debut);
+    }
+
+    /** @return list<string> le texte des boutons du panneau, dans l'ordre */
+    private static function boutons(string $panneau): array
+    {
+        preg_match_all('#class="btn grand[^"]*"[^>]*>([^<]+)</#', $panneau, $m);
+        return $m[1];
+    }
+
+    /**
+     * Des boutons de même taille, l'un sous l'autre (Xavier, 2026-12-01, S1 A et S3 B) : les liens « Classer sans
+     * réponse » et « Je ne l'ai pas envoyée » deviennent des boutons ; « Voir l'offre » ouvre le PDF (S2 B).
+     */
+    public function testLesGestesDuSuiviSontTousDesBoutonsDeMemeTaille(): void
+    {
+        $this->envoyer();
+        $panneau = $this->panneau();
+        self::assertSame(['Relancer', 'Acceptée', 'Refusée', 'Renvoyer l\'offre', 'Voir l\'offre', 'Classer sans réponse', 'Je ne l\'ai pas envoyée'], self::boutons($panneau));
+        self::assertStringNotContainsString('class="lien"', $panneau);
+        self::assertStringNotContainsString('Réactualiser', $panneau);
+        self::assertStringContainsString('<a class="btn grand" href="' . $this->offre . '/apercu?depuis=suivi">Voir l\'offre</a>', $panneau);
+        // « Renvoyer l'offre » confie le PDF au partage du téléphone (suivi-offres.js), puis note le renvoi.
+        self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi data-pdf="' . $this->offre . '/pdf" data-fichier="Offre-\d+\.pdf" data-titre="[^"]+" data-apercu="' . $this->offre . '/apercu\?depuis=suivi">#', $panneau);
+        // Relancée : « Je ne l'ai pas envoyée » s'en va.
+        $this->geste('/relances', ['canal' => 'message']);
+        self::assertNotContains('Je ne l\'ai pas envoyée', self::boutons($this->panneau()));
+        $this->geste('/reponse', ['reponse' => 'acceptee']);
+        self::assertSame(['Voir l\'offre', 'Renvoyer l\'offre', 'Remettre en attente'], self::boutons($this->panneau()));
+    }
+
+    /** « Voir l'offre » depuis le suivi : la flèche du PDF ramène au suivi ; depuis l'offre, à l'offre. */
+    public function testLePdfOuvertDepuisLeSuiviYRamene(): void
+    {
+        $this->envoyer();
+        self::assertStringContainsString('<a class="back" href="' . $this->offre . '/suivi">Suivi</a>', $this->page($this->offre . '/apercu?depuis=suivi'));
+        self::assertStringContainsString('<a class="back" href="' . $this->offre . '">Offre</a>', $this->page($this->offre . '/apercu'));
+    }
+
+    /** Renvoyée depuis le suivi, elle y reste ; le message dit renvoi, et qu'une offre acceptée le reste. */
+    public function testRenvoyerDepuisLeSuivi(): void
+    {
+        $this->envoyer();
+        $this->horloge->modify('+2 days');
+        $this->page($this->offre . '/suivi');
+        $r = $this->a->post($this->offre . '/envoyee', ['retour' => 'suivi']);
+        self::assertSame($this->offre . '/suivi', $r->headers->get('Location'));
+        self::assertSame('2026-11-09 10:00:00', $this->enBase()['envoyee_le']);
+        self::assertStringContainsString('Renvoi noté. Sans réponse, Dicta vous la rappelle dans 7 jours.', $this->page($this->offre . '/suivi'));
+        $this->geste('/reponse', ['reponse' => 'acceptee']);
+        $this->page($this->offre . '/suivi');
+        $this->a->post($this->offre . '/envoyee', ['retour' => 'suivi']);
+        self::assertStringContainsString('Renvoi noté, l\'offre reste acceptée.', $this->page($this->offre . '/suivi'));
+        self::assertNotNull($this->enBase()['acceptee_le']);
     }
 
     public function testUneReponseInconnueOuUneRelanceAvantLEnvoiSontRefusees(): void

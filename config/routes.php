@@ -330,7 +330,6 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('suivi_rappel', '/offres/{id}/rappel', ['POST'], static fn (Request $r, array $p): Response => $suivi()->rappel($r, $p), Route::ARTISAN);
     $routes[] = new Route('suivi_refus', '/offres/{id}/refus', ['GET'], static fn (Request $r, array $p): Response => $suivi()->refus($r, $p), Route::ARTISAN);
     $routes[] = new Route('suivi_reponse', '/offres/{id}/reponse', ['POST'], static fn (Request $r, array $p): Response => $suivi()->reponse($r, $p), Route::ARTISAN);
-    $routes[] = new Route('suivi_reactualiser', '/offres/{id}/reactualiser', ['POST'], static fn (Request $r, array $p): Response => $suivi()->reactualiser($r, $p), Route::ARTISAN);
     $routes[] = new Route('suivi_annuler', '/offres/{id}/annuler/{genre}', ['POST'], static fn (Request $r, array $p): Response => $suivi()->annuler($r, $p), Route::ARTISAN);
     $routes[] = new Route('suivi_facturer_accepter', '/offres/{id}/facturer/accepter', ['GET'], static fn (Request $r, array $p): Response => $suivi()->facturerAccepter($r, $p), Route::ARTISAN);
     $routes[] = new Route('suivi_verrou', '/offres/{id}/verrou', ['GET'], static fn (Request $r, array $p): Response => $suivi()->verrou($r, $p), Route::ARTISAN);

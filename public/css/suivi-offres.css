@@ -1,5 +1,5 @@
-/* Le suivi des offres (docs/plans/2026-11-28_relance-offres) : onglets « Offre | Suivi », pastilles et bordures jaune et
-   rouge de « Mes offres », onglet « Suivi », fenêtres, « Mes chiffres ». Une carte a sa bordure de couleur entière ou
+/* Le suivi des offres (docs/plans/2026-11-28_relance-offres) : onglets « Offre | Suivi », pastilles, bordures jaune et
+   rouge et blocs de « Mes offres », onglet « Suivi », fenêtres, « Mes chiffres ». Une carte a sa bordure de couleur entière ou
    aucune (règle du projet, « Filet d'une carte »). */
 :root { --jaune: #B98900; --jaune-doux: #FFF0B3; --sur-jaune: #4A3700; }
 @media (prefers-color-scheme: dark) { :root { --jaune: #F0B860; --jaune-doux: #3A2A10; --sur-jaune: #F0B860; } }
@@ -26,6 +26,18 @@ main.en-suivi ~ .bas #actions-offre .ajout { display: none; }
 .ocard.jaune { border: 2px solid var(--jaune); padding: 11px 13px; }
 .ocard.rouge { border: 2px solid var(--bad); padding: 11px 13px; }
 
+/* Les blocs de « Mes offres » (Xavier, 2026-12-01, L1 et L3) : le titre dit le geste, la pastille dit depuis quand.
+   Triée par client ou par montant (data-a-plat), la liste perd ses titres et la pastille redit l'état. */
+.bloc-offres { margin: 16px 0 0; }
+.bloc-offres .cat { margin: 0; }
+.bloc-offres.a_envoyer h5 { color: var(--sur-jaune); }
+.bloc-offres.a_relancer h5 { color: var(--bad); }
+.bloc-sous { display: block; margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.status .p-plat { display: none; }
+#liste-offres[data-a-plat] > [data-groupe] { display: none; }
+#liste-offres[data-a-plat] .status .p-bloc { display: none; }
+#liste-offres[data-a-plat] .status .p-plat { display: inline; }
+
 /* L'aperçu des chiffres en tête de « Mes offres ». */
 .apercu-chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 8px; text-decoration: none; color: var(--ink); }
 .apercu-chiffres > span { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
@@ -49,16 +61,11 @@ details.trier > summary::-webkit-details-marker { display: none; }
 .suivi-tete span { font-size: 14px; color: var(--muted); }
 .suivi { display: grid; gap: 10px; padding-bottom: 12px; }
 .suivi-etat { display: grid; gap: 8px; justify-items: start; margin: 4px 0 2px; font-size: 16px; }
+/* Les gestes : des boutons de même taille, l'un sous l'autre (Xavier, 2026-12-01, S1 A). */
+.suivi-gestes { display: grid; gap: 8px; }
+.suivi-gestes form { display: grid; margin: 0; }
 .suivi .btn.grand { min-height: 56px; width: 100%; }
-.suivi-reponse { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.suivi-reponse form { display: contents; }
-.suivi-reponse .accepter { border-color: var(--ok); color: var(--ok); }
-.suivi-liens { display: flex; flex-wrap: wrap; gap: 8px; }
-.suivi-liens > *, .suivi-liens form .btn { flex: 1 1 auto; }
-.suivi-liens form { display: flex; flex: 1 1 auto; }
-.suivi-autres { display: flex; flex-wrap: wrap; gap: 0 8px; }
-.suivi-autres form { display: inline; }
-.suivi-autres .lien { padding-left: 0; }
+.suivi-gestes .accepter { border-color: var(--ok); color: var(--ok); }
 .suivi-h { font-size: 14px; font-weight: 600; color: var(--muted); margin: 8px 0 0; }
 .historique { list-style: none; margin: 0; padding: 0; }
 .historique li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }

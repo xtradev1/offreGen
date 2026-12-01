@@ -20,7 +20,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * La liste des offres (sous-chantier 21, réponses de Xavier du 2026-11-12) : ce qui se prépare et les
- * échecs en haut, les offres triées, les archives repliées en bas, le compte des offres du mois.
+ * échecs en haut, les offres par blocs (relance des offres, 2026-12-01), les archives repliées en bas, le compte des
+ * offres du mois.
  *
  * @phpstan-import-type Offre from DepotOffres
  */
@@ -34,6 +35,17 @@ final class AccueilControleur
 
     /** Le filtre de la liste (SPEC, point 3) : clé de l'adresse (?filtre=) et libellé. « toutes » est le défaut. */
     public const FILTRES = ['toutes' => 'Toutes', 'afaire' => 'À faire', 'attente' => 'En attente', 'acceptees' => 'Acceptées'];
+
+    /** Les blocs de la liste (Xavier, 2026-12-01, L1 et L3) : titre et ligne d'explication, dans l'ordre de la page. */
+    public const BLOCS = [
+        'nouvelles' => ['Nouvelles', 'Dictées aujourd\'hui ou hier, pas encore envoyées'],
+        'a_envoyer' => ['À envoyer', 'Pas encore chez le client'],
+        'a_relancer' => ['À relancer', 'Sans réponse depuis 7 jours ou plus'],
+        'autres' => ['Les autres', null],
+    ];
+
+    /** « Trois au plus » (L2) : la quatrième nouvelle va dans son bloc d'après. */
+    public const NOUVELLES_MAX = 3;
 
     public function __construct(private readonly Conteneur $c)
     {
@@ -61,12 +73,24 @@ final class AccueilControleur
         $tri = array_key_exists($tri, self::TRIS) ? $tri : 'recent';
         $filtre = $requete->query->getString('filtre');
         $filtre = array_key_exists($filtre, self::FILTRES) ? $filtre : 'toutes';
-        // Le suivi (chantier 2026-11-28_relance-offres) : jaune puis rouge en tête (X1), le reste dans l'ordre d'avant.
         $etats = SuiviOffreControleur::etats($this->c, $portee, $offres, $aRelire);
-        $offres = self::enTete($offres, $etats);
         $aFaire = count(array_filter($offres, static fn (array $o): bool => self::garde($etats[$o['id']], 'afaire')));
         $affichees = array_values(array_filter($offres, static fn (array $o): bool => self::garde($etats[$o['id']], $filtre)));
         $envoyees = array_filter([...$offres, ...$archives], static fn (array $o): bool => $o['envoyee_le'] !== null) !== [];
+        $elements = self::elements(self::blocs($affichees, $etats));
+        if ($tri !== 'recent') {
+            // Triée autrement : les titres des blocs restent dans la page, cachés (data-a-plat), pour revenir à « Récentes »
+            // dans le navigateur sans requête.
+            $rangs = [];
+            foreach ($elements as $e) {
+                if (isset($e['offre'])) {
+                    $rangs[$e['offre']['id']] = $e['rang'];
+                }
+            }
+            $titres = array_values(array_filter($elements, static fn (array $e): bool => isset($e['groupe'])));
+            $cartes = array_map(static fn (array $o): array => ['offre' => $o, 'rang' => $rangs[$o['id']]], self::trier($affichees, $tri, $totaux, $aRelire));
+            $elements = [...$titres, ...$cartes];
+        }
 
         $enCours = $this->c->enregistrements($portee)->enCours();
         return new Response($this->c->twig()->render('accueil.html.twig', [
@@ -74,7 +98,9 @@ final class AccueilControleur
             'demo' => ($artisan['demo'] ?? 0) === 1,
             'en_preparation' => array_values(array_filter($enCours, static fn (array $e): bool => $e['statut'] !== Statut::ECHEC)),
             'echecs' => array_values(array_filter($enCours, static fn (array $e): bool => $e['statut'] === Statut::ECHEC)),
-            'offres' => self::trier($affichees, $tri, $totaux, $aRelire),
+            'offres' => $affichees,
+            'elements' => $elements,
+            'a_plat' => $tri !== 'recent',
             'etats' => $etats,
             'filtre' => $filtre,
             'filtres' => self::FILTRES,
@@ -82,9 +108,6 @@ final class AccueilControleur
             'toutes' => count($offres),
             // L'aperçu des chiffres (W3) remplace « N offres ce mois » dès qu'une offre est partie.
             'apercu' => $envoyees ? SuiviOffreControleur::compter($this->c, $portee) : null,
-            // Le rang de chaque offre dans l'ordre par défaut : le tri se refait dans le navigateur, sans requête (chantier sans
-            // rechargement, lot 3), et revient à cet ordre pour « Récentes ».
-            'rangs' => array_flip(array_column($affichees, 'id')),
             'archives' => $archives,
             'totaux' => $totaux,
             'a_relire' => $aRelire,
@@ -98,17 +121,50 @@ final class AccueilControleur
     }
 
     /**
-     * Les offres jaunes d'abord, puis les rouges, puis les autres ; dans chaque groupe, l'ordre reçu (usort est stable).
+     * Les offres réparties dans les blocs (Xavier, 2026-12-01, L1 et L2), chacun dans l'ordre reçu (la dernière travaillée
+     * d'abord) : les nouvelles, trois au plus ; à envoyer (jaune, et les lignes à relire) ; à relancer (rouge) ; le reste.
      *
      * @param list<Offre> $offres
      * @param array<int, EtatSuivi> $etats
-     * @return list<Offre>
+     * @return array<string, list<Offre>>
      */
-    private static function enTete(array $offres, array $etats): array
+    public static function blocs(array $offres, array $etats): array
     {
-        $rang = static fn (array $o): int => match ($etats[$o['id']]->couleur) { EtatSuivi::JAUNE => 0, EtatSuivi::ROUGE => 1, default => 2 };
-        usort($offres, static fn (array $a, array $b): int => $rang($a) <=> $rang($b));
-        return $offres;
+        $blocs = array_fill_keys(array_keys(self::BLOCS), []);
+        foreach ($offres as $o) {
+            $e = $etats[$o['id']];
+            $bloc = match (true) {
+                $e->nouvelle() && count($blocs['nouvelles']) < self::NOUVELLES_MAX => 'nouvelles',
+                $e->couleur === EtatSuivi::JAUNE || $e->cle === 'a_relire' => 'a_envoyer',
+                $e->couleur === EtatSuivi::ROUGE => 'a_relancer',
+                default => 'autres',
+            };
+            $blocs[$bloc][] = $o;
+        }
+        return $blocs;
+    }
+
+    /**
+     * Les titres des blocs non vides et leurs offres, dans l'ordre de la page, chacun avec son rang : le tri du navigateur
+     * revient à cet ordre pour « Récentes » (chantier sans rechargement, lot 3).
+     *
+     * @param array<string, list<Offre>> $blocs
+     * @return list<array{groupe?: string, titre?: string, sous?: string|null, n?: int, offre?: Offre, rang: int}>
+     */
+    private static function elements(array $blocs): array
+    {
+        $elements = [];
+        foreach ($blocs as $cle => $offres) {
+            if ($offres === []) {
+                continue;
+            }
+            [$titre, $sous] = self::BLOCS[$cle];
+            $elements[] = ['groupe' => $cle, 'titre' => $titre, 'sous' => $sous, 'n' => count($offres), 'rang' => count($elements)];
+            foreach ($offres as $o) {
+                $elements[] = ['offre' => $o, 'rang' => count($elements)];
+            }
+        }
+        return $elements;
     }
 
     /** Vrai si l'offre est dans ce filtre. « À faire » : jaune, rouge, ou des lignes à relire. */

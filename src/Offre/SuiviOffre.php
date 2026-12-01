@@ -41,14 +41,14 @@ final class SuiviOffre
             return new EtatSuivi('refusee', 'Refusée', 'Refusée le ' . self::date($offre['refusee_le']) . ($motif === null ? '.' : "\u{00A0}: " . mb_strtolower($motif) . '.'));
         }
         if ($offre['envoyee_le'] === null) {
-            if ($aRelire > 0) {
-                return new EtatSuivi('a_relire', $aRelire . ' à relire', $aRelire . ' ligne' . ($aRelire > 1 ? 's' : '') . ' à relire.');
-            }
             $depuis = self::jours(self::jourDe(self::utc($offre['modifiee_le'] ?? $offre['cree_le'])), $aujourdhui);
-            if ($depuis >= self::PRETE_JOURS && $depuis < self::PRETE_FIN_JOURS) {
-                return new EtatSuivi('a_envoyer', 'À envoyer', "Prête depuis $depuis jours, pas encore envoyée.", EtatSuivi::JAUNE);
+            if ($aRelire > 0) {
+                return new EtatSuivi('a_relire', $aRelire . ' à relire', $aRelire . ' ligne' . ($aRelire > 1 ? 's' : '') . ' à relire.', depuis: $depuis);
             }
-            return new EtatSuivi('prete', 'Prête', 'Prête, pas encore envoyée.');
+            if ($depuis >= self::PRETE_JOURS && $depuis < self::PRETE_FIN_JOURS) {
+                return new EtatSuivi('a_envoyer', 'À envoyer', "Prête depuis $depuis jours, pas encore envoyée.", EtatSuivi::JAUNE, depuis: $depuis);
+            }
+            return new EtatSuivi('prete', 'Prête', 'Prête, pas encore envoyée.', depuis: $depuis);
         }
         $classement = self::classement($offre, $validiteJours);
         if ($offre['classee_le'] !== null) {
@@ -75,7 +75,7 @@ final class SuiviOffre
         if ($aujourdhui >= $echeance) {
             $attente = self::jours(self::jourDe(self::utc($depart)), $aujourdhui);
             return new EtatSuivi('a_relancer', 'À relancer', "$quand, sans réponse depuis $attente jours.", EtatSuivi::ROUGE,
-                $relances === 0 ? 'premiere' : 'deuxieme', $echeance->format('Y-m-d'), $classement->format('Y-m-d'));
+                $relances === 0 ? 'premiere' : 'deuxieme', $echeance->format('Y-m-d'), $classement->format('Y-m-d'), $attente);
         }
         return new EtatSuivi($relances === 0 ? 'envoyee' : 'relancee', $relances === 0 ? 'Envoyée' : 'Relancée',
             "$quand. Dicta vous la rappelle le " . self::jourEnTexte($echeance) . '.', null, null, $echeance->format('Y-m-d'), $classement->format('Y-m-d'));

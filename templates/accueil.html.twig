@@ -85,10 +85,15 @@
     </details>
   {% endif %}
   {# Balayer une offre vers la gauche montre Archiver et Supprimer (app.js) ; au clavier, la touche
-     Tab les atteint et les fait apparaître. #}
-  <div id="liste-offres">
-  {% for o in offres %}
-    <div class="glisse" id="o{{ o.id }}" data-glisse data-rang="{{ rangs[o.id] }}" data-client="{{ o.client_nom }}" data-montant="{{ totaux[o.id] }}" data-relire="{{ a_relire[o.id] > 0 ? 1 : 0 }}" data-modifiee="{{ o.modifiee_le ?? o.cree_le }}" data-texte="{{ textes[o.id] }}">
+     Tab les atteint et les fait apparaître. Les offres vont par blocs (Xavier, 2026-12-01, L1) ; triée par client ou par
+     montant, la liste est à plat : les titres des blocs restent, cachés (suivi-offres.css). #}
+  <div id="liste-offres"{% if a_plat %} data-a-plat{% endif %}>
+  {% for el in elements %}
+    {% if el.groupe is defined %}
+    <div class="bloc-offres {{ el.groupe }}" data-groupe="{{ el.groupe }}" data-rang="{{ el.rang }}"><div class="cat liste"><h5>{{ el.titre }}</h5><span data-compte>{{ el.n }}</span></div>{% if el.sous %}<span class="bloc-sous">{{ el.sous }}</span>{% endif %}</div>
+    {% else %}
+    {% set o = el.offre %}
+    <div class="glisse" id="o{{ o.id }}" data-glisse data-rang="{{ el.rang }}" data-client="{{ o.client_nom }}" data-montant="{{ totaux[o.id] }}" data-relire="{{ a_relire[o.id] > 0 ? 1 : 0 }}" data-modifiee="{{ o.modifiee_le ?? o.cree_le }}" data-texte="{{ textes[o.id] }}">
       <div class="actions-glisse">
         <form method="post" action="/offres/{{ o.id }}/archiver"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="arch" type="submit" data-t="Archiver"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg><span>Archiver</span></button></form>
         <form method="post" action="/offres/{{ o.id }}/supprimer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="supp" type="submit" data-t="Supprimer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Supprimer</span></button></form>
@@ -96,10 +101,12 @@
       {% set e = etats[o.id] %}
       <a class="ocard{% if e.couleur %} {{ e.couleur }}{% endif %}" href="/offres/{{ o.id }}">
         <span class="l1"><b class="titre">{{ o.titre }}</b>
-          <span class="status {{ e.classe }}">{{ e.pastille }}</span></span>
+          {# Dans un bloc, la pastille dit depuis quand ; à plat, elle redit l'état (L3). #}
+          <span class="status {{ e.classe }}">{% if e.pastilleDeBloc != e.pastille %}<span class="p-bloc">{{ e.pastilleDeBloc }}</span><span class="p-plat">{{ e.pastille }}</span>{% else %}{{ e.pastille }}{% endif %}</span></span>
         <span class="l2"><span>{% if o.client_nom %}{{ o.client_nom }} · {% endif %}Offre {{ o.numero }} · {% if o.modifiee_le %}modifiée le {{ o.modifiee_le|date_locale }}{% else %}{{ o.cree_le|date_locale }}{% endif %}</span><b>{{ totaux[o.id]|chf }}</b></span>
       </a>
     </div>
+    {% endif %}
   {% else %}
     {% if filtre != 'toutes' %}
       <p class="vide">Aucune offre ici.</p>

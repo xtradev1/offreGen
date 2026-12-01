@@ -28,6 +28,7 @@ final class DepotSuiviOffres
     public const CLASSEE = 'classee';
     public const CLASSEE_SEULE = 'classee_seule';
     public const ATTENTE = 'attente';
+    /** « Réactualiser l'offre », retiré le 2026-12-01 (modifier l'offre la date du jour) : reste lu dans l'historique. */
     public const REACTUALISEE = 'reactualisee';
 
     public function __construct(private readonly Base $base, private readonly Portee $portee)
@@ -96,17 +97,6 @@ final class DepotSuiviOffres
             ['q' => Dates::versBase($quand)]);
     }
 
-    /**
-     * « Réactualiser l'offre » (X3, « à tout moment il peut la réactualiser ») : la date de l'offre, donc celle du PDF et
-     * de sa validité, passe au jour même ; refusée ou classée, elle se rouvre. Envoyée, elle est alors « À renvoyer ».
-     */
-    public function reactualiser(int $offreId, \DateTimeImmutable $quand): bool
-    {
-        return $this->geste($offreId, self::REACTUALISEE, $quand, null,
-            'modifiee_le = :q, refusee_le = NULL, refus_motif = NULL, classee_le = NULL, rouverte_le = NULL',
-            ['q' => Dates::versBase($quand)]);
-    }
-
     /** Le classement par le temps (cron) : une seule fois, et seulement sur une offre toujours sans réponse. */
     public function classerSeule(int $offreId, \DateTimeImmutable $quand): bool
     {
@@ -119,8 +109,8 @@ final class DepotSuiviOffres
 
     /**
      * Annule le dernier geste de l'offre s'il est de ce genre et que rien ne l'a suivi : l'offre retrouve l'état qu'il
-     * avait remplacé (« Pas envoyée », « Annuler »). La date de modification ne revient en arrière que pour une
-     * réactualisation : une correction des lignes faite entre-temps la garde.
+     * avait remplacé (« Pas envoyée », « Annuler »). La date de modification ne revient jamais en arrière : une correction
+     * des lignes faite entre-temps la garde.
      */
     public function annuler(int $offreId, string $genre, \DateTimeImmutable $quand): bool
     {
@@ -137,7 +127,7 @@ final class DepotSuiviOffres
             }
             $detail = json_decode((string) $dernier['detail'], true);
             $avant = is_array($detail) && is_array($detail['avant'] ?? null) ? $detail['avant'] : [];
-            $colonnes = array_values(array_filter(self::ETAT, static fn (string $c): bool => array_key_exists($c, $avant) && ($c !== 'modifiee_le' || $genre === self::REACTUALISEE)));
+            $colonnes = array_values(array_filter(self::ETAT, static fn (string $c): bool => array_key_exists($c, $avant) && $c !== 'modifiee_le'));
             if ($colonnes !== []) {
                 $parametres = ['id' => $offreId, 'a' => $this->portee->artisanId];
                 $affectations = [];

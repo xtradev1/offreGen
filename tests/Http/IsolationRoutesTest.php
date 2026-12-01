@@ -201,7 +201,6 @@ final class IsolationRoutesTest extends TestCase
             'suivi_relances' => ['/offres/' . $this->jeu->offre['b'] . '/relances', ['canal' => 'message']],
             'suivi_rappel' => ['/offres/' . $this->jeu->offre['b'] . '/rappel', ['appel' => '1']],
             'suivi_reponse' => ['/offres/' . $this->jeu->offre['b'] . '/reponse', ['reponse' => 'acceptee']],
-            'suivi_reactualiser' => ['/offres/' . $this->jeu->offre['b'] . '/reactualiser', []],
             'suivi_annuler' => ['/offres/' . $this->jeu->offre['b'] . '/annuler/envoi', []],
         ];
     }

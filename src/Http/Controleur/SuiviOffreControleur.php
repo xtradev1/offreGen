@@ -36,7 +36,7 @@ final class SuiviOffreControleur
 
     /** Les gestes que « Annuler » ou « Pas envoyée » défont, par leur adresse /offres/{id}/annuler/{genre}. */
     private const ANNULABLES = ['envoi' => DepotSuiviOffres::ENVOI, 'acceptee' => DepotSuiviOffres::ACCEPTEE, 'refusee' => DepotSuiviOffres::REFUSEE,
-        'classee' => DepotSuiviOffres::CLASSEE, 'reactualisee' => DepotSuiviOffres::REACTUALISEE];
+        'classee' => DepotSuiviOffres::CLASSEE];
 
     public function __construct(private readonly Conteneur $c)
     {
@@ -98,10 +98,10 @@ final class SuiviOffreControleur
     }
 
     /**
-     * Ce que le panneau « Suivi » montre en plus de l'offre : l'historique, et « Je ne l'ai pas envoyée » tant que l'envoi
-     * est le dernier geste.
+     * Ce que le panneau « Suivi » montre en plus de l'offre : l'historique, « Je ne l'ai pas envoyée » tant que l'envoi
+     * est le dernier geste, et si « Renvoyer l'offre » doit passer par le PDF (données de l'entreprise manquantes, R25).
      *
-     * @return array{historique: list<array{texte: string, date: string}>, pas_envoyee: bool}
+     * @return array{historique: list<array{texte: string, date: string}>, pas_envoyee: bool, envoi_bloque: bool}
      */
     public static function panneau(Conteneur $c, Portee $portee, int $offreId): array
     {
@@ -109,6 +109,7 @@ final class SuiviOffreControleur
         return [
             'historique' => array_map(self::ligneHistorique(...), $suivi->historique($offreId)),
             'pas_envoyee' => $suivi->dernierGesteEst($offreId, DepotSuiviOffres::ENVOI),
+            'envoi_bloque' => OffreControleur::envoiBloquePour($c, $portee),
         ];
     }
 
@@ -243,19 +244,6 @@ final class SuiviOffreControleur
     }
 
     /**
-     * « Réactualiser l'offre » : datée du jour, validité comprise ; à renvoyer au client.
-     *
-     * @param array<string, string> $parametres
-     */
-    public function reactualiser(Request $requete, array $parametres): Response
-    {
-        $offre = $this->offre($requete, $parametres);
-        $this->suiviDe($requete)->reactualiser($offre['id'], $this->maintenant());
-        Flash::dire($requete, 'annuler', ['action' => '/offres/' . $offre['id'] . '/annuler/reactualisee', 'texte' => 'Offre datée du jour. Renvoyez-la à votre client.']);
-        return $offre['envoyee_le'] === null ? new RedirectResponse('/offres/' . $offre['id'], 303) : $this->versSuivi($offre);
-    }
-
-    /**
      * « Annuler » et « Pas envoyée » : le dernier geste défait, s'il est encore le dernier.
      *
      * @param array<string, string> $parametres
@@ -345,6 +333,7 @@ final class SuiviOffreControleur
             DepotSuiviOffres::CLASSEE => 'Classée sans réponse',
             DepotSuiviOffres::CLASSEE_SEULE => 'Classée sans réponse, 14 jours après la fin de validité',
             DepotSuiviOffres::ATTENTE => 'Remise en attente',
+            // Geste retiré le 2026-12-01 ; ceux déjà faits restent dans l'historique.
             DepotSuiviOffres::REACTUALISEE => 'Datée du jour',
             default => $e['genre'],
         };

@@ -11,6 +11,7 @@ namespace OffreGen\Offre;
  * couleur : « jaune » (à envoyer, à renvoyer), « rouge » (à relancer), null sinon.
  * message : le message de relance prêt, « premiere » ou « deuxieme », quand une relance est due.
  * echeance : le jour (Zurich, Y-m-d) où Dicta la rappelle ; classement : le jour où elle se range seule.
+ * depuis : pas encore envoyée, les jours depuis sa dernière modification ; à relancer, les jours sans réponse.
  */
 final readonly class EtatSuivi
 {
@@ -25,7 +26,27 @@ final readonly class EtatSuivi
         public ?string $message = null,
         public ?string $echeance = null,
         public ?string $classement = null,
+        public ?int $depuis = null,
     ) {
+    }
+
+    /** Dictée aujourd'hui ou hier, pas encore envoyée (Xavier, 2026-12-01, L2) : en tête de « Mes offres ». */
+    public function nouvelle(): bool
+    {
+        return in_array($this->cle, ['prete', 'a_relire'], true) && $this->depuis !== null && $this->depuis < SuiviOffre::PRETE_JOURS;
+    }
+
+    /**
+     * La pastille dans un bloc de « Mes offres » (L3) : le titre du bloc dit le geste, la pastille dit depuis quand.
+     * Hors des blocs (liste triée, écran de l'offre), la pastille reste celle de l'état.
+     */
+    public function pastilleDeBloc(): string
+    {
+        return match ($this->cle) {
+            'a_envoyer', 'a_relancer' => 'Depuis ' . $this->depuis . ' jours',
+            'a_renvoyer' => 'Modifiée',
+            default => $this->pastille,
+        };
     }
 
     /** Jaune ou rouge : l'offre attend un geste de l'artisan. */

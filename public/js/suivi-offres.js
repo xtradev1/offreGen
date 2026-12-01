@@ -1,6 +1,7 @@
 // offreGen : le suivi des offres (docs/plans/2026-11-28_relance-offres). Trois gestes que le serveur seul ne fait pas :
 // - « Envoyer ce message » confie le texte et le PDF au partage du téléphone ; la relance n'est notée que si le partage
-//   aboutit (R3). Sans partage (certains PC), le texte est copié et la relance notée.
+//   aboutit (R3). Sans partage (certains PC), le texte est copié et la relance notée. « Renvoyer l'offre » du panneau
+//   confie le PDF seul ; le renvoi n'est noté que si le partage aboutit.
 // - « Appeler » compose le numéro ; la fenêtre « Résultat de l'appel » prend la place de la fenêtre pendant l'appel,
 //   l'artisan la trouve à son retour.
 // - Sur une offre acceptée, toucher une ligne ouvre la fenêtre du verrou.
@@ -13,9 +14,13 @@
   if (window.suiviOffres) return;
   window.suiviOffres = true;
 
+  // « Renvoyer l'offre » du panneau (data-partager-envoi, Xavier, 2026-12-01, S2) : le PDF seul, sans texte. Pas de partage
+  // de fichier possible : l'aperçu du PDF s'ouvre, avec son « Renvoyer », et rien n'est noté.
   const partagerPuisNoter = async (form) => {
+    const renvoi = form.hasAttribute('data-partager-envoi');
     const texte = form.dataset.texte || '';
     if (!navigator.share) {
+      if (renvoi) { window.location.assign(form.dataset.apercu); return false; }
       try { await navigator.clipboard.writeText(texte); } catch (e) { /* le texte reste lisible dans la fenêtre */ }
       return true;
     }
@@ -24,7 +29,9 @@
       const r = await fetch(form.dataset.pdf, { credentials: 'same-origin' });
       if (r.ok) fichier = new File([await r.blob()], form.dataset.fichier || 'offre.pdf', { type: 'application/pdf' });
     } catch (e) { fichier = null; }
-    const donnees = fichier && navigator.canShare && navigator.canShare({ files: [fichier] }) ? { text: texte, files: [fichier] } : { text: texte };
+    const avecFichier = fichier && navigator.canShare && navigator.canShare({ files: [fichier] });
+    if (renvoi && !avecFichier) { window.location.assign(form.dataset.apercu); return false; }
+    const donnees = renvoi ? { files: [fichier], title: form.dataset.titre || fichier.name } : (avecFichier ? { text: texte, files: [fichier] } : { text: texte });
     try {
       await navigator.share(donnees);
       return true;
@@ -33,10 +40,10 @@
     }
   };
 
-  // En capture : avant la fenêtre (app.js), qui enverrait le formulaire tout de suite.
+  // En capture : avant la fenêtre (app.js), qui enverrait le formulaire tout de suite, et avant fluide.js.
   document.addEventListener('submit', (e) => {
     const form = e.target;
-    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-relance-message')) return;
+    if (!(form instanceof HTMLFormElement) || !(form.hasAttribute('data-relance-message') || form.hasAttribute('data-partager-envoi'))) return;
     if (form.dataset.partage === '1') { delete form.dataset.partage; return; }
     e.preventDefault();
     e.stopPropagation();

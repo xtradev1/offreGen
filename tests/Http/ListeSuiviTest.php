@@ -14,8 +14,8 @@ use OffreGen\Tests\Outils\Navigateur;
 use PHPUnit\Framework\TestCase;
 
 /**
- * « Mes offres » avec le suivi (PLAN.md, lots 5 et 6) : pastilles, bordures jaune et rouge, jaune puis rouge en tête
- * (X1), le filtre, l'aperçu des chiffres et « Mes chiffres ». Horloge : 7 novembre 2026, 10 h (UTC).
+ * « Mes offres » avec le suivi (PLAN.md, lots 5 et 6) : pastilles, bordures jaune et rouge, les blocs (réponses L1 à L3
+ * du 2026-12-01), le filtre, l'aperçu des chiffres et « Mes chiffres ». Horloge : 7 novembre 2026, 10 h (UTC).
  */
 final class ListeSuiviTest extends TestCase
 {
@@ -75,19 +75,56 @@ final class ListeSuiviTest extends TestCase
         return $m[1];
     }
 
-    public function testJauneEnTeteRougeEnsuitePuisLeReste(): void
+    /** @return list<string> les blocs (« #nouvelles ») et les offres (« prete »), dans l'ordre de la page */
+    private function sequence(string $page): array
+    {
+        preg_match_all('#data-groupe="(\w+)"|<b class="titre">Offre (\w+)</b>#', $page, $m, PREG_SET_ORDER);
+        return array_map(static fn (array $x): string => ($x[1] ?? '') !== '' ? '#' . $x[1] : ($x[2] ?? ''), $m);
+    }
+
+    /**
+     * Les blocs de la liste (Xavier, 2026-12-01, réponses L1 à L3) : les nouvelles en tête, puis à envoyer (jaune), à
+     * relancer (rouge), les autres ; dans chaque bloc, la dernière travaillée d'abord. Dans un bloc, la pastille dit depuis
+     * quand ; triée par client ou par montant, la liste perd ses blocs et la pastille redit l'état.
+     */
+    public function testLesNouvellesEnTetePuisLesBlocs(): void
     {
         $page = $this->page('/');
-        $ordre = $this->ordre($page);
-        self::assertEqualsCanonicalizing(['a_envoyer', 'a_renvoyer'], array_slice($ordre, 0, 2));
-        self::assertSame('a_relancer', $ordre[2]);
-        self::assertCount(7, $ordre);
-        foreach (['a_envoyer' => ['jaune', 'À envoyer'], 'a_renvoyer' => ['jaune', 'À renvoyer'], 'a_relancer' => ['rouge', 'À relancer']] as $nom => [$couleur, $pastille]) {
-            self::assertMatchesRegularExpression('#<a class="ocard ' . $couleur . '" href="/offres/' . $this->o[$nom] . '">\s*<span class="l1"><b class="titre">Offre ' . $nom . '</b>\s*<span class="status ' . $couleur . '">' . $pastille . '</span>#', $page, $nom);
+        self::assertSame(['#nouvelles', 'prete', '#a_envoyer', 'a_renvoyer', 'a_envoyer', '#a_relancer', 'a_relancer', '#autres', 'refusee', 'acceptee', 'envoyee'], $this->sequence($page));
+        self::assertStringContainsString('<h5>Nouvelles</h5><span data-compte>1</span></div><span class="bloc-sous">Dictées aujourd\'hui ou hier, pas encore envoyées</span>', $page);
+        self::assertStringContainsString('<h5>À envoyer</h5><span data-compte>2</span></div><span class="bloc-sous">Pas encore chez le client</span>', $page);
+        self::assertStringContainsString('<h5>À relancer</h5><span data-compte>1</span></div><span class="bloc-sous">Sans réponse depuis 7 jours ou plus</span>', $page);
+        self::assertStringContainsString('<h5>Les autres</h5><span data-compte>3</span></div></div>', $page);
+        foreach (['a_envoyer' => ['jaune', 'Depuis 4 jours', 'À envoyer'], 'a_renvoyer' => ['jaune', 'Modifiée', 'À renvoyer'], 'a_relancer' => ['rouge', 'Depuis 17 jours', 'À relancer']] as $nom => [$couleur, $bloc, $plat]) {
+            self::assertMatchesRegularExpression('#<a class="ocard ' . $couleur . '" href="/offres/' . $this->o[$nom] . '">\s*<span class="l1"><b class="titre">Offre ' . $nom . '</b>\s*<span class="status ' . $couleur . '"><span class="p-bloc">' . $bloc . '</span><span class="p-plat">' . $plat . '</span></span>#', $page, $nom);
         }
         foreach (['prete' => 'relue">Prête', 'envoyee' => 'pret">Envoyée', 'acceptee' => 'relue">Acceptée', 'refusee' => 'annulee">Refusée'] as $nom => $pastille) {
             self::assertMatchesRegularExpression('#<a class="ocard" href="/offres/' . $this->o[$nom] . '">\s*<span class="l1"><b class="titre">Offre ' . $nom . '</b>\s*<span class="status ' . $pastille . '</span>#', $page, $nom);
         }
+        self::assertStringContainsString('<div id="liste-offres">', $page);
+        // Triée par client : les blocs restent dans la page, cachés par la feuille de style (data-a-plat).
+        $parClient = $this->page('/?tri=client');
+        self::assertStringContainsString('<div id="liste-offres" data-a-plat>', $parClient);
+        self::assertCount(11, $this->sequence($parClient));
+    }
+
+    /** « Dictée aujourd'hui ou hier, pas encore envoyée, trois au plus » (L2) : la quatrième va avec les autres. */
+    public function testTroisNouvellesAuPlusDAujourdhuiOuDHier(): void
+    {
+        $depot = new DepotOffres($this->jeu->base, new Portee($this->jeu->a));
+        foreach ([1, 2, 3] as $i) {
+            $depot->creerExemple("Offre n$i", [new LigneExtraite('Travail', 1000, 'h', 10000, false, null)],
+                new \DateTimeImmutable("2026-11-07 09:1$i:00", new \DateTimeZone('UTC')), $this->jeu->client['a']);
+        }
+        $sequence = $this->sequence($this->page('/'));
+        self::assertSame(['#nouvelles', 'n3', 'n2', 'n1', '#a_envoyer'], array_slice($sequence, 0, 5));
+        self::assertSame(['#autres', 'refusee', 'acceptee', 'envoyee', 'prete'], array_slice($sequence, -5));
+        // Dictée hier : encore nouvelle ; avant-hier : à envoyer, en jaune.
+        BaseDeTest::pdo()->exec("UPDATE offre SET cree_le = '2026-11-06 08:00:00' WHERE titre IN ('Offre n2', 'Offre n3')");
+        BaseDeTest::pdo()->exec("UPDATE offre SET cree_le = '2026-11-05 08:00:00' WHERE titre = 'Offre n1'");
+        $sequence = $this->sequence($this->page('/'));
+        self::assertSame(['#nouvelles', 'prete', 'n3', 'n2', '#a_envoyer'], array_slice($sequence, 0, 5));
+        self::assertContains('n1', array_slice($sequence, 5, 3));
     }
 
     public function testLeFiltre(): void
