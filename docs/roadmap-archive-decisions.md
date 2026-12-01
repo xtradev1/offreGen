@@ -37,3 +37,7 @@ Déplacées telles quelles de `PROJECT_ROADMAP.md` le 2026-11-18 (les ~20 plus r
 ## Archivées le 2026-11-24
 - [2026-11-12] IA réelle en local d'abord (Xavier : « ensuite on ajoutera juste les clés API ») : Whisper turbo dans WSL sur le processeur, Qwen 27B dans l'Ollama de Windows (variante `offregen-qwen3.8`, contexte 16 384 jetons). Le PHP parle le protocole d'Infomaniak ; passer au serveur ne change que le `.env`. Détail : `docs/plans/2026-11-07_voix-offre/10-ia-locale/`.
 - [2026-11-12] Dépendances : `symfony/http-client` et `symfony/mime` 7.4. Hors dépôt : `python3.12-venv` dans Ubuntu, faster-whisper 1.2.1 dans `~/offregen-ia`.
+
+## Archivées le 2026-12-01 (roadmap-sync, relance des offres)
+- [2026-11-14] **Entorse au protocole de déploiement :** le site de test (`easy-offres.xtradev.ch`) est déployé par Claude en SSH avec `outils/deployer-test.sh`, en attendant le workflow GitHub (sous-chantier 02). Mêmes étapes que le workflow, sans maintenance ni sauvegarde (données inventées seulement). Déclencheur de fin : le workflow GitHub en place. Accès de Claude au test accordé par Xavier tant que les données sont inventées.
+- [2026-11-14] ffmpeg statique 7.0.2 (johnvansickle.com, août 2024) déposé hors du site de test : le serveur n'a pas ffmpeg (logo, AMR et 3GP, durée minimale). Version sans correctifs depuis 2024 sur des fichiers venus de l'extérieur : à remplacer par une version suivie avant la production.
