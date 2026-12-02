@@ -13,13 +13,18 @@
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
     <button class="btn" type="submit">Oublier ses appareils</button>
   </form>
-  <details class="refaire-2fa">
+  {% if securite.remise_jusqua %}<p class="alerte info" role="status">Remise à zéro demandée&nbsp;: en attente de la confirmation de {{ membre.entreprise }} jusqu'à {{ securite.remise_jusqua|date_fr("HH:mm") }}.</p>{% endif %}
+  <details class="refaire-2fa"{% if securite.panneau_remise %} open{% endif %}>
     <summary class="btn contour-bad">Réinitialiser son second facteur</summary>
     <p class="alerte warn">Appelez d'abord {{ membre.entreprise }} pour vérifier que la demande vient bien de cette personne.</p>
-    <p>Son code, ses codes de secours et ses appareils retenus sont effacés, ses sessions fermées. L'application se réinstalle à sa prochaine connexion, et un courriel l'en avertit.</p>
+    <p>Un courriel part à {{ membre.courriel }}. Quand la personne confirme, dans l'heure, son code, ses codes de secours et ses appareils retenus sont effacés et ses sessions fermées. L'application se réinstalle à sa prochaine connexion.</p>
     <form method="post" action="/admin/equipe/{{ membre.id }}/second-facteur">
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
-      <button class="btn danger" type="submit">Réinitialiser</button>
+      {% if securite.code_exige %}
+        <p>Confirmez avec le code de votre application.</p>
+        <div class="champ"><label for="code-remise">Votre code à 6 chiffres</label><input id="code-remise" name="code" class="code-2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="000 000" required></div>
+      {% endif %}
+      <button class="btn danger" type="submit">Envoyer la demande</button>
     </form>
   </details>
 </div>

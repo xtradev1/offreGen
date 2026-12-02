@@ -107,20 +107,16 @@ final class SecondFacteurAdminTest extends TestCase
         self::assertStringContainsString('Donner le droit administrateur', $fiche);
     }
 
-    public function testLaRemiseAZeroRemetLeMembreALInstallationEtFermeSaSession(): void
+    /** Le bouton n'efface plus rien : il envoie une demande que la personne confirme (RemiseSecondFacteurTest). */
+    public function testLaRemiseAZeroAttendLaConfirmationDeLaPersonne(): void
     {
         $this->installer($this->jeu->b);
-        $nina = $this->connecte($this->jeu->b, 'b@exemple.ch');
-        self::assertSame(200, $nina->get('/admin/suivi')->getStatusCode());
         $n = $this->admin();
         $this->fiche($n, $this->jeu->b);
-        self::assertSame("/admin/equipe/{$this->jeu->b}", $n->post("/admin/equipe/{$this->jeu->b}/second-facteur", [])->headers->get('Location'));
-        self::assertFalse($this->sf->installe($this->jeu->b));
-        self::assertSame(404, $nina->get('/admin/suivi')->getStatusCode());
-        $nina = new Navigateur($this->c);
-        $nina->connecter('b@exemple.ch');
-        self::assertSame('/connexion/installer', $nina->get('/connexion/code')->headers->get('Location'));
-        self::assertSame(1, BaseDeTest::compter('journal_admin', "acteur_id = {$this->jeu->a} AND artisan_id = {$this->jeu->b} AND geste = 'second_facteur_reinitialise'"));
+        $this->horloge->sleep(30);
+        self::assertSame("/admin/equipe/{$this->jeu->b}", $n->post("/admin/equipe/{$this->jeu->b}/second-facteur", ['code' => $this->code($this->jeu->a)])->headers->get('Location'));
+        self::assertTrue($this->sf->installe($this->jeu->b));
+        self::assertSame(1, BaseDeTest::compter('second_facteur_remise', "artisan_id = {$this->jeu->b} AND demandeur_id = {$this->jeu->a}"));
     }
 
     public function testUnAdministrateurNeTouchePasSaPropreFiche(): void

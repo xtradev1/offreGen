@@ -197,6 +197,46 @@ final class DepotSecondFacteur
         return $this->base->ecrire('DELETE FROM appareil_retenu WHERE artisan_id = :id', ['id' => $artisanId]);
     }
 
+    /** Une demande de remise à zéro plus récente remplace celles encore ouvertes pour ce compte. */
+    public function annulerRemises(int $artisanId): int
+    {
+        return $this->base->ecrire('DELETE FROM second_facteur_remise WHERE artisan_id = :id AND utilise_le IS NULL', ['id' => $artisanId]);
+    }
+
+    public function creerRemise(int $artisanId, int $demandeurId, string $empreinte, \DateTimeImmutable $quand, \DateTimeImmutable $expire): void
+    {
+        $this->base->ecrire(
+            'INSERT INTO second_facteur_remise (artisan_id, demandeur_id, empreinte, cree_le, expire_le) VALUES (:a, :d, :e, :q, :x)',
+            ['a' => $artisanId, 'd' => $demandeurId, 'e' => $empreinte, 'q' => Dates::versBase($quand), 'x' => Dates::versBase($expire)],
+        );
+    }
+
+    /** @return array{id: int, artisan_id: int, demandeur_id: int}|null une demande ni servie ni expirée */
+    public function remiseValide(string $empreinte, \DateTimeImmutable $maintenant): ?array
+    {
+        $ligne = $this->base->un(
+            'SELECT id, artisan_id, demandeur_id FROM second_facteur_remise WHERE empreinte = :e AND utilise_le IS NULL AND expire_le > :m',
+            ['e' => $empreinte, 'm' => Dates::versBase($maintenant)],
+        );
+        return $ligne === null ? null : ['id' => (int) $ligne['id'], 'artisan_id' => (int) $ligne['artisan_id'], 'demandeur_id' => (int) $ligne['demandeur_id']];
+    }
+
+    /** @return int 1 si la demande était encore ouverte : deux clics en même temps n'effacent qu'une fois */
+    public function utiliserRemise(int $id, \DateTimeImmutable $quand): int
+    {
+        return $this->base->ecrire('UPDATE second_facteur_remise SET utilise_le = :q WHERE id = :id AND utilise_le IS NULL', ['q' => Dates::versBase($quand), 'id' => $id]);
+    }
+
+    /** L'expiration de la demande encore ouverte pour ce compte (base), ou null. */
+    public function remiseEnAttente(int $artisanId, \DateTimeImmutable $maintenant): ?string
+    {
+        $expire = $this->base->valeur(
+            'SELECT MAX(expire_le) FROM second_facteur_remise WHERE artisan_id = :id AND utilise_le IS NULL AND expire_le > :m',
+            ['id' => $artisanId, 'm' => Dates::versBase($maintenant)],
+        );
+        return is_string($expire) ? $expire : null;
+    }
+
     /**
      * Remise à zéro : clé, pas, codes de secours, appareils retenus ; le numéro de session avance, les sessions ouvertes
      * du compte tombent. La dispense reste : elle se règle à part.

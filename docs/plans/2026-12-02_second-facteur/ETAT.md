@@ -13,8 +13,7 @@ Attendre la recette de Xavier sur le test (`RECETTE.md`), appliquer ses retours.
 
 ## En attente de toi
 
-- Recette sur le test : `RECETTE.md`, huit gestes, au téléphone puis au PC.
-- Un point de `REVUE.md` à trancher : code pour remettre à zéro un autre administrateur. L'alerte après des codes faux est faite (paliers).
+- Recette sur le test : `RECETTE.md`, neuf gestes, au téléphone puis au PC.
 
 ## Suivi Origin
 
@@ -73,6 +72,12 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
   Lecture et réalisation : `CONTACT_ALERTE_SECURITE=Xavier` ; `CONTACT_ALERTE_COURRIEL` reçoit les réponses (Reply-To de tous les courriels du second facteur) et une copie de chaque blocage. Paliers par compte sur 24 heures : 3 codes faux 5 minutes, 5 codes 15 minutes, puis (choix de Claude, à corriger si besoin) 7 codes une heure, 9 quatre heures, 11 un jour. Le code faux qui atteint un palier répond tout de suite « Réessayez dans … » ; un courriel à la personne à chaque palier ; un code juste efface le compteur ; le frein commun (5 échecs en 15 minutes par courriel ou adresse IP) reste. Migration `Version20261202180001` (table `second_facteur_echec`).
 - 2026-12-02 : défaut de ma première version, trouvé en écrivant le test : chaque code faux relançait le blocage du palier courant, le 4e rebloquait 5 minutes et le palier des 15 minutes ne s'atteignait jamais. Le blocage part désormais du code faux qui atteint le palier (`DepotSecondFacteur::echecNumero`). Mutation de contrôle : l'ancien calcul fait échouer `testLesPaliersMontent`. Deux scripts d'édition se sont arrêtés en route (recherche ratée, compte d'occurrences faux) : repris à l'endroit exact de l'arrêt, sans rejouer ce qui était passé.
 - 2026-12-02 : `b1afbc2` déployé sur le test (sonde verte, `/sante` à jour, migration `Version20261202180001` jouée). `.env` du test : `CONTACT_ALERTE_SECURITE=Xavier`, `CONTACT_ALERTE_COURRIEL` = l'adresse de Xavier. Interrupteur toujours allumé, 5 comptes dispensés.
+- 2026-12-02 : demande de Xavier, telle quelle :
+  ```
+  il faut le code de l'administrateur. Dans tous les cas. Enfin, de l'administrateur qui veut le reset. Mais selon moi, il ne faudrait pas Ça doit vraiment être limité, au sens s'il y a plusieurs administrateurs, il faudrait un code de validation. Par exemple, un administrateur, s'il veut reset un autre administrateur, il clique, ça envoie une demande de reset à l'adresse mail du gars. Et lui, il peut cliquer dessus. Ça me semble être une bonne alternative. Comme ça, vu que c'est quand même un administrateur, il y a un autre administrateur, donc quelqu'un de même niveau, qui envoie une requête, tu vois, par exemple, et ensuite l'autre, il valide cette requête. Comme ça, on ne peut jamais se faire piquer le mot de passe, si on veut.
+  ```
+  Contournement signalé avant de coder : limitée aux administrateurs, la confirmation tombait en retirant d'abord le droit administrateur de la cible (code de l'auteur), puis en la remettant à zéro comme simple membre, puis en lui rendant le droit. Question posée, réponse de Xavier : « Tout le monde (Recommandé) ». Réalisation : « Réinitialiser son second facteur » demande le code de l'auteur (même règle que le droit administrateur : pas de code si l'interrupteur est coupé ou l'auteur dispensé), puis envoie une demande par courriel à la personne ; elle confirme sur une page publique (`/second-facteur/remise/{jeton}`, bouton « Confirmer » : ouvrir le lien ne change rien, les antivirus de messagerie ouvrent les liens). Jeton de 256 bits gardé par son empreinte, une heure, un seul usage ; une demande nouvelle annule la précédente ; la demande tombe si l'auteur n'est plus administrateur ou la personne plus dans l'équipe. Table `second_facteur_remise` (migration additive `Version20261202200001`), service `Compte\RemiseSecondFacteur`. La commande `bin/second-facteur <courriel> reinitialiser` reste directe : c'est le recours de Xavier quand la personne n'a plus sa boîte. Table à part des liens de mot de passe : `LiensAcces::artisanDuLien` accepte tout motif hors démo, un lien de remise à zéro y serait devenu un lien pour choisir un mot de passe.
+- 2026-12-02 : preuves. `RemiseSecondFacteurTest` (10 tests) ; deux mutations attrapées : sans l'annulation de la demande précédente (1 échec), avec une confirmation à l'ouverture du lien (4 échecs). Suite complète : 1954 tests verts ; PHPStan : une erreur de type dans mon test, corrigée, puis aucune. Contrôle visuel (`controle/parcours.js remise`, base `offregen_2fa_vue`) au téléphone et au PC : panneau avec le champ du code, ligne « en attente jusqu'à … », page de confirmation, page faite, page du lien servi (410) ; aucun débordement ; seule erreur de console, le 410 attendu. Trois tests de mon cru postaient après une page 410 sans jeton de formulaire : corrigés (jeton pris sur `/connexion`).
 
 ## Décisions
 
@@ -99,6 +104,7 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 | 2026-12-02 | Les comptes de `tests/Outils/Jeu.php` ne sont pas dispensés : l'interrupteur coupé par défaut des tests suffit (remplace la décision fragile 2 du plan) | `BaseDeTest::vider()` remet l'interrupteur coupé |
 | 2026-12-02 | Allumer l'interrupteur par la commande ferme les sessions d'équipe non dispensées ; promouvoir un artisan ferme ses sessions | revue : aucune session ouverte au mot de passe seul ne survit au second facteur |
 | 2026-12-02 | Paliers 7 codes une heure, 9 quatre heures, 11 un jour | Xavier : « après, ben, ça augmente », sans valeurs ; à corriger s'il en veut d'autres |
+| 2026-12-02 | Remise à zéro du second facteur d'un autre compte : code de l'auteur, puis confirmation de la personne par courriel, pour tout compte de l'équipe (remplace M2 A) | Xavier : « Tout le monde », après le contournement par le retrait du droit administrateur |
 
 ## Artefacts
 

@@ -1,5 +1,5 @@
 // Contrôle visuel du second facteur sur le serveur local (base offregen_2fa_vue, comptes inventés).
-// Usage : node parcours.js ecrans | bandeau
+// Usage : node parcours.js ecrans | bandeau | remise
 const pw = require(process.env.MK_PLAYWRIGHT);
 const crypto = require('crypto');
 const fs = require('fs');
@@ -39,6 +39,13 @@ async function codeFrais(courriel, cle) {
 }
 
 const releve = [];
+// Le dernier lien de remise à zéro écrit dans var/courriels (messagerie en fichiers du serveur local).
+function lienRecu() {
+  const { execFileSync } = require('child_process');
+  const brut = execFileSync('wsl', ['-d', 'Ubuntu', '-e', 'bash', '-c', "cd ~/offreGen-2fa/var/courriels && grep -oaE '/second-facteur/remise/[A-Za-z0-9_-]{43}' $(ls -t | head -1) | head -1"]).toString().trim();
+  if (!brut) throw new Error('Aucun lien de remise à zéro dans le dernier courriel.');
+  return BASE + brut;
+}
 async function photo(page, nom, format) {
   await page.waitForLoadState('networkidle');
   const deborde = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -118,6 +125,37 @@ async function suiteLucie(page, format) {
       await suiteLucie(lucie, format);
       if (erreurs.length) releve.push(`ERREURS ${format} : ${erreurs.join(' | ')}`);
       await ctxLucie.close();
+      continue;
+    }
+    if (phase === 'remise') {
+      // r1 à r5 : Lucie demande la remise à zéro de Nina, Nina confirme depuis son courriel (Xavier, 2026-12-02).
+      await avecCode(page, 'lucie@exemple.ch');
+      await page.goto(BASE + '/admin/equipe/' + cles.ids['nina@exemple.ch']);
+      await page.click('summary:has-text("Réinitialiser son second facteur")');
+      await photo(page, 'r1-demande', format);
+      await page.locator('.carte-2fa').first().screenshot({ path: path.join(sortie, `r1-demande-carte-${format}.png`) });
+      await page.evaluate(() => document.getElementById('code-remise').scrollIntoView({ block: 'center' }));
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(sortie, `r1-code-${format}.png`) });
+      await page.fill('#code-remise', await codeFrais('lucie@exemple.ch', cles['lucie@exemple.ch'].cle));
+      await page.click('button:has-text("Envoyer la demande")');
+      await page.waitForLoadState('networkidle');
+      await photo(page, 'r2-envoyee', format);
+      await page.locator('.carte-2fa').first().screenshot({ path: path.join(sortie, `r2-envoyee-carte-${format}.png`) });
+      const lien = lienRecu();
+      const ctxNina = await b.newContext({ viewport: vue, deviceScaleFactor: dsf, colorScheme: 'light', locale: 'fr-CH' });
+      const nina = await ctxNina.newPage();
+      nina.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()); });
+      await nina.goto(lien);
+      await photo(nina, 'r3-confirmer', format);
+      await nina.click('button:has-text("Confirmer la remise à zéro")');
+      await nina.waitForLoadState('networkidle');
+      await photo(nina, 'r4-faite', format);
+      await nina.goto(lien);
+      await photo(nina, 'r5-perime', format);
+      await ctxNina.close();
+      if (erreurs.length) releve.push(`ERREURS ${format} : ${erreurs.join(' | ')}`);
+      await ctx.close();
       continue;
     }
     {

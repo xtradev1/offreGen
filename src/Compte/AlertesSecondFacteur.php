@@ -30,6 +30,8 @@ final class AlertesSecondFacteur
     public const ADMIN_RETIRE = 'droit_admin_retire';
     /** À part de GESTES : il porte le nombre de codes faux et la durée (bloque()). */
     public const BLOQUE = 'second_facteur_bloque';
+    /** À part de GESTES : son courriel porte le lien de confirmation (remiseDemandee()). */
+    public const REMISE_DEMANDEE = 'second_facteur_remise_demandee';
     public const GESTES = [self::INSTALLE, self::TELEPHONE, self::SECOURS, self::CODES, self::APPAREILS, self::REMIS_A_ZERO, self::DISPENSE, self::SOUMIS, self::ADMIN_DONNE, self::ADMIN_RETIRE];
 
     private const CONTACT_PAR_DEFAUT = 'un administrateur de Dicta';
@@ -91,11 +93,35 @@ final class AlertesSecondFacteur
         }
     }
 
+    /**
+     * Un administrateur demande de remettre à zéro le second facteur d'un autre compte (RemiseSecondFacteur) : une
+     * ligne au journal, puis le courriel qui porte le lien de confirmation, à la personne seule.
+     */
+    public function remiseDemandee(int $artisanId, int $demandeurId, string $demandeur, string $lien): void
+    {
+        $quand = $this->horloge->now();
+        $this->journal->noter($demandeurId, $artisanId, self::REMISE_DEMANDEE, null, $quand);
+        $courriel = $this->artisans->parId($artisanId)['courriel'] ?? null;
+        if ($courriel === null) {
+            return;
+        }
+        $this->poster(Courriel::remiseSecondFacteur($demandeur, $quand, $lien, $this->contact(), $this->repondreA()), $courriel);
+    }
+
+    /** Qui prévenir, tel que l'écrivent les courriels et la page de confirmation. */
+    public function contact(): string
+    {
+        return trim($this->contact) !== '' ? trim($this->contact) : self::CONTACT_PAR_DEFAUT;
+    }
+
     private function envoyer(string $geste, string $courriel, \DateTimeImmutable $quand, string $precision = ''): void
     {
         $racine = rtrim($this->adresseApplication, '/');
-        $contact = trim($this->contact) !== '' ? trim($this->contact) : self::CONTACT_PAR_DEFAUT;
-        $message = Courriel::secondFacteur($geste, $quand, $contact, $racine . '/admin/securite', $racine . '/connexion', $precision, $this->repondreA());
+        $this->poster(Courriel::secondFacteur($geste, $quand, $this->contact(), $racine . '/admin/securite', $racine . '/connexion', $precision, $this->repondreA()), $courriel);
+    }
+
+    private function poster(Courriel $message, string $courriel): void
+    {
         $messagerie = $this->messagerie;
         $nom = $this->nomApplication;
         $adresse = $this->adresseApplication;

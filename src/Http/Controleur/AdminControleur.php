@@ -466,17 +466,21 @@ final class AdminControleur
     }
 
     /**
-     * « Réinitialiser son second facteur » (SPEC 8 ; M2 A de Xavier : un simple bouton, après le rappel d'appeler la
-     * personne) : clé, codes de secours et appareils effacés, sessions fermées ; elle réinstalle à sa connexion suivante.
+     * « Réinitialiser son second facteur » (SPEC 8 ; Xavier, 2026-12-02, remplace M2 A) : l'administrateur tape son
+     * code, une demande part par courriel à la personne ; la remise à zéro se fait quand elle confirme
+     * (RemiseSecondFacteur). Membre ou administrateur, même chemin.
      *
      * @param array<string, string> $p
      */
     public function membreSecondFacteur(Request $requete, array $p): Response
     {
         $membre = $this->membreSecurite((int) $p['id']);
-        $this->c->secondFacteur()->reinitialiser($membre['id']);
-        $this->c->alertesSecondFacteur()->prevenir(AlertesSecondFacteur::REMIS_A_ZERO, $membre['id'], $this->acteur());
-        Flash::dire($requete, 'info', "Second facteur de {$membre['entreprise']} remis à zéro{$this->nb()}: l'application se réinstallera à sa prochaine connexion.");
+        $refus = $this->codeRefuse($requete, $membre, 'remise', 'aucune demande n\'est partie.');
+        if ($refus !== null) {
+            return $refus;
+        }
+        $this->c->remiseSecondFacteur()->demander($membre['id'], $this->acteur());
+        Flash::dire($requete, 'info', "Demande envoyée à {$membre['courriel']}{$this->nb()}: la remise à zéro se fera quand {$membre['entreprise']} confirmera depuis le courriel, dans l'heure.");
         return new RedirectResponse("/admin/equipe/{$membre['id']}", 303);
     }
 
@@ -509,17 +513,9 @@ final class AdminControleur
             // Formulaire périmé ou envoyé deux fois : rien ne change, aucun courriel.
             return new RedirectResponse("/admin/equipe/{$membre['id']}", 303);
         }
-        if ($this->codeExige()) {
-            $moi = $this->acteur();
-            $sf = $this->c->secondFacteur();
-            $code = $requete->request->getString('code');
-            $resultat = $this->c->authentification()->essayerCode($requete, $moi, static fn (): bool => $sf->verifierCode($moi, $code));
-            if ($resultat === ResultatConnexion::TropDEssais) {
-                return $this->pageEquipe($membre, $this->c->authentification()->messageBlocage($moi), 429, true);
-            }
-            if ($resultat !== ResultatConnexion::Reussie) {
-                return $this->pageEquipe($membre, "Code incorrect{$this->nb()}: le droit administrateur n'a pas changé.", 422, true);
-            }
+        $refus = $this->codeRefuse($requete, $membre, 'droit', "le droit administrateur n'a pas changé.");
+        if ($refus !== null) {
+            return $refus;
         }
         $this->c->artisans()->changerAdministrateur($membre['id'], $droit);
         $this->c->alertesSecondFacteur()->prevenir($droit ? AlertesSecondFacteur::ADMIN_DONNE : AlertesSecondFacteur::ADMIN_RETIRE, $membre['id'], $this->acteur());
@@ -605,13 +601,39 @@ final class AdminControleur
     }
 
     /**
-     * Le code est-il redemandé pour donner le droit administrateur ? Non si l'interrupteur est coupé ou l'administrateur
+     * Le code est-il redemandé pour un geste fort (codeRefuse()) ? Non si l'interrupteur est coupé ou l'administrateur
      * dispensé. Sans clé installée, il l'est quand même, et rien ne passe (revue du 2026-12-02).
      */
     private function codeExige(): bool
     {
         $sf = $this->c->secondFacteur();
         return $sf->interrupteurAllume() && !$sf->dispense($this->acteur());
+    }
+
+    /**
+     * Le code de l'application retapé pour un geste fort sur le compte d'un autre (droit administrateur, remise à zéro),
+     * même sur un appareil retenu. Null : le code est bon, ou n'est pas exigé (codeExige()) ; sinon la fiche, panneau
+     * ouvert, avec l'erreur.
+     *
+     * @param Membre $membre
+     * @param 'droit'|'remise' $panneau
+     */
+    private function codeRefuse(Request $requete, array $membre, string $panneau, string $rienNAChange): ?Response
+    {
+        if (!$this->codeExige()) {
+            return null;
+        }
+        $moi = $this->acteur();
+        $sf = $this->c->secondFacteur();
+        $code = $requete->request->getString('code');
+        $resultat = $this->c->authentification()->essayerCode($requete, $moi, static fn (): bool => $sf->verifierCode($moi, $code));
+        if ($resultat === ResultatConnexion::TropDEssais) {
+            return $this->pageEquipe($membre, $this->c->authentification()->messageBlocage($moi), 429, $panneau);
+        }
+        if ($resultat !== ResultatConnexion::Reussie) {
+            return $this->pageEquipe($membre, "Code incorrect{$this->nb()}: $rienNAChange", 422, $panneau);
+        }
+        return null;
     }
 
     private function nb(): string
@@ -643,8 +665,9 @@ final class AdminControleur
      * La liste de l'équipe, avec la fiche d'un membre quand il y en a un (à côté sur PC, sur son écran au téléphone).
      *
      * @param Membre|null $membre
+     * @param 'droit'|'remise'|null $panneau le panneau à ouvrir après un code refusé
      */
-    private function pageEquipe(?array $membre, ?string $erreur = null, int $code = 200, bool $panneauDroit = false): Response
+    private function pageEquipe(?array $membre, ?string $erreur = null, int $code = 200, ?string $panneau = null): Response
     {
         return $this->page('admin/equipe.html.twig', [
             'actif' => 'equipe',
@@ -657,7 +680,9 @@ final class AdminControleur
                 'resume' => $this->c->secondFacteur()->resume($membre['id']),
                 'appareils' => count($this->c->secondFacteur()->appareils($membre['id'])),
                 'code_exige' => $this->codeExige(),
-                'panneau_droit' => $panneauDroit,
+                'panneau_droit' => $panneau === 'droit',
+                'panneau_remise' => $panneau === 'remise',
+                'remise_jusqua' => $this->c->remiseSecondFacteur()->enAttente($membre['id']),
             ],
         ], $code);
     }

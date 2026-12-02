@@ -93,6 +93,9 @@ return static function (Conteneur $c): array {
         new Route('connexion_installer', '/connexion/installer', ['GET'], static fn (Request $r): Response => $secondFacteur()->installer($r), Route::PUBLIC),
         new Route('connexion_installer_confirmer', '/connexion/installer', ['POST'], static fn (Request $r): Response => $secondFacteur()->confirmerInstallation($r), Route::PUBLIC),
         new Route('connexion_abandon', '/connexion/abandon', ['POST'], static fn (Request $r): Response => $secondFacteur()->abandonner($r), Route::PUBLIC),
+        // Remise à zéro demandée par un administrateur, confirmée par la personne depuis son courriel (Xavier, 2026-12-02).
+        new Route('second_facteur_remise', '/second-facteur/remise/{jeton}', ['GET'], static fn (Request $r, array $p): Response => $secondFacteur()->remise($p), Route::PUBLIC),
+        new Route('second_facteur_remise_confirmer', '/second-facteur/remise/{jeton}', ['POST'], static fn (Request $r, array $p): Response => $secondFacteur()->confirmerRemise($p), Route::PUBLIC),
         // Mot de passe oublié et lien d'accès d'un nouveau compte (P1, P3, A3, 2026-11-18). « oubli » avant {jeton}.
         new Route('mot_de_passe_oubli', '/mot-de-passe/oubli', ['GET'], static fn (Request $r): Response => $motDePasse()->oubli($r), Route::PUBLIC),
         new Route('mot_de_passe_demander', '/mot-de-passe/oubli', ['POST'], static fn (Request $r): Response => $motDePasse()->demander($r), Route::PUBLIC),

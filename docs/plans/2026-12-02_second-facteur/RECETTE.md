@@ -18,11 +18,11 @@ Déployé le 2026-12-02 : commit `348b2d4` sur https://easy-offres.xtradev.ch, 
 6. Équipe, fiche de Nina (prospects-nina) : la marque « Dispensé du code », les cartes « Sécurité » et « Droit administrateur ».
 7. Couper puis rallumer : `bin/second-facteur --tous couper` (le bandeau rouge paraît dans l'administration, le mot de passe seul suffit), puis `--tous allumer` (le code est redemandé, avec la même clé).
 8. Codes faux : sur un appareil sans témoin, taper trois codes faux. Le troisième répond « Réessayez dans 5 minutes » ; un courriel « Codes faux sur votre compte » arrive (redirigé vers toi), plus ta copie. Répondre à ce courriel : la réponse t'arrive. Après 5 minutes, le bon code ouvre.
+9. Remise à zéro confirmée par la personne : Équipe, fiche d'un compte à toi ou d'Aliette, « Réinitialiser son second facteur ». Sans code : « Code incorrect », rien ne part. Avec ton code : « Demande envoyée », la fiche montre « en attente … jusqu'à ». Le courriel « Remettre à zéro le code de votre téléphone ? » arrive (redirigé vers toi). Ouvrir le lien : rien ne change tant que « Confirmer la remise à zéro » n'est pas touché. Confirmer : à la connexion suivante de ce compte, l'application se réinstalle. Rouvrir le lien : « Lien expiré ».
 
 ## À me dire
 
 - Ce qui gêne à l'écran ou dans les courriels, écran par écran.
-- Le point de `REVUE.md` à trancher : un code pour remettre à zéro le second facteur d'un autre administrateur.
 
 ## Production (plus tard)
 

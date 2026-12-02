@@ -75,6 +75,24 @@ final readonly class Courriel
     }
 
     /**
+     * La demande de remise à zéro du second facteur, envoyée à la personne visée (Xavier, 2026-12-02) : le lien mène à
+     * une page qui demande de confirmer, rien ne change à l'ouverture (les antivirus de messagerie ouvrent les liens).
+     */
+    public static function remiseSecondFacteur(string $demandeur, \DateTimeInterface $quand, string $lien, string $contact, ?string $repondreA = null): self
+    {
+        return new self(
+            "Remettre à zéro le code de votre téléphone\u{00A0}?",
+            'Demande de remise à zéro',
+            "$demandeur demande, le " . self::moment($quand) . ", de remettre à zéro le code du téléphone de votre compte. Si c'est convenu avec vous (téléphone perdu ou changé), confirmez dans l'heure\u{00A0}:",
+            'Voir la demande',
+            $lien,
+            ["Le lien sert une seule fois. Tant que vous ne confirmez pas, votre compte reste tel quel. Après la confirmation, vous installerez de nouveau l'application à votre prochaine connexion."],
+            "Cette demande vous surprend\u{00A0}? Ne confirmez pas et prévenez $contact tout de suite.",
+            repondreA: $repondreA,
+        );
+    }
+
+    /**
      * Après un changement de mot de passe (réglages ou « Mot de passe oublié », Xavier, 2026-11-24) : la personne dont
      * le compte est volé l'apprend, et reprend la main par « Mot de passe oublié ».
      */

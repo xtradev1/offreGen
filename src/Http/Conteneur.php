@@ -28,6 +28,7 @@ use OffreGen\Compte\Authentification;
 use OffreGen\Compte\AlertesSecondFacteur;
 use OffreGen\Compte\Coffre;
 use OffreGen\Compte\Comptes;
+use OffreGen\Compte\RemiseSecondFacteur;
 use OffreGen\Compte\SecondFacteur;
 use OffreGen\Donnees\DepotSecondFacteur;
 use OffreGen\Compte\CompteGratuit;
@@ -290,6 +291,17 @@ final class Conteneur
             $this->parametre('APP_URL', 'http://localhost:8000'),
             $this->parametre('CONTACT_ALERTE_SECURITE'),
             $this->parametre('CONTACT_ALERTE_COURRIEL'),
+        ));
+    }
+
+    public function remiseSecondFacteur(): RemiseSecondFacteur
+    {
+        return $this->une(RemiseSecondFacteur::class, fn (): RemiseSecondFacteur => new RemiseSecondFacteur(
+            $this->depotSecondFacteur(),
+            $this->depotEquipe(),
+            $this->alertesSecondFacteur(),
+            $this->horloge(),
+            $this->parametre('APP_URL', 'http://localhost:8000'),
         ));
     }
 

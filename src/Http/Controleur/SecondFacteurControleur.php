@@ -154,6 +154,35 @@ final class SecondFacteurControleur
         return new RedirectResponse('/admin/securite/codes', 303);
     }
 
+    /**
+     * Le lien du courriel de remise à zéro : une page qui demande de confirmer. Ouvrir le lien ne change rien.
+     *
+     * @param array<string, string> $p
+     */
+    public function remise(array $p): Response
+    {
+        $demande = $this->c->remiseSecondFacteur()->demande($p['jeton']);
+        if ($demande === null) {
+            return $this->page('second_facteur_remise.html.twig', ['etat' => 'perime'], 410);
+        }
+        return $this->page('second_facteur_remise.html.twig', [
+            'etat' => 'demande',
+            'jeton' => $p['jeton'],
+            'demandeur' => $demande['demandeur']['entreprise'],
+            'courriel' => $demande['artisan']['courriel'],
+            'contact' => $this->c->alertesSecondFacteur()->contact(),
+        ]);
+    }
+
+    /** @param array<string, string> $p */
+    public function confirmerRemise(array $p): Response
+    {
+        if ($this->c->remiseSecondFacteur()->confirmer($p['jeton']) === null) {
+            return $this->page('second_facteur_remise.html.twig', ['etat' => 'perime'], 410);
+        }
+        return $this->page('second_facteur_remise.html.twig', ['etat' => 'faite']);
+    }
+
     /** « Pas votre compte ? Se déconnecter » : l'attente se jette, retour à la connexion. */
     public function abandonner(Request $requete): Response
     {
