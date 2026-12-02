@@ -9,7 +9,7 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-C, lot 6 : commit, push, déploiement sur le test, puis recette Playwright bridée (dictée de 60 s à 10 Ko/s : paquets pendant la dictée, attente après « Terminer », octets égaux, repli quand la route des tranches est refusée, coupure réseau de 15 s). Recette de A et B sur le test toujours pas faite (`recette.js`).
+C déployé sur le test et recetté par Claude (Chromium). Reste : la recette de Xavier sur iPhone (Safari : MediaRecorder en MP4, décision fragile 1 du PLAN-C non prouvée sur Safari), puis D (fichier plus léger : à 2 Ko/s, le réseau est plus lent que le son lui-même, l'envoi pendant la dictée ne rattrape rien). Recette de A et B (`recette.js`) toujours pas jouée seule ; la recette de C couvre le message « réseau lent » de l'écran d'envoi.
 
 ## En attente de toi
 
@@ -36,6 +36,8 @@ C, lot 6 : commit, push, déploiement sur le test, puis recette Playwright brid�
 - 2026-12-02 : Xavier : « Tu peux enchaîner sur le lot 5. Et puis le lot 6 ensuite. » Lu comme : commit, push et déploiement de C sur le test autorisés (le lot 6 du PLAN-C les contient). Pas les trois lignes de consigne, que Xavier n'a pas validées.
 - 2026-12-02 : C, lot 5 : `pousser` (paquets de 5 à 60 tranches, nouvel essai à 5, 10 puis 30 s, délai maximal de 60 s), `expedier` (vidange après « Terminer », puis `/import` progressif, repli sur l'envoi entier), message « Réseau lent » pendant la dictée (`data-reseau-lent-dictee`). Une dictée continuée (suite) ou relue à l'abri part entière. Vérifié : `node --check` ; non vérifié avant la recette : le parcours dans un navigateur.
 - 2026-12-02 : C, lot 6, revue lourde indépendante (Opus, REVUE-C.md) : aucun bloquant, C7 confirmée ; 7 importants, tous corrigés. I1 (plafond contourné par des paquets simultanés : 15 dictées au lieu de 3, reproduit) : verrou par artisan, preuve rejouée 3 fois (3 sur 20 acceptées). I2 : assemblage sous verrou et sous un nom unique. I3 : tout refus du `/import` progressif coupe l'envoi par paquets ; 409 et 5xx repartent aussitôt en fichier entier. I4 : éviction des dictées sans nouvelle depuis 5 min, tranches effacées après un repli réussi (test rouge sans, vert avec). I5 : verrou de l'abri dès « Terminer ». I6 : délai de 60 s par paquet. I7 : droit d'exécution de `bin/traiter-file` rétabli. Mineurs corrigés : `$` de `FORMAT_CLE` (modificateur D, test), arrêt si `recues` n'avance pas.
+- 2026-12-02 : suite complète verte (1987 tests), phpstan propre. Rebase sur `a08779f` : collision de numéro de migration avec le second facteur, la mienne renommée `Version20261202210001`, base du chantier remise d'aplomb. `dd9e3cd` poussé et déployé, sonde verte.
+- 2026-12-02 : recette de C sur le test (`recette-c.js`, compte `chrono-claude`, Chromium) : 60 s bridées à 10 Ko/s : 11 paquets pendant la dictée, `/import` sans fichier, 2,6 s d'attente après « Terminer » (dictée 111, 224 Ko, transcrite, débit gardé 9 Ko/s) ; route des tranches refusée (500) : le fichier entier part (dictée 112) ; réseau coupé 15 s : deux paquets en échec, reprise, une seule dictée (113). Aucune tranche restée sur le serveur. Deux « ÉCHEC » du premier passage venaient du script (303 attendu en 200), verdicts recalculés sur les données : verts. Variante à 2 Ko/s : « Réseau lent » affiché à 10 s de dictée ; capture : collé à la carte du conseil, espacé (`1051112`).
 
 ## Décisions
 
