@@ -44,8 +44,8 @@ final class CourrielTest extends TestCase
         // Ce que tape un artisan n'écrit jamais de balise.
         self::assertStringContainsString('chez &lt;Morand &amp; fils&gt;', $html);
         self::assertStringNotContainsString('<Morand', $html);
-        // Le bouton, puis le lien en clair pour les messageries qui n'affichent pas les boutons.
-        self::assertSame(2, substr_count($html, 'href="' . self::LIEN . '"'));
+        // Le bouton seul : la ligne de secours et le lien en clair sont retirés (relecture de Xavier, 2026-12-02).
+        self::assertSame(1, substr_count($html, 'href="' . self::LIEN . '"'));
         self::assertStringContainsString('>Revenir dans ma démo</a>', $html);
         self::assertStringContainsString('<b style="color:#1F2328">Nina Rey</b><br>Dicta', $html);
         foreach (['<script', '<svg', 'javascript:'] as $interdit) {

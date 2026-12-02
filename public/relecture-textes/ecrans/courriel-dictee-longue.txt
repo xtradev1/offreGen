@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Votre dictée n'a pas pu devenir une offre</title><link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/courriel-dictee-longue.css"></head>
-<body class="rls-0"><div class="rl-objet">Objet&nbsp;: <b data-t="T513">Votre dictée n'a pas pu devenir une offre</b></div>
+<body class="rls-0"><div class="rl-objet">Objet&nbsp;: <b data-t="T510">Votre dictée n'a pas pu devenir une offre</b></div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="rls-1"><tbody><tr><td align="center" class="rls-2">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="rls-3">
 <tbody><tr><td bgcolor="#23272D" class="rls-4">
@@ -8,16 +8,15 @@
 <span class="rls-6">Dicta</span>
 </td></tr>
 <tr><td class="rls-7">
-<h1 data-t="T514" class="rls-8">Votre dictée est trop longue</h1>
-<p data-t="T515" class="rls-9">Votre dictée du mardi 24 novembre à 14&nbsp;h&nbsp;35 dure plus de 15&nbsp;minutes, la limite pour une offre. Elle ne vous est pas décomptée. Dictez-la à nouveau, plus courte&nbsp;:</p>
+<h1 data-t="T511" class="rls-8">Votre dictée est trop longue</h1>
+<p data-t="T512" class="rls-9">Votre dictée du mardi 24 novembre à 14&nbsp;h&nbsp;35 dure plus de 15&nbsp;minutes, la limite pour une offre. Elle ne vous est pas décomptée. Dictez-la à nouveau, plus courte&nbsp;:</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tbody><tr><td bgcolor="#23272D" align="center" class="rls-10">
-<a data-t="T516" class="rls-11">Dicter à nouveau</a>
+<a data-t="T513" class="rls-11">Dicter à nouveau</a>
 </td></tr></tbody></table>
 <div class="rls-12">&nbsp;</div>
 
-<p data-t="T482" class="rls-13">Le bouton ne fonctionne pas&nbsp;? Copiez ce lien dans votre navigateur&nbsp;:<br><a class="rls-14">https://dicta.ch/d/exemple</a></p>
-<p data-t="T517" class="rls-15">Pour ne plus recevoir ce courriel&nbsp;: Réglages, puis Courriels.</p>
-<p class="rls-16">Dicta</p>
+<p data-t="T514" class="rls-13">Pour ne plus recevoir ce courriel&nbsp;: Réglages, puis Courriels.</p>
+<p class="rls-14">Dicta</p>
 </td></tr>
 </tbody></table>
 </td></tr></tbody></table>

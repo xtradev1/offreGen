@@ -93,6 +93,23 @@ du test, marqué « d'exemple » ; signalé une fois à Xavier, qui l'a demandé
   source des vidéos ; une fenêtre ouverte par `showModal` y est reposée au centre (`ecrans-commun.css`).
 - Les numéros des textes ont changé : une relecture commencée avant le 02.12 ne se retrouve pas.
 
+## Corrections reportées dans le code
+
+- 2026-12-02, premières corrections de Xavier (export de la page, numéros du 25.11), et ses choix aux questions :
+  - courriel « compte ouvert » : « Le lien sert une seule fois. Passé ce délai, demandez un nouveau lien en cliquant sur
+    « Mot de passe oublié » sur la page de connexion. » ;
+  - courriel « mot de passe oublié » : phrase « ouvrez ce lien dans l'heure » retirée, « Le lien sert une seule fois et
+    est valable une heure. » ;
+  - courriel « mot de passe changé » : sans bouton ni lien (choix de Xavier, risque dit : une personne dont le compte
+    est volé n'a plus de lien, et « le support » n'a pas d'adresse), « Ce n'était pas vous ? Réinitialisez votre mot de
+    passe dans les plus brefs délais et contactez le support. » (« Réinitialisez » à l'impératif, choix de Xavier) ;
+  - tous les courriels : la ligne « Le bouton ne fonctionne pas ? » et le lien en clair sont retirés (la version texte
+    garde le lien du bouton) ;
+  - non appliqués, à sa demande : T018 (fausse manipulation sur l'ancienne page de présentation) et la remarque
+    « Dictée trop longue : pas de mail » (le courriel reste pour une dictée continuée ou un fichier sans durée lisible).
+  - Code : `src/Systeme/Courriel.php` (bouton et phrase facultatifs), `src/Compte/LiensAcces.php` ; tests
+    `tests/Systeme/CourrielsCorrigesTest.php`, `CourrielTest` et `LiensAccesTest` alignés.
+
 ## Vidéo de mode d'emploi
 
 - 2026-11-26, à la demande de Xavier : 1 min 32, sans son, sous-titrée, enregistrée sur la page du test par

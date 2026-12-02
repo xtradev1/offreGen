@@ -6,16 +6,17 @@ namespace OffreGen\Systeme;
 
 /**
  * Un courriel mis en forme (maquette v8, direction C validée par Xavier le 2026-11-23) : un bandeau anthracite au
- * nom du produit, un titre, une phrase, un bouton, le lien en clair dessous, un pied, une signature. Il part en deux
- * versions, texte et HTML : une messagerie qui n'affiche pas le HTML montre le texte.
+ * nom du produit, un titre, une phrase, un bouton, un pied, une signature. Il part en deux versions, texte et HTML :
+ * une messagerie qui n'affiche pas le HTML montre le texte, lien du bouton compris.
+ *
+ * La ligne de secours « Le bouton ne fonctionne pas ? » et le lien en clair sont retirés (relecture de Xavier,
+ * 2026-12-02). Une phrase vide ne fait pas de paragraphe ; un bouton vide, ni bouton ni lien.
  *
  * Le bandeau tient sans image : sa couleur est un fond de cellule et le nom du produit est du texte. Seul le symbole
  * est une image, que beaucoup de messageries bloquent. Pas de SVG : Gmail et Outlook ne l'affichent pas.
  */
 final readonly class Courriel
 {
-    private const SECOURS = "Le bouton ne fonctionne pas\u{00A0}? Copiez ce lien dans votre navigateur\u{00A0}:";
-
     /**
      * @param list<string> $apres phrases placées sous le bouton
      * @param string|null $signataire la personne qui signe, au-dessus du nom du produit ; null : le produit seul
@@ -94,17 +95,17 @@ final readonly class Courriel
 
     /**
      * Après un changement de mot de passe (réglages ou « Mot de passe oublié », Xavier, 2026-11-24) : la personne dont
-     * le compte est volé l'apprend, et reprend la main par « Mot de passe oublié ».
+     * le compte est volé l'apprend. Sans bouton ni lien (relecture de Xavier, 2026-12-02).
      */
-    public static function motDePasseChange(\DateTimeInterface $quand, string $lienOubli): self
+    public static function motDePasseChange(\DateTimeInterface $quand): self
     {
         return new self(
             'Votre mot de passe Dicta a été changé',
             'Votre mot de passe a été changé',
-            'Le mot de passe de votre compte a été changé le ' . self::moment($quand) . ". Ce n'était pas vous\u{00A0}? Choisissez-en un nouveau tout de suite\u{00A0}:",
-            'Choisir un nouveau mot de passe',
-            $lienOubli,
-            ["Si c'était vous, il n'y a rien à faire. Les autres appareils connectés à votre compte ont été déconnectés."],
+            'Le mot de passe de votre compte a été changé le ' . self::moment($quand) . '.',
+            '',
+            '',
+            ["Ce n'était pas vous\u{00A0}? Réinitialisez votre mot de passe dans les plus brefs délais et contactez le support."],
         );
     }
 
@@ -237,7 +238,8 @@ final readonly class Courriel
     /** Le lien est seul sur sa ligne : une messagerie en texte le rend cliquable, et il ne se coupe pas. */
     public function enTexte(string $nomApplication): string
     {
-        $blocs = ['Bonjour,', self::phrase($this->titre), $this->texte . "\r\n" . $this->lien, ...$this->apres];
+        $corps = implode("\r\n", array_filter([$this->texte, $this->bouton === '' ? '' : $this->lien], static fn (string $t): bool => $t !== ''));
+        $blocs = array_values(array_filter(['Bonjour,', self::phrase($this->titre), $corps, ...$this->apres], static fn (string $t): bool => $t !== ''));
         if ($this->pied !== null) {
             $blocs[] = $this->pied;
         }
@@ -255,7 +257,13 @@ final readonly class Courriel
         $pied = $this->pied === null ? '' : "<p style=\"$petit;padding-top:14px;border-top:1px solid #E3E0D8\">{$e($this->pied)}</p>";
         $signature = ($this->signataire === null ? '' : "<b style=\"color:#1F2328\">{$e($this->signataire)}</b><br>") . $e($nomApplication);
         $symbole = $e(rtrim($adresseApplication, '/') . '/img/dicta-icone-180.png');
-        $secours = $e(self::SECOURS);
+        $texte = $this->texte === '' ? '' : "<p style=\"$p\">{$e($this->texte)}</p>";
+        $bouton = $this->bouton === '' ? '' : <<<HTML
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#23272D" align="center" style="background:#23272D;border-radius:12px">
+            <a href="{$e($this->lien)}" style="display:block;padding:15px 14px;font:700 16px $police;color:#FFFFFF;text-decoration:none">{$e($this->bouton)}</a>
+            </td></tr></table>
+            <div style="height:16px;line-height:16px;font-size:16px">&nbsp;</div>
+            HTML;
         return <<<HTML
             <!doctype html>
             <html lang="fr">
@@ -269,13 +277,9 @@ final readonly class Courriel
             </td></tr>
             <tr><td style="padding:22px 20px 8px">
             <h1 style="margin:0 0 12px;font:700 20px/1.25 $police;color:#23272D">{$e($this->titre)}</h1>
-            <p style="$p">{$e($this->texte)}</p>
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#23272D" align="center" style="background:#23272D;border-radius:12px">
-            <a href="{$e($this->lien)}" style="display:block;padding:15px 14px;font:700 16px $police;color:#FFFFFF;text-decoration:none">{$e($this->bouton)}</a>
-            </td></tr></table>
-            <div style="height:16px;line-height:16px;font-size:16px">&nbsp;</div>
+            $texte
+            $bouton
             $apres
-            <p style="$petit">$secours<br><a href="{$e($this->lien)}" style="color:#4B5058;word-break:break-all">{$e($this->lien)}</a></p>
             $pied
             <p style="$petit">$signature</p>
             </td></tr>

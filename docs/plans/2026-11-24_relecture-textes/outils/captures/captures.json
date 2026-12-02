@@ -730,328 +730,6 @@
   }
  },
  {
-  "id": "courriel-acces",
-  "section": "courriels",
-  "titre": "Compte ouvert : choisir son mot de passe",
-  "image": "courriel-acces.jpg",
-  "url": "",
-  "textes": [
-   "Objet : Votre accès à Dicta",
-   "Titre : Votre compte Dicta est ouvert",
-   "Texte : Un compte est ouvert pour Peinture Morand avec votre adresse. Choisissez votre mot de passe dans les 7 jours :",
-   "Bouton : Choisir mon mot de passe",
-   "Texte sous le bouton : Le lien sert une seule fois. Passé ce délai, demandez-en un nouveau avec « Mot de passe oublié », sur la page de connexion.",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :"
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-acces",
-   "largeur": 390,
-   "hauteurPage": 700,
-   "decalage": 0,
-   "hauteurVue": 700
-  }
- },
- {
-  "id": "courriel-oubli",
-  "section": "courriels",
-  "titre": "Mot de passe oublié",
-  "image": "courriel-oubli.jpg",
-  "url": "",
-  "textes": [
-   "Objet : Choisir un nouveau mot de passe pour Dicta",
-   "Titre : Nouveau mot de passe",
-   "Texte : Pour choisir un nouveau mot de passe, ouvrez ce lien dans l'heure :",
-   "Bouton : Choisir mon mot de passe",
-   "Texte sous le bouton : Le lien sert une seule fois.",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :",
-   "Pied : Vous n'avez rien demandé ? Ignorez ce courriel, votre mot de passe ne change pas."
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-oubli",
-   "largeur": 390,
-   "hauteurPage": 700,
-   "decalage": 0,
-   "hauteurVue": 700
-  }
- },
- {
-  "id": "courriel-mot-de-passe-change",
-  "section": "courriels",
-  "titre": "Mot de passe changé",
-  "image": "courriel-mot-de-passe-change.jpg",
-  "url": "",
-  "textes": [
-   "Objet : Votre mot de passe Dicta a été changé",
-   "Titre : Votre mot de passe a été changé",
-   "Texte : Le mot de passe de votre compte a été changé le mardi 24 novembre à 14 h 35. Ce n'était pas vous ? Choisissez-en un nouveau tout de suite :",
-   "Bouton : Choisir un nouveau mot de passe",
-   "Texte sous le bouton : Si c'était vous, il n'y a rien à faire. Les autres appareils connectés à votre compte ont été déconnectés.",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :"
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-mot-de-passe-change",
-   "largeur": 390,
-   "hauteurPage": 700,
-   "decalage": 0,
-   "hauteurVue": 700
-  }
- },
- {
-  "id": "courriel-demo-retour",
-  "section": "courriels",
-  "titre": "Après l’entrée dans la démo : le lien pour y revenir",
-  "image": "courriel-demo-retour.jpg",
-  "url": "",
-  "textes": [
-   "Objet : Votre démo Dicta",
-   "Titre : Votre démo reste ouverte jusqu'au samedi 28 novembre à 18 h 00",
-   "Texte : Pour y revenir, sur votre téléphone ou sur un ordinateur :",
-   "Bouton : Revenir dans ma démo",
-   "Texte sous le bouton : Ce lien ouvre votre démo sans mot de passe : gardez-le pour vous.",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :",
-   "Pied : Vous n'avez pas essayé Dicta ? Ignorez ce courriel.",
-   "Signature : Julie Rossel"
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-demo-retour",
-   "largeur": 390,
-   "hauteurPage": 700,
-   "decalage": 0,
-   "hauteurVue": 700
-  }
- },
- {
-  "id": "courriel-rappel-2-jours",
-  "section": "courriels",
-  "titre": "Rappel : la démo se termine dans 2 jours",
-  "image": "courriel-rappel-2-jours.jpg",
-  "url": "",
-  "textes": [
-   "Objet : Votre démo Dicta se termine dans 2 jours",
-   "Titre : Votre démo se termine dans 2 jours",
-   "Texte : Votre démo reste ouverte jusqu'au samedi 28 novembre à 18 h 00. Pour y revenir :",
-   "Bouton : Revenir dans ma démo",
-   "Texte sous le bouton : Pour continuer après la démo, touchez « Passer à l'essai » en haut de l'écran : les offres que vous avez dictées restent sur votre compte.",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :",
-   "Pied : Un dernier rappel partira 12 heures avant la fin. Ce lien ouvre votre démo sans mot de passe : gardez-le pour vous.",
-   "Signature : Julie Rossel"
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-rappel-2-jours",
-   "largeur": 390,
-   "hauteurPage": 700,
-   "decalage": 0,
-   "hauteurVue": 700
-  }
- },
- {
-  "id": "courriel-rappel-dernier",
-  "section": "courriels",
-  "titre": "Dernier rappel : 12 heures avant la fin",
-  "image": "courriel-rappel-dernier.jpg",
-  "url": "",
-  "textes": [
-   "Objet : Votre démo Dicta se termine bientôt",
-   "Titre : Votre démo se termine samedi 28 novembre à 18 h 00",
-   "Texte : Pour y revenir d'ici là :",
-   "Bouton : Revenir dans ma démo",
-   "Texte sous le bouton : Pour continuer après la démo, touchez « Passer à l'essai » en haut de l'écran : les offres que vous avez dictées restent sur votre compte.",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :",
-   "Pied : C'est le dernier rappel. Ce lien ouvre votre démo sans mot de passe : gardez-le pour vous.",
-   "Signature : Julie Rossel"
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-rappel-dernier",
-   "largeur": 390,
-   "hauteurPage": 700,
-   "decalage": 0,
-   "hauteurVue": 700
-  }
- },
- {
-  "id": "courriel-offre-prete",
-  "section": "courriels",
-  "titre": "L’offre dictée est prête",
-  "image": "courriel-offre-prete.jpg",
-  "url": "",
-  "textes": [
-   "Objet : Votre offre est prête",
-   "Titre : Votre offre est prête",
-   "Texte : L'offre préparée à partir de votre enregistrement est prête à relire.",
-   "Bouton : Relire mon offre",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :"
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-offre-prete",
-   "largeur": 390,
-   "hauteurPage": 700,
-   "decalage": 0,
-   "hauteurVue": 700
-  }
- },
- {
-  "id": "courriel-dictee-longue",
-  "section": "courriels",
-  "titre": "Dictée trop longue",
-  "image": "courriel-dictee-longue.jpg",
-  "url": "",
-  "textes": [
-   "Objet : Votre dictée n'a pas pu devenir une offre",
-   "Titre : Votre dictée est trop longue",
-   "Texte : Votre dictée du mardi 24 novembre à 14 h 35 dure plus de 15 minutes, la limite pour une offre. Elle ne vous est pas décomptée. Dictez-la à nouveau, plus courte :",
-   "Bouton : Dicter à nouveau",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :",
-   "Pied : Pour ne plus recevoir ce courriel : Réglages, puis Courriels."
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-dictee-longue",
-   "largeur": 390,
-   "hauteurPage": 700,
-   "decalage": 0,
-   "hauteurVue": 700
-  }
- },
- {
-  "id": "courriel-dictee-echec",
-  "section": "courriels",
-  "titre": "Dictée qui n’a pas pu être traitée",
-  "image": "courriel-dictee-echec.jpg",
-  "url": "",
-  "textes": [
-   "Objet : Votre dictée n'a pas pu devenir une offre",
-   "Titre : Votre dictée n'a pas pu être traitée",
-   "Texte : Votre dictée du mardi 24 novembre à 14 h 35 n'a pas pu être transformée en offre, malgré plusieurs essais. Elle ne vous est pas décomptée. Pour la relancer, touchez « Réessayer » dans la liste de vos offres :",
-   "Bouton : Ouvrir mes offres",
-   "Texte sous le bouton : Si l'échec revient, dictez à nouveau.",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :",
-   "Pied : Pour ne plus recevoir ce courriel : Réglages, puis Courriels."
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-dictee-echec",
-   "largeur": 390,
-   "hauteurPage": 700,
-   "decalage": 0,
-   "hauteurVue": 700
-  }
- },
- {
-  "id": "courriel-bienvenue",
-  "section": "courriels",
-  "titre": "Bienvenue : le compte gratuit est ouvert",
-  "image": "courriel-bienvenue.jpg",
-  "url": "",
-  "textes": [
-   "Objet : Créez votre mot de passe Dicta",
-   "Titre : Votre compte gratuit est ouvert.",
-   "Texte : Il reste une étape pour le garder : créer votre mot de passe. Le bouton ouvre la page où vous le créez.",
-   "Bouton : Créer mon mot de passe",
-   "Texte sous le bouton : Lien valable 7 jours, une seule fois.",
-   "Texte sous le bouton : Vous avez 5 offres gratuites, sans carte bancaire. Pour la première, touchez le micro et décrivez les travaux comme à un collègue.",
-   "Texte sous le bouton : Une question ? Répondez à ce courriel : c'est moi qui fais Dicta, à Delémont.",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :",
-   "Pied : Ce compte a été ouvert à cette adresse lors d'un rendez-vous avec Julie Rossel. Ce n'était pas vous ? Ne faites rien : sans mot de passe créé, le compte est supprimé après 30 jours. Lien expiré ? Sur la page de connexion, touchez « Mot de passe oublié » : vous recevez un nouveau lien pour créer le vôtre.",
-   "Signature : Xavier Freléchoz, XtraDev, Delémont"
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-bienvenue",
-   "largeur": 390,
-   "hauteurPage": 819,
-   "decalage": 0,
-   "hauteurVue": 819
-  }
- },
- {
-  "id": "courriel-premiere-offre",
-  "section": "courriels",
-  "titre": "La première offre, et le mot de passe à choisir",
-  "image": "courriel-premiere-offre.jpg",
-  "url": "",
-  "textes": [
-   "Objet : Votre offre « Rafraîchissement du séjour » est prête dans Dicta",
-   "Titre : Votre première offre est prête : Rafraîchissement du séjour, CHF 3’106.80.",
-   "Texte : Il reste une étape pour garder votre compte : créer votre mot de passe. Le bouton ouvre la page où vous le créez ; votre offre s'affiche ensuite.",
-   "Bouton : Créer mon mot de passe",
-   "Texte sous le bouton : Lien valable 7 jours, une seule fois.",
-   "Texte sous le bouton : Il vous reste 4 offres gratuites, sans carte bancaire. Vous pouvez dicter la prochaine sur le chantier, pendant la visite.",
-   "Texte sous le bouton : Avant d'envoyer une offre, ajoutez le nom et l'adresse de votre entreprise.",
-   "Texte sous le bouton : Une question ? Répondez à ce courriel : c'est moi qui fais Dicta, à Delémont.",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :",
-   "Pied : Ce compte a été ouvert à cette adresse lors d'un rendez-vous avec Julie Rossel. Ce n'était pas vous ? Ne faites rien : sans mot de passe créé, le compte et ses offres sont supprimés après 30 jours. Lien expiré ? Sur la page de connexion, touchez « Mot de passe oublié » : vous recevez un nouveau lien pour créer le vôtre.",
-   "Signature : Xavier Freléchoz, XtraDev, Delémont"
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-premiere-offre",
-   "largeur": 390,
-   "hauteurPage": 975,
-   "decalage": 0,
-   "hauteurVue": 975
-  }
- },
- {
-  "id": "courriel-premiere-offre-vue",
-  "section": "courriels",
-  "titre": "La première offre, compte déjà ouvert",
-  "image": "courriel-premiere-offre-vue.jpg",
-  "url": "",
-  "textes": [
-   "Objet : Votre offre « Rafraîchissement du séjour » est prête dans Dicta",
-   "Titre : Votre première offre est prête : Rafraîchissement du séjour, CHF 3’106.80.",
-   "Texte : Relisez-la dans Dicta. Avant de l'envoyer à votre client, ajoutez le nom et l'adresse de votre entreprise.",
-   "Bouton : Voir mon offre",
-   "Texte sous le bouton : Il vous reste 4 offres gratuites, sans carte bancaire. Vous pouvez dicter la prochaine sur le chantier, pendant la visite.",
-   "Texte sous le bouton : Une question ? Répondez à ce courriel : c'est moi qui fais Dicta, à Delémont.",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :",
-   "Signature : Xavier Freléchoz, XtraDev, Delémont"
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-premiere-offre-vue",
-   "largeur": 390,
-   "hauteurPage": 705,
-   "decalage": 0,
-   "hauteurVue": 705
-  }
- },
- {
-  "id": "courriel-offres-a-suivre",
-  "section": "courriels",
-  "titre": "Les offres à relancer (lundi et mercredi)",
-  "image": "courriel-offres-a-suivre.jpg",
-  "url": "",
-  "textes": [
-   "Objet : 2 offres à relancer (CHF 11’603.45)",
-   "Titre : Vos relances de la semaine",
-   "Texte : 2 offres attendent votre relance.",
-   "Bouton : Ouvrir mes offres",
-   "Texte sous le bouton : Rafraîchissement du séjour · CHF 3’106.80 · Famille Exemple. Envoyée il y a 9 jours, sans réponse.",
-   "Texte sous le bouton : Façade de la maison · CHF 8’496.65 · Monsieur Modèle. Relancée il y a 7 jours, sans réponse.",
-   "Texte sous le bouton : Offre classée sans réponse :",
-   "Texte sous le bouton : Cuisine · CHF 1’280.00 · Madame Exemple. Classée sans réponse.",
-   "Texte sous le bouton : Une offre classée se réactualise depuis son onglet « Suivi ».",
-   "Sous le texte : Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur :",
-   "Pied : Ce courriel part le lundi et le mercredi. Pour ne plus le recevoir : Réglages, Courriels."
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "courriel-offres-a-suivre",
-   "largeur": 390,
-   "hauteurPage": 822,
-   "decalage": 0,
-   "hauteurVue": 822
-  }
- },
- {
   "id": "vente-haut",
   "section": "site",
   "titre": "Haut de la page",
@@ -1883,6 +1561,313 @@
    "hauteurPage": 951,
    "decalage": 0,
    "hauteurVue": 951
+  }
+ },
+ {
+  "id": "courriel-acces",
+  "section": "courriels",
+  "titre": "Compte ouvert : choisir son mot de passe",
+  "image": "courriel-acces.jpg",
+  "url": "",
+  "textes": [
+   "Objet : Votre accès à Dicta",
+   "Titre : Votre compte Dicta est ouvert",
+   "Texte : Un compte est ouvert pour Peinture Morand avec votre adresse. Choisissez votre mot de passe dans les 7 jours :",
+   "Bouton : Choisir mon mot de passe",
+   "Texte sous le bouton : Le lien sert une seule fois. Passé ce délai, demandez un nouveau lien en cliquant sur « Mot de passe oublié » sur la page de connexion."
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-acces",
+   "largeur": 390,
+   "hauteurPage": 700,
+   "decalage": 0,
+   "hauteurVue": 700
+  }
+ },
+ {
+  "id": "courriel-oubli",
+  "section": "courriels",
+  "titre": "Mot de passe oublié",
+  "image": "courriel-oubli.jpg",
+  "url": "",
+  "textes": [
+   "Objet : Choisir un nouveau mot de passe pour Dicta",
+   "Titre : Nouveau mot de passe",
+   "Bouton : Choisir mon mot de passe",
+   "Texte sous le bouton : Le lien sert une seule fois et est valable une heure.",
+   "Pied : Vous n'avez rien demandé ? Ignorez ce courriel, votre mot de passe ne change pas."
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-oubli",
+   "largeur": 390,
+   "hauteurPage": 700,
+   "decalage": 0,
+   "hauteurVue": 700
+  }
+ },
+ {
+  "id": "courriel-mot-de-passe-change",
+  "section": "courriels",
+  "titre": "Mot de passe changé",
+  "image": "courriel-mot-de-passe-change.jpg",
+  "url": "",
+  "textes": [
+   "Objet : Votre mot de passe Dicta a été changé",
+   "Titre : Votre mot de passe a été changé",
+   "Texte : Le mot de passe de votre compte a été changé le mardi 24 novembre à 14 h 35.",
+   "Texte suivant : Ce n'était pas vous ? Réinitialisez votre mot de passe dans les plus brefs délais et contactez le support."
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-mot-de-passe-change",
+   "largeur": 390,
+   "hauteurPage": 700,
+   "decalage": 0,
+   "hauteurVue": 700
+  }
+ },
+ {
+  "id": "courriel-demo-retour",
+  "section": "courriels",
+  "titre": "Après l’entrée dans la démo : le lien pour y revenir",
+  "image": "courriel-demo-retour.jpg",
+  "url": "",
+  "textes": [
+   "Objet : Votre démo Dicta",
+   "Titre : Votre démo reste ouverte jusqu'au samedi 28 novembre à 18 h 00",
+   "Texte : Pour y revenir, sur votre téléphone ou sur un ordinateur :",
+   "Bouton : Revenir dans ma démo",
+   "Texte sous le bouton : Ce lien ouvre votre démo sans mot de passe : gardez-le pour vous.",
+   "Pied : Vous n'avez pas essayé Dicta ? Ignorez ce courriel.",
+   "Signature : Julie Rossel"
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-demo-retour",
+   "largeur": 390,
+   "hauteurPage": 700,
+   "decalage": 0,
+   "hauteurVue": 700
+  }
+ },
+ {
+  "id": "courriel-rappel-2-jours",
+  "section": "courriels",
+  "titre": "Rappel : la démo se termine dans 2 jours",
+  "image": "courriel-rappel-2-jours.jpg",
+  "url": "",
+  "textes": [
+   "Objet : Votre démo Dicta se termine dans 2 jours",
+   "Titre : Votre démo se termine dans 2 jours",
+   "Texte : Votre démo reste ouverte jusqu'au samedi 28 novembre à 18 h 00. Pour y revenir :",
+   "Bouton : Revenir dans ma démo",
+   "Texte sous le bouton : Pour continuer après la démo, touchez « Passer à l'essai » en haut de l'écran : les offres que vous avez dictées restent sur votre compte.",
+   "Pied : Un dernier rappel partira 12 heures avant la fin. Ce lien ouvre votre démo sans mot de passe : gardez-le pour vous.",
+   "Signature : Julie Rossel"
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-rappel-2-jours",
+   "largeur": 390,
+   "hauteurPage": 700,
+   "decalage": 0,
+   "hauteurVue": 700
+  }
+ },
+ {
+  "id": "courriel-rappel-dernier",
+  "section": "courriels",
+  "titre": "Dernier rappel : 12 heures avant la fin",
+  "image": "courriel-rappel-dernier.jpg",
+  "url": "",
+  "textes": [
+   "Objet : Votre démo Dicta se termine bientôt",
+   "Titre : Votre démo se termine samedi 28 novembre à 18 h 00",
+   "Texte : Pour y revenir d'ici là :",
+   "Bouton : Revenir dans ma démo",
+   "Texte sous le bouton : Pour continuer après la démo, touchez « Passer à l'essai » en haut de l'écran : les offres que vous avez dictées restent sur votre compte.",
+   "Pied : C'est le dernier rappel. Ce lien ouvre votre démo sans mot de passe : gardez-le pour vous.",
+   "Signature : Julie Rossel"
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-rappel-dernier",
+   "largeur": 390,
+   "hauteurPage": 700,
+   "decalage": 0,
+   "hauteurVue": 700
+  }
+ },
+ {
+  "id": "courriel-offre-prete",
+  "section": "courriels",
+  "titre": "L’offre dictée est prête",
+  "image": "courriel-offre-prete.jpg",
+  "url": "",
+  "textes": [
+   "Objet : Votre offre est prête",
+   "Titre : Votre offre est prête",
+   "Texte : L'offre préparée à partir de votre enregistrement est prête à relire.",
+   "Bouton : Relire mon offre"
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-offre-prete",
+   "largeur": 390,
+   "hauteurPage": 700,
+   "decalage": 0,
+   "hauteurVue": 700
+  }
+ },
+ {
+  "id": "courriel-dictee-longue",
+  "section": "courriels",
+  "titre": "Dictée trop longue",
+  "image": "courriel-dictee-longue.jpg",
+  "url": "",
+  "textes": [
+   "Objet : Votre dictée n'a pas pu devenir une offre",
+   "Titre : Votre dictée est trop longue",
+   "Texte : Votre dictée du mardi 24 novembre à 14 h 35 dure plus de 15 minutes, la limite pour une offre. Elle ne vous est pas décomptée. Dictez-la à nouveau, plus courte :",
+   "Bouton : Dicter à nouveau",
+   "Pied : Pour ne plus recevoir ce courriel : Réglages, puis Courriels."
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-dictee-longue",
+   "largeur": 390,
+   "hauteurPage": 700,
+   "decalage": 0,
+   "hauteurVue": 700
+  }
+ },
+ {
+  "id": "courriel-dictee-echec",
+  "section": "courriels",
+  "titre": "Dictée qui n’a pas pu être traitée",
+  "image": "courriel-dictee-echec.jpg",
+  "url": "",
+  "textes": [
+   "Objet : Votre dictée n'a pas pu devenir une offre",
+   "Titre : Votre dictée n'a pas pu être traitée",
+   "Texte : Votre dictée du mardi 24 novembre à 14 h 35 n'a pas pu être transformée en offre, malgré plusieurs essais. Elle ne vous est pas décomptée. Pour la relancer, touchez « Réessayer » dans la liste de vos offres :",
+   "Bouton : Ouvrir mes offres",
+   "Texte sous le bouton : Si l'échec revient, dictez à nouveau.",
+   "Pied : Pour ne plus recevoir ce courriel : Réglages, puis Courriels."
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-dictee-echec",
+   "largeur": 390,
+   "hauteurPage": 700,
+   "decalage": 0,
+   "hauteurVue": 700
+  }
+ },
+ {
+  "id": "courriel-bienvenue",
+  "section": "courriels",
+  "titre": "Bienvenue : le compte gratuit est ouvert",
+  "image": "courriel-bienvenue.jpg",
+  "url": "",
+  "textes": [
+   "Objet : Créez votre mot de passe Dicta",
+   "Titre : Votre compte gratuit est ouvert.",
+   "Texte : Il reste une étape pour le garder : créer votre mot de passe. Le bouton ouvre la page où vous le créez.",
+   "Bouton : Créer mon mot de passe",
+   "Texte sous le bouton : Lien valable 7 jours, une seule fois.",
+   "Texte sous le bouton : Vous avez 5 offres gratuites, sans carte bancaire. Pour la première, touchez le micro et décrivez les travaux comme à un collègue.",
+   "Texte sous le bouton : Une question ? Répondez à ce courriel : c'est moi qui fais Dicta, à Delémont.",
+   "Pied : Ce compte a été ouvert à cette adresse lors d'un rendez-vous avec Julie Rossel. Ce n'était pas vous ? Ne faites rien : sans mot de passe créé, le compte est supprimé après 30 jours. Lien expiré ? Sur la page de connexion, touchez « Mot de passe oublié » : vous recevez un nouveau lien pour créer le vôtre.",
+   "Signature : Xavier Freléchoz, XtraDev, Delémont"
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-bienvenue",
+   "largeur": 390,
+   "hauteurPage": 747,
+   "decalage": 0,
+   "hauteurVue": 747
+  }
+ },
+ {
+  "id": "courriel-premiere-offre",
+  "section": "courriels",
+  "titre": "La première offre, et le mot de passe à choisir",
+  "image": "courriel-premiere-offre.jpg",
+  "url": "",
+  "textes": [
+   "Objet : Votre offre « Rafraîchissement du séjour » est prête dans Dicta",
+   "Titre : Votre première offre est prête : Rafraîchissement du séjour, CHF 3’106.80.",
+   "Texte : Il reste une étape pour garder votre compte : créer votre mot de passe. Le bouton ouvre la page où vous le créez ; votre offre s'affiche ensuite.",
+   "Bouton : Créer mon mot de passe",
+   "Texte sous le bouton : Lien valable 7 jours, une seule fois.",
+   "Texte sous le bouton : Il vous reste 4 offres gratuites, sans carte bancaire. Vous pouvez dicter la prochaine sur le chantier, pendant la visite.",
+   "Texte sous le bouton : Avant d'envoyer une offre, ajoutez le nom et l'adresse de votre entreprise.",
+   "Texte sous le bouton : Une question ? Répondez à ce courriel : c'est moi qui fais Dicta, à Delémont.",
+   "Pied : Ce compte a été ouvert à cette adresse lors d'un rendez-vous avec Julie Rossel. Ce n'était pas vous ? Ne faites rien : sans mot de passe créé, le compte et ses offres sont supprimés après 30 jours. Lien expiré ? Sur la page de connexion, touchez « Mot de passe oublié » : vous recevez un nouveau lien pour créer le vôtre.",
+   "Signature : Xavier Freléchoz, XtraDev, Delémont"
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-premiere-offre",
+   "largeur": 390,
+   "hauteurPage": 902,
+   "decalage": 0,
+   "hauteurVue": 902
+  }
+ },
+ {
+  "id": "courriel-premiere-offre-vue",
+  "section": "courriels",
+  "titre": "La première offre, compte déjà ouvert",
+  "image": "courriel-premiere-offre-vue.jpg",
+  "url": "",
+  "textes": [
+   "Objet : Votre offre « Rafraîchissement du séjour » est prête dans Dicta",
+   "Titre : Votre première offre est prête : Rafraîchissement du séjour, CHF 3’106.80.",
+   "Texte : Relisez-la dans Dicta. Avant de l'envoyer à votre client, ajoutez le nom et l'adresse de votre entreprise.",
+   "Bouton : Voir mon offre",
+   "Texte sous le bouton : Il vous reste 4 offres gratuites, sans carte bancaire. Vous pouvez dicter la prochaine sur le chantier, pendant la visite.",
+   "Texte sous le bouton : Une question ? Répondez à ce courriel : c'est moi qui fais Dicta, à Delémont.",
+   "Signature : Xavier Freléchoz, XtraDev, Delémont"
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-premiere-offre-vue",
+   "largeur": 390,
+   "hauteurPage": 700,
+   "decalage": 0,
+   "hauteurVue": 700
+  }
+ },
+ {
+  "id": "courriel-offres-a-suivre",
+  "section": "courriels",
+  "titre": "Les offres à relancer (lundi et mercredi)",
+  "image": "courriel-offres-a-suivre.jpg",
+  "url": "",
+  "textes": [
+   "Objet : 2 offres à relancer (CHF 11’603.45)",
+   "Titre : Vos relances de la semaine",
+   "Texte : 2 offres attendent votre relance.",
+   "Bouton : Ouvrir mes offres",
+   "Texte sous le bouton : Rafraîchissement du séjour · CHF 3’106.80 · Famille Exemple. Envoyée il y a 9 jours, sans réponse.",
+   "Texte sous le bouton : Façade de la maison · CHF 8’496.65 · Monsieur Modèle. Relancée il y a 7 jours, sans réponse.",
+   "Texte sous le bouton : Offre classée sans réponse :",
+   "Texte sous le bouton : Cuisine · CHF 1’280.00 · Madame Exemple. Classée sans réponse.",
+   "Texte sous le bouton : Une offre classée se réactualise depuis son onglet « Suivi ».",
+   "Pied : Ce courriel part le lundi et le mercredi. Pour ne plus le recevoir : Réglages, Courriels."
+  ],
+  "note": "",
+  "apercu": {
+   "fichier": "courriel-offres-a-suivre",
+   "largeur": 390,
+   "hauteurPage": 749,
+   "decalage": 0,
+   "hauteurVue": 749
   }
  }
 ]

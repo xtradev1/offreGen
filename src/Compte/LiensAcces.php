@@ -61,14 +61,15 @@ final class LiensAcces
             return;
         }
         $lien = $this->lien($this->emettre($artisan['id'], self::OUBLI));
-        // Textes relus par l'agent XtraDev les 2026-11-18 et 2026-11-23 ; mise en forme : maquette v8, validée le 23.11.
+        // Textes relus par l'agent XtraDev les 2026-11-18 et 2026-11-23, corrigés par Xavier le 2026-12-02 (relecture des
+        // textes) ; mise en forme : maquette v8, validée le 23.11.
         (new Courriel(
             "Choisir un nouveau mot de passe pour {$this->nomApplication}",
             'Nouveau mot de passe',
-            "Pour choisir un nouveau mot de passe, ouvrez ce lien dans l'heure\u{00A0}:",
+            '',
             'Choisir mon mot de passe',
             $lien,
-            ['Le lien sert une seule fois.'],
+            ['Le lien sert une seule fois et est valable une heure.'],
             "Vous n'avez rien demandé\u{00A0}? Ignorez ce courriel, votre mot de passe ne change pas.",
         ))->envoyer($this->messagerie, $artisan['courriel'], $this->nomApplication, $this->adresseApplication);
     }
@@ -87,7 +88,7 @@ final class LiensAcces
             "Un compte est ouvert pour {$artisan['entreprise']} avec votre adresse. Choisissez votre mot de passe dans les 7\u{00A0}jours\u{00A0}:",
             'Choisir mon mot de passe',
             $lien,
-            ["Le lien sert une seule fois. Passé ce délai, demandez-en un nouveau avec «\u{00A0}Mot de passe oublié\u{00A0}», sur la page de connexion."],
+            ["Le lien sert une seule fois. Passé ce délai, demandez un nouveau lien en cliquant sur «\u{00A0}Mot de passe oublié\u{00A0}» sur la page de connexion."],
         ))->envoyer($this->messagerie, $artisan['courriel'], $this->nomApplication, $this->adresseApplication);
     }
 
@@ -144,7 +145,7 @@ final class LiensAcces
         if ($artisan === null || $artisan['demo'] === 1) {
             return;
         }
-        Courriel::motDePasseChange($this->horloge->now(), rtrim($this->adresseApplication, '/') . '/mot-de-passe/oubli')
+        Courriel::motDePasseChange($this->horloge->now())
             ->envoyer($this->messagerie, $artisan['courriel'], $this->nomApplication, $this->adresseApplication);
     }
 

@@ -264,7 +264,9 @@ final class LiensAccesTest extends TestCase
         self::assertStringContainsString("To: a@exemple.ch\r\n", $courriel);
         self::assertStringContainsString('Votre mot de passe a été changé', $courriel);
         self::assertStringContainsString("mercredi 18 novembre à 11\u{00A0}h\u{00A0}00", $courriel);
-        self::assertStringContainsString('https://exemple.test/mot-de-passe/oubli', $courriel);
+        // Sans bouton ni lien (relecture de Xavier, 2026-12-02) : la phrase dit quoi faire.
+        self::assertStringNotContainsString('https://exemple.test/mot-de-passe/oubli', $courriel);
+        self::assertStringContainsString('Réinitialisez votre mot de passe dans les plus brefs délais et contactez le support.', $courriel);
         // Le mot de passe n'apparaît nulle part.
         self::assertStringNotContainsString(self::NOUVEAU, $courriel);
     }

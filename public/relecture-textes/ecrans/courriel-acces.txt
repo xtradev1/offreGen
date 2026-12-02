@@ -14,10 +14,9 @@
 <a data-t="T480" class="rls-11">Choisir mon mot de passe</a>
 </td></tr></tbody></table>
 <div class="rls-12">&nbsp;</div>
-<p data-t="T481" class="rls-13">Le lien sert une seule fois. Passé ce délai, demandez-en un nouveau avec «&nbsp;Mot de passe oublié&nbsp;», sur la page de connexion.</p>
-<p data-t="T482" class="rls-14">Le bouton ne fonctionne pas&nbsp;? Copiez ce lien dans votre navigateur&nbsp;:<br><a class="rls-15">https://dicta.ch/d/exemple</a></p>
+<p data-t="T481" class="rls-13">Le lien sert une seule fois. Passé ce délai, demandez un nouveau lien en cliquant sur «&nbsp;Mot de passe oublié&nbsp;» sur la page de connexion.</p>
 
-<p class="rls-16">Dicta</p>
+<p class="rls-14">Dicta</p>
 </td></tr>
 </tbody></table>
 </td></tr></tbody></table>

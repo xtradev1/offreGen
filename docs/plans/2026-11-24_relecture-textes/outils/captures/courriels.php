@@ -1,7 +1,7 @@
 <?php
 // Les courriels qu'un artisan reçoit, rendus par la classe Courriel de la branche, avec des données d'exemple.
 // Rien n'est envoyé : enHtml() seulement. Les trois courriels de LiensAcces sont recopiés de src/Compte/LiensAcces.php
-// (lignes 65, 84 et 224 au commit 6708161), car leur construction lit la base.
+// (lignes 65, 84 et 224 ; textes corrigés par Xavier le 2026-12-02), car leur construction lit la base.
 require '/home/xavie/offreGen-relecture/vendor/autoload.php';
 
 use OffreGen\Systeme\Courriel;
@@ -22,18 +22,18 @@ $liste = [
         "Un compte est ouvert pour Peinture Morand avec votre adresse. Choisissez votre mot de passe dans les 7\u{00A0}jours\u{00A0}:",
         'Choisir mon mot de passe',
         $lien,
-        ["Le lien sert une seule fois. Passé ce délai, demandez-en un nouveau avec «\u{00A0}Mot de passe oublié\u{00A0}», sur la page de connexion."],
+        ["Le lien sert une seule fois. Passé ce délai, demandez un nouveau lien en cliquant sur «\u{00A0}Mot de passe oublié\u{00A0}» sur la page de connexion."],
     )],
     ['oubli', 'Mot de passe oublié', new Courriel(
         "Choisir un nouveau mot de passe pour $app",
         'Nouveau mot de passe',
-        "Pour choisir un nouveau mot de passe, ouvrez ce lien dans l'heure\u{00A0}:",
+        '',
         'Choisir mon mot de passe',
         $lien,
-        ['Le lien sert une seule fois.'],
+        ['Le lien sert une seule fois et est valable une heure.'],
         "Vous n'avez rien demandé\u{00A0}? Ignorez ce courriel, votre mot de passe ne change pas.",
     )],
-    ['mot-de-passe-change', 'Mot de passe changé', Courriel::motDePasseChange($quand, $lien)],
+    ['mot-de-passe-change', 'Mot de passe changé', Courriel::motDePasseChange($quand)],
     ['demo-retour', 'Après l’entrée dans la démo : le lien pour y revenir', new Courriel(
         "Votre démo $app",
         "Votre démo reste ouverte jusqu'au " . Courriel::moment($fin),
@@ -64,8 +64,7 @@ $sortie = [];
 foreach ($liste as [$id, $titre, $c]) {
     $champs = array_values(array_filter([
         ['Objet', $c->sujet], ['Titre', $c->titre], ['Texte', $c->texte], ['Bouton', $c->bouton],
-        ...array_map(static fn (string $t): array => ['Texte sous le bouton', $t], $c->apres),
-        ['Sous le texte', (new ReflectionClassConstant(Courriel::class, 'SECOURS'))->getValue()],
+        ...array_map(static fn (string $t): array => [$c->bouton === '' ? 'Texte suivant' : 'Texte sous le bouton', $t], $c->apres),
         ['Pied', $c->pied], ['Signature', $c->signataire],
     ], static fn (array $x): bool => $x[1] !== null && $x[1] !== ''));
     $sortie[] = ['id' => $id, 'titre' => $titre, 'champs' => $champs, 'html' => $c->enHtml($app, $site)];
