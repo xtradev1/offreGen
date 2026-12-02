@@ -91,6 +91,27 @@ Jamais pour la production.
 - Dépendances ajoutées : sprain/swiss-qr-bill 5.3.1, qui tire symfony/validator et symfony/intl, retenus en 7.4 comme le reste de Symfony (composer prenait la 8.1).
 - La section de paiement du PDF est en Helvetica, police de base du PDF, sans fichier à installer. Elle ne connaît que les caractères d'Europe de l'Ouest (Windows-1252) : un nom avec un caractère hors de cette table s'y affiche mal, le code QR reste juste.
 
+## Second facteur des comptes d'équipe (chantier du 2026-12-02)
+
+Le même code et les mêmes réglages sur le test et en production (Xavier, 02.12). Une seule différence : la clé de chaque site.
+
+- **Clé du site, une fois par site.** Sur le serveur, dans le dossier du site : `php -r 'echo base64_encode(random_bytes(32)), PHP_EOL;'`, puis la ligne `SECOND_FACTEUR_CLE=<le résultat>` dans le `.env`. Elle chiffre la clé du téléphone de chaque compte et signe les codes de secours. **Ne jamais la changer** : changée, plus aucune clé ne se lit et chaque compte d'équipe doit être remis à zéro (`bin/second-facteur <courriel> reinitialiser`). La garder aussi dans le gestionnaire de mots de passe.
+- **Contact des courriels d'alerte.** `CONTACT_ALERTE_SECURITE=` dans le `.env`, par exemple `Xavier au 079 ...`. Vide : « un administrateur de Dicta ».
+- **Migration `Version20261202120001`** : additive. Elle pose l'interrupteur **coupé** : après le déploiement, tout marche comme avant, le bandeau rouge de l'administration le rappelle.
+- **Ordre au déploiement** : (1) migration ; (2) `bin/second-facteur --tous etat` ; (3) dispenser les comptes de recette inventés, un par un (`bin/second-facteur <courriel> dispenser`) ; (4) `bin/second-facteur --tous allumer` (il ferme les sessions d'équipe non dispensées ouvertes pendant la coupure) ; (5) se connecter avec son propre compte d'équipe : l'installation s'ouvre. Garder les 10 codes de secours hors du téléphone.
+- **Recette de production, quatre gestes** : installer sur son compte ; se reconnecter avec un code ; entrer une fois avec un code de secours ; couper puis rallumer l'interrupteur. Contrôler aussi l'heure du serveur (`date -u`) : à plus de 30 secondes d'écart, les codes sont refusés.
+
+Requêtes pour phpMyAdmin, si la commande n'est pas joignable :
+
+```sql
+UPDATE interrupteur SET allume = 0, change_le = UTC_TIMESTAMP() WHERE nom = 'second_facteur'; -- couper pour tous
+UPDATE interrupteur SET allume = 1, change_le = UTC_TIMESTAMP() WHERE nom = 'second_facteur'; -- rallumer
+UPDATE artisan SET second_facteur_dispense = 1 WHERE courriel = 'compte@exemple.ch';      -- dispenser un compte
+SELECT courriel FROM artisan WHERE second_facteur_dispense = 1;                           -- relire les dispenses
+```
+
+Coupé ou rallumé par SQL, l'effet vaut à la connexion suivante, sans déploiement. Rallumé par SQL, les sessions ouvertes pendant la coupure restent ouvertes : préférer la commande, qui les ferme.
+
 ## IA d'Infomaniak (relevé du 2026-11-14)
 
 - Le numéro de produit des deux réglages (`TRANSCRIPTION_PRODUIT` et le milieu de `EXTRACTION_URL`) est le `product_id` rendu par `GET https://api.infomaniak.com/1/ai` avec le jeton. Le numéro à six chiffres affiché dans le Manager est un autre identifiant : l'API le refuse (403).

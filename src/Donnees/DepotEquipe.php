@@ -8,14 +8,14 @@ namespace OffreGen\Donnees;
  * Les comptes vus par l'équipe (administration, docs/plans/2026-11-19_admin-comptes). Hors portée d'artisan par
  * nature : ces lectures traversent les comptes. Elles ne servent que des routes réservées à l'équipe.
  *
- * @phpstan-type Membre array{id: int, courriel: string, entreprise: string, role: string, offres_max: int|null, acces_en_attente: int, artisans: int, invite_le: string|null}
+ * @phpstan-type Membre array{id: int, courriel: string, entreprise: string, role: string, offres_max: int|null, acces_en_attente: int, artisans: int, invite_le: string|null, dispense: int}
  * @phpstan-type Compte array{id: int, courriel: string, entreprise: string, demo: int, offres_max: int|null, offres_offertes: int, demo_fin: string|null, essai_fin: string|null, cree_par: int|null, apporte_par: int|null, cree_le: string, createur: string|null, apporteur: string|null, metier: string|null, metier_saisi: string|null, courriel_saisi: string|null, dictees: int, derniere: string|null}
  * @phpstan-type Evenement array{quand: string, sorte: string, detail: string|null, precision: string|null, acteur: string|null}
  */
 final class DepotEquipe
 {
     /** « artisans » : ceux que le membre a amenés ; l'équipe n'en fait pas partie. « invite_le » : son entrée dans l'équipe. */
-    private const MEMBRES = "SELECT a.id, a.courriel, a.entreprise, IF(a.administrateur = 1, 'administrateur', a.role) AS role, a.offres_max, a.acces_en_attente,
+    private const MEMBRES = "SELECT a.id, a.courriel, a.entreprise, IF(a.administrateur = 1, 'administrateur', a.role) AS role, a.offres_max, a.acces_en_attente, a.second_facteur_dispense AS dispense,
                 (SELECT COUNT(*) FROM artisan f WHERE f.apporte_par = a.id AND f.administrateur = 0 AND f.role IS NULL) AS artisans,
                 (SELECT MAX(j.quand) FROM journal_admin j WHERE j.artisan_id = a.id AND j.geste IN ('membre_cree', 'membre_promu')) AS invite_le
          FROM artisan a
@@ -228,10 +228,13 @@ final class DepotEquipe
         return $this->base->un(self::MEMBRES . ' AND a.id = :id', ['id' => $id]);
     }
 
-    /** Donne un rôle à un compte ; le créateur n'est noté que s'il n'y en avait pas. */
+    /**
+     * Donne un rôle à un compte ; le créateur n'est noté que s'il n'y en avait pas. Le numéro de session avance : un
+     * artisan promu alors qu'il est connecté ne garde pas une session ouverte sans second facteur (revue du 2026-12-02).
+     */
     public function rattacher(int $id, string $role, int $createur): void
     {
-        $this->base->ecrire('UPDATE artisan SET role = :r, cree_par = COALESCE(cree_par, :c) WHERE id = :id', ['r' => $role, 'c' => $createur, 'id' => $id]);
+        $this->base->ecrire('UPDATE artisan SET role = :r, cree_par = COALESCE(cree_par, :c), version_session = version_session + 1 WHERE id = :id', ['r' => $role, 'c' => $createur, 'id' => $id]);
     }
 
     public function changerRole(int $id, ?string $role): void

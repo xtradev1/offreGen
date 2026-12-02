@@ -8,6 +8,7 @@ use OffreGen\Compte\Authentification;
 use OffreGen\Compte\CompteGratuit;
 use OffreGen\Compte\LiensAcces;
 use OffreGen\Compte\MotDePasse;
+use OffreGen\Compte\Ouverture;
 use OffreGen\Compte\ResultatConnexion;
 use OffreGen\Donnees\Portee;
 use OffreGen\Http\Arrivee;
@@ -72,12 +73,17 @@ final class MotDePasseControleur
         if ($resultat === null) {
             return $this->page('mot_de_passe_perime.html.twig', [], 410);
         }
-        $this->c->authentification()->ouvrirSession($requete, $resultat['artisan'], $resultat['version']);
+        // Un compte d'équipe tape ensuite son code : un lien d'oubli ne contourne pas le second facteur (SPEC 3).
+        $apres = $creation['offre'] !== null ? '/offres/' . $creation['offre'] : null;
+        $ouverture = $this->c->authentification()->ouvrirSession($requete, $resultat['artisan'], $resultat['version'], false, $apres);
         if ($resultat['motif'] === LiensAcces::OUBLI) {
             $this->c->apresReponse()->ajouter(fn () => $this->c->liensAcces()->prevenirMotDePasseChange($resultat['artisan']));
         }
         Flash::dire($requete, 'info', 'Mot de passe enregistré.');
-        return new RedirectResponse($creation['offre'] !== null ? '/offres/' . $creation['offre'] : Arrivee::page($this->c, $resultat['artisan']), 303);
+        if ($ouverture === Ouverture::CodeAttendu) {
+            return new RedirectResponse('/connexion/code', 303);
+        }
+        return new RedirectResponse($apres ?? Arrivee::page($this->c, $resultat['artisan']), 303);
     }
 
     /**

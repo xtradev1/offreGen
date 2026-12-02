@@ -18,6 +18,7 @@ faire, `[x]` fait et prouvé par une commande ou une capture citée sur la ligne
 - [ ] Un compte SSH par environnement, par clé `ed25519`, limité au dossier de cet environnement.
 - [ ] Double authentification sur GitHub et sur le compte de l'hébergeur.
 - [ ] Rôles applicatifs : refus par défaut, droit vérifié côté serveur à chaque requête.
+- [ ] Second facteur des comptes d'équipe (TOTP, chantier du 2026-12-02) : clé du téléphone chiffrée en base par `SECOND_FACTEUR_CLE`, propre à chaque site, hors du dépôt. L'interrupteur général et les dispenses vivent dans la base : qui écrit dans la base peut couper le second facteur (risque accepté le 02.12, il lit déjà toutes les données). Le bandeau rouge de l'administration et la marque « Dispensé du code » les montrent.
 - [ ] Claude suit la règle « Production » du projet (mémoire `feedback`).
 
 ## 3. Permissions du dépôt et de la CI

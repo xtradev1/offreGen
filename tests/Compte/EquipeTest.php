@@ -257,7 +257,13 @@ final class EquipeTest extends TestCase
         $admin = $this->navigateur();
         BaseDeTest::pdo()->exec("UPDATE artisan SET administrateur = 1 WHERE id = {$this->jeu->b}");
         foreach ([$this->jeu->a, $this->jeu->b, 999999] as $id) {
-            self::assertSame(404, $admin->get("/admin/equipe/$id")->getStatusCode());
+            // Second facteur (2026-12-02, PLAN.md lot 6) : la fiche d'un autre administrateur s'ouvre, avec ses seuls
+            // gestes de sécurité ; ni son rôle ni ses offres ne s'y changent. La sienne et un compte inconnu : 404.
+            $fiche = $admin->get("/admin/equipe/$id");
+            self::assertSame($id === $this->jeu->b ? 200 : 404, $fiche->getStatusCode());
+            if ($id === $this->jeu->b) {
+                self::assertStringNotContainsString('id="membre"', (string) $fiche->getContent());
+            }
             // Le jeton vient d'une page qui porte un formulaire.
             $admin->get('/admin/plus');
             self::assertSame(404, $admin->post("/admin/equipe/$id/role", ['role' => 'commercial'])->getStatusCode());

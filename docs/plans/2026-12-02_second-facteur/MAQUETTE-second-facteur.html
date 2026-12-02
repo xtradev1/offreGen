@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette · second facteur des comptes d'équipe · Dicta</title>
+<style>
+:root { --mk-ink: #23272D; --mk-bg: #F3F0EA; --mk-surface: #fff; --mk-line: #DDD8CE; --mk-accent: #C4552D; --muted: #5b6168; }
+[data-theme="dark"] { --mk-ink: #ECEAE6; --mk-bg: #17191C; --mk-surface: #22262B; --mk-line: #3A3F45; --mk-accent: #E07A52; --muted: #A9AEB4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECEAE6; --mk-bg: #17191C; --mk-surface: #22262B; --mk-line: #3A3F45; --mk-accent: #E07A52; --muted: #A9AEB4; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 Inter, system-ui, sans-serif; background: var(--mk-bg); color: var(--mk-ink); }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 26px; margin: 8px 0 4px; }
+h2 { font-size: 21px; margin: 34px 0 6px; padding-top: 8px; border-top: 1px solid var(--mk-line); }
+p.chapo, .muted { color: var(--muted); }
+.ecrans { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; margin: 14px 0; }
+.ecrans figure { margin: 0; flex: 0 1 260px; }
+.ecrans figure.pc { flex: 1 1 520px; }
+.ecrans img { width: 100%; height: auto; display: block; border: 1px solid var(--mk-line); border-radius: 12px; background: #fff; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.choix { background: var(--mk-surface); border: 1px solid var(--mk-line); border-radius: 12px; padding: 12px 14px; margin: 10px 0 6px; }
+.choix .q { margin: 0 0 8px; }
+.choix .boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1.5px solid var(--mk-line); background: transparent; color: var(--mk-ink); cursor: pointer; }
+.choix button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); border-color: var(--mk-ink); }
+.choix textarea { width: 100%; min-height: 64px; margin-top: 8px; font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--mk-line); background: transparent; color: var(--mk-ink); }
+.reco { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--mk-surface); }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--mk-line); vertical-align: top; }
+.regle { background: var(--mk-surface); border-left: 0; border: 1px solid var(--mk-line); border-radius: 12px; padding: 10px 14px; }
+#recap { white-space: pre-wrap; background: var(--mk-surface); border: 1px solid var(--mk-line); border-radius: 12px; padding: 12px; font-size: 14px; }
+.copier { font: inherit; min-height: 48px; padding: 0 20px; border-radius: 10px; border: 0; background: var(--mk-accent); color: #fff; font-weight: 600; cursor: pointer; }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<nav id="mk-toc"></nav>
+<h1>Second facteur des comptes d'équipe</h1>
+<p class="chapo">Maquette du 2 décembre 2026. Les écrans sont faits avec les vraies feuilles de style de Dicta ; noms, codes et dates sont inventés. Pour répondre : un choix sous chaque image, un commentaire si besoin, puis « Copier le texte » en bas et colle-le dans la conversation.</p>
+<div class="regle">
+<p><b>Déjà réglé, rien à redemander :</b> code d'une application du téléphone ; appareil retenu 60 jours ; comptes d'équipe seulement ; changer de mot de passe oublie les appareils retenus ; comptes de recette du test dispensés ; interrupteur général dans la base, sans écran pour le basculer ; créer un administrateur depuis l'interface dans ce chantier.</p>
+</div>
+
+<h2 id="installation">1 · Installation</h2>
+<p>À la première connexion d'un compte d'équipe après la mise en service, aucune page ne s'ouvre avant ces deux écrans.</p>
+<div class="ecrans">
+  <figure><img src="MAQUETTE-second-facteur-img/e1-installer-tel.jpg" alt="Installation : application, QR code, premier code"><figcaption>Scanner le QR code, taper le premier code.</figcaption></figure>
+  <figure><img src="MAQUETTE-second-facteur-img/e2-codes-secours-tel.jpg" alt="Les 10 codes de secours, Copier, Imprimer, case à cocher"><figcaption>Les 10 codes de secours, montrés une seule fois. « Terminer » reste grisé tant que la case n'est pas cochée.</figcaption></figure>
+</div>
+<div class="choix" data-cle="I1"><p class="q"><b>I1</b> · Ces deux écrans d'installation</p><div class="boutons"><button data-v="Valider">Valider</button><button data-v="À changer">À changer</button></div><textarea placeholder="Commentaire"></textarea></div>
+
+<h2 id="code">2 · Le code à la connexion</h2>
+<p>Après le bon mot de passe. Deux façons de taper le code :</p>
+<div class="ecrans">
+  <figure><img src="MAQUETTE-second-facteur-img/e3-code-a-tel.jpg" alt="Variante A : un seul champ pour le code"><figcaption><b>A</b> · Un seul champ. Le collage d'un code et le remplissage proposé par le téléphone marchent sans surprise.</figcaption></figure>
+  <figure><img src="MAQUETTE-second-facteur-img/e3-code-b-tel.jpg" alt="Variante B : six cases, une par chiffre"><figcaption><b>B</b> · Six cases. Plus visuel ; le curseur saute d'une case à l'autre, le collage demande un script de plus.</figcaption></figure>
+</div>
+<div class="choix" data-cle="C1"><p class="q"><b>C1</b> · Comment taper le code</p><div class="boutons"><button data-v="A">A · un champ</button><button data-v="B">B · six cases</button></div><p class="reco">Je recommande A : moins de code, moins de pannes possibles sur iPhone.</p><textarea placeholder="Commentaire"></textarea></div>
+<div class="ecrans">
+  <figure><img src="MAQUETTE-second-facteur-img/e3-code-erreur-tel.jpg" alt="Code refusé, message sur l'heure du téléphone"><figcaption>Code refusé : le message parle de l'heure du téléphone, première cause des refus.</figcaption></figure>
+  <figure><img src="MAQUETTE-second-facteur-img/e4-secours-tel.jpg" alt="Entrée par un code de secours"><figcaption>Entrée par un code de secours, qui ne sert qu'une fois.</figcaption></figure>
+</div>
+<div class="choix" data-cle="C2"><p class="q"><b>C2</b> · Le message d'erreur et l'écran du code de secours</p><div class="boutons"><button data-v="Valider">Valider</button><button data-v="À changer">À changer</button></div><textarea placeholder="Commentaire"></textarea></div>
+
+<h2 id="securite">3 · Rubrique « Sécurité » du compte</h2>
+<p>Changer de téléphone, refaire ses codes de secours, voir et oublier ses appareils retenus.</p>
+<div class="ecrans">
+  <figure><img src="MAQUETTE-second-facteur-img/e5-securite-tel.jpg" alt="Rubrique Sécurité au téléphone"><figcaption>Au téléphone, depuis « Plus » de l'administration.</figcaption></figure>
+  <figure class="pc"><img src="MAQUETTE-second-facteur-img/e5-securite-pc.jpg" alt="Rubrique Sécurité sur PC"><figcaption>Sur PC.</figcaption></figure>
+</div>
+<div class="choix" data-cle="S1"><p class="q"><b>S1</b> · Où ranger « Sécurité »</p><div class="boutons"><button data-v="A">A · dans « Plus » de l'administration</button><button data-v="B">B · dans les Réglages de l'application</button></div><p class="reco">Je recommande A : seuls les comptes d'équipe ont un second facteur, et tous passent par l'administration. Dans les Réglages, les artisans verraient une rubrique vide.</p><textarea placeholder="Commentaire"></textarea></div>
+<div class="choix" data-cle="S2"><p class="q"><b>S2</b> · Le contenu de la rubrique</p><div class="boutons"><button data-v="Valider">Valider</button><button data-v="À changer">À changer</button></div><textarea placeholder="Commentaire"></textarea></div>
+
+<h2 id="membre">4 · Fiche d'un membre (administrateur)</h2>
+<p>Sur la fiche d'un membre de l'équipe : l'état de son second facteur, et les gestes de secours.</p>
+<div class="ecrans">
+  <figure><img src="MAQUETTE-second-facteur-img/e6-fiche-membre-tel.jpg" alt="Fiche d'un membre au téléphone"><figcaption>Au téléphone.</figcaption></figure>
+  <figure class="pc"><img src="MAQUETTE-second-facteur-img/e6-fiche-membre-pc.jpg" alt="Fiche d'un membre sur PC"><figcaption>Sur PC. Dans l'application, la fiche s'affiche à côté de la liste de l'équipe.</figcaption></figure>
+</div>
+<div class="choix" data-cle="M1"><p class="q"><b>M1</b> · La fiche du membre</p><div class="boutons"><button data-v="Valider">Valider</button><button data-v="À changer">À changer</button></div><textarea placeholder="Commentaire"></textarea></div>
+<div class="ecrans">
+  <figure><img src="MAQUETTE-second-facteur-img/e7-reinitialiser-tel.jpg" alt="Confirmation avant de réinitialiser le second facteur"><figcaption>Avant la remise à zéro : rappel d'appeler la personne.</figcaption></figure>
+  <figure><img src="MAQUETTE-second-facteur-img/e8-code-admin-tel.jpg" alt="Donner le droit administrateur, code demandé"><figcaption>Donner le droit administrateur : ton code est redemandé, même sur un appareil retenu.</figcaption></figure>
+</div>
+<div class="choix" data-cle="M2"><p class="q"><b>M2</b> · Confirmer la remise à zéro</p><div class="boutons"><button data-v="A">A · un bouton « Réinitialiser » (montré)</button><button data-v="B">B · taper le nom du membre pour confirmer</button></div><p class="reco">Je recommande A : le geste est réversible (la personne réinstalle), et chaque remise à zéro part en courriel et au journal.</p><textarea placeholder="Commentaire"></textarea></div>
+<div class="choix" data-cle="M3"><p class="q"><b>M3</b> · Donner le droit administrateur avec ton code</p><div class="boutons"><button data-v="Valider">Valider</button><button data-v="À changer">À changer</button></div><textarea placeholder="Commentaire"></textarea></div>
+
+<h2 id="interrupteur">5 · Interrupteur coupé et dispense</h2>
+<p>Quand tu coupes le second facteur dans la base, l'administration le dit sur chaque page, sans bouton. Un compte dispensé est marqué dans la liste de l'équipe.</p>
+<div class="ecrans">
+  <figure><img src="MAQUETTE-second-facteur-img/e9-interrupteur-coupe-tel.jpg" alt="Bandeau rouge : second facteur coupé ; badge Dispensé du code"><figcaption>Au téléphone.</figcaption></figure>
+  <figure class="pc"><img src="MAQUETTE-second-facteur-img/e9-interrupteur-coupe-pc.jpg" alt="Même écran sur PC"><figcaption>Sur PC.</figcaption></figure>
+</div>
+<div class="choix" data-cle="K1"><p class="q"><b>K1</b> · Le bandeau et le badge</p><div class="boutons"><button data-v="Valider">Valider</button><button data-v="À changer">À changer</button></div><textarea placeholder="Commentaire"></textarea></div>
+
+<h2 id="courriels">6 · Courriels</h2>
+<p>Un courriel à la personne à chaque geste de sécurité sur son compte. Exemple : la remise à zéro.</p>
+<div class="ecrans">
+  <figure><img src="MAQUETTE-second-facteur-img/e10-courriel-tel.jpg" alt="Courriel : votre second facteur a été réinitialisé"><figcaption>Dans la boîte du téléphone.</figcaption></figure>
+</div>
+<table>
+  <tr><th>Geste</th><th>Objet du courriel</th></tr>
+  <tr><td>Installation faite</td><td>Votre compte Dicta demande maintenant un code</td></tr>
+  <tr><td>Changement de téléphone</td><td>Votre code Dicta a changé de téléphone</td></tr>
+  <tr><td>Code de secours utilisé</td><td>Un code de secours a ouvert votre compte</td></tr>
+  <tr><td>Nouveaux codes de secours</td><td>Vos codes de secours ont été refaits</td></tr>
+  <tr><td>Appareils oubliés</td><td>Vos appareils retenus ont été oubliés</td></tr>
+  <tr><td>Remise à zéro</td><td>Votre second facteur a été réinitialisé</td></tr>
+  <tr><td>Dispense posée ou retirée</td><td>Votre compte n'a plus besoin de code / demande de nouveau un code</td></tr>
+  <tr><td>Droit administrateur donné ou retiré</td><td>Vous êtes administrateur de Dicta / Vous n'êtes plus administrateur</td></tr>
+</table>
+<div class="choix" data-cle="E1"><p class="q"><b>E1</b> · Les courriels. Donne aussi le numéro à appeler en cas d'alerte (le 079 de la maquette est inventé).</p><div class="boutons"><button data-v="Valider">Valider</button><button data-v="À changer">À changer</button></div><textarea placeholder="Numéro à écrire, commentaire"></textarea></div>
+
+<h2 id="reponses">Tes réponses</h2>
+<p>Le texte ci-dessous se remplit tout seul. « Copier le texte », puis colle-le dans la conversation.</p>
+<div id="recap"></div>
+<p><button class="copier" type="button" id="copier">Copier le texte</button> <span id="copie-ok" class="muted"></span></p>
+</main>
+<script>
+(function () {
+  var CLE = 'maquette-second-facteur-2026-12-02';
+  var etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { etat = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
+  var blocs = document.querySelectorAll('.choix');
+  function recap() {
+    var lignes = [];
+    blocs.forEach(function (b) {
+      var k = b.dataset.cle, r = etat[k] || {};
+      if (!r.v && !r.c) return;
+      lignes.push(k + ' : ' + (r.v || '(sans choix)') + (r.c ? '. ' + r.c : ''));
+    });
+    document.getElementById('recap').textContent = lignes.length ? 'Maquette second facteur, réponses :\n' + lignes.join('\n') : 'Aucune réponse pour l’instant.';
+  }
+  blocs.forEach(function (b) {
+    var k = b.dataset.cle; etat[k] = etat[k] || {};
+    var boutons = b.querySelectorAll('button');
+    boutons.forEach(function (bt) {
+      bt.setAttribute('aria-pressed', etat[k].v === bt.dataset.v ? 'true' : 'false');
+      bt.addEventListener('click', function () {
+        etat[k].v = bt.dataset.v;
+        boutons.forEach(function (x) { x.setAttribute('aria-pressed', x === bt ? 'true' : 'false'); });
+        garder(); recap();
+      });
+    });
+    var t = b.querySelector('textarea');
+    t.value = etat[k].c || '';
+    t.addEventListener('input', function () { etat[k].c = t.value.trim(); garder(); recap(); });
+  });
+  document.getElementById('copier').addEventListener('click', function () {
+    var texte = document.getElementById('recap').textContent;
+    var ok = function () { document.getElementById('copie-ok').textContent = 'Copié.'; };
+    if (navigator.clipboard) { navigator.clipboard.writeText(texte).then(ok, function () {}); }
+  });
+  recap();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

@@ -166,7 +166,8 @@ final class DemoControleur
         $demoId = $requete->attributes->getInt('_artisan');
         $membre = $this->c->retourEquipe()->membreARouvrir($requete, $demoId) ?? throw new PageIntrouvable();
         $guide = $requete->getSession()->get(AdminControleur::GUIDE_EQUIPE) === true;
-        $this->c->authentification()->ouvrirSession($requete, $membre['id'], $membre['version']);
+        // Le marqueur du retour n'est posé que par un membre connecté, donc passé par son code (second facteur, lot 3).
+        $this->c->authentification()->ouvrirSession($requete, $membre['id'], $membre['version'], true);
         if ($guide) {
             // La session est neuve : le guide en cours se repose, pour la carte de fin du suivi.
             $requete->getSession()->set(AdminControleur::GUIDE_EQUIPE, true);

@@ -23,6 +23,10 @@ final class ConnexionControleur
         if ($this->authentification->artisanConnecte($requete) !== null) {
             return new RedirectResponse('/', 303);
         }
+        // Mot de passe déjà juste, code pas encore tapé : toute page renvoie ici, d'ici au code (second facteur, lot 3).
+        if ($this->authentification->attente($requete) !== null) {
+            return new RedirectResponse('/connexion/code', 303);
+        }
         return $this->page('', null, 200);
     }
 
@@ -35,6 +39,7 @@ final class ConnexionControleur
         }
         return match ($this->authentification->connecter($requete, $courriel, $motDePasse)) {
             ResultatConnexion::Reussie => new RedirectResponse(($this->arrivee)((int) $this->authentification->artisanConnecte($requete)), 303),
+            ResultatConnexion::CodeAttendu => new RedirectResponse('/connexion/code', 303),
             ResultatConnexion::Refusee => $this->page($courriel, 'Courriel ou mot de passe incorrect.', 200),
             ResultatConnexion::TropDEssais => $this->page($courriel, "Trop d'essais. Réessayez dans " . Authentification::FENETRE_MINUTES . ' minutes.', 429),
         };

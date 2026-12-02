@@ -15,3 +15,21 @@
   .app.app-seule .actionbar { border-top: 0; padding: 8px 28px 28px; justify-content: stretch; }
   .app.app-seule .actionbar .btn { flex: 1 1 auto; min-width: 0; min-height: 56px; font-size: 16px; }
 }
+
+/* Second facteur des comptes d'équipe (docs/plans/2026-12-02_second-facteur, écrans e1 à e4 de la maquette validée). */
+.etapes-2fa { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 16px; }
+.etapes-2fa li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; }
+.etapes-2fa .n { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--surface); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.etapes-2fa p { margin: 2px 0 0; }
+.qr-2fa { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; width: 196px; margin: 10px 0 6px; }
+.qr-2fa svg { display: block; width: 100%; height: auto; }
+.cle-2fa { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; letter-spacing: .08em; background: var(--chip); padding: 6px 10px; border-radius: 8px; display: inline-block; word-spacing: .15em; }
+.code-2fa::placeholder { font-style: normal; color: var(--muted); }
+.code-2fa { font-size: 30px !important; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.code-2fa.secours { font-size: 24px !important; letter-spacing: .12em; text-transform: uppercase; }
+.codes-secours { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; }
+.deux-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.case-2fa { display: flex; gap: 12px; align-items: center; min-height: 48px; font-size: 15.5px; }
+.case-2fa input { width: 24px; height: 24px; accent-color: var(--ink); }
+button.lien { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; min-height: 48px; }
+@media print { .bar, .bas, .alerte, .deux-boutons, .case-2fa { display: none !important; } .codes-secours { border: 0; } }

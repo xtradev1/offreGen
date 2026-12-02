@@ -25,7 +25,11 @@ use OffreGen\Audio\TranscripteurFactice;
 use OffreGen\Audio\ValidateurAudio;
 use OffreGen\Compte\Activite;
 use OffreGen\Compte\Authentification;
+use OffreGen\Compte\AlertesSecondFacteur;
+use OffreGen\Compte\Coffre;
 use OffreGen\Compte\Comptes;
+use OffreGen\Compte\SecondFacteur;
+use OffreGen\Donnees\DepotSecondFacteur;
 use OffreGen\Compte\CompteGratuit;
 use OffreGen\Compte\DemandesAppel;
 use OffreGen\Compte\DemandesEssai;
@@ -86,6 +90,7 @@ use Symfony\Component\Security\Csrf\CsrfTokenManager;
 use Symfony\Component\Security\Csrf\TokenStorage\SessionTokenStorage;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
+use Twig\TwigFilter;
 use Twig\TwigFunction;
 use OffreGen\Compte\ArtisansEquipe;
 use OffreGen\Compte\Equipe;
@@ -258,6 +263,7 @@ final class Conteneur
             new JournalConnexions($this->base()),
             $this->hacheur(),
             $this->horloge(),
+            $this->secondFacteur(),
         ));
     }
 
@@ -269,6 +275,38 @@ final class Conteneur
     public function journalAdmin(): JournalAdmin
     {
         return $this->une(JournalAdmin::class, fn (): JournalAdmin => new JournalAdmin($this->base()));
+    }
+
+    public function alertesSecondFacteur(): AlertesSecondFacteur
+    {
+        return $this->une(AlertesSecondFacteur::class, fn (): AlertesSecondFacteur => new AlertesSecondFacteur(
+            $this->artisans(),
+            $this->journalAdmin(),
+            $this->messagerie(),
+            $this->apresReponse(),
+            $this->horloge(),
+            $this->nomApplication(),
+            $this->parametre('APP_URL', 'http://localhost:8000'),
+            $this->parametre('CONTACT_ALERTE_SECURITE'),
+        ));
+    }
+
+    public function depotSecondFacteur(): DepotSecondFacteur
+    {
+        return $this->une(DepotSecondFacteur::class, fn (): DepotSecondFacteur => new DepotSecondFacteur($this->base()));
+    }
+
+    /** La clé du .env n'est lue qu'au premier usage : un site sans SECOND_FACTEUR_CLE marche tant que l'interrupteur est coupé. */
+    public function secondFacteur(): SecondFacteur
+    {
+        return $this->une(SecondFacteur::class, fn (): SecondFacteur => new SecondFacteur(
+            $this->depotSecondFacteur(),
+            $this->artisans(),
+            fn (): Coffre => new Coffre($this->parametre('SECOND_FACTEUR_CLE')),
+            $this->horloge(),
+            // Comme cookie_secure de la session : Secure sauf sur un site en http:// (développement).
+            !str_starts_with($this->parametre('APP_URL', 'https://'), 'http://'),
+        ));
     }
 
     public function depotEquipe(): DepotEquipe
@@ -504,6 +542,10 @@ final class Conteneur
                 'autoescape' => 'html',
             ]);
             $twig->addFunction(new TwigFunction('csrf', fn (): string => $this->garde()->jeton()));
+            // Le bandeau rouge de l'administration tant que l'interrupteur du second facteur est coupé (SPEC 12, K1).
+            $twig->addFunction(new TwigFunction('second_facteur_coupe', fn (): bool => !$this->secondFacteur()->interrupteurAllume()));
+            // Une date en français, au calendrier de Zurich, selon un motif ICU : « 2 décembre 2026 », « 31 janvier », « HH:mm ».
+            $twig->addFilter(new TwigFilter('date_fr', static fn (\DateTimeInterface $d, string $motif = 'd MMMM yyyy'): string => (string) (new \IntlDateFormatter('fr_CH', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, 'Europe/Zurich', null, $motif))->format($d)));
             $twig->addFunction(new TwigFunction('fichier', fn (string $chemin): string => $this->fichiers()->adresse($chemin)));
             $twig->addFunction(new TwigFunction('messages', fn (): array => $this->garde()->messages()));
             $twig->addFunction(new TwigFunction('compte', fn (): ?int => $this->garde()->artisanCourant()));

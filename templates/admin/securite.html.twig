@@ -1,0 +1,44 @@
+{% extends 'admin/base.html.twig' %}
+{# Rubrique « Sécurité » de chaque membre (second facteur, écran e5 ; S1 A de Xavier, 2026-12-02). #}
+
+{% block retour %}<a class="back" href="/admin/plus">Plus</a>{% endblock %}
+{% block sous %}<p>Votre compte · {{ courriel }}</p>{% endblock %}
+
+{% block contenu %}
+  {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
+  <div class="carte-2fa">
+    <h2>Code du téléphone</h2>
+    {% if resume.installe_le %}
+      <div class="etat-2fa"><b>Actif depuis le {{ resume.installe_le|date_fr }}</b><small>{% if resume.dispense %}Votre compte est dispensé du code&nbsp;: le mot de passe suffit.{% elseif not interrupteur %}Coupé pour tous les comptes en ce moment&nbsp;: le mot de passe suffit.{% else %}Demandé à chaque connexion, sauf sur un appareil retenu{% endif %}</small></div>
+      <div class="etat-2fa"><b>Codes de secours&nbsp;: {{ resume.codes }} sur 10</b><small>{% if resume.dernier_secours %}Un code a servi le {{ resume.dernier_secours|date_fr('d MMMM') }}{% else %}Aucun n'a servi{% endif %}</small></div>
+      {% if rappel %}<p class="alerte warn">Il vous reste {{ resume.codes }} code{{ resume.codes > 1 ? 's' : '' }} de secours. Refaites-en dix pour ne pas rester sans porte de secours.</p>{% endif %}
+      <div class="pile-2fa">
+        <a class="btn" href="/admin/securite/telephone">Changer de téléphone</a>
+      <details class="refaire-2fa"{% if erreur %} open{% endif %}>
+        <summary class="btn">Refaire mes codes de secours</summary>
+        <form method="post" action="/admin/securite/codes">
+          <input type="hidden" name="_csrf" value="{{ csrf() }}">
+          <p class="muted">Les anciens codes ne serviront plus. Confirmez avec le code de votre application.</p>
+          <div class="champ"><label for="code">Code à 6 chiffres</label><input id="code" name="code" class="code-2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="000 000" required></div>
+          <button class="btn primary" type="submit">Refaire mes codes</button>
+        </form>
+      </details>
+      </div>
+    {% else %}
+      <div class="etat-2fa"><b>Pas encore installé</b><small>{% if resume.dispense %}Votre compte est dispensé du code.{% else %}Il s'installera à votre prochaine connexion.{% endif %}</small></div>
+    {% endif %}
+  </div>
+  <div class="carte-2fa">
+    <h2>Appareils retenus</h2>
+    <p class="muted note-2fa">Ils entrent sans code pendant 60 jours.</p>
+    {% for a in appareils %}
+      <div class="appareil"><span>{{ a.appareil }}</span><span>jusqu'au {{ a.jusqu_au|date_fr('d MMMM') }}</span></div>
+    {% else %}
+      <p class="muted">Aucun.</p>
+    {% endfor %}
+    <form class="pile-2fa" method="post" action="/admin/securite/appareils">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <button class="btn contour-bad" type="submit">Oublier mes appareils</button>
+    </form>
+  </div>
+{% endblock %}

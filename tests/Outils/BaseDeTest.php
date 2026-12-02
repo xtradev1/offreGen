@@ -24,7 +24,10 @@ final class BaseDeTest
         // ADRESSES et REGISTRE_COMMERCE aussi : aucun test n'appelle swisstopo ni le registre du commerce (lot 15).
         // Rien ne part non plus par courriel : ni envoi réel, ni redirection, ni alerte.
         unset($env['TRAITEMENT_IMMEDIAT'], $env['AUDIO_DOSSIER'], $env['COURRIELS_DOSSIER'], $env['TRANSCRIPTION'], $env['EXTRACTION'], $env['ADRESSES'], $env['REGISTRE_COMMERCE'],
-            $env['MESSAGERIE'], $env['MAILER_DSN'], $env['COURRIELS_EXPEDITEUR'], $env['COURRIELS_REDIRIGER_VERS'], $env['COURRIELS_ENVOI_REEL_JUSQU_A'], $env['ALERTES_A'], $env['PURGE_AUDIO']);
+            $env['MESSAGERIE'], $env['MAILER_DSN'], $env['COURRIELS_EXPEDITEUR'], $env['COURRIELS_REDIRIGER_VERS'], $env['COURRIELS_ENVOI_REEL_JUSQU_A'], $env['ALERTES_A'], $env['PURGE_AUDIO'],
+            $env['CONTACT_ALERTE_SECURITE']);
+        // Une clé fixe, la même sur toutes les copies et pour les tests d'outils/deployer-test.sh : aucun .env n'en a besoin.
+        $env['SECOND_FACTEUR_CLE'] = base64_encode(str_repeat('t', 32));
         return $env;
     }
 
@@ -74,5 +77,8 @@ final class BaseDeTest
         foreach (['prospect_note', 'prospect', 'import_ligne', 'import_catalogue', 'facture_pdf', 'facture_ligne', 'facture', 'ligne', 'offre_evenement', 'offre', 'client', 'produit', 'dictee_etape', 'dictee_rejeu', 'enregistrement', 'journal_connexion', 'jeton_acces', 'demande_appel', 'journal_admin', 'artisan'] as $table) {
             $pdo->exec("DELETE FROM $table");
         }
+        // Les codes de secours et les appareils retenus partent avec les comptes (ON DELETE CASCADE). L'interrupteur du
+        // second facteur revient coupé, comme la migration le pose : un test qui l'allume ne le laisse pas aux suivants.
+        $pdo->exec("UPDATE interrupteur SET allume = 0, change_le = NULL WHERE nom = 'second_facteur'");
     }
 }

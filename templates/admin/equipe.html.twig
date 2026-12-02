@@ -2,7 +2,8 @@
 
 {# L'équipe et la fiche d'un membre (maquette v7, L1 à L4 validées par Xavier le 2026-11-19). Au téléphone : la liste
    rangée par rôle, puis la fiche sur son écran. Sur PC : le tableau, et la fiche de la personne choisie à côté.
-   Un administrateur ne se modifie pas ici : son droit se donne et se retire par bin/administrateur. #}
+   La fiche d'un autre administrateur s'ouvre avec ses seuls gestes de sécurité ; la sienne, jamais (second facteur,
+   2026-12-02). La marque « Dispensé du code » ne se voit qu'ici, page des administrateurs (K1). #}
 {% set noms = {administrateur: 'Administrateur', commercial: 'Commercial', moderateur: 'Modérateur'} %}
 {% set groupes = {
   administrateur: ['Administrateur', 'Administrateurs', ''],
@@ -34,9 +35,9 @@
           {% if groupe[2] != '' %}<p class="muted groupe-note">{{ groupe[2] }}</p>{% endif %}
           <nav class="plus" aria-label="{{ groupe[1] }}">
             {% for m in du_role %}
-              {% set modifiable = m.role != 'administrateur' and m.id != moi %}
+              {% set modifiable = m.id != moi %}
               <{{ modifiable ? 'a' : 'div' }} class="plus-ligne"{% if modifiable %} href="/admin/equipe/{{ m.id }}"{% endif %}>
-                <span><b>{{ m.entreprise }}{% if m.id == moi %} <i class="badge contour">Vous</i>{% endif %}{% if m.acces_en_attente == 1 %} <i class="badge manque">Accès pas encore ouvert</i>{% endif %}</b>
+                <span><b>{{ m.entreprise }}{% if m.id == moi %} <i class="badge contour">Vous</i>{% endif %}{% if m.acces_en_attente == 1 %} <i class="badge manque">Accès pas encore ouvert</i>{% endif %}{% if m.dispense == 1 %} <i class="badge dispense">Dispensé du code</i>{% endif %}</b>
                   <small>
                     {%- if m.role == 'administrateur' %}Accès à tout
                     {%- elseif m.acces_en_attente == 1 and m.invite_le is not null %}Invité le {{ m.invite_le|jour }}
@@ -54,9 +55,9 @@
       <thead><tr><th scope="col">Nom</th><th scope="col">Rôle</th><th scope="col" class="n">Clients</th><th scope="col" class="n">Offres</th></tr></thead>
       <tbody>
         {% for m in membres %}
-          {% set modifiable = m.role != 'administrateur' and m.id != moi %}
+          {% set modifiable = m.id != moi %}
           <tr{% if membre and membre.id == m.id %} aria-current="true"{% endif %}>
-            <th scope="row">{% if modifiable %}<a href="/admin/equipe/{{ m.id }}">{{ m.entreprise }}</a>{% else %}{{ m.entreprise }}{% endif %}{% if m.id == moi %} <i class="badge contour">Vous</i>{% endif %}{% if m.acces_en_attente == 1 %} <i class="badge manque">Accès pas encore ouvert</i>{% endif %}</th>
+            <th scope="row">{% if modifiable %}<a href="/admin/equipe/{{ m.id }}">{{ m.entreprise }}</a>{% else %}{{ m.entreprise }}{% endif %}{% if m.id == moi %} <i class="badge contour">Vous</i>{% endif %}{% if m.acces_en_attente == 1 %} <i class="badge manque">Accès pas encore ouvert</i>{% endif %}{% if m.dispense == 1 %} <i class="badge dispense">Dispensé du code</i>{% endif %}</th>
             <td>{{ noms[m.role] }}</td>
             <td class="n">{{ m.artisans }}</td>
             <td class="n">{{ m.offres_max ?? 'Sans plafond' }}</td>
@@ -86,6 +87,7 @@
     <div class="admin-tete"><h1>{{ membre.entreprise }}</h1><p>{{ membre.courriel }}</p></div>
     {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
     {% if membre.acces_en_attente == 1 %}<p class="alerte warn">Accès pas encore ouvert{% if membre.invite_le is not null %}&nbsp;: invité le {{ membre.invite_le|jour }}{% endif %}.</p>{% endif %}
+    {% if membre.role != 'administrateur' %}
     <form id="membre" method="post" action="/admin/equipe/{{ membre.id }}">
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
       <span class="libelle" aria-hidden="true">Rôle</span>
@@ -117,20 +119,25 @@
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
       <button class="btn large" type="submit">Renvoyer un lien d'accès</button>
     </form>
+    {% include 'admin/_securite_membre.html.twig' %}
     <form class="retrait" method="post" action="/admin/equipe/{{ membre.id }}/role">
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
       <input type="hidden" name="role" value="">
       <button class="btn large danger" type="submit">Retirer de l'équipe</button>
     </form>
     <p class="muted">{{ membre.entreprise }} garde son espace. Ses clients passent à vous&nbsp;; {{ membre.entreprise }} reste la personne qui les a amenés.</p>
+    {% else %}
+    {% include 'admin/_securite_membre.html.twig' %}
+    {% endif %}
   </section>
   {% endif %}
 </div>
 {% endblock %}
 
 {% block actions %}
-  {% if membre %}
+  {% if membre and membre.role != 'administrateur' %}
     <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="membre">Enregistrer</button></div>
+  {% elseif membre %}
   {% else %}
     <div class="actionbar mobile-seul"><a class="btn primary" href="/admin/equipe/nouveau">Ajouter un membre</a></div>
   {% endif %}

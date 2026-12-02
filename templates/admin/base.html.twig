@@ -22,6 +22,10 @@
   <div class="app">
     <header class="bar">{# Sur PC, le logo est dans le menu de gauche. #}{% block retour %}<img class="logo mobile-seul" src="{{ fichier('/img/dicta-logo-sombre.svg') }}" alt="{{ nom_application }}" width="177" height="64">{% endblock %}<span class="role-puce">{{ role.libelle }}</span></header>
     <main class="screen gris">
+      {#- Second facteur coupé pour tous (SPEC 12) : affichage seul, aux administrateurs seulement (K1 de Xavier, 2026-12-02). -#}
+      {% if role.value == 'administrateur' and second_facteur_coupe() %}
+        <div class="bandeau-coupe" role="status"><b>Second facteur coupé pour tous les comptes</b>Le mot de passe seul suffit. Pour le rallumer&nbsp;: <code>bin/second-facteur --tous allumer</code>, ou la ligne <code>second_facteur</code> de la table <code>interrupteur</code> à 1.</div>
+      {% endif %}
       {% block tete %}<div class="admin-tete"><h1>{{ titre }}</h1>{% block sous %}{% endblock %}</div>{% endblock %}
       {% block contenu %}{% endblock %}
     </main>

@@ -20,6 +20,7 @@ final class Authentification
     public const FENETRE_MINUTES = 15;
     private const CLE_SESSION = 'artisan_id';
     private const CLE_VERSION = 'version_session';
+    private const CLE_ATTENTE = 'second_facteur_attente';
 
     /**
      * Hachage d'un mot de passe aléatoire jeté, aux paramètres des vrais : un courriel inconnu coûte
@@ -32,6 +33,7 @@ final class Authentification
         private readonly JournalConnexions $journal,
         private readonly PasswordHasherInterface $hacheur,
         private readonly ClockInterface $horloge,
+        private readonly SecondFacteur $secondFacteur,
     ) {
     }
 
@@ -59,7 +61,11 @@ final class Authentification
         if ($this->hacheur->needsRehash($hache)) {
             $this->artisans->changerMotDePasse($artisan['id'], $this->hacheur->hash($motDePasse));
         }
-        $this->ouvrirSession($requete, $artisan['id'], $artisan['version_session']);
+        $ouverture = $this->ouvrirSession($requete, $artisan['id'], $artisan['version_session']);
+        if ($ouverture === Ouverture::CodeAttendu) {
+            // La connexion n'est réussie qu'avec le code : notée par confirmerAttente (revue du 2026-12-02).
+            return ResultatConnexion::CodeAttendu;
+        }
         $this->journal->noter($artisan['id'], $courriel, $ip, true, $maintenant);
         return ResultatConnexion::Reussie;
     }
@@ -67,12 +73,110 @@ final class Authentification
     /**
      * Session neuve : une session posée avant par un tiers ne sert à rien, et rien de la session d'avant (message en
      * attente, jeton CSRF) ne passe au compte qui entre (revue du 2026-11-18, M5). Sert aussi après un lien d'accès.
+     *
+     * Second facteur (docs/plans/2026-12-02_second-facteur/PLAN.md, lot 3) : tous les chemins qui ouvrent une session
+     * passent ici. Quand le compte doit taper un code, la session ne reçoit que l'attente : artisanConnecte() rend null,
+     * le noyau ferme toutes les pages, /connexion mène à /connexion/code. $secondFacteurPasse : le code vient d'être tapé,
+     * ou la session d'avant l'avait passé (retour d'une démo d'entraînement). $apres : la page où mener après le code.
      */
-    public function ouvrirSession(Request $requete, int $artisanId, int $versionSession): void
+    public function ouvrirSession(Request $requete, int $artisanId, int $versionSession, bool $secondFacteurPasse = false, ?string $apres = null): Ouverture
     {
-        $requete->getSession()->invalidate();
-        $requete->getSession()->set(self::CLE_SESSION, $artisanId);
+        $session = $requete->getSession();
+        // Le témoin de l'appareil se lit avant de vider la session : il est dans la requête, pas dans la session.
+        $exige = !$secondFacteurPasse && $this->secondFacteur->exige($artisanId, $requete);
+        $session->invalidate();
+        if ($exige) {
+            $session->set(self::CLE_ATTENTE, ['id' => $artisanId, 'version' => $versionSession, 'depuis' => $this->horloge->now()->getTimestamp(), 'apres' => $apres, 'cle_neuve' => null]);
+            return Ouverture::CodeAttendu;
+        }
+        $session->set(self::CLE_SESSION, $artisanId);
+        $session->set(self::CLE_VERSION, $versionSession);
+        return Ouverture::Ouverte;
+    }
+
+    /**
+     * La session qui attend le code : jetée après SecondFacteur::ATTENTE_MINUTES, ou si le mot de passe a changé depuis.
+     *
+     * @return array{id: int, version: int, depuis: int, apres: string|null, cle_neuve: string|null}|null
+     */
+    public function attente(Request $requete): ?array
+    {
+        if (!$requete->hasSession()) {
+            return null;
+        }
+        $attente = $requete->getSession()->get(self::CLE_ATTENTE);
+        if (!is_array($attente) || !is_int($attente['id'] ?? null) || !is_int($attente['version'] ?? null) || !is_int($attente['depuis'] ?? null)) {
+            return null;
+        }
+        $artisan = $this->artisans->parId($attente['id']);
+        $perimee = $this->horloge->now()->getTimestamp() - $attente['depuis'] > SecondFacteur::ATTENTE_MINUTES * 60;
+        if ($artisan === null || $artisan['version_session'] !== $attente['version'] || $perimee) {
+            $requete->getSession()->remove(self::CLE_ATTENTE);
+            return null;
+        }
+        return [
+            'id' => $attente['id'],
+            'version' => $attente['version'],
+            'depuis' => $attente['depuis'],
+            'apres' => is_string($attente['apres'] ?? null) ? $attente['apres'] : null,
+            'cle_neuve' => is_string($attente['cle_neuve'] ?? null) ? $attente['cle_neuve'] : null,
+        ];
+    }
+
+    /** La clé tirée pour l'installation, gardée dans l'attente jusqu'au premier code juste (rien en base avant). */
+    public function poserCleNeuve(Request $requete, string $cle): void
+    {
+        $attente = $this->attente($requete) ?? throw new \LogicException('Aucune session en attente du code.');
+        $attente['cle_neuve'] = $cle;
+        $requete->getSession()->set(self::CLE_ATTENTE, $attente);
+    }
+
+    /**
+     * Le code est juste : la session s'ouvre pour de bon (neuve, comme toute ouverture).
+     *
+     * @return array{id: int, version: int, apres: string|null}|null null si l'attente a disparu entre-temps
+     */
+    public function confirmerAttente(Request $requete): ?array
+    {
+        $attente = $this->attente($requete);
+        if ($attente === null) {
+            return null;
+        }
+        $this->ouvrirSession($requete, $attente['id'], $attente['version'], true);
+        $courriel = $this->artisans->parId($attente['id'])['courriel'] ?? '';
+        $this->journal->noter($attente['id'], $courriel, $requete->getClientIp() ?? '0.0.0.0', true, $this->horloge->now());
+        return ['id' => $attente['id'], 'version' => $attente['version'], 'apres' => $attente['apres']];
+    }
+
+    /** Les autres sessions viennent de tomber (nouveau numéro) : celle-ci reste ouverte, sous un identifiant neuf. */
+    public function garderCetteSession(Request $requete, int $versionSession): void
+    {
+        $requete->getSession()->migrate(true);
         $requete->getSession()->set(self::CLE_VERSION, $versionSession);
+    }
+
+    /**
+     * Un code du second facteur, freiné comme la connexion : un code faux compte comme un mot de passe faux, dans la même
+     * fenêtre, pour le même courriel ou la même adresse IP (SPEC 11). $verifier ne s'appelle pas pendant le blocage.
+     *
+     * @param \Closure(): bool $verifier
+     */
+    public function essayerCode(Request $requete, int $artisanId, \Closure $verifier): ResultatConnexion
+    {
+        $artisan = $this->artisans->parId($artisanId);
+        if ($artisan === null) {
+            return ResultatConnexion::Refusee;
+        }
+        $ip = $requete->getClientIp() ?? '0.0.0.0';
+        $maintenant = $this->horloge->now();
+        if ($this->journal->echecsRecents($artisan['courriel'], $ip, $maintenant->modify('-' . self::FENETRE_MINUTES . ' minutes')) >= self::ESSAIS_MAX) {
+            return ResultatConnexion::TropDEssais;
+        }
+        if (!$verifier()) {
+            $this->journal->noter($artisanId, $artisan['courriel'], $ip, false, $maintenant);
+            return ResultatConnexion::Refusee;
+        }
+        return ResultatConnexion::Reussie;
     }
 
     /**

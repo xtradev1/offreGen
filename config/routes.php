@@ -18,6 +18,8 @@ use OffreGen\Http\Controleur\ConditionsControleur;
 use OffreGen\Http\Controleur\LigneCatalogueControleur;
 use OffreGen\Http\Controleur\LigneControleur;
 use OffreGen\Http\Controleur\ReglagesControleur;
+use OffreGen\Http\Controleur\SecondFacteurControleur;
+use OffreGen\Http\Controleur\SecuriteControleur;
 use OffreGen\Http\Controleur\RegistreControleur;
 use OffreGen\Http\Controleur\ReglagesCourrielsControleur;
 use OffreGen\Http\Arrivee;
@@ -69,6 +71,8 @@ return static function (Conteneur $c): array {
     $motDePasse = static fn (): MotDePasseControleur => new MotDePasseControleur($c);
     $admin = static fn (): AdminControleur => new AdminControleur($c);
     $demo = static fn (): DemoControleur => new DemoControleur($c);
+    $secondFacteur = static fn (): SecondFacteurControleur => new SecondFacteurControleur($c);
+    $securite = static fn (): SecuriteControleur => new SecuriteControleur($c);
 
     $routes = [
         // État pour la sonde d'exposition, après chaque déploiement (docs/DEPLOIEMENT.md). Lecture seule.
@@ -80,6 +84,15 @@ return static function (Conteneur $c): array {
         new Route('connexion', '/connexion', ['GET'], static fn (Request $r): Response => $connexion()->afficher($r), Route::PUBLIC),
         new Route('connexion_envoi', '/connexion', ['POST'], static fn (Request $r): Response => $connexion()->soumettre($r), Route::PUBLIC),
         new Route('deconnexion', '/deconnexion', ['POST'], static fn (Request $r): Response => $connexion()->deconnecter($r), Route::ARTISAN),
+        // Second facteur des comptes d'équipe (docs/plans/2026-12-02_second-facteur) : entre le mot de passe et la première
+        // page. Publiques, la session n'est pas encore ouverte ; chaque action exige l'attente posée par ouvrirSession.
+        new Route('connexion_code', '/connexion/code', ['GET'], static fn (Request $r): Response => $secondFacteur()->code($r), Route::PUBLIC),
+        new Route('connexion_code_verifier', '/connexion/code', ['POST'], static fn (Request $r): Response => $secondFacteur()->verifier($r), Route::PUBLIC),
+        new Route('connexion_secours', '/connexion/secours', ['GET'], static fn (Request $r): Response => $secondFacteur()->secours($r), Route::PUBLIC),
+        new Route('connexion_secours_verifier', '/connexion/secours', ['POST'], static fn (Request $r): Response => $secondFacteur()->verifierSecours($r), Route::PUBLIC),
+        new Route('connexion_installer', '/connexion/installer', ['GET'], static fn (Request $r): Response => $secondFacteur()->installer($r), Route::PUBLIC),
+        new Route('connexion_installer_confirmer', '/connexion/installer', ['POST'], static fn (Request $r): Response => $secondFacteur()->confirmerInstallation($r), Route::PUBLIC),
+        new Route('connexion_abandon', '/connexion/abandon', ['POST'], static fn (Request $r): Response => $secondFacteur()->abandonner($r), Route::PUBLIC),
         // Mot de passe oublié et lien d'accès d'un nouveau compte (P1, P3, A3, 2026-11-18). « oubli » avant {jeton}.
         new Route('mot_de_passe_oubli', '/mot-de-passe/oubli', ['GET'], static fn (Request $r): Response => $motDePasse()->oubli($r), Route::PUBLIC),
         new Route('mot_de_passe_demander', '/mot-de-passe/oubli', ['POST'], static fn (Request $r): Response => $motDePasse()->demander($r), Route::PUBLIC),
@@ -259,6 +272,10 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('admin_membre_enregistrer', '/admin/equipe/{id}', ['POST'], static fn (Request $r, array $p): Response => $admin()->membreEnregistrer($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_membre_acces', '/admin/equipe/{id}/acces', ['POST'], static fn (Request $r, array $p): Response => $admin()->membreAcces($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_membre_role', '/admin/equipe/{id}/role', ['POST'], static fn (Request $r, array $p): Response => $admin()->membreRole($r, $p), Route::ADMIN);
+    // Second facteur d'un membre et droit administrateur (docs/plans/2026-12-02_second-facteur, SPEC 7, 8 et 14).
+    $routes[] = new Route('admin_membre_second_facteur', '/admin/equipe/{id}/second-facteur', ['POST'], static fn (Request $r, array $p): Response => $admin()->membreSecondFacteur($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_membre_appareils', '/admin/equipe/{id}/appareils', ['POST'], static fn (Request $r, array $p): Response => $admin()->membreAppareils($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_membre_administrateur', '/admin/equipe/{id}/administrateur', ['POST'], static fn (Request $r, array $p): Response => $admin()->membreAdministrateur($r, $p), Route::ADMIN);
     // Démos (lot 5) : créées par l'équipe ; le prospect y entre par un lien, sans compte ni mot de passe.
     $routes[] = new Route('admin_demo_nouvelle', '/admin/demos/nouvelle', ['GET'], static fn (): Response => $admin()->demoNouvelle(), Route::EQUIPE);
     $routes[] = new Route('admin_demo_creer', '/admin/demos', ['POST'], static fn (Request $r): Response => $admin()->demoCreer($r), Route::EQUIPE);
@@ -276,6 +293,14 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('reglages_courriels_enregistrer', '/reglages/courriels', ['POST'], static fn (Request $r): Response => (new ReglagesCourrielsControleur($c))->enregistrer($r), Route::ARTISAN);
     $routes[] = new Route('admin_plus_nom', '/admin/plus/nom', ['POST'], static fn (Request $r): Response => $admin()->plusNom($r), Route::EQUIPE);
     $routes[] = new Route('admin_plus', '/admin/plus', ['GET'], static fn (): Response => $admin()->plus(), Route::EQUIPE);
+    // Rubrique « Sécurité » de chaque membre (second facteur, S1 A de Xavier, 2026-12-02).
+    $routes[] = new Route('admin_securite', '/admin/securite', ['GET'], static fn (Request $r): Response => $securite()->page($r), Route::EQUIPE);
+    $routes[] = new Route('admin_securite_codes', '/admin/securite/codes', ['GET'], static fn (Request $r): Response => $securite()->codes($r), Route::EQUIPE);
+    $routes[] = new Route('admin_securite_codes_regenerer', '/admin/securite/codes', ['POST'], static fn (Request $r): Response => $securite()->regenerer($r), Route::EQUIPE);
+    $routes[] = new Route('admin_securite_telephone', '/admin/securite/telephone', ['GET'], static fn (Request $r): Response => $securite()->telephone($r), Route::EQUIPE);
+    $routes[] = new Route('admin_securite_telephone_verifier', '/admin/securite/telephone', ['POST'], static fn (Request $r): Response => $securite()->verifierTelephone($r), Route::EQUIPE);
+    $routes[] = new Route('admin_securite_telephone_confirmer', '/admin/securite/telephone/nouveau', ['POST'], static fn (Request $r): Response => $securite()->confirmerTelephone($r), Route::EQUIPE);
+    $routes[] = new Route('admin_securite_appareils', '/admin/securite/appareils', ['POST'], static fn (Request $r): Response => $securite()->oublierAppareils($r), Route::EQUIPE);
     // L'arrivée d'un commercial (chantier onboarding, lot 8) : la bienvenue, le guide jusqu'à sa démo d'entraînement,
     // et le retour direct dans son espace (RetourEquipe ; 404 sans marque valable).
     $routes[] = new Route('admin_bienvenue', '/admin/bienvenue', ['GET'], static fn (Request $r): Response => $admin()->bienvenue($r), Route::EQUIPE);

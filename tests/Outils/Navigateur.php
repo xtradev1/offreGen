@@ -19,6 +19,8 @@ final class Navigateur
 {
     public readonly Session $session;
     private string $dernierePage = '';
+    /** @var array<string, string> les témoins posés par les réponses (appareil retenu du second facteur), renvoyés ensuite */
+    private array $temoins = [];
 
     public function __construct(public readonly Conteneur $c, private readonly string $ip = '127.0.0.1')
     {
@@ -72,11 +74,31 @@ final class Navigateur
         return $m[1];
     }
 
+    /** Le témoin que le navigateur renverra, comme le ferait le vrai (null s'il n'en a pas). */
+    public function temoin(string $nom): ?string
+    {
+        return $this->temoins[$nom] ?? null;
+    }
+
+    /** Vider les données du navigateur, ou en changer : les témoins partent, la session reste. */
+    public function oublierTemoins(): void
+    {
+        $this->temoins = [];
+    }
+
     private function envoyer(Request $requete): Response
     {
         $requete->setSession($this->session);
+        $requete->cookies->add($this->temoins);
         $reponse = $this->c->noyau()->traiter($requete);
         $this->dernierePage = (string) $reponse->getContent();
+        foreach ($reponse->headers->getCookies() as $temoin) {
+            if ($temoin->isCleared()) {
+                unset($this->temoins[$temoin->getName()]);
+            } else {
+                $this->temoins[$temoin->getName()] = (string) $temoin->getValue();
+            }
+        }
         return $reponse;
     }
 }

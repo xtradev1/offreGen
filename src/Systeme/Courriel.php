@@ -47,6 +47,33 @@ final readonly class Courriel
     }
 
     /**
+     * Un geste sur le second facteur d'un compte d'équipe (docs/plans/2026-12-02_second-facteur, SPEC 10 ; maquette,
+     * écran e10) : la personne l'apprend, et sait qui prévenir si ce n'était pas elle.
+     *
+     * @param string $geste une constante de Compte\AlertesSecondFacteur
+     * @param string $contact qui prévenir (CONTACT_ALERTE_SECURITE), ou « un administrateur de Dicta »
+     */
+    public static function secondFacteur(string $geste, \DateTimeInterface $quand, string $contact, string $lienSecurite, string $lienConnexion): self
+    {
+        // « le mardi 2 décembre à 10 h 00 » : se lit après « Depuis », « tirés », « retiré ».
+        $le = 'le ' . self::moment($quand);
+        [$sujet, $titre, $texte, $bouton, $lien] = match ($geste) {
+            'second_facteur_installe' => ['Code du téléphone installé sur votre compte', 'Code du téléphone installé', "Depuis $le, votre compte demande le code de votre téléphone en plus du mot de passe.", 'Voir la sécurité de mon compte', $lienSecurite],
+            'second_facteur_telephone' => ['Nouveau téléphone pour votre code', 'Nouveau téléphone enregistré', "Depuis $le, un nouveau téléphone donne les codes de votre compte. L'ancien ne sert plus.", 'Voir la sécurité de mon compte', $lienSecurite],
+            'second_facteur_secours' => ['Un code de secours a servi', 'Code de secours utilisé', "Un code de secours a servi sur votre compte $le. Il ne servira plus.", 'Voir la sécurité de mon compte', $lienSecurite],
+            'second_facteur_codes' => ['Nouveaux codes de secours', 'Codes de secours refaits', "Dix nouveaux codes de secours ont été tirés $le. Les anciens ne servent plus.", 'Voir la sécurité de mon compte', $lienSecurite],
+            'second_facteur_appareils' => ['Vos appareils retenus sont oubliés', 'Appareils oubliés', "Vos appareils retenus ont été oubliés $le. Chacun redemandera le code à la prochaine connexion.", 'Voir la sécurité de mon compte', $lienSecurite],
+            'second_facteur_reinitialise' => ['Votre second facteur a été remis à zéro', 'Second facteur remis à zéro', "Le code du téléphone de votre compte a été remis à zéro $le. À votre prochaine connexion, vous installerez de nouveau l'application.", 'Me connecter', $lienConnexion],
+            'second_facteur_dispense' => ['Votre compte entre sans code', 'Compte dispensé du code', "Depuis $le, votre compte entre avec le mot de passe seul, sans le code du téléphone.", 'Voir la sécurité de mon compte', $lienSecurite],
+            'second_facteur_soumis' => ['Le code du téléphone est de nouveau demandé', 'Code de nouveau demandé', "Depuis $le, votre compte demande de nouveau le code du téléphone.", 'Me connecter', $lienConnexion],
+            'droit_admin_donne' => ['Vous êtes administrateur', 'Droit administrateur donné', "Depuis $le, vous êtes administrateur. Vous voyez tout\u{00A0}: argent, équipe, tous les clients.", 'Me connecter', $lienConnexion],
+            'droit_admin_retire' => ['Votre droit administrateur est retiré', 'Droit administrateur retiré', "Votre droit administrateur a été retiré $le.", 'Me connecter', $lienConnexion],
+            default => throw new \InvalidArgumentException("Geste du second facteur inconnu\u{00A0}: $geste"),
+        };
+        return new self($sujet, $titre, $texte, $bouton, $lien, ["Si ce n'était pas vous, prévenez $contact tout de suite."]);
+    }
+
+    /**
      * Après un changement de mot de passe (réglages ou « Mot de passe oublié », Xavier, 2026-11-24) : la personne dont
      * le compte est volé l'apprend, et reprend la main par « Mot de passe oublié ».
      */

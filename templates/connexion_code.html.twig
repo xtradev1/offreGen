@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{% set sans_menu = true %}
+{# Second facteur, écran e3 de la maquette (C1 A : un seul champ). docs/plans/2026-12-02_second-facteur #}
+
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/connexion.css') }}">{% endblock %}
+{% block titre %}Code de vérification · {{ nom_application }}{% endblock %}
+{% block entete %}Code de vérification{% endblock %}
+
+{% block contenu %}
+  <picture><source srcset="{{ fichier('/img/dicta-logo-sombre.svg') }}" media="(prefers-color-scheme: dark)"><img class="accueil-marque" src="{{ fichier('/img/dicta-logo-clair.svg') }}" alt="" width="177" height="64"></picture>
+  {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% else %}<p>Ouvrez votre application de codes et tapez le code de <b>{{ nom_application }}</b>.</p>{% endif %}
+  <form id="code-2fa" method="post" action="/connexion/code">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    <div class="champ">
+      <label for="code">Code à 6 chiffres</label>
+      <input id="code" name="code" class="code-2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="000 000" required autofocus{% if erreur %} aria-invalid="true"{% endif %}>
+    </div>
+    <label class="case-2fa"><input type="checkbox" name="retenir" value="1"{% if retenir %} checked{% endif %}> Se souvenir de cet appareil 60 jours</label>
+  </form>
+  <p><a class="lien" href="/connexion/secours">Utiliser un code de secours</a></p>
+  <form method="post" action="/connexion/abandon" class="muted">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    Pas votre compte&nbsp;? <button class="lien" type="submit">Se déconnecter</button>
+  </form>
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar"><button class="btn primary" type="submit" form="code-2fa">Valider</button></div>
+{% endblock %}

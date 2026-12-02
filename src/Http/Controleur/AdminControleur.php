@@ -6,12 +6,15 @@ namespace OffreGen\Http\Controleur;
 
 use OffreGen\Catalogue\CatalogueFictif;
 use OffreGen\Compte\Activite;
+use OffreGen\Compte\AlertesSecondFacteur;
 use OffreGen\Compte\ArtisansEquipe;
+use OffreGen\Compte\Authentification;
 use OffreGen\Compte\DemandesAppel;
 use OffreGen\Compte\Demos;
 use OffreGen\Compte\Equipe;
 use OffreGen\Compte\LiensAcces;
 use OffreGen\Compte\QrLien;
+use OffreGen\Compte\ResultatConnexion;
 use OffreGen\Compte\Role;
 use OffreGen\Donnees\Dates;
 use OffreGen\Donnees\DepotAppels;
@@ -452,10 +455,79 @@ final class AdminControleur
         return $this->page('admin/membre_cree.html.twig', ['actif' => 'equipe', 'titre' => $membre['entreprise'], 'membre' => $membre, 'nouveau' => $resultat['nouveau'], 'lien' => $lien]);
     }
 
-    /** @param array<string, string> $p */
+    /**
+     * La fiche d'un membre. Celle d'un autre administrateur s'ouvre aussi, avec ses seuls gestes de sécurité (second
+     * facteur, docs/plans/2026-12-02_second-facteur/PLAN.md, lot 6) ; la sienne, jamais.
+     *
+     * @param array<string, string> $p
+     */
     public function membre(array $p, ?string $erreur = null, int $code = 200): Response
     {
-        return $this->pageEquipe($this->membreModifiable((int) $p['id']), $erreur, $code);
+        return $this->pageEquipe($this->membreSecurite((int) $p['id']), $erreur, $code);
+    }
+
+    /**
+     * « Réinitialiser son second facteur » (SPEC 8 ; M2 A de Xavier : un simple bouton, après le rappel d'appeler la
+     * personne) : clé, codes de secours et appareils effacés, sessions fermées ; elle réinstalle à sa connexion suivante.
+     *
+     * @param array<string, string> $p
+     */
+    public function membreSecondFacteur(Request $requete, array $p): Response
+    {
+        $membre = $this->membreSecurite((int) $p['id']);
+        $this->c->secondFacteur()->reinitialiser($membre['id']);
+        $this->c->alertesSecondFacteur()->prevenir(AlertesSecondFacteur::REMIS_A_ZERO, $membre['id'], $this->acteur());
+        Flash::dire($requete, 'info', "Second facteur de {$membre['entreprise']} remis à zéro{$this->nb()}: l'application se réinstallera à sa prochaine connexion.");
+        return new RedirectResponse("/admin/equipe/{$membre['id']}", 303);
+    }
+
+    /** @param array<string, string> $p */
+    public function membreAppareils(Request $requete, array $p): Response
+    {
+        $membre = $this->membreSecurite((int) $p['id']);
+        $this->c->secondFacteur()->oublierAppareils($membre['id']);
+        $this->c->alertesSecondFacteur()->prevenir(AlertesSecondFacteur::APPAREILS, $membre['id'], $this->acteur());
+        Flash::dire($requete, 'info', "Appareils de {$membre['entreprise']} oubliés{$this->nb()}: le code sera redemandé partout.");
+        return new RedirectResponse("/admin/equipe/{$membre['id']}", 303);
+    }
+
+    /**
+     * Donner ou retirer le droit administrateur (SPEC 14, demande de Xavier du 19.11) : le geste le plus puissant de
+     * l'application, confirmé par un code de l'application retapé, même sur un appareil retenu. Pas de code quand
+     * l'interrupteur est coupé ou que l'administrateur est dispensé : le mot de passe seul vaut alors partout.
+     *
+     * @param array<string, string> $p
+     */
+    public function membreAdministrateur(Request $requete, array $p): Response
+    {
+        $membre = $this->membreSecurite((int) $p['id']);
+        $droit = match ($requete->request->getString('droit')) {
+            'oui' => true,
+            'non' => false,
+            default => throw new PageIntrouvable(),
+        };
+        if (($membre['role'] === Role::Administrateur->value) === $droit) {
+            // Formulaire périmé ou envoyé deux fois : rien ne change, aucun courriel.
+            return new RedirectResponse("/admin/equipe/{$membre['id']}", 303);
+        }
+        if ($this->codeExige()) {
+            $moi = $this->acteur();
+            $sf = $this->c->secondFacteur();
+            $code = $requete->request->getString('code');
+            $resultat = $this->c->authentification()->essayerCode($requete, $moi, static fn (): bool => $sf->verifierCode($moi, $code));
+            if ($resultat === ResultatConnexion::TropDEssais) {
+                return $this->pageEquipe($membre, "Trop d'essais. Réessayez dans " . Authentification::FENETRE_MINUTES . ' minutes.', 429, true);
+            }
+            if ($resultat !== ResultatConnexion::Reussie) {
+                return $this->pageEquipe($membre, "Code incorrect{$this->nb()}: le droit administrateur n'a pas changé.", 422, true);
+            }
+        }
+        $this->c->artisans()->changerAdministrateur($membre['id'], $droit);
+        $this->c->alertesSecondFacteur()->prevenir($droit ? AlertesSecondFacteur::ADMIN_DONNE : AlertesSecondFacteur::ADMIN_RETIRE, $membre['id'], $this->acteur());
+        Flash::dire($requete, 'info', $droit ? "{$membre['entreprise']} est administrateur." : "{$membre['entreprise']} n'est plus administrateur.");
+        // Sans rôle d'équipe, le compte retiré n'est plus dans l'équipe : sa fiche n'existe plus.
+        $encore = $this->c->depotEquipe()->membre($membre['id']) !== null;
+        return new RedirectResponse($encore ? "/admin/equipe/{$membre['id']}" : '/admin/equipe', 303);
     }
 
     /** « Enregistrer » sur la fiche d'un membre : son rôle et les offres de son espace artisan.
@@ -519,6 +591,36 @@ final class AdminControleur
     }
 
     /**
+     * Un membre dont l'administrateur voit la fiche de sécurité : tout autre membre, administrateur compris ; jamais
+     * lui-même (il resterait peut-être sans administrateur, ou bloqué hors de son compte).
+     *
+     * @return Membre
+     */
+    private function membreSecurite(int $id): array
+    {
+        $membre = $this->c->depotEquipe()->membre($id);
+        if ($membre === null || $id === $this->acteur()) {
+            throw new PageIntrouvable();
+        }
+        return $membre;
+    }
+
+    /**
+     * Le code est-il redemandé pour donner le droit administrateur ? Non si l'interrupteur est coupé ou l'administrateur
+     * dispensé. Sans clé installée, il l'est quand même, et rien ne passe (revue du 2026-12-02).
+     */
+    private function codeExige(): bool
+    {
+        $sf = $this->c->secondFacteur();
+        return $sf->interrupteurAllume() && !$sf->dispense($this->acteur());
+    }
+
+    private function nb(): string
+    {
+        return "\u{00A0}";
+    }
+
+    /**
      * Un membre que l'administrateur peut modifier : ni lui-même, ni un autre administrateur.
      *
      * @return Membre
@@ -543,7 +645,7 @@ final class AdminControleur
      *
      * @param Membre|null $membre
      */
-    private function pageEquipe(?array $membre, ?string $erreur = null, int $code = 200): Response
+    private function pageEquipe(?array $membre, ?string $erreur = null, int $code = 200, bool $panneauDroit = false): Response
     {
         return $this->page('admin/equipe.html.twig', [
             'actif' => 'equipe',
@@ -552,6 +654,12 @@ final class AdminControleur
             'membre' => $membre,
             'moi' => $this->acteur(),
             'erreur' => $erreur,
+            'securite' => $membre === null ? null : [
+                'resume' => $this->c->secondFacteur()->resume($membre['id']),
+                'appareils' => count($this->c->secondFacteur()->appareils($membre['id'])),
+                'code_exige' => $this->codeExige(),
+                'panneau_droit' => $panneauDroit,
+            ],
         ], $code);
     }
 
