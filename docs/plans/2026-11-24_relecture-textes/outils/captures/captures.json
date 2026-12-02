@@ -1066,8 +1066,17 @@
    "Dicter",
    "Vérifier",
    null,
-   "Offre n° 2.pdf",
-   "Envoyer. Vous envoyez l'offre en PDF, à votre en-tête, depuis votre téléphone. La QR-facture se crée ensuite, depuis l'offre.",
+   "Dicta écrit",
+   "Salon",
+   "Rebouchage et ponçage des murs",
+   "30 m² × 9.00",
+   "3 × 10 m² = 30 m²",
+   "Peinture des murs, 2 couches Prendre 26.00",
+   "30 m² × 28.00",
+   "Prix dicté 26.00, catalogue 28.00",
+   "Peinture du plafond",
+   "20 m² × 22.00",
+   "Vérifier. Dicta compare chaque prix dicté à votre catalogue et vous montre l'écart. Vous confirmez ou vous corrigez.",
    "Rejouer",
    null,
    null,
@@ -1234,31 +1243,13 @@
    null,
    null,
    null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
-   null,
    null
   ],
   "note": "",
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 9555,
+   "hauteurPage": 8624,
    "decalage": 0,
    "hauteurVue": 985
   }
@@ -1276,7 +1267,7 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 9555,
+   "hauteurPage": 8624,
    "decalage": 984,
    "hauteurVue": 810
   }
@@ -1319,7 +1310,7 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 9555,
+   "hauteurPage": 8624,
    "decalage": 1794,
    "hauteurVue": 866
   }
@@ -1343,7 +1334,7 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 9555,
+   "hauteurPage": 8624,
    "decalage": 2660,
    "hauteurVue": 370
   }
@@ -1389,45 +1380,9 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 9555,
+   "hauteurPage": 8624,
    "decalage": 3029,
    "hauteurVue": 985
-  }
- },
- {
-  "id": "vente-dicter",
-  "section": "site",
-  "titre": "Dicter sa première offre",
-  "image": "vente-dicter.jpg",
-  "url": "",
-  "textes": [
-   "Décrivez les travaux comme à un collègue.",
-   "Aucune commande à apprendre.",
-   "Vous dites",
-   "Dicta écrit",
-   "« Offre pour Madame Lachat, à Delémont. »",
-   "Le client",
-   "Madame Lachat, Delémont",
-   "Dicta retrouve sa fiche ou vous propose de la créer.",
-   "« Salon. Trois murs de dix mètres carrés, rebouchage et ponçage. »",
-   "La pièce, la ligne et son calcul",
-   "Rebouchage et ponçage des murs",
-   "30 m² × 9.00",
-   "3 × 10 m² = 30 m²",
-   "« Le plafond, vingt mètres carrés, deux couches. »",
-   "La ligne de votre catalogue",
-   "Peinture des plafonds, 2 couches",
-   "20 m² × 32.00",
-   "Dites vos prix si vous les avez en tête. Sinon, Dicta prend les prix de votre catalogue.",
-   "Dicter ma première offre"
-  ],
-  "note": "",
-  "apercu": {
-   "fichier": "vente",
-   "largeur": 1280,
-   "hauteurPage": 9555,
-   "decalage": 4013,
-   "hauteurVue": 932
   }
  },
  {
@@ -1459,8 +1414,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 9555,
-   "decalage": 4945,
+   "hauteurPage": 8624,
+   "decalage": 4013,
    "hauteurVue": 872
   }
  },
@@ -1490,8 +1445,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 9555,
-   "decalage": 5816,
+   "hauteurPage": 8624,
+   "decalage": 4885,
    "hauteurVue": 860
   }
  },
@@ -1548,8 +1503,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 9555,
-   "decalage": 6676,
+   "hauteurPage": 8624,
+   "decalage": 5745,
    "hauteurVue": 1398
   }
  },
@@ -1586,8 +1541,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 9555,
-   "decalage": 8073,
+   "hauteurPage": 8624,
+   "decalage": 7142,
    "hauteurVue": 807
   }
  },
@@ -1612,8 +1567,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 9555,
-   "decalage": 8880,
+   "hauteurPage": 8624,
+   "decalage": 7949,
    "hauteurVue": 585
   }
  },
@@ -1633,8 +1588,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 9555,
-   "decalage": 9465,
+   "hauteurPage": 8624,
+   "decalage": 8533,
    "hauteurVue": 91
   }
  },

@@ -422,7 +422,7 @@ async function vente(navigateur, bureau) {
     await page.goto(VENTE + 'MAQUETTE-site-vente-a.html', { waitUntil: 'load' });
     await defiler(page);
     const parties = [['vente-haut', null, 'Haut de la page'], ['vente-video', '#video', 'La vidéo'], ['vente-fil', '#fil', 'Du chantier à la signature'],
-      ['vente-clients', '#clients', 'Ce que disent les clients'], ['vente-gain', '#gain', 'Le temps gagné'], ['vente-dicter', '#dicter', 'Dicter sa première offre'],
+      ['vente-clients', '#clients', 'Ce que disent les clients'], ['vente-gain', '#gain', 'Le temps gagné'],
       ['vente-image', '#image', 'Logo et couleurs'], ['vente-suisse', '#suisse', 'Vos données en Suisse'], ['vente-tarifs', '#tarifs', 'Tarifs'],
       ['vente-questions', '#questions', 'Questions'], ['vente-appel', '#appel', 'Rendez-vous'], ['vente-pied', 'body > footer, main ~ footer', 'Pied de page']];
     const vues = [];

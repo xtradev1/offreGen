@@ -12,27 +12,27 @@
 <link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/mise-en-route-prix.css"></head>
 <body data-compte="2">
         <div class="app">
-    <header class="bar">      <form class="vp-quitter" method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value=""><button class="back" type="submit" data-t="T304">Plus tard</button></form>
-  <h1 data-t="T487">Vos prix</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
+    <header class="bar">      <form class="vp-quitter" method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value=""><button class="back" type="submit" data-t="T295">Plus tard</button></form>
+  <h1 data-t="T477">Vos prix</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="/css/demo.css?v=0a863d2e76ba">
   <div class="ruban-demo" role="note">
-    <span data-t="T392"><b>Compte gratuit</b> · 1 offre utilisée</span>
-    <a class="btn" data-t="T298">Voir les formules</a>
+    <span data-t="T383"><b>Compte gratuit</b> · 1 offre utilisée</span>
+    <a class="btn" data-t="T289">Voir les formules</a>
   </div>
-<main class="screen vos-prix">      <p class="vp-avance" data-zone="avance"><span data-t="T488"><b>1</b> sur 1</span><progress class="vp-barre" value="0" max="1" aria-hidden="true"></progress></p>
+<main class="screen vos-prix">      <p class="vp-avance" data-zone="avance"><span data-t="T478"><b>1</b> sur 1</span><progress class="vp-barre" value="0" max="1" aria-hidden="true"></progress></p>
         <form class="vp-carte" method="post" action="/vos-prix/8" data-vos-prix="" data-dernier="">
       <input type="hidden" name="_csrf" value="">
-      <h2 class="vp-nom" data-zone="nom" aria-live="polite" data-t="T489">Peinture anti-moisissure</h2>
+      <h2 class="vp-nom" data-zone="nom" aria-live="polite" data-t="T479">Peinture anti-moisissure</h2>
       <label class="vp-prix"><span class="chf">CHF</span>
-        <input name="prix" value="" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0" aria-label="Prix de Peinture anti-moisissure" autofocus="" data-t="T494">
-        <span class="unite" data-zone="unite" data-t="T490">par m²</span></label>
+        <input name="prix" value="" inputmode="decimal" autocomplete="off" enterkeyhint="next" placeholder="0" aria-label="Prix de Peinture anti-moisissure" autofocus="" data-t="T484">
+        <span class="unite" data-zone="unite" data-t="T480">par m²</span></label>
       <div class="vp-gestes">
-        <button class="btn primary" type="submit" name="action" value="suivant" data-t="T337">Suivant</button>
-        <button class="btn" type="submit" name="action" value="passer" data-t="T491">Passer</button>
+        <button class="btn primary" type="submit" name="action" value="suivant" data-t="T328">Suivant</button>
+        <button class="btn" type="submit" name="action" value="passer" data-t="T481">Passer</button>
       </div>
       <div class="vp-sous" data-zone="sous">
               </div>
-      <div class="vp-haut" data-zone="haut"><span class="vp-cat" data-t="T492">Peinture intérieure</span><button class="vp-pas" type="submit" name="action" value="retirer" data-t="T493">Je ne fais pas ça</button></div>
+      <div class="vp-haut" data-zone="haut"><span class="vp-cat" data-t="T482">Peinture intérieure</span><button class="vp-pas" type="submit" name="action" value="retirer" data-t="T483">Je ne fais pas ça</button></div>
     </form>
   </main>
                             <div class="bas">

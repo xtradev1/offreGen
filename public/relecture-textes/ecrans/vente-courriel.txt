@@ -9,22 +9,22 @@
 <div class="cadre">
 <p class="note-maquette">Maquette&nbsp;: le courriel que le visiteur reçoit après «&nbsp;Recevoir mon offre&nbsp;», tel qu'il le lit dans sa messagerie.</p>
 <article class="message">
-<header class="entete"><h1 data-t="T273">Votre offre pour <span data-client="">Madame Lachat</span></h1>
-<dl><dt data-t="T274">De</dt><dd data-t="T275">Dicta, Xavier Freléchoz</dd><dt>À</dt><dd data-courriel="" data-t="T276">vous@exemple.ch</dd></dl></header>
+<header class="entete"><h1 data-t="T264">Votre offre pour <span data-client="">Madame Lachat</span></h1>
+<dl><dt data-t="T265">De</dt><dd data-t="T266">Dicta, Xavier Freléchoz</dd><dt>À</dt><dd data-courriel="" data-t="T267">vous@exemple.ch</dd></dl></header>
 <div class="corps">
-<p data-t="T277">Bonjour,</p>
-<p data-t="T278">Voici votre offre pour <span data-client="">Madame Lachat</span>, en PDF.</p>
-<div class="piece"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg><div data-t="T280"><b data-t="T279">Offre n°&nbsp;1, <span data-client="">Madame Lachat</span>.pdf</b><span>Pièce jointe, 1&nbsp;page</span></div></div>
+<p data-t="T268">Bonjour,</p>
+<p data-t="T269">Voici votre offre pour <span data-client="">Madame Lachat</span>, en PDF.</p>
+<div class="piece"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg><div data-t="T271"><b data-t="T270">Offre n°&nbsp;1, <span data-client="">Madame Lachat</span>.pdf</b><span>Pièce jointe, 1&nbsp;page</span></div></div>
 <div class="invite">
-<h2 data-titre="" data-t="T262">Mettez vos prix et votre logo.</h2>
-<p data-texte="" data-t="T281">Les prix de cette offre sont des prix d'exemple. Votre compte gratuit la reprend&nbsp;: vous y mettez vos prix et vous avez 5&nbsp;offres de plus.</p>
-<a class="btn" data-bouton="" data-t="T264">Créer mon compte gratuit</a>
-<p class="petit" data-t="T282">Un clic suffit&nbsp;: le compte s'ouvre avec votre adresse. Sans carte bancaire.</p>
+<h2 data-titre="" data-t="T253">Mettez vos prix et votre logo.</h2>
+<p data-texte="" data-t="T272">Les prix de cette offre sont des prix d'exemple. Votre compte gratuit la reprend&nbsp;: vous y mettez vos prix et vous avez 5&nbsp;offres de plus.</p>
+<a class="btn" data-bouton="" data-t="T255">Créer mon compte gratuit</a>
+<p class="petit" data-t="T273">Un clic suffit&nbsp;: le compte s'ouvre avec votre adresse. Sans carte bancaire.</p>
 </div>
-<p data-t="T283">Une question&nbsp;? Répondez simplement à ce courriel.</p>
-<p class="signe"><span data-t="T284">Xavier Freléchoz</span><span class="petit" data-t="T285">Dicta, Delémont</span></p>
+<p data-t="T274">Une question&nbsp;? Répondez simplement à ce courriel.</p>
+<p class="signe"><span data-t="T275">Xavier Freléchoz</span><span class="petit" data-t="T276">Dicta, Delémont</span></p>
 </div>
-<footer class="pied"><p data-t="T286">Vous recevez ce courriel parce que vous avez demandé cette offre sur le site de Dicta.</p></footer>
+<footer class="pied"><p data-t="T277">Vous recevez ce courriel parce que vous avez demandé cette offre sur le site de Dicta.</p></footer>
 </article>
 </div>
 

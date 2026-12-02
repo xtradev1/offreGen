@@ -129,6 +129,8 @@ du test, marqué « d'exemple » ; signalé une fois à Xavier, qui l'a demandé
 - 2026-12-02 (soir), site de vente : captures refaites sur la page A du jour (fil et calculette sur les images
   de Xavier, Madame Lachat partout, bande « Ce que disent les clients. » entre le fil et le compte, nouvelle
   capture `vente-clients`). 564 textes. Contrôle local : bande présente, Lachat 12 fois, Rochat 0, aucune erreur.
+- 2026-12-02 (soir), site de vente : « Décrivez les travaux comme à un collègue. » retirée de la page A
+  (Xavier : « ça enlève ») ; l'écran `vente-dicter` quitte la relecture. 554 textes, 51 écrans.
 
 ## Vidéo de mode d'emploi
 

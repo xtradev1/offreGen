@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Votre démo Dicta</title><link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/courriel-demo-retour.css"></head>
-<body class="rls-0"><div class="rl-objet">Objet&nbsp;: <b data-t="T508">Votre démo Dicta</b></div>
+<body class="rls-0"><div class="rl-objet">Objet&nbsp;: <b data-t="T498">Votre démo Dicta</b></div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="rls-1"><tbody><tr><td align="center" class="rls-2">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="rls-3">
 <tbody><tr><td bgcolor="#23272D" class="rls-4">
@@ -8,15 +8,15 @@
 <span class="rls-6">Dicta</span>
 </td></tr>
 <tr><td class="rls-7">
-<h1 data-t="T509" class="rls-8">Votre démo reste ouverte jusqu'au samedi 28 novembre à 18&nbsp;h&nbsp;00</h1>
-<p data-t="T510" class="rls-9">Pour y revenir, sur votre téléphone ou sur un ordinateur&nbsp;:</p>
+<h1 data-t="T499" class="rls-8">Votre démo reste ouverte jusqu'au samedi 28 novembre à 18&nbsp;h&nbsp;00</h1>
+<p data-t="T500" class="rls-9">Pour y revenir, sur votre téléphone ou sur un ordinateur&nbsp;:</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tbody><tr><td bgcolor="#23272D" align="center" class="rls-10">
-<a data-t="T511" class="rls-11">Revenir dans ma démo</a>
+<a data-t="T501" class="rls-11">Revenir dans ma démo</a>
 </td></tr></tbody></table>
 <div class="rls-12">&nbsp;</div>
-<p data-t="T512" class="rls-13">Ce lien ouvre votre démo sans mot de passe&nbsp;: gardez-le pour vous.</p>
-<p data-t="T513" class="rls-14">Vous n'avez pas essayé Dicta&nbsp;? Ignorez ce courriel.</p>
-<p class="rls-15"><b data-t="T514" class="rls-16">Julie Rossel</b><br>Dicta</p>
+<p data-t="T502" class="rls-13">Ce lien ouvre votre démo sans mot de passe&nbsp;: gardez-le pour vous.</p>
+<p data-t="T503" class="rls-14">Vous n'avez pas essayé Dicta&nbsp;? Ignorez ce courriel.</p>
+<p class="rls-15"><b data-t="T504" class="rls-16">Julie Rossel</b><br>Dicta</p>
 </td></tr>
 </tbody></table>
 </td></tr></tbody></table>

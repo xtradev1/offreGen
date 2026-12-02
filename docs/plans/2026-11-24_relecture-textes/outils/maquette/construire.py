@@ -26,7 +26,6 @@ PARTIES = [
         ('vente-fil', 'Du chantier à la signature', ''),
         ('vente-clients', 'Ce que disent les clients', 'Deux chiffres d’études, entre le fil et le compte.'),
         ('vente-gain', 'Le temps gagné', ''),
-        ('vente-dicter', 'Dicter sa première offre', ''),
         ('vente-image', 'Logo et couleurs', ''),
         ('vente-suisse', 'Vos données en Suisse', ''),
         ('vente-tarifs', 'Tarifs', 'Le témoignage est un exemple, inventé pour la maquette.'),
