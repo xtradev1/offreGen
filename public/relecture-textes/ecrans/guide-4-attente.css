@@ -1,3 +1,38 @@
 .rls-0 { --bas: 67px !important }
-.rls-1 { bottom: 315.141px !important }
-.rls-2 { left: 10px !important; top: 540.859px !important; width: 370px !important; height: 293.141px !important }
+.rls-1 { height: max(4px, 63%) !important }
+.rls-2 { height: max(4px, 42%) !important }
+.rls-3 { height: max(4px, 22%) !important }
+.rls-4 { height: max(4px, 14%) !important }
+.rls-5 { height: max(4px, 14%) !important }
+.rls-6 { height: max(4px, 12%) !important }
+.rls-7 { height: max(4px, 59%) !important }
+.rls-8 { height: max(4px, 32%) !important }
+.rls-9 { height: max(4px, 20%) !important }
+.rls-10 { height: max(4px, 16%) !important }
+.rls-11 { height: max(4px, 15%) !important }
+.rls-12 { height: max(4px, 100%) !important }
+.rls-13 { height: max(4px, 40%) !important }
+.rls-14 { height: max(4px, 21%) !important }
+.rls-15 { height: max(4px, 17%) !important }
+.rls-16 { height: max(4px, 14%) !important }
+.rls-17 { height: max(4px, 17%) !important }
+.rls-18 { height: max(4px, 58%) !important }
+.rls-19 { height: max(4px, 30%) !important }
+.rls-20 { height: max(4px, 18%) !important }
+.rls-21 { height: max(4px, 16%) !important }
+.rls-22 { height: max(4px, 13%) !important }
+.rls-23 { height: max(4px, 100%) !important }
+.rls-24 { height: max(4px, 38%) !important }
+.rls-25 { height: max(4px, 24%) !important }
+.rls-26 { height: max(4px, 15%) !important }
+.rls-27 { height: max(4px, 16%) !important }
+.rls-28 { height: max(4px, 17%) !important }
+.rls-29 { height: max(4px, 59%) !important }
+.rls-30 { height: max(4px, 27%) !important }
+.rls-31 { height: max(4px, 18%) !important }
+.rls-32 { height: max(4px, 14%) !important }
+.rls-33 { height: max(4px, 13%) !important }
+.rls-34 { height: max(4px, 100%) !important }
+.rls-35 { --p: 1.000 !important }
+.rls-36 { top: 463.75px !important }
+.rls-37 { left: 10px !important; top: 277.75px !important; width: 370px !important; height: 174px !important }

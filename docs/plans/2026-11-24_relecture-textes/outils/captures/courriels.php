@@ -14,6 +14,7 @@ $site = 'http://localhost:8010';
 $app = 'Dicta';
 $lien = 'http://localhost:8010/lien-d-exemple';
 
+$textes = OffreGen\Http\Conteneur::depuisEnvironnement('/home/xavie/offreGen-relecture')->textes();
 $liste = [
     ['acces', 'Compte ouvert : choisir son mot de passe', new Courriel(
         "Votre accès à $app",
@@ -48,6 +49,15 @@ $liste = [
     ['offre-prete', 'L’offre dictée est prête', Courriel::offrePrete($lien)],
     ['dictee-longue', 'Dictée trop longue', Courriel::dicteeEchouee($quand, $lien, 15)],
     ['dictee-echec', 'Dictée qui n’a pas pu être traitée', Courriel::dicteeEchouee($quand, $lien)],
+    ['bienvenue', 'Bienvenue : le compte gratuit est ouvert', OffreGen\Compte\BienvenueGratuite::courrielCreation($textes, $lien, 5, 'Julie Rossel', 'julie.rossel@exemple.ch')],
+    ['premiere-offre', 'La première offre, et le mot de passe à choisir', OffreGen\Compte\BienvenueGratuite::courrielPremiereOffre($textes, $lien, true, 'Rafraîchissement du séjour', "CHF\u{00A0}3’106.80", 4, 'Julie Rossel', 'julie.rossel@exemple.ch')],
+    ['premiere-offre-vue', 'La première offre, compte déjà ouvert', OffreGen\Compte\BienvenueGratuite::courrielPremiereOffre($textes, $lien, false, 'Rafraîchissement du séjour', "CHF\u{00A0}3’106.80", 4, null, 'xavier@exemple.ch')],
+    ['offres-a-suivre', 'Les offres à relancer (lundi et mercredi)', Courriel::offresASuivre(
+        [['titre' => 'Rafraîchissement du séjour', 'montant' => 310680, 'qui' => 'Famille Exemple', 'etat' => 'Envoyée il y a 9 jours, sans réponse.'],
+         ['titre' => 'Façade de la maison', 'montant' => 849665, 'qui' => 'Monsieur Modèle', 'etat' => 'Relancée il y a 7 jours, sans réponse.']],
+        [['titre' => 'Cuisine', 'montant' => 128000, 'qui' => 'Madame Exemple', 'etat' => 'Classée sans réponse.']],
+        $lien,
+    )],
 ];
 
 $sortie = [];

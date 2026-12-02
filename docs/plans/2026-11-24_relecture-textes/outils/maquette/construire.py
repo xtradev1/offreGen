@@ -20,52 +20,69 @@ KIT = Path.home() / '.claude/skills/maquette'
 NB = ' '
 
 PARTIES = [
-    ('site', 'Le site dicta.ch', 'La page qu’un artisan découvre avant d’essayer Dicta.', [
-        ('site-haut', 'Haut de la page', 'Le premier écran : le menu, la promesse, l’animation « Dicter, vérifier, envoyer ».'),
-        ('site-produit', 'Ce que Dicta fait pour vous', ''),
-        ('site-image', 'Exemple de dictée et d’offre', ''),
-        ('site-suisse', 'Fait en Suisse', ''),
-        ('site-essai', 'Demander un essai', 'Le visiteur laisse son courriel pour être recontacté.'),
-        ('site-demande-recue', 'Demande d’essai reçue', 'Après l’envoi du courriel.'),
-        ('site-demande-invalide', 'Courriel refusé', 'Le courriel tapé n’a pas la forme d’une adresse.'),
-        ('site-demande-trop', 'Trop de demandes', 'Le même visiteur a envoyé trop de demandes dans la journée.'),
-        ('site-pied', 'Pied de page', ''),
+    ('site', 'Le site de vente', 'La nouvelle page de vente de Dicta (maquette A, pas encore en ligne) : un artisan la découvre, essaie une dictée sans compte et reçoit son offre en PDF.', [
+        ('vente-haut', 'Haut de la page', 'Le premier écran : le bandeau, le menu, la promesse.'),
+        ('vente-video', 'La vidéo', 'L’affiche de la vidéo de présentation. La vidéo elle-même n’est pas dans la relecture.'),
+        ('vente-fil', 'Du chantier à la signature', ''),
+        ('vente-gain', 'Le temps gagné', ''),
+        ('vente-dicter', 'Dicter sa première offre', ''),
+        ('vente-image', 'Logo et couleurs', ''),
+        ('vente-suisse', 'Vos données en Suisse', ''),
+        ('vente-tarifs', 'Tarifs', 'Le témoignage est un exemple, inventé pour la maquette.'),
+        ('vente-questions', 'Questions', ''),
+        ('vente-appel', 'Rendez-vous', ''),
+        ('vente-pied', 'Pied de page', ''),
+        ('vente-essai-dicter', 'Essai, étape 1 : dicter', 'Le visiteur touche « Dicter ma première offre ».'),
+        ('vente-essai-metier', 'Essai, étape 2 : le métier', 'Après « J’ai fini ».'),
+        ('vente-essai-attente', 'Essai : l’offre se prépare', ''),
+        ('vente-essai-offre', 'Essai, étape 3 : vérifier', 'L’offre d’essai : les prix se corrigent ligne par ligne.'),
+        ('vente-essai-pdf', 'Essai, étape 4 : recevoir', 'Le PDF de l’offre et le courriel pour la recevoir.'),
+        ('vente-essai-envoye', 'Essai : l’offre est envoyée', 'Après « Recevoir mon offre ».'),
+        ('vente-essai-limite', 'Essai : dictées du jour épuisées', 'À la troisième dictée du jour dans le même navigateur.'),
+        ('vente-courriel', 'Le courriel qui apporte l’offre', ''),
     ]),
-    ('demo', 'La démo et son guide', 'Le commercial crée une démo pendant le rendez-vous. L’artisan l’ouvre sur son téléphone, puis un guide lui montre quoi toucher.', [
-        ('demo-entrer', 'Entrer dans la démo', 'L’artisan a scanné le code QR du commercial.'),
-        ('guide-1-micro', 'Guide, étape 1 : le micro', 'Première ouverture de la démo. La bulle désigne le micro.'),
+    ('demo', 'Le compte gratuit et son guide', 'Le commercial prépare un compte gratuit pendant le rendez-vous. L’artisan scanne le code QR, crée son compte sur son téléphone, puis un guide lui montre quoi toucher.', [
+        ('compte-entrer', 'Créer son compte gratuit', 'L’artisan a scanné le code QR du commercial.'),
+        ('compte-mot-de-passe', 'Créer son mot de passe', 'Juste après la création du compte.'),
+        ('guide-1-micro', 'Guide, étape 1 : le micro', 'Première ouverture du compte. La bulle désigne le micro.'),
         ('guide-2-conseils', 'Guide, étape 2 : avant de dicter', 'Après le premier toucher sur le micro.'),
         ('guide-3-terminer', 'Guide, étape 3 : pendant la dictée', ''),
-        ('guide-4-attente', 'Guide, étape 4 : l’offre se prépare', 'Après « Terminer et créer l’offre ».'),
+        ('guide-4-attente', 'Guide, étape 4 : l’offre se prépare', 'Après « Terminer ».'),
         ('guide-5-reperes', 'Guide, étape 5 : relire l’offre', 'L’offre dictée est prête et l’artisan l’ouvre.'),
-        ('avant-envoi', 'Avant l’envoi', 'L’artisan envoie une offre alors que le nom de son entreprise est encore celui de la démo.'),
-        ('demo-fenetre-2-jours', 'La démo se termine dans 2 jours', 'Une fenêtre à l’ouverture de l’application.'),
-        ('demo-fenetre-demain', 'La démo se termine demain', ''),
-        ('demo-terminee', 'Démo terminée', 'À la première ouverture après la fin de la démo.'),
-        ('demo-perimee', 'Lien de démo périmé', 'Le lien du code QR a déjà servi ou a plus d’une heure.'),
+        ('avant-envoi', 'Avant l’envoi', 'L’artisan envoie une offre alors que les données de son entreprise manquent.'),
+        ('compte-accueil', 'Mes offres, compte gratuit', 'Le ruban du haut compte les offres gratuites restantes.'),
+        ('compte-formules', 'Les formules', 'Ouvert par « Voir les formules ».'),
+        ('compte-fin-gratuite', 'Dernière offre gratuite', 'À l’ouverture d’une offre, quand les offres gratuites sont épuisées. Une seule fois.'),
+        ('compte-formules-epuise', 'Les formules, offres épuisées', ''),
+        ('demo-perimee', 'Lien périmé', 'Le lien du code QR a déjà servi ou a plus d’une heure.'),
     ]),
-    ('essai', 'Passage à l’essai et mise en route', 'L’artisan garde son compte et ses offres, et commence un mois gratuit. Quatre écrans l’aident à régler son entreprise.', [
-        ('essai-passer', 'Passer à l’essai', 'Ouvert par le bouton « Passer à l’essai » du bandeau de la démo.'),
-        ('essai-mot-de-passe', 'Choisir son mot de passe', 'Juste après le passage à l’essai.'),
-        ('mise-en-route-entreprise', 'Mise en route, étape 1 : votre entreprise', ''),
-        ('mise-en-route-tva', 'Mise en route, étape 2 : la TVA', ''),
+    ('essai', 'La mise en route', 'Cinq étapes pour régler l’entreprise, ouvertes depuis le ruban ou les réglages.', [
+        ('mise-en-route-entreprise', 'Mise en route, étape 1 : votre entreprise', 'L’entreprise se cherche au registre du commerce.'),
+        ('mise-en-route-joindre', 'Mise en route, étape 2 : pour vous joindre', ''),
         ('mise-en-route-logo', 'Mise en route, étape 3 : votre logo', ''),
         ('mise-en-route-marque', 'Mise en route, étape 4 : modèle et couleur', 'Les noms des douze modèles de document font partie des textes.'),
-        ('mise-en-route-prix', 'Mise en route, étape 5 : vos prix', ''),
+        ('mise-en-route-catalogue', 'Mise en route, étape 5 : votre catalogue', ''),
+        ('mise-en-route-prix', 'Vos prix', 'Ouvert par « Mettre mes prix ».'),
     ]),
     ('courriels', 'Les courriels', 'Les courriels que l’artisan reçoit. Sous chaque capture : l’objet, puis chaque partie du courriel.', [
         ('courriel-acces', 'Compte ouvert : choisir son mot de passe', ''),
         ('courriel-oubli', 'Mot de passe oublié', ''),
         ('courriel-mot-de-passe-change', 'Mot de passe changé', ''),
-        ('courriel-demo-retour', 'Le lien pour revenir dans la démo', 'Envoyé à la première entrée dans la démo.'),
+        ('courriel-demo-retour', 'Le lien pour revenir dans la démo', 'Envoyé à l’entrée dans une démo (démos créées avant le compte gratuit).'),
         ('courriel-rappel-2-jours', 'Rappel : la démo se termine dans 2 jours', ''),
         ('courriel-rappel-dernier', 'Dernier rappel, 12 heures avant la fin', ''),
         ('courriel-offre-prete', 'L’offre dictée est prête', 'Quand l’artisan a quitté l’écran pendant la préparation.'),
         ('courriel-dictee-longue', 'Dictée trop longue', ''),
         ('courriel-dictee-echec', 'Dictée qui n’a pas pu être traitée', ''),
+        ('courriel-bienvenue', 'Bienvenue : le compte gratuit est ouvert', 'Envoyé à la création du compte gratuit.'),
+        ('courriel-premiere-offre', 'La première offre, et le mot de passe à choisir', ''),
+        ('courriel-premiere-offre-vue', 'La première offre, compte déjà ouvert', ''),
+        ('courriel-offres-a-suivre', 'Les offres à relancer', 'Le lundi et le mercredi.'),
     ]),
 ]
-LARGES = {'site-haut', 'site-produit', 'site-image', 'site-suisse', 'site-essai', 'site-pied'}
+LARGES = {'vente-haut', 'vente-video', 'vente-fil', 'vente-gain', 'vente-dicter', 'vente-image', 'vente-suisse',
+          'vente-tarifs', 'vente-questions', 'vente-appel', 'vente-pied', 'vente-essai-dicter', 'vente-essai-metier', 'vente-essai-attente',
+          'vente-essai-offre', 'vente-essai-pdf', 'vente-essai-envoye', 'vente-essai-limite'}
 
 
 def typo(t: str) -> str:
@@ -125,6 +142,8 @@ def donnees(images: str, ecrans) -> str:
 def relier(html: str) -> str:
     """Les marques de capture deviennent les numéros des textes ; une marque sans texte retenu disparaît."""
     html = re.sub(r' data-rl="([^"]+)"', lambda m: f' data-t="{marques[m.group(1)]}"' if m.group(1) in marques else '', html)
+    # Les liens d'une copie ne se cliquent pas (commun.css) : leur adresse, parfois vers un autre site, disparaît.
+    html = re.sub(r'(<a\b[^>]*?)\shref="[^"]*"', r'\1', html)
     # Un attribut style vide reste un style en ligne pour la CSP : chaque cadre le signalerait.
     # Un lien blob: ou data: (enregistrement gardé dans un fichier) ne mène nulle part dans la copie.
     html = re.sub(r' (?:href|src)="(?:blob|data):[^"]*"', '', html)
@@ -145,7 +164,9 @@ for f in (CAPTURES / 'img').glob('*.jpg'):
 # Les copies figées des écrans, pour l'aperçu en direct : HTML en .txt (le site ne sert pas de .html statique).
 (pub / 'ecrans').mkdir()
 for f in (CAPTURES / 'ecrans').iterdir():
-    if f.suffix == '.txt':
+    if f.is_dir():
+        shutil.copytree(f, pub / 'ecrans' / f.name)
+    elif f.suffix == '.txt':
         (pub / 'ecrans' / f.name).write_text(relier(f.read_text(encoding='utf-8')), encoding='utf-8', newline='\n')
     else:
         shutil.copy(f, pub / 'ecrans' / f.name)

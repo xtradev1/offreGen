@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr-CH" class="rls-0"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/css/mise-en-route.css?v=28cd7618d428">  <title>Pour vous joindre · Dicta</title>
+  <meta name="theme-color" content="#23272D">
+  
+  
+  <link rel="stylesheet" href="/css/app.css?v=0fbccccb9dd4">
+    
+<link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/mise-en-route-joindre.css"></head>
+<body data-compte="2">
+        <div class="app">
+    <header class="bar"><h1 data-t="T383">Bienvenue</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
+      <link rel="stylesheet" href="/css/demo.css?v=0a863d2e76ba">
+  <div class="ruban-demo" role="note">
+    <span data-t="T375"><b>Compte gratuit</b> · 1 offre utilisée</span>
+    <a class="btn" data-t="T281">Voir les formules</a>
+  </div>
+<main class="screen gris">          <form id="plus-tard" method="post" action="/bienvenue/passer" hidden=""><input type="hidden" name="_csrf" value=""></form>
+<div class="progression" aria-hidden="true"><i class="fait"></i><i class="fait"></i><i></i><i></i><i></i></div>
+<p class="muted petit" data-t="T389">Étape 2 sur 5</p>
+<h2 class="etape-titre" data-t="T390">Pour vous joindre</h2>
+<p class="etape-sous" data-t="T391">Ces coordonnées figurent sur vos offres.</p>
+      <form id="reglages" class="etape-joindre" method="post" action="/bienvenue/joindre">
+    <input type="hidden" name="_csrf" value="">
+    <input type="hidden" name="retour" value="">
+            <div class="card">
+  <div class="champ">
+    <label for="telephone" data-t="T392">Téléphone</label>
+    <input id="telephone" name="telephone" value="" inputmode="tel" autocomplete="tel" aria-describedby="err-telephone">
+    <span class="err" id="err-telephone" data-erreur="telephone" hidden=""></span>
+  </div>
+  <div class="champ">
+    <label for="courriel_contact" data-t="T393">Courriel pour vos clients</label>
+    <input id="courriel_contact" name="courriel_contact" type="email" value="" inputmode="email" autocomplete="email" aria-describedby="err-courriel_contact">
+    <span class="err" id="err-courriel_contact" data-erreur="courriel_contact" hidden=""></span>
+  </div>
+  <div class="champ">
+    <label for="contact_nom" data-t="T394">Personne de contact</label>
+    <input id="contact_nom" name="contact_nom" value="" maxlength="120" autocomplete="name" aria-describedby="err-contact_nom">
+    <span class="err" id="err-contact_nom" data-erreur="contact_nom" hidden=""></span>
+  </div>
+</div>
+<div class="card">
+  <fieldset class="groupe choix">
+  <legend data-t="T395">TVA</legend>  <div class="puces deux">
+    <label class="puce" data-t="T396"><input type="radio" name="tva" value="0">Non assujetti</label><label class="puce"><input type="radio" name="tva" value="810">8,1&nbsp;%</label><label class="puce"><input type="radio" name="tva" value="260">2,6&nbsp;%</label><label class="puce"><input type="radio" name="tva" value="380">3,8&nbsp;%</label>  </div>
+  </fieldset>
+  <div class="champ si-taux">
+    <label for="ide">Numéro de TVA</label>
+    <input id="ide" name="ide" value="" autocomplete="off" placeholder="CHE-123.456.789 TVA" aria-describedby="err-ide">
+    <span class="err" id="err-ide" data-erreur="ide" hidden=""></span>
+  </div>
+</div>
+  </form>
+  </main>
+                            <div class="bas">
+        <div class="actionbar">
+                        <button class="btn" type="submit" form="plus-tard" data-t="T287">Plus tard</button>
+        <button class="btn primary" type="submit" form="reglages" data-t="T397">Continuer</button>
+            </div>
+                </div>
+  </div>
+
+
+</body></html>

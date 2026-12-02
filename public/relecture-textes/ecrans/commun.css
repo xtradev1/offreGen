@@ -6,3 +6,7 @@ html::-webkit-scrollbar { display: none; }
 .rl-change { background-color: #FFE58A !important; color: #23272D !important; border-radius: 3px; }
 .rl-actif { outline: 3px solid #B24A25 !important; outline-offset: 3px; border-radius: 3px; }
 @media (prefers-reduced-motion: reduce) { [data-t] { transition: none; } }
+/* Une fenêtre ouverte par showModal vit dans une couche à part que la copie ne reproduit pas : sans elle, le navigateur
+   la pose à sa place dans la page, tout en bas. On la remet au centre, sur le voile sombre de l'original. */
+dialog[open] { position: fixed !important; inset: 0 !important; margin: auto !important; z-index: 2147483000 !important; }
+body:has(> dialog[open])::after { content: ""; position: fixed; inset: 0; background: rgba(35, 39, 45, .74); z-index: 2147482999; }

@@ -69,6 +69,30 @@ Une première version (2 186 textes extraits du code, page claude.ai) a été re
    fichiers, les copies des écrans et la maquette locale (sans aperçu en direct : un fichier ouvert du disque ne
    peut pas lire les copies).
 
+## Mise à jour du 2026-12-02
+
+Demande de Xavier : vérifier que les écrans n'ont pas changé, afficher le dernier écran de vente, puis tous les autres.
+Puis : « fais la maquette A et avec le témoignage » (le témoignage inventé de « David R. » est donc visible sur la page
+du test, marqué « d'exemple » ; signalé une fois à Xavier, qui l'a demandé ainsi).
+
+- Site de vente : la maquette A (`~/offreGen-site-vente`, non commitée, `MAQUETTE-site-vente-a.html` du 01.12) remplace
+  la page de présentation en service. 11 sections (« Ce que Dicta fait » est masquée dans la maquette depuis le 01.12),
+  le volet d'essai en 7 étapes, le courriel qui apporte l'offre. Les notes « Maquette : … » ne sont pas à relire.
+- Écrans changés depuis le 25.11, relevés en comparant les textes capturés :
+  - la démo donnée par un commercial est devenue le compte gratuit (lots 13 à 15) : création du compte, mot de passe,
+    ruban « N offres restantes », « Voir les formules », formules, dernière offre gratuite, formules épuisées ;
+  - retirés : passer à l'essai, fin de démo, fenêtres « se termine demain / dans 2 jours », mot de passe après passage ;
+  - guide : écran d'enregistrement refait (« Conseil 1 sur 3 », « Pause », « Terminer »), « Mettre en arrière-plan » ;
+  - avant l'envoi : « Votre entreprise d'abord » remplace « Votre offre porte encore… » ;
+  - mise en route en cinq étapes : entreprise par le registre du commerce, pour vous joindre, logo, modèle et couleur,
+    catalogue ;
+  - courriels : 9 inchangés ; nouveaux : bienvenue du compte gratuit, première offre (deux variantes), offres à suivre.
+- 51 écrans, 547 textes numérotés, tous reliés à leur aperçu en direct.
+- Outils : `tout.js vente` refait la seule partie du site de vente ; le lien du code QR s'obtient par
+  `outils/captures/_lien.php` (il n'est plus écrit sur la page). Les copies ne gardent ni l'adresse de leurs liens ni la
+  source des vidéos ; une fenêtre ouverte par `showModal` y est reposée au centre (`ecrans-commun.css`).
+- Les numéros des textes ont changé : une relecture commencée avant le 02.12 ne se retrouve pas.
+
 ## Vidéo de mode d'emploi
 
 - 2026-11-26, à la demande de Xavier : 1 min 32, sans son, sous-titrée, enregistrée sur la page du test par

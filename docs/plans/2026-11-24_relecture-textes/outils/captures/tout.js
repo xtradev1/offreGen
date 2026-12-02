@@ -19,10 +19,10 @@ const IMG = path.join(ICI, 'img');
 const ECRANS = path.join(ICI, 'ecrans');
 // Adresse des copies figées sur le site : leurs images de canevas y sont lues.
 const ECRANS_WEB = '/relecture-textes/ecrans/';
-// « node tout.js courriels » : seulement les courriels, fusionnés aux captures déjà faites.
-const SEULEMENT_COURRIELS = process.argv[2] === 'courriels';
+// « node tout.js courriels » ou « node tout.js vente » : seulement cette partie, fusionnée aux captures déjà faites.
+const PARTIE = ['courriels', 'vente'].includes(process.argv[2]) ? process.argv[2] : null;
 for (const d of [IMG, ECRANS]) {
-  if (!SEULEMENT_COURRIELS) fs.rmSync(d, { recursive: true, force: true });
+  if (!PARTIE) fs.rmSync(d, { recursive: true, force: true });
   fs.mkdirSync(d, { recursive: true });
 }
 const captures = [];
@@ -152,6 +152,7 @@ async function instantane(page, fichier) {
     copie.querySelectorAll('style').forEach((s) => { regles.push(s.textContent); s.remove(); });
     copie.querySelectorAll('script, noscript, link[rel=manifest], link[rel=modulepreload], link[rel=preload], link[rel=icon], link[rel=apple-touch-icon], meta[http-equiv]').forEach((e) => e.remove());
     copie.querySelectorAll('input[name=_csrf]').forEach((e) => e.setAttribute('value', ''));
+    copie.querySelectorAll('video').forEach((v) => { v.removeAttribute('src'); v.querySelectorAll('source').forEach((x) => x.remove()); });
     copie.querySelectorAll('[href^="blob:"], [src^="blob:"], [href^="data:"], [src^="data:"]').forEach((e) => { e.removeAttribute('href'); e.removeAttribute('src'); });
     copie.querySelectorAll('*').forEach((e) => [...e.attributes].forEach((a) => { if (/^on/i.test(a.name)) e.removeAttribute(a.name); }));
     const tete = copie.querySelector('head') || copie.insertBefore(document.createElement('head'), copie.firstChild);
@@ -170,9 +171,12 @@ async function instantane(page, fichier) {
       hauteurPage: Math.max(document.documentElement.scrollHeight, innerHeight),
     };
   }, { fichier, ECRANS_WEB });
-  const html = r.html.split('http://localhost:8010').join('');
+  // Maquette du site de vente, ouverte du disque : ses chemins deviennent ceux du site de test.
+  const chemins = (t) => t.split('http://localhost:8010').join('').split('../../../public/').join('/')
+    .split('MAQUETTE-site-vente-img/').join(ECRANS_WEB + 'vente-img/');
+  const html = chemins(r.html);
   fs.writeFileSync(path.join(ECRANS, fichier + '.txt'), html);
-  fs.writeFileSync(path.join(ECRANS, fichier + '.css'), r.css + '\n');
+  fs.writeFileSync(path.join(ECRANS, fichier + '.css'), chemins(r.css) + '\n');
   r.canevas.forEach((d, k) => fs.writeFileSync(path.join(ECRANS, `${fichier}-c${k}.png`), Buffer.from(d.split(',')[1], 'base64')));
   return { largeur: r.largeur, hauteurVue: r.hauteurVue, hauteurPage: r.hauteurPage };
 }
@@ -213,94 +217,51 @@ async function defiler(page, pas = 500, attente = 300) {
   const telephone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'fr-CH', timezoneId: 'Europe/Zurich' };
   const bureau = { viewport: { width: 1280, height: 860 }, deviceScaleFactor: 0.7, locale: 'fr-CH', timezoneId: 'Europe/Zurich' };
 
-  if (!SEULEMENT_COURRIELS) await parcours(navigateur, telephone, bureau);
-  await courriels(navigateur);
+  if (!PARTIE) await parcours(navigateur, telephone, bureau);
+  if (PARTIE === 'vente') await vente(navigateur, bureau);
+  if (PARTIE !== 'vente') await courriels(navigateur);
   await navigateur.close();
-  const anciens = SEULEMENT_COURRIELS ? JSON.parse(fs.readFileSync(path.join(ICI, 'captures.json'), 'utf8')).filter((c) => c.section !== 'courriels') : [];
+  const garde = PARTIE === 'courriels' ? (c) => c.section !== 'courriels' : (c) => !c.id.startsWith('vente');
+  const anciens = PARTIE ? JSON.parse(fs.readFileSync(path.join(ICI, 'captures.json'), 'utf8')).filter(garde) : [];
   fs.writeFileSync(path.join(ICI, 'captures.json'), JSON.stringify(anciens.concat(captures), null, 1));
   journal('fini', captures.length, 'captures');
 })();
 
 async function parcours(navigateur, telephone, bureau) {
-  // ---------- 1. Le site : une seule copie figée, une vue par section ----------
-  await etape('site', async () => {
-    const ctx = await navigateur.newContext(bureau);
-    const page = await ctx.newPage();
-    await page.goto(BASE + '/');
-    await defiler(page);
-    const parties = [['site-haut', null, 'Haut de la page'], ['site-produit', '#produit', 'Ce que Dicta fait'], ['site-image', '#image', 'Exemple de dictée et d’offre'],
-      ['site-suisse', '#suisse', 'Fait en Suisse'], ['site-essai', '#essai', 'Demander un essai'], ['site-pied', 'footer', 'Pied de page']];
-    const vues = [];
-    for (const [id, sel, titre] of parties) {
-      const textes = await textesVisibles(page, sel, id);
-      let rect;
-      if (sel === null) {
-        rect = await page.evaluate(() => ({ top: 0, height: document.querySelector('#produit').getBoundingClientRect().top + scrollY }));
-        await page.evaluate(() => window.scrollTo(0, 0));
-        await page.screenshot({ path: path.join(IMG, id + '.jpg'), type: 'jpeg', quality: 72, clip: { x: 0, y: 0, width: 1280, height: Math.ceil(rect.height) } });
-      } else {
-        const el = page.locator(sel).first();
-        await el.scrollIntoViewIfNeeded();
-        await page.waitForTimeout(400);
-        rect = await el.evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top + scrollY, height: r.height }; });
-        await el.screenshot({ path: path.join(IMG, id + '.jpg'), type: 'jpeg', quality: 72 });
-      }
-      vues.push({ id, titre, textes, rect });
-    }
-    // Le haut de page garde les textes qu'aucune section ne porte.
-    const ailleurs = new Set(vues.slice(1).flatMap((v) => v.textes));
-    const haut = vues[0];
-    haut.textes = haut.textes.map((t) => (ailleurs.has(t) ? null : t));
-    await page.evaluate(() => window.scrollTo(0, 0));
-    const m = await instantane(page, 'site');
-    for (const v of vues) {
-      captures.push({ id: v.id, section: 'site', titre: v.titre, image: v.id + '.jpg', url: '/', textes: v.textes, note: '',
-        apercu: { fichier: 'site', largeur: m.largeur, hauteurPage: m.hauteurPage, decalage: Math.round(v.rect.top), hauteurVue: Math.ceil(v.rect.height) } });
-      journal('capture', v.id, v.textes.filter(Boolean).length, 'textes');
-    }
-    for (const etat of ['recue', 'invalide', 'trop']) {
-      const id = 'site-demande-' + etat;
-      await page.goto(BASE + '/?demande=' + etat + '#demande');
-      await defiler(page, 700, 120);
-      const el = page.locator('#demande').first();
-      await el.scrollIntoViewIfNeeded();
-      await page.waitForTimeout(400);
-      await el.screenshot({ path: path.join(IMG, id + '.jpg'), type: 'jpeg', quality: 72 });
-      const textes = await textesVisibles(page, '#demande', id);
-      const rect = await el.evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top + scrollY, height: r.height }; });
-      const mm = await instantane(page, id);
-      captures.push({ id, section: 'site', titre: etat, image: id + '.jpg', url: '/', textes, note: '',
-        apercu: { fichier: id, largeur: mm.largeur, hauteurPage: mm.hauteurPage, decalage: Math.round(rect.top), hauteurVue: Math.ceil(rect.height) } });
-      journal('capture', id, textes.length, 'textes');
-    }
-    await ctx.close();
-  });
+  // ---------- 1. Le site de vente : maquette A (Xavier, 2026-12-02 : « fais la maquette A et avec le témoignage ») ----------
+  await vente(navigateur, bureau);
 
-  // ---------- 2. Une démo créée par l'administration ----------
+  // ---------- 2. Un compte gratuit préparé par un commercial (onboarding, lots 13 à 15, depuis le 30.11) ----------
   let lien = null;
   const mdpAdmin = wsl('cat ~/.offregen-relecture-admin-compte').split('\n').find((l) => l.startsWith('Mot de passe')).split(': ').pop().trim();
-  await etape('création de la démo', async () => {
+  await etape('compte gratuit préparé', async () => {
     const ctx = await navigateur.newContext(bureau);
     const page = await ctx.newPage();
     await seConnecter(page, 'admin-relecture@exemple.ch', mdpAdmin);
     await page.goto(BASE + '/admin/demos/nouvelle');
     await page.check('input[name=metier][value=peintre]');
     await Promise.all([page.waitForURL(/\/qr$/), page.click('button[type=submit] >> visible=true')]);
-    lien = (await page.content()).match(/\/d\/[A-Za-z0-9_-]{43}/)[0];
+    // Le lien n'est plus écrit sur la page, seulement dans le code QR : le même appel que la page le donne.
+    const id = page.url().match(/artisans\/(\d+)/)[1];
+    lien = wsl(`php /mnt/c${path.join(ICI, '_lien.php').slice(2).replace(/\\/g, '/')} ${id}`).trim().replace(/^https?:\/\/[^/]+/, '');
     await ctx.close();
   });
 
-  // ---------- 3. La démo, son guide, le passage à l'essai ----------
+  // ---------- 3. Le compte gratuit : création, guide, offres gratuites, formules, mise en route ----------
   const ctx = await navigateur.newContext(telephone);
   await ctx.addInitScript(() => { navigator.canShare = () => true; navigator.share = async () => {}; });
   const page = await ctx.newPage();
-  let demoId = null;
-  await etape('entrée', async () => {
+  const courriel = 'client-relecture-' + Date.now() + '@exemple.ch';
+  let compteId = null;
+  await etape('création du compte', async () => {
     await page.goto(BASE + lien);
-    await capturer(page, 'demo-entrer', 'demo', 'Entrer dans la démo');
-    await page.fill('input[name=courriel]', 'prospect-relecture@exemple.ch');
-    await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/d/')), page.click('button[type=submit] >> visible=true')]);
-    demoId = JSON.parse(sql("SELECT id FROM artisan WHERE courriel_saisi = 'prospect-relecture@exemple.ch' ORDER BY id DESC LIMIT 1"))[0].id;
+    await capturer(page, 'compte-entrer', 'demo', 'Créer son compte gratuit');
+    await page.fill('input[name=courriel]', courriel);
+    await Promise.all([page.waitForURL(/\/mot-de-passe\//), page.click('button[type=submit] >> visible=true')]);
+    await capturer(page, 'compte-mot-de-passe', 'demo', 'Créer son mot de passe');
+    await page.fill('input[name=mot_de_passe]', 'Relecture-des-textes-2026');
+    await Promise.all([page.waitForURL((u) => !u.pathname.includes('mot-de-passe')), page.click('button[type=submit] >> visible=true')]);
+    compteId = JSON.parse(sql(`SELECT id FROM artisan WHERE courriel = '${courriel}'`))[0].id;
   });
   await etape('guide 1', async () => {
     await page.goto(BASE + '/');
@@ -319,6 +280,7 @@ async function parcours(navigateur, telephone, bureau) {
     await page.locator('[data-terminer]').first().click();
     await capturer(page, 'guide-4-attente', 'guides', 'Guide 4', { attente: 2500, pleine: false });
   });
+  let offreDictee = null;
   await etape('guide 5', async () => {
     const dictee = page.locator('a[href^="/offres/"]').filter({ hasNotText: /séjour|Façade/ });
     for (let essai = 0; essai < 3; essai++) {
@@ -328,55 +290,47 @@ async function parcours(navigateur, telephone, bureau) {
       if (await dictee.count()) break;
     }
     await dictee.first().click();
-    await page.waitForURL(/\/offres\/\d+$/);
+    await page.waitForURL(/\/offres\/\d+/);
+    offreDictee = page.url().match(/\/offres\/(\d+)/)[1];
     await capturer(page, 'guide-5-reperes', 'guides', 'Guide 5', { attente: 2000, pleine: false, note: 'La dictée de la capture était muette : l’offre est vide. Avec une vraie dictée, les pastilles 1, 2, 3 se posent sur les lignes.' });
     await page.locator('button').filter({ hasText: /^\s*Compris\s*$/ }).first().click();
     await page.waitForTimeout(800);
   });
   await etape('avant l’envoi', async () => {
     await page.goto(BASE + '/');
-    await page.locator('a[href^="/offres/"]').filter({ hasText: /séjour/ }).first().click();
-    await page.waitForURL(/\/offres\/\d+$/);
+    const exemple = page.locator('a[href^="/offres/"]').filter({ hasText: /séjour/ });
+    const cible = (await exemple.count()) ? exemple : page.locator('a[href^="/offres/"]');
+    await cible.first().click();
+    await page.waitForURL(/\/offres\/\d+/);
     const id = page.url().match(/\/offres\/(\d+)/)[1];
     await page.goto(BASE + `/offres/${id}/apercu`);
     await page.waitForTimeout(2500);
     await page.locator('a, button').filter({ hasText: /^\s*Envoyer\s*$/ }).first().click();
     await capturer(page, 'avant-envoi', 'guides', 'Avant l’envoi', { attente: 1200, pleine: false });
   });
-  await etape('fenêtres de fin', async () => {
-    sql(`UPDATE artisan SET demo_fin = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 44 HOUR) WHERE id = ${demoId}`);
+  await etape('accueil du compte gratuit', async () => {
     await page.goto(BASE + '/');
-    await capturer(page, 'demo-fenetre-2-jours', 'demo', '2 jours', { attente: 1200, pleine: false });
-    sql(`UPDATE artisan SET demo_fin = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 20 HOUR) WHERE id = ${demoId}`);
-    await page.goto(BASE + '/');
-    await capturer(page, 'demo-fenetre-demain', 'demo', 'demain', { attente: 1200, pleine: false });
+    await capturer(page, 'compte-accueil', 'demo', 'Mes offres, compte gratuit', { attente: 1200 });
   });
-  await etape('passer à l’essai (écran)', async () => {
-    await page.goto(BASE + '/passer-a-l-essai');
-    await capturer(page, 'essai-passer', 'demo', 'Passer à l’essai');
+  await etape('formules', async () => {
+    await page.goto(BASE + '/formules');
+    await capturer(page, 'compte-formules', 'demo', 'Les formules');
   });
-  await etape('démo terminée', async () => {
-    sql(`UPDATE artisan SET demo_fin = DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 HOUR) WHERE id = ${demoId}`);
-    await page.goto(BASE + '/fin-de-demo');
-    await capturer(page, 'demo-terminee', 'demo', 'Démo terminée');
-    sql(`UPDATE artisan SET demo_fin = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 5 DAY) WHERE id = ${demoId}`);
+  await etape('dernière offre gratuite', async () => {
+    // Le plafond ramené à l'offre déjà dictée : le compte est au bout de ses offres gratuites.
+    sql(`UPDATE artisan SET offres_max = 1 WHERE id = ${compteId}`);
+    await page.goto(BASE + `/offres/${offreDictee}`);
+    await capturer(page, 'compte-fin-gratuite', 'demo', 'Dernière offre gratuite', { attente: 1200, pleine: false });
+    await page.goto(BASE + '/formules');
+    await capturer(page, 'compte-formules-epuise', 'demo', 'Formules, offres épuisées');
   });
-  await etape('démo périmée', async () => {
+  await etape('lien périmé', async () => {
     const p2 = await ctx.newPage();
     await p2.goto(BASE + '/d/' + 'x'.repeat(43));
     await capturer(p2, 'demo-perimee', 'demo', 'Lien périmé');
     await p2.close();
   });
-  await etape('passage à l’essai', async () => {
-    await page.goto(BASE + '/passer-a-l-essai');
-    await page.fill('input[name=courriel]', 'essai-relecture@exemple.ch');
-    await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/passer-a-l-essai')), page.click('button[type=submit] >> visible=true')]);
-    await capturer(page, 'essai-mot-de-passe', 'demo', 'Mot de passe');
-    const champs = page.locator('input[type=password]');
-    for (let i = 0; i < await champs.count(); i++) await champs.nth(i).fill('Relecture-des-textes-2026');
-    await Promise.all([page.waitForURL((u) => !u.pathname.includes('mot-de-passe')), page.click('button[type=submit] >> visible=true')]);
-  });
-  for (const nom of ['entreprise', 'tva', 'logo', 'marque']) {
+  for (const nom of ['entreprise', 'joindre', 'logo', 'marque', 'catalogue']) {
     await etape('mise en route ' + nom, async () => {
       await page.goto(BASE + '/bienvenue/' + nom);
       await capturer(page, 'mise-en-route-' + nom, 'guides', nom);
@@ -436,4 +390,113 @@ async function courriels(navigateur) {
     }
     await c2.close();
   });
+}
+
+// La maquette A du site de vente (chantier 2026-11-27_site-vente, copie ~/offreGen-site-vente, non commitée) :
+// ses sections, le volet d'essai étape par étape, le courriel qui apporte l'offre. Les notes « Maquette : … » sont
+// des remarques internes : elles ne sont pas à relire.
+const VENTE = 'file://wsl.localhost/Ubuntu/home/xavie/offreGen-site-vente/docs/plans/2026-11-27_site-vente/';
+const VENTE_IMG = '\\\\wsl.localhost\\Ubuntu\\home\\xavie\\offreGen-site-vente\\docs\\plans\\2026-11-27_site-vente\\MAQUETTE-site-vente-img\\';
+const sansNotes = (textes) => textes.map((t) => (t && /^Maquette\b/.test(t) ? null : t));
+
+function copierImagesVente() {
+  const cites = new Set();
+  for (const f of fs.readdirSync(ECRANS)) {
+    if (!/\.(txt|css)$/.test(f)) continue;
+    for (const m of fs.readFileSync(path.join(ECRANS, f), 'utf8').matchAll(/vente-img\/([A-Za-z0-9._-]+\.(?:jpe?g|png|svg|webp))/g)) cites.add(m[1]);
+  }
+  fs.mkdirSync(path.join(ECRANS, 'vente-img'), { recursive: true });
+  for (const f of cites) {
+    if (fs.existsSync(VENTE_IMG + f)) fs.copyFileSync(VENTE_IMG + f, path.join(ECRANS, 'vente-img', f));
+    else journal('IMAGE ABSENTE', f);
+  }
+  journal('images de la maquette', cites.size);
+}
+
+async function vente(navigateur, bureau) {
+  fs.mkdirSync(path.join(ECRANS, 'vente-img'), { recursive: true });
+  await etape('site de vente', async () => {
+    const ctx = await navigateur.newContext(bureau);
+    const page = await ctx.newPage();
+    await page.goto(VENTE + 'MAQUETTE-site-vente-a.html', { waitUntil: 'load' });
+    await defiler(page);
+    const parties = [['vente-haut', null, 'Haut de la page'], ['vente-video', '#video', 'La vidéo'], ['vente-fil', '#fil', 'Du chantier à la signature'],
+      ['vente-gain', '#gain', 'Le temps gagné'], ['vente-dicter', '#dicter', 'Dicter sa première offre'],
+      ['vente-image', '#image', 'Logo et couleurs'], ['vente-suisse', '#suisse', 'Vos données en Suisse'], ['vente-tarifs', '#tarifs', 'Tarifs'],
+      ['vente-questions', '#questions', 'Questions'], ['vente-appel', '#appel', 'Rendez-vous'], ['vente-pied', 'body > footer, main ~ footer', 'Pied de page']];
+    const vues = [];
+    for (const [id, sel, titre] of parties) {
+      const textes = await textesVisibles(page, sel, id);
+      let rect;
+      if (sel === null) {
+        rect = await page.evaluate(() => ({ top: 0, height: document.querySelector('main section').getBoundingClientRect().top + scrollY }));
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: path.join(IMG, id + '.jpg'), type: 'jpeg', quality: 72, clip: { x: 0, y: 0, width: 1280, height: Math.ceil(rect.height) } });
+      } else {
+        const el = page.locator(sel).first();
+        await el.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(400);
+        rect = await el.evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top + scrollY, height: r.height }; });
+        await el.screenshot({ path: path.join(IMG, id + '.jpg'), type: 'jpeg', quality: 72 });
+      }
+      vues.push({ id, titre, textes: sansNotes(textes), rect });
+    }
+    const ailleurs = new Set(vues.slice(1).flatMap((v) => v.textes));
+    vues[0].textes = vues[0].textes.map((t) => (t && ailleurs.has(t) ? null : t));
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const m = await instantane(page, 'vente');
+    for (const v of vues) {
+      captures.push({ id: v.id, section: 'site', titre: v.titre, image: v.id + '.jpg', url: '', textes: v.textes, note: '',
+        apercu: { fichier: 'vente', largeur: m.largeur, hauteurPage: m.hauteurPage, decalage: Math.round(v.rect.top), hauteurVue: Math.ceil(v.rect.height) } });
+      journal('capture', v.id, v.textes.filter(Boolean).length, 'textes');
+    }
+
+    // Le volet d'essai, une étape après l'autre, comme un visiteur.
+    const essai = async (id, titre, opts = {}) => {
+      await page.waitForTimeout(opts.attente ?? 900);
+      await page.screenshot({ path: path.join(IMG, id + '.jpg'), type: 'jpeg', quality: 72 });
+      const textes = sansNotes(await textesVisibles(page, '#essai', id));
+      const mm = await instantane(page, id);
+      captures.push({ id, section: 'site', titre, image: id + '.jpg', url: '', textes, note: opts.note || '',
+        apercu: { fichier: id, largeur: mm.largeur, hauteurPage: mm.hauteurVue, decalage: 0, hauteurVue: mm.hauteurVue } });
+      journal('capture', id, textes.filter(Boolean).length, 'textes');
+    };
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('[data-essai] >> visible=true').first().click();
+    await page.waitForTimeout(6000);
+    await essai('vente-essai-dicter', 'Essai, étape 1 : dicter', { attente: 300, note: 'Dans la maquette, la dictée est jouée : le micro reste éteint.' });
+    await page.locator('#essai button').filter({ hasText: /J'ai fini/ }).first().click();
+    await essai('vente-essai-metier', 'Essai, étape 2 : le métier', { attente: 1500 });
+    await page.locator('#essai [data-metier]').first().click();
+    await essai('vente-essai-attente', 'Essai : l’offre se prépare', { attente: 700 });
+    await page.waitForTimeout(4500);
+    await essai('vente-essai-offre', 'Essai, étape 3 : vérifier', { attente: 300 });
+    await page.locator('#essai .essai-pied button >> visible=true').last().click();
+    await essai('vente-essai-pdf', 'Essai, étape 4 : recevoir', { attente: 1500 });
+    const champ = page.locator('#essai input[type=email] >> visible=true');
+    if (await champ.count()) {
+      await champ.first().fill('artisan@exemple.ch');
+      await page.locator('#essai button >> visible=true').filter({ hasText: /Recevoir mon offre/ }).first().click();
+      await essai('vente-essai-envoye', 'Essai : l’offre est envoyée', { attente: 1500 });
+    }
+    // L'écran des dictées épuisées : posé directement, sa seule entrée est la troisième dictée du jour.
+    await page.evaluate(() => { document.getElementById('essai').dataset.s = 'limite'; });
+    await essai('vente-essai-limite', 'Essai : dictées du jour épuisées', { attente: 500 });
+    await ctx.close();
+  });
+  await etape('courriel de l’offre', async () => {
+    const ctx = await navigateur.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'fr-CH' });
+    const page = await ctx.newPage();
+    await page.goto(VENTE + 'MAQUETTE-site-vente-courriel.html', { waitUntil: 'load' });
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(IMG, 'vente-courriel.jpg'), type: 'jpeg', quality: 72, fullPage: true });
+    const textes = sansNotes(await textesVisibles(page, null, 'vente-courriel'));
+    const m = await instantane(page, 'vente-courriel');
+    captures.push({ id: 'vente-courriel', section: 'site', titre: 'Le courriel qui apporte l’offre', image: 'vente-courriel.jpg', url: '', textes, note: '',
+      apercu: { fichier: 'vente-courriel', largeur: m.largeur, hauteurPage: m.hauteurPage, decalage: 0, hauteurVue: m.hauteurPage } });
+    journal('capture', 'vente-courriel', textes.filter(Boolean).length, 'textes');
+    await ctx.close();
+  });
+  copierImagesVente();
 }
