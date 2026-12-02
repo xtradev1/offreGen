@@ -77,6 +77,24 @@ final class CourrielsCorrigesTest extends TestCase
         self::assertStringNotContainsString('mot-de-passe/oubli', $c['texte'].$c['html']);
     }
 
+    public function testDicteeEchoueeAuTexteDeXavier(): void
+    {
+        $lien = 'https://exemple.test/enregistrements/u1';
+        $courriel = Courriel::dicteeEchouee(new \DateTimeImmutable('2026-11-24 13:35:00', new \DateTimeZone('UTC')), $lien);
+        $html = html_entity_decode($courriel->enHtml('Dicta', 'https://exemple.test'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $p = '<p style="margin:0 0 14px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#1F2328">';
+        self::assertStringContainsString('>Votre offre reste à générer</h1>', $html);
+        self::assertStringContainsString($p . 'Un incident technique a interrompu le traitement de votre dictée du mardi 24 novembre à 14' . self::NB . 'h' . self::NB . '35.<br>Votre crédit est conservé.</p>' . $p . 'Vous pouvez relancer la création de votre offre en un clic.</p>', $html);
+        self::assertStringContainsString('<a href="' . $lien . '"', $html);
+        self::assertStringContainsString('>Réessayer maintenant</a>', $html);
+        self::assertStringContainsString($p . 'Vous pouvez également effectuer une nouvelle dictée.</p>', $html);
+        self::assertStringNotContainsString('pas pu être traitée', $html);
+
+        $texte = $courriel->enTexte('Dicta');
+        self::assertStringContainsString("Votre offre reste à générer.\r\n\r\nUn incident technique a interrompu le traitement de votre dictée du mardi 24 novembre à 14" . self::NB . 'h' . self::NB . "35.\r\nVotre crédit est conservé.\r\n\r\nVous pouvez relancer la création de votre offre en un clic.\r\n$lien\r\n\r\nVous pouvez également effectuer une nouvelle dictée.", $texte);
+        self::assertDoesNotMatchRegularExpression("/(?<!\r)\n/", $texte, 'Aucun saut de ligne nu dans la version texte.');
+    }
+
     public function testAucunCourrielNeGardeLaLigneDeSecours(): void
     {
         $courriel = Courriel::offrePrete('https://exemple.test/offres/1');

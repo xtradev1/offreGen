@@ -10,7 +10,8 @@ namespace OffreGen\Systeme;
  * une messagerie qui n'affiche pas le HTML montre le texte, lien du bouton compris.
  *
  * La ligne de secours « Le bouton ne fonctionne pas ? » et le lien en clair sont retirés (relecture de Xavier,
- * 2026-12-02). Une phrase vide ne fait pas de paragraphe ; un bouton vide, ni bouton ni lien.
+ * 2026-12-02). Une phrase vide ne fait pas de paragraphe ; un bouton vide, ni bouton ni lien. Dans le texte, une
+ * ligne vide ouvre un nouveau paragraphe et un saut de ligne seul passe à la ligne.
  *
  * Le bandeau tient sans image : sa couleur est un fond de cellule et le nom du produit est du texte. Seul le symbole
  * est une image, que beaucoup de messageries bloquent. Pas de SVG : Gmail et Outlook ne l'affichent pas.
@@ -130,13 +131,15 @@ final readonly class Courriel
                 $pied,
             );
         }
+        // Le texte de Xavier (relecture des textes, 2026-12-02). Le bouton ouvre la dictée, dont la page porte
+        // « Réessayer maintenant » : la relance est un POST protégé, jamais un lien de courriel.
         return new self(
             "Votre dictée n'a pas pu devenir une offre",
-            "Votre dictée n'a pas pu être traitée",
-            "Votre dictée du $quand n'a pas pu être transformée en offre, malgré plusieurs essais. Elle ne vous est pas décomptée. Pour la relancer, touchez «\u{00A0}Réessayer\u{00A0}» dans la liste de vos offres\u{00A0}:",
-            'Ouvrir mes offres',
+            'Votre offre reste à générer',
+            "Un incident technique a interrompu le traitement de votre dictée du $quand.\nVotre crédit est conservé.\n\nVous pouvez relancer la création de votre offre en un clic.",
+            'Réessayer maintenant',
             $lien,
-            ["Si l'échec revient, dictez à nouveau."],
+            ['Vous pouvez également effectuer une nouvelle dictée.'],
             $pied,
         );
     }
@@ -238,7 +241,8 @@ final readonly class Courriel
     /** Le lien est seul sur sa ligne : une messagerie en texte le rend cliquable, et il ne se coupe pas. */
     public function enTexte(string $nomApplication): string
     {
-        $corps = implode("\r\n", array_filter([$this->texte, $this->bouton === '' ? '' : $this->lien], static fn (string $t): bool => $t !== ''));
+        $texte = str_replace("\n", "\r\n", $this->texte);
+        $corps = implode("\r\n", array_filter([$texte, $this->bouton === '' ? '' : $this->lien], static fn (string $t): bool => $t !== ''));
         $blocs = array_values(array_filter(['Bonjour,', self::phrase($this->titre), $corps, ...$this->apres], static fn (string $t): bool => $t !== ''));
         if ($this->pied !== null) {
             $blocs[] = $this->pied;
@@ -257,7 +261,11 @@ final readonly class Courriel
         $pied = $this->pied === null ? '' : "<p style=\"$petit;padding-top:14px;border-top:1px solid #E3E0D8\">{$e($this->pied)}</p>";
         $signature = ($this->signataire === null ? '' : "<b style=\"color:#1F2328\">{$e($this->signataire)}</b><br>") . $e($nomApplication);
         $symbole = $e(rtrim($adresseApplication, '/') . '/img/dicta-icone-180.png');
-        $texte = $this->texte === '' ? '' : "<p style=\"$p\">{$e($this->texte)}</p>";
+        // Dans le texte, une ligne vide sépare deux paragraphes, un saut de ligne seul passe à la ligne.
+        $texte = $this->texte === '' ? '' : implode('', array_map(
+            static fn (string $para): string => "<p style=\"$p\">" . str_replace("\n", '<br>', $e($para)) . '</p>',
+            explode("\n\n", $this->texte),
+        ));
         $bouton = $this->bouton === '' ? '' : <<<HTML
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#23272D" align="center" style="background:#23272D;border-radius:12px">
             <a href="{$e($this->lien)}" style="display:block;padding:15px 14px;font:700 16px $police;color:#FFFFFF;text-decoration:none">{$e($this->bouton)}</a>

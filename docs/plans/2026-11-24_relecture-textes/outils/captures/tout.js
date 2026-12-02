@@ -370,7 +370,8 @@ async function courriels(navigateur) {
       const textes = c.champs.map(([g, t]) => `${g} : ${t}`);
       // Chaque partie du courriel est marquée sur l'élément qui porte exactement son texte.
       await p.evaluate(({ champs, id }) => {
-        const norm = (s) => s.replace(/\s+/g, ' ').trim();
+        // Sans espaces : un saut de ligne du texte devient un <br>, qui ne laisse aucun espace dans textContent.
+        const norm = (s) => s.replace(/\s+/g, '');
         // Dans l'ordre de la page, l'élément le plus profond qui porte le texte : l'objet, en tête, avant un titre identique.
         const els = [...document.body.querySelectorAll('*')];
         const profond = (e, test) => ![...e.children].some((x) => test(norm(x.textContent)));

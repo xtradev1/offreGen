@@ -530,10 +530,11 @@ final class TraiteurTest extends TestCase
         $courriels = $this->courriels();
         self::assertCount(1, $courriels);
         self::assertStringContainsString("To: a@exemple.ch\r\n", $courriels[0]);
-        self::assertStringContainsString("Votre dictée n'a pas pu être traitée", $courriels[0]);
+        self::assertStringContainsString('Votre offre reste à générer', $courriels[0]);
         // La dictée se reconnaît à son heure d'arrivée, en heure de Zurich.
         self::assertStringContainsString("samedi 7 novembre à 11\u{00A0}h\u{00A0}00", $courriels[0]);
-        self::assertStringContainsString('https://exemple.test/', $courriels[0]);
+        // Le bouton mène à la page de la dictée, qui porte « Réessayer maintenant ».
+        self::assertStringContainsString('href="https://exemple.test/enregistrements/' . self::UUID . '"', $courriels[0]);
         // En échec, l'enregistrement n'est plus repris : aucun second courriel.
         $this->traiteur()->avancer(self::UUID);
         self::assertCount(1, $this->courriels());
@@ -565,7 +566,7 @@ final class TraiteurTest extends TestCase
         self::assertSame(Statut::ECHEC, $this->traiteur()->avancer(self::UUID));
         $courriels = $this->courriels();
         self::assertCount(1, $courriels);
-        self::assertStringContainsString("Votre dictée n'a pas pu être traitée", $courriels[0]);
+        self::assertStringContainsString('Votre offre reste à générer', $courriels[0]);
     }
 
     private function etatDepuis(): ?string

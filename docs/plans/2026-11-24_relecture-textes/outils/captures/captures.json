@@ -1746,15 +1746,16 @@
  {
   "id": "courriel-dictee-echec",
   "section": "courriels",
-  "titre": "Dictée qui n’a pas pu être traitée",
+  "titre": "Dictée en échec : l’offre reste à générer",
   "image": "courriel-dictee-echec.jpg",
   "url": "",
   "textes": [
    "Objet : Votre dictée n'a pas pu devenir une offre",
-   "Titre : Votre dictée n'a pas pu être traitée",
-   "Texte : Votre dictée du mardi 24 novembre à 14 h 35 n'a pas pu être transformée en offre, malgré plusieurs essais. Elle ne vous est pas décomptée. Pour la relancer, touchez « Réessayer » dans la liste de vos offres :",
-   "Bouton : Ouvrir mes offres",
-   "Texte sous le bouton : Si l'échec revient, dictez à nouveau.",
+   "Titre : Votre offre reste à générer",
+   "Texte : Un incident technique a interrompu le traitement de votre dictée du mardi 24 novembre à 14 h 35.\nVotre crédit est conservé.",
+   "Texte : Vous pouvez relancer la création de votre offre en un clic.",
+   "Bouton : Réessayer maintenant",
+   "Texte sous le bouton : Vous pouvez également effectuer une nouvelle dictée.",
    "Pied : Pour ne plus recevoir ce courriel : Réglages, puis Courriels."
   ],
   "note": "",

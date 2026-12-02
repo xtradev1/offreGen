@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Votre offre «&nbsp;Rafraîchissement du séjour&nbsp;» est prête dans Dicta</title><link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/courriel-premiere-offre-vue.css"></head>
-<body class="rls-0"><div class="rl-objet">Objet&nbsp;: <b data-t="T528">Votre offre «&nbsp;Rafraîchissement du séjour&nbsp;» est prête dans Dicta</b></div>
+<body class="rls-0"><div class="rl-objet">Objet&nbsp;: <b data-t="T529">Votre offre «&nbsp;Rafraîchissement du séjour&nbsp;» est prête dans Dicta</b></div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="rls-1"><tbody><tr><td align="center" class="rls-2">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="rls-3">
 <tbody><tr><td bgcolor="#23272D" class="rls-4">
@@ -8,15 +8,15 @@
 <span class="rls-6">Dicta</span>
 </td></tr>
 <tr><td class="rls-7">
-<h1 data-t="T529" class="rls-8">Votre première offre est prête&nbsp;: Rafraîchissement du séjour, CHF&nbsp;3’106.80.</h1>
-<p data-t="T534" class="rls-9">Relisez-la dans Dicta. Avant de l'envoyer à votre client, ajoutez le nom et l'adresse de votre entreprise.</p>
+<h1 data-t="T530" class="rls-8">Votre première offre est prête&nbsp;: Rafraîchissement du séjour, CHF&nbsp;3’106.80.</h1>
+<p data-t="T535" class="rls-9">Relisez-la dans Dicta. Avant de l'envoyer à votre client, ajoutez le nom et l'adresse de votre entreprise.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tbody><tr><td bgcolor="#23272D" align="center" class="rls-10">
-<a data-t="T535" class="rls-11">Voir mon offre</a>
+<a data-t="T536" class="rls-11">Voir mon offre</a>
 </td></tr></tbody></table>
 <div class="rls-12">&nbsp;</div>
-<p data-t="T531" class="rls-13">Il vous reste 4 offres gratuites, sans carte bancaire. Vous pouvez dicter la prochaine sur le chantier, pendant la visite.</p><p data-t="T525" class="rls-14">Une question&nbsp;? Répondez à ce courriel&nbsp;: c'est moi qui fais Dicta, à Delémont.</p>
+<p data-t="T532" class="rls-13">Il vous reste 4 offres gratuites, sans carte bancaire. Vous pouvez dicter la prochaine sur le chantier, pendant la visite.</p><p data-t="T526" class="rls-14">Une question&nbsp;? Répondez à ce courriel&nbsp;: c'est moi qui fais Dicta, à Delémont.</p>
 
-<p class="rls-15"><b data-t="T527" class="rls-16">Xavier Freléchoz, XtraDev, Delémont</b><br>Dicta</p>
+<p class="rls-15"><b data-t="T528" class="rls-16">Xavier Freléchoz, XtraDev, Delémont</b><br>Dicta</p>
 </td></tr>
 </tbody></table>
 </td></tr></tbody></table>

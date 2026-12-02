@@ -109,6 +109,23 @@ du test, marqué « d'exemple » ; signalé une fois à Xavier, qui l'a demandé
     « Dictée trop longue : pas de mail » (le courriel reste pour une dictée continuée ou un fichier sans durée lisible).
   - Code : `src/Systeme/Courriel.php` (bouton et phrase facultatifs), `src/Compte/LiensAcces.php` ; tests
     `tests/Systeme/CourrielsCorrigesTest.php`, `CourrielTest` et `LiensAccesTest` alignés.
+- 2026-12-02, courriel « dictée en échec », texte de Xavier mot pour mot : titre « Votre offre reste à générer »,
+  « Un incident technique a interrompu le traitement de votre dictée du … / Votre crédit est conservé. », « Vous
+  pouvez relancer la création de votre offre en un clic. », bouton « Réessayer maintenant », sous le bouton « Vous
+  pouvez également effectuer une nouvelle dictée. ». Objet et pied inchangés.
+  - Le bouton mène à la page de la dictée (`/enregistrements/{uuid}`), qui porte maintenant « Réessayer maintenant »
+    (POST protégé) à côté de « Importer à nouveau ». Une relance directe depuis le courriel serait un GET qui agit :
+    refusé. Donc deux gestes (le bouton du courriel, puis celui de la page), et la connexion d'abord si la session
+    est fermée : après la connexion, l'artisan arrive sur la liste des offres (la carte en échec a son « Réessayer »).
+  - `Courriel` : dans le texte, une ligne vide fait un paragraphe, un saut de ligne seul un `<br>` (version texte en
+    CRLF). Tests : `CourrielsCorrigesTest::testDicteeEchoueeAuTexteDeXavier`, `TraiteurTest`, `EcransTest`.
+  - Recette locale (Playwright) : page en échec rendue, clic sur « Réessayer maintenant », dictée relancée, offre
+    ouverte.
+- 2026-12-02, page de relecture : une correction déjà saisie suivait son NUMÉRO ; quand un texte est ajouté ou
+  retiré, elle glissait sur le texte voisin (544 textes en c6277ca, 546 maintenant). `relecture.js`
+  la recale maintenant sur son texte d'origine ; une correction dont le texte a quitté l'application reste dans
+  l'export (« Texte changé depuis dans l'application »). Prouvé par `controle/recalage.js` (scratchpad) : l'ancien
+  T519 retrouvé en T520, l'ancien T544 en T546, l'ancien T516 gardé à part.
 
 ## Vidéo de mode d'emploi
 

@@ -362,9 +362,11 @@ final class Traiteur
             if ($artisan === null || $artisan['demo'] === 1 || $artisan['courriel_dictee_echec'] !== 1 || $this->devantLEcran($uuid)) {
                 return;
             }
+            // Trop longue : on redicte depuis l'accueil. Après plusieurs essais : la page de la dictée, qui porte
+            // « Réessayer maintenant » (texte de Xavier, 2026-12-02).
             Courriel::dicteeEchouee(
                 $this->file->recuLe($uuid) ?? $this->horloge->now(),
-                rtrim($this->adresseApplication, '/') . '/',
+                rtrim($this->adresseApplication, '/') . ($tropLong ? '/' : '/enregistrements/' . $uuid),
                 $tropLong ? (int) ceil($this->dureeMaxSecondes / 60) : null,
             )->envoyer($this->messagerie, $artisan['courriel'], $this->nomApplication, $this->adresseApplication);
         } catch (\Throwable $x) {

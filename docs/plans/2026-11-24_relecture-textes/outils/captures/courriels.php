@@ -48,7 +48,7 @@ $liste = [
     ['rappel-dernier', 'Dernier rappel : 12 heures avant la fin', Courriel::rappelDemo(true, $fin, $lien, 'Julie Rossel')],
     ['offre-prete', 'L’offre dictée est prête', Courriel::offrePrete($lien)],
     ['dictee-longue', 'Dictée trop longue', Courriel::dicteeEchouee($quand, $lien, 15)],
-    ['dictee-echec', 'Dictée qui n’a pas pu être traitée', Courriel::dicteeEchouee($quand, $lien)],
+    ['dictee-echec', 'Dictée en échec : l’offre reste à générer',Courriel::dicteeEchouee($quand, $lien)],
     ['bienvenue', 'Bienvenue : le compte gratuit est ouvert', OffreGen\Compte\BienvenueGratuite::courrielCreation($textes, $lien, 5, 'Julie Rossel', 'julie.rossel@exemple.ch')],
     ['premiere-offre', 'La première offre, et le mot de passe à choisir', OffreGen\Compte\BienvenueGratuite::courrielPremiereOffre($textes, $lien, true, 'Rafraîchissement du séjour', "CHF\u{00A0}3’106.80", 4, 'Julie Rossel', 'julie.rossel@exemple.ch')],
     ['premiere-offre-vue', 'La première offre, compte déjà ouvert', OffreGen\Compte\BienvenueGratuite::courrielPremiereOffre($textes, $lien, false, 'Rafraîchissement du séjour', "CHF\u{00A0}3’106.80", 4, null, 'xavier@exemple.ch')],
@@ -63,7 +63,8 @@ $liste = [
 $sortie = [];
 foreach ($liste as [$id, $titre, $c]) {
     $champs = array_values(array_filter([
-        ['Objet', $c->sujet], ['Titre', $c->titre], ['Texte', $c->texte], ['Bouton', $c->bouton],
+        // Un texte de plusieurs paragraphes (ligne vide) donne un texte à relire par paragraphe.
+        ['Objet', $c->sujet], ['Titre', $c->titre], ...array_map(static fn (string $t): array => ['Texte', $t], explode("\n\n", $c->texte)), ['Bouton', $c->bouton],
         ...array_map(static fn (string $t): array => [$c->bouton === '' ? 'Texte suivant' : 'Texte sous le bouton', $t], $c->apres),
         ['Pied', $c->pied], ['Signature', $c->signataire],
     ], static fn (array $x): bool => $x[1] !== null && $x[1] !== ''));

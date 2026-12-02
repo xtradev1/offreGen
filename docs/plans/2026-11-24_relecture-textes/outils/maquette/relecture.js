@@ -12,6 +12,31 @@
   var etat = lire();
   etat.textes = etat.textes || {};
   etat.ecrans = etat.ecrans || {};
+  etat.retires = etat.retires || {};
+  recaler();
+
+  // Une correction suit son texte d'origine, pas son numéro (2026-12-02) : quand l'application gagne ou perd un
+  // texte, les numéros glissent. Chaque correction rejoint le numéro dont l'original est son « avant » ; celle dont
+  // le texte a quitté l'application passe dans « retires », que l'export garde.
+  function recaler() {
+    var parNumero = {}, parTexte = {};
+    donnees.parties.forEach(function (p) {
+      p.ecrans.forEach(function (e) {
+        e.textes.forEach(function (t) { parNumero[t.n] = t.t; if (!(t.t in parTexte)) { parTexte[t.t] = t.n; } });
+      });
+    });
+    var anciens = etat.textes, neufs = {}, glisse = false;
+    Object.keys(anciens).forEach(function (n) { if (parNumero[n] === anciens[n].avant) { neufs[n] = anciens[n]; } });
+    Object.keys(anciens).forEach(function (n) {
+      var c = anciens[n];
+      if (neufs[n] === c) { return; }
+      glisse = true;
+      var m = parTexte[c.avant];
+      if (m !== undefined && !neufs[m]) { neufs[m] = c; } else { etat.retires[n + ' ' + c.avant] = c; }
+    });
+    etat.textes = neufs;
+    if (glisse) { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { /* sans mémoire */ } }
+  }
 
   function lire() {
     try { return JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { return {}; }
@@ -349,13 +374,17 @@
       var c = etat.textes[n];
       lignes.push(n + ' (' + c.ecran + ')', '  Avant : ' + visible(c.avant), '  Après : ' + visible(c.apres), '');
     });
+    Object.keys(etat.retires).forEach(function (k) {
+      var c = etat.retires[k];
+      lignes.push('Texte changé depuis dans l\'application (' + c.ecran + ')', '  Avant : ' + visible(c.avant), '  Après : ' + visible(c.apres), '');
+    });
     Object.keys(etat.ecrans).forEach(function (id) {
       lignes.push('Remarque sur « ' + (titresEcrans[id] || id) + ' » :', '  ' + etat.ecrans[id].replace(/\n/g, '\n  '), '');
     });
     return lignes.join('\n');
   }
   function compter() {
-    var t = Object.keys(etat.textes).length, r = Object.keys(etat.ecrans).length;
+    var t = Object.keys(etat.textes).length + Object.keys(etat.retires).length, r = Object.keys(etat.ecrans).length;
     var parties = [];
     if (t) { parties.push(t + (t > 1 ? ' textes modifiés' : ' texte modifié')); }
     if (r) { parties.push(r + (r > 1 ? ' remarques' : ' remarque')); }

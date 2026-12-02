@@ -533,6 +533,11 @@ final class EcransTest extends TestCase
         self::assertSame(303, $this->a->post("/enregistrements/$muet/retirer", [])->getStatusCode());
         self::assertSame(1, substr_count($this->page('/'), 'Échec · ne compte pas dans vos offres'));
 
+        // La page de la dictée, où mène le courriel d'échec, porte la relance (texte de Xavier, 2026-12-02).
+        $fiche = $this->page("/enregistrements/$transcrit");
+        self::assertMatchesRegularExpression('#<form id="reessayer" method="post" action="/enregistrements/' . $transcrit . '/reessayer"><input type="hidden" name="_csrf" value="[^"]+"></form>#', $fiche);
+        self::assertStringContainsString('<button class="btn primary" type="submit" form="reessayer">Réessayer maintenant</button>', $fiche);
+
         // Relancé là où il s'était arrêté : la transcription faite n'est pas refaite (ni payée deux fois).
         $reponse = $this->a->post("/enregistrements/$transcrit/reessayer", []);
         self::assertSame("/enregistrements/$transcrit", $reponse->headers->get('Location'));
