@@ -45,6 +45,9 @@ final class ExtracteurApi implements Extracteur
         - titre : court, la nature des travaux et le lieu, sans prix.
         - client : le nom du client tel qu'il est dicté (par exemple « Madame Exemple »), sinon une chaîne vide. lieu : l'adresse ou la localité dictée, sinon une chaîne vide. N'invente ni nom ni adresse.
         - Jamais de tiret long : une virgule à la place.
+        - Une durée dite avant un prix (« lavage, 20 minutes, 20 francs », « un quart d'heure, 15 francs ») décrit le travail : quantité 1, unité « forfait », prix dit. Seul un prix dit à l'heure ou à la minute (« 3 heures à 95 francs », « 95 francs de l'heure ») fait de la durée une quantité.
+        - Le prix dit pour un poste ne se reporte jamais sur un autre poste.
+        - Un prix dit à l'heure sans nombre d'heures (« accompagnement à 150 francs de l'heure ») : quantité 1, unité « h », prix dit.
         TXT;
 
     /**

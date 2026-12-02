@@ -13,7 +13,9 @@ C déployé sur le test et recetté par Claude (Chromium). Reste : la recette de
 
 ## En attente de toi
 
-- Les trois lignes de consigne (durées, prix non reporté, prix à l'heure sans nombre d'heures) : bancs du 2026-12-02 faits, non activées, attendent ton accord.
+- Recette de C sur iPhone (Safari, données mobiles) : une dictée d'une minute, l'offre arrive, l'attente après « Terminer ».
+- Prochaine règle au banc (proposée) : ce qui est dicté l'emporte sur le catalogue (« en bloc 200 » contre 160, « deux heures de formation » contre « demi-journée »).
+- Indicateur de l'offre : « Prête » seulement si aucune erreur, sinon « À relire » ; « bon » n'est pas retenu. Lecture à faire confirmer : deux niveaux, pas trois. À placer avec le verdict du sous-chantier 30.
 
 
 ## Journal
@@ -38,6 +40,8 @@ C déployé sur le test et recetté par Claude (Chromium). Reste : la recette de
 - 2026-12-02 : C, lot 6, revue lourde indépendante (Opus, REVUE-C.md) : aucun bloquant, C7 confirmée ; 7 importants, tous corrigés. I1 (plafond contourné par des paquets simultanés : 15 dictées au lieu de 3, reproduit) : verrou par artisan, preuve rejouée 3 fois (3 sur 20 acceptées). I2 : assemblage sous verrou et sous un nom unique. I3 : tout refus du `/import` progressif coupe l'envoi par paquets ; 409 et 5xx repartent aussitôt en fichier entier. I4 : éviction des dictées sans nouvelle depuis 5 min, tranches effacées après un repli réussi (test rouge sans, vert avec). I5 : verrou de l'abri dès « Terminer ». I6 : délai de 60 s par paquet. I7 : droit d'exécution de `bin/traiter-file` rétabli. Mineurs corrigés : `$` de `FORMAT_CLE` (modificateur D, test), arrêt si `recues` n'avance pas.
 - 2026-12-02 : suite complète verte (1987 tests), phpstan propre. Rebase sur `a08779f` : collision de numéro de migration avec le second facteur, la mienne renommée `Version20261202210001`, base du chantier remise d'aplomb. `dd9e3cd` poussé et déployé, sonde verte.
 - 2026-12-02 : recette de C sur le test (`recette-c.js`, compte `chrono-claude`, Chromium) : 60 s bridées à 10 Ko/s : 11 paquets pendant la dictée, `/import` sans fichier, 2,6 s d'attente après « Terminer » (dictée 111, 224 Ko, transcrite, débit gardé 9 Ko/s) ; route des tranches refusée (500) : le fichier entier part (dictée 112) ; réseau coupé 15 s : deux paquets en échec, reprise, une seule dictée (113). Aucune tranche restée sur le serveur. Deux « ÉCHEC » du premier passage venaient du script (303 attendu en 200), verdicts recalculés sur les données : verts. Variante à 2 Ko/s : « Réseau lent » affiché à 10 s de dictée ; capture : collé à la carte du conseil, espacé (`1051112`).
+- 2026-12-02 : Xavier : « oui active les trois lignes sur le test ». Ajoutées à la fin de `ExtracteurApi::CONSIGNE`, texte du banc au caractère près (empreinte sha256 `fad4a49a…` égale à celle de la consigne du banc, `var/empreinte-consigne.php`). Test de garde vu rouge, empreinte mise à jour avec sa raison. Banc (16 dictées, 5 passes, Infomaniak) jugé avec les critères de Xavier : dictées claires, lignes justes 93 % puis 95 %, offres justes 80 % puis 85 % ; dictées difficiles, offres justes 10 puis 15 sur 20.
+- 2026-12-02 : Xavier, sur l'indicateur : « je sais pas si je veux vraiment écrire bon ou pas, juste à relire. Ou prête. Si vraiment il n'y a aucune erreur. Dans tous les cas, je pense qu'à relire, ça vaut la peine. »
 
 ## Décisions
 

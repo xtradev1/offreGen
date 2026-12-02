@@ -17,10 +17,14 @@ use Symfony\Component\HttpClient\Response\MockResponse;
  * le commit 8385e78, avant ce chantier. La consigne principale a changé le 2026-11-22 (chantier des options : une option
  * ou une variante dite est une ligne à part), après le banc du corpus écrit, moitié de contrôle : dictées sans option
  * 100 % comme avant, dictées à options 94,7 % au lieu de 57 % (docs/plans/2026-11-22_options-variantes/ETAT.md, Preuves).
+ * Puis le 2026-12-02, trois lignes à la fin (durée dite avant un prix, prix jamais reporté sur un autre poste, prix à
+ * l'heure sans nombre d'heures), activées par Xavier (« oui active les trois lignes sur le test ») après le banc chez
+ * Infomaniak, 16 dictées du test, 5 passes : lignes justes des dictées claires 95 % au lieu de 93 %, offres justes 85 %
+ * au lieu de 80 % (docs/plans/2026-12-01_envoi-reseau-faible/ETAT.md). Empreinte relevée sur le texte du banc.
  */
 final class ExtracteurActiviteTest extends TestCase
 {
-    private const CONSIGNE_DU_BANC = 'f5a0605c845b025c505a509a37399a6372113e6427c74679d07caedec7a67f95';
+    private const CONSIGNE_DU_BANC = 'fad4a49a3dc876db4d2d910a70d5a7bccfa64169f456dc40cd7b16efd25f9c0c';
     private const CONSIGNE_PIECES_DU_BANC = 'f83d5c17b9fd19b7cde96dc168ef42fe1f1191b86d63b0fd720d928ddf53b456';
 
     private const CATALOGUE = [
