@@ -1,7 +1,7 @@
 ---
 chantier: Second facteur des comptes d'équipe et chemins de réinitialisation
 slug: 2026-12-02_second-facteur
-phase: 7
+phase: 8
 statut: en_cours
 gate_attendu: null
 profil: .claude/atoz-profile.md
@@ -9,12 +9,13 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-Phase 7 : revue lourde (surface sensible : authentification), trois lentilles et OWASP, sur le diff de `~/offreGen-2fa` contre `5e82fcf`. Charger `model-routing` et lire `memory/erreurs_delegation.md` avant de lancer. Puis, avec l'accord de Xavier : commit sur `chantier-voix-offre`, déploiement sur le test, dispenses des comptes de recette, `--tous allumer`, `RECETTE.md`.
+Attendre la recette de Xavier sur le test (`RECETTE.md`), appliquer ses retours. Puis clôture : supprimer les bases `offregen_2fa_test` et `offregen_2fa_vue`, `/roadmap-sync`.
 
 ## En attente de toi
 
-- Le numéro ou le nom à écrire dans les courriels d'alerte (`CONTACT_ALERTE_SECURITE`). Sans lui, ils disent « prévenez un administrateur de Dicta ».
-- Ton accord pour commiter le chantier sur `chantier-voix-offre` et le déployer sur le test (rien n'est commité).
+- Recette sur le test : `RECETTE.md`, sept gestes, au téléphone puis au PC.
+- Le numéro ou le nom à écrire dans les courriels d'alerte (`CONTACT_ALERTE_SECURITE`).
+- Deux points de `REVUE.md` à trancher : code pour remettre à zéro un autre administrateur ; alerte après des codes faux.
 
 ## Suivi Origin
 
@@ -65,6 +66,7 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-02 : Xavier : « oui lance la revue puis commit et déploie sur le test ». Phase 7, revue lourde (surface sensible : authentification), quatre relecteurs `route-heavy` en lecture seule, environ 14 $ estimés. 28 trouvailles triées dans `REVUE.md` : 16 retenues et corrigées avec leur test, les autres écartées ou hors périmètre avec leur raison. Deux points restent à trancher par Xavier (code pour remettre à zéro un administrateur, alerte après des codes faux).
 - 2026-12-02 : phase 6 rejouée après les correctifs : 1936 tests verts, PHPStan propre, deux mutations attrapées. Serveur de test : sodium présent, horloge à l'heure (`date -u` identique à la seconde).
 - 2026-12-02 : comptes d'équipe relevés sur le test (lecture seule) : 5 inventés à dispenser (`recette-e1`, `prospects-nina`, `prospects-leo`, `recette-video-admin`, `recette-video-commercial`) ; 3 réels qui installeront à leur prochaine connexion (Xavier, deux commerciales).
+- 2026-12-02 : commit `348b2d4` poussé sur `chantier-voix-offre` (78 fichiers). Déployé sur le test par `outils/deployer-test.sh` : tests verts sur base neuve, migrations, sonde verte, `/sante` sur `348b2d4`. Puis, sur le test seulement : `SECOND_FACTEUR_CLE` générée sur le serveur et posée dans `partage/.env` (jamais affichée), `CONTACT_ALERTE_SECURITE=` vide, cinq comptes inventés dispensés par SQL (sans courriel), `bin/second-facteur --tous allumer`. Contrôle : `/connexion` 200, `/connexion/code` et `/connexion/installer` 303 vers `/connexion` sans session, `/admin/securite` 404.
 
 ## Décisions
 
@@ -99,6 +101,7 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 | `docs/plans/2026-12-02_second-facteur/MAQUETTE-second-facteur.html` et `-img/` | 3 | validé (gate visuel, 02.12) |
 | `docs/plans/2026-12-02_second-facteur/sources-maquette/` | 3 | générateur des écrans, photographe, QR code |
 | `docs/plans/2026-12-02_second-facteur/PLAN.md` | 4 | écrit, neuf lots ; lots 1 à 8 faits (écarts au journal) |
+| `docs/plans/2026-12-02_second-facteur/RECETTE.md` | 8 | recette du test, en attente de Xavier |
 | `docs/plans/2026-12-02_second-facteur/REVUE.md` | 7 | 28 trouvailles, 16 retenues et corrigées |
 | `docs/plans/2026-12-02_second-facteur/controle/` | 6 | `peupler.php` (base `offregen_2fa_vue` seulement), `parcours.js` (Playwright, téléphone et PC) |
 
@@ -204,4 +207,17 @@ tel e9-bandeau : /admin/equipe, débordement 0
 pc e9-bandeau : /admin/equipe, débordement 0
 (aucune ligne ERREURS de console)
 tirets longs et BOM sur tous les fichiers touchés : aucun
+```
+
+### Phase 8, déploiement sur le test
+
+```
+$ bash outils/deployer-test.sh
+LU     /sante : {"commit":"348b2d451851c0d23adeedd2c8147ff475c42724","base":"ok","migrations":"ok"}
+SONDE VERTE
+DÉPLOYÉ : 348b2d451851c0d23adeedd2c8147ff475c42724 sur https://easy-offres.xtradev.ch
+$ apres_deploiement_test.sh (clé, dispenses, allumage)
+clé : posée
+dispense recette-e1@exemple.ch : 1   (et les quatre autres : 1)
+Interrupteur : allumé ; comptes dispensés : 5.
 ```
