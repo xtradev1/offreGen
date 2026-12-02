@@ -12,30 +12,30 @@
 <link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/guide-2-conseils.css"></head>
 <body data-compte="2">
         <div class="app">
-    <header class="bar"><h1 data-t="T279">Mes offres</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
+    <header class="bar"><h1 data-t="T296">Mes offres</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="/css/demo.css?v=0a863d2e76ba">
   <div class="ruban-demo" role="note">
-    <span data-t="T280"><b>Compte gratuit</b> · 5 offres restantes</span>
-    <a class="btn" data-t="T281">Voir les formules</a>
+    <span data-t="T297"><b>Compte gratuit</b> · 5 offres restantes</span>
+    <a class="btn" data-t="T298">Voir les formules</a>
   </div>
-<main class="screen gris avec-rond" data-resume="compte-offres archives">    <p class="muted ent" data-t="T282">Démo Peintre</p>
-              <p class="compteur" data-t="T283">0 offre ce mois</p>
+<main class="screen gris avec-rond" data-resume="compte-offres archives">    <p class="muted ent" data-t="T299">Démo Peintre</p>
+              <p class="compteur" data-t="T300">0 offre ce mois</p>
   
     <div id="vos-prix">          <div class="vp-bandeau">
-        <b data-t="T284">1 produit attend votre prix</b>
-        <span data-t="T285">Deux minutes. Un prix par produit, et vous retirez ce que vous ne faites pas.</span>
+        <b data-t="T301">1 produit attend votre prix</b>
+        <span data-t="T302">Deux minutes. Un prix par produit, et vous retirez ce que vous ne faites pas.</span>
         <div class="vp-bandeau-gestes">
-          <a class="btn primary" data-t="T286">Mettre mes prix</a>
-          <form method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value=""><button class="btn" type="submit" data-t="T287">Plus tard</button></form>
+          <a class="btn primary" data-t="T303">Mettre mes prix</a>
+          <form method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value=""><button class="btn" type="submit" data-t="T304">Plus tard</button></form>
         </div>
       </div>
       </div>
 
   <div id="preparation"></div>
 
-  <div class="cat liste"><h5 data-t="T288">Offres</h5><span id="compte-offres">0</span></div>
+  <div class="cat liste"><h5 data-t="T305">Offres</h5><span id="compte-offres">0</span></div>
               <div id="liste-offres">
-            <p class="vide" data-t="T289">Aucune offre pour l'instant. Le micro, en bas, enregistre la visite&nbsp;; la flèche importe un fichier.</p>
+            <p class="vide" data-t="T306">Aucune offre pour l'instant. Le micro, en bas, enregistre la visite&nbsp;; la flèche importe un fichier.</p>
           </div>
 
       <details class="archives" id="archives" data-archives="" hidden="">
@@ -51,14 +51,14 @@
     </div>
   <div class="guide-conseils" data-guide-conseils="">
     <div class="guide-conseils-feuille" role="dialog" aria-modal="true" aria-labelledby="guide-conseils-titre">
-      <h2 id="guide-conseils-titre" data-t="T296">Avant de dicter</h2>
+      <h2 id="guide-conseils-titre" data-t="T313">Avant de dicter</h2>
       <ol class="guide-conseils-liste">
-        <li data-t="T297">Gardez l'écran allumé jusqu'à «&nbsp;Terminer&nbsp;».</li>
-        <li data-t="T298">Avancez pièce par pièce, avec les quantités.</li>
-        <li data-t="T299">Dites les prix si vous les dites d'habitude. Sinon, Dicta prend ceux du catalogue.</li>
+        <li data-t="T314">Gardez l'écran allumé jusqu'à «&nbsp;Terminer&nbsp;».</li>
+        <li data-t="T315">Avancez pièce par pièce, avec les quantités.</li>
+        <li data-t="T316">Dites les prix si vous les dites d'habitude. Sinon, Dicta prend ceux du catalogue.</li>
       </ol>
-      <p class="guide-accord" data-t="T300">Si votre client parle pendant la dictée, demandez-lui son accord avant.</p>
-      <button class="guide-commencer" type="button" data-guide-commencer="" data-t="T301">Commencer la dictée</button>
+      <p class="guide-accord" data-t="T317">Si votre client parle pendant la dictée, demandez-lui son accord avant.</p>
+      <button class="guide-commencer" type="button" data-guide-commencer="" data-t="T318">Commencer la dictée</button>
     </div>
   </div>
     </main>
@@ -67,16 +67,16 @@
   <a class="marque-pc pc-seul" aria-label="Dicta, le site"><picture><source srcset="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" media="(prefers-color-scheme: dark)"><img src="/img/dicta-logo-clair.svg?v=6e7fb5d646e8" alt="" width="177" height="64"></picture></a>
   <a aria-current="page">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg>Offres</a>
-  <a data-t="T290">
+  <a data-t="T307">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.7 3 6"></path></svg>Clients</a>
         <button class="micro-central" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer=""><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span><b class="pc-seul">Dicter une offre</b></button>
-    <a data-t="T291">
+    <a data-t="T308">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6M9 16h3"></path></svg>Factures</a>
   <a class="pc-seul">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5M12 13v8"></path></svg>Catalogue</a>
   <a class="pc-seul">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Réglages</a>
-  <a class="mobile-seul" data-t="T292">
+  <a class="mobile-seul" data-t="T309">
     <svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>Plus</a>
       <a class="pc-seul importer" data-importer="">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Importer un fichier</a>
@@ -176,4 +176,4 @@
   </div>
 
 
-<div class="guide-bulle rls-1" role="dialog" aria-live="polite"><span class="guide-pas" data-t="T302">Guide · 2 sur 5</span><div class="guide-texte" data-t="T303">Trois conseils avant de dicter. Touchez «&nbsp;Commencer la dictée&nbsp;».</div><div class="guide-bas"><button type="button" class="guide-quitter" data-t="T295">Quitter le guide</button></div></div><div class="guide-anneau sans-voile rls-2" aria-hidden="true"></div></body></html>
+<div class="guide-bulle rls-1" role="dialog" aria-live="polite"><span class="guide-pas" data-t="T319">Guide · 2 sur 5</span><div class="guide-texte" data-t="T320">Trois conseils avant de dicter. Touchez «&nbsp;Commencer la dictée&nbsp;».</div><div class="guide-bas"><button type="button" class="guide-quitter" data-t="T312">Quitter le guide</button></div></div><div class="guide-anneau sans-voile rls-2" aria-hidden="true"></div></body></html>

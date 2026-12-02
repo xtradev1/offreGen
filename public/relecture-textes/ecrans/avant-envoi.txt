@@ -12,31 +12,31 @@
 <link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/avant-envoi.css"></head>
 <body data-compte="2">
         <div class="app">
-    <header class="bar"><a class="back" data-t="T323">Offre</a><h1 data-t="T350">Offre 1 · PDF</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
+    <header class="bar"><a class="back" data-t="T340">Offre</a><h1 data-t="T367">Offre 1 · PDF</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="/css/demo.css?v=0a863d2e76ba">
   <div class="ruban-demo" role="note">
-    <span data-t="T322"><b>Compte gratuit</b> · 4 offres restantes</span>
-    <a class="btn" data-t="T281">Voir les formules</a>
+    <span data-t="T339"><b>Compte gratuit</b> · 4 offres restantes</span>
+    <a class="btn" data-t="T298">Voir les formules</a>
   </div>
 <main class="screen apercu-pdf">      <div class="pdf-zone">
     <div class="pdf-pages" data-pdf="/offres/3/pdf" data-worker="/js/vendor/pdfjs-6.5.438/pdf.worker.min.js">
       
-    <img width="716" height="1012" role="img" aria-label="Page 1 sur 1" class="rls-1" src="/relecture-textes/ecrans/avant-envoi-c0.png" alt=""><p class="pdf-attente" data-pdf-etat="" data-t="T351">Pincer pour agrandir</p></div>
+    <img width="716" height="1012" role="img" aria-label="Page 1 sur 1" class="rls-1" src="/relecture-textes/ecrans/avant-envoi-c0.png" alt=""><p class="pdf-attente" data-pdf-etat="" data-t="T368">Pincer pour agrandir</p></div>
       </div>
   
       <div class="avertissement-envoi" data-envoi-bloque="">
     <div class="avertissement-carte" role="alertdialog" aria-modal="true" aria-labelledby="bloque-titre" aria-describedby="bloque-texte">
-      <h2 id="bloque-titre" data-t="T352">Votre entreprise d'abord</h2>
-      <p id="bloque-texte" data-t="T353">Ajoutez le nom, l'adresse et la TVA de votre entreprise, puis envoyez.</p>
-      <a class="btn primary" data-t="T327">Ajouter mon entreprise</a>
-      <button class="btn" type="button" data-revenir="" data-t="T354">Revenir à l'aperçu</button>
+      <h2 id="bloque-titre" data-t="T369">Votre entreprise d'abord</h2>
+      <p id="bloque-texte" data-t="T370">Ajoutez le nom, l'adresse et la TVA de votre entreprise, puis envoyez.</p>
+      <a class="btn primary" data-t="T344">Ajouter mon entreprise</a>
+      <button class="btn" type="button" data-revenir="" data-t="T371">Revenir à l'aperçu</button>
     </div>
   </div>
       <span id="etat-envoi" hidden=""></span>
   <form method="post" action="/offres/3/envoyee" data-apres-partage=""><input type="hidden" name="_csrf" value=""></form></main>
                             <div class="bas">
                 <div class="actionbar" id="actions-apercu">
-                <a class="btn grand" data-t="T355">Modifier</a>            <a class="btn grand" data-en-feuille="" data-t="T356">Facturer</a>      <a class="btn primary grand" download="Offre-1.pdf" data-partager="" data-titre="Offre n° 1 · Visite du 02.12.2026" data-t="T021">
+                <a class="btn grand" data-t="T372">Modifier</a>            <a class="btn grand" data-en-feuille="" data-t="T373">Facturer</a>      <a class="btn primary grand" download="Offre-1.pdf" data-partager="" data-titre="Offre n° 1 · Visite du 02.12.2026" data-t="T036">
         <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"></path></svg>Envoyer</a>
       </div>
     <div class="feuille-fond" data-feuille-page="" hidden="">

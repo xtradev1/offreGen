@@ -126,6 +126,9 @@ du test, marqué « d'exemple » ; signalé une fois à Xavier, qui l'a demandé
   la recale maintenant sur son texte d'origine ; une correction dont le texte a quitté l'application reste dans
   l'export (« Texte changé depuis dans l'application »). Prouvé par `controle/recalage.js` (scratchpad) : l'ancien
   T519 retrouvé en T520, l'ancien T544 en T546, l'ancien T516 gardé à part.
+- 2026-12-02 (soir), site de vente : captures refaites sur la page A du jour (fil et calculette sur les images
+  de Xavier, Madame Lachat partout, bande « Ce que disent les clients. » entre le fil et le compte, nouvelle
+  capture `vente-clients`). 564 textes. Contrôle local : bande présente, Lachat 12 fois, Rochat 0, aucune erreur.
 
 ## Vidéo de mode d'emploi
 

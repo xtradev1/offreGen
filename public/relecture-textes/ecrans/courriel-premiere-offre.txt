@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Votre offre «&nbsp;Rafraîchissement du séjour&nbsp;» est prête dans Dicta</title><link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/courriel-premiere-offre.css"></head>
-<body class="rls-0"><div class="rl-objet">Objet&nbsp;: <b data-t="T529">Votre offre «&nbsp;Rafraîchissement du séjour&nbsp;» est prête dans Dicta</b></div>
+<body class="rls-0"><div class="rl-objet">Objet&nbsp;: <b data-t="T547">Votre offre «&nbsp;Rafraîchissement du séjour&nbsp;» est prête dans Dicta</b></div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="rls-1"><tbody><tr><td align="center" class="rls-2">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="rls-3">
 <tbody><tr><td bgcolor="#23272D" class="rls-4">
@@ -8,15 +8,15 @@
 <span class="rls-6">Dicta</span>
 </td></tr>
 <tr><td class="rls-7">
-<h1 data-t="T530" class="rls-8">Votre première offre est prête&nbsp;: Rafraîchissement du séjour, CHF&nbsp;3’106.80.</h1>
-<p data-t="T531" class="rls-9">Il reste une étape pour garder votre compte&nbsp;: créer votre mot de passe. Le bouton ouvre la page où vous le créez&nbsp;; votre offre s'affiche ensuite.</p>
+<h1 data-t="T548" class="rls-8">Votre première offre est prête&nbsp;: Rafraîchissement du séjour, CHF&nbsp;3’106.80.</h1>
+<p data-t="T549" class="rls-9">Il reste une étape pour garder votre compte&nbsp;: créer votre mot de passe. Le bouton ouvre la page où vous le créez&nbsp;; votre offre s'affiche ensuite.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tbody><tr><td bgcolor="#23272D" align="center" class="rls-10">
-<a data-t="T523" class="rls-11">Créer mon mot de passe</a>
+<a data-t="T541" class="rls-11">Créer mon mot de passe</a>
 </td></tr></tbody></table>
 <div class="rls-12">&nbsp;</div>
-<p data-t="T524" class="rls-13">Lien valable 7 jours, une seule fois.</p><p data-t="T532" class="rls-14">Il vous reste 4 offres gratuites, sans carte bancaire. Vous pouvez dicter la prochaine sur le chantier, pendant la visite.</p><p data-t="T533" class="rls-15">Avant d'envoyer une offre, ajoutez le nom et l'adresse de votre entreprise.</p><p data-t="T526" class="rls-16">Une question&nbsp;? Répondez à ce courriel&nbsp;: c'est moi qui fais Dicta, à Delémont.</p>
-<p data-t="T534" class="rls-17">Ce compte a été ouvert à cette adresse lors d'un rendez-vous avec Julie Rossel. Ce n'était pas vous&nbsp;? Ne faites rien&nbsp;: sans mot de passe créé, le compte et ses offres sont supprimés après 30 jours. Lien expiré&nbsp;? Sur la page de connexion, touchez «&nbsp;Mot de passe oublié&nbsp;»&nbsp;: vous recevez un nouveau lien pour créer le vôtre.</p>
-<p class="rls-18"><b data-t="T528" class="rls-19">Xavier Freléchoz, XtraDev, Delémont</b><br>Dicta</p>
+<p data-t="T542" class="rls-13">Lien valable 7 jours, une seule fois.</p><p data-t="T550" class="rls-14">Il vous reste 4 offres gratuites, sans carte bancaire. Vous pouvez dicter la prochaine sur le chantier, pendant la visite.</p><p data-t="T551" class="rls-15">Avant d'envoyer une offre, ajoutez le nom et l'adresse de votre entreprise.</p><p data-t="T544" class="rls-16">Une question&nbsp;? Répondez à ce courriel&nbsp;: c'est moi qui fais Dicta, à Delémont.</p>
+<p data-t="T552" class="rls-17">Ce compte a été ouvert à cette adresse lors d'un rendez-vous avec Julie Rossel. Ce n'était pas vous&nbsp;? Ne faites rien&nbsp;: sans mot de passe créé, le compte et ses offres sont supprimés après 30 jours. Lien expiré&nbsp;? Sur la page de connexion, touchez «&nbsp;Mot de passe oublié&nbsp;»&nbsp;: vous recevez un nouveau lien pour créer le vôtre.</p>
+<p class="rls-18"><b data-t="T546" class="rls-19">Xavier Freléchoz, XtraDev, Delémont</b><br>Dicta</p>
 </td></tr>
 </tbody></table>
 </td></tr></tbody></table>
