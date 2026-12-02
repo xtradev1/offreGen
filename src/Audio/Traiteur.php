@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Audio;
 
+use OffreGen\Adresse\CorrecteurLocalite;
 use OffreGen\Compte\Activite;
 use OffreGen\Donnees\Base;
 use OffreGen\Donnees\Dates;
@@ -11,6 +12,7 @@ use OffreGen\Donnees\DepotArtisans;
 use OffreGen\Donnees\DepotEnregistrements;
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\DepotProduits;
+use OffreGen\Donnees\DepotReglages;
 use OffreGen\Donnees\FileTraitement;
 use OffreGen\Donnees\Portee;
 use OffreGen\Client\Rapprochement;
@@ -292,14 +294,21 @@ final class Traiteur
         $ecriture = $this->chrono->commencer('ecriture');
         $maintenant = $this->horloge->now();
         $titre = $resultat->titre ?? $activite->mots()['titre_defaut'] . ' du ' . $maintenant->setTimezone(new \DateTimeZone('Europe/Zurich'))->format('d.m.Y');
+        // Une localité mal transcrite (« Port-Entruy ») reprend son nom officiel, dans le lieu et dans le titre.
+        $lieu = $resultat->lieu;
+        $correction = $lieu === null ? null : CorrecteurLocalite::corriger($lieu, (new DepotReglages($this->base, $portee))->lire()->adresse->npa);
+        if ($lieu !== null && $correction !== null) {
+            $lieu = CorrecteurLocalite::remplacer($lieu, $correction['avant'], $correction['apres']);
+            $titre = CorrecteurLocalite::remplacer($titre, $correction['avant'], $correction['apres']);
+        }
         // Plus de 80 % de ressemblance avec une fiche : l'offre la désigne. Sinon le nom dicté reste une
         // proposition, que l'artisan confirme ou remplace (règle de Xavier du 2026-11-12).
-        $clientId = $resultat->client === null ? null : Rapprochement::meilleur($resultat->client, (new DepotClients($this->base, $portee))->pourRapprochement(), $resultat->lieu);
+        $clientId = $resultat->client === null ? null : Rapprochement::meilleur($resultat->client, (new DepotClients($this->base, $portee))->pourRapprochement(), $lieu);
 
         try {
-            $offreId = $this->base->transaction(function () use ($offres, $e, $jeton, $titre, $lignes, $maintenant, $resultat, $clientId): int {
+            $offreId = $this->base->transaction(function () use ($offres, $e, $jeton, $titre, $lignes, $maintenant, $resultat, $clientId, $lieu): int {
                 $offreId = $offres->idParEnregistrement($e['id'])
-                    ?? $offres->creerDepuisEnregistrement($e['id'], $titre, $lignes, $maintenant, $clientId, $resultat->client, $resultat->lieu, $resultat->postesCoupes);
+                    ?? $offres->creerDepuisEnregistrement($e['id'], $titre, $lignes, $maintenant, $clientId, $resultat->client, $lieu, $resultat->postesCoupes);
                 // Si le verrou est perdu ici, VerrouPerdu annule aussi l'offre : jamais d'offre sans statut prêt.
                 $this->file->pret($e['uuid'], $jeton, $maintenant, $maintenant->modify('+' . self::CONSERVATION_AUDIO_JOURS . ' days'));
                 return $offreId;

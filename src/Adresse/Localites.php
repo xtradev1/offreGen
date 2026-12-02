@@ -84,8 +84,14 @@ final class Localites
         return (string) preg_replace(['/\b(saint|sankt)\b/', '/\bsainte\b/'], ['st', 'ste'], $t);
     }
 
+    /** @return array<string, list<string>> tout le répertoire, NPA => localités */
+    public static function parNpa(): array
+    {
+        return self::donnees();
+    }
+
     /** « Lausanne 25 » donne « Lausanne ». */
-    private static function base(string $nom): string
+    public static function base(string $nom): string
     {
         return (string) preg_replace('/\s+\d+$/', '', $nom);
     }

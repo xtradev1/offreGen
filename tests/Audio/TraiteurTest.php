@@ -575,16 +575,16 @@ final class TraiteurTest extends TestCase
     }
 
     /** Une dictée qui nomme le client : « Madame Rossi », lieu « Delémont ». */
-    private function dicteeAvecClient(string $nom): Extracteur
+    private function dicteeAvecClient(string $nom, string $lieu = 'Delémont', string $titre = 'Cuisine'): Extracteur
     {
-        return new class ($nom) implements Extracteur {
-            public function __construct(private string $nom)
+        return new class ($nom, $lieu, $titre) implements Extracteur {
+            public function __construct(private string $nom, private string $lieu, private string $titre)
             {
             }
 
             public function extraire(string $transcription, array $catalogue, Activite $activite = Activite::Batiment): ResultatExtraction
             {
-                return new ResultatExtraction('Cuisine', [], $this->nom, 'Delémont');
+                return new ResultatExtraction($this->titre, [], $this->nom, $this->lieu);
             }
         };
     }
@@ -593,6 +593,17 @@ final class TraiteurTest extends TestCase
     private function clientDeLOffre(): array
     {
         return BaseDeTest::ligne("SELECT o.client_id, o.client_dicte, o.lieu_dicte FROM offre o JOIN enregistrement e ON e.id = o.enregistrement_id WHERE e.uuid = '" . self::UUID . "'");
+    }
+
+    /** Règle de Xavier (2026-12-02) : une localité mal transcrite reprend son nom officiel, dans le lieu et le titre. */
+    public function testUneLocaliteMalTranscriteReprendSonNomOfficiel(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE artisan SET adresse_npa = '2800' WHERE id = {$this->jeu->a}");
+        $dictee = $this->dicteeAvecClient('Madame Test', 'rue de la Gare 3, Port-Entruy', 'Peinture du salon, Port-Entruy');
+        self::assertSame(Statut::PRET, $this->traiteur(x: $dictee)->avancer(self::UUID));
+        self::assertSame(['client_id' => null, 'client_dicte' => 'Madame Test', 'lieu_dicte' => 'rue de la Gare 3, Porrentruy'], $this->clientDeLOffre());
+        $titre = BaseDeTest::ligne("SELECT o.titre FROM offre o JOIN enregistrement e ON e.id = o.enregistrement_id WHERE e.uuid = '" . self::UUID . "'")['titre'];
+        self::assertSame('Peinture du salon, Porrentruy', $titre);
     }
 
     /**
