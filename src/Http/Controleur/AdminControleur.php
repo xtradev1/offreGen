@@ -8,7 +8,6 @@ use OffreGen\Catalogue\CatalogueFictif;
 use OffreGen\Compte\Activite;
 use OffreGen\Compte\AlertesSecondFacteur;
 use OffreGen\Compte\ArtisansEquipe;
-use OffreGen\Compte\Authentification;
 use OffreGen\Compte\DemandesAppel;
 use OffreGen\Compte\Demos;
 use OffreGen\Compte\Equipe;
@@ -516,7 +515,7 @@ final class AdminControleur
             $code = $requete->request->getString('code');
             $resultat = $this->c->authentification()->essayerCode($requete, $moi, static fn (): bool => $sf->verifierCode($moi, $code));
             if ($resultat === ResultatConnexion::TropDEssais) {
-                return $this->pageEquipe($membre, "Trop d'essais. Réessayez dans " . Authentification::FENETRE_MINUTES . ' minutes.', 429, true);
+                return $this->pageEquipe($membre, $this->c->authentification()->messageBlocage($moi), 429, true);
             }
             if ($resultat !== ResultatConnexion::Reussie) {
                 return $this->pageEquipe($membre, "Code incorrect{$this->nb()}: le droit administrateur n'a pas changé.", 422, true);

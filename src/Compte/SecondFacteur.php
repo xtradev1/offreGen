@@ -32,6 +32,12 @@ final class SecondFacteur
     /** À ce nombre de codes de secours restants ou moins, la rubrique « Sécurité » rappelle d'en tirer d'autres. */
     public const RAPPEL_CODES = 2;
     public const TEMOIN = 'dicta_appareil';
+    /**
+     * Codes faux du compte, d'affilée (sur 24 heures) => minutes de blocage. Xavier, 2026-12-02 : « 3 codes 5 minutes,
+     * 5 codes faux, ça fait un quart d'heure. Puis après, ben, ça augmente. » Un code juste remet le compte à zéro.
+     */
+    public const PALIERS = [3 => 5, 5 => 15, 7 => 60, 9 => 240, 11 => 1440];
+    private const FENETRE_ECHECS_HEURES = 24;
 
     /** Sans 0, O, 1 ni I : un code de secours se recopie depuis un papier. */
     private const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -298,6 +304,73 @@ final class SecondFacteur
             throw new \InvalidArgumentException("Ce compte n'est pas un compte d'équipe : il n'a pas de second facteur.");
         }
         $this->depot->dispenser($artisanId, $dispense);
+    }
+
+    /**
+     * La fin du blocage du compte après des codes faux ; null s'il n'est pas bloqué. Le blocage part du code faux qui a
+     * atteint le dernier palier : entre deux paliers, les codes faux se comptent sans rebloquer (sinon le palier suivant
+     * ne s'atteindrait jamais).
+     */
+    public function bloqueJusqua(int $artisanId): ?\DateTimeImmutable
+    {
+        $maintenant = $this->horloge->now();
+        $depuis = $maintenant->modify('-' . self::FENETRE_ECHECS_HEURES . ' hours');
+        $nombre = $this->depot->echecs($artisanId, $depuis)['nombre'];
+        $palier = 0;
+        foreach (array_keys(self::PALIERS) as $seuil) {
+            if ($nombre >= $seuil) {
+                $palier = $seuil;
+            }
+        }
+        if ($palier === 0) {
+            return null;
+        }
+        $debut = $this->depot->echecNumero($artisanId, $depuis, $palier);
+        if ($debut === null) {
+            return null;
+        }
+        $fin = Dates::depuisBase($debut)->modify('+' . self::PALIERS[$palier] . ' minutes');
+        return $fin > $maintenant ? $fin : null;
+    }
+
+    /**
+     * Un code faux de plus.
+     *
+     * @return array{nombre: int, minutes: int}|null le blocage qui commence si ce code faux atteint un palier
+     */
+    public function noterEchec(int $artisanId): ?array
+    {
+        $maintenant = $this->horloge->now();
+        $this->depot->noterEchec($artisanId, $maintenant);
+        $nombre = $this->depot->echecs($artisanId, $maintenant->modify('-' . self::FENETRE_ECHECS_HEURES . ' hours'))['nombre'];
+        return isset(self::PALIERS[$nombre]) ? ['nombre' => $nombre, 'minutes' => self::PALIERS[$nombre]] : null;
+    }
+
+    public function effacerEchecs(int $artisanId): void
+    {
+        $this->depot->effacerEchecs($artisanId);
+    }
+
+    /** Les minutes de blocage pour ce nombre de codes faux : celles du plus haut palier atteint, 0 sous le premier. */
+    public static function minutesPour(int $nombre): int
+    {
+        $minutes = 0;
+        foreach (self::PALIERS as $seuil => $duree) {
+            if ($nombre >= $seuil) {
+                $minutes = $duree;
+            }
+        }
+        return $minutes;
+    }
+
+    /** « 5 minutes », « 1 heure », « 24 heures » : arrondi au-dessus. */
+    public static function duree(int $minutes): string
+    {
+        if ($minutes < 60) {
+            return $minutes . "\u{00A0}minute" . ($minutes > 1 ? 's' : '');
+        }
+        $heures = (int) ceil($minutes / 60);
+        return $heures . "\u{00A0}heure" . ($heures > 1 ? 's' : '');
     }
 
     /** @return bool false si la ligne de l'interrupteur manque dans la base */

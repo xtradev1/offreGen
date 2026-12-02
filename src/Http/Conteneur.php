@@ -264,6 +264,7 @@ final class Conteneur
             $this->hacheur(),
             $this->horloge(),
             $this->secondFacteur(),
+            fn (int $id, int $nombre, int $minutes) => $this->alertesSecondFacteur()->bloque($id, $nombre, $minutes),
         ));
     }
 
@@ -288,6 +289,7 @@ final class Conteneur
             $this->nomApplication(),
             $this->parametre('APP_URL', 'http://localhost:8000'),
             $this->parametre('CONTACT_ALERTE_SECURITE'),
+            $this->parametre('CONTACT_ALERTE_COURRIEL'),
         ));
     }
 

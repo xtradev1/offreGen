@@ -25,7 +25,7 @@ final class BaseDeTest
         // Rien ne part non plus par courriel : ni envoi réel, ni redirection, ni alerte.
         unset($env['TRAITEMENT_IMMEDIAT'], $env['AUDIO_DOSSIER'], $env['COURRIELS_DOSSIER'], $env['TRANSCRIPTION'], $env['EXTRACTION'], $env['ADRESSES'], $env['REGISTRE_COMMERCE'],
             $env['MESSAGERIE'], $env['MAILER_DSN'], $env['COURRIELS_EXPEDITEUR'], $env['COURRIELS_REDIRIGER_VERS'], $env['COURRIELS_ENVOI_REEL_JUSQU_A'], $env['ALERTES_A'], $env['PURGE_AUDIO'],
-            $env['CONTACT_ALERTE_SECURITE']);
+            $env['CONTACT_ALERTE_SECURITE'], $env['CONTACT_ALERTE_COURRIEL']);
         // Une clé fixe, la même sur toutes les copies et pour les tests d'outils/deployer-test.sh : aucun .env n'en a besoin.
         $env['SECOND_FACTEUR_CLE'] = base64_encode(str_repeat('t', 32));
         return $env;

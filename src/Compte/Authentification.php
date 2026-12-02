@@ -34,6 +34,8 @@ final class Authentification
         private readonly PasswordHasherInterface $hacheur,
         private readonly ClockInterface $horloge,
         private readonly SecondFacteur $secondFacteur,
+        /** @var (\Closure(int, int, int): void)|null appelé quand des codes faux bloquent un compte : id, nombre, minutes */
+        private readonly ?\Closure $surBlocage = null,
     ) {
     }
 
@@ -167,6 +169,10 @@ final class Authentification
         if ($artisan === null) {
             return ResultatConnexion::Refusee;
         }
+        // Blocage du compte par paliers (Xavier, 2026-12-02) : rien n'est vérifié ni compté pendant le blocage.
+        if ($this->secondFacteur->bloqueJusqua($artisanId) !== null) {
+            return ResultatConnexion::TropDEssais;
+        }
         $ip = $requete->getClientIp() ?? '0.0.0.0';
         $maintenant = $this->horloge->now();
         if ($this->journal->echecsRecents($artisan['courriel'], $ip, $maintenant->modify('-' . self::FENETRE_MINUTES . ' minutes')) >= self::ESSAIS_MAX) {
@@ -174,9 +180,26 @@ final class Authentification
         }
         if (!$verifier()) {
             $this->journal->noter($artisanId, $artisan['courriel'], $ip, false, $maintenant);
-            return ResultatConnexion::Refusee;
+            $palier = $this->secondFacteur->noterEchec($artisanId);
+            if ($palier === null) {
+                return ResultatConnexion::Refusee;
+            }
+            if ($this->surBlocage !== null) {
+                ($this->surBlocage)($artisanId, $palier['nombre'], $palier['minutes']);
+            }
+            // Le blocage commence avec ce code faux : la personne le lit tout de suite.
+            return ResultatConnexion::TropDEssais;
         }
+        $this->secondFacteur->effacerEchecs($artisanId);
         return ResultatConnexion::Reussie;
+    }
+
+    /** Le message d'un code refusé pendant un blocage : la durée qui reste, ou celle du frein commun. */
+    public function messageBlocage(int $artisanId): string
+    {
+        $fin = $this->secondFacteur->bloqueJusqua($artisanId);
+        $minutes = $fin === null ? self::FENETRE_MINUTES : (int) ceil(($fin->getTimestamp() - $this->horloge->now()->getTimestamp()) / 60);
+        return "Trop d'essais. Réessayez dans " . SecondFacteur::duree(max(1, $minutes)) . '.';
     }
 
     /**

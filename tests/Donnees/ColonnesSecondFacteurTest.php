@@ -36,7 +36,7 @@ final class ColonnesSecondFacteurTest extends TestCase
 
     public function testLesTablesDuSecondFacteurExistent(): void
     {
-        foreach (['code_secours', 'appareil_retenu', 'interrupteur'] as $table) {
+        foreach (['code_secours', 'appareil_retenu', 'interrupteur', 'second_facteur_echec'] as $table) {
             self::assertSame(1, BaseDeTest::compter('information_schema.TABLES', "TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '$table'"), $table);
         }
     }

@@ -53,7 +53,7 @@ final readonly class Courriel
      * @param string $geste une constante de Compte\AlertesSecondFacteur
      * @param string $contact qui prévenir (CONTACT_ALERTE_SECURITE), ou « un administrateur de Dicta »
      */
-    public static function secondFacteur(string $geste, \DateTimeInterface $quand, string $contact, string $lienSecurite, string $lienConnexion): self
+    public static function secondFacteur(string $geste, \DateTimeInterface $quand, string $contact, string $lienSecurite, string $lienConnexion, string $precision = '', ?string $repondreA = null): self
     {
         // « le mardi 2 décembre à 10 h 00 » : se lit après « Depuis », « tirés », « retiré ».
         $le = 'le ' . self::moment($quand);
@@ -68,9 +68,10 @@ final readonly class Courriel
             'second_facteur_soumis' => ['Le code du téléphone est de nouveau demandé', 'Code de nouveau demandé', "Depuis $le, votre compte demande de nouveau le code du téléphone.", 'Me connecter', $lienConnexion],
             'droit_admin_donne' => ['Vous êtes administrateur', 'Droit administrateur donné', "Depuis $le, vous êtes administrateur. Vous voyez tout\u{00A0}: argent, équipe, tous les clients.", 'Me connecter', $lienConnexion],
             'droit_admin_retire' => ['Votre droit administrateur est retiré', 'Droit administrateur retiré', "Votre droit administrateur a été retiré $le.", 'Me connecter', $lienConnexion],
+            'second_facteur_bloque' => ['Codes faux sur votre compte', 'Compte bloqué après des codes faux', "$precision Pour taper un code, il faut votre mot de passe\u{00A0}: si ce n'était pas vous, choisissez-en un nouveau tout de suite.", 'Choisir un nouveau mot de passe', rtrim(dirname($lienConnexion), '/') . '/mot-de-passe/oubli'],
             default => throw new \InvalidArgumentException("Geste du second facteur inconnu\u{00A0}: $geste"),
         };
-        return new self($sujet, $titre, $texte, $bouton, $lien, ["Si ce n'était pas vous, prévenez $contact tout de suite."]);
+        return new self($sujet, $titre, $texte, $bouton, $lien, ["Si ce n'était pas vous, prévenez $contact tout de suite."], repondreA: $repondreA);
     }
 
     /**

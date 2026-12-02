@@ -55,7 +55,7 @@ final class SecondFacteurControleur
         $sf = $this->c->secondFacteur();
         return match ($this->c->authentification()->essayerCode($requete, $attente['id'], static fn (): bool => $sf->verifierCode($attente['id'], $code))) {
             ResultatConnexion::Reussie => $this->entrer($requete, $retenir),
-            ResultatConnexion::TropDEssais => $this->page('connexion_code.html.twig', ['erreur' => self::tropDEssais(), 'retenir' => $retenir], 429),
+            ResultatConnexion::TropDEssais => $this->page('connexion_code.html.twig', ['erreur' => $this->tropDEssais($attente['id']), 'retenir' => $retenir], 429),
             default => $this->page('connexion_code.html.twig', ['erreur' => self::CODE_FAUX, 'retenir' => $retenir], 422),
         };
     }
@@ -82,7 +82,7 @@ final class SecondFacteurControleur
         }
         return match ($resultat) {
             ResultatConnexion::Reussie => $this->entrer($requete, false),
-            ResultatConnexion::TropDEssais => $this->page('connexion_secours.html.twig', ['erreur' => self::tropDEssais()], 429),
+            ResultatConnexion::TropDEssais => $this->page('connexion_secours.html.twig', ['erreur' => $this->tropDEssais($attente['id'])], 429),
             default => $this->page('connexion_secours.html.twig', ['erreur' => self::SECOURS_FAUX], 422),
         };
     }
@@ -139,7 +139,7 @@ final class SecondFacteurControleur
             return new RedirectResponse('/connexion/code', 303);
         }
         if ($resultat === ResultatConnexion::TropDEssais) {
-            return $this->installer($requete, self::tropDEssais(), 429);
+            return $this->installer($requete, $this->tropDEssais($attente['id']), 429);
         }
         if ($resultat !== ResultatConnexion::Reussie || $codes === null) {
             return $this->installer($requete, self::CODE_FAUX, 422);
@@ -180,9 +180,9 @@ final class SecondFacteurControleur
         return new RedirectResponse('/connexion', 303);
     }
 
-    private static function tropDEssais(): string
+    private function tropDEssais(int $artisanId): string
     {
-        return "Trop d'essais. Réessayez dans " . Authentification::FENETRE_MINUTES . ' minutes.';
+        return $this->c->authentification()->messageBlocage($artisanId);
     }
 
     /** @param array<string, mixed> $vars */

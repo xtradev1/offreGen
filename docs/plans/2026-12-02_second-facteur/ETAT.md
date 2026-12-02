@@ -13,9 +13,8 @@ Attendre la recette de Xavier sur le test (`RECETTE.md`), appliquer ses retours.
 
 ## En attente de toi
 
-- Recette sur le test : `RECETTE.md`, sept gestes, au téléphone puis au PC.
-- Le numéro ou le nom à écrire dans les courriels d'alerte (`CONTACT_ALERTE_SECURITE`).
-- Deux points de `REVUE.md` à trancher : code pour remettre à zéro un autre administrateur ; alerte après des codes faux.
+- Recette sur le test : `RECETTE.md`, huit gestes, au téléphone puis au PC.
+- Un point de `REVUE.md` à trancher : code pour remettre à zéro un autre administrateur. L'alerte après des codes faux est faite (paliers).
 
 ## Suivi Origin
 
@@ -67,6 +66,12 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-02 : phase 6 rejouée après les correctifs : 1936 tests verts, PHPStan propre, deux mutations attrapées. Serveur de test : sodium présent, horloge à l'heure (`date -u` identique à la seconde).
 - 2026-12-02 : comptes d'équipe relevés sur le test (lecture seule) : 5 inventés à dispenser (`recette-e1`, `prospects-nina`, `prospects-leo`, `recette-video-admin`, `recette-video-commercial`) ; 3 réels qui installeront à leur prochaine connexion (Xavier, deux commerciales).
 - 2026-12-02 : commit `348b2d4` poussé sur `chantier-voix-offre` (78 fichiers). Déployé sur le test par `outils/deployer-test.sh` : tests verts sur base neuve, migrations, sonde verte, `/sante` sur `348b2d4`. Puis, sur le test seulement : `SECOND_FACTEUR_CLE` générée sur le serveur et posée dans `partage/.env` (jamais affichée), `CONTACT_ALERTE_SECURITE=` vide, cinq comptes inventés dispensés par SQL (sans courriel), `bin/second-facteur --tous allumer`. Contrôle : `/connexion` 200, `/connexion/code` et `/connexion/installer` 303 vers `/connexion` sans session, `/admin/securite` 404.
+- 2026-12-02 : demande de Xavier, telle quelle :
+  ```
+  Tu peux mettre mon nom, prévenez Xavier, et puis tu peux faire en sorte que les gens, quand ils répondent, bah, ça m'envoie à moi. Directement un mail. Ouais, il faudrait que s'il y a plus que 3 codes il y a un mail, et puis que ce soit, ça bloque pendant 5 minutes. 3 codes 5 minutes, « 5 codes faux », ça fait un quart d'heure. Puis après, ben, ça augmente.
+  ```
+  Lecture et réalisation : `CONTACT_ALERTE_SECURITE=Xavier` ; `CONTACT_ALERTE_COURRIEL` reçoit les réponses (Reply-To de tous les courriels du second facteur) et une copie de chaque blocage. Paliers par compte sur 24 heures : 3 codes faux 5 minutes, 5 codes 15 minutes, puis (choix de Claude, à corriger si besoin) 7 codes une heure, 9 quatre heures, 11 un jour. Le code faux qui atteint un palier répond tout de suite « Réessayez dans … » ; un courriel à la personne à chaque palier ; un code juste efface le compteur ; le frein commun (5 échecs en 15 minutes par courriel ou adresse IP) reste. Migration `Version20261202180001` (table `second_facteur_echec`).
+- 2026-12-02 : défaut de ma première version, trouvé en écrivant le test : chaque code faux relançait le blocage du palier courant, le 4e rebloquait 5 minutes et le palier des 15 minutes ne s'atteignait jamais. Le blocage part désormais du code faux qui atteint le palier (`DepotSecondFacteur::echecNumero`). Mutation de contrôle : l'ancien calcul fait échouer `testLesPaliersMontent`. Deux scripts d'édition se sont arrêtés en route (recherche ratée, compte d'occurrences faux) : repris à l'endroit exact de l'arrêt, sans rejouer ce qui était passé.
 
 ## Décisions
 
@@ -92,6 +97,7 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 | 2026-12-02 | « Dernier code tapé » sur la fiche, tiré du dernier pas accepté | aucune colonne de plus ; l'installation et le changement de téléphone comptent comme un code tapé |
 | 2026-12-02 | Les comptes de `tests/Outils/Jeu.php` ne sont pas dispensés : l'interrupteur coupé par défaut des tests suffit (remplace la décision fragile 2 du plan) | `BaseDeTest::vider()` remet l'interrupteur coupé |
 | 2026-12-02 | Allumer l'interrupteur par la commande ferme les sessions d'équipe non dispensées ; promouvoir un artisan ferme ses sessions | revue : aucune session ouverte au mot de passe seul ne survit au second facteur |
+| 2026-12-02 | Paliers 7 codes une heure, 9 quatre heures, 11 un jour | Xavier : « après, ben, ça augmente », sans valeurs ; à corriger s'il en veut d'autres |
 
 ## Artefacts
 

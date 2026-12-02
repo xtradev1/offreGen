@@ -161,6 +161,36 @@ final class DepotSecondFacteur
         ];
     }
 
+    public function noterEchec(int $artisanId, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire('INSERT INTO second_facteur_echec (artisan_id, quand) VALUES (:id, :q)', ['id' => $artisanId, 'q' => Dates::versBase($quand)]);
+    }
+
+    /** @return array{nombre: int, dernier: string|null} les codes faux du compte depuis $depuis */
+    public function echecs(int $artisanId, \DateTimeImmutable $depuis): array
+    {
+        $ligne = $this->base->un(
+            'SELECT COUNT(*) AS nombre, MAX(quand) AS dernier FROM second_facteur_echec WHERE artisan_id = :id AND quand >= :d',
+            ['id' => $artisanId, 'd' => Dates::versBase($depuis)],
+        );
+        return ['nombre' => (int) ($ligne['nombre'] ?? 0), 'dernier' => is_string($ligne['dernier'] ?? null) ? $ligne['dernier'] : null];
+    }
+
+    /** L'heure du code faux de ce rang (1 pour le premier) depuis $depuis ; null s'il n'y en a pas autant. */
+    public function echecNumero(int $artisanId, \DateTimeImmutable $depuis, int $rang): ?string
+    {
+        $quand = $this->base->valeur(
+            'SELECT quand FROM second_facteur_echec WHERE artisan_id = :id AND quand >= :d ORDER BY quand, id LIMIT 1 OFFSET ' . max(0, $rang - 1),
+            ['id' => $artisanId, 'd' => Dates::versBase($depuis)],
+        );
+        return is_string($quand) ? $quand : null;
+    }
+
+    public function effacerEchecs(int $artisanId): void
+    {
+        $this->base->ecrire('DELETE FROM second_facteur_echec WHERE artisan_id = :id', ['id' => $artisanId]);
+    }
+
     /** @return int le nombre d'appareils oubliés */
     public function oublierAppareils(int $artisanId): int
     {
@@ -176,6 +206,7 @@ final class DepotSecondFacteur
         $this->base->transaction(function () use ($artisanId): void {
             $this->base->ecrire('DELETE FROM code_secours WHERE artisan_id = :id', ['id' => $artisanId]);
             $this->base->ecrire('DELETE FROM appareil_retenu WHERE artisan_id = :id', ['id' => $artisanId]);
+            $this->base->ecrire('DELETE FROM second_facteur_echec WHERE artisan_id = :id', ['id' => $artisanId]);
             $this->base->ecrire(
                 'UPDATE artisan SET second_facteur_cle = NULL, second_facteur_le = NULL, second_facteur_pas = NULL, version_session = version_session + 1 WHERE id = :id',
                 ['id' => $artisanId],

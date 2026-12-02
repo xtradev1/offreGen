@@ -90,18 +90,21 @@ final class SecondFacteurEcransTest extends TestCase
         self::assertSame(404, $n->get('/admin/equipe')->getStatusCode());
     }
 
-    public function testCinqCodesFauxBloquentMemeLeBonCode(): void
+    /** Xavier, 2026-12-02 : « 3 codes 5 minutes ». Le troisième code faux bloque, et le dit tout de suite. */
+    public function testTroisCodesFauxBloquentMemeLeBonCode(): void
     {
         [$cle] = $this->installer();
         $n = $this->enAttente();
-        for ($i = 0; $i < 5; $i++) {
-            self::assertSame(422, $n->post('/connexion/code', ['code' => $this->faux($cle)])->getStatusCode());
+        $statuts = [];
+        for ($i = 0; $i < 3; $i++) {
+            $statuts[] = $n->post('/connexion/code', ['code' => $this->faux($cle)])->getStatusCode();
         }
+        self::assertSame([422, 422, 429], $statuts);
         $r = $n->post('/connexion/code', ['code' => $this->code($cle)]);
         self::assertSame(429, $r->getStatusCode());
-        self::assertStringContainsString("Trop d&#039;essais", (string) $r->getContent());
+        self::assertStringContainsString("Trop d&#039;essais. Réessayez dans 5\u{00A0}minutes.", (string) $r->getContent());
         // Le bon code n'a pas été consommé pendant le blocage : il sert encore après.
-        $this->horloge->sleep(16 * 60);
+        $this->horloge->sleep(5 * 60 + 1);
         $n = $this->enAttente();
         self::assertSame(303, $n->post('/connexion/code', ['code' => $this->code($cle)])->getStatusCode());
     }

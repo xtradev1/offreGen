@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OffreGen\Http\Controleur;
 
 use OffreGen\Compte\AlertesSecondFacteur;
-use OffreGen\Compte\Authentification;
 use OffreGen\Compte\ResultatConnexion;
 use OffreGen\Compte\Role;
 use OffreGen\Compte\SecondFacteur;
@@ -78,7 +77,7 @@ final class SecuriteControleur
         $code = $requete->request->getString('code');
         $resultat = $this->c->authentification()->essayerCode($requete, $moi, static fn (): bool => $sf->verifierCode($moi, $code));
         if ($resultat !== ResultatConnexion::Reussie) {
-            return $this->page($requete, self::refus($resultat), self::statut($resultat));
+            return $this->page($requete, $this->refus($resultat), self::statut($resultat));
         }
         $requete->getSession()->set(SecondFacteurControleur::CODES_A_MONTRER, $sf->regenererCodes($moi));
         $this->c->alertesSecondFacteur()->prevenir(AlertesSecondFacteur::CODES, $moi, $moi);
@@ -112,7 +111,7 @@ final class SecuriteControleur
             return $secours = $sf->utiliserCodeSecours($moi, $code);
         });
         if ($resultat !== ResultatConnexion::Reussie) {
-            return $this->telephone($requete, self::refus($resultat), self::statut($resultat));
+            return $this->telephone($requete, $this->refus($resultat), self::statut($resultat));
         }
         if ($secours) {
             $this->c->alertesSecondFacteur()->prevenir(AlertesSecondFacteur::SECOURS, $moi, $moi, 'changement de téléphone');
@@ -134,7 +133,7 @@ final class SecuriteControleur
         $code = $requete->request->getString('code');
         $resultat = $this->c->authentification()->essayerCode($requete, $moi, static fn (): bool => $sf->changerCle($moi, $cle, $code));
         if ($resultat !== ResultatConnexion::Reussie) {
-            return $this->etapeNouveau($requete, self::refus($resultat), self::statut($resultat));
+            return $this->etapeNouveau($requete, $this->refus($resultat), self::statut($resultat));
         }
         $requete->getSession()->remove(self::TELEPHONE);
         // Téléphone changé, souvent parce que l'ancien est perdu ou volé : les autres sessions et appareils tombent.
@@ -186,10 +185,10 @@ final class SecuriteControleur
         return $tel['cle'];
     }
 
-    private static function refus(ResultatConnexion $resultat): string
+    private function refus(ResultatConnexion $resultat): string
     {
         return $resultat === ResultatConnexion::TropDEssais
-            ? "Trop d'essais. Réessayez dans " . Authentification::FENETRE_MINUTES . ' minutes.'
+            ? $this->c->authentification()->messageBlocage($this->acteur())
             : "Code incorrect. Tapez le code affiché maintenant\u{00A0}; s'il est toujours refusé, vérifiez que l'heure de votre téléphone est automatique.";
     }
 

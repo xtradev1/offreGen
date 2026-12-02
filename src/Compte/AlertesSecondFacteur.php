@@ -28,6 +28,8 @@ final class AlertesSecondFacteur
     public const SOUMIS = 'second_facteur_soumis';
     public const ADMIN_DONNE = 'droit_admin_donne';
     public const ADMIN_RETIRE = 'droit_admin_retire';
+    /** À part de GESTES : il porte le nombre de codes faux et la durée (bloque()). */
+    public const BLOQUE = 'second_facteur_bloque';
     public const GESTES = [self::INSTALLE, self::TELEPHONE, self::SECOURS, self::CODES, self::APPAREILS, self::REMIS_A_ZERO, self::DISPENSE, self::SOUMIS, self::ADMIN_DONNE, self::ADMIN_RETIRE];
 
     private const CONTACT_PAR_DEFAUT = 'un administrateur de Dicta';
@@ -41,6 +43,8 @@ final class AlertesSecondFacteur
         private readonly string $nomApplication,
         private readonly string $adresseApplication,
         private readonly string $contact,
+        /** L'adresse où arrivent les réponses (Reply-To) et la copie des blocages ; vide ou invalide : ni l'une ni l'autre. */
+        private readonly string $courrielContact = '',
     ) {
     }
 
@@ -59,11 +63,48 @@ final class AlertesSecondFacteur
         if ($courriel === null) {
             return;
         }
+        $this->envoyer($geste, $courriel, $quand);
+    }
+
+    /**
+     * Des codes faux bloquent le compte (paliers de SecondFacteur::PALIERS) : journal, courriel à la personne, copie au
+     * contact. Appelé par Authentification::essayerCode.
+     */
+    public function bloque(int $artisanId, int $nombre, int $minutes): void
+    {
+        $quand = $this->horloge->now();
+        $precision = "$nombre\u{00A0}codes faux, compte bloqué " . SecondFacteur::duree($minutes);
+        $this->journal->noter($artisanId, $artisanId, self::BLOQUE, str_replace("\u{00A0}", ' ', $precision), $quand);
+        $artisan = $this->artisans->parId($artisanId);
+        if ($artisan === null) {
+            return;
+        }
+        $this->envoyer(self::BLOQUE, $artisan['courriel'], $quand, "$nombre\u{00A0}codes faux ont été tapés sur votre compte le " . Courriel::moment($quand) . "\u{00A0}: il est bloqué " . SecondFacteur::duree($minutes) . '.');
+        $copie = $this->repondreA();
+        if ($copie !== null) {
+            $messagerie = $this->messagerie;
+            $sujet = "Second facteur\u{00A0}: {$artisan['courriel']} bloqué " . SecondFacteur::duree($minutes);
+            $texte = "$precision sur le compte {$artisan['courriel']} ({$artisan['entreprise']}), le " . Courriel::moment($quand) . ".\r\n"
+                . "La personne a reçu un courriel\u{00A0}; sa réponse vous arrive directement.\r\n"
+                . 'Remise à zéro si besoin : fiche du membre dans Équipe, ou bin/second-facteur ' . $artisan['courriel'] . ' reinitialiser.';
+            $this->apresReponse->ajouter(static fn () => $messagerie->envoyer($copie, $sujet, $texte));
+        }
+    }
+
+    private function envoyer(string $geste, string $courriel, \DateTimeImmutable $quand, string $precision = ''): void
+    {
         $racine = rtrim($this->adresseApplication, '/');
-        $message = Courriel::secondFacteur($geste, $quand, trim($this->contact) !== '' ? trim($this->contact) : self::CONTACT_PAR_DEFAUT, $racine . '/admin/securite', $racine . '/connexion');
+        $contact = trim($this->contact) !== '' ? trim($this->contact) : self::CONTACT_PAR_DEFAUT;
+        $message = Courriel::secondFacteur($geste, $quand, $contact, $racine . '/admin/securite', $racine . '/connexion', $precision, $this->repondreA());
         $messagerie = $this->messagerie;
         $nom = $this->nomApplication;
         $adresse = $this->adresseApplication;
         $this->apresReponse->ajouter(static fn () => $message->envoyer($messagerie, $courriel, $nom, $adresse));
+    }
+
+    private function repondreA(): ?string
+    {
+        $adresse = trim($this->courrielContact);
+        return filter_var($adresse, FILTER_VALIDATE_EMAIL) === false ? null : $adresse;
     }
 }
