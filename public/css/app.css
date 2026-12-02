@@ -273,6 +273,8 @@ body.calque-ouvert { overflow: hidden; }
 .rec-conseil small { display: block; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .rec-conseil p { margin: 4px 0 0; font-size: 17px; line-height: 1.35; }
 .rec.urgent .rec-conseil { background: var(--warn-soft); }
+/* « Réseau lent » pendant la dictée (chantier envoi-reseau-faible, PLAN-C) : sous le conseil, détaché de lui. */
+.rec [data-reseau-lent-dictee] { align-self: stretch; margin: 12px 0 0; }
 .rec.urgent .rec-conseil small, .rec.urgent .rec-conseil p { color: var(--warn); }
 .rec.urgent .rec-conseil p { font-weight: 600; }
 .rec [data-astuce-micro] { margin: 12px 0 0; }
