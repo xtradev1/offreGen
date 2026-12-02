@@ -7,13 +7,17 @@ namespace OffreGen\Http\Controleur;
 use OffreGen\Audio\AudioRefuse;
 use OffreGen\Audio\AudioValide;
 use OffreGen\Audio\DureeAudio;
+use OffreGen\Audio\TrancheRefusee;
+use OffreGen\Audio\TranchesEnCours;
 use OffreGen\Audio\Uuid;
 use OffreGen\Audio\ValidateurAudio;
 use OffreGen\Compte\Demos;
 use OffreGen\Donnees\Portee;
 use OffreGen\Http\Conteneur;
 use OffreGen\Systeme\Chronometre;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -45,44 +49,66 @@ final class ImportControleur
         // Une dictée déjà reçue (réponse du premier envoi perdue en route) : renvoyée à son enregistrement, avant
         // les plafonds, qui la compteraient deux fois (revue du 2026-11-18, dictée à l'abri).
         $cle = $requete->request->getString('cle');
-        $cle = preg_match('/^\d{10,16}-[a-z0-9]{1,12}$/', $cle) === 1 ? $cle : null;
+        $cle = preg_match(TranchesEnCours::FORMAT_CLE, $cle) === 1 ? $cle : null;
         $deja = $cle === null ? null : $enregistrements->uuidParCle($cle);
         if ($deja !== null) {
             return new RedirectResponse('/enregistrements/' . $deja, 303);
         }
-
-        $artisan = $this->c->artisans()->parId($portee->artisanId);
-        // Une démo finie ne dicte plus (chantier onboarding, lot 2) : 410, le message que la feuille de dictée affiche.
-        if ($artisan !== null && $artisan['demo'] === 1 && Demos::terminee($artisan['demo_fin'], $this->c->horloge()->now())) {
-            return $this->page(self::DEMO_TERMINEE, 410);
-        }
-        if ($artisan !== null && $artisan['demo'] === 1 && $artisan['plafond_jour'] !== null
-            && $enregistrements->recusDepuis($this->debutDuJour()) >= $artisan['plafond_jour']) {
-            return $this->page("Ce compte de démonstration a atteint ses {$artisan['plafond_jour']} imports du jour. Réessayez demain.", 429);
-        }
-        $essai = $this->c->plafondEssai($portee->artisanId);
-        if ($essai !== null && $essai->epuise()) {
-            return $this->page($essai->refus(), 429);
+        $refus = $this->refusDuCompte($portee);
+        if ($refus !== null) {
+            return $this->page(...$refus);
         }
 
-        $fichier = $requete->files->get('audio');
-        if (!$fichier instanceof UploadedFile) {
-            return $this->page('Choisissez un fichier audio.', 422);
+        // Envoi pendant la dictée (PLAN-C du chantier envoi-reseau-faible) : les tranches sont déjà sur le serveur, la
+        // dictée naît ici, après « Terminer » et la réception de toutes ses tranches (règle C7 de Xavier).
+        $progressif = $requete->request->getString('progressif') === '1';
+        if ($progressif) {
+            $total = self::entier($requete->request->getString('tranches'), 1, TranchesEnCours::PAR_DICTEE);
+            $debuts = self::entiers($requete->request->getString('parties'), self::SUITES_MAX + 1);
+            if ($cle === null || $total === null || $debuts === null) {
+                return $this->page("L'envoi a été interrompu. Réessayez.", 422);
+            }
+            $tranches = $this->c->tranchesEnCours();
+            try {
+                $parties = array_map(static fn (string $chemin): File => new File($chemin), $tranches->assembler($portee->artisanId, $cle, $total, $debuts));
+            } catch (TrancheRefusee $e) {
+                // Le téléphone envoie alors le fichier entier ; les tranches restent jusqu'à la purge.
+                return $this->page($e->getMessage(), $e->getCode());
+            }
+            $nom = $requete->request->getString('nom');
+            $nomOrigine = preg_match('/^[\w .()-]{1,100}$/u', $nom) === 1 ? $nom : 'dictee';
+            $debit = self::entier($requete->request->getString('debit_ko_s'), 1, 65535);
+            $oublier = static fn () => $tranches->oublier($portee->artisanId, $cle);
+        } else {
+            $fichier = $requete->files->get('audio');
+            if (!$fichier instanceof UploadedFile) {
+                return $this->page('Choisissez un fichier audio.', 422);
+            }
+            // Une dictée continuée « à la suite » (recette AB-1, Xavier, 2026-11-24) : la suite arrive en fichiers à part,
+            // dans le même envoi. Toutes les parties sont contrôlées avant d'en ranger une seule.
+            $suites = $requete->files->has('suite') ? $requete->files->get('suite') : [];
+            if (!is_array($suites) || !array_is_list($suites) || array_filter($suites, static fn (mixed $f): bool => !$f instanceof UploadedFile) !== []) {
+                return $this->page("L'envoi a été interrompu. Réessayez.", 422);
+            }
+            if (count($suites) > self::SUITES_MAX) {
+                return $this->page('Une dictée compte ' . (self::SUITES_MAX + 1) . ' parties au plus.', 422);
+            }
+            /** @var list<UploadedFile> $parties */
+            $parties = [$fichier, ...$suites];
+            $nomOrigine = $fichier->getClientOriginalName();
+            $debit = null;
+            // Le fichier entier après un repli (revue C, I4) : les tranches déjà reçues sous cette clé ne servent plus.
+            $oublier = function () use ($portee, $cle): void {
+                if ($cle !== null) {
+                    $this->c->tranchesEnCours()->oublier($portee->artisanId, $cle);
+                }
+            };
         }
-        // Une dictée continuée « à la suite » (recette AB-1, Xavier, 2026-11-24) : la suite arrive en fichiers à part,
-        // dans le même envoi. Toutes les parties sont contrôlées avant d'en ranger une seule.
-        $suites = $requete->files->has('suite') ? $requete->files->get('suite') : [];
-        if (!is_array($suites) || !array_is_list($suites) || array_filter($suites, static fn (mixed $f): bool => !$f instanceof UploadedFile) !== []) {
-            return $this->page("L'envoi a été interrompu. Réessayez.", 422);
-        }
-        if (count($suites) > self::SUITES_MAX) {
-            return $this->page('Une dictée compte ' . (self::SUITES_MAX + 1) . ' parties au plus.', 422);
-        }
-        /** @var list<UploadedFile> $parties */
-        $parties = [$fichier, ...$suites];
+        $validateur = $this->c->validateurAudio();
         try {
-            $audios = array_map(fn (UploadedFile $f): AudioValide => $this->c->validateurAudio()->valider($f), $parties);
+            $audios = array_map(static fn (File $f): AudioValide => $f instanceof UploadedFile ? $validateur->valider($f) : $validateur->validerFichier($f), $parties);
         } catch (AudioRefuse $e) {
+            $oublier();
             return $this->page($e->getMessage(), 422);
         }
         // Règle de Xavier (2026-11-12) : moins de 5 secondes, rien n'est gardé. Durée illisible : accepté.
@@ -96,8 +122,10 @@ final class ImportControleur
         if ($duree === null) {
             $this->c->journal()->warning('offreGen, import : durée illisible par ffprobe, minimum non vérifié.');
         } elseif ($duree < $minimum) {
+            $oublier();
             return $this->page("Enregistrement non pris en compte : $minimum secondes au minimum.", 422);
         } elseif ($duree > $this->c->dureeMaxSecondes() + DureeAudio::TOLERANCE_SECONDES) {
+            $oublier();
             return $this->page('Enregistrement trop long : ' . self::enClair($this->c->dureeMaxSecondes()) . ' au maximum.', 422);
         }
 
@@ -112,8 +140,8 @@ final class ImportControleur
             // Sous-chantier 31 : navigateur, origine et durée (mesurée ici quand ffprobe tourne, sinon celle du téléphone).
             $dureeMs = $duree !== null ? (int) round($duree * 1000) : self::entier($requete->request->getString('duree_ms'), 1, 2 * 3600 * 1000);
             $origine = in_array($requete->request->getString('origine'), ['micro', 'fichier'], true) ? $requete->request->getString('origine') : null;
-            $id = $enregistrements->creer($uuid, $fichier->getClientOriginalName(), $audios[0]->mime, $taille, $ranges[0], $this->c->horloge()->now(), $cle,
-                array_slice($ranges, 1), $requete->headers->get('User-Agent'), $origine, $dureeMs);
+            $id = $enregistrements->creer($uuid, $nomOrigine, $audios[0]->mime, $taille, $ranges[0], $this->c->horloge()->now(), $cle,
+                array_slice($ranges, 1), $requete->headers->get('User-Agent'), $origine, $dureeMs, $debit);
         } catch (\Throwable $e) {
             // Sans ligne en base, les fichiers ne seraient jamais traités ni purgés.
             foreach ($ranges as $relatif) {
@@ -121,10 +149,75 @@ final class ImportControleur
             }
             throw $e;
         }
+        $oublier();
 
         $this->c->programmerTraitement($uuid);
         $this->noterReception($requete, $id);
         return new RedirectResponse('/enregistrements/' . $uuid, 303);
+    }
+
+    /**
+     * Un paquet de tranches envoyé pendant qu'on parle (PLAN-C du chantier envoi-reseau-faible). Rien n'est créé ni
+     * transcrit : la dictée n'existe qu'au « Terminer » (envoyer() avec progressif=1). Réponse en JSON : le nombre de
+     * tranches reçues d'affilée, que le téléphone compare à ce qu'il a enregistré.
+     *
+     * @param array<string, string> $p
+     */
+    public function recevoirTranches(Request $requete, array $p): Response
+    {
+        $portee = new Portee($requete->attributes->getInt('_artisan'));
+        $refus = $this->refusDuCompte($portee);
+        if ($refus !== null) {
+            return new JsonResponse(['erreur' => $refus[0]], $refus[1]);
+        }
+        $debut = self::entier($requete->request->getString('debut'), 0, TranchesEnCours::PAR_DICTEE);
+        // Une valeur de plus que le plafond : TranchesEnCours répond alors 413, pas 422.
+        $tailles = self::entiers($requete->request->getString('tailles'), TranchesEnCours::PAR_PAQUET + 1);
+        $paquet = $requete->files->get('paquet');
+        if ($debut === null || $tailles === null || !$paquet instanceof UploadedFile || !$paquet->isValid()) {
+            return new JsonResponse(['erreur' => 'Paquet mal formé.'], 422);
+        }
+        try {
+            return new JsonResponse(['recues' => $this->c->tranchesEnCours()->recevoir($portee->artisanId, $p['cle'] ?? '', $debut, $tailles, $paquet->getPathname())]);
+        } catch (TrancheRefusee $e) {
+            return new JsonResponse(['erreur' => $e->getMessage()], $e->getCode());
+        }
+    }
+
+    /**
+     * Ce qui empêche le compte de dicter, avant tout fichier : démo finie (chantier onboarding, lot 2 : 410, le message
+     * que la feuille de dictée affiche), plafond du jour d'une démo, essai épuisé.
+     *
+     * @return array{string, int}|null le message et le code HTTP
+     */
+    private function refusDuCompte(Portee $portee): ?array
+    {
+        $artisan = $this->c->artisans()->parId($portee->artisanId);
+        if ($artisan !== null && $artisan['demo'] === 1 && Demos::terminee($artisan['demo_fin'], $this->c->horloge()->now())) {
+            return [self::DEMO_TERMINEE, 410];
+        }
+        if ($artisan !== null && $artisan['demo'] === 1 && $artisan['plafond_jour'] !== null
+            && $this->c->enregistrements($portee)->recusDepuis($this->debutDuJour()) >= $artisan['plafond_jour']) {
+            return ["Ce compte de démonstration a atteint ses {$artisan['plafond_jour']} imports du jour. Réessayez demain.", 429];
+        }
+        $essai = $this->c->plafondEssai($portee->artisanId);
+        if ($essai !== null && $essai->epuise()) {
+            return [$essai->refus(), 429];
+        }
+        return null;
+    }
+
+    /**
+     * « 0,412,980 » : une liste d'entiers séparés par des virgules, $max valeurs au plus, ou null.
+     *
+     * @return list<int>|null
+     */
+    public static function entiers(string $texte, int $max): ?array
+    {
+        if (preg_match('/^\d{1,9}(,\d{1,9})*$/', $texte) !== 1 || substr_count($texte, ',') >= $max) {
+            return null;
+        }
+        return array_map('intval', explode(',', $texte));
     }
 
     /**

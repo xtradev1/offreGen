@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Audio;
 
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
@@ -53,6 +54,12 @@ final class ValidateurAudio
         if ($erreur !== UPLOAD_ERR_OK || !$fichier->isValid()) {
             throw new AudioRefuse("L'envoi a été interrompu. Réessayez.");
         }
+        return $this->validerFichier($fichier);
+    }
+
+    /** Un fichier déjà sur le serveur : celui qu'assemblent les tranches d'une dictée envoyée pendant qu'on parle. */
+    public function validerFichier(File $fichier): AudioValide
+    {
         $taille = (int) $fichier->getSize();
         if ($taille === 0) {
             throw new AudioRefuse('Ce fichier est vide.');

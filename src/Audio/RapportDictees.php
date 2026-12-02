@@ -9,7 +9,7 @@ namespace OffreGen\Audio;
  * statistiques de la période, marque des durées anormales. Ne lit rien : les dictées et leurs étapes arrivent de
  * DepotDictees. Les étapes d'un rejeu n'entrent jamais ici.
  *
- * @phpstan-type Dictee array{id: int, uuid: string, artisan_id: int, recu_le: string, pret_le: string|null, statut: string, tentatives: int, taille: int, type_mime: string, navigateur: string|null, origine: string|null, duree_ms: int|null, offre_id: int|null}
+ * @phpstan-type Dictee array{id: int, uuid: string, artisan_id: int, recu_le: string, pret_le: string|null, statut: string, tentatives: int, taille: int, type_mime: string, navigateur: string|null, origine: string|null, duree_ms: int|null, debit_ko_s: int|null, offre_id: int|null}
  * @phpstan-type Etape array{enregistrement_id: int, etape: string, tentative: int, processus: string, debut: string, fin: string|null, duree_ms: int|null, issue: string, erreur: string|null, modele: string|null, jetons_envoyes: int|null, jetons_recus: int|null, premier_octet_ms: int|null}
  * @phpstan-type Ligne array{dictee: Dictee, colonnes: array<string, int|null>, detail: array<string, int>, jetons: array<string, array{int, int}>, total: int|null, hors: int|null, essais: int, accroc: bool, modele_ia: string|null, modele_transcription: string|null, lentes: list<string>, debit: int|null, reseau_lent: bool}
  * @phpstan-type Stat array{n: int, mediane: float|null, centile90: int|null, max: int|null, max_id: int|null}
@@ -111,8 +111,9 @@ final class RapportDictees
         // cas, la plus longue des deux mesures est l'attente réelle.
         $arrivee = isset($detail['transfert']) || isset($detail['reception']) ? ($detail['transfert'] ?? 0) + ($detail['reception'] ?? 0) : null;
         $colonnes['envoi'] = $arrivee === null && !isset($detail['envoi']) ? null : max($detail['envoi'] ?? 0, $arrivee ?? 0);
-        // Ko/s : la taille sur le temps que le fichier a mis à arriver au serveur.
-        $debit = ($detail['transfert'] ?? 0) > 0 ? (int) round($d['taille'] * 1000 / 1024 / $detail['transfert']) : null;
+        // Ko/s : la taille sur le temps que le fichier a mis à arriver au serveur. Une dictée envoyée par paquets pendant
+        // qu'on parle n'a presque rien à transférer à la fin : son débit est celui que le téléphone a mesuré (PLAN-C).
+        $debit = $d['debit_ko_s'] ?? (($detail['transfert'] ?? 0) > 0 ? (int) round($d['taille'] * 1000 / 1024 / $detail['transfert']) : null);
         $total = $debut === null ? null : self::ecart($debut, (string) $fin);
         // Hors étapes : ce que le total contient sans qu'aucune étape le mesure (lecture du catalogue, temps entre deux passages).
         $hors = $total === null ? null : max(0, $total - array_sum(array_filter($colonnes, static fn (?int $v): bool => $v !== null)));

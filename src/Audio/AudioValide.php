@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Audio;
 
-use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\File\File;
 
 final readonly class AudioValide
 {
@@ -12,7 +12,7 @@ final readonly class AudioValide
         public string $mime,
         public string $extension,
         public int $taille,
-        public UploadedFile $fichier,
+        public File $fichier,
     ) {
     }
 }

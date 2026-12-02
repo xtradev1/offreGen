@@ -32,6 +32,9 @@
     <p class="muted petit centre" data-astuce-micro hidden
        data-ancien="Pour ne plus autoriser le micro à chaque fois&nbsp;: touchez «&nbsp;aA&nbsp;» à côté de l'adresse, puis Réglages du site web, Micro, Autoriser."
        data-ecran="Pour ne plus autoriser le micro à chaque fois&nbsp;: dans les Réglages, ouvrez Safari, puis Micro, Autoriser.">Pour ne plus autoriser le micro à chaque fois&nbsp;: dans la barre d'adresse, touchez le bouton de la page (un rectangle et deux traits), puis les trois petits points, et tout en bas, Micro, Autoriser.</p>
+    {# Envoi pendant la dictée (chantier envoi-reseau-faible, PLAN-C) : plus de 10 s de dictée en attente d'envoi.
+       Même texte que l'écran d'envoi ; la dictée continue, rien n'est perdu. #}
+    <p class="alerte warn petit" role="status" data-reseau-lent-dictee hidden><b>Réseau lent&nbsp;: l'envoi peut durer un peu plus longtemps.</b></p>
     <div class="rec-commandes">
       <button class="rec-petit" type="button" data-abandonner data-abandonner-texte="Abandonner" data-annuler="Annuler"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span><b>Abandonner</b></button>
       <button class="rec-stop" type="button" data-terminer aria-label="Terminer et créer l'offre"><span><i></i></span><b>Terminer</b></button>

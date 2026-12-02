@@ -16,7 +16,7 @@ namespace OffreGen\Donnees;
  */
 final class DepotDictees
 {
-    private const COLONNES = 'e.id, e.uuid, e.artisan_id, e.recu_le, e.pret_le, e.statut, e.tentatives, e.taille, e.type_mime, e.navigateur, e.origine, e.duree_ms, o.id AS offre_id';
+    private const COLONNES = 'e.id, e.uuid, e.artisan_id, e.recu_le, e.pret_le, e.statut, e.tentatives, e.taille, e.type_mime, e.navigateur, e.origine, e.duree_ms, e.debit_ko_s, o.id AS offre_id';
 
     public function __construct(private readonly Base $base, PorteeEquipe $portee)
     {

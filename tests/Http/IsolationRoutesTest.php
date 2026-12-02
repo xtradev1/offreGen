@@ -220,11 +220,20 @@ final class IsolationRoutesTest extends TestCase
         return (string) json_encode($tout);
     }
 
+    /**
+     * Routes dont le paramètre ne désigne aucune donnée d'un artisan : un « 404 chez B » n'y a pas de sens. Chacune
+     * nomme le test qui prouve son isolation.
+     */
+    private const PARAMETRE_SANS_RESSOURCE = [
+        // {cle} est choisie par le téléphone ; les tranches se rangent sous l'artisan connecté, jamais sous un autre.
+        'dictee_tranches' => ImportProgressifTest::class . '::testLesTranchesDUnArtisanNeServentPasAUnAutre',
+    ];
+
     public function testChaqueRouteAParametreAUnCas(): void
     {
         $sansCas = [];
         foreach ($this->a->c->noyau()->routes() as $route) {
-            if ($route->droit === Route::ARTISAN && str_contains($route->chemin, '{')
+            if ($route->droit === Route::ARTISAN && str_contains($route->chemin, '{') && !isset(self::PARAMETRE_SANS_RESSOURCE[$route->nom])
                 && !isset($this->cas()[$route->nom]) && !isset($this->casEcriture()[$route->nom])) {
                 $sansCas[] = $route->nom;
             }

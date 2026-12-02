@@ -9,9 +9,11 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-Après le déploiement de A et B : recette Playwright sur le test (envoi bridé, compte `chrono-claude`), preuve de la décision fragile 1, captures ; puis plan de C.
+C, lot 6 : commit, push, déploiement sur le test, puis recette Playwright bridée (dictée de 60 s à 10 Ko/s : paquets pendant la dictée, attente après « Terminer », octets égaux, repli quand la route des tranches est refusée, coupure réseau de 15 s). Recette de A et B sur le test toujours pas faite (`recette.js`).
 
 ## En attente de toi
+
+- Les trois lignes de consigne (durées, prix non reporté, prix à l'heure sans nombre d'heures) : bancs du 2026-12-02 faits, non activées, attendent ton accord.
 
 
 ## Journal
@@ -26,6 +28,14 @@ Après le déploiement de A et B : recette Playwright sur le test (envoi bridé,
 - 2026-12-01 : gate intention franchi. Xavier : « Ok, go pour le test et tu peux, puis pour les 3 secondes, le texte et tout ça. Fonce. » Lu comme : seuil, texte et ordre validés, commit, push et déploiement sur le test autorisés pour cette partie. Tâche Origin 647 créée (sous-tâches 648 A et B, 649 C, 650 D), conversation rattachée à 648.
 - 2026-12-01 : phase 4, PLAN.md (A et B). Base de test du chantier `offregen_envoi_test` (droits copiés de `offregen_test`), migrée.
 - 2026-12-01 : lots 1 et 2 codés, tests vus rouges puis verts. Lot 3 codé ; sa recette à l'écran se fait sur le test (lot 4), comme celle du chronomètre. Revue légère (REVUE.md, deux défauts corrigés).
+- 2026-12-02 : A et B déployés sur le test (`33d8135`, sonde verte). Xavier : « ok, et enchaîne sur l'envoi pendant la dictée », puis, après l'analyse de l'offre 221, « tu peux enchaîner sur la suite avec l'envoi durant la dictée ». PLAN-C.md écrit. Conversation rattachée à la sous-tâche Origin 649.
+- 2026-12-02 : C, lot 1 : migration `Version20261202210001` (`enregistrement.debit_ko_s`), test de schéma rouge puis vert, retour arrière joué. Écrite d'abord sous `Version20261202200001`, numéro pris le même jour par le second facteur : renommée au rebase.
+- 2026-12-02 : C, lot 2 : `TranchesEnCours` et `TrancheRefusee`, 28 tests rouges puis verts.
+- 2026-12-02 : C, lot 3 : route `dictee_tranches`, `/import` avec `progressif=1`, `ValidateurAudio::validerFichier`, purge dans `bin/traiter-file`. `ImportProgressifTest` (11 tests, dont C7 : des paquets sans « Terminer » ne créent ni dictée ni étape). Suite complète : un seul rouge, `IsolationRoutesTest` (route à paramètre sans cas), réglé par une exception nommée.
+- 2026-12-02 : C, lot 4 : le rapport prend `debit_ko_s` d'abord. Test rouge avant (200 500 Ko/s affichés pour une dictée envoyée par paquets), vert après.
+- 2026-12-02 : Xavier : « Tu peux enchaîner sur le lot 5. Et puis le lot 6 ensuite. » Lu comme : commit, push et déploiement de C sur le test autorisés (le lot 6 du PLAN-C les contient). Pas les trois lignes de consigne, que Xavier n'a pas validées.
+- 2026-12-02 : C, lot 5 : `pousser` (paquets de 5 à 60 tranches, nouvel essai à 5, 10 puis 30 s, délai maximal de 60 s), `expedier` (vidange après « Terminer », puis `/import` progressif, repli sur l'envoi entier), message « Réseau lent » pendant la dictée (`data-reseau-lent-dictee`). Une dictée continuée (suite) ou relue à l'abri part entière. Vérifié : `node --check` ; non vérifié avant la recette : le parcours dans un navigateur.
+- 2026-12-02 : C, lot 6, revue lourde indépendante (Opus, REVUE-C.md) : aucun bloquant, C7 confirmée ; 7 importants, tous corrigés. I1 (plafond contourné par des paquets simultanés : 15 dictées au lieu de 3, reproduit) : verrou par artisan, preuve rejouée 3 fois (3 sur 20 acceptées). I2 : assemblage sous verrou et sous un nom unique. I3 : tout refus du `/import` progressif coupe l'envoi par paquets ; 409 et 5xx repartent aussitôt en fichier entier. I4 : éviction des dictées sans nouvelle depuis 5 min, tranches effacées après un repli réussi (test rouge sans, vert avec). I5 : verrou de l'abri dès « Terminer ». I6 : délai de 60 s par paquet. I7 : droit d'exécution de `bin/traiter-file` rétabli. Mineurs corrigés : `$` de `FORMAT_CLE` (modificateur D, test), arrêt si `recues` n'avance pas.
 
 ## Décisions
 
@@ -35,6 +45,9 @@ Après le déploiement de A et B : recette Playwright sur le test (envoi bridé,
 | 2026-12-01 | Seuil de « réseau lent » sur le temps écoulé, pas sur `navigator.connection` ni sur la progression de `xhr.upload`. | Safari ne fournit pas `navigator.connection` ; la progression de l'envoi ment sur iPhone (dictée 86 : 14 s annoncées, 30 s réelles). |
 | 2026-12-01 | Pas de maquette (phase 3 sautée). | Deux lignes de texte et une colonne ; la recette en capture suffit. |
 | 2026-12-01 | Ordre : A et B (chronomètre, réseau lent) livrés d'abord, puis C (envoi pendant la dictée), D en parallèle. | Xavier : « pour l'ordre, je suis d'accord, ça me va ». |
+| 2026-12-02 | Débit d'une dictée par paquets : celui du téléphone (`debit_ko_s`) d'abord, au lieu de « transfert si mesurable » (PLAN-C). | À « Terminer », le dernier transfert ne contient pas de fichier : la taille sur ce temps donnait 200 500 Ko/s. |
+| 2026-12-02 | `IsolationRoutesTest` : `dictee_tranches` exemptée du cas « 404 chez B », avec le test qui prouve son isolation. | `{cle}` est choisie par le téléphone et ne désigne aucune donnée ; les tranches se rangent sous l'artisan connecté. |
+| 2026-12-02 | Une dictée par paquets compte 5 parties au plus (`SUITES_MAX` + 1), comme l'envoi entier. | `TranchesEnCours` en accepte 9 (limite de `StockageAudio`) ; le contrôleur garde la règle existante. |
 | 2026-12-01 | Recette du lot 3 sur le test, pas en local. | La même dictée bridée prouve le message, la mesure du téléphone et la décision fragile 1 (comportement d'Apache et de PHP-FPM chez Infomaniak, que le serveur local ne reproduit pas). |
 | 2026-12-01 | C7 : Whisper ne part qu'après « Terminer » et la réception de tous les paquets. | Xavier : « le lancement sur Whisper, il soit envoyé que quand la personne a validé et que tout a été reçu. C'est important. » |
 

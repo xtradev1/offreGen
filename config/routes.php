@@ -125,6 +125,8 @@ return static function (Conteneur $c): array {
         ])), Route::ARTISAN),
         new Route('import', '/import', ['GET'], static fn (Request $r): Response => $import()->afficher($r), Route::ARTISAN),
         new Route('import_envoi', '/import', ['POST'], static fn (Request $r): Response => $import()->envoyer($r), Route::ARTISAN),
+        // Envoi pendant la dictée (chantier envoi-reseau-faible, PLAN-C) : des tranches, jamais une dictée.
+        new Route('dictee_tranches', '/dictees/{cle}/tranches', ['POST'], static fn (Request $r, array $p): Response => $import()->recevoirTranches($r, $p), Route::ARTISAN),
         new Route('enregistrement', '/enregistrements/{uuid}', ['GET'], static fn (Request $r, array $p): Response => (new EnregistrementControleur($c))->afficher($r, $p), Route::ARTISAN),
         new Route('reglages_marque_css', '/reglages/marque.css', ['GET'], static fn (Request $r): Response => (new ReglagesControleur($c))->css($r), Route::ARTISAN),
         new Route('reglages_logo', '/reglages/logo', ['GET'], static fn (Request $r): Response => (new ReglagesControleur($c))->logo($r), Route::ARTISAN),

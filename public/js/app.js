@@ -533,6 +533,8 @@ function nouvelleOffre() {
   // La clé de la dictée du fichier en cours : envoyée au serveur, qui reconnaît un second envoi de la même dictée
   // (réponse du premier perdue en route), et nom de sa copie à l'abri. null pour un fichier importé.
   let cleCourante = null;
+  // L'enregistreur dont les tranches sont déjà parties par paquets (PLAN-C) ; null : le fichier entier part.
+  let parPaquets = null;
   // Le verrou de la dictée que cet onglet a en main (abri.tenir) : un autre onglet ne la propose pas.
   let lacherVerrou = () => {};
   const tenir = (cle) => { lacherVerrou(); lacherVerrou = cle ? abri.tenir(cle) : () => {}; };
@@ -637,72 +639,105 @@ function nouvelleOffre() {
     partEnvoi.textContent = '0' + String.fromCharCode(0xA0) + '%';
     attente.envoi(0);
     const cle = cleCourante;
-    const donnees = new FormData();
-    donnees.append('_csrf', form.querySelector('input[name=_csrf]').value);
-    // Une dictée continuée part sous une clé qui compte ses parties : si son début était arrivé sans que le téléphone
-    // le sache, la clé seule renverrait à l'enregistrement du début, et la suite serait perdue.
-    if (cle) donnees.append('cle', fichiers.length > 1 ? cle + 'p' + fichiers.length : cle);
-    donnees.append('audio', fichiers[0], fichiers[0].name);
-    fichiers.slice(1).forEach((f) => donnees.append('suite[]', f, f.name));
-    donnees.append('origine', duMicro ? 'micro' : 'fichier');
-    if (dureeAudioMs > 0) donnees.append('duree_ms', String(Math.round(dureeAudioMs)));
-    const xhr = new XMLHttpRequest();
-    let signe = 0;
-    let debutEnvoi = 0;
-    xhr.open('POST', '/import');
-    xhr.upload.addEventListener('loadstart', () => { debutEnvoi = performance.now(); });
     // « Réseau lent » (Xavier, 2026-12-01) : l'envoi dure plus de 3 s, l'artisan sait que l'attente vient du réseau. Sur
     // le temps écoulé : Safari ne dit rien du réseau et sa progression de l'envoi ment. Même seuil que la page des dictées.
+    // Le temps compte dès « Terminer » : pour une dictée par paquets, les dernières tranches partent d'abord.
     const lent = el('[data-reseau-lent]');
     lent.hidden = true;
     // « Gardée sur ce téléphone » : vrai pour un fichier choisi, et pour une dictée dont la copie est à l'abri.
     el('[data-reseau-lent-garde]').hidden = duMicro && !copieAbri;
     const minuterieLent = setTimeout(() => { lent.hidden = false; }, SEUIL_RESEAU_LENT_MS);
-    xhr.addEventListener('loadend', () => { clearTimeout(minuterieLent); lent.hidden = true; });
-    xhr.upload.addEventListener('progress', (e) => {
-      // Signe de vie : un autre onglet ne propose pas une dictée en cours d'envoi.
-      if (cle && Date.now() - signe > 5000) { signe = Date.now(); abri.modifier(cle, { vu: signe }); }
-      if (!e.lengthComputable) return;
-      progression.value = Math.round((e.loaded / e.total) * 100);
-      partEnvoi.textContent = progression.value + String.fromCharCode(0xA0) + '%';
-      attente.envoi(e.loaded / e.total);
-    });
-    // Le verrou ne couvre que l'envoi lui-même (revue du 2026-11-24) : un onglet resté sur un échec, puis suspendu par
-    // le téléphone, ne doit pas cacher la dictée aux autres onglets.
+    const debutAttente = performance.now();
+    const rec = parPaquets;
+    // Le verrou de l'abri dès « Terminer » (revue C, I5) : pendant les derniers paquets, un autre onglet ne doit pas
+    // proposer de continuer cette dictée.
     tenir(cle);
-    xhr.addEventListener('loadend', lacher);
-    xhr.addEventListener('load', () => {
-      const finEnvoi = performance.now();
-      // Le serveur répond par une redirection vers la page de préparation, que XHR suit. L'envoi est
-      // fait : l'audio est au serveur, la fenêtre peut se fermer. Les étapes suivantes avancent ici.
-      if (xhr.status === 200 && xhr.responseURL.includes('/enregistrements/')) {
-        occupe = false;
-        etatCourant = 'suivi';
-        enSuivi = true;
-        progression.hidden = true;
-        partEnvoi.textContent = '';
-        marquerEtapes(liste, 1, false);
-        // La préparation continue au serveur : « Mettre en arrière-plan » ferme sans rien perdre.
-        attente.preparer(dureeAudioMs);
-        const uuid = xhr.responseURL.split('/enregistrements/')[1].split(/[/?#]/)[0];
-        // Arrivée au serveur : la copie reste jusqu'à l'offre prête (suivreEtapes, ou au prochain lancement).
-        if (cle) abri.modifier(cle, { etat: 'envoye', uuid, vu: Date.now() });
-        if (debutEnvoi > 0 && finEnvoi > debutEnvoi) signalerEnvoi(uuid, Math.max(1, Math.round(finEnvoi - debutEnvoi)));
-        uuidSuivi = uuid;
-        arreterSuivi = suivreEtapes(liste, uuid, (e) => {
-          uuidSuivi = null;
-          attente.finir();
-          // Offre propre : son PDF, ou le choix de son client, s'ouvre. Des lignes à relire : l'écran « Offre prête ».
-          setTimeout(() => { if (etatCourant !== 'suivi') return; if (e.a_relire > 0) offrePrete(e); else partir(e.suite); }, 300);
-        }, () => { uuidSuivi = null; attente.rater(); });
-        return;
+    // Envoi pendant la dictée (PLAN-C) : les tranches qui restent partent, puis « Terminer » crée la dictée sans fichier.
+    // Si l'envoi par paquets n'aboutit pas, le fichier entier part, comme avant.
+    if (rec) pousser(rec, true).then((ok) => expedier(ok && rec.paquets.envoyees === morceaux.length ? rec.paquets : null));
+    else expedier(null);
+    function expedier(paquets) {
+      const donnees = new FormData();
+      donnees.append('_csrf', form.querySelector('input[name=_csrf]').value);
+      if (paquets) {
+        donnees.append('cle', cle);
+        donnees.append('progressif', '1');
+        donnees.append('tranches', String(paquets.envoyees));
+        donnees.append('parties', '0');
+        donnees.append('nom', fichiers[0].name);
+        const debit = debitPaquets(paquets);
+        if (debit > 0) donnees.append('debit_ko_s', String(debit));
+      } else {
+        // Une dictée continuée part sous une clé qui compte ses parties : si son début était arrivé sans que le téléphone
+        // le sache, la clé seule renverrait à l'enregistrement du début, et la suite serait perdue.
+        if (cle) donnees.append('cle', fichiers.length > 1 ? cle + 'p' + fichiers.length : cle);
+        donnees.append('audio', fichiers[0], fichiers[0].name);
+        fichiers.slice(1).forEach((f) => donnees.append('suite[]', f, f.name));
       }
-      const page = new DOMParser().parseFromString(xhr.responseText || '', 'text/html');
-      const message = page.querySelector('.alerte') || page.querySelector('h1');
-      echec((message ? message.textContent.trim() : 'Le serveur a refusé l’envoi') + ' (code ' + xhr.status + ').');
-    });
-    xhr.addEventListener('error', () => echec('Pas de connexion au serveur. Vérifiez le réseau, puis réessayez.'));
-    xhr.send(donnees);
+      donnees.append('origine', duMicro ? 'micro' : 'fichier');
+      if (dureeAudioMs > 0) donnees.append('duree_ms', String(Math.round(dureeAudioMs)));
+      const xhr = new XMLHttpRequest();
+      let signe = 0;
+      // Par paquets, l'attente de l'artisan part de « Terminer » ; sinon, du début de l'envoi du fichier.
+      let debutEnvoi = paquets ? debutAttente : 0;
+      xhr.open('POST', '/import');
+      xhr.upload.addEventListener('loadstart', () => { if (!paquets) debutEnvoi = performance.now(); });
+      xhr.addEventListener('loadend', () => { clearTimeout(minuterieLent); lent.hidden = true; });
+      xhr.upload.addEventListener('progress', (e) => {
+        // Signe de vie : un autre onglet ne propose pas une dictée en cours d'envoi.
+        if (cle && Date.now() - signe > 5000) { signe = Date.now(); abri.modifier(cle, { vu: signe }); }
+        if (!e.lengthComputable) return;
+        progression.value = Math.round((e.loaded / e.total) * 100);
+        partEnvoi.textContent = progression.value + String.fromCharCode(0xA0) + '%';
+        attente.envoi(e.loaded / e.total);
+      });
+      // Le verrou (pris au début d'envoyer) ne couvre que l'envoi lui-même (revue du 2026-11-24) : un onglet resté sur
+      // un échec, puis suspendu par le téléphone, ne doit pas cacher la dictée aux autres onglets.
+      xhr.addEventListener('loadend', lacher);
+      xhr.addEventListener('load', () => {
+        const finEnvoi = performance.now();
+        // Le serveur répond par une redirection vers la page de préparation, que XHR suit. L'envoi est
+        // fait : l'audio est au serveur, la fenêtre peut se fermer. Les étapes suivantes avancent ici.
+        if (xhr.status === 200 && xhr.responseURL.includes('/enregistrements/')) {
+          occupe = false;
+          etatCourant = 'suivi';
+          enSuivi = true;
+          progression.hidden = true;
+          partEnvoi.textContent = '';
+          marquerEtapes(liste, 1, false);
+          // La préparation continue au serveur : « Mettre en arrière-plan » ferme sans rien perdre.
+          attente.preparer(dureeAudioMs);
+          const uuid = xhr.responseURL.split('/enregistrements/')[1].split(/[/?#]/)[0];
+          // Arrivée au serveur : la copie reste jusqu'à l'offre prête (suivreEtapes, ou au prochain lancement).
+          if (cle) abri.modifier(cle, { etat: 'envoye', uuid, vu: Date.now() });
+          if (debutEnvoi > 0 && finEnvoi > debutEnvoi) signalerEnvoi(uuid, Math.max(1, Math.round(finEnvoi - debutEnvoi)));
+          uuidSuivi = uuid;
+          arreterSuivi = suivreEtapes(liste, uuid, (e) => {
+            uuidSuivi = null;
+            attente.finir();
+            // Offre propre : son PDF, ou le choix de son client, s'ouvre. Des lignes à relire : l'écran « Offre prête ».
+            setTimeout(() => { if (etatCourant !== 'suivi') return; if (e.a_relire > 0) offrePrete(e); else partir(e.suite); }, 300);
+          }, () => { uuidSuivi = null; attente.rater(); });
+          return;
+        }
+        // Par paquets, toute réponse autre que la dictée créée arrête l'envoi par paquets (revue C, I3) : « Réessayer »
+        // enverra le fichier entier. Une tranche manque (409) ou le serveur a failli (5xx) : le fichier entier part
+        // aussitôt, après la libération du verrou. Un refus du contenu (422, 410, 429) s'affiche : il vaudrait aussi
+        // pour le fichier entier.
+        if (paquets) {
+          parPaquets = null;
+          if (xhr.status === 409 || xhr.status >= 500) {
+            xhr.addEventListener('loadend', envoyer);
+            return;
+          }
+        }
+        const page = new DOMParser().parseFromString(xhr.responseText || '', 'text/html');
+        const message = page.querySelector('.alerte') || page.querySelector('h1');
+        echec((message ? message.textContent.trim() : 'Le serveur a refusé l’envoi') + ' (code ' + xhr.status + ').');
+      });
+      xhr.addEventListener('error', () => echec('Pas de connexion au serveur. Vérifiez le réseau, puis réessayez.'));
+      xhr.send(donnees);
+    }
   };
   el('[data-reessayer]').addEventListener('click', envoyer);
   el('[data-arriere-plan]').addEventListener('click', () => montrer('choix'));
@@ -758,6 +793,7 @@ function nouvelleOffre() {
     duMicro = false;
     copieAbri = false;
     cleCourante = null;
+    parPaquets = null;
     lacher();
     el('[data-garder]').hidden = true;
     envoyer();
@@ -798,6 +834,67 @@ function nouvelleOffre() {
   };
   const nouvelleCle = () => Date.now() + '-' + Math.random().toString(36).slice(2, 10);
 
+  // Envoi pendant la dictée (chantier envoi-reseau-faible, PLAN-C) : les tranches d'une seconde partent par paquets
+  // pendant qu'on parle. Rien n'existe au serveur avant « Terminer » (règle C7 de Xavier) : seul /import avec
+  // progressif=1 crée la dictée. Un refus du serveur coupe l'envoi par paquets de cette dictée, et « Terminer » envoie
+  // alors le fichier entier, comme avant. Une dictée continuée (suite) part entière : ses parties d'avant ne sont pas
+  // au serveur.
+  const PAQUET_MIN = 5;
+  const PAQUET_MAX = 60; // TranchesEnCours::PAR_PAQUET
+  const RETARD_LENT = 10; // tranches en attente au-delà desquelles « Réseau lent » s'affiche pendant la dictée
+  const alerteLenteDictee = el('[data-reseau-lent-dictee]');
+  const nouveauxPaquets = () => ({ actif: true, envoyees: 0, enCours: null, essais: 0, reprise: null, octets: 0, ms: 0 });
+  const signalerRetard = (p) => { alerteLenteDictee.hidden = !(p && p.actif && morceaux.length - p.envoyees > RETARD_LENT); };
+  // Le débit vu par le téléphone sur ses paquets (Ko/s), gardé avec la dictée : le serveur ne peut plus le mesurer.
+  const debitPaquets = (p) => (p.ms > 0 ? Math.max(1, Math.round(p.octets / 1024 / (p.ms / 1000))) : 0);
+  // Un paquet, puis les suivants tant qu'il en reste assez ; « tout » : jusqu'à la dernière tranche (après « Terminer »).
+  // Rend une promesse : vrai si tout ce qui était à envoyer est parti, faux si l'envoi par paquets n'a pas abouti.
+  const pousser = (rec, tout = false) => {
+    const p = rec.paquets;
+    if (!p || !p.actif) return Promise.resolve(false);
+    if (p.enCours) return tout ? p.enCours.then(() => pousser(rec, true), () => pousser(rec, true)) : Promise.resolve(true);
+    if (tout) { clearTimeout(p.reprise); p.reprise = null; }
+    // Un nouvel essai est déjà prévu : la tranche qui arrive l'attend.
+    if (p.reprise) return Promise.resolve(true);
+    const attente = morceaux.length - p.envoyees;
+    if (attente === 0 || (!tout && attente < PAQUET_MIN)) return Promise.resolve(true);
+    const debutPaquet = p.envoyees;
+    const lot = morceaux.slice(debutPaquet, debutPaquet + PAQUET_MAX);
+    const corps = new FormData();
+    corps.append('_csrf', form.querySelector('input[name=_csrf]').value);
+    corps.append('debut', String(debutPaquet));
+    corps.append('tailles', lot.map((m) => m.size).join(','));
+    corps.append('paquet', new Blob(lot), 'paquet');
+    const t0 = performance.now();
+    // Délai maximal (revue C, I6) : une connexion morte ne retient pas l'envoi plus d'une minute. 60 tranches à 4 Ko
+    // passent en 24 s à 10 Ko/s.
+    const arret = new AbortController();
+    const delai = setTimeout(() => arret.abort(), 60000);
+    p.enCours = fetch('/dictees/' + encodeURIComponent(rec.cle) + '/tranches', {
+      method: 'POST', body: corps, credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: arret.signal,
+    }).then((r) => {
+      // Un refus, ou une page à la place du JSON (session perdue) : l'envoi entier prendra le relais.
+      if (!r.ok || !(r.headers.get('Content-Type') || '').includes('application/json')) { p.actif = false; return null; }
+      return r.json();
+    }).then((reponse) => {
+      if (!reponse) return;
+      p.octets += lot.reduce((s, m) => s + m.size, 0);
+      p.ms += performance.now() - t0;
+      p.essais = 0;
+      // Le serveur compte ce qu'il a reçu d'affilée : un trou chez lui fait repartir de là. S'il n'avance pas d'une
+      // tranche, quelque chose cloche chez lui : l'envoi entier prendra le relais, au lieu de tourner en rond.
+      const recues = Math.min(Number(reponse.recues) || 0, morceaux.length);
+      if (recues <= debutPaquet) p.actif = false;
+      p.envoyees = recues;
+    }, (erreur) => {
+      // Réseau coupé : nouvel essai après 5 s, 10 s, puis toutes les 30 s ; la dictée continue.
+      p.essais += 1;
+      if (!tout) p.reprise = setTimeout(() => { p.reprise = null; pousser(rec); }, Math.min(30000, 5000 * 2 ** (p.essais - 1)));
+      throw erreur;
+    }).finally(() => { clearTimeout(delai); p.enCours = null; if (enregistreur === rec) signalerRetard(p); });
+    return p.enCours.then(() => (p.actif ? pousser(rec, tout) : false), () => !tout);
+  };
+
   // « Terminer » : la dictée part depuis la mémoire, sans attendre le stockage du navigateur. Une suite part avec les
   // parties d'avant, relues à l'abri avant de rouvrir le micro (rec.suite.fichiers).
   const finir = (rec) => {
@@ -814,6 +911,9 @@ function nouvelleOffre() {
     // Une suite arrêtée avant sa première tranche n'ajoute rien : le début part seul.
     fichiers = avant.concat(rec.suite && morceaux.length === 0 ? [] : [new File(morceaux, avant.length ? nomPartie(nom, avant.length + 1) : nom, { type })]);
     cleCourante = rec.cle;
+    // Une seule partie, enregistrée ici : elle part par paquets si l'envoi pendant la dictée tient encore.
+    parPaquets = !rec.suite && rec.paquets && rec.paquets.actif ? rec : null;
+    alerteLenteDictee.hidden = true;
     lienGarder(fichiers);
     rec.copie.then((ok) => ok && abri.modifier(rec.cle, { etat: 'a_envoyer', nom }, ['enregistrement']));
     dureeAudioMs = (finMs || Date.now()) - debut;
@@ -1107,11 +1207,14 @@ function nouvelleOffre() {
     rec.copie.then((ok) => { if (enregistreur === rec) copieAbri = ok; });
     tenir(rec.cle);
     let rang = d ? d.tranches : 0;
+    rec.paquets = d ? null : nouveauxPaquets();
+    alerteLenteDictee.hidden = true;
     rec.addEventListener('dataavailable', (e) => {
       if (!e.data || e.data.size === 0) return;
       morceaux.push(e.data);
       const n = rang++;
       rec.copie.then((ok) => ok && abri.ajouter(rec.cle, n, e.data));
+      if (rec.paquets && !rec.arret) { pousser(rec); signalerRetard(rec.paquets); }
     });
     rec.addEventListener('stop', () => {
       // Arrêté pendant une pause : la pause ne compte pas dans la durée.
@@ -1173,7 +1276,12 @@ function nouvelleOffre() {
   // Recette AB-1 bis (Xavier, 2026-11-24) : une dictée continuée redevient une dictée en cours comme une autre.
   // L'abandonner l'efface entière, début compris, et la fenêtre ne la repropose pas.
   // Une suite efface son début même si sa propre copie n'a pas pu commencer : le début, lui, est à l'abri.
-  const abandonnerCopie = (rec) => rec.copie.then((ok) => (ok || rec.suite) && abri.supprimer(rec.cle));
+  // Les tranches déjà au serveur n'y deviennent jamais une dictée : la purge les efface après 24 h.
+  const abandonnerCopie = (rec) => {
+    if (rec.paquets) { rec.paquets.actif = false; clearTimeout(rec.paquets.reprise); }
+    alerteLenteDictee.hidden = true;
+    return rec.copie.then((ok) => (ok || rec.suite) && abri.supprimer(rec.cle));
+  };
   el('[data-abandonner]').addEventListener('click', () => {
     // Le micro s'ouvre encore : rien n'est enregistré, rien à confirmer.
     if (annulerOuverture()) {
@@ -1288,6 +1396,8 @@ function nouvelleOffre() {
     duMicro = true;
     copieAbri = true;
     cleCourante = d.id;
+    // Une dictée relue à l'abri part entière : on ne sait pas ce que le serveur a reçu de ses tranches.
+    parPaquets = null;
     lienGarder(fichiers);
     dureeAudioMs = dureeMs(d);
     envoyer();

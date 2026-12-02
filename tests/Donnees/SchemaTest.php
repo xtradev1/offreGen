@@ -166,6 +166,14 @@ final class SchemaTest extends TestCase
         ], $requete->fetchAll(\PDO::FETCH_NUM));
     }
 
+    /** Envoi pendant la dictée (chantier envoi-reseau-faible, PLAN-C lot 1) : le débit mesuré par le téléphone. */
+    public function testLEnvoiParPaquetsGardeLeDebitDuTelephone(): void
+    {
+        self::assertSame([
+            'debit_ko_s' => ['smallint(5) unsigned', 'YES', 'NULL'],
+        ], self::colonnes('enregistrement', ['debit_ko_s']));
+    }
+
     /**
      * @param list<string> $noms
      * @return array<string, array{string, string, ?string}>

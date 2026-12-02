@@ -20,6 +20,7 @@ use OffreGen\Audio\StockageAudio;
 use OffreGen\Audio\Rejeu;
 use OffreGen\Audio\Traiteur;
 use OffreGen\Audio\Transcripteur;
+use OffreGen\Audio\TranchesEnCours;
 use OffreGen\Audio\TranscripteurApi;
 use OffreGen\Audio\TranscripteurFactice;
 use OffreGen\Audio\ValidateurAudio;
@@ -668,6 +669,12 @@ final class Conteneur
     public function stockageAudio(): StockageAudio
     {
         return $this->une(StockageAudio::class, fn (): StockageAudio => new StockageAudio($this->parametre('AUDIO_DOSSIER', $this->racine . '/var/audio')));
+    }
+
+    /** Les tranches des dictées envoyées pendant qu'on parle, à côté des audios rangés (PLAN-C, chantier envoi-reseau-faible). */
+    public function tranchesEnCours(): TranchesEnCours
+    {
+        return $this->une(TranchesEnCours::class, fn (): TranchesEnCours => new TranchesEnCours($this->parametre('AUDIO_DOSSIER', $this->racine . '/var/audio') . '/en-cours'));
     }
 
     public function fileTraitement(): FileTraitement

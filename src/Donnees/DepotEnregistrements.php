@@ -20,17 +20,18 @@ final class DepotEnregistrements
     /**
      * @param string|null $cleClient la clé que le téléphone donne à sa dictée (sous-chantier 27)
      * @param list<string> $suites les fichiers de la suite d'une dictée continuée, dans l'ordre
+     * @param int|null $debitKoS débit mesuré par le téléphone, pour une dictée envoyée par paquets pendant qu'on parle
      */
     public function creer(string $uuid, string $nomOrigine, string $mime, int $taille, string $fichier, \DateTimeImmutable $recuLe, ?string $cleClient = null, array $suites = [],
-        ?string $navigateur = null, ?string $origine = null, ?int $dureeMs = null): int
+        ?string $navigateur = null, ?string $origine = null, ?int $dureeMs = null, ?int $debitKoS = null): int
     {
         $this->base->ecrire(
-            'INSERT INTO enregistrement (artisan_id, uuid, nom_origine, type_mime, taille, fichier, fichiers_suite, statut, recu_le, cle_client, navigateur, origine, duree_ms)
-             VALUES (:a, :u, :n, :m, :t, :f, :fs, :s, :r, :c, :nav, :o, :d)',
+            'INSERT INTO enregistrement (artisan_id, uuid, nom_origine, type_mime, taille, fichier, fichiers_suite, statut, recu_le, cle_client, navigateur, origine, duree_ms, debit_ko_s)
+             VALUES (:a, :u, :n, :m, :t, :f, :fs, :s, :r, :c, :nav, :o, :d, :db)',
             ['a' => $this->portee->artisanId, 'u' => $uuid, 'n' => mb_substr($nomOrigine, 0, 255), 'm' => $mime,
              't' => $taille, 'f' => $fichier, 'fs' => $suites === [] ? null : json_encode($suites, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
              's' => Statut::RECU, 'r' => Dates::versBase($recuLe), 'c' => $cleClient,
-             'nav' => $navigateur === null ? null : mb_substr($navigateur, 0, 255), 'o' => $origine, 'd' => $dureeMs],
+             'nav' => $navigateur === null ? null : mb_substr($navigateur, 0, 255), 'o' => $origine, 'd' => $dureeMs, 'db' => $debitKoS],
         );
         return $this->base->dernierId();
     }

@@ -10,11 +10,11 @@ use PHPUnit\Framework\TestCase;
 /** Les chiffres de la page des dictées (sous-chantier 31, D1 et D2) : colonnes, statistiques, marques, frise. */
 final class RapportDicteesTest extends TestCase
 {
-    /** @return array{id: int, uuid: string, artisan_id: int, recu_le: string, pret_le: string|null, statut: string, tentatives: int, taille: int, type_mime: string, navigateur: string|null, origine: string|null, duree_ms: int|null, offre_id: int|null} */
+    /** @return array{id: int, uuid: string, artisan_id: int, recu_le: string, pret_le: string|null, statut: string, tentatives: int, taille: int, type_mime: string, navigateur: string|null, origine: string|null, duree_ms: int|null, debit_ko_s: int|null, offre_id: int|null} */
     private static function dictee(int $id): array
     {
         return ['id' => $id, 'uuid' => "u$id", 'artisan_id' => 1, 'recu_le' => '2026-11-24 11:05:43', 'pret_le' => null, 'statut' => 'pret',
-            'tentatives' => 0, 'taille' => 1000, 'type_mime' => 'audio/webm', 'navigateur' => null, 'origine' => 'micro', 'duree_ms' => 1000, 'offre_id' => null];
+            'tentatives' => 0, 'taille' => 1000, 'type_mime' => 'audio/webm', 'navigateur' => null, 'origine' => 'micro', 'duree_ms' => 1000, 'debit_ko_s' => null, 'offre_id' => null];
     }
 
     /** @return array{enregistrement_id: int, etape: string, tentative: int, processus: string, debut: string, fin: string|null, duree_ms: int|null, issue: string, erreur: string|null, modele: string|null, jetons_envoyes: int|null, jetons_recus: int|null, premier_octet_ms: int|null} */
@@ -164,6 +164,20 @@ final class RapportDicteesTest extends TestCase
             self::etape(3, 'reception', '2026-12-02 12:00:14.000', '2026-12-02 12:00:14.100'),
         ]);
         self::assertSame(14100, $cache['colonnes']['envoi']);
+    }
+
+    /**
+     * Une dictée envoyée pendant qu'on parle (PLAN-C, lot 4) : à « Terminer », presque rien ne reste à transférer. Le
+     * débit est celui que le téléphone a mesuré sur ses paquets, jamais la taille sur ce dernier transfert.
+     */
+    public function testUneDicteeEnvoyeeParPaquetsPrendLeDebitDuTelephone(): void
+    {
+        [$ligne] = RapportDictees::lignes([['taille' => 401 * 1024, 'debit_ko_s' => 13] + self::dictee(1)], [
+            self::etape(1, 'envoi', '2026-12-02 10:00:00.000', '2026-12-02 10:00:00.400'),
+            self::etape(1, 'transfert', '2026-12-02 10:00:00.100', '2026-12-02 10:00:00.102'),
+            self::etape(1, 'reception', '2026-12-02 10:00:00.102', '2026-12-02 10:00:00.350'),
+        ]);
+        self::assertSame([13, 400, false], [$ligne['debit'], $ligne['colonnes']['envoi'], $ligne['reseau_lent']]);
     }
 
     /** Le débit se lit par le bas : la médiane, les 10 % les plus lents et le plus lent. */
