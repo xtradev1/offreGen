@@ -12,31 +12,31 @@
 <link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/mise-en-route-entreprise.css"></head>
 <body data-compte="2">
         <div class="app">
-    <header class="bar"><h1 data-t="T391">Bienvenue</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
+    <header class="bar"><h1 data-t="T401">Bienvenue</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="/css/demo.css?v=0a863d2e76ba">
   <div class="ruban-demo" role="note">
-    <span data-t="T383"><b>Compte gratuit</b> · 1 offre utilisée</span>
-    <a class="btn" data-t="T289">Voir les formules</a>
+    <span data-t="T393"><b>Compte gratuit</b> · 1 offre utilisée</span>
+    <a class="btn" data-t="T290">Voir les formules</a>
   </div>
 <main class="screen gris">    <form id="plus-tard" method="post" action="/bienvenue/passer" hidden=""><input type="hidden" name="_csrf" value=""></form>
 <div class="progression" aria-hidden="true"><i class="fait"></i><i></i><i></i><i></i><i></i></div>
-<p class="muted petit" data-t="T392">Étape 1 sur 5</p>
-<h2 class="etape-titre" data-t="T204">Votre entreprise</h2>
-<p class="etape-sous" data-t="T393">Trouvez-la dans le registre du commerce&nbsp;: Dicta reprend son nom et son adresse.</p>
+<p class="muted petit" data-t="T402">Étape 1 sur 5</p>
+<h2 class="etape-titre" data-t="T205">Votre entreprise</h2>
+<p class="etape-sous" data-t="T403">Trouvez-la dans le registre du commerce&nbsp;: Dicta reprend son nom et son adresse.</p>
       <form class="card registre" method="get" action="/bienvenue/entreprise" role="search">
       <div class="champ">
-        <label for="q" data-t="T394">Nom de l'entreprise</label>
+        <label for="q" data-t="T404">Nom de l'entreprise</label>
         <div class="registre-ligne"><input id="q" name="q" type="search" value="" autocomplete="off" enterkeyhint="search" data-registre="/registre/recherche"><button class="btn" type="submit" data-sans-script="" hidden="">Chercher</button></div>
       </div>
       <ul class="suggestions registre-resultats" data-registre-resultats="" data-jeton="5e7a78c9b6ac06af.b-geyvoQ43Hgi_UipqupE0E5bRE_NZygxCCluoDAGQo.CNouvLRZkjfV75tx4P7gdWxmJnlLWNjCi2ST_bWKXG4oqnyGn3mWC4W_mg" aria-label="Entreprises du registre du commerce" hidden=""></ul>
       <p class="muted petit" data-registre-aucune="" role="status" hidden="">Aucune entreprise de ce nom au registre.</p>
-      <p class="muted petit" data-t="T395">Source&nbsp;: registre du commerce (Zefix)</p>
+      <p class="muted petit" data-t="T405">Source&nbsp;: registre du commerce (Zefix)</p>
     </form>
-    <p><a class="lien" data-t="T396">Elle n'est pas au registre</a></p>
+    <p><a class="lien" data-t="T406">Elle n'est pas au registre</a></p>
   </main>
                             <div class="bas">
         <div class="actionbar">
-    <button class="btn" type="submit" form="plus-tard" data-t="T295">Plus tard</button>
+    <button class="btn" type="submit" form="plus-tard" data-t="T296">Plus tard</button>
       </div>
             <nav class="tabs pc-seul" aria-label="Sections">
   <a class="marque-pc pc-seul" aria-label="Dicta, le site"><picture><source srcset="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" media="(prefers-color-scheme: dark)"><img src="/img/dicta-logo-clair.svg?v=6e7fb5d646e8" alt="" width="177" height="64"></picture></a>

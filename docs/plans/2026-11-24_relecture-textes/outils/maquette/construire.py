@@ -24,7 +24,7 @@ PARTIES = [
         ('vente-haut', 'Haut de la page', 'Le premier écran : le bandeau, le menu, la promesse.'),
         ('vente-video', 'La vidéo', 'L’affiche de la vidéo de présentation. La vidéo elle-même n’est pas dans la relecture.'),
         ('vente-fil', 'Du chantier à la signature', ''),
-        ('vente-clients', 'Ce que disent les clients', 'Deux chiffres d’études, entre le fil et le compte.'),
+        ('vente-clients', 'Ce qu’attendent vos clients', 'Deux chiffres d’études, entre le fil et le compte.'),
         ('vente-gain', 'Le temps gagné', ''),
         ('vente-image', 'Logo et couleurs', ''),
         ('vente-suisse', 'Vos données en Suisse', ''),

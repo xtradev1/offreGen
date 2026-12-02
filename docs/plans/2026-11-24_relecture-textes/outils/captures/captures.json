@@ -1052,7 +1052,7 @@
    "Questions",
    "Contact",
    "Se connecter",
-   null,
+   "Dicter ma première offre",
    "100 % conçue en Suisse",
    "Dictez votre visite de chantier. Dicta rédige l'offre pour vous.",
    "Dicter, vérifier, envoyer.",
@@ -1243,13 +1243,14 @@
    null,
    null,
    null,
+   null,
    null
   ],
   "note": "",
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8624,
+   "hauteurPage": 8566,
    "decalage": 0,
    "hauteurVue": 985
   }
@@ -1267,7 +1268,7 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8624,
+   "hauteurPage": 8566,
    "decalage": 984,
    "hauteurVue": 810
   }
@@ -1310,7 +1311,7 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8624,
+   "hauteurPage": 8566,
    "decalage": 1794,
    "hauteurVue": 866
   }
@@ -1318,11 +1319,11 @@
  {
   "id": "vente-clients",
   "section": "site",
-  "titre": "Ce que disent les clients",
+  "titre": "Ce qu’attendent vos clients",
   "image": "vente-clients.jpg",
   "url": "",
   "textes": [
-   "Ce que disent les clients.",
+   "Ce qu'attendent vos clients.",
    "2 clients sur 3",
    "aimeraient avoir leur offre au plus tard le lendemain de la visite.",
    "Étude ArcSite",
@@ -1334,7 +1335,7 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8624,
+   "hauteurPage": 8566,
    "decalage": 2660,
    "hauteurVue": 370
   }
@@ -1370,17 +1371,17 @@
    "1 sur 10",
    "Les signatures après relance sont calculées parmi les offres sans réponse.",
    "Dicta vous coûte l'équivalent de",
-   "38 minutes",
+   "33 minutes",
    "Dicta vous fait gagner",
    "10 heures",
-   "Chaque mois, pour 44 francs seulement.",
+   "Chaque mois, dès 39 francs.",
    "Estimations indicatives basées sur les chiffres de votre activité."
   ],
   "note": "",
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8624,
+   "hauteurPage": 8566,
    "decalage": 3029,
    "hauteurVue": 985
   }
@@ -1414,7 +1415,7 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8624,
+   "hauteurPage": 8566,
    "decalage": 4013,
    "hauteurVue": 872
   }
@@ -1445,7 +1446,7 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8624,
+   "hauteurPage": 8566,
    "decalage": 4885,
    "hauteurVue": 860
   }
@@ -1458,43 +1459,43 @@
   "url": "",
   "textes": [
    "Vos 5 premières offres sont gratuites.",
-   "Satisfait ou remboursé pendant 30 jours.",
-   "Toutes les fonctions, sans carte bancaire pour commencer.",
+   "Toutes les fonctionnalités, sans carte bancaire pour commencer.",
+   "Satisfait ou remboursé pendant 30 jours après la souscription, au mois comme à l'année.",
    "Au mois",
-   "À l'année 10 % de moins",
-   "Prix de lancement : vous le gardez tant que vous restez abonné.",
+   "À l'année · Économisez plus de 10 %",
+   "Prix de lancement garanti tant que vous restez abonné, pour les 50 premiers clients.",
    "Solo",
-   "Pour un artisan seul. Moins qu'une heure de régie.",
+   "Pour une gestion individuelle de vos offres.",
    "francs par mois",
-   "60 francs de moins par an",
-   "Payé en une fois : 468 francs par an.",
-   "Soit 1.95 franc l'offre, si vous en faites 20.",
-   "Dicter ma première offre",
-   "Compris",
+   "Économisez 60 francs par an",
+   "468 francs facturés annuellement.",
+   "Essayer gratuitement",
    "20 offres par mois",
-   "Un compte",
-   "Dictée jusqu'à 30 minutes",
-   "Offre en PDF à votre en-tête",
-   "Relance des offres sans réponse",
-   "Facture avec QR-facture",
-   "Données en Suisse",
-   "Support par courriel",
-   "Pour 3 personnes",
+   "1 utilisateur",
+   "Tout est inclus",
+   "Dictées jusqu'à 30 minutes",
+   "Offres PDF à votre en-tête",
+   "Rappels et relances des offres",
+   "Facturation avec QR-facture",
+   "Données hébergées en Suisse",
+   "Support par e-mail",
    "Équipe",
-   "5 fois plus d'offres que Solo, pour le double du prix.",
-   "108 francs de moins par an",
-   "Payé en une fois : 948 francs par an.",
-   "Soit 79 centimes l'offre, si vous en faites 100.",
+   "Pour créer et gérer vos offres à plusieurs.",
+   "Économisez 108 francs par an",
+   "948 francs facturés annuellement.",
    "100 offres par mois",
-   "3 comptes",
+   "3 utilisateurs",
    "Sur mesure",
-   "Plus de 100 offres par mois, ou plusieurs équipes.",
-   "Parlons-en",
-   "Écrire à Xavier",
-   "Tout ce que contient Équipe",
-   "Le nombre d'offres et de comptes qu'il vous faut",
-   "Un échange avec Xavier pour fixer le prix",
-   "Au mois, sans engagement. En francs suisses, hors TVA.",
+   "Pour aller plus loin, au rythme de votre entreprise.",
+   "Parlons-en.",
+   "Une offre adaptée à votre activité.",
+   "Discutons de vos besoins",
+   "Volume d'offres adapté",
+   "Nombre d'utilisateurs adapté",
+   "Toutes les fonctionnalités Équipe",
+   "Un abonnement adapté à vos besoins",
+   "Un interlocuteur direct",
+   "Prix en francs suisses, hors TVA. Abonnements mensuels sans engagement.",
    "« Avant, je tapais mes offres le dimanche soir. Maintenant, je les dicte dans la camionnette, et elles partent le jour même. »",
    "David R., peintre à Delémont",
    null
@@ -1503,9 +1504,9 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8624,
+   "hauteurPage": 8566,
    "decalage": 5745,
-   "hauteurVue": 1398
+   "hauteurVue": 1340
   }
  },
  {
@@ -1519,7 +1520,7 @@
    "Que se passe-t-il après mes 5 offres gratuites ?",
    "Vous choisissez Solo ou Équipe, ou vous arrêtez là. Dicta n'a pas votre carte bancaire : rien n'est débité sans votre accord.",
    "Puis-je arrêter quand je veux ?",
-   "Au mois, oui : l'abonnement est sans engagement. À l'année, vous payez douze mois d'avance et le mois revient moins cher. Au mois comme à l'année : satisfait ou remboursé pendant 30 jours.",
+   "Au mois, oui : l'abonnement est sans engagement. À l'année, vous payez douze mois d'avance et le mois revient moins cher. Au mois comme à l'année : satisfait ou remboursé pendant les 30 premiers jours de votre premier abonnement. La garantie ne vaut qu'une fois, même si vous passez du mois à l'année, changez de formule ou reprenez un abonnement plus tard.",
    "Et si je dépasse 20 offres par mois ?",
    "À la 21e offre, Dicta vous propose de passer à Équipe : 100 offres pour 88 francs par mois.",
    "Dicta met-il mes prix ?",
@@ -1541,8 +1542,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8624,
-   "decalage": 7142,
+   "hauteurPage": 8566,
+   "decalage": 7084,
    "hauteurVue": 807
   }
  },
@@ -1554,7 +1555,6 @@
   "url": "",
   "textes": [
    "Une question ?",
-   "Écrivez à Xavier, qui développe Dicta à Delémont : il vous répond par courriel.",
    "Vous préférez voir Dicta en marche ? Réservez une démonstration de 15 minutes.",
    "Poser une question",
    "Réserver une démo",
@@ -1567,8 +1567,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8624,
-   "decalage": 7949,
+   "hauteurPage": 8566,
+   "decalage": 7891,
    "hauteurVue": 585
   }
  },
@@ -1588,8 +1588,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8624,
-   "decalage": 8533,
+   "hauteurPage": 8566,
+   "decalage": 8476,
    "hauteurVue": 91
   }
  },

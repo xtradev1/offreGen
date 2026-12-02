@@ -131,6 +131,9 @@ du test, marqué « d'exemple » ; signalé une fois à Xavier, qui l'a demandé
   capture `vente-clients`). 564 textes. Contrôle local : bande présente, Lachat 12 fois, Rochat 0, aucune erreur.
 - 2026-12-02 (soir), site de vente : « Décrivez les travaux comme à un collègue. » retirée de la page A
   (Xavier : « ça enlève ») ; l'écran `vente-dicter` quitte la relecture. 554 textes, 51 écrans.
+- 2026-12-02 (soir), site de vente : captures refaites (tarifs sur l'image de Xavier, « dès 39 » dans le compte,
+  garantie « au mois comme à l'année » et « une seule fois » dans la FAQ, 50 premiers clients, bande « Ce qu'attendent
+  vos clients. », ligne retirée sous « Une question ? »). 564 textes, 51 écrans.
 
 ## Vidéo de mode d'emploi
 

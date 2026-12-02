@@ -1358,3 +1358,36 @@ dialog.essai::backdrop{background:rgba(35,39,45,.74)}
 .etude-n{font:800 clamp(28px,3.6vw,38px)/1.05 "Archivo",system-ui,sans-serif;letter-spacing:-.02em;color:var(--anth)}
 @media (max-width:639px){.etudes-f{grid-template-columns:minmax(0,1fr)}}
 
+/* Tarifs de la page A sur l'image de Xavier, 2026-12-02 (« adapte les prix pour que ça ressemble tout en gardant les couleurs »). */
+#tarifs.tarifs-x .chapo{margin:6px 0 0}
+.garantie-x{display:flex;align-items:center;gap:8px;margin:12px 0 0;color:var(--ok);font:600 15.5px/1.35 "Archivo",system-ui,sans-serif}
+.garantie-x svg,.garde-x svg{flex:none;width:18px;height:18px}
+#tarifs.tarifs-x .rythme-zone{margin:22px 0 12px}
+#tarifs.tarifs-x .rythme{grid-template-columns:auto auto}
+#tarifs.tarifs-x .rythme button{min-height:44px;padding:0 20px;font-size:15.5px}
+.garde-x{display:flex;align-items:center;gap:8px;margin:0 0 22px;font-size:15px;line-height:1.35;color:var(--anth)}
+#tarifs.tarifs-x .formule{gap:10px}
+#tarifs.tarifs-x .formule h3{font-size:23px}
+#tarifs.tarifs-x .formule .pour{font-size:15.5px;min-height:0}
+#tarifs.tarifs-x .prix{margin-top:12px}
+#tarifs.tarifs-x .prix b{font-size:64px}
+#tarifs.tarifs-x .prix b.texte{font-size:26px;line-height:1.2;letter-spacing:-.3px}
+#tarifs.tarifs-x .prix>span{color:var(--anth);font-weight:500}
+.eco-x{margin:0;color:var(--ok);font:600 15px/1.35 "Archivo",system-ui,sans-serif}
+#tarifs.tarifs-x .prix>span.mesure-x{margin-top:6px;font:400 15.5px/1.4 "Inter",system-ui,sans-serif;color:var(--anth)}
+.fact-x{margin:0;font-size:14.5px;line-height:1.4;color:var(--doux)}
+#tarifs:not([data-rythme="an"]) .fact-x .a-l-an,#tarifs[data-rythme="an"] .fact-x .au-mois{display:none}
+.quota-x{list-style:none;margin:4px 0 0;padding:14px 16px;border-radius:14px;background:var(--sable);display:grid;gap:10px;align-content:center;font-size:15px;line-height:1.3}
+.quota-x li{display:flex;align-items:center;gap:10px}
+.quota-x svg{flex:none;width:18px;height:18px}
+#tarifs.tarifs-x .compris-f{margin:6px 0 0}
+@media (min-width:861px){#tarifs.tarifs-x .formule{grid-row:span 9}}
+@media (max-width:860px){
+  #tarifs.tarifs-x:not([data-rythme="an"]) .eco-x{display:none}
+  #tarifs.tarifs-x .formule.mesure .pour{display:block}
+  #tarifs.tarifs-x .formule.mesure .inclus{display:grid}
+  #tarifs.tarifs-x .formule.mesure .compris-f{display:block!important}
+  #tarifs.tarifs-x .prix b{font-size:58px}
+}
+@media (max-width:480px){#tarifs.tarifs-x .rythme button{white-space:normal;padding:6px 14px;line-height:1.2;font-size:14.5px}}
+

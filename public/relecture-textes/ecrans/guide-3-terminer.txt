@@ -12,30 +12,30 @@
 <link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/guide-3-terminer.css"></head>
 <body data-compte="2" class="calque-ouvert">
         <div class="app">
-    <header class="bar"><h1 data-t="T287">Mes offres</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
+    <header class="bar"><h1 data-t="T288">Mes offres</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="/css/demo.css?v=0a863d2e76ba">
   <div class="ruban-demo" role="note">
-    <span data-t="T288"><b>Compte gratuit</b> · 5 offres restantes</span>
-    <a class="btn" data-t="T289">Voir les formules</a>
+    <span data-t="T289"><b>Compte gratuit</b> · 5 offres restantes</span>
+    <a class="btn" data-t="T290">Voir les formules</a>
   </div>
-<main class="screen gris avec-rond" data-resume="compte-offres archives">    <p class="muted ent" data-t="T290">Démo Peintre</p>
-              <p class="compteur" data-t="T291">0 offre ce mois</p>
+<main class="screen gris avec-rond" data-resume="compte-offres archives">    <p class="muted ent" data-t="T291">Démo Peintre</p>
+              <p class="compteur" data-t="T292">0 offre ce mois</p>
   
     <div id="vos-prix">          <div class="vp-bandeau">
-        <b data-t="T292">1 produit attend votre prix</b>
-        <span data-t="T293">Deux minutes. Un prix par produit, et vous retirez ce que vous ne faites pas.</span>
+        <b data-t="T293">1 produit attend votre prix</b>
+        <span data-t="T294">Deux minutes. Un prix par produit, et vous retirez ce que vous ne faites pas.</span>
         <div class="vp-bandeau-gestes">
-          <a class="btn primary" data-t="T294">Mettre mes prix</a>
-          <form method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value=""><button class="btn" type="submit" data-t="T295">Plus tard</button></form>
+          <a class="btn primary" data-t="T295">Mettre mes prix</a>
+          <form method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value=""><button class="btn" type="submit" data-t="T296">Plus tard</button></form>
         </div>
       </div>
       </div>
 
   <div id="preparation"></div>
 
-  <div class="cat liste"><h5 data-t="T296">Offres</h5><span id="compte-offres">0</span></div>
+  <div class="cat liste"><h5 data-t="T297">Offres</h5><span id="compte-offres">0</span></div>
               <div id="liste-offres">
-            <p class="vide" data-t="T297">Aucune offre pour l'instant. Le micro, en bas, enregistre la visite&nbsp;; la flèche importe un fichier.</p>
+            <p class="vide" data-t="T298">Aucune offre pour l'instant. Le micro, en bas, enregistre la visite&nbsp;; la flèche importe un fichier.</p>
           </div>
 
       <details class="archives" id="archives" data-archives="" hidden="">
@@ -67,16 +67,16 @@
   <a class="marque-pc pc-seul" aria-label="Dicta, le site"><picture><source srcset="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" media="(prefers-color-scheme: dark)"><img src="/img/dicta-logo-clair.svg?v=6e7fb5d646e8" alt="" width="177" height="64"></picture></a>
   <a aria-current="page">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg>Offres</a>
-  <a data-t="T298">
+  <a data-t="T299">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.7 3 6"></path></svg>Clients</a>
         <button class="micro-central" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer=""><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span><b class="pc-seul">Dicter une offre</b></button>
-    <a data-t="T299">
+    <a data-t="T300">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6M9 16h3"></path></svg>Factures</a>
   <a class="pc-seul">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5M12 13v8"></path></svg>Catalogue</a>
   <a class="pc-seul">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Réglages</a>
-  <a class="mobile-seul" data-t="T300">
+  <a class="mobile-seul" data-t="T301">
     <svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>Plus</a>
       <a class="pc-seul importer" data-importer="">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Importer un fichier</a>
@@ -98,20 +98,20 @@
           <a class="btn primary large" data-importer=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Importer un fichier</a>
         </div>
                 <div class="rec" data-etat="enregistrement">
-    <p class="rec-haut"><span class="rec-etat" role="status" data-etat-micro="" data-ouverture="Le micro s'ouvre…" data-en-cours="Enregistrement" data-en-pause="En pause" data-t="T196">Enregistrement</span><span data-t="T312">Nouvelle offre</span></p>
+    <p class="rec-haut"><span class="rec-etat" role="status" data-etat-micro="" data-ouverture="Le micro s'ouvre…" data-en-cours="Enregistrement" data-en-pause="En pause" data-t="T197">Enregistrement</span><span data-t="T313">Nouvelle offre</span></p>
     <div class="timer" data-minuteur="">00:07</div>
     <div class="onde" data-onde="" aria-hidden="true"><i class="rls-1"></i><i class="rls-2"></i><i class="rls-3"></i><i class="rls-4"></i><i class="rls-5"></i><i class="rls-6"></i><i class="rls-7"></i><i class="rls-8"></i><i class="rls-9"></i><i class="rls-10"></i><i class="rls-11"></i><i class="rls-12"></i><i class="rls-13"></i><i class="rls-14"></i><i class="rls-15"></i><i class="rls-16"></i><i class="rls-17"></i><i class="rls-18"></i><i class="rls-19"></i><i class="rls-20"></i><i class="rls-21"></i><i class="rls-22"></i><i class="rls-23"></i><i class="rls-24"></i><i class="rls-25"></i><i class="rls-26"></i><i class="rls-27"></i><i class="rls-28"></i><i class="rls-29"></i><i class="rls-30"></i><i class="rls-31"></i><i class="rls-32"></i><i class="rls-33"></i><i class="rls-34"></i></div>
         <p class="rec-annonce" role="status" data-annonce=""></p>
     <div class="rec-conseil" data-conseil="">
-      <small data-conseil-titre="" data-silence="Le micro n'entend rien" data-t="T313">Conseil 1 sur 3</small>
-      <p data-consigne="" data-conseils="[&quot;Commencez par le client et le lieu du chantier.&quot;,&quot;Puis pièce par pièce&nbsp;: les travaux, les surfaces, les quantités.&quot;,&quot;Les fournitures et le déplacement, s'il y en a.&quot;]" data-silence="Parlez plus près, ou vérifiez qu'un casque Bluetooth ne l'a pas pris." data-t="T314">Commencez par le client et le lieu du chantier.</p>
+      <small data-conseil-titre="" data-silence="Le micro n'entend rien" data-t="T314">Conseil 1 sur 3</small>
+      <p data-consigne="" data-conseils="[&quot;Commencez par le client et le lieu du chantier.&quot;,&quot;Puis pièce par pièce&nbsp;: les travaux, les surfaces, les quantités.&quot;,&quot;Les fournitures et le déplacement, s'il y en a.&quot;]" data-silence="Parlez plus près, ou vérifiez qu'un casque Bluetooth ne l'a pas pris." data-t="T315">Commencez par le client et le lieu du chantier.</p>
     </div>
         <p class="muted petit centre" data-astuce-micro="" hidden="" data-ancien="Pour ne plus autoriser le micro à chaque fois&nbsp;: touchez «&nbsp;aA&nbsp;» à côté de l'adresse, puis Réglages du site web, Micro, Autoriser." data-ecran="Pour ne plus autoriser le micro à chaque fois&nbsp;: dans les Réglages, ouvrez Safari, puis Micro, Autoriser.">Pour ne plus autoriser le micro à chaque fois&nbsp;: dans la barre d'adresse, touchez le bouton de la page (un rectangle et deux traits), puis les trois petits points, et tout en bas, Micro, Autoriser.</p>
         <p class="alerte warn petit" role="status" data-reseau-lent-dictee="" hidden=""><b>Réseau lent&nbsp;: l'envoi peut durer un peu plus longtemps.</b></p>
     <div class="rec-commandes">
-      <button class="rec-petit" type="button" data-abandonner="" data-abandonner-texte="Abandonner" data-annuler="Annuler"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></span><b data-t="T315">Abandonner</b></button>
-      <button class="rec-stop" type="button" data-terminer="" aria-label="Terminer et créer l'offre"><span><i></i></span><b data-t="T316">Terminer</b></button>
-      <button class="rec-petit" type="button" data-pause="" data-pause-texte="Pause" data-reprendre="Reprendre"><span><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg><svg class="i-reprendre" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span><b data-t="T317">Pause</b></button>
+      <button class="rec-petit" type="button" data-abandonner="" data-abandonner-texte="Abandonner" data-annuler="Annuler"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></span><b data-t="T316">Abandonner</b></button>
+      <button class="rec-stop" type="button" data-terminer="" aria-label="Terminer et créer l'offre"><span><i></i></span><b data-t="T317">Terminer</b></button>
+      <button class="rec-petit" type="button" data-pause="" data-pause-texte="Pause" data-reprendre="Reprendre"><span><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg><svg class="i-reprendre" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span><b data-t="T318">Pause</b></button>
     </div>
   </div>
 
@@ -176,4 +176,4 @@
   </div>
 
 
-<div class="guide-bulle rls-35" role="dialog" aria-live="polite"><span class="guide-pas" data-t="T318">Guide · 3 sur 5</span><div class="guide-texte" data-t="T319">Décrivez les travaux, puis touchez «&nbsp;Terminer&nbsp;».</div><div class="guide-bas"><button type="button" class="guide-quitter" data-t="T303">Quitter le guide</button></div></div><div class="guide-anneau rls-36" aria-hidden="true"></div></body></html>
+<div class="guide-bulle rls-35" role="dialog" aria-live="polite"><span class="guide-pas" data-t="T319">Guide · 3 sur 5</span><div class="guide-texte" data-t="T320">Décrivez les travaux, puis touchez «&nbsp;Terminer&nbsp;».</div><div class="guide-bas"><button type="button" class="guide-quitter" data-t="T304">Quitter le guide</button></div></div><div class="guide-anneau rls-36" aria-hidden="true"></div></body></html>

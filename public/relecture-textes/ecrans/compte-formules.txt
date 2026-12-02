@@ -12,30 +12,30 @@
 <link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/compte-formules.css"></head>
 <body data-compte="2">
         <div class="app">
-    <header class="bar"><h1 data-t="T369">Les formules</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
+    <header class="bar"><h1 data-t="T371">Les formules</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
     <main class="screen gris">    <div class="formules">
           <section class="card formule" aria-labelledby="formule-solo">
-        <h3 id="formule-solo" data-t="T370">Dicta Solo</h3>
-        <p class="muted" data-t="T127">Pour un artisan seul. Moins qu'une heure de régie.</p>
-        <p class="formule-prix" data-t="T371"><b>CHF 44 par mois</b> <span class="muted">au lieu de CHF 55</span></p>
-        <p class="formule-quota" data-t="T134">20 offres par mois</p>
+        <h3 id="formule-solo" data-t="T372">Dicta Solo</h3>
+        <p class="muted" data-t="T373">Pour un artisan seul. Moins qu'une heure de régie.</p>
+        <p class="formule-prix" data-t="T374"><b>CHF 44 par mois</b> <span class="muted">au lieu de CHF 55</span></p>
+        <p class="formule-quota" data-t="T133">20 offres par mois</p>
         <ul class="formule-inclus">
-          <li data-t="T135">Un compte</li>
-            <li data-t="T372">Vos données en Suisse</li>
-  <li data-t="T136">Dictée jusqu'à 30 minutes</li>
-  <li data-t="T137">Offre en PDF à votre en-tête</li>
-  <li data-t="T139">Facture avec QR-facture</li>
-  <li data-t="T373">Lignes et prix d'exemple pour votre métier</li>
+          <li data-t="T375">Un compte</li>
+            <li data-t="T376">Vos données en Suisse</li>
+  <li data-t="T377">Dictée jusqu'à 30 minutes</li>
+  <li data-t="T378">Offre en PDF à votre en-tête</li>
+  <li data-t="T379">Facture avec QR-facture</li>
+  <li data-t="T380">Lignes et prix d'exemple pour votre métier</li>
 
         </ul>
       </section>
           <section class="card formule" aria-labelledby="formule-equipe">
-        <h3 id="formule-equipe" data-t="T374">Dicta Équipe</h3>
-        <p class="muted" data-t="T375">Pour une entreprise où plusieurs personnes dictent.</p>
-        <p class="formule-prix" data-t="T376"><b>CHF 88 par mois</b> <span class="muted">au lieu de CHF 110</span></p>
-        <p class="formule-quota" data-t="T148">100 offres par mois</p>
+        <h3 id="formule-equipe" data-t="T381">Dicta Équipe</h3>
+        <p class="muted" data-t="T382">Pour une entreprise où plusieurs personnes dictent.</p>
+        <p class="formule-prix" data-t="T383"><b>CHF 88 par mois</b> <span class="muted">au lieu de CHF 110</span></p>
+        <p class="formule-quota" data-t="T146">100 offres par mois</p>
         <ul class="formule-inclus">
-          <li data-t="T149">3 comptes</li>
+          <li data-t="T384">3 comptes</li>
             <li>Vos données en Suisse</li>
   <li>Dictée jusqu'à 30 minutes</li>
   <li>Offre en PDF à votre en-tête</li>
@@ -45,12 +45,12 @@
         </ul>
       </section>
         <section class="card formule" aria-labelledby="formule-mesure">
-      <h3 id="formule-mesure" data-t="T150">Sur mesure</h3>
-      <p class="muted" data-t="T151">Plus de 100 offres par mois, ou plusieurs équipes.</p>
-      <p class="formule-prix" data-t="T152"><b>Parlons-en</b></p>
+      <h3 id="formule-mesure" data-t="T148">Sur mesure</h3>
+      <p class="muted" data-t="T385">Plus de 100 offres par mois, ou plusieurs équipes.</p>
+      <p class="formule-prix" data-t="T386"><b>Parlons-en</b></p>
       <ul class="formule-inclus">
-        <li data-t="T377">Le nombre de comptes qu'il vous faut</li>
-        <li data-t="T378">Le nombre d'offres qu'il vous faut</li>
+        <li data-t="T387">Le nombre de comptes qu'il vous faut</li>
+        <li data-t="T388">Le nombre d'offres qu'il vous faut</li>
           <li>Vos données en Suisse</li>
   <li>Dictée jusqu'à 30 minutes</li>
   <li>Offre en PDF à votre en-tête</li>
@@ -58,15 +58,15 @@
   <li>Lignes et prix d'exemple pour votre métier</li>
 
       </ul>
-      <a class="btn" data-t="T379">Réserver un appel</a>
+      <a class="btn" data-t="T389">Réserver un appel</a>
     </section>
   </div>
-  <p class="muted" data-t="T380">Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné. Au mois, sans engagement. En francs suisses. TVA en sus dès l'assujettissement.</p>
+  <p class="muted" data-t="T390">Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné. Au mois, sans engagement. En francs suisses. TVA en sus dès l'assujettissement.</p>
 </main>
                             <div class="bas">
         <div class="actionbar">
-    <a class="btn" data-t="T381">Demander un appel</a>
-    <a class="btn primary" data-t="T382">Voir mes offres</a>
+    <a class="btn" data-t="T391">Demander un appel</a>
+    <a class="btn primary" data-t="T392">Voir mes offres</a>
   </div>
             <nav class="tabs pc-seul" aria-label="Sections">
   <a class="marque-pc pc-seul" aria-label="Dicta, le site"><picture><source srcset="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" media="(prefers-color-scheme: dark)"><img src="/img/dicta-logo-clair.svg?v=6e7fb5d646e8" alt="" width="177" height="64"></picture></a>
