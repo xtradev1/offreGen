@@ -206,6 +206,9 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-03 (soir) : Xavier, sur « Un clic suffit » : « tu peux laisser un clic suffit. De toute façon, les gens, tu cliques, le compte entre guillemets est créé ». Le texte du courriel reste.
 - 2026-12-03 (soir) : Xavier, sur les alias et les adresses qui contournent la liste : « créer un petit outil de monitoring […] tous les jours, il regarde les derniers qui ont été ajoutés […] ou alors un petit outil de comparaison qui permet de voir […] si les gens utilisent les sous-domaines, des trucs comme ça pour créer des comptes. Et si on voit que ça commence à devenir quelque chose d'important, on ajoute un correctif et puis on ferme. » Donc : pas de correctif des alias maintenant ; un outil de suivi des comptes créés par l'essai, à cadrer (hors de ce déploiement), « quitte à l'utiliser avec l'IA d'Infomaniak ».
 - 2026-12-03 (soir) : le dossier du chantier est copié de `~/offreGen-site-vente` dans la copie de code pour être commité avec elle : 29 Mo, 244 fichiers, dont 18 Mo de vidéos de la maquette (le brouillon calme n'existe nulle part ailleurs). Le déploiement n'envoie pas `docs/` sur le serveur.
+- 2026-12-03 (soir) : commit `073311d` (312 fichiers), recalé sur `cbe5f3d` (documents de stratégie poussés par une autre session entre mon relevé et mon commit, aucun fichier commun), poussé sur `chantier-voix-offre`. Déployé sur le test de 17:59 à 18:05 par `outils/deployer-test.sh` : suite 2060 tests verte, deux migrations jouées, sonde verte. Version précédente : `e0de1bf`.
+- 2026-12-03 (soir) : un vrai essai joué sur le test, au navigateur (Chromium, 390 x 844, dictée de synthèse `ac6-peintre.wav` comme micro, depuis `/peintre`) : première fois que la vraie transcription et la vraie rédaction tournent pour un visiteur. Dictée transcrite 3 secondes après l'envoi, offre affichée 8,5 secondes après le choix du métier, aperçu du PDF dessiné, adresse jetable refusée, offre envoyée à `claude.recette.vente@exemple.ch` (redirigée vers Xavier). En base : essai 1, compte de visiteur 91, dictée « pret », audio effacé, un lien `demo_site` bon. Aucune ligne d'erreur au journal de l'application. Non vu par moi : le courriel dans la boîte de Xavier et son PDF joint.
+- 2026-12-03 (soir) : données de Claude sur le test : essai 1 et compte de visiteur 91 (« Peinture Essai Claude », Madame Model, offre n° 1). Leurs dates (`essai_site`, `essai_site_courriel`) sont reculées de deux jours en SQL, pour ne pas compter dans les 3 essais du jour de l'adresse IP de Xavier. Le compte part seul 30 jours après sa création.
 
 ## Décisions
 
@@ -341,6 +344,47 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 ## Preuves
 
 Commande exécutée et sortie collée. Pas de résumé.
+
+### Déploiement sur le test et vrai essai (3 décembre, 17:59 à 18:06)
+
+```
+git push origin HEAD:chantier-voix-offre     ->  cbe5f3d..073311d  HEAD -> chantier-voix-offre
+bash outils/deployer-test.sh (copie ~/offreGen-vente-code, HEAD = origin/chantier-voix-offre = 073311d) :
+  == Tests et analyse
+  base des tests : offregen_deploiement_test, reconstruite de zéro
+  OK (2060 tests, 17347 assertions)
+  analyse statique : sans erreur
+  == Construction
+  87M, 5837 fichiers
+  == Liens, migrations, bascule, cron
+  [notice] finished in 61.5ms, used 10M memory, 2 migrations executed, 3 sql queries
+  en service : releases/073311db94288a4b3c70da9a8ec24df6d7e58375 ; précédente : releases/e0de1bf51915158a25ab92320bfda1b944a50a2a
+  == Sonde d'exposition
+  (35 contrôles OK : fichiers cachés refusés, http vers https, en-têtes de sécurité)
+  LU     /sante : {"commit":"073311db94288a4b3c70da9a8ec24df6d7e58375","base":"ok","migrations":"ok"}
+  SONDE VERTE
+  DÉPLOYÉ : 073311db94288a4b3c70da9a8ec24df6d7e58375 sur https://easy-offres.xtradev.ch
+
+Vrai essai sur le test (scratchpad parcours_test.js, Chromium 390 x 844, ac6-peintre.wav comme micro, /peintre) :
+  page : 200, « Dicta, pour les peintres », CSP « default-src 'self'; media-src 'self' blob:; base-uri 'self'; »
+  19.7 s POST /essai/dictee 201        (17,5 s de dictée)
+  transcrite à 22.8 s : « Offre pour Madame Model. Dans la cuisine, Peinture des murs, 15 mètres… »
+  23.9 s POST /essai/metier 200
+  offre affichée à 32.3 s : Peinture Essai Claude, Offre n° 1, Madame Model
+    Cuisine : Peinture des murs, 2 couches, 15 m² x 28.00 = 420.00
+    Bureau  : Peinture des plafonds, 2 couches, 12 m² x 32.00 = 384.00     Total hors TVA : CHF 804.00
+  36.0 s GET /essai/apercu.pdf 200     (toile 1400 x 857)
+  38.1 s POST /essai/courriel 422      (essai@yopmail.com : « Dicta n'accepte pas les adresses jetables. […] »)
+  38.2 s POST /essai/courriel 200      (« Votre offre arrive à claude.recette.vente@exemple.ch. »)
+  après rechargement : le bouton de la page dit « Reprendre mon offre »
+  erreurs de console : la seule réponse 422 de l'adresse jetable, attendue
+Base du test, lecture par SSH :
+  essai_site 1 : compte 91, demo 1, « Peinture Essai Claude », peintre, apercus 1, liens demo_site bons : 1,
+                 dictée « pret / audio effacé », premiere_offre_courriel_le posé ; essai_site_courriel : 1 ligne
+  app.log : extraction 1632 jetons envoyés, 166 reçus ; pièces 585 envoyés, 55 reçus ; aucune ligne d'erreur ensuite
+  MESSAGERIE=smtp, COURRIELS_REDIRIGER_VERS posé
+Non prouvé : le courriel reçu et son PDF (boîte de Xavier), Safari sur iPhone, le compte créé par le lien sur le test.
+```
 
 ### Lot 3 bis, compte par le courriel et adresses jetables (3 décembre au soir, copie `~/offreGen-vente-code`)
 
