@@ -135,6 +135,19 @@ final class Demos
     }
 
     /**
+     * Le courriel qu'un visiteur ou un prospect tape pour lui-même : mis en forme, et pas une adresse jetable.
+     * Celui qu'un membre de l'équipe note pour un prospect passe par courriel() : il écrit ce qu'on lui a donné.
+     *
+     * @throws \InvalidArgumentException
+     */
+    public static function courrielDuVisiteur(string $saisi): string
+    {
+        $courriel = self::courriel($saisi);
+        AdressesJetables::refuser($courriel);
+        return $courriel;
+    }
+
+    /**
      * La démo est finie : sa date de fin est passée (chantier onboarding, lot 2). Dictée et import sont refusés.
      */
     public static function terminee(?string $demoFin, \DateTimeInterface $maintenant): bool

@@ -287,7 +287,9 @@ final class CompteGratuitTest extends TestCase
 
         // Vide, faux, ou déjà pris : refusé, le lien reste bon, rien ne change.
         $pris = 'Un compte existe déjà avec ce courriel. Connectez-vous, ou indiquez un autre courriel.';
-        foreach (['' => 'Indiquez votre courriel.', 'pas une adresse' => 'Ce courriel ne semble pas valide.', ' B@exemple.ch ' => $pris] as $faux => $message) {
+        // Une adresse jetable est refusée là où le client tape la sienne (Xavier, 2026-12-03).
+        $jetable = "Dicta n'accepte pas les adresses jetables. Indiquez votre adresse habituelle.";
+        foreach (['' => 'Indiquez votre courriel.', 'pas une adresse' => 'Ce courriel ne semble pas valide.', ' B@exemple.ch ' => $pris, 'paul@yopmail.com' => $jetable] as $faux => $message) {
             $refus = $client->post($lien, ['courriel' => (string) $faux]);
             self::assertSame(422, $refus->getStatusCode(), "courriel « $faux »");
             self::assertStringContainsString($message, self::lisible((string) $refus->getContent()));

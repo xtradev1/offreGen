@@ -9,7 +9,7 @@ use Psr\Clock\ClockInterface;
 /**
  * Messagerie de développement : chaque courriel devient un fichier .eml, rien ne part.
  */
-final class MessagerieFichier implements MessagerieMiseEnForme
+final class MessagerieFichier implements MessageriePieces
 {
     public function __construct(private readonly string $dossier, private readonly ClockInterface $horloge)
     {
@@ -35,6 +35,30 @@ final class MessagerieFichier implements MessagerieMiseEnForme
             . "--$limite\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n$texte\r\n"
             . "--$limite\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n$html\r\n"
             . "--$limite--\r\n",
+        );
+    }
+
+    /** Le texte, le HTML, puis la pièce en base64 : le fichier .eml s'ouvre dans une messagerie avec son PDF. */
+    public function envoyerAvecPiece(string $destinataire, string $sujet, string $texte, string $html, string $nomPiece, string $contenu, ?string $repondreA = null): void
+    {
+        if ($repondreA !== null && filter_var($repondreA, FILTER_VALIDATE_EMAIL) === false) {
+            throw new \InvalidArgumentException("Adresse de réponse invalide : $repondreA");
+        }
+        $nom = (string) preg_replace('/[^A-Za-z0-9._-]+/', '-', $nomPiece);
+        $mixte = '=_dicta_m_' . bin2hex(random_bytes(8));
+        $limite = '=_dicta_' . bin2hex(random_bytes(8));
+        $this->ecrire(
+            $destinataire,
+            $sujet,
+            ($repondreA === null ? '' : "Reply-To: $repondreA\r\n")
+            . "MIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"$mixte\"\r\n\r\n"
+            . "--$mixte\r\nContent-Type: multipart/alternative; boundary=\"$limite\"\r\n\r\n"
+            . "--$limite\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n$texte\r\n"
+            . "--$limite\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n$html\r\n"
+            . "--$limite--\r\n"
+            . "--$mixte\r\nContent-Type: application/pdf; name=\"$nom\"\r\nContent-Disposition: attachment; filename=\"$nom\"\r\nContent-Transfer-Encoding: base64\r\n\r\n"
+            . chunk_split(base64_encode($contenu))
+            . "--$mixte--\r\n",
         );
     }
 

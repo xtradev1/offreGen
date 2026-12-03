@@ -13,8 +13,21 @@ namespace OffreGen\Donnees;
  */
 final class FileTraitement
 {
+    /**
+     * La dictée d'un visiteur de la page de vente attend le choix de son métier (chantier 2026-11-27_site-vente) : elle
+     * reste « transcrite » sans être rédigée, et sort de la file tant qu'il ne l'a pas choisi. Un visiteur reparti ne
+     * coûte ni passage de cron ni alerte ; son compte part avec les démos finies.
+     */
+    private const HORS_ATTENTE_METIER = "NOT (statut = 'transcrit' AND EXISTS (SELECT 1 FROM essai_site s WHERE s.uuid = enregistrement.uuid AND s.metier_le IS NULL))";
+
     public function __construct(private readonly Base $base)
     {
+    }
+
+    /** Vrai tant que la dictée est celle d'un visiteur du site qui n'a pas encore choisi son métier. */
+    public function attendLeMetier(string $uuid): bool
+    {
+        return $this->base->valeur('SELECT 1 FROM essai_site WHERE uuid = :u AND metier_le IS NULL LIMIT 1', ['u' => $uuid]) !== false;
     }
 
     /** @return list<string> uuid des enregistrements ni prêts ni en échec, dont le verrou est libre ou expiré */
@@ -23,7 +36,7 @@ final class FileTraitement
         /** @var list<string> */
         return array_column($this->base->lire(
             'SELECT uuid FROM enregistrement
-             WHERE statut NOT IN (:pret, :echec) AND (verrou_jusqu_a IS NULL OR verrou_jusqu_a < :m)
+             WHERE statut NOT IN (:pret, :echec) AND (verrou_jusqu_a IS NULL OR verrou_jusqu_a < :m) AND ' . self::HORS_ATTENTE_METIER . '
              ORDER BY recu_le, id LIMIT ' . max(1, $limite),
             ['pret' => Statut::PRET, 'echec' => Statut::ECHEC, 'm' => Dates::versBase($maintenant)],
         ), 'uuid');
@@ -38,7 +51,7 @@ final class FileTraitement
     {
         $r = $this->base->lire(
             'SELECT COUNT(*) AS en_cours, COALESCE(SUM(recu_le < :avant), 0) AS en_retard, MIN(recu_le) AS plus_ancienne
-             FROM enregistrement WHERE statut NOT IN (:pret, :echec)',
+             FROM enregistrement WHERE statut NOT IN (:pret, :echec) AND ' . self::HORS_ATTENTE_METIER,
             ['avant' => Dates::versBase($avant), 'pret' => Statut::PRET, 'echec' => Statut::ECHEC],
         )[0] ?? [];
         return ['en_cours' => (int) ($r['en_cours'] ?? 0), 'en_retard' => (int) ($r['en_retard'] ?? 0),

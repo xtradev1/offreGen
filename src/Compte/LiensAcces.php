@@ -27,9 +27,16 @@ final class LiensAcces
     public const DEMO_MSG = 'demo_msg';
     /** « Revenir dans votre démo », envoyé au courriel du prospect : sert plusieurs fois, jusqu'à la fin de la démo. */
     public const DEMO_RETOUR = 'demo_ret';
-    private const MOTIFS_DEMO = [self::DEMO_QR, self::DEMO_MSG, self::DEMO_RETOUR];
+    /**
+     * « Créer mon compte gratuit », dans le courriel qui apporte l'offre dictée sur la page de vente (chantier
+     * 2026-11-27_site-vente) : 7 jours, comme un lien d'accès. Le visiteur lit son courriel le soir ou le lendemain.
+     * C'est la preuve de son adresse : le compte gratuit d'un visiteur ne se crée que par lui (Xavier, 2026-12-03).
+     */
+    public const DEMO_SITE = 'demo_site';
+    private const MOTIFS_DEMO = [self::DEMO_QR, self::DEMO_MSG, self::DEMO_RETOUR, self::DEMO_SITE];
     public const DEMANDES_PAR_HEURE = 3;
-    private const DUREES = [self::OUBLI => '+1 hour', self::ACCES => '+7 days', self::DEMO_QR => '+1 hour', self::DEMO_MSG => '+24 hours'];
+    private const DUREES = [self::OUBLI => '+1 hour', self::ACCES => '+7 days', self::DEMO_QR => '+1 hour', self::DEMO_MSG => '+24 hours',
+        self::DEMO_SITE => '+7 days'];
     private const FORMAT_JETON = '/^[A-Za-z0-9_-]{43}$/';
 
     public function __construct(
@@ -165,6 +172,34 @@ final class LiensAcces
             throw new \InvalidArgumentException('Motif de lien de démo inconnu.');
         }
         return rtrim($this->adresseApplication, '/') . '/d/' . $this->emettre($artisanId, $motif);
+    }
+
+    /**
+     * Le lien « Créer mon compte gratuit » du courriel d'une offre dictée sur la page de vente. Il ne part que par
+     * courriel, à l'adresse notée sur le compte de visiteur : l'appelant (EssaisSite::lienDuCompte) tient cette adresse
+     * verrouillée le temps de l'émettre.
+     */
+    public function emettreLienDuSite(int $artisanId): string
+    {
+        return rtrim($this->adresseApplication, '/') . '/d/' . $this->emettre($artisanId, self::DEMO_SITE);
+    }
+
+    /** L'adresse du compte de visiteur change : les liens partis vers l'ancienne ne valent plus. */
+    public function fermerLiensDuSite(int $artisanId): void
+    {
+        $this->liens->annulerMotif($artisanId, self::DEMO_SITE, $this->horloge->now());
+    }
+
+    /**
+     * Vrai pour un lien de la page de vente encore bon : celui qui l'ouvre l'a reçu par courriel, à l'adresse notée
+     * sur le compte de visiteur. Cette adresse est donc prouvée, et c'est la seule que le compte peut prendre.
+     */
+    public function estLienDuSite(string $jeton): bool
+    {
+        if (preg_match(self::FORMAT_JETON, $jeton) !== 1) {
+            return false;
+        }
+        return ($this->liens->valide(self::empreinte($jeton), $this->horloge->now())['motif'] ?? null) === self::DEMO_SITE;
     }
 
     /** La démo qu'ouvre ce lien, sans le consommer ; null s'il a expiré, a servi, ou n'est pas un lien de démo. */

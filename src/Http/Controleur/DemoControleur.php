@@ -40,12 +40,16 @@ final class DemoControleur
         }
         $metier = $demo['metier_saisi'] ?? ($demo['metier'] === null || $demo['metier'] === 'autre' ? null : CatalogueFictif::libelle($demo['metier']));
         if ($this->comptePrepare($demo)) {
+            // Le lien du courriel d'une offre dictée sur la page de vente : l'adresse qui l'a reçu est prouvée, l'écran
+            // la montre sans la laisser changer.
+            $duSite = $this->c->liensAcces()->estLienDuSite($p['jeton']);
             // L'écran A du compte gratuit (lot 13, R4) : la personne qui l'a préparé, le métier, les deux pages légales.
             return $this->page('compte_gratuit_creer.html.twig', [
                 'action' => '/d/' . $p['jeton'],
                 'metier' => $metier === null ? null : mb_strtolower($metier),
                 'presente_par' => $demo['presente_par'],
-                'courriel' => $saisi ?? $demo['courriel_saisi'] ?? '',
+                'courriel' => $duSite ? ($demo['courriel_saisi'] ?? '') : ($saisi ?? $demo['courriel_saisi'] ?? ''),
+                'fixe' => $duSite,
                 'par_courriel' => $this->c->messagerieReelle(),
                 'erreur' => $erreur,
             ], $code);
@@ -70,14 +74,22 @@ final class DemoControleur
             return $this->perimee();
         }
         $saisi = trim($requete->request->getString('courriel'));
+        // Lien de la page de vente : le compte prend l'adresse qui a reçu ce lien, la seule prouvée. Ce que le
+        // formulaire envoie ne compte pas (EssaisSite::lienDuCompte tient le lien et l'adresse ensemble).
+        $duSite = $this->c->liensAcces()->estLienDuSite($p['jeton']);
+        if ($duSite && ($demo['courriel_saisi'] === null || !$this->comptePrepare($demo))) {
+            return $this->perimee();
+        }
         try {
             // Le commercial a pu le taper à la création : le prospect n'a alors rien à écrire.
-            $courriel = $saisi === '' ? ($demo['courriel_saisi'] ?? throw new \InvalidArgumentException('Indiquez votre courriel.')) : Demos::courriel($saisi);
+            $courriel = $saisi === '' || $duSite
+                ? ($demo['courriel_saisi'] ?? throw new \InvalidArgumentException('Indiquez votre courriel.'))
+                : Demos::courrielDuVisiteur($saisi);
         } catch (\InvalidArgumentException $e) {
             return $this->entrer($requete, $p, $e->getMessage(), 422, $saisi);
         }
         if ($this->comptePrepare($demo)) {
-            return $this->creerCompteGratuit($requete, $p, $demo, $courriel, $saisi);
+            return $this->creerCompteGratuit($requete, $p, $demo, $courriel, $saisi, $duSite);
         }
         $ouverte = $this->c->liensAcces()->ouvrirDemo($p['jeton']);
         if ($ouverte === null) {
@@ -134,15 +146,19 @@ final class DemoControleur
      * @param array<string, string> $p
      * @param array{id: int, presente_par: string|null} $demo
      */
-    private function creerCompteGratuit(Request $requete, array $p, array $demo, string $courriel, string $saisi): Response
+    private function creerCompteGratuit(Request $requete, array $p, array $demo, string $courriel, string $saisi, bool $duSite = false): Response
     {
         try {
             $compte = $this->c->comptesGratuits()->creer($p['jeton'], $courriel);
         } catch (\DomainException) {
-            return $this->entrer($requete, $p, $this->c->textes()->enClair('cg.a.pris'), 422, $saisi);
+            // Par le lien de la page de vente, l'adresse ne se change pas ici : il reste à se connecter.
+            return $this->entrer($requete, $p, $duSite ? 'Un compte existe déjà avec cette adresse. Connectez-vous.' : $this->c->textes()->enClair('cg.a.pris'), 422, $saisi);
         }
         if ($compte === null) {
             return $this->perimee();
+        }
+        if ($duSite) {
+            $this->c->essaisSite()->compteCree($compte['id']);
         }
         $this->c->authentification()->ouvrirSession($requete, $compte['id'], $compte['version']);
         if (!$this->c->messagerieReelle()) {
@@ -199,7 +215,7 @@ final class DemoControleur
         $compte = $this->c->artisans()->parId($demo['id']) ?? throw new PageIntrouvable();
         $saisi = trim($requete->request->getString('courriel'));
         try {
-            $courriel = $saisi === '' ? throw new \InvalidArgumentException('Indiquez votre courriel.') : Demos::courriel($saisi);
+            $courriel = $saisi === '' ? throw new \InvalidArgumentException('Indiquez votre courriel.') : Demos::courrielDuVisiteur($saisi);
             if ($this->c->artisans()->parCourriel($courriel) !== null) {
                 throw new \InvalidArgumentException('Un compte existe déjà avec ce courriel. Indiquez-en un autre ou connectez-vous à ce compte.');
             }

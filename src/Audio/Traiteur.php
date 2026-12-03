@@ -220,6 +220,11 @@ final class Traiteur
                     $this->file->transcrit($uuid, $jeton, $texte);
                     break;
                 case Statut::TRANSCRIT:
+                    // Un visiteur de la page de vente choisit son métier après sa dictée : sans métier, pas de catalogue,
+                    // donc rien à rédiger. Le choix relance le traitement (EssaisSite::choisirMetier).
+                    if ($this->file->attendLeMetier($uuid)) {
+                        return Statut::TRANSCRIT;
+                    }
                     $offreId = $this->creerOffre($e, $jeton);
                     $this->prevenir($e['artisan_id'], $offreId, $uuid);
                     return Statut::PRET;

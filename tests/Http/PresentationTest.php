@@ -55,7 +55,7 @@ final class PresentationTest extends TestCase
         $page = (string) $reponse->getContent();
         self::assertStringContainsString('Dictez votre visite de chantier.', $page);
         self::assertStringContainsString('href="/connexion"', $page);
-        self::assertStringContainsString('Essayer Dicta', $page);
+        self::assertStringContainsString('Dicter ma première offre', $page);
         self::assertStringNotContainsString('Mes offres', $page);
     }
 
@@ -70,7 +70,7 @@ final class PresentationTest extends TestCase
         self::assertStringContainsString('Dictez votre visite de chantier.', $page);
         self::assertSame(2, substr_count($page, 'href="/">Mes offres</a>'), 'En haut et dans la barre du pouce.');
         self::assertStringNotContainsString('href="/connexion"', $page);
-        self::assertStringNotContainsString('Essayer Dicta', $page, 'Il a déjà un compte.');
+        self::assertStringNotContainsString('Dicter ma première offre', $page, 'Il a déjà un compte.');
     }
 
     public function testLeLogoDeLApplicationMeneALaPage(): void
@@ -98,7 +98,13 @@ final class PresentationTest extends TestCase
         self::assertStringNotContainsString('<style', $page);
         self::assertDoesNotMatchRegularExpression('/\son[a-z]+="/', $page, 'Un gestionnaire en ligne serait refusé par la CSP.');
         self::assertDoesNotMatchRegularExpression('/<script(?![^>]*\ssrc=)/', $page, 'Un script en ligne serait refusé par la CSP.');
-        self::assertDoesNotMatchRegularExpression('/\s(?:src|href|action)="(?![\/#])/', $page, 'Une ressource vient d\'un autre site.');
+        // Un lien vers la source d'une étude mène ailleurs sans rien charger : seuls les liens <a> sortent du site.
+        self::assertDoesNotMatchRegularExpression('/<(?!a\s)[^>]*\s(?:src|href|action)="(?![\/#])/', $page, 'Une ressource vient d\'un autre site.');
+        self::assertDoesNotMatchRegularExpression('/<a\s[^>]*\shref="(?![\/#]|https:\/\/)/', $page, 'Un lien ne mène qu\'à la page, au site ou à une adresse https.');
+        preg_match_all('/<a\s[^>]*href="(https?:[^"]+)"[^>]*>/', $page, $sorties);
+        foreach ($sorties[0] as $lien) {
+            self::assertStringContainsString('rel="noopener', $lien, 'Un lien sortant ne donne pas la page à sa cible.');
+        }
     }
 
     public function testLesRessourcesDeLaPageExistent(): void
@@ -124,12 +130,5 @@ final class PresentationTest extends TestCase
             self::assertFileExists($public . $chemin);
         }
         self::assertStringNotContainsString('http', (string) file_get_contents($public . '/js/site.js'));
-    }
-
-    public function testLEtatAvantLOuvertureSeChoisitParLAdresse(): void
-    {
-        self::assertStringContainsString('<html lang="fr-CH">', (string) $this->visiteur->get('/')->getContent());
-        self::assertStringContainsString('<html lang="fr-CH" class="avant">', (string) $this->visiteur->get('/?etat=avant')->getContent());
-        self::assertStringContainsString('<html lang="fr-CH">', (string) $this->visiteur->get('/?etat=autre')->getContent());
     }
 }

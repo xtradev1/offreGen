@@ -16,6 +16,9 @@ if (PHP_SAPI !== 'cli') {
 }
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-$resultat = Conteneur::depuisEnvironnement(dirname(__DIR__))->suppressionDemos()->supprimer();
+$c = Conteneur::depuisEnvironnement(dirname(__DIR__));
+$resultat = $c->suppressionDemos()->supprimer();
 echo "{$resultat['supprimees']} démo(s) supprimée(s), {$resultat['gratuits']} compte(s) gratuit(s) sans mot de passe supprimé(s), {$resultat['erreurs']} erreur(s).\n";
+// Les essais sans compte de la page de vente dont le compte de visiteur est parti (chantier 2026-11-27_site-vente).
+echo $c->essaisSite()->purger() . " essai(s) du site effacé(s).\n";
 exit($resultat['erreurs'] > 0 ? 1 : 0);

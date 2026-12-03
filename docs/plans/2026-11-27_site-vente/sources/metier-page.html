@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : Dicta, la page qui suit le métier</title>
+<style>
+@font-face{font-family:"Archivo";font-weight:500 900;font-display:swap;src:url("../../../public/fonts/archivo-latin.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-weight:400 700;font-display:swap;src:url("../../../public/fonts/inter-latin.woff2") format("woff2")}
+:root{--anth:#23272D;--terra:#C4552D;--terra-f:#9E3F1E;--sable:#F4F1EA;--blanc:#FFFFFF;--doux:#454B55;--trait:#DDD8CC;--chip:#EBE7DE}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--sable);color:var(--anth);font:17px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,.logo-t{font-family:"Archivo","Inter",sans-serif}
+.in{max-width:1120px;margin:0 auto;padding:0 24px}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:11px 18px;background:var(--blanc);color:var(--anth);font-weight:650;text-decoration:none;cursor:pointer}
+.btn.p{background:var(--terra);color:#fff}
+.btn.p:hover{background:var(--terra-f)}
+.btn.g{padding:15px 24px;font-size:18px}
+:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+
+/* Bande du haut */
+.bande{background:var(--anth);color:#fff;position:sticky;top:0;z-index:20}
+.bande .in{display:flex;align-items:center;gap:22px;height:64px}
+.bande svg.logo{height:34px;width:auto;flex:none}
+.bande nav{display:flex;gap:20px;margin-left:12px}
+.bande nav a{color:#D6D9DD;text-decoration:none;font-size:15px}
+.bande nav a:hover{color:#fff}
+.bande .entrer{margin-left:auto;color:#D6D9DD;font-size:15px;text-decoration:none}
+.bande .btn{padding:9px 14px;font-size:15px}
+
+/* Variante A : le bandeau du métier */
+.ruban{background:var(--blanc);border-bottom:1px solid var(--trait);position:sticky;top:64px;z-index:15}
+.ruban .in{display:flex;align-items:center;gap:12px;min-height:56px;padding-top:8px;padding-bottom:8px}
+.ruban b{flex:none;font-size:15px}
+.ruban .puces{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.ruban .puces::-webkit-scrollbar{display:none}
+.puce{flex:none;border:1.5px solid var(--trait);background:var(--sable);border-radius:999px;padding:6px 13px;font-size:15px;cursor:pointer;white-space:nowrap}
+.puce:hover{border-color:var(--anth)}
+.puce[aria-pressed="true"]{background:var(--anth);border-color:var(--anth);color:#fff}
+.ruban .choisi{display:none;align-items:center;gap:10px;font-size:15px}
+.ruban.fixe .puces,.ruban.fixe>.in>b{display:none}
+.ruban.fixe .choisi{display:flex}
+.lien{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;color:var(--terra-f);font-weight:600}
+
+/* Haut de page */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start;padding:60px 0 64px}
+.surtitre{display:flex;align-items:center;gap:8px;margin:0 0 18px;font-weight:600;font-size:15px;color:var(--doux)}
+.croix{width:20px;height:20px;color:#D52B1E;flex:none}
+h1{font-weight:750;font-size:clamp(34px,4.4vw,54px);line-height:1.05;letter-spacing:-1.1px;margin:0}
+.sous{font-size:21px;font-weight:600;margin:18px 0 6px}
+.intro{color:var(--doux);margin:0 0 26px;max-width:34em}
+.appels .note{margin:10px 0 0;font-size:15px;color:var(--doux)}
+
+/* Variante B : le métier dans le haut de page */
+.choix-b{position:relative;display:inline-block;margin:0 0 18px}
+.pilule{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--anth);background:var(--blanc);border-radius:999px;padding:7px 14px 7px 16px;font-weight:650;font-size:16px;cursor:pointer}
+.pilule .fl{transition:transform .2s}
+.pilule[aria-expanded="true"] .fl{transform:rotate(180deg)}
+.pilule.vide{border-color:var(--terra);color:var(--terra-f);animation:appel 2.4s ease-in-out infinite}
+@keyframes appel{0%,100%{box-shadow:0 0 0 0 rgba(196,85,45,.35)}50%{box-shadow:0 0 0 8px rgba(196,85,45,0)}}
+.liste{position:absolute;z-index:30;top:calc(100% + 8px);left:0;width:min(560px,calc(100vw - 48px));background:var(--blanc);border:1px solid var(--trait);border-radius:14px;box-shadow:0 18px 50px rgba(35,39,45,.18);padding:16px;display:none}
+.liste.ouverte{display:block}
+
+/* Les métiers rangés par activité (liste B, fenêtre C, section des métiers) */
+.groupe{margin:0 0 12px}
+.groupe:last-child{margin:0}
+.groupe h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--doux);margin:0 0 8px;font-family:"Inter",sans-serif;font-weight:700}
+.groupe .puces{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Variante C : la fenêtre d'accueil */
+.voile{position:fixed;inset:0;background:rgba(35,39,45,.55);z-index:40;display:none;align-items:center;justify-content:center;padding:18px}
+.voile.ouvert{display:flex}
+.carte-c{background:var(--blanc);border-radius:18px;max-width:600px;width:100%;padding:28px;box-shadow:0 24px 70px rgba(0,0,0,.3);max-height:calc(100vh - 36px);overflow:auto}
+.carte-c h2{margin:0 0 6px;font-size:28px;letter-spacing:-.5px}
+.carte-c p{margin:0 0 18px;color:var(--doux)}
+.carte-c .passer{margin-top:16px;display:block}
+
+/* La scène : la dictée puis l'offre */
+.scene{background:var(--blanc);border:1px solid var(--trait);border-radius:18px;padding:20px;box-shadow:0 14px 40px rgba(35,39,45,.08)}
+.dictee{display:flex;gap:12px;align-items:flex-start;background:var(--sable);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.micro{width:38px;height:38px;border-radius:50%;background:var(--terra);display:grid;place-items:center;flex:none}
+.micro svg{width:18px;height:18px}
+.dictee .qui{font-size:13px;font-weight:700;color:var(--doux);margin:0 0 2px}
+.dictee p{margin:0;font-size:15px;font-style:italic}
+.offre{border:1px solid var(--trait);border-radius:12px;overflow:hidden}
+.offre .tete{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:14px 16px;border-bottom:3px solid var(--terra)}
+.offre .ent{font-family:"Archivo",sans-serif;font-weight:750;font-size:16px}
+.offre .obj{font-size:14px;color:var(--doux)}
+.offre .cli{text-align:right;font-size:14px;color:var(--doux)}
+.offre .lieu{padding:8px 16px;font-size:13px;color:var(--doux);background:#FBFAF7;border-bottom:1px solid var(--trait)}
+.offre .gr{padding:10px 16px 0;font-weight:700;font-size:14px}
+.ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 16px;border-bottom:1px solid #EFEBE3;font-size:14px}
+.ligne .q{color:var(--doux);font-size:13px}
+.ligne .m{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.ligne .dit{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:var(--terra-f);background:#FBE9E2;border-radius:5px;padding:1px 6px;vertical-align:1px}
+.total{display:flex;justify-content:space-between;padding:12px 16px;font-weight:750;font-size:16px;background:#FBFAF7}
+.total small{font-weight:500;color:var(--doux);font-size:13px}
+.vient .ligne,.vient .gr{animation:arrive .45s both}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.vient .ligne,.vient .gr{animation:none}.pilule.vide{animation:none}}
+
+/* Sections */
+section{padding:64px 0;border-top:1px solid var(--trait)}
+section h2{font-size:clamp(28px,3vw,38px);letter-spacing:-.6px;line-height:1.1;margin:0 0 10px}
+.chapo{color:var(--doux);margin:0 0 30px;max-width:40em}
+.etapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:e}
+.etape{background:var(--blanc);border:1px solid var(--trait);border-radius:14px;padding:20px}
+.etape b{display:block;font-family:"Archivo",sans-serif;font-size:20px;margin-bottom:6px}
+.etape b::before{counter-increment:e;content:counter(e);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--anth);color:#fff;font-size:15px;margin-right:10px;vertical-align:2px}
+.etape p{margin:0;color:var(--doux);font-size:16px}
+.connait{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+.bloc{background:var(--blanc);border:1px solid var(--trait);border-radius:14px;padding:20px}
+.bloc h3{margin:0 0 12px;font-size:19px}
+.cat{width:100%;border-collapse:collapse;font-size:15px}
+.cat td{padding:7px 0;border-bottom:1px solid #EFEBE3}
+.cat td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--doux)}
+.bloc .note{margin:12px 0 0;font-size:14px;color:var(--doux)}
+.mots{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.mots span{background:var(--chip);border-radius:8px;padding:4px 10px;font-size:15px}
+.bloc p.range{margin:0;font-size:15px}
+.metiers .groupe{margin-bottom:20px}
+.formules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:760px}
+.formule{background:var(--blanc);border:1px solid var(--trait);border-radius:14px;padding:22px}
+.formule h3{margin:0;font-size:22px}
+.formule .pour{margin:2px 0 14px;color:var(--doux);font-size:15px}
+.formule .prix{font-family:"Archivo",sans-serif;font-size:40px;font-weight:800;line-height:1}
+.formule .prix s{font-size:20px;color:var(--doux);font-weight:600;margin-left:6px}
+.formule .prix small{font-size:15px;font-weight:500;color:var(--doux);font-family:"Inter",sans-serif}
+.formule p{margin:10px 0 0;font-size:15px;color:var(--doux)}
+footer{background:var(--anth);color:#C9CDD2;padding:28px 0;font-size:14px}
+
+@media (max-width:860px){
+  .bande nav,.bande .entrer{display:none}
+  .bande .btn{margin-left:auto}
+  .hero{grid-template-columns:minmax(0,1fr);gap:30px;padding:34px 0 40px}
+  .etapes,.connait,.formules{grid-template-columns:minmax(0,1fr)}
+  section{padding:44px 0}
+  .ruban b{display:none}
+}
+@media (max-width:420px){
+  .in{padding:0 16px}
+  .offre .tete{flex-direction:column}
+  .offre .cli{text-align:left}
+  .carte-c{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="bande"><div class="in">@@LOGO@@<nav><a href="#comment">Comment ça marche</a><a href="#metiers">Les métiers</a><a href="#tarifs">Tarifs</a></nav><a class="entrer" href="#">Se connecter</a><a class="btn p" href="#">Essayer Dicta</a></div></div>
+
+<!-- Variante A : le bandeau du métier, sous la bande du logo. -->
+<div class="ruban" id="ruban" hidden><div class="in"><b>Votre métier :</b><div class="puces" id="ruban-puces"></div><div class="choisi"><span id="ruban-texte"></span><button class="lien" type="button" id="ruban-changer">Changer</button></div></div></div>
+
+<main>
+<div class="in">
+<div class="hero">
+  <div>
+    <!-- Variante B : le métier dans le haut de page. -->
+    <div class="choix-b" id="choix-b" hidden>
+      <button class="pilule" type="button" id="pilule" aria-expanded="false" aria-controls="liste-b"><span id="pilule-texte">Choisissez votre métier</span><svg class="fl" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+      <div class="liste" id="liste-b" role="dialog" aria-label="Choisir votre métier"></div>
+    </div>
+    <p class="surtitre" id="surtitre"><svg class="croix" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="currentColor"/><path fill="#fff" d="M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z"/></svg>100 % conçue en Suisse</p>
+    <h1 id="titre"></h1>
+    <p class="sous">Dicter, vérifier, envoyer.</p>
+    <p class="intro" id="intro"></p>
+    <div class="appels"><a class="btn p g" href="#" id="essayer"></a><p class="note">Gratuit, sans compte.</p></div>
+  </div>
+  <div class="scene" aria-label="Exemple : une dictée et l'offre qui en sort">
+    <div class="dictee"><span class="micro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><div><p class="qui" id="dictee-qui"></p><p id="dictee"></p></div></div>
+    <div class="offre" id="offre"></div>
+  </div>
+</div>
+</div>
+
+<section id="comment"><div class="in">
+  <h2 id="comment-titre"></h2>
+  <div class="etapes">
+    <div class="etape"><b>Dictez</b><p id="etape-1"></p></div>
+    <div class="etape"><b>Vérifiez</b><p>Les lignes arrivent avec vos prix. Un prix à changer : touchez-le.</p></div>
+    <div class="etape"><b>Envoyez</b><p id="etape-3"></p></div>
+  </div>
+</div></section>
+
+<section id="connait"><div class="in">
+  <h2 id="connait-titre"></h2>
+  <p class="chapo" id="connait-chapo"></p>
+  <div class="connait">
+    <div class="bloc"><h3>Vos prix de départ</h3><table class="cat" id="catalogue"></table><p class="note">Vous les remplacez par les vôtres dans l'essai. Votre compte les garde.</p></div>
+    <div class="bloc"><h3>Vos mots</h3><div class="mots" id="mots"></div><h3>Votre façon de ranger</h3><p class="range" id="range"></p></div>
+  </div>
+</div></section>
+
+<section id="metiers" class="metiers"><div class="in">
+  <h2>Un métier, ses prix, ses mots.</h2>
+  <p class="chapo">Dicta prépare chaque métier ci-dessous. Choisissez le vôtre : la page s'y adapte.</p>
+  <div id="metiers-liste"></div>
+</div></section>
+
+<section id="tarifs"><div class="in">
+  <h2>Tarifs</h2>
+  <p class="chapo">Au mois, sans engagement. Prix de lancement gardé tant que vous restez abonné.</p>
+  <div class="formules">
+    <div class="formule"><h3>Solo</h3><p class="pour" id="solo-pour"></p><div class="prix">44 <s>55</s> <small>francs par mois</small></div><p>20 offres par mois.</p></div>
+    <div class="formule"><h3>Équipe</h3><p class="pour">Jusqu'à 3 comptes.</p><div class="prix">88 <s>110</s> <small>francs par mois</small></div><p>100 offres par mois.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="in">Dicta, une application de XtraDev. Maquette : textes et prix d'exemple.</div></footer>
+
+<!-- Variante C : la fenêtre d'accueil. -->
+<div class="voile" id="voile" role="dialog" aria-modal="true" aria-labelledby="c-titre"><div class="carte-c"><h2 id="c-titre">Quel est votre métier ?</h2><p>La page vous montre une offre de votre métier, avec ses prix.</p><div id="c-liste"></div><button class="lien passer" type="button" id="c-passer">Voir la page sans choisir</button></div></div>
+
+<script>
+(function () {
+  'use strict';
+  var NB = ' ';
+  // Espaces insécables du français dans les textes posés par le script.
+  function fr(s) { return s.replace(/ ([:;!?»])/g, NB + '$1').replace(/« /g, '«' + NB); }
+  function el(id) { return document.getElementById(id); }
+  function texte(id, s) { el(id).textContent = fr(s); }
+  function chf(n) { return n.toLocaleString('de-CH').replace(/[’']/g, NB) + '.00'; }
+
+  // Les mots de chaque activité (comme Compte\Activite::mots dans l'application).
+  var ACT = {
+    batiment: {
+      nom: 'Bâtiment', h1: 'Dictez votre visite de chantier. Dicta rédige l\'offre.',
+      intro: 'Pour les {pl}. Vous parlez pièce par pièce, l\'offre arrive chiffrée avec vos prix.',
+      etape1: 'Faites le tour du chantier en parlant : pièce par pièce, les surfaces, les quantités.',
+      comment: 'Du chantier à l\'offre signée.', lieu: 'Chantier', range: 'Par pièce : votre offre suit le tour que vous avez fait.',
+      qui: 'artisan', solo: 'Pour un artisan seul.'
+    },
+    exterieur: {
+      nom: 'Extérieur', h1: 'Dictez le tour du jardin. Dicta rédige l\'offre.',
+      intro: 'Pour les {pl}. Vous parlez zone par zone, l\'offre arrive chiffrée avec vos prix.',
+      etape1: 'Faites le tour en parlant : zone par zone, les surfaces, les longueurs.',
+      comment: 'Du jardin à l\'offre signée.', lieu: 'Lieu d\'intervention', range: 'Par zone : gazon, haie, entrée, comme vous les avez parcourues.',
+      qui: 'artisan', solo: 'Pour un artisan seul.'
+    },
+    prestations: {
+      nom: 'Prestations', h1: 'Dictez votre offre après le rendez-vous. Dicta la rédige.',
+      intro: 'Pour les {pl}. Vous décrivez la prestation, l\'offre arrive chiffrée avec vos tarifs.',
+      etape1: 'Décrivez la prestation en sortant du rendez-vous : ce qui est fait, les quantités, les frais.',
+      comment: 'Du rendez-vous à l\'offre signée.', lieu: 'Objet', range: 'Par catégorie de votre catalogue : conseil, réalisation, suivi.',
+      qui: 'indépendant', solo: 'Pour un indépendant seul.'
+    }
+  };
+
+  // Les métiers de l'application (Catalogue\CatalogueFictif), leurs prix de départ et un exemple d'offre.
+  // Exemples du bâtiment : sources/metiers.json. Prestations : prix tirés du catalogue de l'application.
+  var M = {
+    peintre: {a: 'batiment', lib: 'Peintre', pl: 'peintres', ent: 'Peinture Morel Sàrl', cli: 'Madame Lachat', lieu: 'Delémont', obj: 'Peinture du salon', gr: 'Salon',
+      dictee: 'Offre pour Madame Lachat, à Delémont. Salon. Trois murs de dix mètres carrés, rebouchage et ponçage, puis peinture deux couches à vingt-six francs. Le plafond, vingt mètres carrés, deux couches.',
+      l: [['Rebouchage et ponçage des murs', 30, 'm²', 9], ['Peinture des murs, 2 couches', 30, 'm²', 26, 1], ['Peinture des plafonds, 2 couches', 20, 'm²', 32]],
+      cat: [['Rebouchage et ponçage des murs', 'm²', 9], ['Couche d\'impression', 'm²', 5], ['Peinture des murs, 2 couches', 'm²', 28], ['Laquage des plinthes', 'm', 12], ['Peinture de façade, 2 couches', 'm²', 45]],
+      mots: ['bâcher', 'dispersion', 'primaire', 'régie', 'échafaudage']},
+    platrier: {a: 'batiment', lib: 'Plâtrier', pl: 'plâtriers', ent: 'Plâtrerie Morel Sàrl', cli: 'Monsieur Aubry', lieu: 'Saignelégier', obj: 'Cloison et plafond du bureau', gr: 'Bureau',
+      dictee: 'Offre pour Monsieur Aubry, à Saignelégier. Bureau. Une cloison en plaques de plâtre, quatorze mètres carrés, à nonante francs. Faux plafond, douze mètres carrés. Lissage des murs, vingt-huit mètres carrés.',
+      l: [['Cloison en plaques de plâtre, posée', 14, 'm²', 90, 1], ['Faux plafond en plaques de plâtre', 12, 'm²', 110], ['Lissage des murs, 2 passes', 28, 'm²', 40]],
+      cat: [['Cloison en plaques de plâtre, posée', 'm²', 95], ['Doublage isolant collé', 'm²', 75], ['Faux plafond en plaques de plâtre', 'm²', 110], ['Lissage des murs, 2 passes', 'm²', 40], ['Rhabillage de saignées', 'm', 18]],
+      mots: ['placo', 'alba', 'ratisser', 'glacis', 'ribé']},
+    carreleur: {a: 'batiment', lib: 'Carreleur', pl: 'carreleurs', ent: 'Carrelages Morel Sàrl', cli: 'Monsieur Favre', lieu: 'Porrentruy', obj: 'Carrelage de la salle de bains', gr: 'Salle de bains',
+      dictee: 'Offre pour Monsieur Favre, à Porrentruy. Salle de bains. Dépose de l\'ancien carrelage, six mètres carrés. Étanchéité, puis carrelage au sol, pose seule, à quatre-vingts francs. Joints silicone, douze mètres.',
+      l: [['Dépose de l\'ancien carrelage', 6, 'm²', 35], ['Étanchéité sous carrelage', 6, 'm²', 50], ['Carrelage de sol, pose seule', 6, 'm²', 80, 1], ['Joints silicone', 12, 'm', 14]],
+      cat: [['Dépose de l\'ancien carrelage', 'm²', 35], ['Ragréage du sol', 'm²', 28], ['Étanchéité sous carrelage', 'm²', 50], ['Carrelage de sol, pose seule', 'm²', 85], ['Faïence murale, pose seule', 'm²', 80]],
+      mots: ['catelles', 'natte', 'piquer', 'faïence', 'grand format']},
+    macon: {a: 'batiment', lib: 'Maçon', pl: 'maçons', ent: 'Maçonnerie Morel Sàrl', cli: 'Madame Girardin', lieu: 'Bassecourt', obj: 'Ouverture entre la cuisine et le séjour', gr: 'Cuisine',
+      dictee: 'Offre pour Madame Girardin, à Bassecourt. Cuisine. Démolition de la cloison, neuf mètres carrés. Crépi des murs, douze mètres carrés, à trente francs. Une benne à gravats.',
+      l: [['Démolition de cloison non porteuse', 9, 'm²', 45], ['Crépi de mur', 12, 'm²', 30, 1], ['Benne à gravats, pose et enlèvement', 1, 'pce', 480]],
+      cat: [['Démolition de cloison non porteuse', 'm²', 45], ['Cloison en briques, montée', 'm²', 95], ['Chape ciment', 'm²', 48], ['Crépi de mur', 'm²', 32], ['Benne à gravats, pose et enlèvement', 'pce', 480]],
+      mots: ['galandage', 'plots', 'linteau', 'chape', 'gravats']},
+    sanitaire: {a: 'batiment', lib: 'Sanitaire', pl: 'installateurs sanitaires', ent: 'Sanitaire Morel Sàrl', cli: 'Monsieur Lovis', lieu: 'Courrendlin', obj: 'Rénovation de la salle de bains', gr: 'Salle de bains',
+      dictee: 'Offre pour Monsieur Lovis, à Courrendlin. Salle de bains. Démontage des anciens appareils. Un WC suspendu avec bâti. Un lavabo avec son meuble, à trois cents francs. Deux mitigeurs.',
+      l: [['Démontage des anciens appareils', 1, 'forfait', 450], ['Pose WC suspendu avec bâti', 1, 'pce', 480], ['Pose lavabo et meuble', 1, 'pce', 300, 1], ['Pose mitigeur', 2, 'pce', 120]],
+      cat: [['Pose WC suspendu avec bâti', 'pce', 480], ['Pose douche de plain-pied', 'pce', 1200], ['Pose mitigeur', 'pce', 120], ['Conduites d\'alimentation, multicouche', 'm', 65], ['Chauffe-eau électrique 200 L', 'pce', 2600]],
+      mots: ['boiler', 'thermostatique', 'italienne', 'multicouche', 'monteur']},
+    menuisier: {a: 'batiment', lib: 'Menuisier', pl: 'menuisiers', ent: 'Menuiserie Morel Sàrl', cli: 'Madame Chappuis', lieu: 'Moutier', obj: 'Portes du couloir', gr: 'Couloir',
+      dictee: 'Offre pour Madame Chappuis, à Moutier. Couloir. Dépose de trois anciennes portes. Trois portes intérieures complètes, posées, à huit cent vingt francs. Ajustage de deux portes.',
+      l: [['Dépose d\'une ancienne porte', 3, 'pce', 60], ['Porte intérieure complète, posée', 3, 'pce', 820, 1], ['Ajustage de porte', 2, 'pce', 70]],
+      cat: [['Porte intérieure complète, posée', 'pce', 850], ['Fenêtre bois, double vitrage, posée', 'pce', 1200], ['Armoire sur mesure, toute hauteur', 'm', 2200], ['Pose de cuisine', 'm', 350], ['Plan de travail stratifié', 'm', 320]],
+      mots: ['raboter', 'penderie', 'porte-fenêtre', 'baie', 'rayonnage']},
+    sols: {a: 'batiment', lib: 'Poseur de sols', pl: 'poseurs de sols', ent: 'Sols Morel Sàrl', cli: 'Monsieur Queloz', lieu: 'Courroux', obj: 'Parquet de la chambre', gr: 'Chambre',
+      dictee: 'Offre pour Monsieur Queloz, à Courroux. Chambre. Dépose de la moquette, seize mètres carrés. Sous-couche, puis parquet chêne collé à nonante francs. Dix-huit mètres de plinthes.',
+      l: [['Dépose de l\'ancien revêtement', 16, 'm²', 15], ['Sous-couche isolante', 16, 'm²', 8], ['Parquet chêne contrecollé, pose collée', 16, 'm²', 90, 1], ['Plinthes, fournies et posées', 18, 'm', 22]],
+      cat: [['Dépose de l\'ancien revêtement', 'm²', 15], ['Ragréage du sol', 'm²', 28], ['Parquet chêne contrecollé, pose collée', 'm²', 95], ['Stratifié, pose flottante', 'm²', 48], ['Ponçage et vitrification', 'm²', 38]],
+      mots: ['laminé', 'vinyle', 'sous-couche', 'vitrifier', 'seuil']},
+    autre: {a: 'batiment', lib: 'Autre métier', pl: 'artisans', ent: 'Morel Services Sàrl', cli: 'Monsieur Koller', lieu: 'Glovelier', obj: 'Petits travaux à la cave', gr: 'Cave',
+      dictee: 'Offre pour Monsieur Koller, à Glovelier. Cave. Six heures de travail à nonante francs. Petit matériel. Évacuation des déchets.',
+      l: [['Heure de travail', 6, 'h', 90, 1], ['Petit matériel et fournitures', 1, 'forfait', 80], ['Évacuation des déchets', 1, 'forfait', 150]],
+      cat: [['Heure de travail', 'h', 95], ['Visite et relevé sur place', 'forfait', 90], ['Petit matériel et fournitures', 'forfait', 80], ['Location de machine, par jour', 'pce', 120], ['Nettoyage de fin de chantier', 'forfait', 220]],
+      mots: ['régie', 'métré', 'manœuvre', 'déchetterie', 'benne']},
+    paysagiste: {a: 'exterieur', lib: 'Jardinier, paysagiste', pl: 'jardiniers et paysagistes', ent: 'Jardins Morel Sàrl', cli: 'Madame Vallat', lieu: 'Courtételle', obj: 'Entretien d\'automne', gr: 'Jardin',
+      dictee: 'Offre pour Madame Vallat, à Courtételle. Jardin. Tonte du gazon, deux cents mètres carrés. Taille de la haie, trente-huit mètres, à quatorze francs. Six arbustes à tailler. Évacuation des déchets verts.',
+      l: [['Tonte du gazon, jusqu\'à 300 m²', 1, 'forfait', 90], ['Taille de haie, jusqu\'à 2 m de haut', 38, 'm', 14, 1], ['Taille d\'arbuste', 6, 'pce', 45], ['Évacuation des déchets verts', 1, 'forfait', 80]],
+      cat: [['Tonte du gazon, jusqu\'à 300 m²', 'forfait', 90], ['Taille de haie, jusqu\'à 2 m de haut', 'm', 15], ['Gazon en rouleau, fourni et posé', 'm²', 30], ['Allée en pavés, fournie et posée', 'm²', 180], ['Évacuation des déchets verts', 'forfait', 80]],
+      mots: ['tondre', 'pelouse', 'dallage', 'gravier', 'déchetterie']},
+    informatique: {a: 'prestations', lib: 'Informatique', pl: 'informaticiens', ent: 'Morel Informatique Sàrl', cli: 'Monsieur Beuret', lieu: 'Alle', obj: 'Postes de travail et messagerie', gr: null,
+      dictee: 'Offre pour Monsieur Beuret, à Alle. Installation de trois postes de travail. Migration de la messagerie, trois boîtes, à quatre-vingts francs. Maintenance et mises à jour, douze mois.',
+      l: [['Installation d\'un poste de travail', 3, 'pce', 250, 0, 'Installation'], ['Migration de la messagerie, par boîte', 3, 'pce', 80, 1, 'Installation'], ['Maintenance et mises à jour', 12, 'mois', 180, 0, 'Maintenance']],
+      cat: [['Analyse des besoins et cahier des charges', 'forfait', 900], ['Heure de développement', 'h', 140], ['Site vitrine, cinq pages', 'forfait', 3500], ['Installation d\'un poste de travail', 'pce', 250], ['Maintenance et mises à jour', 'mois', 180]],
+      mots: ['cahier des charges', 'backup', 'PC', 'boîte', 'domaine']},
+    conseil: {a: 'prestations', lib: 'Conseil', pl: 'consultants', ent: 'Morel Conseil Sàrl', cli: 'Madame Theurillat', lieu: 'Bassecourt', obj: 'Réorganisation de l\'atelier', gr: null,
+      dictee: 'Offre pour Madame Theurillat, à Bassecourt. Entretien de cadrage. État des lieux et rapport. Trois demi-journées de conseil à sept cent cinquante francs. Présentation à la direction.',
+      l: [['Entretien de cadrage', 1, 'forfait', 450, 0, 'Diagnostic'], ['État des lieux et rapport', 1, 'forfait', 2400, 0, 'Diagnostic'], ['Demi-journée de conseil', 3, 'pce', 750, 1, 'Accompagnement'], ['Présentation à la direction', 1, 'forfait', 600, 0, 'Livrables']],
+      cat: [['Entretien de cadrage', 'forfait', 450], ['État des lieux et rapport', 'forfait', 2400], ['Journée de conseil', 'jour', 1500], ['Animation d\'un atelier, demi-journée', 'forfait', 1200], ['Suivi mensuel', 'mois', 900]],
+      mots: ['diagnostic', 'audit', 'restitution', 'demi-journée', 'cadrage']},
+    marketing: {a: 'prestations', lib: 'Marketing', pl: 'indépendants du marketing', ent: 'Studio Morel Sàrl', cli: 'Monsieur Chételat', lieu: 'Porrentruy', obj: 'Lancement de la boutique', gr: null,
+      dictee: 'Offre pour Monsieur Chételat, à Porrentruy. Logo et identité visuelle. Un flyer. Gestion des réseaux sociaux, trois mois, à mille deux cents francs.',
+      l: [['Logo et identité visuelle', 1, 'forfait', 2800, 0, 'Création'], ['Flyer ou affiche, création', 1, 'pce', 450, 0, 'Création'], ['Gestion des réseaux sociaux', 3, 'mois', 1200, 1, 'Réseaux sociaux']],
+      cat: [['Plan de communication', 'forfait', 2400], ['Logo et identité visuelle', 'forfait', 2800], ['Flyer ou affiche, création', 'pce', 450], ['Rédaction d\'un article', 'pce', 350], ['Gestion des réseaux sociaux', 'mois', 1500]],
+      mots: ['charte graphique', 'dépliant', 'newsletter', 'post', 'campagne']},
+    prestation: {a: 'prestations', lib: 'Autre prestation', pl: 'indépendants', ent: 'Morel Accompagnement', cli: 'Madame Gigon', lieu: 'Courgenay', obj: 'Accompagnement sur trois mois', gr: null,
+      dictee: 'Offre pour Madame Gigon, à Courgenay. Premier entretien. Suivi mensuel, trois mois. Six séances de suivi à cent quarante francs.',
+      l: [['Premier entretien', 1, 'forfait', 150, 0, 'Préparation'], ['Suivi mensuel', 3, 'mois', 300, 0, 'Suivi'], ['Séance de suivi', 6, 'pce', 140, 1, 'Suivi']],
+      cat: [['Heure de travail', 'h', 120], ['Journée', 'jour', 950], ['Premier entretien', 'forfait', 150], ['Séance de suivi', 'pce', 150], ['Rapport écrit', 'forfait', 500]],
+      mots: ['séance', 'rencontre', 'étude', 'cours', 'frais']}
+  };
+  var ORDRE = {batiment: ['peintre', 'platrier', 'carreleur', 'macon', 'sanitaire', 'menuisier', 'sols', 'autre'], exterieur: ['paysagiste'], prestations: ['informatique', 'conseil', 'marketing', 'prestation']};
+
+  // Le bouton du haut de page : « Essayer avec les prix de peintre ». Autre métier et Autre prestation : « mes prix ».
+  var CTA = {peintre: 'de peintre', platrier: 'de plâtrier', carreleur: 'de carreleur', macon: 'de maçon', sanitaire: 'd\'installateur sanitaire',
+    menuisier: 'de menuisier', sols: 'de poseur de sols', paysagiste: 'de jardinier', informatique: 'd\'informaticien', conseil: 'de consultant', marketing: 'du marketing'};
+
+  var p = new URLSearchParams(location.search);
+  var VARIANTE = /^[abc]$/.test(p.get('q') || '') ? p.get('q') : 'b';
+  var DEFAUT = 'peintre';
+  var actuel = M[p.get('metier')] ? p.get('metier') : null;
+
+  // Une liste de puces, rangée par activité.
+  function groupes(conteneur, fermer) {
+    conteneur.innerHTML = '';
+    Object.keys(ORDRE).forEach(function (a) {
+      var g = document.createElement('div'); g.className = 'groupe';
+      var h = document.createElement('h3'); h.textContent = ACT[a].nom; g.appendChild(h);
+      var pu = document.createElement('div'); pu.className = 'puces';
+      ORDRE[a].forEach(function (k) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'puce'; b.dataset.m = k; b.textContent = M[k].lib;
+        b.addEventListener('click', function () { choisir(k); if (fermer) fermer(); });
+        pu.appendChild(b);
+      });
+      g.appendChild(pu); conteneur.appendChild(g);
+    });
+  }
+
+  function offre(m, act) {
+    var h = '<div class="tete"><div><div class="ent"></div><div class="obj"></div></div><div class="cli"></div></div>';
+    h += '<div class="lieu"></div>';
+    var o = el('offre'); o.innerHTML = h;
+    o.querySelector('.ent').textContent = m.ent;
+    o.querySelector('.obj').textContent = 'Offre : ' + m.obj;
+    o.querySelector('.cli').textContent = m.cli + ', ' + m.lieu;
+    // Prestations : pas de bloc du lieu, comme dans l'application (titre vide dans Activite::mots).
+    if (m.a === 'prestations') o.querySelector('.lieu').remove();
+    else o.querySelector('.lieu').textContent = fr(act.lieu + ' : ' + m.lieu);
+    var total = 0, dernier = null, i = 0;
+    m.l.forEach(function (l) {
+      var g = m.gr || l[5];
+      if (g !== dernier) {
+        var d = document.createElement('div'); d.className = 'gr'; d.textContent = g; d.style.animationDelay = (i++ * 0.12) + 's'; o.appendChild(d); dernier = g;
+      }
+      var montant = l[1] * l[3]; total += montant;
+      var li = document.createElement('div'); li.className = 'ligne'; li.style.animationDelay = (i++ * 0.12) + 's';
+      var n = document.createElement('div'); n.textContent = l[0];
+      if (l[4]) { var t = document.createElement('span'); t.className = 'dit'; t.textContent = 'prix dicté'; n.appendChild(t); }
+      var mt = document.createElement('div'); mt.className = 'm'; mt.textContent = chf(montant);
+      var q = document.createElement('div'); q.className = 'q'; q.textContent = l[1] + ' ' + l[2] + ' × ' + chf(l[3]);
+      li.appendChild(n); li.appendChild(mt); li.appendChild(q); o.appendChild(li);
+    });
+    var to = document.createElement('div'); to.className = 'total';
+    to.innerHTML = '<span>Total <small>hors TVA</small></span><span></span>';
+    to.lastChild.textContent = 'CHF ' + chf(total); o.appendChild(to);
+    o.classList.remove('vient'); void o.offsetWidth; o.classList.add('vient');
+  }
+
+  function remplir(k) {
+    var m = M[k], a = ACT[m.a];
+    texte('titre', a.h1);
+    texte('intro', a.intro.replace('{pl}', m.pl));
+    texte('essayer', CTA[k] ? 'Essayer avec les prix ' + CTA[k] : 'Essayer avec mes prix');
+    texte('dictee-qui', 'Dictée de ' + m.ent);
+    texte('dictee', '« ' + m.dictee + ' »');
+    offre(m, a);
+    texte('comment-titre', a.comment);
+    texte('etape-1', a.etape1);
+    texte('etape-3', 'L\'offre part en PDF à ' + m.cli + ', à votre nom et à vos couleurs.');
+    texte('connait-titre', k === 'autre' || k === 'prestation' ? 'Dicta part d\'un catalogue général.' : 'Dicta connaît votre métier.');
+    texte('connait-chapo', k === 'autre' || k === 'prestation'
+      ? 'Des prix de départ pour commencer. Remplacez-les par les vôtres : Dicta reprend vos désignations à la dictée suivante.'
+      : 'Ses prix de départ, ses mots, sa façon de ranger une offre.');
+    var t = el('catalogue'); t.innerHTML = '';
+    m.cat.forEach(function (c) { var r = t.insertRow(); r.insertCell().textContent = c[0]; r.insertCell().textContent = fr(chf(c[2]) + ' / ' + c[1]); });
+    var mo = el('mots'); mo.innerHTML = '';
+    m.mots.forEach(function (w) { var s = document.createElement('span'); s.textContent = w; mo.appendChild(s); });
+    texte('range', a.range);
+    texte('solo-pour', a.solo);
+  }
+
+  function marquer(k) {
+    document.querySelectorAll('.puce').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === k ? 'true' : 'false'); });
+    var pil = el('pilule');
+    if (k) { texte('pilule-texte', 'Pour les ' + M[k].pl); pil.classList.remove('vide'); }
+    else { texte('pilule-texte', 'Choisissez votre métier'); pil.classList.add('vide'); }
+    var r = el('ruban');
+    if (k) { r.classList.add('fixe'); texte('ruban-texte', 'Page pour les ' + M[k].pl + '.'); } else r.classList.remove('fixe');
+  }
+
+  function choisir(k) {
+    actuel = k;
+    remplir(k); marquer(k);
+    // Le lien de la page garde le métier : copié ou partagé, il rouvre la même page.
+    p.set('metier', k);
+    try { history.replaceState(null, '', location.pathname + '?' + p.toString()); } catch (e) {}
+  }
+
+  // Variante A
+  if (VARIANTE === 'a') {
+    el('ruban').hidden = false;
+    groupesPlats(el('ruban-puces'));
+    el('ruban-changer').addEventListener('click', function () { el('ruban').classList.remove('fixe'); });
+  }
+  function groupesPlats(c) {
+    Object.keys(ORDRE).forEach(function (a) { ORDRE[a].forEach(function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'puce'; b.dataset.m = k; b.textContent = M[k].lib;
+      b.addEventListener('click', function () { choisir(k); }); c.appendChild(b);
+    }); });
+  }
+
+  // Variante B
+  if (VARIANTE === 'b') {
+    el('choix-b').hidden = false;
+    var pil = el('pilule'), li = el('liste-b');
+    function fermerB() { li.classList.remove('ouverte'); pil.setAttribute('aria-expanded', 'false'); }
+    groupes(li, function () { fermerB(); pil.focus(); });
+    pil.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var o = li.classList.toggle('ouverte'); pil.setAttribute('aria-expanded', o ? 'true' : 'false');
+      if (o) { var b = li.querySelector('[aria-pressed="true"]') || li.querySelector('.puce'); if (b) b.focus(); }
+    });
+    li.addEventListener('click', function (e) { e.stopPropagation(); });
+    document.addEventListener('click', fermerB);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && li.classList.contains('ouverte')) { fermerB(); pil.focus(); } });
+  }
+
+  // Variante C
+  if (VARIANTE === 'c') {
+    var v = el('voile');
+    function fermerC() { v.classList.remove('ouvert'); }
+    groupes(el('c-liste'), fermerC);
+    el('c-passer').addEventListener('click', fermerC);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermerC(); });
+    if (!actuel) { v.classList.add('ouvert'); setTimeout(function () { var b = v.querySelector('.puce'); if (b) b.focus(); }, 50); }
+  }
+
+  // La section des métiers : toujours là, quelle que soit la variante.
+  groupes(el('metiers-liste'), function () { window.scrollTo({top: 0, behavior: 'smooth'}); });
+
+  remplir(actuel || DEFAUT);
+  marquer(actuel);
+})();
+</script>
+</body>
+</html>

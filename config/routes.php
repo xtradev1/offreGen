@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use OffreGen\Compte\DemandesEssai;
 use OffreGen\Compte\Marque;
 use OffreGen\Donnees\EtatBase;
 use OffreGen\Http\Conteneur;
@@ -24,9 +23,11 @@ use OffreGen\Http\Controleur\RegistreControleur;
 use OffreGen\Http\Controleur\ReglagesCourrielsControleur;
 use OffreGen\Http\Arrivee;
 use OffreGen\Http\Controleur\ConnexionControleur;
+use OffreGen\Http\Controleur\ContactControleur;
 use OffreGen\Http\Controleur\DemoControleur;
-use OffreGen\Http\Controleur\DemandeEssaiControleur;
 use OffreGen\Http\Controleur\EnregistrementControleur;
+use OffreGen\Http\Controleur\EssaiControleur;
+use OffreGen\Http\Controleur\PresentationControleur;
 use OffreGen\Http\Controleur\FactureControleur;
 use OffreGen\Http\Controleur\FormulesControleur;
 use OffreGen\Http\Controleur\GuideControleur;
@@ -54,13 +55,9 @@ use Symfony\Component\HttpFoundation\Response;
 return static function (Conteneur $c): array {
     $connexion = static fn (): ConnexionControleur => new ConnexionControleur($c->authentification(), $c->twig(), static fn (int $id): string => Arrivee::page($c, $id));
     $accueil = static fn (): AccueilControleur => new AccueilControleur($c);
-    // La page de présentation de Dicta, statique : aucune donnée lue ni écrite. « ?etat=avant » montre l'état d'avant
-    // l'ouverture des inscriptions ; « ?demande= » la réponse à une demande d'essai (renvoi de /essai) : reçue, invalide ou trop.
-    $presentation = static fn (Request $r, bool $connecte): Response => new Response($c->twig()->render('presentation.html.twig', [
-        'avant' => $r->query->getString('etat') === 'avant',
-        'demande' => in_array($r->query->getString('demande'), DemandesEssai::ETATS, true) ? $r->query->getString('demande') : '',
-        'connecte' => $connecte,
-    ]));
+    // La page de vente de Dicta (chantier 2026-11-27_site-vente) : aucune donnée lue ni écrite. L'essai sans compte
+    // qu'elle ouvre passe par les routes « /essai/… ».
+    $presentation = static fn (Request $r, bool $connecte, ?string $metier = null): Response => (new PresentationControleur($c))->page($connecte, $metier);
     $import = static fn (): ImportControleur => new ImportControleur($c);
     $ligne = static fn (): LigneControleur => new LigneControleur($c);
     $catalogue = static fn (): CatalogueControleur => new CatalogueControleur($c);
@@ -117,8 +114,6 @@ return static function (Conteneur $c): array {
             static fn (): Response => new Response($c->twig()->render("juridique/$nom.html.twig", ['page' => $chemin])), Route::PUBLIC),
             ['mentions_legales', 'protection_donnees', 'conditions'],
             ['/mentions-legales', '/protection-des-donnees', '/conditions']),
-        // « Bon pour essai » : tant que l'inscription n'existe pas, le courriel du visiteur part à l'exploitant (2026-11-20).
-        new Route('demande_essai', '/essai', ['POST'], static fn (Request $r): Response => (new DemandeEssaiControleur($c))->deposer($r), Route::PUBLIC),
         // « Plus » (décision D2, 2026-11-15) : catalogue, réglages, import, et le compte avec sa déconnexion. Lecture seule.
         new Route('plus', '/plus', ['GET'], static fn (Request $r): Response => new Response($c->twig()->render('plus.html.twig', [
             'courriel' => $c->artisans()->parId($r->attributes->getInt('_artisan'))['courriel'] ?? '',
@@ -364,6 +359,27 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('suivi_facturer_accepter', '/offres/{id}/facturer/accepter', ['GET'], static fn (Request $r, array $p): Response => $suivi()->facturerAccepter($r, $p), Route::ARTISAN);
     $routes[] = new Route('suivi_verrou', '/offres/{id}/verrou', ['GET'], static fn (Request $r, array $p): Response => $suivi()->verrou($r, $p), Route::ARTISAN);
     $routes[] = new Route('suivi_chiffres', '/chiffres', ['GET'], static fn (Request $r): Response => $suivi()->chiffres($r), Route::ARTISAN);
+    // Une adresse par métier (Xavier, 2026-12-02, E6) : « /peintre », « /jardinier »… rendent la page de vente réglée
+    // sur ce métier. Publiques : l'artisan connecté y voit la même page, avec « Mes offres ».
+    foreach (array_keys(PresentationControleur::metiers($c->racine())) as $adresse) {
+        $routes[] = new Route('metier_' . str_replace('-', '_', $adresse), '/' . $adresse, ['GET'],
+            static fn (Request $r): Response => $presentation($r, $c->authentification()->artisanConnecte($r) !== null, $adresse), Route::PUBLIC);
+    }
+    // L'essai sans compte de la page de vente (chantier 2026-11-27_site-vente) : la fenêtre de la page parle à ces
+    // routes, en JSON. L'essai visé est toujours celui du navigateur, désigné par son témoin : aucun identifiant
+    // dans l'adresse, donc rien à deviner.
+    $essai = static fn (): EssaiControleur => new EssaiControleur($c);
+    $routes[] = new Route('essai_dictee', '/essai/dictee', ['POST'], static fn (Request $r): Response => $essai()->dictee($r), Route::PUBLIC);
+    $routes[] = new Route('essai_etat', '/essai/etat', ['GET'], static fn (Request $r): Response => $essai()->etat($r), Route::PUBLIC);
+    $routes[] = new Route('essai_metier', '/essai/metier', ['POST'], static fn (Request $r): Response => $essai()->metier($r), Route::PUBLIC);
+    $routes[] = new Route('essai_offre', '/essai/offre', ['POST'], static fn (Request $r): Response => $essai()->offre($r), Route::PUBLIC);
+    $routes[] = new Route('essai_apercu', '/essai/apercu.pdf', ['GET'], static fn (Request $r): Response => $essai()->apercu($r), Route::PUBLIC);
+    $routes[] = new Route('essai_courriel', '/essai/courriel', ['POST'], static fn (Request $r): Response => $essai()->courriel($r), Route::PUBLIC);
+    // Le contact de la page de vente : une question par écrit, une démonstration sur un créneau libre.
+    $contact = static fn (): ContactControleur => new ContactControleur($c);
+    $routes[] = new Route('site_question', '/question', ['POST'], static fn (Request $r): Response => $contact()->question($r), Route::PUBLIC);
+    $routes[] = new Route('site_demo_creneaux', '/demo-creneaux', ['GET'], static fn (): Response => $contact()->creneaux(), Route::PUBLIC);
+    $routes[] = new Route('site_demo_reserver', '/demo-reserver', ['POST'], static fn (Request $r): Response => $contact()->reserver($r), Route::PUBLIC);
     // La relecture des textes par un correcteur (chantier 2026-11-24_relecture-textes) : seulement là où le .env porte
     // RELECTURE_TEXTES=1, le site de test. Ailleurs, production comprise, la route n'existe pas. Ses fichiers sont dans
     // public/relecture-textes : un dossier public/relecture ferait rediriger /relecture vers /relecture/ par Apache.

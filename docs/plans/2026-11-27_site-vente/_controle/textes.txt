@@ -1,0 +1,959 @@
+--- section gain
+44 francs par mois : moins qu'une heure de régie.
+
+Un exemple. Mettez vos chiffres.
+
+Offres par mois
+20
+Temps gagné par offre
+30 min
+Votre heure
+70 francs
+
+10 heures gagnées par mois
+
+700 francs
+de votre temps
+
+Dicta Solo : 44 francs par mois.
+
+--- bandeau et haut de page
+5 offres gratuites, puis Solo à 44 francs par mois.
+
+Voir les tarifs
+Comment dicter
+Ce que fait Dicta
+Vos données en Suisse
+Tarifs
+Se connecter
+Dicter ma première offre
+100 % CONÇUE EN SUISSE
+
+Dictez votre visite de chantier. Dicta rédige l'offre pour vous.
+
+Dicter, vérifier, envoyer.
+
+Une application pour les artisans du bâtiment. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix.
+
+Dicter ma première offre
+
+Gratuit, sans compte. 30 secondes de dictée, votre offre en PDF.
+
+Ou réservez un appel avec Xavier
+
+--- section dicter
+Décrivez les travaux comme à un collègue.
+
+Aucune commande à apprendre.
+
+VOUS DITES
+
+DICTA ÉCRIT
+
+« Offre pour Madame Rochat, à Delémont. »
+
+LE CLIENT
+
+Madame Rochat, Delémont
+
+Dicta retrouve sa fiche ou vous propose de la créer.
+
+« Salon. Trois murs de dix mètres carrés, rebouchage et ponçage. »
+
+LA PIÈCE, LA LIGNE ET SON CALCUL
+
+Rebouchage et ponçage des murs
+30 m² × 9.00
+270.00
+3 × 10 m² = 30 m²
+
+« Le plafond, vingt mètres carrés, deux couches. »
+
+LA LIGNE DE VOTRE CATALOGUE
+
+Peinture des plafonds, 2 couches
+20 m² × 32.00
+640.00
+
+Dites vos prix si vous les avez en tête. Sinon, Dicta met des prix d'exemple que vous corrigez.
+
+Dicter ma première offre
+
+--- section tarifs
+Vos 5 premières offres sont gratuites.
+
+Toutes les fonctions, sans carte bancaire.
+
+Au mois
+À l'année
+
+Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné.
+
+Solo
+
+Pour un artisan seul. Moins qu'une heure de régie.
+
+55
+44
+francs par mois
+
+20
+offres par mois
+
+Un compte
+Dicter ma première offre
+Équipe
+
+Pour une entreprise où plusieurs personnes dictent.
+
+110
+88
+francs par mois
+
+100
+offres par mois
+
+3 comptes
+Dicter ma première offre
+Sur mesure
+
+Plus de 100 offres par mois, ou plusieurs équipes.
+
+Parlons-en
+
+Le nombre d'offres qu'il vous faut
+
+Un appel avec Xavier pour fixer le prix
+Réserver un appel
+
+Au mois, sans engagement. En francs suisses, hors TVA.
+
+« Je dicte l'offre dans la camionnette en sortant de chez le client. Elle part le jour même. »
+
+David R., peintre à Delémont
+
+Maquette : témoignage d'exemple, inventé. À remplacer par un vrai avant la mise en ligne.
+
+Dans toutes les formules
+Vos données en Suisse
+Dictée jusqu'à 30 minutes
+Facture avec QR-facture
+Lignes et prix d'exemple pour votre métier
+
+--- section appel
+Vous avez des questions ?
+
+Réservez un appel : Xavier Freléchoz, qui développe Dicta à Delémont, vous appelle et y répond.
+
+15 minutes, par téléphone
+
+Choisir un moment
+Être rappelé
+Le jour
+lun.
+30
+nov.
+mar.
+1er
+déc.
+mer.
+2
+déc.
+jeu.
+3
+déc.
+ven.
+4
+déc.
+L'heure
+7 h 30
+10 h
+12 h 15
+13 h 30
+16 h 30
+17 h 30
+Votre nom
+Votre téléphone
+Réserver l'appel
+
+Votre numéro sert seulement à cet appel.
+
+--- section tarifs, à l'année
+Vos 5 premières offres sont gratuites.
+
+Toutes les fonctions, sans carte bancaire.
+
+Au mois
+À l'année
+
+Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné.
+
+Solo
+
+Pour un artisan seul. Moins qu'une heure de régie.
+
+44
+39
+francs par mois
+
+468 francs par an, soit 60 francs de moins qu'en payant au mois.
+
+20
+offres par mois
+
+Un compte
+Dicter ma première offre
+Équipe
+
+Pour une entreprise où plusieurs personnes dictent.
+
+88
+79
+francs par mois
+
+948 francs par an, soit 108 francs de moins qu'en payant au mois.
+
+100
+offres par mois
+
+3 comptes
+Dicter ma première offre
+Sur mesure
+
+Plus de 100 offres par mois, ou plusieurs équipes.
+
+Parlons-en
+
+Le nombre d'offres qu'il vous faut
+
+Un appel avec Xavier pour fixer le prix
+Réserver un appel
+
+Au mois, sans engagement. En francs suisses, hors TVA.
+
+« Je dicte l'offre dans la camionnette en sortant de chez le client. Elle part le jour même. »
+
+David R., peintre à Delémont
+
+Maquette : témoignage d'exemple, inventé. À remplacer par un vrai avant la mise en ligne.
+
+Dans toutes les formules
+Vos données en Suisse
+Dictée jusqu'à 30 minutes
+Facture avec QR-facture
+Lignes et prix d'exemple pour votre métier
+
+--- rendez-vous réservé
+C’est réservé : mardi 1er décembre à 12 h 15. Xavier vous appelle au 079 000 00 00.
+
+--- section appel, voie « Être rappelé »
+Choisir un moment
+Être rappelé
+Votre nom
+Votre téléphone
+Quand vous joindre
+Le matin
+À midi
+En fin de journée
+Demander un appel
+
+Votre numéro sert seulement à vous rappeler.
+
+--- écran 1, la dictée
+Votre première offre
+1
+Dicter
+2
+Métier
+3
+Vérifier
+4
+Recevoir
+
+ENREGISTREMENT
+
+Dictez votre offre.
+
+Par exemple : « Madame Rochat, à Delémont. Salon, trois murs de dix mètres carrés, peinture deux couches. »
+
+0:03
+
+0:00
+30 secondes suffisent
+1:00
+J'ai fini
+Recommencer
+
+Maquette : micro éteint, dictée jouée.
+
+--- écran 2, le métier
+Votre première offre
+Dicter
+2
+Métier
+3
+Vérifier
+4
+Recevoir
+
+Dictée transcrite
+« Offre pour Madame Rochat, à Delémont… »
+
+Refaire la dictée
+Votre entreprise (facultatif)
+
+Son nom figure en tête de l'offre.
+
+Votre métier
+
+Dicta part de prix d'exemple pour votre métier.
+
+Peintre
+Plâtrier
+Carreleur
+Maçon
+Sanitaire
+Menuisier
+Poseur de sols
+Jardinier, paysagiste
+Autre métier
+
+--- écran de l'attente
+Votre première offre
+Dicter
+2
+Métier
+3
+Vérifier
+4
+Recevoir
+Dicta rédige votre offre
+Lignes et prix d'exemple
+Mise en page
+
+--- écran 3, l'offre
+Votre première offre
+Dicter
+Métier
+3
+Vérifier
+4
+Recevoir
+
+Peinture Morel Sàrl
+
+Offre n° 1
+Madame Rochat, Delémont
+SALON
+1’750.00
+Rebouchage et ponçage des murs
+m² × 
+270.00
+3 × 10 m² = 30 m²
+Peinture des murs, 2 couches
+m² × 
+840.00
+Prix dicté 26.00, prix d’exemple 28.00
+Prendre 26.00
+Garder 28.00
+Peinture des plafonds, 2 couches
+m² × 
+640.00
+Total hors TVA
+CHF 1’750.00
+
+VOUS AVEZ DIT
+
+Offre pour Madame Rochat, à Delémont. Salon. Trois murs de dix mètres carrés, rebouchage et ponçage, puis peinture deux couches à vingt-six francs. Le plafond, vingt mètres carrés, deux couches.
+
+Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.
+
+Voir mon offre en PDF
+
+--- écran 3, après « Prendre » et une quantité changée
+Votre première offre
+Dicter
+Métier
+3
+Vérifier
+4
+Recevoir
+
+Peinture Morel Sàrl
+
+Offre n° 1
+Madame Rochat, Delémont
+SALON
+1’818.00
+Rebouchage et ponçage des murs
+m² × 
+270.00
+Peinture des murs, 2 couches
+m² × 
+780.00
+26.00 pris pour cette offre.
+Peinture des plafonds, 2 couches
+m² × 
+768.00
+Total hors TVA
+CHF 1’818.00
+
+VOUS AVEZ DIT
+
+Offre pour Madame Rochat, à Delémont. Salon. Trois murs de dix mètres carrés, rebouchage et ponçage, puis peinture deux couches à vingt-six francs. Le plafond, vingt mètres carrés, deux couches.
+
+Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.
+
+Voir mon offre en PDF
+
+--- écran 4, le PDF et le courriel
+Votre première offre
+Dicter
+Métier
+Vérifier
+4
+Recevoir
+
+Offre n° 1, Madame Rochat
+PDF, 1 page
+
+Total, conditions et signature : dans le PDF complet.
+
+Maquette : PDF d'exemple produit par Dicta. Le vôtre porte votre entreprise et vos changements.
+
+Où envoyer votre offre ?
+Le PDF complet de l'offre pour Madame Rochat
+Ensuite, si vous voulez : 5 offres gratuites de plus, avec vos prix
+Votre courriel
+Recevoir mon offre
+
+Vous recevez votre offre en PDF à cette adresse.
+
+--- écran 4, offre envoyée
+Votre première offre
+Dicter
+Métier
+Vérifier
+4
+Recevoir
+
+Offre n° 1, Madame Rochat
+PDF, 1 page
+
+PDF complet envoyé.
+
+Maquette : PDF d'exemple produit par Dicta. Le vôtre porte votre entreprise et vos changements.
+
+Votre offre arrive à luc@peinture-morel.example.
+
+Corriger l'adresse
+Mettez vos prix et votre logo.
+
+Votre compte gratuit reprend cette offre et vous en donne 5 de plus. Sans carte bancaire.
+
+Créer mon compte gratuit
+
+Un clic suffit : le compte s'ouvre avec cette adresse. Le mot de passe se choisit ensuite.
+
+Plus tard ? Le même bouton est dans le courriel de l'offre.
+
+Maquette : voir le courriel reçu.
+
+--- écran 4, compte créé
+Votre première offre
+Dicter
+Métier
+Vérifier
+4
+Recevoir
+
+Offre n° 1, Madame Rochat
+PDF, 1 page
+
+PDF complet envoyé.
+
+Maquette : PDF d'exemple produit par Dicta. Le vôtre porte votre entreprise et vos changements.
+
+Votre compte est créé. Un courriel part à luc@peinture-morel.example pour confirmer votre adresse et choisir votre mot de passe.
+
+Il vous reste 5 offres gratuites. Ensuite : Solo, 44 francs par mois. Voir les tarifs
+
+Ouvrir Dicta
+
+Une question ? Réservez un appel avec Xavier.
+
+--- écran 4, proposition E
+Votre première offre
+Dicter
+Métier
+Vérifier
+4
+Recevoir
+
+Offre n° 1, Madame Rochat
+PDF, 1 page
+
+Total, conditions et signature : dans le PDF complet.
+
+Maquette : PDF d'exemple produit par Dicta. Le vôtre porte votre entreprise et vos changements.
+
+Où envoyer votre offre ?
+Le PDF complet de l'offre pour Madame Rochat
+Ensuite, si vous voulez : 5 offres gratuites de plus, avec vos prix
+Votre courriel
+Recevoir mon offre
+
+Vous recevez votre offre en PDF à cette adresse.
+
+--- limite des essais
+Votre première offre
+Vous avez dicté vos deux offres d'essai du jour.
+
+Recevez la dernière par courriel, puis créez votre compte gratuit : 5 offres de plus, avec vos prix et votre logo.
+
+Reprendre mon offre
+
+Ou réservez un appel avec Xavier.
+
+Maquette : le compteur repart quand la page est rechargée.
+
+--- platrier, l'offre
+Votre première offre
+Dicter
+Métier
+3
+Vérifier
+4
+Recevoir
+
+Votre entreprise
+
+Offre n° 1
+Monsieur Aubry, Saignelégier
+BUREAU
+3’770.00
+Cloison en plaques de plâtre, posée
+m² × 
+1’330.00
+Prix dicté 90.00, prix d’exemple 95.00
+Prendre 90.00
+Garder 95.00
+Faux plafond en plaques de plâtre
+m² × 
+1’320.00
+Lissage des murs, 2 passes
+m² × 
+1’120.00
+Total hors TVA
+CHF 3’770.00
+
+VOUS AVEZ DIT
+
+Offre pour Monsieur Aubry, à Saignelégier. Bureau. Une cloison en plaques de plâtre, quatorze mètres carrés, à nonante francs. Faux plafond, douze mètres carrés. Lissage des murs, vingt-huit mètres carrés.
+
+Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.
+
+Voir mon offre en PDF
+
+--- carreleur, l'offre
+Votre première offre
+Dicter
+Métier
+3
+Vérifier
+4
+Recevoir
+
+Votre entreprise
+
+Offre n° 1
+Monsieur Favre, Porrentruy
+SALLE DE BAINS
+1’188.00
+Dépose de l'ancien carrelage
+m² × 
+210.00
+Étanchéité sous carrelage
+m² × 
+300.00
+Carrelage de sol, pose seule
+m² × 
+510.00
+Prix dicté 80.00, prix d’exemple 85.00
+Prendre 80.00
+Garder 85.00
+Joints silicone
+m × 
+168.00
+Total hors TVA
+CHF 1’188.00
+
+VOUS AVEZ DIT
+
+Offre pour Monsieur Favre, à Porrentruy. Salle de bains. Dépose de l'ancien carrelage, six mètres carrés. Étanchéité, puis carrelage au sol, pose seule, à quatre-vingts francs. Joints silicone, douze mètres.
+
+Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.
+
+Voir mon offre en PDF
+
+--- macon, l'offre
+Votre première offre
+Dicter
+Métier
+3
+Vérifier
+4
+Recevoir
+
+Votre entreprise
+
+Offre n° 1
+Madame Girardin, Bassecourt
+CUISINE
+1’269.00
+Démolition de cloison non porteuse
+m² × 
+405.00
+Crépi de mur
+m² × 
+384.00
+Prix dicté 30.00, prix d’exemple 32.00
+Prendre 30.00
+Garder 32.00
+Benne à gravats, pose et enlèvement
+pce × 
+480.00
+Total hors TVA
+CHF 1’269.00
+
+VOUS AVEZ DIT
+
+Offre pour Madame Girardin, à Bassecourt. Cuisine. Démolition de la cloison, neuf mètres carrés. Crépi des murs, douze mètres carrés, à trente francs. Une benne à gravats.
+
+Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.
+
+Voir mon offre en PDF
+
+--- sanitaire, l'offre
+Votre première offre
+Dicter
+Métier
+3
+Vérifier
+4
+Recevoir
+
+Votre entreprise
+
+Offre n° 1
+Monsieur Lovis, Courrendlin
+SALLE DE BAINS
+1’490.00
+Démontage des anciens appareils
+forfait × 
+450.00
+Pose WC suspendu avec bâti
+pce × 
+480.00
+Pose lavabo et meuble
+pce × 
+320.00
+Prix dicté 300.00, prix d’exemple 320.00
+Prendre 300.00
+Garder 320.00
+Pose mitigeur
+pce × 
+240.00
+Total hors TVA
+CHF 1’490.00
+
+VOUS AVEZ DIT
+
+Offre pour Monsieur Lovis, à Courrendlin. Salle de bains. Démontage des anciens appareils. Un WC suspendu avec bâti. Un lavabo avec son meuble, à trois cents francs. Deux mitigeurs.
+
+Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.
+
+Voir mon offre en PDF
+
+--- menuisier, l'offre
+Votre première offre
+Dicter
+Métier
+3
+Vérifier
+4
+Recevoir
+
+Votre entreprise
+
+Offre n° 1
+Madame Chappuis, Moutier
+COULOIR
+2’870.00
+Dépose d'une ancienne porte
+pce × 
+180.00
+Porte intérieure complète, posée
+pce × 
+2’550.00
+Prix dicté 820.00, prix d’exemple 850.00
+Prendre 820.00
+Garder 850.00
+Ajustage de porte
+pce × 
+140.00
+Total hors TVA
+CHF 2’870.00
+
+VOUS AVEZ DIT
+
+Offre pour Madame Chappuis, à Moutier. Couloir. Dépose de trois anciennes portes. Trois portes intérieures complètes, posées, à huit cent vingt francs. Ajustage de deux portes.
+
+Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.
+
+Voir mon offre en PDF
+
+--- sols, l'offre
+Votre première offre
+Dicter
+Métier
+3
+Vérifier
+4
+Recevoir
+
+Votre entreprise
+
+Offre n° 1
+Monsieur Queloz, Courroux
+CHAMBRE
+2’284.00
+Dépose de l'ancien revêtement
+m² × 
+240.00
+Sous-couche isolante
+m² × 
+128.00
+Parquet chêne contrecollé, pose collée
+m² × 
+1’520.00
+Prix dicté 90.00, prix d’exemple 95.00
+Prendre 90.00
+Garder 95.00
+Plinthes, fournies et posées
+m × 
+396.00
+Total hors TVA
+CHF 2’284.00
+
+VOUS AVEZ DIT
+
+Offre pour Monsieur Queloz, à Courroux. Chambre. Dépose de la moquette, seize mètres carrés. Sous-couche, puis parquet chêne collé à nonante francs. Dix-huit mètres de plinthes.
+
+Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.
+
+Voir mon offre en PDF
+
+--- paysagiste, l'offre
+Votre première offre
+Dicter
+Métier
+3
+Vérifier
+4
+Recevoir
+
+Votre entreprise
+
+Offre n° 1
+Madame Vallat, Courtételle
+JARDIN
+1’010.00
+Tonte du gazon, jusqu'à 300 m²
+forfait × 
+90.00
+Taille de haie, jusqu'à 2 m de haut
+m × 
+570.00
+Prix dicté 14.00, prix d’exemple 15.00
+Prendre 14.00
+Garder 15.00
+Taille d'arbuste
+pce × 
+270.00
+Évacuation des déchets verts
+forfait × 
+80.00
+Total hors TVA
+CHF 1’010.00
+
+VOUS AVEZ DIT
+
+Offre pour Madame Vallat, à Courtételle. Jardin. Tonte du gazon, deux cents mètres carrés. Taille de la haie, trente-huit mètres, à quatorze francs. Six arbustes à tailler. Évacuation des déchets verts.
+
+Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.
+
+Voir mon offre en PDF
+
+--- autre, l'offre
+Votre première offre
+Dicter
+Métier
+3
+Vérifier
+4
+Recevoir
+
+Votre entreprise
+
+Offre n° 1
+Monsieur Koller, Glovelier
+CAVE
+800.00
+Heure de travail
+h × 
+570.00
+Prix dicté 90.00, prix d’exemple 95.00
+Prendre 90.00
+Garder 95.00
+Petit matériel et fournitures
+forfait × 
+80.00
+Évacuation des déchets
+forfait × 
+150.00
+Total hors TVA
+CHF 800.00
+
+VOUS AVEZ DIT
+
+Offre pour Monsieur Koller, à Glovelier. Cave. Six heures de travail à nonante francs. Petit matériel. Évacuation des déchets.
+
+Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.
+
+Voir mon offre en PDF
+
+--- écran 3, un prix tapé
+Votre première offre
+Dicter
+Métier
+3
+Vérifier
+4
+Recevoir
+
+Votre entreprise
+
+Offre n° 1
+Madame Girardin, Bassecourt
+CUISINE
+1’249.00
+Démolition de cloison non porteuse
+m² × 
+385.00
+Votre prix.
+Crépi de mur
+m² × 
+384.00
+Prix dicté 30.00, prix d’exemple 32.00
+Prendre 30.00
+Garder 32.00
+Benne à gravats, pose et enlèvement
+pce × 
+480.00
+Total hors TVA
+CHF 1’249.00
+
+VOUS AVEZ DIT
+
+Offre pour Madame Girardin, à Bassecourt. Cuisine. Démolition de la cloison, neuf mètres carrés. Crépi des murs, douze mètres carrés, à trente francs. Une benne à gravats.
+
+Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.
+
+Voir mon offre en PDF
+
+--- écran 4, offre envoyée, un prix tapé
+Votre première offre
+Dicter
+Métier
+Vérifier
+4
+Recevoir
+
+Offre n° 1, Madame Girardin
+PDF, 1 page
+
+PDF complet envoyé.
+
+Maquette : PDF d'exemple produit par Dicta. Le vôtre porte votre entreprise et vos changements.
+
+Votre offre arrive à luc@morel.example.
+
+Corriger l'adresse
+Gardez vos prix.
+
+Votre compte gratuit reprend vos prix dans vos prochaines offres et vous donne 5 offres de plus. Sans carte bancaire.
+
+Créer mon compte gratuit
+
+Un clic suffit : le compte s'ouvre avec cette adresse. Le mot de passe se choisit ensuite.
+
+Plus tard ? Le même bouton est dans le courriel de l'offre.
+
+Maquette : voir le courriel reçu.
+
+--- le courriel reçu, un prix tapé
+Votre offre pour Madame Girardin
+De
+Dicta, Xavier Freléchoz
+À
+luc@morel.example
+
+Bonjour,
+
+Voici votre offre pour Madame Girardin, en PDF.
+
+Offre n° 1, Madame Girardin.pdf
+Pièce jointe, 1 page
+Gardez vos prix.
+
+Cette offre porte les prix que vous avez mis. Votre compte gratuit les reprend dans vos prochaines offres et vous donne 5 offres de plus.
+
+Créer mon compte gratuit
+
+Un clic suffit : le compte s'ouvre avec votre adresse. Sans carte bancaire.
+
+Une question ? Réservez un appel de 15 minutes avec moi.
+
+Xavier Freléchoz
+Dicta, Delémont
+
+Vous recevez ce courriel parce que vous avez demandé cette offre sur le site de Dicta.
+
+--- le courriel reçu
+Votre offre pour Madame Girardin
+De
+Dicta, Xavier Freléchoz
+À
+luc@morel.example
+
+Bonjour,
+
+Voici votre offre pour Madame Girardin, en PDF.
+
+Offre n° 1, Madame Girardin.pdf
+Pièce jointe, 1 page
+Mettez vos prix et votre logo.
+
+Les prix de cette offre sont des prix d'exemple. Votre compte gratuit la reprend : vous y mettez vos prix et vous avez 5 offres de plus.
+
+Créer mon compte gratuit
+
+Un clic suffit : le compte s'ouvre avec votre adresse. Sans carte bancaire.
+
+Une question ? Réservez un appel de 15 minutes avec moi.
+
+Xavier Freléchoz
+Dicta, Delémont
+
+Vous recevez ce courriel parce que vous avez demandé cette offre sur le site de Dicta.

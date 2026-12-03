@@ -13,7 +13,9 @@
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
     <div class="champ">
       <label for="courriel">{{ texte('cg.a.champ') }}</label>
-      <input id="courriel" name="courriel" type="email" inputmode="email" autocomplete="email" maxlength="190" value="{{ courriel }}" required>
+      {# fixe : le lien vient du courriel d'une offre dictée sur la page de vente. Cette adresse l'a reçu, elle est prouvée ;
+         le serveur ne lit pas ce champ (DemoControleur::ouvrir). #}
+      <input id="courriel" name="courriel" type="email" inputmode="email" autocomplete="email" maxlength="190" value="{{ courriel }}" required{% if fixe|default(false) %} readonly{% endif %}>
       <small class="muted">{{ texte('cg.a.adresse') }} {{ par_courriel ? texte('cg.a.lien') : texte('cg.a.sanslien') }}{% if presente_par %} {{ texte('cg.a.presente', {presente_par: presente_par}) }}{% endif %}</small>
     </div>
     <p class="muted">{{ texte('cg.a.conditions') }}</p>

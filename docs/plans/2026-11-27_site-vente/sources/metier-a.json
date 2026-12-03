@@ -1,0 +1,745 @@
+{
+ "_note": "Couche « métier » de la page A (Xavier, 2026-12-02). Complète sources/metiers.json, même clés. url : le nom lu dans l'adresse (?metier=). phr : les deux phrases dictées montrées, avec l'indice de leur ligne. calc : la quantité que Dicta calcule (expr nulle : quantité seule). cat et mots : extraits de src/Catalogue/CatalogueFictif.php (désignation, unité, prix ; synonymes). parle : la dictée parlée montrée dans « Vous dites » (2026-12-02).",
+ "peintre": {
+  "pl": "peintres",
+  "url": "peintre",
+  "cta": "de peintre",
+  "phr": [
+   [
+    "Alors, au salon. Trois murs de dix mètres carrés, on rebouche et on ponce.",
+    0
+   ],
+   [
+    "Puis deux couches à vingt-six francs.",
+    1
+   ]
+  ],
+  "calc": [
+   "Trois murs de dix mètres carrés.",
+   "3 × 10 m² =",
+   30,
+   "m²",
+   0
+  ],
+  "cat": [
+   [
+    "Rebouchage et ponçage des murs",
+    "m²",
+    9
+   ],
+   [
+    "Couche d'impression",
+    "m²",
+    5
+   ],
+   [
+    "Peinture des murs, 2 couches",
+    "m²",
+    28
+   ],
+   [
+    "Laquage des plinthes",
+    "m",
+    12
+   ],
+   [
+    "Peinture de façade, 2 couches",
+    "m²",
+    45
+   ]
+  ],
+  "mots": [
+   "bâcher",
+   "dispersion",
+   "primaire",
+   "régie",
+   "échafaudage"
+  ],
+  "parle": "Alors, au salon. Trois murs de dix mètres carrés, on rebouche et on ponce, puis deux couches à vingt-six francs. Le plafond, vingt mètres carrés, deux couches aussi. Et en option, le laquage des plinthes, dix-huit mètres."
+ },
+ "platrier": {
+  "pl": "plâtriers",
+  "url": "platrier",
+  "cta": "de plâtrier",
+  "phr": [
+   [
+    "Faux plafond, trois mètres sur quatre.",
+    1
+   ],
+   [
+    "On monte une cloison en plaques de plâtre, quatorze mètres carrés, à nonante francs.",
+    0
+   ]
+  ],
+  "calc": [
+   "Faux plafond, trois mètres sur quatre.",
+   "3 × 4 m =",
+   12,
+   "m²",
+   1
+  ],
+  "cat": [
+   [
+    "Cloison en plaques de plâtre, posée",
+    "m²",
+    95
+   ],
+   [
+    "Doublage isolant collé",
+    "m²",
+    75
+   ],
+   [
+    "Faux plafond en plaques de plâtre",
+    "m²",
+    110
+   ],
+   [
+    "Lissage des murs, 2 passes",
+    "m²",
+    40
+   ],
+   [
+    "Rhabillage de saignées",
+    "m",
+    18
+   ]
+  ],
+  "mots": [
+   "placo",
+   "alba",
+   "ratisser",
+   "glacis",
+   "ribé"
+  ],
+  "parle": "Le bureau. On monte une cloison en plaques de plâtre, quatorze mètres carrés, à nonante francs. Faux plafond, trois mètres sur quatre. Lissage des murs, vingt-huit mètres carrés. En option, dix mètres de baguettes d'angle."
+ },
+ "carreleur": {
+  "pl": "carreleurs",
+  "url": "carreleur",
+  "cta": "de carreleur",
+  "phr": [
+   [
+    "Salle de bains. On dépose l'ancien carrelage, deux mètres sur trois.",
+    0
+   ],
+   [
+    "Le carrelage au sol, pose seule, à quatre-vingts francs.",
+    2
+   ]
+  ],
+  "calc": [
+   "Deux mètres sur trois.",
+   "2 × 3 m =",
+   6,
+   "m²",
+   0
+  ],
+  "cat": [
+   [
+    "Dépose de l'ancien carrelage",
+    "m²",
+    35
+   ],
+   [
+    "Ragréage du sol",
+    "m²",
+    28
+   ],
+   [
+    "Étanchéité sous carrelage",
+    "m²",
+    50
+   ],
+   [
+    "Carrelage de sol, pose seule",
+    "m²",
+    85
+   ],
+   [
+    "Faïence murale, pose seule",
+    "m²",
+    80
+   ]
+  ],
+  "mots": [
+   "catelles",
+   "natte",
+   "piquer",
+   "faïence",
+   "grand format"
+  ],
+  "parle": "Salle de bains. On dépose l'ancien carrelage, deux mètres sur trois. Étanchéité, puis le carrelage au sol, pose seule, à quatre-vingts francs. Et en option, dix mètres de plinthes carrelées si le client veut."
+ },
+ "macon": {
+  "pl": "maçons",
+  "url": "macon",
+  "cta": "de maçon",
+  "phr": [
+   [
+    "Dans la cuisine, on démolit la cloison, trois mètres sur trois.",
+    0
+   ],
+   [
+    "Crépi des murs, douze mètres carrés, à trente francs.",
+    1
+   ]
+  ],
+  "calc": [
+   "Une cloison de trois mètres sur trois.",
+   "3 × 3 m =",
+   9,
+   "m²",
+   0
+  ],
+  "cat": [
+   [
+    "Démolition de cloison non porteuse",
+    "m²",
+    45
+   ],
+   [
+    "Cloison en briques, montée",
+    "m²",
+    95
+   ],
+   [
+    "Chape ciment",
+    "m²",
+    48
+   ],
+   [
+    "Crépi de mur",
+    "m²",
+    32
+   ],
+   [
+    "Benne à gravats, pose et enlèvement",
+    "pce",
+    480
+   ]
+  ],
+  "mots": [
+   "galandage",
+   "plots",
+   "linteau",
+   "chape",
+   "gravats"
+  ],
+  "parle": "Dans la cuisine, on démolit la cloison, trois mètres sur trois. Crépi des murs, douze mètres carrés, à trente francs. Il faut une benne pour les gravats. En option, une chape ciment, neuf mètres carrés."
+ },
+ "sanitaire": {
+  "pl": "installateurs sanitaires",
+  "url": "sanitaire",
+  "cta": "d'installateur sanitaire",
+  "phr": [
+   [
+    "Salle de bains. Deux mitigeurs.",
+    2
+   ],
+   [
+    "Le lavabo avec son meuble, à trois cents francs.",
+    1
+   ]
+  ],
+  "calc": [
+   "Deux mitigeurs.",
+   null,
+   2,
+   "pce",
+   2
+  ],
+  "cat": [
+   [
+    "Pose WC suspendu avec bâti",
+    "pce",
+    480
+   ],
+   [
+    "Pose douche de plain-pied",
+    "pce",
+    1200
+   ],
+   [
+    "Pose mitigeur",
+    "pce",
+    120
+   ],
+   [
+    "Conduites d'alimentation, multicouche",
+    "m",
+    65
+   ],
+   [
+    "Chauffe-eau électrique 200 L",
+    "pce",
+    2600
+   ]
+  ],
+  "mots": [
+   "boiler",
+   "thermostatique",
+   "italienne",
+   "multicouche",
+   "monteur"
+  ],
+  "parle": "Salle de bains. On pose un WC suspendu avec le bâti. Le lavabo avec son meuble, à trois cents francs. Deux mitigeurs. En option, un boiler de deux cents litres, l'ancien est fatigué."
+ },
+ "menuisier": {
+  "pl": "menuisiers",
+  "url": "menuisier",
+  "cta": "de menuisier",
+  "phr": [
+   [
+    "On dépose les trois anciennes portes.",
+    0
+   ],
+   [
+    "Trois portes intérieures complètes, posées, à huit cent vingt francs.",
+    1
+   ]
+  ],
+  "calc": [
+   "Dépose de trois anciennes portes.",
+   null,
+   3,
+   "pce",
+   0
+  ],
+  "cat": [
+   [
+    "Porte intérieure complète, posée",
+    "pce",
+    850
+   ],
+   [
+    "Fenêtre bois, double vitrage, posée",
+    "pce",
+    1200
+   ],
+   [
+    "Armoire sur mesure, toute hauteur",
+    "m",
+    2200
+   ],
+   [
+    "Pose de cuisine",
+    "m",
+    350
+   ],
+   [
+    "Plan de travail stratifié",
+    "m",
+    320
+   ]
+  ],
+  "mots": [
+   "raboter",
+   "penderie",
+   "porte-fenêtre",
+   "baie",
+   "rayonnage"
+  ],
+  "parle": "Le couloir. On dépose les trois anciennes portes et on met trois portes intérieures complètes, posées, à huit cent vingt francs. Deux portes à ajuster. En option, deux mètres d'étagère sur mesure."
+ },
+ "sols": {
+  "pl": "poseurs de sols",
+  "url": "poseur-de-sols",
+  "cta": "de poseur de sols",
+  "phr": [
+   [
+    "Chambre. On enlève la moquette, quatre mètres sur quatre.",
+    0
+   ],
+   [
+    "Parquet chêne collé, à nonante francs.",
+    1
+   ]
+  ],
+  "calc": [
+   "Quatre mètres sur quatre.",
+   "4 × 4 m =",
+   16,
+   "m²",
+   0
+  ],
+  "cat": [
+   [
+    "Dépose de l'ancien revêtement",
+    "m²",
+    15
+   ],
+   [
+    "Ragréage du sol",
+    "m²",
+    28
+   ],
+   [
+    "Parquet chêne contrecollé, pose collée",
+    "m²",
+    95
+   ],
+   [
+    "Stratifié, pose flottante",
+    "m²",
+    48
+   ],
+   [
+    "Ponçage et vitrification",
+    "m²",
+    38
+   ]
+  ],
+  "mots": [
+   "laminé",
+   "vinyle",
+   "sous-couche",
+   "vitrifier",
+   "seuil"
+  ],
+  "parle": "Chambre. On enlève la moquette, quatre mètres sur quatre. Parquet chêne collé, à nonante francs. Dix-huit mètres de plinthes. Et en variante, du stratifié à la place du parquet, c'est moins cher."
+ },
+ "paysagiste": {
+  "pl": "jardiniers et paysagistes",
+  "url": "jardinier",
+  "cta": "de jardinier",
+  "phr": [
+   [
+    "Six arbustes à tailler aussi.",
+    2
+   ],
+   [
+    "Deux haies de dix-neuf mètres à tailler, à quatorze francs.",
+    1
+   ]
+  ],
+  "calc": [
+   "Deux haies de dix-neuf mètres.",
+   "2 × 19 m =",
+   38,
+   "m",
+   1
+  ],
+  "cat": [
+   [
+    "Tonte du gazon, jusqu'à 300 m²",
+    "forfait",
+    90
+   ],
+   [
+    "Taille de haie, jusqu'à 2 m de haut",
+    "m",
+    15
+   ],
+   [
+    "Gazon en rouleau, fourni et posé",
+    "m²",
+    30
+   ],
+   [
+    "Allée en pavés, fournie et posée",
+    "m²",
+    180
+   ],
+   [
+    "Évacuation des déchets verts",
+    "forfait",
+    80
+   ]
+  ],
+  "mots": [
+   "tondre",
+   "pelouse",
+   "dallage",
+   "gravier",
+   "déchetterie"
+  ],
+  "parle": "Au jardin. Tonte du gazon, deux cents mètres carrés. Deux haies de dix-neuf mètres à tailler, à quatorze francs. Six arbustes à tailler aussi. En option, trois arbustes à planter le long de la clôture."
+ },
+ "autre": {
+  "pl": "artisans",
+  "url": "artisan",
+  "cta": null,
+  "phr": [
+   [
+    "Du petit matériel.",
+    1
+   ],
+   [
+    "Six heures de travail, à nonante francs l'heure.",
+    0
+   ]
+  ],
+  "calc": [
+   "Six heures de travail.",
+   null,
+   6,
+   "h",
+   0
+  ],
+  "cat": [
+   [
+    "Heure de travail",
+    "h",
+    95
+   ],
+   [
+    "Visite et relevé sur place",
+    "forfait",
+    90
+   ],
+   [
+    "Petit matériel et fournitures",
+    "forfait",
+    80
+   ],
+   [
+    "Location de machine, par jour",
+    "pce",
+    120
+   ],
+   [
+    "Nettoyage de fin de chantier",
+    "forfait",
+    220
+   ]
+  ],
+  "mots": [
+   "régie",
+   "métré",
+   "manœuvre",
+   "déchetterie",
+   "benne"
+  ],
+  "parle": "À la cave. Six heures de travail, à nonante francs l'heure. Du petit matériel. L'évacuation des déchets. En option, le nettoyage de fin de chantier, si le client le souhaite."
+ },
+ "informatique": {
+  "pl": "informaticiens",
+  "url": "informaticien",
+  "cta": "d'informaticien",
+  "phr": [
+   [
+    "Alors, trois postes de travail à installer.",
+    0
+   ],
+   [
+    "On migre la messagerie, trois boîtes, à quatre-vingts francs la boîte.",
+    1
+   ]
+  ],
+  "calc": [
+   "Trois postes de travail.",
+   null,
+   3,
+   "pce",
+   0
+  ],
+  "cat": [
+   [
+    "Analyse des besoins et cahier des charges",
+    "forfait",
+    900
+   ],
+   [
+    "Heure de développement",
+    "h",
+    140
+   ],
+   [
+    "Site vitrine, cinq pages",
+    "forfait",
+    3500
+   ],
+   [
+    "Installation d'un poste de travail",
+    "pce",
+    250
+   ],
+   [
+    "Maintenance et mises à jour",
+    "mois",
+    180
+   ]
+  ],
+  "mots": [
+   "cahier des charges",
+   "backup",
+   "PC",
+   "boîte",
+   "domaine"
+  ],
+  "parle": "Alors, trois postes de travail à installer. On migre la messagerie, trois boîtes, à quatre-vingts francs la boîte. Maintenance et mises à jour, douze mois. En option, la sauvegarde externalisée, douze mois aussi."
+ },
+ "conseil": {
+  "pl": "consultants",
+  "url": "consultant",
+  "cta": "de consultant",
+  "phr": [
+   [
+    "Ensuite l'état des lieux avec le rapport.",
+    1
+   ],
+   [
+    "Puis trois demi-journées de conseil, à sept cent cinquante francs.",
+    2
+   ]
+  ],
+  "calc": [
+   "Trois demi-journées de conseil.",
+   null,
+   3,
+   "pce",
+   2
+  ],
+  "cat": [
+   [
+    "Entretien de cadrage",
+    "forfait",
+    450
+   ],
+   [
+    "État des lieux et rapport",
+    "forfait",
+    2400
+   ],
+   [
+    "Journée de conseil",
+    "jour",
+    1500
+   ],
+   [
+    "Animation d'un atelier, demi-journée",
+    "forfait",
+    1200
+   ],
+   [
+    "Suivi mensuel",
+    "mois",
+    900
+   ]
+  ],
+  "mots": [
+   "diagnostic",
+   "audit",
+   "restitution",
+   "demi-journée",
+   "cadrage"
+  ],
+  "parle": "Pour commencer, un entretien de cadrage. Ensuite l'état des lieux avec le rapport. Puis trois demi-journées de conseil, à sept cent cinquante francs. Et en option, une présentation à la direction."
+ },
+ "marketing": {
+  "pl": "indépendants du marketing",
+  "url": "marketing",
+  "cta": "du marketing",
+  "phr": [
+   [
+    "On part sur le logo et l'identité visuelle.",
+    0
+   ],
+   [
+    "La gestion des réseaux sociaux pendant trois mois, à mille deux cents francs.",
+    2
+   ]
+  ],
+  "calc": [
+   "Réseaux sociaux, trois mois.",
+   null,
+   3,
+   "mois",
+   2
+  ],
+  "cat": [
+   [
+    "Plan de communication",
+    "forfait",
+    2400
+   ],
+   [
+    "Logo et identité visuelle",
+    "forfait",
+    2800
+   ],
+   [
+    "Flyer ou affiche, création",
+    "pce",
+    450
+   ],
+   [
+    "Rédaction d'un article",
+    "pce",
+    350
+   ],
+   [
+    "Gestion des réseaux sociaux",
+    "mois",
+    1500
+   ]
+  ],
+  "mots": [
+   "charte graphique",
+   "dépliant",
+   "newsletter",
+   "post",
+   "campagne"
+  ],
+  "parle": "On part sur le logo et l'identité visuelle. Un flyer pour l'ouverture. La gestion des réseaux sociaux pendant trois mois, à mille deux cents francs. En option, deux articles pour le blog."
+ },
+ "prestation": {
+  "pl": "services",
+  "pour": "prestataires de services",
+  "url": "service",
+  "cta": null,
+  "phr": [
+   [
+    "D'abord, analyser la demande du client.",
+    0
+   ],
+   [
+    "Ensuite deux journées de travail, à neuf cents francs.",
+    1
+   ]
+  ],
+  "calc": [
+   "Deux journées de travail.",
+   null,
+   2,
+   "jour",
+   1
+  ],
+  "cat": [
+   [
+    "Heure de travail",
+    "h",
+    120
+   ],
+   [
+    "Journée",
+    "jour",
+    950
+   ],
+   [
+    "Analyse de la demande",
+    "forfait",
+    400
+   ],
+   [
+    "Formation, demi-journée",
+    "forfait",
+    600
+   ],
+   [
+    "Rapport écrit",
+    "forfait",
+    500
+   ]
+  ],
+  "mots": [
+   "étude",
+   "rencontre",
+   "cours",
+   "journée",
+   "frais"
+  ],
+  "parle": "D'abord, analyser la demande du client. Ensuite deux journées de travail, à neuf cents francs. Une demi-journée de formation pour l'équipe. Et puis en option, un rapport écrit."
+ }
+}

@@ -114,6 +114,20 @@ SELECT courriel FROM artisan WHERE second_facteur_dispense = 1;                 
 
 Coupé ou rallumé par SQL, l'effet vaut à la connexion suivante, sans déploiement. Rallumé par SQL, les sessions ouvertes pendant la coupure restent ouvertes : préférer la commande, qui les ferme.
 
+## Site de vente et essai sans compte (chantier du 2026-11-27)
+
+- Migrations `Version20261203120001` (tables `essai_site` et `essai_site_courriel`) et `Version20261203120002` (table `contact_site`) : additives, trois tables neuves que l'ancienne version ignore. `down()` les retire.
+- **Ordre** : migrations, puis bascule, comme `outils/deployer-test.sh` le fait. Le code neuf sans ses tables échoue à chaque dictée (`FileTraitement` lit `essai_site`).
+- **Retour arrière** (ancien code sur la base migrée) : l'ancien cron rédigerait les dictées de visiteur qui attendent leur métier (appels payés pour rien), et l'ancien `LiensAcces` prendrait un lien `demo_site` pour un lien de mot de passe. Avant de revenir en arrière : `DELETE FROM jeton_acces WHERE motif = 'demo_site'`, et `UPDATE enregistrement SET statut = 'echec' WHERE statut = 'transcrit' AND uuid IN (SELECT uuid FROM essai_site WHERE metier_le IS NULL)`.
+- `config/metiers-site.json` et `templates/presentation.html.twig` sont écrits par `docs/plans/2026-11-27_site-vente/_controle/integrer.py` : les commiter avec le code. Sans le fichier des métiers, la page de vente reste servie, sans ses adresses par métier.
+- `public/.htaccess` : `mp4` ajouté aux extensions servies (la vidéo de la page, `public/video`). `public/index.php` porte la même liste pour le serveur local.
+- Réglage facultatif : `EMPREINTES_CLE` (clé des empreintes d'adresse IP de l'essai). Sans lui : la clé du second facteur, sinon le mot de passe de la base.
+- `bin/supprimer-demos` (cron de nuit, inchangé au crontab) efface aussi les essais du site dont le compte de visiteur est parti.
+- Les courriels de l'essai (offre en PDF, question, démonstration réservée) passent par la messagerie du site : redirigés sur le test. L'offre part avec une pièce jointe (`MessageriePieces`).
+- `config/courriels-jetables.txt` : la liste des domaines d'adresses jetables refusées (projet public `disposable-email-domains`, domaine public CC0, 10 520 domaines relevés le 2026-12-03). À commiter avec le code. Mise à jour : remplacer le fichier par `disposable_email_blocklist.conf` du dépôt GitHub du même nom, vérifier qu'il ne porte que des domaines (`grep -cvE '^[a-z0-9.-]+$'` rend 0), rejouer `EssaiSiteTest`. Fichier absent : aucune adresse n'est refusée, le site sert.
+- Le compte gratuit d'un visiteur ne se crée que par le lien du courriel de son offre (`/d/{jeton}`, motif `demo_site`) : sur le test, ce courriel est redirigé vers Xavier, c'est donc lui qui tient le lien de tout essai.
+- À prouver sur le test : la dictée depuis Safari sur iPhone (`audio/mp4`), l'aperçu du PDF (`pdfjs`) dans la fenêtre, le délai d'une vraie transcription.
+
 ## IA d'Infomaniak (relevé du 2026-11-14)
 
 - Le numéro de produit des deux réglages (`TRANSCRIPTION_PRODUIT` et le milieu de `EXTRACTION_URL`) est le `product_id` rendu par `GET https://api.infomaniak.com/1/ai` avec le jeton. Le numéro à six chiffres affiché dans le Manager est un autre identifiant : l'API le refuse (403).

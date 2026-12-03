@@ -81,6 +81,31 @@ final class Comptes
     }
 
     /**
+     * Le métier d'un compte de visiteur de la page de vente (chantier 2026-11-27_site-vente) : son catalogue de départ,
+     * chiffré aux prix d'exemple et marqué « exemple », le modèle d'offre du métier et son activité. Le catalogue d'un
+     * métier pressenti est remplacé. Ni offres ni fiches d'exemple : la première offre du compte est celle qu'il dicte.
+     * Refuse tout compte qui n'est pas de démonstration, et tout compte qui a déjà une offre : ses lignes désignent
+     * les produits qu'on effacerait.
+     */
+    public function poserMetier(int $artisanId, string $metier): void
+    {
+        self::verifierMetier($metier, null);
+        $artisan = $this->artisans->parId($artisanId);
+        if ($artisan === null || $artisan['demo'] !== 1) {
+            throw new \InvalidArgumentException("Ce compte n'est pas un compte de démonstration : rien n'est changé.");
+        }
+        $portee = new Portee($artisanId);
+        if ((new DepotOffres($this->base, $portee))->liste(1) !== []) {
+            throw new \InvalidArgumentException('Ce compte a déjà une offre : son catalogue ne se remplace plus.');
+        }
+        $this->base->transaction(function () use ($artisanId, $portee, $metier): void {
+            $this->artisans->changerMetier($artisanId, $metier, null, Activite::duMetier($metier));
+            (new DepotReglages($this->base, $portee))->enregistrerMarque(Marque::pourMetier($metier), null);
+            (new DepotProduits($this->base, $portee))->remplacerTout(self::exemples(CatalogueFictif::produits($metier), false));
+        });
+    }
+
+    /**
      * Une démonstration devient un essai, en une transaction : les offres d'exemple, leurs factures et les fiches
      * d'exemple sans offre partent ; les produits d'exemple jamais modifiés repartent à 0 ; ce que l'artisan a
      * dicté, créé ou modifié reste, comme ses réglages. Le compte reçoit $offresMax offres en plus de celles

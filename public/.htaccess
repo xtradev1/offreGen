@@ -25,8 +25,9 @@ RewriteRule ^index\.php$ - [L]
 RewriteRule \.(php[0-9s]?|phar|phtml)(/|$) - [F,L,NC]
 
 # Refus par défaut : un fichier existant n'est servi que si son extension figure dans cette liste.
+# mp4 (2026-12-03) : la vidéo de la page de vente, dans public/video.
 RewriteCond %{REQUEST_FILENAME} -f
-RewriteCond %{REQUEST_URI} !\.(css|js|mjs|png|jpe?g|gif|svg|webp|avif|ico|woff2?|txt|webmanifest)$ [NC]
+RewriteCond %{REQUEST_URI} !\.(css|js|mjs|png|jpe?g|gif|svg|webp|avif|ico|woff2?|txt|webmanifest|mp4)$ [NC]
 RewriteRule ^ - [F,L]
 
 # Un fichier statique autorisé est servi. Tout le reste passe par le contrôleur frontal.

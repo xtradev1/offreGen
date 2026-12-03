@@ -17,7 +17,7 @@ use Psr\Log\LoggerInterface;
  * à plus de 2 heures n'ouvre rien, même écrite à la main : une faute de frappe sur l'année ne laisse pas le test
  * envoyer pour toujours.
  */
-final class MessagerieRedirigee implements MessagerieMiseEnForme
+final class MessagerieRedirigee implements MessageriePieces
 {
     public const FENETRE_MAX_SECONDES = 7200;
 
@@ -65,6 +65,20 @@ final class MessagerieRedirigee implements MessagerieMiseEnForme
             return;
         }
         $this->messagerie->envoyerMisEnForme($this->adresse, "[pour $destinataire] $sujet", $texte, $html, $repondreA);
+    }
+
+    /** Une messagerie qui ne joint rien refuse : un courriel « voici votre offre en PDF » sans son PDF mentirait. */
+    public function envoyerAvecPiece(string $destinataire, string $sujet, string $texte, string $html, string $nomPiece, string $contenu, ?string $repondreA = null): void
+    {
+        if (!$this->messagerie instanceof MessageriePieces) {
+            throw new \RuntimeException('Cette messagerie ne sait pas joindre un fichier.');
+        }
+        if ($this->envoiReel()) {
+            $this->noter($destinataire, $sujet);
+            $this->messagerie->envoyerAvecPiece($destinataire, $sujet, $texte, $html, $nomPiece, $contenu, $repondreA);
+            return;
+        }
+        $this->messagerie->envoyerAvecPiece($this->adresse, "[pour $destinataire] $sujet", $texte, $html, $nomPiece, $contenu, $repondreA);
     }
 
     private function noter(string $destinataire, string $sujet): void

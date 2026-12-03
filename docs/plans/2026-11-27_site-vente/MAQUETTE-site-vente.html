@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicta, site de vente : deuxième tour</title>
+<style>
+@font-face{font-family:"Archivo";font-style:normal;font-weight:500 900;font-display:swap;src:url("../../../public/fonts/archivo-latin.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:swap;src:url("../../../public/fonts/inter-latin.woff2") format("woff2")}
+:root{--mk-ink:#23272D;--mk-bg:#F4F1EA;--mk-surface:#FFFFFF;--mk-line:#DDD8CC;--mk-accent:#C4552D;--p-muted:#454B55;--p-ok:#13553A;--p-ok-l:#E1EFE6;--p-av:#5A4300;--p-av-l:#FFFAE5}
+[data-theme="dark"]{--mk-ink:#F4F1EA;--mk-bg:#1B1E23;--mk-surface:#262A31;--mk-line:#454B55;--mk-accent:#E0714A;--p-muted:#B9BDC3;--p-ok:#9AD3B4;--p-ok-l:#1F3A2D;--p-av:#F0D98A;--p-av-l:#3A3212}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mk-ink:#F4F1EA;--mk-bg:#1B1E23;--mk-surface:#262A31;--mk-line:#454B55;--mk-accent:#E0714A;--p-muted:#B9BDC3;--p-ok:#9AD3B4;--p-ok-l:#1F3A2D;--p-av:#F0D98A;--p-av-l:#3A3212}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--mk-bg);color:var(--mk-ink);font:17px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+h1,h2,h3,.etq,.ouvrir{font-family:"Archivo",system-ui,sans-serif}
+h1{font-weight:700;font-size:clamp(30px,4.4vw,48px);line-height:1.06;letter-spacing:-1px;margin:34px 0 14px}
+h2{font-weight:700;font-size:clamp(24px,3vw,32px);line-height:1.12;letter-spacing:-.5px;margin:64px 0 12px;padding-top:26px;border-top:1px solid var(--mk-line)}
+h3{font-weight:700;font-size:20px;line-height:1.2;margin:28px 0 8px}
+p{margin:0 0 12px}
+a{color:inherit;text-underline-offset:3px}
+.lead{font-size:19px;max-width:44em}
+.muted{color:var(--p-muted)}
+.petit{font-size:15px}
+.etq{font-size:12.5px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--p-muted);margin:0 0 6px}
+.ouvrir{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 22px;border-radius:12px;background:var(--mk-ink);color:var(--mk-bg);font-weight:600;font-size:17px;text-decoration:none;margin:6px 10px 6px 0}
+.ouvrir.second{background:var(--mk-surface);color:var(--mk-ink);box-shadow:inset 0 0 0 1.5px var(--mk-ink);min-height:48px;font-size:15.5px;padding:0 16px}
+.ouvrir:focus-visible{outline:3px solid var(--mk-accent);outline-offset:2px}
+.carte{background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:16px;padding:18px 20px;margin:16px 0}
+.carte>*:last-child{margin-bottom:0}
+.alerte{background:var(--p-av-l);border:1px solid var(--p-av);color:var(--p-av);border-radius:16px;padding:16px 20px;margin:16px 0}
+.alerte b{font-family:"Archivo",system-ui,sans-serif}
+.alerte>*:last-child{margin-bottom:0}
+dl.demande{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0;margin:16px 0;border:1px solid var(--mk-line);border-radius:16px;overflow:hidden;background:var(--mk-surface)}
+dl.demande dt,dl.demande dd{margin:0;padding:11px 16px;border-top:1px solid var(--mk-line);font-size:16px}
+dl.demande dt:first-of-type,dl.demande dt:first-of-type+dd{border-top:0}
+dl.demande dt{font-style:italic;color:var(--p-muted)}
+.rang{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:16px 0;align-items:start}
+.rang.trois{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.tels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,200px));gap:16px;margin:16px 0;align-items:start}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--mk-line);border-radius:10px;background:#fff}
+figcaption{font-size:14.5px;color:var(--p-muted);margin-top:6px}
+figcaption b{color:var(--mk-ink)}
+.mk-compare{margin:16px 0}
+table{width:100%;border-collapse:collapse;background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:14px;overflow:hidden;font-size:16px;margin:14px 0}
+th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--mk-line);vertical-align:top}
+tr:first-child th{border-top:0}
+th{font:600 13px "Archivo",system-ui,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:var(--p-muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.defile{overflow-x:auto}
+.defile table{min-width:560px}
+.etat{display:inline-block;font:600 12.5px "Archivo",system-ui,sans-serif;letter-spacing:.5px;padding:3px 9px;border-radius:999px;background:var(--p-av-l);color:var(--p-av);white-space:nowrap}
+.etat.ok{background:var(--p-ok-l);color:var(--p-ok)}
+.choix{background:var(--mk-surface);border:2px solid var(--mk-ink);border-radius:14px;padding:14px 16px;margin:18px 0 6px}
+.choix>p{font-weight:600;margin-bottom:10px}
+.choix .note{font-size:14.5px;color:var(--p-muted);margin:0 0 10px;font-weight:400}
+.choix-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.choix-btns button,.copier{font:600 14.5px/1.25 "Archivo",system-ui,sans-serif;min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--mk-ink);background:var(--mk-surface);color:var(--mk-ink);cursor:pointer;text-align:left}
+.choix-btns button[aria-pressed="true"]{background:var(--mk-ink);color:var(--mk-bg)}
+.choix-btns button:focus-visible,.copier:focus-visible,.choix textarea:focus-visible{outline:3px solid var(--mk-accent);outline-offset:2px}
+.choix textarea{width:100%;min-height:64px;font:15.5px/1.4 "Inter",system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--mk-line);background:var(--mk-bg);color:var(--mk-ink);resize:vertical}
+.recap{white-space:pre-wrap;font:14px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+ul.serre{margin:0 0 12px;padding-left:20px}
+ul.serre li{margin-bottom:6px}
+@media (max-width:700px){
+  dl.demande{grid-template-columns:minmax(0,1fr)}
+  dl.demande dd{border-top:0;padding-top:0}
+  dl.demande dt:first-of-type+dd{border-top:0}
+  h2{margin-top:44px}
+}
+.choix{scroll-margin-top:80px}
+.alerte a,.demande a{font-weight:600}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0}
+.notes .carte{margin:0}
+.notes h3{margin:0 0 6px;font-size:17px}
+.notes .chiffre{font:700 34px/1 "Archivo",system-ui,sans-serif;letter-spacing:-.5px}
+.notes .chiffre small{font:600 14px "Archivo",system-ui,sans-serif;color:var(--p-muted);letter-spacing:0}
+/* Les trois notes du juge tiennent sur une ligne, téléphone compris. */
+.notes3{white-space:nowrap}
+/* Un tableau de trois colonnes courtes tient dans un téléphone : pas de largeur minimale. */
+.defile table.etroit{min-width:0}
+/* Vidéos de la planche (T4) : pleine largeur de leur case, coins arrondis, fond sombre. */
+.video-planche{margin:0}
+.video-planche video{display:block;width:100%;height:auto;border-radius:12px;background:#1f2228}
+.tels .video-planche{grid-column:span 1;min-width:200px}
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<h1>Dicta, site de vente : la page A, 1er décembre</h1>
+<p class="lead">Maquette du 27 novembre 2026, reprise le 30. Ta demande : reprendre les chiffres du chantier relance et refaire la page pour que le visiteur comprenne, étape par étape, que Dicta lui fait gagner du temps et de l'argent. Deux scénarios de lecture, chacun jouable en entier. Le haut de page, l'essai, les tarifs et le rendez-vous ne changent pas : seul le milieu de la page change.</p>
+<p><a class="ouvrir" href="MAQUETTE-site-vente-a.html" target="_blank" rel="noopener">Scénario A : le fil d'une offre</a><a class="ouvrir" href="MAQUETTE-site-vente-b.html" target="_blank" rel="noopener">Scénario B : le calcul d'abord</a><a class="ouvrir second" href="MAQUETTE-site-vente-page.html" target="_blank" rel="noopener">La page actuelle</a><a class="ouvrir second" href="MAQUETTE-site-vente-page.html?essai=dicter" target="_blank" rel="noopener">L'ouvrir sur la dictée</a><a class="ouvrir second" href="MAQUETTE-site-vente-page.html#tarifs" target="_blank" rel="noopener">Sur les tarifs</a><a class="ouvrir second" href="MAQUETTE-site-vente-page.html#appel" target="_blank" rel="noopener">Sur le rendez-vous</a><a class="ouvrir second" href="MAQUETTE-site-vente-courriel.html" target="_blank" rel="noopener">Le courriel reçu</a></p>
+<p class="muted petit">La page cliquable est la vraie page d'accueil (<code>templates/presentation.html.twig</code>, <code>site.css</code>, <code>site.js</code>) avec les blocs ajoutés par <code>generer.py</code>. Le micro reste éteint : la dictée est jouée, rien n'est envoyé. Les lignes, les prix et les PDF viennent du code de l'application.</p>
+
+<div class="alerte"><p><b>Un témoignage inventé figure sous les tarifs, à ta demande.</b> La page l'écrit en toutes lettres. Il ne doit jamais partir en ligne : je l'ai noté comme bloquant dans l'état du chantier. Ton relecteur rappelle le risque : un client inventé présenté comme vrai trompe le lecteur, et la loi contre la concurrence déloyale le vise (non vérifié, tâche Origin 463).</p></div>
+
+<h2 id="lavideo" data-toc="La vidéo">La vidéo, filmée sur le site de test</h2>
+<p><b>Nouveau, à vitesse réelle.</b> Brouillon muet, 2 min 17, en attente de ta voix : les scènes suivent ta narration (le guide, l'import d'une ancienne offre, la dictée, l'offre avec un rabais de 5 %, le client, l'envoi, la relance, la facture et sa QR-facture). Rien n'est accéléré ; les attentes et la saisie des adresses sont coupées. Avec ta voix, chaque scène sera raccourcie à ta parole (environ 1 min 20).</p>
+<figure class="video-planche"><video controls playsinline preload="metadata" src="MAQUETTE-site-vente-img/dicta-video-calme-brouillon.mp4" poster="MAQUETTE-site-vente-img/video-calme-affiche.jpg"></video><figcaption><b>Brouillon calme</b>, sans son. Ta narration à enregistrer : <code>video/narration-xavier.md</code>.</figcaption></figure>
+<p class="muted petit">Plus bas, la première version (accélérée, voix de synthèse), gardée pour comparaison.</p>
+<p>67 secondes, six étapes : l'entreprise (le nouvel accueil), la dictée, l'offre, l'envoi, la relance, la facture avec sa QR-facture. Capture réelle de l'application sur téléphone, compte inventé « Peinture Morel », cliente et adresse fictives. <a class="ouvrir" href="MAQUETTE-site-vente-a.html#video" target="_blank" rel="noopener">Voir dans la page A</a></p>
+<div class="rang"><figure class="video-planche"><video controls playsinline preload="metadata" src="MAQUETTE-site-vente-img/dicta-video-a.mp4" poster="MAQUETTE-site-vente-img/video-affiche.jpg"></video><figcaption><b>A, sans voix</b> : les textes à l'écran seulement.</figcaption></figure><figure class="video-planche"><video controls playsinline preload="metadata" src="MAQUETTE-site-vente-img/dicta-video-b.mp4" poster="MAQUETTE-site-vente-img/video-affiche.jpg"></video><figcaption><b>B, avec voix</b> : une narratrice, et l'artisan qu'on entend dicter (voix de synthèse).</figcaption></figure></div>
+<div class="tels"><figure class="video-planche"><video controls playsinline preload="metadata" src="MAQUETTE-site-vente-img/dicta-video-b-v.mp4" poster="MAQUETTE-site-vente-img/video-affiche-v.jpg"></video><figcaption>Sur téléphone, la page passe au format vertical (version B).</figcaption></figure></div>
+<ul class="serre">
+<li>La page A montre la version B ; <code>MAQUETTE-site-vente-a.html?video=a</code> montre la A. Grand écran : 16:9 ; téléphone : vertical.</li>
+<li>Le lien du haut et le titre disent « 70 secondes » (la vidéo dure 1:07).</li>
+<li>Textes relus par le relecteur : « d'un toucher » retiré (l'envoi en demande plusieurs), « une QR-facture » au lieu de « facture, avec sa QR-facture », pas de slogan à la fin.</li>
+<li>Les voix viennent du service de lecture à voix haute de Microsoft Edge, sans contrat : bon pour juger, à remplacer (ta voix, ou une voix sous licence) avant la mise en ligne.</li>
+</ul>
+<div class="alerte"><p><b>Trouvé en filmant, à porter au produit.</b> (1) Le nouvel accueil ne demande plus l'IBAN : la première facture d'un nouveau compte sort sans QR-facture, sans prévenir l'artisan (pour la vidéo, IBAN mis dans les réglages). (2) Même dictée, deux résultats : une fois aucune ligne « à vérifier », une fois une ; la facture attend alors « Relire 1 ligne ». (3) Les noms de localité dits par une voix de synthèse passent mal (« Adelémont », « Port-Entruy », « Anne-Châtel ») ; la vidéo évite d'en dicter. (4) La transcription d'Infomaniak a bloqué de 12 h 31 à 13 h 05 (9 à 30 minutes par dictée, ton iPhone compris) ; tâche Origin 642.</p></div>
+<p class="muted petit">T4. Réglé le 1er décembre : la vidéo sera dite par toi (ta narration, version courte), à vitesse réelle.</p>
+
+<h2 id="decembre" data-toc="1er décembre">La page A, 1er décembre</h2>
+<p>Tes demandes du 1er décembre, appliquées. <a class="ouvrir" href="MAQUETTE-site-vente-a.html" target="_blank" rel="noopener">Ouvrir la page A</a><a class="ouvrir second" href="MAQUETTE-textes.html" target="_blank" rel="noopener">Corriger les textes</a></p>
+<ul class="serre">
+<li><b>Une vidéo, comme chez fonio.</b> Un lien « Voir Dicta en 90 secondes » sous le bouton du haut, et une section « Dicta en 90 secondes. » avant le fil. D'ici le tournage, le bouton de lecture déroule tes cinq étapes (entreprise, dictée, offre, relance, facture, ton scénario du 30.11) avec une barre d'avancement ; la vraie vidéo prendra sa place.</li>
+<li><b>Le fil simplifié.</b> Carte 1 sans « Vous dites » ; « 2 clients sur 3 aimeraient avoir leur offre au plus tard le lendemain de la visite. Envoyez la vôtre dans la journée : un bon point pour vous. » ; sources réduites à « Étude ArcSite » et « Sondage HomeServe » ; carte 2 sans « rien ne part sans votre accord » ; carte 3 : « Vous faites votre métier, Dicta se souvient pour vous. » ; plus aucune note « Maquette » dans le fil.</li>
+<li><b>Retirés, gardés en réserve</b> (<code>sources/reserve-ce-que-dicta-fait.html</code>) : « Ce que Dicta fait pour vous » et « Ce que Dicta ne fait pas pour vous ».</li>
+<li><b>La calculette 1.</b> « Faites le compte avec vos chiffres. » sans sous-titre ; « Dicta vous rend du temps » et « Vos relances rapportent » (le mérite reste à l'artisan) ; boutons ronds de 28 px dans une pastille (le doigt garde 36 px de zone) ; bandeau « Dicta Solo coûte 44 francs par mois, soit 38 minutes de votre temps, et vous en rend 10 heures. »</li>
+<li><b>Les tarifs.</b> Garantie en pastille plus discrète ; « Toutes les fonctions, sans carte bancaire pour commencer. » ; Équipe en avant (plus large, sombre, liste complète), Solo en retrait ; retirés : calcul des surfaces, prix d'exemple, « moins de 30 francs par personne » ; « Support par courriel ».</li>
+<li><b>« Dites vos prix si vous les avez en tête. Sinon, Dicta prend les prix de votre catalogue. »</b></li>
+</ul>
+<div class="rang"><figure><img src="MAQUETTE-site-vente-img/sca-haut.jpg" alt="Haut de page : sous le bouton « Dicter ma première offre », les coches, la ligne des métiers, puis « Voir Dicta en 90 secondes » et « Une question ? Écrivez à Xavier »"><figcaption><b>Le haut de page</b> et le lien vers la vidéo.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/dec-video.jpg" alt="Section « Dicta en 90 secondes. » : affiche sombre, bouton de lecture orange et durée 1:30, cinq étapes minutées en bas"><figcaption><b>La vidéo</b>, avant lecture.</figcaption></figure></div>
+<div class="rang"><figure><img src="MAQUETTE-site-vente-img/dec-video-joue.jpg" alt="Pendant la lecture : « 0:15 Vous dictez la visite. Pièce par pièce, sur votre téléphone, chez le client. » en grand, barre d'avancement orange en bas"><figcaption>Pendant la lecture.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/dec-fil.jpg" alt="Le fil : carte 1 sans « Vous dites », « 2 clients sur 3 », « Étude ArcSite » ; carte 2 avec l'extrait de l'offre ; carte 3 avec « 4 clients sur 10 » et « Sondage HomeServe » ; carte 4 sans note de maquette"><figcaption><b>Le fil</b>, simplifié.</figcaption></figure></div>
+<div class="rang"><figure><img src="MAQUETTE-site-vente-img/soir-compte1.jpg" alt="La calculette : tuiles « Dicta vous rend du temps, 10 h » et « Vos relances rapportent, 900 francs », réglages en pastilles compactes, bandeau sombre « Dicta Solo coûte 44 francs par mois, soit 38 minutes de votre temps, et vous en rend 10 heures »"><figcaption><b>La calculette</b>.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/soir-tarifs-fonio.jpg" alt="Tarifs : Solo en retrait, Équipe sombre et plus large avec sa liste complète, Sur mesure ; garantie en petite pastille"><figcaption><b>Les tarifs</b>, Équipe en avant.</figcaption></figure></div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m-dec-video.jpg" alt="La vidéo sur téléphone : bouton de lecture en haut, les cinq étapes dessous"><figcaption>La vidéo, téléphone.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-soir-compte1.jpg" alt="La calculette sur téléphone"><figcaption>La calculette, téléphone.</figcaption></figure></div>
+<div class="alerte"><p><b>À savoir.</b> Une note « Maquette » reste sous le témoignage inventé : il ne doit jamais passer pour vrai. Celles de la fenêtre de l'essai restent aussi : elles disent ce que la maquette simule (micro éteint, PDF d'exemple).</p></div>
+<p class="muted petit">T1. Réglé le 1er décembre au soir : B, « Avec Dicta, plus jamais ça. » (en place).</p>
+<p class="muted petit">T2. Réglé le 1er décembre au soir : A, la vidéo filmée sur le site de test ; elle remplace le déroulé animé (gardé dans <code>sources/reserve-video-deroule.html</code>).</p>
+<p class="muted petit">T3. Réglé le 1er décembre au soir : B, Solo et Équipe à égalité (même taille, même fond, même bouton).</p>
+<p class="muted petit">Contrôles : page A sondée sur trois largeurs, 12 défauts, tous dans le haut de page d'origine ; calculette jouée au clic ; présentation jouée (« Vous dictez la visite » à 3 secondes, retour à l'affiche à la fin) ; aucune erreur JavaScript. Relecteur : « Prêt » au deuxième tour. À ton choix selon lui : « aucune offre ne s'oublie » et « Dicta se souvient pour vous » disent la même chose à deux lignes d'écart ; le déroulé de 13 secondes face au lien « 90 secondes » (T2).</p>
+
+<h2 id="pagea" data-toc="La page A">La page A : la calculette, les tarifs, le contact</h2>
+<p>A est la page de vente. <a class="ouvrir" href="MAQUETTE-site-vente-a.html" target="_blank" rel="noopener">Ouvrir la page A</a><a class="ouvrir second" href="MAQUETTE-textes.html" target="_blank" rel="noopener">Corriger les textes</a></p>
+<h3>R1. La calculette : trois propositions</h3>
+<p>Les mêmes six réglages, trois façons de montrer le temps et l'argent. « Dicta Solo : 44 francs par mois » devient ce que l'abonnement coûte en temps de l'artisan. La phrase sur le chiffre d'affaires est retirée. Chacune se joue dans sa page.</p>
+<p><a class="ouvrir" href="MAQUETTE-site-vente-a.html#gain" target="_blank" rel="noopener">1 · Deux compteurs</a><a class="ouvrir" href="MAQUETTE-site-vente-a2.html#gain" target="_blank" rel="noopener">2 · Sur une année</a><a class="ouvrir" href="MAQUETTE-site-vente-a3.html#gain" target="_blank" rel="noopener">3 · Le décompte</a></p>
+<div class="rang"><figure><img src="MAQUETTE-site-vente-img/soir-compte1.jpg" alt="Proposition 1 : deux grandes tuiles, « 10 h » de temps rendu chaque mois et « 900 francs » de travaux en plus ; les réglages dessous ; « Dicta Solo coûte 44 francs par mois, soit 38 min de votre temps. Il vous en rend 10 h. »"><figcaption><b>1 · Deux compteurs</b> : le mois, en très grand.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/soir-compte2.jpg" alt="Proposition 2 : réglages à gauche ; à droite, sur fond sombre, « 120 heures » soit 15 journées de travail, « 10'800 francs » de travaux en plus, et l'abonnement à l'année en heures de travail"><figcaption><b>2 · Sur une année</b> : les chiffres qui frappent.</figcaption></figure></div>
+<div class="rang"><figure><img src="MAQUETTE-site-vente-img/soir-compte3.jpg" alt="Proposition 3 : réglages à gauche ; à droite, un décompte comme une offre : lignes, calculs, montants, puis « Votre temps rendu vaut plus de 15 fois l'abonnement »"><figcaption><b>3 · Le décompte</b> : le calcul visible, comme sur une offre.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-soir-compte1.jpg" alt="Proposition 1 sur téléphone : les deux tuiles l'une sous l'autre, puis les réglages"><figcaption>La 1 sur téléphone.</figcaption></figure></div>
+<p class="muted petit">R1. Réglé le 1er décembre : La calculette : la 1 (deux compteurs), retravaillée.</p>
+<h3>R2. Les tarifs : comme fonio, ou simples</h3>
+<p>Dans les deux : « Satisfait ou remboursé pendant 30 jours. » en haut ; des lignes vertes dans chaque formule ; Équipe dit sa valeur (« 5 fois plus d'offres que Solo, pour le double du prix. », « Moins de 30 francs par personne et par mois ») ; plus de prix barrés. Comme fonio : l'année affichée d'abord, le prix au mois payé à l'année et une pastille « 60 francs de moins par an ». Simples : le mois d'abord.</p>
+<p><a class="ouvrir" href="MAQUETTE-site-vente-a.html#tarifs" target="_blank" rel="noopener">Comme fonio</a><a class="ouvrir" href="MAQUETTE-site-vente-a.html?tarifs=simple#tarifs" target="_blank" rel="noopener">Simples</a></p>
+<div class="rang"><figure><img src="MAQUETTE-site-vente-img/soir-tarifs-fonio.jpg" alt="Tarifs comme fonio : « À l'année » choisi, 39 et 79 francs par mois, pastilles « 60 francs de moins par an » et « 108 francs de moins par an », listes « Compris »"><figcaption><b>Comme fonio</b> : l'année d'abord.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/soir-tarifs-simple.jpg" alt="Tarifs simples : « Au mois » choisi, 44 et 88 francs par mois, « Au mois, sans engagement. », mêmes listes"><figcaption><b>Simples</b> : le mois d'abord.</figcaption></figure></div>
+<div class="alerte"><p><b>À savoir.</b> « Réservé aux 50 premiers abonnés » n'est plus écrit (les cinq artisans s'en méfiaient) ; le prix de lancement reste : « vous le gardez tant que vous restez abonné ». Tu avais décidé « 50 premiers » le 28.11 : dis-le si tu le veux de retour. Montrer l'année d'abord met le prix bas en avant (39) ; le mois d'abord met en avant « sans engagement », ce qui rassurait le plus les artisans. Mon avis : comme fonio, puisque la garantie couvre aussi l'année.</p></div>
+<p class="muted petit">R2. Réglé le 1er décembre au soir : A, les tarifs comme fonio, l'année d'abord.</p>
+<h3>R3. La garantie sur l'abonnement à l'année</h3>
+<p>Ta question : ce que coûte « satisfait ou remboursé » à l'année. Le remboursement lui-même ne coûte rien de plus qu'au mois, si le client part : il n'a pas gardé l'argent. Ce qui coûte, c'est un mois de service rendu (les offres dictées, quelques centimes chacune) et les frais du paiement que Payrexx ne rend pas (à demander à Payrexx : ton appel est en retard dans Origin). Le risque : quelqu'un paie 468 francs, fait ses 20 offres du mois, demande le remboursement ; il perd l'abonnement, tu perds un mois de service. La garantie dit son point de départ dans les conditions générales.</p>
+<p class="muted petit">R3. Réglé le 1er décembre au soir : A, la garantie vaut aussi à l'année ; la FAQ le dit : « Au mois comme à l'année : satisfait ou remboursé pendant 30 jours. ».</p>
+<h3>Le contact, N3, N4 et « Ce que Dicta fait pour vous »</h3>
+<div class="rang"><figure><img src="MAQUETTE-site-vente-img/soir-contact.jpg" alt="Section contact : « Une question ? Écrivez-nous : Xavier, qui développe Dicta à Delémont, vous répond par courriel. » ; onglets « Poser une question » et « Réserver une démo » ; champs « Votre courriel » et « Votre question »"><figcaption><b>Le contact</b> : la question écrite en premier.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/soir-atouts.jpg" alt="« Ce que Dicta fait pour vous », version courte : « Dicta vérifie vos prix » (26.00 dicté, 28.00 votre prix, « Prendre 26.00 ») et « Dicta facture »"><figcaption><b>N5</b> : la version courte, après le fil.</figcaption></figure></div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m-soir-n3-avant.jpg" alt="Avant : à l'arrivée sur l'offre, la ligne à confirmer est coupée par le bandeau du total, « Prendre » est dessous"><figcaption>N3 avant.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-soir-n3.jpg" alt="Après : la ligne « Porte intérieure complète, posée » est au milieu de l'écran avec « Prendre 820.00 » et « Garder 850.00 » ; la ligne d'avant et celle d'après restent visibles"><figcaption>N3 après.</figcaption></figure></div>
+<p><b>R5 · Le PDF agrandi (ta question N4).</b> Sur téléphone, toucher l'aperçu du PDF l'agrandit. Avant, il s'ouvrait sur la moitié gauche : nom, adresse, désignations, et aucun prix. Après : il s'ouvre sur les prix, et « Glissez pour tout voir » reste affiché.</p>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m-soir-n4-avant.jpg" alt="Avant : le PDF agrandi montre la moitié gauche, « Offre », « Portes du couloir », les désignations, aucun prix"><figcaption>N4 avant.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-soir-n4.jpg" alt="Après : le PDF agrandi montre quantités, prix unitaires et montants, avec l'indication « Glissez pour tout voir »"><figcaption>N4 après.</figcaption></figure></div>
+<p class="muted petit">R5. Réglé le 1er décembre au soir : B, pas validé : l'aperçu agrandi s'ouvre de nouveau au début de la page, comme avant.</p>
+<p class="muted petit">R4. Réglé le 1er décembre : Le contact : « poser une question, c'est aussi pas trop mal. On peut partir là-dessus ».</p>
+<h3>R6. Une phrase à éclaircir</h3>
+<p>Tu as dicté : « Si vous les avez en tête, sinon Dicta met des prix quand même. » Dans la page, sous « Comment dicter », il y a : « Dites vos prix si vous les avez en tête. Sinon, Dicta met des prix d'exemple que vous corrigez. » Je ne sais pas si tu veux la remplacer ou si tu la trouves floue.</p>
+<p class="muted petit">R6. Réglé le 1er décembre : La phrase des prix : « Dicta prend les prix de votre catalogue ».</p>
+<h3>Tes réponses du soir, réglées</h3>
+<div class="defile"><table>
+<tr><th>Sujet</th><th>Ta réponse</th><th>Dans la page A</th></tr>
+<tr><td><span class="etat ok">Réglé</span> S1. Le scénario</td><td>« va pour A, comme site de vente »</td><td>A devient la page ; B n'est plus suivi.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N1. 2 sur 3</td><td>C, « 2 sur 3 », et « plutôt en mode ce serait un vrai plus de l'artisan […] un bonus commercial »</td><td>« 2 clients sur 3 aimeraient recevoir leur offre au plus tard le lendemain de la visite. La vôtre part le jour même : un vrai plus face aux autres devis. »</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N3. « Prendre » au premier regard</td><td>A, « mais on doit quand même pouvoir voir les autres »</td><td>La ligne à confirmer arrive au milieu de l'écran, les autres autour (images plus bas).</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N5. S4 en version courte</td><td>A, « on peut aussi mettre les éléments à plusieurs endroits »</td><td>« Dicta vérifie vos prix » et « Dicta facture » après le fil ; « Ce que Dicta ne fait pas pour vous » après la section Suisse.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N6. Le compteur</td><td>A, chiffre fixe</td><td>La version courte n'a plus de compteur ; la page en service garde le sien (à reporter à la mise en ligne).</td></tr>
+<tr><td><span class="etat ok">Réglé</span> S3. Les chiffres d'étude</td><td>tes consignes du 30 (« travailler le chiffre », un lien vers l'étude)</td><td>« 2 clients sur 3 » (ArcSite) et « 4 clients sur 10 » (HomeServe), chacun avec son lien.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> S4. « Ce que Dicta fait pour vous »</td><td>voir N5</td><td>Version courte en place.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> P5. Les ajouts dans leur ensemble</td><td>« il faut faire évoluer aussi les textes je fais ça plus tard »</td><td>Gardés ; les textes se corrigent dans la page des textes.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> D3. Les textes du compte</td><td>« les textes il faut tous les mettre dans la maquette de correction »</td><td>Dans MAQUETTE-textes.html.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> S5. Les trois retouches au choix</td><td>sans réponse</td><td>Dépassé : « Vous restez celui qui donne des nouvelles » a été remplacé.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N2. Les prix barrés</td><td>« on peut faire comme fonio ? je trouvais cela bien sinon B mets les moi côte à côte »</td><td>Les deux, côte à côte, en R2.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N4. Le PDF agrandi</td><td>« je comprends pas »</td><td>Montré avant / après, en R5.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> La garantie en haut</td><td>« il faut qu'on puisse le mettre en haut »</td><td>Pastille sous le titre des tarifs.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> Infomaniak</td><td>« on dirait que je leur fais leur pub »</td><td>Une seule mention : « Hébergeur : Infomaniak, entreprise suisse. » Ailleurs : serveurs et centres de données en Suisse.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> La phrase des travaux signés</td><td>« il faut me virer cette phrase »</td><td>Retirée.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> Les questions</td><td>« vous avez une question, contactez-nous […] quelque chose qui me coûte moins de temps »</td><td>« Poser une question » par écrit, en premier ; « Réserver une démo » en second ; le courriel de l'offre dit « Répondez simplement à ce courriel. »</td></tr>
+</table></div>
+<p class="muted petit">Contrôles : pages A, A2, A3 sondées sur trois largeurs, 12 défauts, tous dans le haut de page d'origine ; calculette jouée au clic (montant +250, sans +1, rappel +1, offres -5 : « 2'100 francs », « 14 offres ») ; question envoyée (« Votre question est partie. La réponse arrive à marc@exemple.ch. ») ; N3 mesuré (« Prendre » à 490 px, bandeau à 714 px) ; N4 mesuré (406 px vers les prix) ; aucune erreur JavaScript. Relecteur : « Prêt » au deuxième tour. Une réserve, pour toi : « Vos dictées ne sont ni conservées ni utilisées pour entraîner des modèles. » est déjà sur la page en service ; il faut constater dans le code que l'enregistrement est effacé après la transcription, et lire les conditions d'Infomaniak, sinon corriger la phrase partout.</p>
+
+<p class="ouvrir-textes"><a class="ouvrir" href="MAQUETTE-textes.html" target="_blank" rel="noopener">Corriger les textes de la page</a> <span class="muted petit">322 textes, chacun dans une case ; tes corrections restent dans ton navigateur, un bouton les copie pour la conversation.</span></p>
+<h2 id="navigue" data-toc="Ils ont navigué">Cinq artisans naviguent sur A et B, et tes réponses du soir</h2>
+<p>Ta demande : « que les agents, ils utilisent Playwright, comme s'ils vont sur le site ». Chacun a ouvert la page sur un téléphone simulé (390 px), défilé, touché la calculette et les questions, joué l'essai avec son métier jusqu'au compte, survolé B et lu « Ce que Dicta fait pour vous » sur la page actuelle. Outil : <code>avis-metiers/naviguer.js</code> ; avis : <code>avis-metiers/visites/*.md</code>. Coût estimé : environ 18 dollars, non mesuré.</p>
+<div class="alerte"><p><b>Les cinq choisissent A, une deuxième fois.</b> Ce qui convainc le plus, c'est l'essai, et précisément l'écran « Vérifier » : le prix dicté comparé au prix d'exemple, « Prendre » ou « Garder ». La page ne montre jamais ce moment avant l'essai.</p></div>
+<div class="defile"><table>
+<tr><th>Artisan simulé</th><th>Choix</th><th>Ce qui l'a convaincu</th><th>Ce qui l'a bloqué</th></tr>
+<tr><td>Marc, peintre</td><td><b>A</b></td><td>L'écran « Vérifier » : « 3 × 10 m² = 30 m² » et « Prendre 26.00 »</td><td>Trois lignes pour un salon, sans fournitures ; le PDF agrandi « coupé » ; trois prix pour Solo</td></tr>
+<tr><td>Sandro, maçon</td><td><b>A</b></td><td>« Prendre 30.00 » ou « Garder 32.00 » sur le crépi</td><td>Une offre de 1'245 francs quand les siennes vont jusqu'à 40'000 ; le PDF au nom d'une autre maçonnerie ; le prix d'un compte de plus</td></tr>
+<tr><td>Julie, sanitaire</td><td><b>A</b></td><td>Le prix changé sur « Pose mitigeur », le modèle « Technique »</td><td>Le PDF au nom de « Sanitaire Morel Sàrl » ; Madame Rochat dans la dictée, Monsieur Lovis dans l'offre ; rien sur bexio</td></tr>
+<tr><td>Kevin, carreleur</td><td><b>A</b></td><td>La dictée de carreleur « parle comme moi » ; compte créé d'un clic</td><td>Le prix dicté pas repris sans « Prendre » ; 44 barré à l'année ; dicter en allemand</td></tr>
+<tr><td>Bernard, menuisier</td><td><b>A</b></td><td>Un nom et une ville, « Dicta n'a pas votre carte bancaire », « Ce que Dicta ne fait pas pour vous »</td><td>« Prendre » sous le bandeau du total ; le PDF agrandi sans un seul prix ; prix barrés et « 50 premiers »</td></tr>
+</table></div>
+<h3>Ce que j'ai vérifié moi-même</h3>
+<ul class="serre">
+<li><b>Une erreur de ma part, corrigée.</b> Ma réponse « Un prix dit en dictant est repris tel quel. » contredisait l'essai (ta réponse D1 B : le prix d'exemple d'abord, « Prendre » ou « Garder »). Trois artisans l'ont relevé. Nouvelle réponse, relue : « Si vous dites un prix en dictant, Dicta vous le propose à côté du prix enregistré : vous choisissez. »</li>
+<li><b>« Prendre » sous le bandeau du total : vrai à l'arrivée.</b> Mesuré à 390 × 844 : le bouton est à 740 px, le bandeau commence à 714 px. La fenêtre défile (250 px), le bouton remonte à 490 px : il n'est pas perdu, mais le moment qui convainc le plus est caché au premier regard (N3).</li>
+<li><b>Le PDF agrandi « coupé » : voulu, mais rien ne le dit.</b> Agrandi, l'aperçu fait 230 % et se fait glisser au doigt ; il s'ouvre sur la moitié gauche, sans un prix. Quatre artisans l'ont lu comme coupé (N4).</li>
+<li><b>Le PDF porte « Morel Sàrl » et non l'entreprise tapée</b> : c'est le PDF d'exemple de la maquette ; la vraie page produira le vrai. Rien à corriger dans la maquette, à tenir dans la spécification.</li>
+<li><b>Le compteur de « Dicta calcule »</b> affiche « 3 × 10 m² = 9 m² » puis « 29 » pendant qu'il monte. Sur un produit qui promet un calcul juste, un chiffre qui défile montre des calculs faux (N6).</li>
+</ul>
+<h3>Ce qu'ils disent des choix ouverts</h3>
+<ul class="serre">
+<li><b>Les prix barrés (ta question M6, « c'est quoi le mieux ? »).</b> Les cinq s'en méfient : « le langage du marchand de tapis » (Bernard), « magasin de meubles en solde » (Marc), « barré par rapport à quoi ? » (Julie). Deux se perdent à l'année, où 44 devient le prix barré à côté de 39. Ce qui les rassure : « Vous le gardez tant que vous restez abonné. » et « Au mois, sans engagement. » Mon avis : un seul prix, sans barré (N2).</li>
+<li><b>S4, « Ce que Dicta fait pour vous », en version courte</b> : « Dicta vérifie vos prix » (les cinq), « Dicta facture » avec l'acompte (quatre), « Ce que Dicta ne fait pas pour vous » (quatre). À laisser : « Dicta vous laisse le temps » (quatre) et « Dicta fait simple », qui parle d'un bouton « Terminer » quand l'essai dit « J'ai fini » (N5).</li>
+<li><b>À tenir dans la spécification</b> : des offres plus réalistes par métier (fournitures, forfaits, montants de maçonnerie), le prix d'un compte de plus en Équipe, bexio, dicter en allemand, la jauge de l'essai à 1:00 face à « jusqu'à 30 minutes ».</li>
+</ul>
+<h3>Tes réponses du soir, réglées</h3>
+<div class="defile"><table>
+<tr><th>Sujet</th><th>Ta réponse du 30.11 au soir</th><th>Dans la maquette</th></tr>
+<tr><td><span class="etat ok">Réglé</span> M1. « Un tiers »</td><td>« 4 clients sur 10, 3 clients sur 10 […] on n'a pas forcément besoin de mettre à peu près » ; et une étude sur « attendre dans les 2 jours »</td><td>Trouvée dans le rapport ArcSite, page 5 : 66 % au plus tard le lendemain. En place : « 7 clients sur 10 attendent leur offre au plus tard le lendemain de la visite. » (N1).</td></tr>
+<tr><td><span class="etat ok">Réglé</span> M2. « Un silence qui coûte des contrats. »</td><td>A, garder</td><td>En place.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> M3. La 21e offre de Solo</td><td>A, proposer Équipe</td><td>« À la 21e offre, Dicta vous propose de passer à Équipe : 100 offres pour 88 francs par mois. »</td></tr>
+<tr><td><span class="etat ok">Réglé</span> M4. Les autres métiers</td><td>A, nommer les métiers</td><td>Sous les coches : « Pour les peintres, plâtriers, carreleurs, maçons, installateurs sanitaires, menuisiers, poseurs de sols et paysagistes. »</td></tr>
+<tr><td><span class="etat ok">Réglé</span> M5. L'aide aux abonnés</td><td>A, valider ; « on ne prévoit pas de délai »</td><td>« Vos questions par courriel, directement à Xavier ».</td></tr>
+<tr><td><span class="etat ok">Réglé</span> M7. La « maquette de correction »</td><td>A, une page des textes</td><td><a href="MAQUETTE-textes.html" target="_blank" rel="noopener">MAQUETTE-textes.html</a> : 322 textes.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> La garantie</td><td>« satisfait ou remboursé pendant 30 jours […] dans les conditions générales, on pourrait écrire après le premier paiement »</td><td>« Satisfait ou remboursé pendant 30 jours. »</td></tr>
+<tr><td><span class="etat ok">Réglé</span> La relance, carte 3</td><td>« vraiment dire que l'objectif, c'est un outil pour les aider eux »</td><td>« Dicta se souvient de chaque offre à votre place. »</td></tr>
+</table></div>
+<h3>Les choix nouveaux</h3>
+<p class="muted petit">N1. 2 sur 3 : réglé le 30.11 au soir, voir « La page A ».</p>
+<p class="muted petit">N2. Les prix barrés : réglé le 30.11 au soir, voir « La page A ».</p>
+<p class="muted petit">N3. « Prendre » au premier regard : réglé le 30.11 au soir, voir « La page A ».</p>
+<p class="muted petit">N4. Le PDF agrandi : réglé le 30.11 au soir, voir « La page A ».</p>
+<p class="muted petit">N5. S4 en version courte : réglé le 30.11 au soir, voir « La page A ».</p>
+<p class="muted petit">N6. Le compteur : réglé le 30.11 au soir, voir « La page A ».</p>
+
+<h2 id="artisans" data-toc="Cinq artisans">Cinq artisans lisent A et B, et tes réponses du 30</h2>
+<p>Ta demande : « je ne sais pas c'est lequel le mieux », cinq agents Opus, un par métier. Chacun a lu les deux pages entières sur téléphone, dans un ordre alterné (trois A d'abord, deux B d'abord), puis la section « Ce que Dicta fait pour vous » (S4). Ce sont des artisans simulés, pas des mesures : un avis vrai de tes premiers appels vaut plus.</p>
+<div class="alerte"><p><b>Les cinq choisissent A</b>, avec la même raison : B parle d'argent (« Ce que vos offres vous coûtent. ») avant de montrer ce que fait Dicta. Bernard : « un vendeur qui parle de son argent avant de dire ce qu'il vend ». Mon avis pour S1 reste A.</p></div>
+<div class="defile"><table>
+<tr><th>Artisan simulé</th><th>Choix</th><th>Les chiffres</th><th>Ce qui l'empêcherait de s'abonner</th></tr>
+<tr><td>Marc, peintre seul, Delémont</td><td><b>A</b></td><td>« 4 clients sur 10 » le pique ; « un tiers » le laisse froid</td><td>Que se passe-t-il à la 21e offre de Solo ; ses lignes au forfait et les fenêtres à déduire</td></tr>
+<tr><td>Sandro, maçonnerie de quatre ouvriers, Porrentruy</td><td><b>A</b></td><td>« un tiers » l'agace (« aucun client sérieux n'attend l'offre le jour même » pour 25'000 francs) ; valeurs de départ de peintre</td><td>Ses prix dans Excel ; voir une offre de maçonnerie ; un compte pour sa femme qui facture</td></tr>
+<tr><td>Julie, sanitaire, six personnes, Neuchâtel</td><td><b>A</b></td><td>Le calcul refait de tête : juste ; « 4 sur 10 » touche, source « à moitié » crue</td><td>bexio (articles, clients, offres acceptées) ; le sanitaire n'est pas au m² ; « si Xavier arrête, qu'est-ce que je récupère ? »</td></tr>
+<tr><td>Kevin, carreleur, un an d'indépendance, Bienne</td><td><b>A</b></td><td>Les deux chiffres le poussent ; « Un silence qui coûte des contrats » « fait slogan »</td><td>Rien sur le carrelage ; 44 francs quand son problème est de trouver des clients ; l'offre en allemand</td></tr>
+<tr><td>Bernard, menuisier-charpentier, Franches-Montagnes</td><td><b>A</b></td><td>« un tiers » le laisse froid ; « 4 sur 10 » porte ; la note « avant vos frais » le rassure</td><td>Rien sur le bois ; les « prix d'exemple » sur une offre à son nom ; une seule personne derrière Dicta</td></tr>
+</table></div>
+<h3>Ce qu'ils disent des points ouverts</h3>
+<ul class="serre">
+<li><b>S4, « Ce que Dicta fait pour vous » : oui pour les cinq, « corrigée et raccourcie ».</b> Ce qu'ils gardent : « Dicta vérifie vos prix » (dicté 26.00 contre catalogue 28.00, « Prendre 26.00 »), « Sans installation : Dicta s'ouvre dans le navigateur », « acompte ou facture finale », et « Ce que Dicta ne fait pas pour vous » (« Envoyer votre voix aux États-Unis », « Envoyer une offre sans vous ») que Bernard « mettrait bien plus haut ». Ce qu'ils jettent : le bloc du calcul (déjà dans le fil), « 2 clics et votre voix », le bloc des minutes de dictée. Les cinq ont aussi lu « 3 × 10 m² = 29 m² » : c'est ma capture, prise pendant que le compteur montait (il finit à 30, vérifié). Défaut réel de cette section : l'encadré « Prendre 26.00 » porte un filet sur un seul côté, contraire à ta règle.</li>
+<li><b>Les chiffres.</b> « 4 clients sur 10… » porte pour les cinq. « À peu près un tiers » laisse froids quatre sur cinq (gros chantiers : personne n'attend l'offre le jour même). Les sources étrangères (ArcSite, HomeServe) ne disent rien à personne. Le relecteur veut « Près de 3 clients sur 10 » (28 % fait plus près d'un quart que d'un tiers) et couper « Un silence qui coûte des contrats » : j'ai gardé tes mots, c'est M1 et M2.</li>
+<li><b>La calculette.</b> Quatre sur cinq n'ont pas compris « 900 francs […], soit 7 offres par an » (par mois ou par an ?). Corrigé : « 900 francs de travaux signés en plus par mois, soit 7 offres de plus par an. » Sandro voudrait taper ses chiffres au lieu des boutons plus et moins (offres à 15'000 francs).</li>
+<li><b>Le prix.</b> 44 ou 88 francs ne gêne personne ; « Au mois, sans engagement » rassure plus que la garantie (Sandro : « je m'en fiche un peu », Julie : « je n'en ai pas besoin »). Les prix barrés 55 et 110 avec « 50 premiers abonnés » : « vendeur de marché » (Bernard), « ça me fait penser que le vrai prix c'est 110 » (Julie). C'est ta décision du 28.11 : je la rapporte, M6.</li>
+<li><b>Les freins que la page ne règle pas</b> (pour la spécification) : tous les exemples sont de la peinture (quatre sur cinq) ; la 21e offre de Solo ; importer ses prix (Excel) et parler à bexio ; ce qu'on récupère si Dicta s'arrête ; une offre en allemand (Bienne) ; un compte pour la personne qui facture.</li>
+</ul>
+<p class="muted petit">Avis complets : <code>avis-metiers/*.md</code> ; consigne : <code>avis-metiers/consigne.md</code>. Coût estimé : cinq agents Opus, environ 18 dollars, non mesuré.</p>
+<h3>Tes réponses du 30, réglées</h3>
+<div class="defile"><table>
+<tr><th>Sujet</th><th>Ta réponse du 30.11</th><th>Dans la maquette</th></tr>
+<tr><td><span class="etat ok">Réglé</span> P1. Preuve par les clients</td><td>A, trois vrais témoignages d'abord</td><td>À recueillir pendant les premiers appels ; David R. reste marqué inventé.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> P2. Une vidéo courte</td><td>A, une minute : « je démarre entrer les données d'entreprise ou direct la voix, puis la dicter, génération de l'offre, montrer le système de relance, puis travail effectué et facturer le tout en 60-90s »</td><td>À tourner ; rien dans la page pour l'instant.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> P3. Garantie de remboursement</td><td>B, oui, 30 jours : « ça peut donner confiance et ça permet d'avoir plus de gens non ? »</td><td>« Satisfait ou remboursé pendant 30 jours après votre premier paiement. » sous les formules, et dans la réponse sur l'arrêt.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> P4. L'appel promis dans toutes les formules</td><td>B, retirer : « il faut trouver une autre manière suppiort rapide »</td><td>Retiré ; proposition à valider en M5.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> S2. La relance sur la page</td><td>A : « en test c'est égal de toutes façon tout sera la au lancement »</td><td>Relance au présent, note de maquette gardée.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> D1. Le prix dicté</td><td>B, garder le choix Prendre ou Garder</td><td>Inchangé.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> D2. La suite</td><td>A, la spécification</td><td>Après tes réponses à M1 à M7 et aux choix encore ouverts.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> D4. « Votre offre arrive à… »</td><td>A : « pour l'instant c'est bien ou votre offre a été envoyé »</td><td>Inchangé.</td></tr>
+</table></div>
+<h3>Les sept choix nouveaux</h3>
+<p class="muted petit">M1. « Un tiers » : réglé le 30.11 au soir, voir « Ils ont navigué ».</p>
+<p class="muted petit">M2. « Un silence qui coûte des contrats. » : réglé le 30.11 au soir, voir « Ils ont navigué ».</p>
+<p class="muted petit">M3. La 21e offre de Solo : réglé le 30.11 au soir, voir « Ils ont navigué ».</p>
+<p class="muted petit">M4. Les autres métiers : réglé le 30.11 au soir, voir « Ils ont navigué ».</p>
+<p class="muted petit">M5. L'aide aux abonnés : réglé le 30.11 au soir, voir « Ils ont navigué ».</p>
+<p class="muted petit">M6. Les prix barrés : repris en N2, avec l'avis des cinq artisans.</p>
+<p class="muted petit">M7. La « maquette de correction » : réglé le 30.11 au soir, voir « Ils ont navigué ».</p>
+
+<h2 id="veille" data-toc="La veille">Ce que font bien les pages d'abonnement, repris dans A et B</h2>
+<p>Ta demande du 30 : regarder fonio.ai et des sites du même genre, garder le positif, l'intégrer aux scénarios A et B. Six pages relevées écran par écran, accueil et tarifs, sur bureau et sur téléphone : fonio.ai ; Obat et Tolteck (devis d'artisans, France) ; Hero (artisans, Allemagne) ; Housecall Pro (artisans à domicile, États-Unis) ; bexio (PME, Suisse). Jobber renvoie une vérification anti-robot : je ne la contourne pas, Housecall Pro le remplace. Une analyse par site, 87 procédés relevés ; je reprends ceux que trois sites ou plus partagent, ou qui comblent un manque précis, après vérification sur la capture ou le texte. Fiches : <code>veille/*.md</code> du chantier.</p>
+<div class="alerte"><p><b>Obat vend déjà la dictée.</b> Son haut de page affiche « Devis vocal par IA : dictez, le devis s'écrit ». Sur sa page de tarifs : « Devis vocal IA, Option, 29 € HT / mois », en plus de chaque formule, et « 2 devis inclus » dans les trois colonnes du tableau. Obat revendique « Plus de 21 000 pros du bâtiment » et 4.9/5 sur 2 884 avis Google, avec des témoignages comme « je corrige vite fait en 15 mn […] alors qu'avant je le faisait en 2 jours ». Rien chez eux sur le calcul des surfaces, la QR-facture ou l'endroit où la voix est traitée. D'où « La dictée comprise » dans les tarifs de Dicta.</p></div>
+<div class="defile"><table>
+<tr><th>Ce qui revient</th><th>Vu chez</th><th>Dans A et B</th></tr>
+<tr><td><b>Trois coches sous le bouton d'essai</b></td><td>fonio, Obat, Housecall Pro</td><td>« Gratuit, sans compte », « 30 secondes suffisent », « Votre offre en PDF » : ta note du haut de page, mise en coches, l'une sous l'autre. « 30 secondes suffisent » remplace « 30 secondes de dictée », qui côtoyait « jusqu'à 30 minutes » (relecteur).</td></tr>
+<tr><td><b>Le vrai document, avec des données qui ont l'air vraies</b></td><td>Housecall Pro, Hero, Tolteck</td><td>Carte 2 : l'extrait de l'offre n° 1 (trois lignes et le total du PDF d'exemple). Le PDF réduit, essayé d'abord, était illisible (lettres de 5 px). La carte 1 cite la dictée entière qui produit ces trois lignes.</td></tr>
+<tr><td><b>« Tu vérifies et tu valides »</b></td><td>Hero</td><td>« Rien ne part sans votre accord. » (carte 2, et une question).</td></tr>
+<tr><td><b>Le prix ramené à l'unité</b></td><td>fonio</td><td>« Soit 2.20 francs l'offre, si vous en faites 20. » (Solo) ; 88 centimes (Équipe) ; à l'année 1.95 franc et 79 centimes.</td></tr>
+<tr><td><b>La suite de l'essai dite au prix</b></td><td>bexio, Housecall Pro</td><td>Chapô des tarifs : « Ensuite, vous choisissez une formule ou vous arrêtez. »</td></tr>
+<tr><td><b>Les objections d'achat en questions</b></td><td>fonio, bexio, Housecall Pro</td><td>« Vos questions, avant de commencer. » : sept questions, la première ouverte, réponses tirées de tes décisions.</td></tr>
+<tr><td><b>L'humain à portée de main</b></td><td>Tolteck, Obat, Hero, Housecall Pro</td><td>Encadré « Une autre question ? » à côté des questions ; ligne « Un appel de 15 minutes avec Xavier si vous êtes bloqué » dans toutes les formules (P4).</td></tr>
+<tr><td><b>Le témoignage avec un avant et un après</b></td><td>Obat, Housecall Pro, Hero</td><td>Le témoignage inventé prend cette forme, pour montrer ce qu'il faut demander aux vrais artisans (P1).</td></tr>
+<tr><td><b>La dictée comprise dans le prix</b></td><td>Obat la vend en option</td><td>« La dictée comprise, jusqu'à 30 minutes par dictée ».</td></tr>
+</table></div>
+<p><b>Pas repris :</b> note Google, nombre de clients, logos (Dicta n'en a pas de vrais : décision du 27.11 maintenue, P1) ; compte à rebours, promotions datées, fenêtre de discussion qui s'ouvre seule ; vidéo (à tourner, P2) ; garantie de remboursement (P3) ; la fiduciaire en alliée (bexio : Dicta n'a pas d'export pour elle, non vérifié) ; une entrée par métier (Housecall Pro, Hero : voir ta question sur les autres publics, dans ma réponse).</p>
+<div class="rang"><figure><img src="MAQUETTE-site-vente-img/sca-haut.jpg" alt="Scénario A, haut de page sur grand écran : sous le bouton « Dicter ma première offre », trois coches vertes : « Gratuit, sans compte », « 30 secondes suffisent », « Votre offre en PDF » ; menu : Du chantier à la signature, Faites le compte, Tarifs, Questions"><figcaption><b>Le haut de page</b> : trois coches sous le bouton, menu avec « Questions ».</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/sca-fil.jpg" alt="Scénario A, le fil : carte 1 avec la dictée entière et le 28 % ; carte 2 « Vous vérifiez, l'offre part » avec l'extrait de l'offre n° 1 (rebouchage et ponçage 30 m² 270.00, peinture des murs 30 m² 840.00, peinture des plafonds 20 m² 640.00, total 1'750.00) ; cartes 3 et 4 inchangées"><figcaption><b>Le fil</b> : l'extrait de l'offre dans la carte 2.</figcaption></figure></div>
+<div class="rang"><figure><img src="MAQUETTE-site-vente-img/sca-tarifs.jpg" alt="Tarifs : chapô « Toutes les fonctions, sans carte bancaire. Ensuite, vous choisissez une formule ou vous arrêtez. », « Soit 2.20 francs l'offre, si vous en faites 20. » sous Solo, « Soit 88 centimes l'offre, si vous en faites 100. » sous Équipe, témoignage avant / après marqué inventé, liste « Dans toutes les formules »"><figcaption><b>Les tarifs</b> : le prix à l'offre et la suite de l'essai.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/sca-questions.jpg" alt="« Vos questions, avant de commencer. » : sept questions repliables, la première ouverte ; à droite, l'encadré « Une autre question ? » avec le bouton « Réserver un appel »"><figcaption><b>Les questions</b>, avec l'appel à côté.</figcaption></figure></div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m-sca-haut.jpg" alt="Haut de page sur téléphone : les trois coches sous le bouton"><figcaption>Haut de page, téléphone.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-sca-questions.jpg" alt="Les questions sur téléphone, l'encadré de l'appel dessous"><figcaption>Questions, téléphone.</figcaption></figure></div>
+<p class="muted petit">Contrôles : A et B jouables au clic (calculette, quatre liens du menu, essai ouvert), aucune erreur JavaScript, aucun débordement à 390 px. Sondes : 0 défaut dans le fil, les gestes, les tarifs et les questions sur trois largeurs (un mot coupé dans l'extrait sur petit téléphone, corrigé) ; les 12 défauts restants sont ceux du haut de la page d'origine. Typographie : 0 faute. Relecteur : « Prêt » au troisième tour ; j'ai écarté trois de ses points avec leur raison (« 30 secondes » et « Toutes les fonctions » déjà validés par toi, « plafonds » fidèle au PDF), ses choix laissés sont dans P5.</p>
+<p class="muted petit">P1. Preuve par les clients : réglé le 30.11, voir « Cinq artisans ».</p>
+<p class="muted petit">P2. Une vidéo courte : réglé le 30.11, voir « Cinq artisans ».</p>
+<p class="muted petit">P3. Garantie de remboursement : réglé le 30.11, voir « Cinq artisans ».</p>
+<p class="muted petit">P4. L'appel promis dans toutes les formules : réglé le 30.11, voir « Cinq artisans ».</p>
+<p class="muted petit">P5. Les ajouts dans leur ensemble : réglé le 30.11 au soir, voir « La page A ».</p>
+
+<h2 id="scenarios" data-toc="Deux scénarios">Deux scénarios de lecture</h2>
+<div class="alerte"><p><b>Ce qui cloche avant de regarder.</b> L'argument de l'argent repose sur la relance, et la relance n'existe pas : le chantier relance est au gate visuel, rien n'est codé. Une page publique qui la décrit au présent avant sa mise en service promet une fonction absente. Les deux scénarios portent une note « Maquette : » à chaque endroit concerné ; c'est le choix S2. Et aucune étude ne mesure ce qu'une relance fait signer : la carte « Les offres sans réponse » calcule avec l'estimation du visiteur, pas avec un chiffre d'étude.</p></div>
+<p>D'où viennent les chiffres : le relevé du chantier relance (<code>RECHERCHE-chiffres.md</code>, deux passes, pages lues par des agents, sources citées mot pour mot). J'en garde deux pour une page publique, chacun avec sa source, son pays et son année. Le 16 % américain repose sur une quarantaine de réponses : je l'écarte. Rien de la liste « À ne pas citer ».</p>
+<div class="defile"><table>
+<tr><th>Chiffre sur la page</th><th>Ce qu'il mesure</th><th>Où</th></tr>
+<tr><td><b>28 %</b> des propriétaires attendent l'offre le jour même, ou sur place</td><td>ArcSite (éditeur de logiciel), sondage ResearchScape, plus de 1 000 propriétaires, États-Unis, fin 2021. Attente déclarée.</td><td>Étape « l'offre part »</td></tr>
+<tr><td><b>41 %</b> des adultes britanniques disent qu'un artisan les a laissés sans nouvelles</td><td>Opinium pour HomeServe, 2 000 adultes, Royaume-Uni, mars 2023. Le même sondage donne 38 % sur une base non publiée : je garde le 41 %, comme le chantier relance.</td><td>Étape « Dicta vous rappelle l'offre »</td></tr>
+<tr><td>Aucun chiffre</td><td>Le temps gagné par offre et ce qu'une relance fait signer ne sont mesurés nulle part : la calculette part d'un exemple et le dit.</td><td>« Faites le compte »</td></tr>
+</table></div>
+<h3>Scénario A : le fil d'une offre</h3>
+<p>Juste sous le haut de page, une offre suivie du mardi au jeudi d'après : dictée chez la cliente, envoyée depuis la camionnette, rappelée une semaine plus tard, acceptée et facturée. Chaque carte dit ce que l'artisan y gagne. Puis « Faites le compte » avec ses chiffres, « Comment dicter », et la suite de la page.</p>
+<div class="rang"><figure><img src="MAQUETTE-site-vente-img/sca-fil.jpg" alt="Scénario A, grand écran : « Une offre, du chantier à la signature. », quatre cartes numérotées : 1 « Vous dictez la visite » avec la dictée et le 28 % ; 2 « Vous vérifiez, l'offre part » avec l'extrait de l'offre ; 3 « Dicta vous rappelle l'offre » avec 41 % et la note de maquette ; 4 « Madame Rochat accepte » avec la pastille « Acceptée »"><figcaption><b>Le fil</b>, quatre cartes, chacune avec son gain.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/sca-gain.jpg" alt="Scénario A, « Faites le compte, avec vos chiffres. » : deux cartes, « Le temps » (offres par mois, temps gagné par offre, votre heure : 10 heures rendues par mois, 700 francs de votre temps) et « Les offres sans réponse, avec la relance » (montant moyen, offres sans réponse sur dix, signées après un rappel : 900 francs de travaux signés en plus, 7 offres par an), puis « Dicta Solo : 44 francs par mois. »"><figcaption><b>Le compte</b> : le temps et l'argent, séparés.</figcaption></figure></div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m-sca-fil.jpg" alt="Le fil sur téléphone : les quatre cartes l'une sous l'autre"><figcaption>Le fil, téléphone.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-sca-gain.jpg" alt="Le compte sur téléphone : les deux cartes l'une sous l'autre"><figcaption>Le compte, téléphone.</figcaption></figure></div>
+<h3>Scénario B : le calcul d'abord</h3>
+<p>Juste sous le haut de page, la question qui fâche : « Ce que vos offres vous coûtent. » Le visiteur règle ses chiffres, puis « Ce que fait Dicta, en trois gestes » répond, avec les deux chiffres d'étude. Puis « Comment dicter », et la suite.</p>
+<div class="rang"><figure><img src="MAQUETTE-site-vente-img/scb-gain.jpg" alt="Scénario B, « Ce que vos offres vous coûtent. » : la même calculette en deux cartes"><figcaption><b>Le calcul</b>, en premier.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/scb-gestes.jpg" alt="Scénario B, « Ce que fait Dicta, en trois gestes. » : trois cartes, dicter sur le chantier, l'offre part le jour même (28 %), Dicta vous rappelle l'offre (41 %, note de maquette)"><figcaption><b>Les trois gestes</b> qui répondent au calcul.</figcaption></figure></div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m-scb-gain.jpg" alt="Le calcul sur téléphone"><figcaption>Le calcul, téléphone.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-scb-gestes.jpg" alt="Les trois gestes sur téléphone"><figcaption>Les gestes, téléphone.</figcaption></figure></div>
+<h3>Ce qui change dans les deux</h3>
+<ul class="serre">
+<li><b>La calculette compte aussi l'argent.</b> Montant moyen d'une offre, offres sans réponse sur dix, et « signées après un rappel, sur dix sans réponse », que le visiteur estime. Avec l'exemple (20 offres, 1'500 francs, 3 sur 10, 1 sur 10) : 900 francs de travaux signés en plus par mois, 7 offres par an. Le temps et l'argent restent séparés : 700 francs de temps et 900 francs de chiffre d'affaires ne s'additionnent pas, ton relecteur l'a exigé.</li>
+<li><b>« Ce que Dicta fait pour vous »</b>, section d'origine de 258 mots que le juge trouvait longue, est masquée : le fil ou les trois gestes la remplacent (choix S4).</li>
+<li>Le menu du haut suit le scénario. L'essai, les tarifs et le rendez-vous sont ceux de la page actuelle.</li>
+</ul>
+<p class="muted petit">Contrôles : les deux scénarios jouables, calculette jouée au clic (montant, part sans réponse, estimation, offres : les résultats suivent, zéro donne « 0 francs »), liens du menu, essai ouvert, aucune erreur JavaScript, aucun débordement à 390 px. Sondes de contraste et de disposition : 0 défaut dans les sections nouvelles, sur trois largeurs ; les 12 défauts restants sont ceux du haut de la page d'origine. Relecteur : trois tours, « Prêt » pour A et B dès le deuxième.</p>
+<p class="muted petit">S1. Le scénario : réglé le 30.11 au soir, voir « La page A ».</p>
+<p class="muted petit">S2. La relance sur la page : réglé le 30.11, voir « Cinq artisans ».</p>
+<p class="muted petit">S3. Les chiffres d'étude : réglé le 30.11 au soir, voir « La page A ».</p>
+<p class="muted petit">S4. « Ce que Dicta fait pour vous » : réglé le 30.11 au soir, voir « La page A ».</p>
+<p class="muted petit">S5. Les trois retouches au choix : réglé le 30.11 au soir, voir « La page A ».</p>
+
+<h2 id="avis3" data-toc="Troisième passage">Tes sept réponses, et le troisième passage</h2>
+<div class="defile"><table>
+<tr><th>Choix</th><th>Ta réponse</th><th>Dans la page</th></tr>
+<tr><td><span class="etat ok">Réglé</span> C1, le compte en un clic</td><td>A, valider. « c'est bien, mais il faudra améliorer les textes. »</td><td>Validé. Textes resserrés par ton relecteur ; lesquels te gênent encore : choix D3.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> C2, une offre à ses prix</td><td>A, le prix se corrige dans l'offre d'essai, le compte garde ces prix</td><td>Chaque prix est un champ. La ligne dit « Votre prix. », le total suit. S'il a mis un prix, le compte s'annonce par « Gardez vos prix. »</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N1, la ligne du haut</td><td>B, « Gratuit, sans compte. »</td><td>« Gratuit, sans compte. 30 secondes de dictée, votre offre en PDF. »</td></tr>
+<tr><td><span class="etat ok">Réglé</span> C3, « catalogue de départ »</td><td>B, « prix d'exemple »</td><td>Sept endroits changés : conseil de « Comment dicter », tarifs, écran du métier, attente, offre, mention du prix dicté, courriel. « La ligne de votre catalogue » reste : elle parle du catalogue de l'artisan.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N3, les 50 premiers</td><td>A, les 50 premiers abonnés payants</td><td>Inchangé : c'est ce que dit la page.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> C4, la suite des essais</td><td>B, un troisième passage après C2</td><td>Fait : ci-dessous.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> L1, la relance</td><td>A, à la main, une personne à la fois, après avis juridique. « d'abord A puis peut etre B a voir »</td><td>Aucune case sous le champ. La loi est lue : section « Les adresses ».</td></tr>
+</table></div>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/e3-prix.jpg" alt="Écran de l'offre du maçon : chaque ligne a sa quantité et son prix dans un champ ; la première ligne porte 38.50 au lieu de 45.00 et la mention « Votre prix. » ; sous l'offre, « Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre. »"><figcaption><b>L'offre d'essai</b> : le prix de chaque ligne se corrige.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/e4-envoye-prix.jpg" alt="Écran après le courriel donné, pour celui qui a mis un prix : titre « Gardez vos prix. », « Votre compte gratuit reprend vos prix dans vos prochaines offres et vous donne 5 offres de plus. Sans carte bancaire. », bouton « Créer mon compte gratuit », « Un clic suffit : le compte s'ouvre avec cette adresse. Le mot de passe se choisit ensuite. », « Plus tard ? Le même bouton est dans le courriel de l'offre. »"><figcaption><b>Après le courriel</b>, s'il a mis un prix : le compte les garde.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/courriel-prix.jpg" alt="Le courriel reçu par celui qui a mis un prix : encadré « Gardez vos prix. », « Cette offre porte les prix que vous avez mis. Votre compte gratuit les reprend dans vos prochaines offres et vous donne 5 offres de plus. », bouton « Créer mon compte gratuit »"><figcaption><b>Le courriel</b>, dans la même version.</figcaption></figure>
+</div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m-e3-prix.jpg" alt="L'offre sur téléphone : la quantité avec ses boutons, puis le prix dans un champ sous la quantité, « Votre prix. » sous la première ligne, le total dans le pied"><figcaption>L'offre, téléphone.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-e4-envoye-prix.jpg" alt="Après le courriel sur téléphone : « Gardez vos prix. », le texte du compte, le bouton et les deux notes"><figcaption>Après le courriel, téléphone.</figcaption></figure></div>
+<p class="muted petit">Deux défauts corrigés en regardant les images : le champ écrivait « 38,50 » à côté de montants en « 385.00 », et sur téléphone l'invitation à corriger les prix était sous l'offre, hors de vue ; elle est passée au-dessus. Le PDF de la maquette reste l'exemple du métier : il ne reprend pas le prix tapé.</p>
+<h3>Le troisième passage, comparé au deuxième</h3>
+<p>Mêmes cent personnages, mêmes agents, même consigne à une phrase près (celle qui décrit les écrans). Deux cents réponses valides, aucune incohérente, aucune trace de tes messages dans les 200 transcriptions.</p>
+<div class="defile"><table class="etroit">
+<tr><th>Sur 100, 2e puis 3e passage</th><th class="n">Haiku</th><th class="n">Sonnet</th></tr>
+<tr><td>Touchent le bouton de la dictée</td><td class="n notes3">57 → <b>67</b></td><td class="n notes3">75 → <b>81</b></td></tr>
+<tr><td>Finissent la dictée</td><td class="n notes3">24 → <b>31</b></td><td class="n notes3">70 → <b>77</b></td></tr>
+<tr><td>Corrigent un prix</td><td class="n notes3">· → <b>18</b></td><td class="n notes3">· → <b>55</b></td></tr>
+<tr><td>Donnent leur courriel</td><td class="n notes3">0 → <b>0</b></td><td class="n notes3">26 → <b>42</b></td></tr>
+<tr><td>Créent le compte</td><td class="n notes3">0 → <b>0</b></td><td class="n notes3">2 → <b>0</b></td></tr>
+<tr><td>S'arrêtent à l'écran du courriel</td><td class="n notes3">17 → <b>21</b></td><td class="n notes3">41 → <b>29</b></td></tr>
+<tr><td>Frein « ce ne sont pas mes prix »</td><td class="n notes3">14 → <b>13</b></td><td class="n notes3">27 → <b>20</b></td></tr>
+<tr><td>Frein « aucune preuve que d'autres s'en servent »</td><td class="n notes3">11 → <b>8</b></td><td class="n notes3">7 → <b>15</b></td></tr>
+<tr><td>Frein « le prix de l'abonnement »</td><td class="n notes3">2 → <b>0</b></td><td class="n notes3">2 → <b>11</b></td></tr>
+<tr><td>Ne citent aucun texte obscur</td><td class="n notes3">48 → <b>70</b></td><td class="n notes3">17 → <b>73</b></td></tr>
+<tr><td>Envie de s'en servir, sur 10</td><td class="n notes3">3,3 → <b>3,3</b></td><td class="n notes3">4,1 → <b>4,3</b></td></tr>
+</table></div>
+<div class="alerte"><p><b>Ce que ces chiffres valent.</b> Les deux passages ont le même montage, donc ils se comparent. Je n'ai pas rejoué deux fois la même page : je ne connais pas le bruit d'un passage à l'autre. Un même personnage change de point d'arrêt dans 42 cas sur 100 chez Sonnet (28 vont plus loin, 14 moins loin). Le gain sur le courriel est donc probable, pas prouvé. Et ce sont des modèles : aucun artisan n'a vu la page.</p></div>
+<ul class="serre">
+<li><b>Plus d'adresses données chez Sonnet : 26 puis 42.</b> Les 42 sont tous parmi les 55 qui corrigent un prix. Corriger un prix et donner son adresse vont ensemble.</li>
+<li><b>Toujours aucun compte créé sur le moment : 0 sur 200.</b> Les 42 Sonnet qui donnent leur adresse disent pourquoi : aucun vrai client ne témoigne (13), « je dois tout retaper ligne par ligne » (13), le prix de l'abonnement pour leur volume (10). Et 23 des 42 ferment la page sur « je regarde ça ce soir ». Un agent ne revient pas le soir : ce que le bouton du courriel rapporte plus tard, ce test ne le mesure pas.</li>
+<li><b>Haiku ne donne jamais son courriel</b> : 0 sur 100 aux deux passages, 20 freins sur la demande d'adresse. Ce lot joue le visiteur le plus méfiant.</li>
+<li><b>« Prix d'exemple » passe mieux que « catalogue de départ »</b> : cité comme obscur 8 fois chez Sonnet (68 la veille) et 25 chez Haiku (45). Sept des huit mentions de Sonnet portent sur la ligne « Prix dicté 30.00, prix d'exemple 32.00 » : voir D1.</li>
+<li><b>« Gratuit, sans compte. »</b> est retourné contre la page par 21 Sonnet, contre 31 pour « sans inscription » : mieux, sans disparaître. La page demande toujours un courriel avant de montrer le PDF entier.</li>
+<li><b>Le témoignage inventé pèse plus</b> : 15 freins « aucune preuve » chez Sonnet, contre 7. Ceux qui vont plus loin butent sur lui.</li>
+<li><b>Le prix de l'abonnement arrive au moment du compte</b> : 10 Sonnet, à 3 offres par mois (« 44 francs pour trois offres ») ou à 35 (« il me faut Équipe à 88 »). Tu as tranché N4 : je le signale sans le rouvrir.</li>
+</ul>
+<p class="muted petit">Coût du troisième passage : 18,7 millions de tokens, de l'ordre de 25 à 35 dollars, non mesuré. Les trois passages : de l'ordre de 80 à 100 dollars.</p>
+<p class="muted petit">D1. Le prix dicté : réglé le 30.11, voir « Cinq artisans ».</p>
+<p class="muted petit">D2. La suite : réglé le 30.11, voir « Cinq artisans ».</p>
+<p class="muted petit">D3. Les textes du compte : réglé le 30.11 au soir, voir « La page A ».</p>
+<p class="muted petit">D4. « Votre offre arrive à… » : réglé le 30.11, voir « Cinq artisans ».</p>
+
+<h2 id="compte" data-toc="Le compte">Le compte gratuit en un clic (nuit du 28, validé le 29)</h2>
+<p>Ta demande : « fais une amélioration pour la création de du compte l'idée c'est que le tunnel de vente convertisse un max ». Et pour N2 : « il faut ajouter une manière de l'intégrer dans le mail et si possible une manière de pousser aussi a la création de compte si cela semble une bonne idée ». Au premier passage, personne ne remplissait le mot de passe demandé juste après le courriel.</p>
+<ul class="serre">
+<li><b>Plus aucun champ à cet écran.</b> « Créer mon compte gratuit » ouvre le compte avec l'adresse que le visiteur vient de donner. Le mot de passe (8 caractères, ta décision du 28) se choisit ensuite, par le courriel de confirmation.</li>
+<li><b>Le courriel qui apporte l'offre porte le même bouton</b>, sous le PDF, avec un lien pour réserver l'appel. C'est un seul courriel, celui que le visiteur a demandé.</li>
+<li><b>L'écran de l'offre annonçait le compte</b> par une note que le deuxième passage a lue comme une corvée ; elle est remplacée le 29 par les prix à corriger sur l'offre.</li>
+</ul>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/e4-envoye.jpg" alt="Écran après le courriel donné : « Votre offre arrive à luc@peinture-morel.example. », « Corriger l'adresse », titre « Mettez vos prix et votre logo. », « Votre compte gratuit reprend cette offre et vous en donne 5 de plus. Sans carte bancaire. », bouton « Créer mon compte gratuit », « Un clic suffit : le compte s'ouvre avec cette adresse. Le mot de passe se choisit ensuite. », « Plus tard ? Le même bouton est dans le courriel de l'offre. »"><figcaption><b>Après le courriel</b> : un bouton, aucun champ.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/courriel.jpg" alt="Le courriel reçu : objet « Votre offre pour Madame Girardin », de « Dicta, Xavier Freléchoz », « Voici votre offre pour Madame Girardin, en PDF. », la pièce jointe, un encadré « Mettez vos prix et votre logo. » avec le bouton « Créer mon compte gratuit », puis « Une question ? Réservez un appel de 15 minutes avec moi. » et la signature"><figcaption><b>Le courriel reçu</b>, avec le PDF, le même bouton et le lien de l'appel.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/e4-compte.jpg" alt="Écran du compte créé : « Votre compte est créé. Un courriel part à luc@peinture-morel.example pour confirmer votre adresse et choisir votre mot de passe. », « Il vous reste 5 offres gratuites. Ensuite : Solo, 44 francs par mois. », bouton « Ouvrir Dicta »"><figcaption><b>Le compte créé.</b> Le mot de passe vient par le courriel de confirmation.</figcaption></figure>
+</div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m-e4-envoye.jpg" alt="Le même écran sur téléphone : le bandeau vert, le titre, le bouton « Créer mon compte gratuit » et les deux notes"><figcaption>Après le courriel, téléphone.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-courriel.jpg" alt="Le courriel reçu sur téléphone : objet, pièce jointe, encadré du compte avec son bouton, lien de l'appel, signature"><figcaption>Le courriel reçu, téléphone.</figcaption></figure></div>
+<p class="muted petit">Textes relus par ton relecteur : quatre retouches appliquées mot pour mot, « Prêt » au second tour. Il laisse à ton choix : la signature « Dicta, Delémont » sans téléphone, et la répétition de « cette offre » dans le courriel. À construire dans l'application, hors maquette : un compte ouvert avant que l'adresse soit confirmée, le bouton du courriel qui mène au compte s'il existe déjà, l'adresse mal tapée.</p>
+
+<h2 id="avis2" data-toc="Deuxième passage">Les 200 avis, deuxième passage (nuit du 28) : à l'aveugle</h2>
+<p>Les mêmes cent personnages, joués une fois par Haiku et une fois par Sonnet, sur la page avec le compte en un clic et le courriel reçu. Deux cents réponses valides sur deux cents, aucune incohérente entre le point d'arrêt et les cases cochées.</p>
+<div class="alerte"><p><b>Ce passage est à l'aveugle, et c'est vérifié.</b> L'outil qui avait glissé ton message dans le contexte des agents n'a pas servi : je les ai lancés un par un, par des lanceurs intermédiaires. J'ai cherché dans les 200 transcriptions quatre traces de tes messages et deux traces des règles de mon poste : 0 sur 200. La même recherche sur le premier passage en trouve 200 sur 200.</p><p><b>Les deux passages ne se comparent pas ligne à ligne.</b> Le haut de la page n'a pas changé, et pourtant ceux qui touchent le bouton passent de 92 à 57 chez Haiku, de 88 à 75 chez Sonnet. Cette baisse vient du montage : au premier passage, les agents avaient lu tes réponses et les règles de mon poste. Trois choses ont changé à la fois : la page, ce que savent les agents, leur réglage. Ce qui se lit sans risque : les freins cités, et ce que font ceux qui arrivent à chaque écran. Ce ne sont toujours pas des taux de conversion.</p></div>
+<div class="defile"><table class="etroit">
+<tr><th>Sur 100, 1er puis 2e passage</th><th class="n">Haiku</th><th class="n">Sonnet</th></tr>
+<tr><td>Touchent le bouton de la dictée</td><td class="n notes3">92 → <b>57</b></td><td class="n notes3">88 → <b>75</b></td></tr>
+<tr><td>Finissent la dictée</td><td class="n notes3">55 → <b>24</b></td><td class="n notes3">82 → <b>70</b></td></tr>
+<tr><td>Donnent leur courriel</td><td class="n notes3">5 → <b>0</b></td><td class="n notes3">41 → <b>26</b></td></tr>
+<tr><td>Créent le compte</td><td class="n notes3">0 → <b>0</b></td><td class="n notes3">1 → <b>2</b></td></tr>
+<tr><td>Réservent un appel</td><td class="n notes3">0 → <b>0</b></td><td class="n notes3">0 → <b>0</b></td></tr>
+<tr><td>S'abonneraient dans le mois</td><td class="n notes3">0 → <b>0</b></td><td class="n notes3">0 → <b>0</b></td></tr>
+<tr><td>Frein « le mot de passe »</td><td class="n notes3">2 → <b>0</b></td><td class="n notes3">27 → <b>0</b></td></tr>
+<tr><td>Frein « on me demande mon courriel »</td><td class="n notes3">41 → <b>11</b></td><td class="n notes3">28 → <b>40</b></td></tr>
+<tr><td>Frein « ce ne sont pas mes prix »</td><td class="n notes3">12 → <b>14</b></td><td class="n notes3">23 → <b>27</b></td></tr>
+<tr><td>Trouvent le prix juste</td><td class="n notes3">82 → <b>66</b></td><td class="n notes3">70 → <b>70</b></td></tr>
+<tr><td>Envie de s'en servir, sur 10</td><td class="n notes3">3,5 → <b>3,3</b></td><td class="n notes3">4,7 → <b>4,1</b></td></tr>
+</table></div>
+<p class="muted petit">Les deux modèles s'accordent sur le point d'arrêt d'un même personnage dans 24 cas sur 100, sur le frein principal dans 19. Coût : 18,1 millions de tokens pour les 200 agents (Haiku 9,2 ; Sonnet 8,9), plus une douzaine de lanceurs et de pilotes, soit de l'ordre de 25 à 35 dollars, estimé avec des tarifs que je n'ai pas vérifiés. Durée : 25 minutes, la machine n'acceptant que 20 agents à la fois.</p>
+<h3>Ce que dit le passage à l'aveugle</h3>
+<ul class="serre">
+<li><b>Le compte en un clic lève le frein du mot de passe, et ne crée pas de comptes.</b> « Le mot de passe » : 27 freins chez Sonnet au premier passage, 0 au second. Comptes créés : 2 sur 100 chez Sonnet, les deux depuis le courriel, aucun par le bouton de la page ; 0 chez Haiku. Sur les 24 Sonnet qui donnent leur adresse et s'arrêtent, 22 disent la même chose : « les prix n'étaient pas les miens », puis « je regarderai plus tard ».</li>
+<li><b>L'offre d'essai n'est pas « la sienne », et c'est le premier frein de ceux qui vont au bout.</b> Mon annonce « Vous mettez les vôtres en créant votre compte gratuit » est lue comme une corvée de plus : « pour mettre mes prix il faut créer un compte ». Une part vient de la maquette et de ma consigne : les agents voient une offre d'exemple, pas leur dictée. En service, l'artisan dicte son chantier, et ses prix s'il les dit.</li>
+<li><b>« Gratuit, sans inscription » se retourne plus souvent contre la page.</b> Cité dans le frein par 31 Sonnet sur 100 (13 au premier passage), presque toujours à l'écran du courriel, où 41 s'arrêtent : « La page promet « Gratuit, sans inscription », puis réclame « Votre courriel » ». C'est aussi le premier déclic : 54 sur 100.</li>
+<li><b>« Catalogue de départ » est le mot le moins compris</b> : 68 sur 100 chez Sonnet (10 au premier passage), 45 chez Haiku. Ma note sous l'offre et le courriel le répètent : j'ai aggravé ce point.</li>
+<li><b>La phrase des 50 premiers passe.</b> Citée comme obscure 32 et 21 fois au premier passage, 0 et 4 au second.</li>
+<li><b>Parler à voix haute, micro qui part seul</b> : 46 freins chez Haiku, 18 chez Sonnet ; 26 personnages repartent pour cela sans rien toucher. Tu l'as tranché le 28 (trois touchers, dictée dès l'ouverture) : je le signale sans le rouvrir.</li>
+<li><b>Aucune preuve que d'autres s'en servent</b> : 11 chez Haiku, 7 chez Sonnet. Le témoignage d'exemple compte comme absent.</li>
+<li>Personne ne réserve d'appel et personne ne s'abonnerait dans le mois, dans aucun des deux lots.</li>
+</ul>
+
+<h2 id="avis200" data-toc="Premier passage">Les 200 avis, premier passage (28 au soir)</h2>
+<p>Cent personnages d'artisans romands (métier, âge, taille de l'entreprise, nombre d'offres, outil actuel, humeur, téléphone ou ordinateur), chacun joué une fois par Haiku et une fois par Sonnet. Chaque agent a ouvert les captures de son appareil et de son métier dans l'ordre d'un visiteur, et a dit où il s'arrêtait. Deux cents réponses sur deux cents, aucune incohérente entre le point d'arrêt et les cases cochées.</p>
+<div class="alerte"><p><b>Ces avis n'étaient pas à l'aveugle.</b> Je l'ai vérifié dans les transcriptions : l'outil a glissé ton dernier message dans le contexte des 200 agents, avec tes dix réponses et ta phrase « regarde la loi pozr savoir ce que je peux faire avec ces mails ». Vingt-quatre agents Haiku la mettent dans la bouche de leur artisan : « je regarde la loi d'abord ». Tous savaient donc que le propriétaire veut exploiter les adresses. Le frein « on me demande mon courriel » est gonflé d'autant.</p><p><b>Ce ne sont pas des taux de conversion.</b> Neuf personnages sur dix touchent le bouton de la dictée : aucune page de vente ne voit cela. Et les deux modèles ne s'accordent presque jamais sur le même personnage : même point d'arrêt dans 20 cas sur 100, même frein principal dans 14.</p></div>
+<div class="defile"><table class="etroit">
+<tr><th>Sur 100 personnages</th><th class="n">Haiku</th><th class="n">Sonnet</th></tr>
+<tr><td>Touchent le bouton de la dictée</td><td class="n">92</td><td class="n">88</td></tr>
+<tr><td>Finissent la dictée</td><td class="n">55</td><td class="n">82</td></tr>
+<tr><td>Donnent leur courriel</td><td class="n">5</td><td class="n">41</td></tr>
+<tr><td>Créent le compte</td><td class="n">0</td><td class="n">1</td></tr>
+<tr><td>Réservent un appel</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>S'abonneraient dans le mois</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Trouvent le prix juste</td><td class="n">82</td><td class="n">70</td></tr>
+<tr><td>Envie de s'en servir, sur 10</td><td class="n">3,5</td><td class="n">4,7</td></tr>
+</table></div>
+<p class="muted petit">Abonnement dans le mois, Haiku : 78 non, 22 ne savent pas. Sonnet : 79 ne savent pas, 15 non, 6 veulent un appel avant. Frein principal, Haiku : le courriel demandé 41, le micro qui part tout seul 29, des prix qui ne sont pas les siens 12, la gêne de parler à voix haute 9. Sonnet : le courriel demandé 28, le mot de passe 27, des prix qui ne sont pas les siens 23, la gêne de parler 6, le prix de l'abonnement 5. Coût : 12,2 millions de tokens en 7 minutes, soit de l'ordre de 20 à 40 dollars, non mesuré.</p>
+<h3>Ce qui revient dans les deux lots, donc ce que je retiens</h3>
+<ul class="serre">
+<li><b>Presque personne ne crée le compte : 0 et 1 sur 100.</b> C'est le seul point où les deux modèles sont d'accord 99 fois sur 100. Chez Sonnet, 40 donnent leur courriel et s'arrêtent là : « j'ai mon PDF, je m'arrête », « ils veulent déjà un mot de passe de plus ». Pour ton but (une adresse à rappeler), ce n'est pas une perte ; pour le compte, l'écran du mot de passe ne sert à rien à cet endroit.</li>
+<li><b>« Gratuit, sans inscription », puis un courriel et un mot de passe.</b> La ligne sous le bouton est le premier déclic chez Sonnet (71 sur 100), et 13 la retournent ensuite contre la page : « En haut c'était « Gratuit, sans inscription », et là on me demande « Choisissez un mot de passe » ». Ton relecteur l'avait déjà relevé.</li>
+<li><b>« Ce ne sont pas mes prix. »</b> 12 chez Haiku, 23 chez Sonnet : l'offre sort « aux prix du catalogue de départ ». Une part vient de la maquette, qui montre une offre d'exemple au lieu de la dictée du visiteur. L'autre part restera vraie en service.</li>
+<li><b>« Prix de lancement pour les 50 premiers abonnés » n'est pas compris</b> : cité comme phrase obscure 32 fois par Haiku, 21 par Sonnet. On ne sait pas s'il reste des places, ni ce que « tant que votre abonnement court » protège.</li>
+<li><b>« Catalogue de départ »</b> n'est pas compris : 46 fois chez Haiku, 10 chez Sonnet.</li>
+<li><b>Les petits volumes ne se retrouvent pas dans Solo.</b> Celui qui fait 3 à 5 offres par mois lit « 20 offres par mois » et « 44 francs », et la calculette part de 20 offres : 20 mentions chez Haiku, 17 chez Sonnet. Sur les 15 personnages à 3 offres, 10 disent non chez Sonnet.</li>
+<li><b>Parler à voix haute, micro qui part tout seul.</b> 38 freins chez Haiku, 8 chez Sonnet. Les artisans « sur un chantier » ou « en attendant un client » referment : « je ne vais pas me mettre à parler à mon téléphone devant les gars ».</li>
+<li><b>Les exemples sont tous de peinture</b>, et la liste des métiers n'a ni couvreur ni électricien : une douzaine de mentions dans chaque lot.</li>
+</ul>
+<p class="muted petit">Ce que je ne retiens pas : Sonnet dit 21 fois ne pas comprendre « régie ». Un artisan romand connaît le mot ; c'est le modèle qui l'ignore. Et l'appel : zéro réservation sur 200, mais aucun agent n'avait de question à poser.</p>
+<div class="defile"><table>
+<tr><th>Choix</th><th>Ta réponse</th><th>Dans la page</th></tr>
+<tr><td><span class="etat ok">Réglé</span> N1, « Gratuit, sans inscription »</td><td>A, garder</td><td>Inchangée. Reposée une fois plus haut, avec le chiffre du passage à l'aveugle.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N2, le compte après le courriel</td><td>Pas de réponse. « il faut ajouter une manière de l'intégrer dans le mail et si possible une manière de pousser aussi a la création de compte si cela semble une bonne idée »</td><td>Compte en un clic, bouton dans le courriel : section « Le compte », choix C1.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N3, les 50 premiers</td><td>B, deux phrases</td><td>« Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné. » La seconde phrase de mon option B, « Abonné, vous ne payez jamais plus. », se lisait aussi « vous ne payez plus jamais » : je l'ai remplacée, ton relecteur garde la nouvelle. Dis-le si tu tiens à l'ancienne.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N4, les petits volumes</td><td>A, rien de plus, Solo est l'entrée</td><td>Inchangé.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N5, refaire à l'aveugle</td><td>B, oui</td><td>Fait : section « Second passage ».</td></tr>
+<tr><td><span class="etat ok">Réglé</span> N6, TVA</td><td>A, « hors TVA » reste. « je suis en traoin de regarder l'administratif de la tva »</td><td>Inchangé. À confirmer quand ton administratif est réglé.</td></tr>
+</table></div>
+
+<h2 id="loi" data-toc="Les adresses">Ce que tu peux faire des adresses</h2>
+<p>Ta demande : « regarde la loi pozr savoir ce que je peux faire avec ces mails ». J'ai lu deux pages officielles, pas la loi elle-même ; ceci prépare la tâche juridique (Origin 463), il ne la remplace pas.</p>
+<div class="defile"><table>
+<tr><th>Ce que tu veux faire</th><th>Ce que disent les pages lues</th><th>Lecture prudente</th></tr>
+<tr><td>Envoyer l'offre demandée</td><td>Rien ne s'y oppose : c'est ce que le visiteur a demandé.</td><td><span class="etat ok">Permis</span></td></tr>
+<tr><td>Relancer en série par courriel (« votre offre vous attend », nouvelles de Dicta)</td><td>OFCOM : l'envoi automatisé de publicité n'est permis que si le destinataire y a « explicitement » consenti ; l'expéditeur doit être nommé ; chaque message offre un refus « facile » et « gratuit ».</td><td><span class="etat">Consentement à recueillir</span></td></tr>
+<tr><td>T'appuyer sur l'exception des clients existants</td><td>OFCOM : elle vaut pour une adresse donnée « lors d'un achat », et pour des produits « du même type ».</td><td><span class="etat">Non acquis</span> Un essai gratuit n'est pas un achat ; les pages n'en disent rien.</td></tr>
+<tr><td>Écrire toi-même, une fois, à une personne</td><td>Les pages visent l'envoi « automatisé » et « de masse ». Elles ne tranchent pas pour un courriel écrit à la main.</td><td><span class="etat">Non vérifié</span></td></tr>
+<tr><td>Dire au visiteur ce que tu feras de son adresse</td><td>La loi sur la protection des données (art. 19) demande d'informer au moment de la collecte : qui, pour quoi faire.</td><td><span class="etat">À faire</span> Un lien « Protection des données » près du champ.</td></tr>
+</table></div>
+<p class="muted petit">Sources : portail PME de la Confédération, « E-mails et newsletters pour capter le client » (kmu.admin.ch) ; Office fédéral de la communication, « When is mass sending allowed » (bakom.admin.ch). Le texte de la loi contre la concurrence déloyale (art. 3, al. 1, let. o) a été lu le 29 novembre sur Fedlex, voir plus bas.</p>
+<p>Ta question du 28 : « si je'nvoie les mails à la main c'est okay ? ». Ta réponse du 29 : à la main, une personne à la fois, après avis juridique. <b>J'ai lu le texte de la loi</b>, par le point de données de Fedlex (la page ordinaire ne s'ouvre pas à mes outils). Loi contre la concurrence déloyale, article 3, alinéa 1, lettre o, version en vigueur : agit de façon déloyale celui qui</p>
+<blockquote><p>« envoie ou fait envoyer, par voie de télécommunication, de la publicité de masse n'ayant aucun lien direct avec une information demandée et omet de requérir préalablement le consentement des clients, de mentionner correctement l'émetteur ou de les informer de leur droit à s'y opposer gratuitement et facilement; celui qui a obtenu les coordonnées de ses clients lors de la vente de marchandises, d'œuvres ou de prestations et leur a indiqué qu'ils pouvaient s'opposer à l'envoi de publicité de masse par voie de télécommunication n'agit pas de façon déloyale s'il leur adresse une telle publicité sans leur consentement, pour autant que cette publicité concerne des marchandises, œuvres et prestations propres analogues; »</p></blockquote>
+<ul class="serre">
+<li><b>Le texte vise la « publicité de masse »</b>, sans « lien direct avec une information demandée ». Un courriel que tu écris toi-même à une personne qui vient de demander son offre n'en a pas l'allure. Je lis un texte, je ne rends pas un avis : la limite entre « à la main » et « en série » se demande à un juriste (Origin 463).</li>
+<li><b>Le courriel qui apporte l'offre</b>, avec son bouton de compte, répond à une information demandée.</li>
+<li><b>L'exception des clients</b> suppose une vente. Un essai gratuit n'en est pas une.</li>
+<li><b>Dans tous les cas</b> : ton nom comme émetteur, et une ligne pour dire comment ne plus recevoir de message.</li>
+</ul>
+
+<h2 id="tour4" data-toc="Tes réponses">Tes réponses du quatrième tour, dans la page</h2>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/e4-v-e.jpg" alt="Écran du courriel : la feuille du PDF coupée au-dessus du total, titre « Où envoyer votre offre ? », deux raisons (le PDF complet de l'offre pour Madame Rochat ; ensuite, si vous voulez : 5 offres gratuites de plus, avec vos prix), champ du courriel, bouton « Recevoir mon offre », « Vous recevez votre offre en PDF à cette adresse. »"><figcaption><b>L'écran du courriel</b>, proposition E seule. La barre de maquette et les quatre autres propositions sont retirées.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/apres-tarifs.jpg" alt="Tarifs au mois : à côté du sélecteur, « Prix de lancement pour les 50 premiers abonnés : vous le gardez tant que votre abonnement court. » ; Solo 44 (55 barré), Équipe 88 (110 barré), 3 comptes, Sur mesure"><figcaption><b>Les tarifs.</b> Le prix de lancement des 50 premiers abonnés, à côté du sélecteur.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/apres-appel.jpg" alt="Section « Vous avez des questions ? » : « Réservez un appel : Xavier Freléchoz, qui développe Dicta à Delémont, vous appelle et y répond. », 15 minutes, par téléphone, et l'agenda"><figcaption><b>Le rendez-vous</b>, sous le titre que tu as demandé.</figcaption></figure>
+</div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m-e4-v-e.jpg" alt="L'écran du courriel sur téléphone : la feuille cadrée sur le titre de l'offre et ses lignes"><figcaption>L'écran du courriel, téléphone.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/e3-retiree.jpg" alt="Écran de l'offre après une quantité mise à zéro : la ligne a disparu, « Ligne retirée : Démolition de cloison non porteuse. » et le lien « Annuler »"><figcaption>Zéro retire la ligne ; « Annuler » la remet.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-e-limite.jpg" alt="Le message de plafond sur téléphone : « Vous avez dicté vos deux offres d'essai du jour. »"><figcaption>Le message de plafond, validé.</figcaption></figure></div>
+<div class="defile"><table>
+<tr><th>Choix</th><th>Ta réponse</th><th>Dans la page</th></tr>
+<tr><td><span class="etat ok">Réglé</span> E2, l'écran du courriel</td><td>E, celle du juge</td><td>Proposition E seule.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> E3, la phrase du courriel</td><td>« non je dis juste qu'il recoit son offre et ensuite regarde la loi pozr savoir ce que je peux faire avec ces mails »</td><td>« Vous recevez votre offre en PDF à cette adresse. » La loi : section du dessus.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> P1, le prix barré à l'année</td><td>A, 44 et 88 barrés à l'année ; « pour les 50 premiers ce sera le prix réduit »</td><td>Inchangé pour le prix barré. Les 50 premiers : à côté du sélecteur, voir N3.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> S2, le message de plafond</td><td>Valider</td><td>Inchangé.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> J2, le témoignage</td><td>B, garder le faux dans la maquette jusqu'au vrai</td><td>Inchangé, marqué « d'exemple ». Jamais en ligne.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> A3, l'appel</td><td>A, 15 minutes par téléphone ; « plutot une phrases du styles vous avez des questions... »</td><td>Titre « Vous avez des questions ? ».</td></tr>
+<tr><td><span class="etat ok">Réglé</span> G1, l'heure de régie</td><td>B, 70 francs</td><td>10 heures, 700 francs.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> V1, « Comment dicter »</td><td>A, la garder ainsi</td><td>Inchangé.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> Q1, la quantité à zéro</td><td>A, zéro retire la ligne de l'offre</td><td>La ligne part, « Ligne retirée » et « Annuler » s'affichent.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> Q2, le changement de formule</td><td>A, oui, il prend le prix de lancement de sa nouvelle formule</td><td>Pour la spécification.</td></tr>
+</table></div>
+<p class="muted petit">TVA : tu as répondu que « hors TVA » reste, et que tu regardes l'administratif. Ton relecteur note que « vous le gardez tant que vous restez abonné » t'engage aussi sur le prix si une TVA s'ajoute plus tard.</p>
+
+<h2 id="juge" data-toc="Le juge">Le juge : dix notes, quatre tours</h2>
+<p>Ta demande du 27 : « au moins 8 sur 10 à tous ». Celle du 28 : « refasse les tests pour voir si les notes s'améliore ». Le même agent Fable a rejoué la page une quatrième fois, sur grand écran et sur téléphone. <b>Neuf critères sur dix sont à 8 ou plus. « Envie d'acheter » est à 7,5</b> : il lui manque un témoignage vrai.</p>
+<div class="defile"><table>
+<tr><th>Critère</th><th class="n">Tours 1, 2, 3, 4</th><th>Ce qui reste</th></tr>
+<tr><td>1. Clarté de la promesse</td><td class="n notes3">6,5 → 8 → 8 → <b>8</b></td><td>Une preuve chiffrée ou un témoignage vrai pour viser 9.</td></tr>
+<tr><td>2. Facilité du premier clic</td><td class="n notes3">8 → 8,5 → 9 → <b>9</b></td><td>Rien à corriger dans la maquette.</td></tr>
+<tr><td>3. Engagement après le premier clic</td><td class="n notes3">7,5 → 8 → 8,5 → <b>8,5</b></td><td>Micro éteint dans la maquette : rien ne réagit à la voix.</td></tr>
+<tr><td>4. Peu de texte</td><td class="n notes3">6 → 7,5 → 8 → <b>8</b></td><td>« Ce que Dicta fait pour vous », section d'origine : 253 mots.</td></tr>
+<tr><td>5. Clarté et hiérarchie de chaque écran</td><td class="n notes3">6,5 → 7,5 → 8,5 → <b>9</b></td><td>Rien à corriger dans la maquette.</td></tr>
+<tr><td>6. Envie de laisser son courriel, puis de créer le compte</td><td class="n notes3">6 → 7 → 7,5 → <b>8</b></td><td>Un témoignage vrai repris près du champ : 8,5.</td></tr>
+<tr><td>7. Lisibilité des tarifs</td><td class="n notes3">7 → 8 → 8,5 → <b>8,5</b></td><td>Ses deux demandes du tour 4 sont faites depuis (prix barré, prix gardé à côté du sélecteur), non rejugées.</td></tr>
+<tr><td>8. Envie d'acheter</td><td class="n notes3">6 → 6,5 → 7 → <b>7,5</b></td><td><span class="etat">Sous 8</span> 8 avec un témoignage vrai ; 8,5 avec l'entreprise et un visage. Voir J2.</td></tr>
+<tr><td>9. Cohérence avec la page d'origine et finition</td><td class="n notes3">6,5 → 7,5 → 8 → <b>8,5</b></td><td>Trois étapes en haut de page, quatre dans la fenêtre : à toi.</td></tr>
+<tr><td>10. Impression haut de gamme</td><td class="n notes3">7 → 7,5 → 8 → <b>8</b></td><td>Les prix barrés des cartes plafonnent la note à 8, selon lui.</td></tr>
+</table></div>
+<p class="muted petit">Échelle du juge : 5 passable, 7 bon, 8 montrable à des clients, 9 niveau des meilleures pages. Ce sont les notes d'un modèle qui a joué une maquette au micro éteint : aucun artisan n'a vu la page. Coût estimé des quatre tours : 25 à 40 dollars, non mesuré.</p>
+<div class="alerte"><p><b>Après le tour 4, j'ai corrigé ses huit constats, et il ne les a pas rejugés</b> : « PDF complet » dit trois fois dans la proposition D, la feuille de D coupée sans ligne chiffrée sur téléphone, le faux bouton dans l'aperçu du courriel, le nom du témoin, le prix barré à l'année, le prix gardé relégué en petites lignes, la barre d'étapes de l'écran de plafond, l'invite du PDF posée sur le bas de la feuille. La proposition E est née de son rapport : elle n'a aucune note, et tu l'as retenue. Les changements du soir (70 francs, 50 premiers abonnés, titre du rendez-vous, ligne retirée) ne sont pas rejugés non plus.</p></div>
+<h3>Ce que tes réponses ont fait monter</h3>
+<ul class="serre">
+<li><b>Courriel, puis compte : 7,5 puis 8.</b> Le mot de passe de 8 caractères et la phrase chiffrée du courriel, ses deux demandes du tour 3.</li>
+<li><b>Envie d'acheter : 7 puis 7,5.</b> Les conditions de sortie (« Au mois, sans engagement. ») et le prix gardé. Le témoignage inventé ne compte pas : il le dit sans détour.</li>
+<li><b>Clarté des écrans : 8,5 puis 9. Finition : 8 puis 8,5.</b> Les quatre défauts de téléphone du tour 3, corrigés.</li>
+</ul>
+<h3>Ce que j'ai refusé au juge, sur les quatre tours</h3>
+<div class="defile"><table>
+<tr><th>Demande</th><th>Raison</th><th>Son verdict</th></tr>
+<tr><td>Faire apparaître les mots au fil de la dictée</td><td>Dicta transcrit après la dictée, pas pendant : la maquette promettrait une fonction absente.</td><td>La raison tient.</td></tr>
+<tr><td>« Dictée en 30 secondes. À la main : 30 minutes. », « 20 fois le prix de Dicta Solo »</td><td>Aucun temps gagné n'est mesuré dans le projet.</td><td>La raison tient.</td></tr>
+<tr><td>« hors TVA » à côté de chaque prix</td><td>Je ne sais pas si XtraDev est assujetti à la TVA. La mention reste sous les cartes.</td><td>À toi.</td></tr>
+<tr><td>Remonter le paragraphe de présentation sur téléphone, réduire « Ce que Dicta fait pour vous », retirer la carte « Dicta calcule », aligner trois ou quatre étapes</td><td>Sections d'origine, que tu as validées.</td><td>À toi.</td></tr>
+<tr><td>Retirer les notes « Maquette : »</td><td>Elles restent tant que le micro et l'envoi sont factices.</td><td>La raison tient.</td></tr>
+<tr><td>« Prêt à transférer à Madame Rochat », dans la proposition E</td><td>Ton relecteur refuse « prêt à envoyer » : les prix viennent du catalogue de départ.</td><td>Non discuté.</td></tr>
+</table></div>
+<p class="muted petit">Il signale encore deux points des sections d'origine : la vignette de PDF à filets verts de la démonstration du haut, et le rond de « Ce que fait Dicta », qui s'ouvre au clic mais pas au clavier.</p>
+
+<h2 id="dit" data-toc="Ce que tu as dit">Ce que tu as dit le 27, et où ça se trouve</h2>
+<p class="muted petit">Tes mots du 27 novembre. Ceux du 28 sont dans le tableau du quatrième tour.</p>
+<dl class="demande">
+<dt>« 44 francs, c'est le prix réduit […] tu peux partir du principe que c'est 55 francs »</dt><dd>Solo : 44 francs, 55 barré dans la carte. Le bandeau du haut dit « 5 offres gratuites, puis Solo à 44 francs par mois ». Le 55 reste provisoire.</dd>
+<dt>« le 88, c'est aussi […] le prix »</dt><dd>Lu comme le prix de lancement d'Équipe : j'ai barré 110, soit les mêmes 20 %. Confirmé le 28 novembre.</dd>
+<dt>« il clique dicter mon offre, ça doit ouvrir. Et […] il doit déjà commencer à dicter »</dt><dd>La fenêtre s'ouvre sur l'enregistreur, le chrono tourne aussitôt.</dd>
+<dt>« une trentaine de secondes », « limiter à 1 minute pour la démo »</dt><dd>Repère « 30 secondes suffisent » sur la jauge, arrêt automatique à 1:00.</dd>
+<dt>« pas forcément besoin de mettre un exemple »</dt><dd>J'avais mis une consigne sans exemple. Les deux avis qui ont joué la dictée demandent une phrase à lire : il y en a une, validée le 28 novembre.</dd>
+<dt>« Une fois qu'il a dicté son offre, on lui demande son métier et l'entreprise »</dt><dd>Écran 2, pendant que la transcription tourne.</dd>
+<dt>« un petit résumé de ce que la personne a dit […] pas trop long »</dt><dd>Encart « Vous avez dit », sept lignes au plus ; sur téléphone, deux lignes et « Tout lire ».</dd>
+<dt>« que le prix il change, ça fait boum boum »</dt><dd>Boutons plus et moins, total qui défile de l'ancien montant au nouveau. Sur téléphone, il reste collé au-dessus du bouton.</dd>
+<dt>« il faut vraiment que ce soit le PDF, pas en HTML […] pas téléchargeable […] ne pas complètement l'afficher »</dt><dd>Le PDF que produit l'application, montré jusqu'au-dessus du total. Le reste part par courriel.</dd>
+<dt>« recevoir cette offre par mail […] ensuite […] on crée votre compte gratuit »</dt><dd>Écran 4 : le courriel d'abord, le compte gratuit proposé juste après.</dd>
+<dt>« un endroit où je stocke […] les potentiels prospects pour les rappeler »</dt><dd>Cet endroit existe : la liste « Prospects » de l'administration, livrée le 24 novembre. Voir <a href="#suite">la suite du visiteur</a>.</dd>
+<dt>« éviter que les gens ils spamment le bouton et puis que ça coûte des sous »</dt><dd>Section <a href="#abus">Abus et coût</a> : une dictée d'essai coûte moins d'un demi-centime ; le risque est ailleurs.</dd>
+<dt>« en 2 clics il puisse créer son offre »</dt><dd>Trois touchers : « Dicter ma première offre », « J'ai fini », le métier. Validé le 28 novembre.</dd>
+<dt>« retravailles un petit peu le solo équipe sur mesure »</dt><dd>Trois cartes plus larges ; la gratuité est dans le titre de la section.</dd>
+<dt>« pour l'appel, il faut vraiment voir pour un truc online […] on peut aussi mettre le numéro, puis je rappelle »</dt><dd>Un agenda (jour, heure), et la voie « Être rappelé ».</dd>
+<dt>« payer […] annuellement […] on offre 10 de réduc […] avec un petit switch »</dt><dd>Sélecteur « Au mois / À l'année ». Lu d'abord comme 10 francs de moins par mois. Tu as tranché le 28 : 10 %, arrondi vers le bas, soit 39 et 79.</dd>
+<dt>« t'envoies un agent […] il teste et puis tu lances 2-3 agents Opus »</dt><dd>Fait : un testeur et trois avis, tous sur Opus. Résultats dans <a href="#avis">Les avis</a>.</dd>
+<dt>« C'est bien. »</dt><dd>Pris comme un accord sur la direction. Les choix ci-dessous restent ouverts tant que tu ne les as pas cochés ou dits.</dd>
+<dt>« ajouter dans le début un aspect qui compare vraiment le côté gain de temps […] c'est 40 francs mais en fait vous économisez X centaines de francs »</dt><dd>Une section sous le haut de page : « 44 francs par mois : moins qu'une heure de régie », et une calculette que l'artisan règle. Voir G1.</dd>
+<dt>« quand on crée le compte, il faut juste que ça nous demande de mettre un mot de passe. Et ensuite, ça envoie un mail de confirmation »</dt><dd>Fait : un seul champ, dix caractères au moins (la règle de l'application), puis la confirmation.</dd>
+<dt>« il doit afficher le mail auquel on a envoyé la chose »</dt><dd>L'adresse s'affiche après l'envoi de l'offre, avec « Corriger l'adresse », et de nouveau quand le compte est créé.</dd>
+<dt>« quand je clique sur la croix, si je reclique pour re-rentrer, je dois pouvoir retourner au dernier point »</dt><dd>La fenêtre rouvre sur le dernier écran, offre et changements gardés. Les boutons de la page deviennent « Reprendre mon offre », puis « Ouvrir Dicta » une fois le compte créé.</dd>
+<dt>« trouver une technique pour empêcher que on puisse faire trop de dictées. Mais ça, c'est un détail encore »</dt><dd>La technique est proposée dans <a href="#abus">Abus et coût</a>. Rien de plus tant que tu n'y viens pas.</dd>
+<dt>« itère avec un agent fable jusqu'à ce que tu donnes au moins 8 sur 10 à tous »</dt><dd>Quatre tours. Neuf critères sur dix à 8 ou plus ; « Envie d'acheter » reste à 7,5. Voir <a href="#juge">Le juge</a>.</dd>
+<dt>« Parce qu'ils étaient à 50 % », « bon lavage de cheveux »</dt><dd>Deux passages de ta dictée que je n'ai pas compris. Je n'en ai rien tiré.</dd>
+</dl>
+
+<h2 id="regle" data-toc="Tranché">Ce qui est tranché</h2>
+<p>Tes réponses du 27 novembre, reprises telles quelles. Celles du 28 sont dans le tableau du quatrième tour. Rien à cocher ici.</p>
+<div class="defile"><table>
+<tr><th>Sujet</th><th>Ta réponse</th><th>Dans la maquette</th></tr>
+<tr><td><span class="etat ok">Réglé</span> D1, la dictée de l'essai</td><td>« limiter à 1 minute pour la démo »</td><td>Vraie dictée visée, arrêt à 1:00. Dans la maquette, le micro reste éteint.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> Ordre des écrans</td><td>« il doit déjà commencer à dicter […] on lui demande son métier et l'entreprise. Ensuite, il voit apparaître le truc »</td><td>Dicter, Métier, Vérifier, Recevoir.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> D3, le compte</td><td>« recevoir cette offre par mail […] si vous souhaitez continuer […] on crée votre compte gratuit »</td><td>Le courriel, puis le compte gratuit. Le lien d'entrée est dans le courriel.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> Côté client</td><td>« il faut vraiment que ce soit le PDF, pas en HTML »</td><td>Le PDF de l'application, en aperçu verrouillé.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> T1, les noms</td><td>« solo équipe sur mesure, c'est bien »</td><td>Solo, Équipe, Sur mesure.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> T5, les tarifs</td><td>« Oui, j'ai changé les prix […] le prix ce sera ce prix-là »</td><td>44 pour 20 offres, 88 pour 100. Le roadmap attend T6 et T7 pour être mis à jour d'un seul geste.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> A1, l'appel</td><td>« un truc online […] on peut aussi mettre le numéro, puis je rappelle »</td><td>Agenda en ligne et demande de rappel.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> Le compte</td><td>« il faut juste que ça nous demande de mettre un mot de passe. Et ensuite, ça envoie un mail de confirmation […] il doit afficher le mail »</td><td>Un champ de mot de passe à la création, la confirmation par courriel, l'adresse affichée et corrigeable. Tes écrans de l'application demandent le mot de passe deux fois (ton choix du 18 novembre) : ici, une seule, avec l'œil pour le relire.</td></tr>
+<tr><td><span class="etat ok">Réglé</span> Fermer, puis revenir</td><td>« je dois pouvoir retourner au dernier point »</td><td>La fenêtre rouvre sur le dernier écran. Une dictée fermée avant « J'ai fini » repart de zéro. « Refaire la dictée » se trouve à l'écran 2. Dans la maquette, la reprise tient tant que la page reste ouverte.</td></tr>
+</table></div>
+
+<h2 id="haut" data-toc="Haut de page">Le haut de page</h2>
+<div class="mk-compare">
+<figure><img src="MAQUETTE-site-vente-img/avant-haut.jpg" alt="Haut de page actuel : bouton « Essayer Dicta », mention « Premier mois sans engagement »"><figcaption>Aujourd'hui : « Essayer Dicta » mène au formulaire du bas de page.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/apres-haut.jpg" alt="Haut de page proposé : bandeau « 5 offres gratuites, puis Solo à 44 francs par mois », bouton « Dicter ma première offre » avec le micro, mention « Gratuit, sans inscription. 30 secondes de dictée, votre offre en PDF. », lien « Ou réservez un appel avec Xavier »"><figcaption>Proposé : le bandeau de la gratuité et du prix, le bouton qui ouvre la dictée, le lien du rendez-vous.</figcaption></figure>
+</div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m-apres-haut.jpg" alt="Haut de page proposé sur téléphone : le bouton « Dicter ma première offre » sous le titre, « Se connecter » dans la bande"><figcaption>Téléphone : le bouton est visible, « Se connecter » est monté dans la bande.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-barre.jpg" alt="Plus bas dans la page sur téléphone : la barre du bas porte un seul bouton, « Dicter ma première offre »"><figcaption>Plus bas dans la page : la barre du bas, un seul bouton.</figcaption></figure></div>
+
+<h2 id="gain" data-toc="Gain de temps">Le gain de temps, sous le haut de page</h2>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/apres-gain.jpg" alt="Section « 44 francs par mois : moins qu'une heure de régie » : à droite, une calculette avec trois réglages (20 offres par mois, 30 minutes gagnées par offre, 70 francs de l'heure) et son résultat, 10 heures gagnées par mois, 700 francs de votre temps, Dicta Solo : 44 francs par mois"><figcaption>Trois réglages, un résultat. Au-delà de 20 offres, la dernière ligne devient « Au-delà de 20 offres : Dicta Équipe, 88 francs par mois. »</figcaption></figure>
+</div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m-apres-gain.jpg" alt="La même section sur téléphone : les trois réglages l'un sous l'autre, le résultat dessous"><figcaption>Sur téléphone.</figcaption></figure></div>
+<div class="carte"><p><b>Pourquoi une calculette et pas une phrase.</b> Tu veux écrire « vous économisez X centaines de francs ». Aucun document du projet ne mesure le temps gagné par offre : ni l'entretien avec Luigi, ni les bancs. Ta stratégie (<code>docs/strategie/usp.md</code>) dit l'inverse des concurrents : publier « un chiffre mesuré ». La page laisse donc l'artisan mettre ses chiffres, et n'affirme que ce qui se vérifie : 44 francs, c'est moins qu'une heure de régie (80 à 105 francs dans tes catalogues de départ).</p><p><b>Ce que donne l'exemple.</b> 20 offres, 30 minutes gagnées chacune, 70 francs de l'heure : 10 heures, 700 francs. Avec 5 offres et 5 minutes, la calculette affiche 29 francs, soit moins que le prix de Dicta : elle ne triche pas.</p></div>
+
+<h2 id="essai" data-toc="L'essai">L'essai : dicter, métier, vérifier, recevoir</h2>
+<p><a class="ouvrir second" href="MAQUETTE-site-vente-page.html?essai=dicter" target="_blank" rel="noopener">Jouer l'essai</a><a class="ouvrir second" href="MAQUETTE-site-vente-page.html?essai=offre&amp;metier=sanitaire" target="_blank" rel="noopener">L'offre d'un sanitaire</a><a class="ouvrir second" href="MAQUETTE-site-vente-page.html?essai=pdf&amp;metier=macon" target="_blank" rel="noopener">Le PDF d'un maçon</a></p>
+
+<h3>Écran 1 : la dictée part à l'ouverture</h3>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/e1-dicter.jpg" alt="Fenêtre d'essai, écran 1 : tout le corps en anthracite, « Dictez votre offre. », une phrase d'exemple, chrono 0:03, onde, jauge d'une minute avec le repère « 30 secondes suffisent », bouton « J'ai fini », lien « Recommencer »"><figcaption>Tout le corps passe à l'anthracite. Un seul geste possible : parler, puis « J'ai fini ». La jauge va jusqu'à 1:00 et s'arrête seule.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/m-e1-dicter.jpg" alt="Écran 1 sur téléphone : l'enregistreur occupe tout l'écran, « J'ai fini » sur toute la largeur, en bas"><figcaption>Sur téléphone : le bouton est sous le pouce.</figcaption></figure>
+</div>
+<p class="muted petit">En service, le navigateur demande l'autorisation du micro au premier clic : un toucher de plus, la première fois seulement. La maquette joue cet instant une seconde (« Autorisez le micro »). L'écran « micro refusé » reste à dessiner.</p>
+
+<h3>Écran 2 : l'entreprise et le métier, pendant la transcription</h3>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/e2-metier.jpg" alt="Écran 2 juste après « J'ai fini » : « Dicta transcrit votre dictée, 4 secondes reçues », champ « Votre entreprise (facultatif) », neuf métiers"><figcaption>La transcription tourne en haut. Les neuf métiers sont ceux du catalogue de départ de l'application.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/e2-metier-ok.jpg" alt="Écran 2 deux secondes plus tard : « Dictée transcrite », les premiers mots de la dictée, entreprise saisie"><figcaption>Choisir le métier lance l'offre, sans autre bouton. « Refaire la dictée » est à droite du témoin.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/e2-attente.jpg" alt="Attente : « Dicta rédige votre offre », deux étapes cochées l'une après l'autre"><figcaption>L'attente, deux secondes dans la maquette.</figcaption></figure>
+</div>
+
+<h3>Écran 3 : l'offre, que l'on corrige</h3>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/e3-offre.jpg" alt="Écran 3 à l'arrivée : l'offre du salon, trois lignes avec boutons moins et plus, prix dicté 26.00 contre catalogue 28.00, total CHF 1'750.00, encart « Vous avez dit »"><figcaption>À l'arrivée : l'entreprise en tête, les lignes, le calcul « 3 × 10 m² », le prix dicté à confirmer, et ce que le visiteur a dit.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/e3-change.jpg" alt="Écran 3 après « Prendre 26.00 » et quatre touchers sur plus : total CHF 1'818.00"><figcaption>Après « Prendre 26.00 » et quatre « plus » au plafond : le total défile jusqu'au nouveau montant.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/e3-sanitaire.jpg" alt="Écran 3 pour un sanitaire : démontage, WC suspendu, lavabo et meuble, mitigeurs, total CHF 1'490.00"><figcaption>Le même écran pour un sanitaire.</figcaption></figure>
+</div>
+
+<h3>Écran 4 : le vrai PDF en aperçu, le courriel, puis le compte</h3>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/e4-pdf.jpg" alt="Écran 4 : le haut du PDF de Peinture Morel Sàrl sur une feuille, jusqu'aux lignes, mention « Total, conditions et signature : dans le PDF complet », formulaire « Recevez le PDF complet. »"><figcaption>L'écran du courriel retenu (proposition E) : le PDF coupé au-dessus du total, deux raisons, un champ, un bouton.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/e4-envoye.jpg" alt="Écran 4 après le courriel : « Votre offre arrive à luc@peinture-morel.example », lien « Corriger l'adresse », « Mettez vos prix et votre logo. », champ « Choisissez un mot de passe », bouton « Créer mon compte gratuit »"><figcaption>Le courriel donné : l'adresse s'affiche et se corrige. Le compte se crée avec un mot de passe.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/e4-compte.jpg" alt="Écran 4, compte créé : « Votre compte est créé. Un courriel de confirmation part à luc@peinture-morel.example. », « Il vous reste 5 offres gratuites », bouton « Ouvrir Dicta », lien vers le rendez-vous"><figcaption>Le compte créé : l'adresse de la confirmation, ce qui reste de gratuit, le prix ensuite, et « Ouvrir Dicta ».</figcaption></figure>
+</div>
+<div class="tels">
+<figure><img src="MAQUETTE-site-vente-img/m-e2-metier-ok.jpg" alt="Écran 2 sur téléphone : neuf métiers sur deux colonnes"><figcaption>Téléphone, écran 2.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/m-e3-change.jpg" alt="Écran 3 sur téléphone : le total CHF 1'818.00 dans le pied collant, au-dessus du bouton « Voir mon offre en PDF »"><figcaption>Écran 3 : le total reste sous le pouce.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/m-e4-pdf.jpg" alt="Écran 4 sur téléphone : aperçu du PDF avec la pastille « Toucher pour agrandir », puis le courriel et le bouton « Recevoir mon offre »"><figcaption>Écran 4 : un toucher agrandit le PDF ; le bouton reste à l'écran sans défiler.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/m-e4-envoye.jpg" alt="Écran 4 sur téléphone après le courriel : l'aperçu replié en « PDF complet envoyé. », le mot de passe et son bouton à l'écran"><figcaption>Après le courriel : l'aperçu se replie.</figcaption></figure>
+</div>
+<h3>Fermer, puis revenir</h3>
+<div class="rang"><figure><img src="MAQUETTE-site-vente-img/reprise-haut.jpg" alt="Le haut de page après avoir fermé la fenêtre avec une offre en cours : les deux boutons disent « Reprendre mon offre »"><figcaption>La fenêtre fermée avec une offre en cours : les boutons deviennent « Reprendre mon offre », et rouvrent le dernier écran.</figcaption></figure></div>
+<p class="muted petit">Limite de la maquette : l'aperçu est une image préparée par métier (prix du catalogue, ou prix dicté si tu as touché « Prendre »). Il ne reprend ni le nom d'entreprise tapé, ni une quantité changée. En service, le serveur rend le PDF du visiteur.</p>
+
+<h2 id="pdf" data-toc="Les vrais PDF">Les PDF sont ceux de l'application</h2>
+<p>Dix-huit PDF produits par le code du dépôt (gabarits, dompdf) : neuf métiers, au prix du catalogue et au prix dicté. Chaque métier prend le modèle que l'application lui propose déjà, dans la teinte anthracite (l'une des six de l'application) : le juge trouvait le bleu étranger à la page. Avant de les produire, le script compare chaque ligne au catalogue de départ : désignation, unité, catégorie, prix.</p>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/pdf-neuf-modeles.jpg" alt="Les neuf PDF d'exemple côte à côte : peintre (modèle Marge), plâtrier (Chantier), carreleur (Sobre), maçon (Bandeau), sanitaire (Technique), menuisier (Atelier), poseur de sols (Moderne), paysagiste (Épuré), autre métier (Sobre)"><figcaption><b>Neuf métiers, huit modèles.</b> Haut de chaque page.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/pdf-entier-peintre.jpg" alt="Le PDF entier du peintre : en-tête Peinture Morel Sàrl, offre n° 1, Peinture du salon, trois lignes, total TTC CHF 1'891.75, conditions, signature"><figcaption><b>La page entière du peintre</b>, telle qu'elle partirait par courriel : total TTC CHF&nbsp;1'891.75.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/e4-macon.jpg" alt="Écran 4 pour un maçon : aperçu du PDF au modèle Bandeau, en-tête anthracite"><figcaption><b>Dans la fenêtre</b>, pour un maçon : le modèle « Bandeau ».</figcaption></figure>
+</div>
+<div class="carte"><p><b>« Pas téléchargeable ».</b> En service, le serveur n'envoie au navigateur qu'une image du haut de la page : le fichier PDF ne quitte pas le serveur avant le courriel. Dans la maquette, l'image s'arrête déjà au-dessus du total. Une capture d'écran reste possible ; elle donne un document sans total ni signature. J'avais posé un filigrane « Aperçu » : les trois avis le jugent de trop, je l'ai retiré.</p><p><b>Un en-tête plus pauvre en essai.</b> Les exemples portent une adresse, un téléphone et un numéro IDE inventés. Le visiteur, lui, n'aura donné que le nom de son entreprise : son PDF d'essai aura un en-tête d'une ligne. Le logo et l'adresse viennent avec le compte, ce qui donne une raison de le créer.</p></div>
+
+<h2 id="abus" data-toc="Abus et coût">Abus et coût de l'essai sans compte</h2>
+<p>Ta crainte : quelqu'un martèle le bouton et la facture d'IA monte. D'après les mesures du 17 novembre, l'argent est le petit risque.</p>
+<div class="defile"><table>
+<tr><th>Poste, pour une dictée d'une minute</th><th class="n">Coût</th><th>D'où vient le chiffre</th></tr>
+<tr><td>Transcription</td><td class="n">0,03 à 0,07 ct</td><td>CHF 0.006 la minute de calcul, 3 à 7 secondes de calcul pour 60 secondes d'audio.</td></tr>
+<tr><td>Extraction et rangement par pièce</td><td class="n">moins de 0,4 ct</td><td>0,9 ct mesuré avec un catalogue de 500 produits ; le catalogue de départ en compte 12.</td></tr>
+<tr><td><b>Une dictée d'essai</b></td><td class="n"><b>moins de 0,5 ct</b></td><td>Estimé à partir de <code>26-couts-ia/PROFILS-USAGE.md</code>. Non mesuré sur ce cas.</td></tr>
+<tr><td>1 000 dictées d'essai</td><td class="n">moins de CHF 5.00</td><td></td></tr>
+</table></div>
+<p>Les vrais risques : la file de transcription d'Infomaniak, que les abonnés partagent avec les visiteurs (elle s'est bouchée deux heures le 25 novembre, et l'attente mesurée le 17 allait de 47 à 301 secondes pour le même fichier) ; le serveur (40 processus PHP) ; une liste de prospects pleine de faux courriels.</p>
+<div class="defile"><table>
+<tr><th>Frein</th><th>Ce qu'il fait</th><th>État dans le code</th></tr>
+<tr><td>Une minute au plus, au serveur aussi</td><td>Le chrono du navigateur ne suffit pas : le serveur refuse un fichier plus long.</td><td><span class="etat">À adapter</span> La durée maximale existe (<code>DUREE_MAX_SECONDES</code>, 30 minutes) ; il en faut une pour l'essai.</td></tr>
+<tr><td>Trop court ou muet : refusé avant l'IA</td><td>Moins de 3 secondes, ou aucun son : pas d'appel à la transcription.</td><td><span class="etat">À faire</span></td></tr>
+<tr><td>Deux dictées d'essai par navigateur et par jour</td><td>Comptées au choix du métier : un faux clic ne consomme rien. La troisième s'arrête sur un message qui mène au courriel et au compte gratuit.</td><td><span class="etat ok">Dans la maquette</span> Le message. Le jeton côté serveur reste à faire.</td></tr>
+<tr><td>Trois par adresse et par jour</td><td>L'adresse est gardée hachée, avec un sel qui change chaque jour.</td><td><span class="etat">À faire</span></td></tr>
+<tr><td>Un plafond du jour pour tout le site</td><td>300 dictées d'essai par jour : CHF 1.50 par jour au pire. Au-delà, le courriel est demandé avant la dictée.</td><td><span class="etat">À faire</span> Même idée que le plafond quotidien des comptes de démonstration.</td></tr>
+<tr><td>Les abonnés d'abord</td><td>Les dictées d'essai passent après celles des comptes payants dans la file de Dicta.</td><td><span class="etat">À faire</span></td></tr>
+<tr><td>Bouton verrouillé pendant le traitement</td><td>Un double toucher ne lance rien deux fois.</td><td><span class="etat ok">Dans la maquette</span> « J'ai fini » et les métiers ignorent un toucher dans la demi-seconde qui suit l'arrivée de l'écran.</td></tr>
+</table></div>
+<p class="muted petit">Écarté : un captcha (reCAPTCHA, hCaptcha, Turnstile). Ce sont des services américains, contraires à « tout est en Suisse », et un obstacle de plus avant la dictée.</p>
+
+<h2 id="suite" data-toc="Le prospect">Ce que devient un visiteur</h2>
+<p>Tu veux « un endroit où stocker les prospects pour les rappeler ». L'administration a déjà sa liste « Prospects » et sa liste « À rappeler » (chantier du 24 novembre). L'essai n'aurait qu'à y écrire.</p>
+<div class="defile"><table>
+<tr><th>Moment</th><th>Ce qui se passe</th><th>État</th></tr>
+<tr><td>Il dicte et voit son offre</td><td>Rien n'est gardé à son nom. La dictée compte pour les plafonds.</td><td><span class="etat">À faire</span></td></tr>
+<tr><td>Il donne son courriel</td><td>Une fiche de prospect : courriel, métier, entreprise, date, offre dictée. Le courriel part avec le PDF et le bouton du compte.</td><td><span class="etat">À faire</span> La liste des prospects existe.</td></tr>
+<tr><td>Il crée son compte gratuit</td><td>Le prospect devient un compte : son offre dedans, 5 offres de plus, le catalogue de départ de son métier.</td><td><span class="etat">À adapter</span> Le compte d'essai à nombre d'offres fixe existe (<code>PlafondEssai</code>) ; l'ouverture par le visiteur manque (Origin 465).</td></tr>
+<tr><td>Trois jours sans compte</td><td>Un courriel : « Votre offre vous attend. »</td><td><span class="etat">À faire</span> Selon ta réponse à E3.</td></tr>
+<tr><td>Quatrième offre</td><td>Dans l'application : « Il vous reste 1 offre. »</td><td><span class="etat">À adapter</span> La jauge existe.</td></tr>
+<tr><td>Cinquième offre</td><td>Les formules, dans l'application et par courriel.</td><td><span class="etat">À faire</span> Le paiement manque (Origin 469).</td></tr>
+<tr><td>Il réserve un appel</td><td>Une ligne dans « À rappeler », avec son numéro.</td><td><span class="etat">À adapter</span> « Demander un appel » existe pour les comptes connectés.</td></tr>
+</table></div>
+<p class="muted petit">Les courriels de cette suite ne sont pas écrits. Ils passeront par la relecture XtraDev.</p>
+
+<h2 id="dicter" data-toc="Comment dicter">La section « Comment dicter »</h2>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/apres-dicter.jpg" alt="Section « Décrivez les travaux comme à un collègue » : trois phrases dictées et ce que Dicta écrit, une ligne de conseil, bouton « Dicter ma première offre »"><figcaption>Réduite deux fois : trois phrases au lieu de cinq, puis une ligne de conseil au lieu de trois (juge). Depuis le 28, chaque phrase ouvre la dictée au clic.</figcaption></figure>
+</div>
+
+<h2 id="tarifs" data-toc="Tarifs">Les tarifs</h2>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/apres-tarifs.jpg" alt="Tarifs au mois : titre « Vos 5 premières offres sont gratuites », « Toutes les fonctions, sans carte bancaire », sélecteur sur « Au mois », Solo 44 francs (55 barré) pour 20 offres, Équipe 88 francs (110 barré) pour 100 offres, Sur mesure « Parlons-en »"><figcaption><b>Au mois.</b> La gratuité dans le titre, le prix gardé à côté du sélecteur, trois cartes. Sous les cartes, le témoignage d'exemple et quatre mentions communes.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/apres-tarifs-an.jpg" alt="Tarifs à l'année : Solo 39 francs par mois, 44 barré, « 468 francs par an, soit 60 francs de moins qu'en payant au mois. » ; Équipe 79 francs par mois, 88 barré, « 948 francs par an, soit 108 francs de moins qu'en payant au mois. »"><figcaption><b>À l'année.</b> 39 et 79 francs par mois, le prix au mois barré, la remise dite en francs.</figcaption></figure>
+</div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m-apres-tarifs-an.jpg" alt="Tarifs à l'année sur téléphone : les trois cartes l'une sous l'autre"><figcaption>Téléphone, à l'année.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/fonio-prix.jpg" alt="Prix de fonio.ai : sélecteur de paiement, prix barrés, mention « Save CHF 20 »"><figcaption>Chez fonio.ai : l'économie s'affiche en francs.</figcaption></figure></div>
+
+<h3>Ce que ces tarifs remplacent</h3>
+<div class="defile"><table>
+<tr><th>Sujet</th><th>Roadmap du 17 et du 23 novembre</th><th>Maintenant</th><th class="n">Écart</th></tr>
+<tr><td>Formule de base</td><td>CHF 44.90 pour 50 offres</td><td>44 francs pour 20 offres (55 hors lancement)</td><td class="n">30 offres de moins</td></tr>
+<tr><td>Prix d'une offre, Solo</td><td class="n">90 ct</td><td class="n">220 ct</td><td class="n">+ 130 ct, + 145 %</td></tr>
+<tr><td>Prix d'une offre, Équipe</td><td class="n">90 ct</td><td class="n">88 ct</td><td class="n">− 2 ct, − 2 %</td></tr>
+<tr><td>L'artisan qui fait 21 à 50 offres par mois</td><td class="n">CHF 44.90</td><td class="n">88 francs (Équipe)</td><td class="n">+ 43.10, + 96 %</td></tr>
+<tr><td>Essai</td><td>20 offres, compte ouvert par XtraDev</td><td>L'offre dictée sur le site et 5 de plus, compte ouvert par le visiteur</td><td class="n">14 offres de moins</td></tr>
+<tr><td>Premier mois</td><td>« Premier mois sans engagement »</td><td>Supprimé</td><td></td></tr>
+<tr><td>Paiement à l'année</td><td>Un mois offert (document du 17 novembre)</td><td>10 %, arrondi vers le bas : 39 et 79 francs par mois (décidé le 28)</td><td></td></tr>
+<tr><td>Mois gratuit après une démonstration, et par le parrainage</td><td>Codé pour la démonstration (50 offres)</td><td>Non traité : à revoir avec ces tarifs</td><td></td></tr>
+</table></div>
+<p class="muted petit">Rappel du roadmap (18 novembre) : trois concurrents romands sont déjà en ligne sous CHF 39.</p>
+
+<h3>Ce que ça coûte et ce qui reste</h3>
+<div class="defile"><table>
+<tr><th>Formule</th><th class="n">Prix par mois</th><th class="n">IA, client type</th><th class="n">IA, au pire</th><th class="n">Frais de carte</th><th class="n">Reste, au pire</th></tr>
+<tr><td>Gratuit, l'offre du site et 5 de plus</td><td class="n">0.00</td><td class="n">36 ct</td><td class="n">97 ct</td><td class="n">0</td><td class="n">97 ct de coût par compte</td></tr>
+<tr><td>Solo, au mois</td><td class="n">44.00</td><td class="n">1.20</td><td class="n">3.24</td><td class="n">0.96</td><td class="n">39.80</td></tr>
+<tr><td>Solo, à l'année (468 par an)</td><td class="n">39.00</td><td class="n">1.20</td><td class="n">3.24</td><td class="n">0.71</td><td class="n">35.05</td></tr>
+<tr><td>Équipe, au mois</td><td class="n">88.00</td><td class="n">6.00</td><td class="n">16.20</td><td class="n">1.75</td><td class="n">70.05</td></tr>
+<tr><td>Équipe, à l'année (948 par an)</td><td class="n">79.00</td><td class="n">6.00</td><td class="n">16.20</td><td class="n">1.42</td><td class="n">61.38</td></tr>
+</table></div>
+<p class="muted petit">En francs hors TVA, sauf mention. IA : 6 ct par offre pour un client type, 16,2 ct au pire (offre de 30 minutes, 200 postes), quota entièrement utilisé, d'après <code>26-couts-ia/OFFRES-ABONNEMENT.md</code> du 17 novembre. Frais de carte : 1,65 % du montant TVA comprise, plus 18 ct par paiement (Payrexx Standard, lu le 23 novembre, non confirmé par l'appel) ; à l'année, un seul paiement, ramené au mois. Hors abonnement Payrexx de CHF 19 par mois et hors coûts fixes.</p>
+
+<h2 id="appel" data-toc="Rendez-vous">Le rendez-vous avec Xavier</h2>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/apres-appel.jpg" alt="Section « Vous avez des questions ? » : texte, « 15 minutes, par téléphone », carte avec les voies « Choisir un moment » et « Être rappelé », cinq jours, six heures dont deux barrées, nom, téléphone"><figcaption>Les cinq prochains jours ouvrables, six heures par jour, les créneaux pris barrés.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/apres-appel-choisi.jpg" alt="Le jour et l'heure choisis, le nom et le numéro remplis"><figcaption>Un jour, une heure, un nom, un numéro.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/apres-appel-reserve.jpg" alt="Après la réservation : « C'est réservé : mardi 1er décembre à 12 h 15. Xavier vous appelle au 079 000 00 00. »"><figcaption>La confirmation répète le jour, l'heure et le numéro ; la carte se réduit à cette réponse.</figcaption></figure>
+</div>
+<div class="rang">
+<figure><img src="MAQUETTE-site-vente-img/apres-appel-rappel.jpg" alt="La voie « Être rappelé » : nom, téléphone, « Quand vous joindre », bouton « Demander un appel »"><figcaption>L'autre voie : le visiteur laisse son numéro, tu rappelles.</figcaption></figure>
+<figure><img src="MAQUETTE-site-vente-img/m-apres-appel.jpg" alt="Le rendez-vous sur téléphone"><figcaption>Sur téléphone.</figcaption></figure>
+</div>
+<p class="muted petit">Les créneaux de la maquette sont inventés : aucun agenda n'est branché. Les heures (07:30, 10:00, 12:15, 13:30, 16:30, 17:30) visent les pauses d'un artisan ; à toi de les fixer.</p>
+
+<h2 id="avis" data-toc="Les avis">Le testeur et les trois avis de l'après-midi</h2>
+<p>Quatre agents sur Opus, lancés en parallèle, chacun avec sa consigne et sans mes conclusions : un testeur qui cherche à casser la page, et trois avis (un artisan de 50 ans sur son téléphone, un spécialiste du tunnel de vente, un directeur artistique). Chacun a joué la page lui-même et regardé ses captures.</p>
+<div class="alerte"><p><b>Ce sont des avis de modèles, pas une mesure.</b> Aucun artisan n'a touché la page. Les deux estimations de conversion ci-dessous diffèrent d'un facteur quatre : elles donnent des raisons, pas un chiffre. Cinq vrais artisans devant la page en diront plus.</p></div>
+
+<h3>Les notes, sur 10</h3>
+<div class="defile"><table>
+<tr><th>Critère</th><th class="n">Artisan sur téléphone</th><th class="n">Tunnel de vente</th><th class="n">Finition</th></tr>
+<tr><td>Facilité du premier clic</td><td class="n">5</td><td class="n">5</td><td class="n"></td></tr>
+<tr><td>Engagement après le premier clic</td><td class="n">7</td><td class="n">5</td><td class="n"></td></tr>
+<tr><td>Peu de texte</td><td class="n">4</td><td class="n">7</td><td class="n">5</td></tr>
+<tr><td>Clarté des écrans, hiérarchie</td><td class="n">6</td><td class="n">6</td><td class="n">6</td></tr>
+<tr><td>Envie de laisser son courriel</td><td class="n">6</td><td class="n">5</td><td class="n"></td></tr>
+<tr><td>Tarifs</td><td class="n"></td><td class="n">6</td><td class="n">6</td></tr>
+<tr><td>Envie d'acheter</td><td class="n">3</td><td class="n">5</td><td class="n"></td></tr>
+<tr><td>Cohérence avec la page d'origine</td><td class="n"></td><td class="n"></td><td class="n">5</td></tr>
+<tr><td>Impression haut de gamme</td><td class="n"></td><td class="n"></td><td class="n">5</td></tr>
+</table></div>
+<p class="muted petit">Notes données l'après-midi, sur la version d'avant les corrections ci-dessous et d'avant le juge du soir (ses notes sont en tête de planche). Verdict du troisième avis : « la maquette n'est pas à la hauteur de la page d'origine ».</p>
+
+<h3>Sur 100 visiteurs, selon eux</h3>
+<div class="defile"><table>
+<tr><th>Étape</th><th class="n">Artisan sur téléphone</th><th class="n">Tunnel de vente</th></tr>
+<tr><td>Touchent le bouton</td><td class="n">25 à 40</td><td class="n">8 à 14</td></tr>
+<tr><td>Finissent une dictée</td><td class="n">13 à 24</td><td class="n">4 à 7</td></tr>
+<tr><td>Voient leur offre</td><td class="n">12 à 22</td><td class="n">3,5 à 6</td></tr>
+<tr><td>Laissent leur courriel</td><td class="n">7 à 13</td><td class="n">1,5 à 3</td></tr>
+<tr><td>Créent le compte</td><td class="n">5 à 10</td><td class="n">1 à 2</td></tr>
+<tr><td>S'abonnent dans le mois</td><td class="n">non estimé</td><td class="n">0,1 à 0,5</td></tr>
+</table></div>
+<p>Les deux s'accordent sur l'endroit où l'on perd le plus de monde : avant la fin de la dictée. Le visiteur clique, le micro tourne, et il n'a rien en tête à dire. L'autorisation du micro, que la maquette ne joue pas, en fera partir d'autres.</p>
+
+<h3>Ce qu'ils ont trouvé, et ce que j'en ai fait</h3>
+<div class="defile"><table>
+<tr><th>Constat</th><th>Qui</th><th>Dans la maquette</th></tr>
+<tr><td>Sur téléphone, le haut de page n'a aucun bouton ; la barre du bas donne la moitié de sa largeur à « Se connecter » et nomme l'action « Essayer gratuitement ».</td><td>Les trois</td><td><span class="etat ok">Corrigé</span> Le bouton est visible. La barre du bas n'a plus qu'un bouton, « Dicter ma première offre », et s'efface tant que celui du haut est à l'écran. « Se connecter » remonte dans la bande. Cela revient sur ton choix de responsive : à valider en H1.</td></tr>
+<tr><td>Le micro tourne et le visiteur n'a rien à dire.</td><td>Téléphone, vente</td><td><span class="etat ok">Corrigé</span> La consigne est devenue un exemple à lire. Tu avais dit « pas forcément besoin » : voir E7.</td></tr>
+<tr><td>L'aperçu du PDF est illisible (texte de 4 à 6 px) et dit trois fois « aperçu » ; les cadenas donnent l'impression d'une rançon.</td><td>Les trois</td><td><span class="etat ok">Corrigé</span> Une feuille plus grande, sans cadre sombre, sans filigrane ni cadenas, une seule phrase. Après le courriel, la phrase devient « PDF complet envoyé. »</td></tr>
+<tr><td>Trois remises se marchent dessus : bandeau, tampon, prix barrés, remise à l'année.</td><td>Vente, finition</td><td><span class="etat ok">Corrigé</span> Le tampon est retiré. À l'année, le prix barré est le prix au mois (44, 88) : le juge avait demandé l'inverse au tour 2, il y est revenu au tour 4 devant l'écran.</td></tr>
+<tr><td>La fenêtre empile les cadres : carte sombre dans le corps clair, pied blanc vide, étapes faites sans coche, deux vocabulaires d'étapes.</td><td>Finition</td><td><span class="etat ok">Corrigé</span> La dictée occupe tout le corps, en anthracite. Le pied ne paraît qu'à l'écran de l'offre. Les étapes faites portent une coche. Les étapes s'appellent Dicter, Métier, Vérifier, Recevoir.</td></tr>
+<tr><td>« Comment dicter » : cinq blocs sombres, et le même exemple trois fois sur la page.</td><td>Finition</td><td><span class="etat ok">Allégé</span> Trois rangées au lieu de cinq, phrases posées sur le sable. La question V1 reste ouverte.</td></tr>
+<tr><td>Couleurs hors charte (rose, brun), filet sur un seul côté de la ligne à vérifier.</td><td>Finition</td><td><span class="etat ok">Corrigé</span> Pastilles neutres. Filet entier, selon ta règle du 24 novembre. La page d'origine garde son filet latéral : je ne l'ai pas touchée.</td></tr>
+<tr><td>Rendez-vous : trois formes de pastilles, heure manquante signalée sans un mot, la carte se replie après la réservation, « vous montre Dicta » alors que l'appel est téléphonique, avatar à initiales.</td><td>Finition, vente</td><td><span class="etat ok">Corrigé</span> Une seule forme de pastille, « Choisissez une heure. », phrase retirée, avatar retiré. Après la réservation, la carte se réduit à sa réponse : le juge du soir l'a demandé, l'avis « finition » voulait garder la hauteur.</td></tr>
+<tr><td>« Changez une quantité ou un prix » : le prix ne se tape pas.</td><td>Vente</td><td><span class="etat ok">Corrigé</span> La phrase est retirée : les boutons plus et moins le disent (juge).</td></tr>
+<tr><td>Le micro orange de la démonstration ne réagit pas au toucher.</td><td>Téléphone</td><td><span class="etat ok">Corrigé</span> Il ouvre la dictée.</td></tr>
+<tr><td>Au chargement sur téléphone, la page déborde un instant.</td><td>Téléphone</td><td><span class="etat ok">Corrigé</span> Mesuré : 68 px pendant 0,7 seconde, à cause du sceau de la page d'origine, donc aussi sur le site de test aujourd'hui. Corrigé dans la maquette, à reporter dans <code>site.css</code>.</td></tr>
+<tr><td>Titres avec un mot seul sur la dernière ligne, boutons sans survol ni pression.</td><td>Finition</td><td><span class="etat ok">Corrigé</span> Titres équilibrés, survol et pression sur les boutons ajoutés.</td></tr>
+</table></div>
+
+<h3>Ce que je n'ai pas fait, et pourquoi</h3>
+<div class="defile"><table>
+<tr><th>Demande</th><th>Raison</th></tr>
+<tr><td>Une photo de toi dans la section du rendez-vous</td><td>Je n'en ai pas. Avec une photo, le bloc revient.</td></tr>
+<tr><td>Le témoignage d'un artisan pilote</td><td>Aucun n'existe. Le 28 novembre, à ta demande, un témoignage inventé est entré dans la maquette, marqué « d'exemple » : il ne part pas en ligne.</td></tr>
+<tr><td>« Prix de lancement garanti jusqu'au… », l'engagement, la résiliation, le dépassement du quota</td><td>Décidé le 28 novembre : prix gardé tant que l'abonnement court, sans engagement au mois. Dans la page. Le dépassement du quota : la formule au-dessus.</td></tr>
+<tr><td>Montrer le PDF entier et un bouton « Télécharger » après le courriel</td><td>Contraire à ta consigne (« pas téléchargeable »), et un faux courriel suffirait alors à l'obtenir.</td></tr>
+<tr><td>Entrer dans le compte tout de suite, sans passer par le courriel</td><td>Tranché par toi au troisième tour : le mot de passe se choisit à la création du compte, un courriel confirme l'adresse.</td></tr>
+<tr><td>Prendre par défaut le prix dicté (26.00) à la place de celui du catalogue (28.00)</td><td>C'est ta décision du 17 novembre (« le catalogue reste par défaut »), et le comportement de l'application. Les deux avis le jugent contraire à « avec vos prix ».</td></tr>
+<tr><td>« Moins d'une heure de votre travail par mois » sous le prix de Solo</td><td>Fait au troisième tour, à ta demande : c'est le titre de la section du gain de temps (G1).</td></tr>
+<tr><td>Retirer « Dicter, vérifier, envoyer. » du haut de page sur téléphone</td><td>Texte de la page d'origine, que tu as validé.</td></tr>
+</table></div>
+<p class="muted petit">Deux points de droit soulevés par l'avis « vente », non vérifiés : le prix barré d'un prix de lancement (ordonnance sur l'indication des prix, art. 16) et la relance par courriel (loi contre la concurrence déloyale, art. 3). À poser dans la tâche juridique (Origin 463).</p>
+
+<h3>Le testeur</h3>
+<p>Il a joué la page d'avant les corrections pendant une demi-heure, sur cinq largeurs, par clics, touchers et clavier, quinze passages : aucun bogue bloquant, 4 gênants, 8 mineurs, chacun reproduit deux fois. Aucune erreur JavaScript. Les douze sont corrigés et rejoués par clics.</p>
+<div class="defile"><table>
+<tr><th>Bogue</th><th>Gravité</th><th>Correction</th></tr>
+<tr><td>À 320 px, le total s'affichait « CHF 2'284.( » ; à 390 px, même défaut dès six chiffres.</td><td>Gênant</td><td>Sur téléphone, le total vit maintenant dans le pied collant (juge). Rejoué à 320 px : il va de 141 à 304 px, visible sans défiler.</td></tr>
+<tr><td>Double clic sur « Recevoir mon offre » : le second clic tombait sur « Créer mon compte gratuit », qui avait pris sa place.</td><td>Gênant</td><td>Le bouton qui prend la place attend 0,7 seconde.</td></tr>
+<tr><td>Un courriel de 128 caractères faisait déborder la fenêtre de 312 px.</td><td>Gênant</td><td>L'adresse se replie dans sa carte.</td></tr>
+<tr><td>Revenir à l'étape 1 effaçait l'offre et relançait la dictée sans prévenir ; rechoisir le même métier aussi.</td><td>Gênant</td><td>L'étape 1 se verrouille une fois la dictée faite. « Refaire la dictée » se demande par son nom, à l'écran 2. Le même métier rouvre l'offre telle qu'on l'a laissée.</td></tr>
+<tr><td>Une quantité « -3 » restait écrite alors que la ligne valait 0.</td><td>Mineur</td><td>Le champ reprend la valeur comptée dès qu'on le quitte. Quantité bornée de 0 à 9'999.</td></tr>
+<tr><td>Le nom d'entreprise tapé n'apparaissait nulle part.</td><td>Mineur</td><td>Il figure en tête de la carte de l'offre. L'aperçu du PDF reste celui de l'exemple.</td></tr>
+<tr><td>Au clavier, le focus se perdait après « Prendre », après l'envoi et après la création du compte.</td><td>Mineur</td><td>Il reste sur la ligne, puis passe à la réponse.</td></tr>
+<tr><td>Rendez-vous : erreurs sans texte, et « Xavier vous appelle au pas de numéro ».</td><td>Mineur</td><td>« Indiquez votre nom. », « Ce numéro semble incomplet. » ; le champ fautif vient au milieu de l'écran.</td></tr>
+<tr><td>À 320 px, le bouton de la barre du bas et le tampon étaient coupés.</td><td>Mineur</td><td>Barre à un bouton, tampon retiré. Rejoué à 320 px.</td></tr>
+<tr><td>« luc@morel..ch » était accepté.</td><td>Mineur</td><td>Refusé.</td></tr>
+<tr><td>Sur téléphone, « Voir les tarifs » s'arrêtait 148 px trop bas.</td><td>Mineur</td><td>Rejoué : la section s'arrête à 64 px, comme les autres ancres. Je n'ai pas cherché la cause : le défaut a disparu avec le tampon et son débordement.</td></tr>
+</table></div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m320-total.jpg" alt="Écran de l'offre à 320 px de large après correction : dans le pied collant, « Total hors TVA » et « CHF 2'284.00 » entier sur un rang, au-dessus du bouton"><figcaption>À 320 px : le total tient.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-courriel-long.jpg" alt="Écran 4 sur téléphone après un courriel de 128 caractères : l'adresse se replie sur quatre lignes dans sa carte, le bouton « Créer mon compte gratuit » reste entier"><figcaption>Un courriel de 128 caractères se replie.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m320-haut.jpg" alt="Haut de page à 320 px de large : bandeau, bande avec « Se connecter », bouton « Dicter ma première offre » entier"><figcaption>Le haut de page à 320 px.</figcaption></figure></div>
+<p class="muted petit">Non testé par lui : Safari sur iPhone, Firefox, le clavier virtuel, le bouton Retour d'Android, un lecteur d'écran, le zoom à 200 %.</p>
+
+<h2 id="preuves" data-toc="Contrôles">Ce qui a été contrôlé</h2>
+<p>Chaque ligne vient d'une commande rejouée sur la dernière version de la page. Les sorties sont dans <code>_controle/</code>.</p>
+<div class="defile"><table>
+<tr><th>Contrôle</th><th>Résultat</th><th>Où le relire</th></tr>
+<tr><td>Parcours joué par clics, touchers et saisie : grand écran (1360 px), téléphone (390 px), petit téléphone (320 px)</td><td>120 relevés, aucune erreur JavaScript, aucun fichier introuvable. Le 29 : un prix tapé « 38,5 » donne 38.50, le montant et le total suivent, la ligne dit « Votre prix. », le bouton « plus » touché juste après répond, l'écran du compte et le courriel passent à « Gardez vos prix. » Dans la nuit du 28 : écran du compte sans champ à remplir, compte créé d'un clic, bouton du courriel qui ouvre la page sur le compte créé, courriel sans débordement à 390 px. Le 28 au soir : écran du courriel sans reste de la barre de maquette, calculette à 70 francs (700 francs pour 10 heures), ligne retirée à zéro puis remise par « Annuler », troisième dictée arrêtée sur le message de plafond, cinq micros qui ouvrent la fenêtre. </td><td><code>releve.txt</code></td></tr>
+<tr><td>Totaux</td><td>CHF 1'750.00 à l'arrivée, 1'690.00 après « Prendre 26.00 », 1'818.00 après quatre « plus » au plafond. Les neuf totaux d'arrivée (1'750, 3'770, 1'188, 1'269, 1'490, 2'870, 2'284, 1'010, 800) sont ceux des PDF.</td><td><code>releve.txt</code>, <code>pdf/positions.json</code></td></tr>
+<tr><td>PDF</td><td>18 fichiers d'une page, produits par le code de l'application. Chaque ligne comparée au catalogue de départ avant le rendu : désignation, unité, catégorie, prix.</td><td><code>pdf.php</code>, <code>pdf/</code></td></tr>
+<tr><td>Les douze bogues du testeur</td><td>Rejoués par clics après correction : total entier à 320 px, double toucher sans compte créé, courriel long replié, étape 1 verrouillée, même métier conservé, « -3 » ramené à 0, nom d'entreprise affiché, focus gardé, messages du rendez-vous, « luc@morel..ch » refusé, ancre des tarifs à 64 px.</td><td><code>releve.txt</code>, lignes « testeur »</td></tr>
+<tr><td>Les corrections demandées par le juge, rejouées par touchers sur téléphone</td><td>Total du pied collant : CHF 1'750.00 puis 1'759.00 après un « plus », visible à l'arrivée à 320 px (bas à 552 px pour un écran de 640). « Vous avez dit » : 50 px replié, 174 px après « Tout lire ». PDF : « Toucher pour agrandir », puis « Toucher pour réduire » en haut de la feuille. Écran du métier, par le vrai parcours : saut de 0 px à 390 et à 320 px quand les premiers mots arrivent ; 23 px quand je retire la correction. « Voir les tarifs » depuis le compte créé : titre à 107 px sous une bande de 56. Fenêtre sur grand écran : 760 px de l'offre au compte créé.</td><td>Scripts du juge et les miens, hors dépôt</td></tr>
+<tr><td>Sondes de disposition et de contraste (seuil 7:1)</td><td>63 états sans défaut sur trois largeurs, courriel reçu et prix tapé compris ; la sonde y voit rouge quand un gris clair est réinjecté. </td><td><code>sondes.txt</code></td></tr>
+<tr><td>Les sondes voient-elles un défaut ?</td><td>Oui. Au premier passage : 77 signalements. Défauts réinjectés exprès : un texte gris (4,61:1) et le débordement du tampon (288 px) ont été signalés.</td><td><code>sonder.js … défaut</code></td></tr>
+<tr><td>Typographie</td><td>0 espace ordinaire devant : ; ! ? dans les deux pages et dans le texte affiché par le navigateur. 0 tiret long, 0 BOM, 26 fichiers lus.</td><td><code>verif_typo.py</code></td></tr>
+<tr><td>Relecture XtraDev</td><td>Trois tours cet après-midi, trois fois « À retoucher ». Onze corrections appliquées. La dernière (une phrase) est collée telle quelle et n'a pas été relue : limite de trois tours. Deux blocages attendent tes décisions : les prix barrés (T6) et la remise à l'année (T7). Textes du troisième tour (gain de temps, mot de passe, reprise) : deux tours, « À retoucher » puis « Prêt ». Textes changés pour le juge : « À retoucher » (deux corrections, appliquées telles quelles), puis « Prêt ». Textes du 28 novembre : « À retoucher », deux corrections appliquées (le prix barré à l'année, une phrase de l'aperçu du courriel) ; non repassés ensuite. Dernière relecture du jour (proposition E, prix barré, témoin) : « À retoucher », un mot corrigé (« avec vos prix »), collé tel quel et non relu ensuite : limite de trois tours. Textes du soir (phrase du courriel, 50 premiers abonnés, rendez-vous, ligne retirée) : « Prêt ».</td><td>Section <a href="#avis">Les avis</a></td></tr>
+<tr><td>Cette planche</td><td>38 images, aucune cassée. Aucun défilement de côté à 1440 ni à 390 px. Zoom des images, 7 blocs de choix, aucun lien interne sans cible. Un choix et un commentaire tiennent après rechargement.</td><td><code>check.js</code>, <code>planche.js</code></td></tr>
+</table></div>
+
+<h3>Ce que mes contrôles avaient manqué</h3>
+<ul class="serre">
+<li>Le tampon des tarifs poussait la page de 308 px sur le côté pendant son arrivée, sur téléphone. Le défaut était dans la maquette de ce matin : je mesurais le débordement au chargement, pas pendant les animations. La sonde le mesure maintenant, et le tampon a disparu.</li>
+<li>Dans la deuxième version, le prix des formules s'affichait plus petit que le prix barré. Les sondes étaient vertes : je l'ai vu en ouvrant la capture.</li>
+<li>Le nom d'entreprise tapé n'apparaissait nulle part, et un double clic créait un compte : c'est le testeur qui les a trouvés.</li>
+<li>Pendant les tours du juge, trois de mes contrôles étaient faux. J'avais annoncé la fenêtre « à la hauteur de son contenu » : elle faisait 760 px sur tous les écrans, je l'ai vu en la mesurant. Le total du pied collant s'est d'abord affiché en blanc sur blanc : le relevé le disait présent, et je lisais un fichier de sondes périmé ; c'est la capture qui l'a montré. Mon premier test du saut de l'écran du métier arrivait sur un écran déjà transcrit : il mesurait zéro sans rien prouver, je l'ai refait par le vrai parcours et avec le défaut réinjecté.</li>
+</ul>
+
+<h3>Non vérifié</h3>
+<ul class="serre">
+<li>Un vrai iPhone, Safari, Firefox, le clavier virtuel, un lecteur d'écran : seul Chromium a tourné.</li>
+<li>Le micro et sa demande d'autorisation : la maquette ne les joue pas.</li>
+<li>Le temps réel entre « J'ai fini » et l'offre : aucune dictée n'a été envoyée.</li>
+<li>Le temps gagné par offre : les « 30 minutes » de la calculette ne viennent d'aucune mesure.</li>
+<li>Les coûts d'IA (repris du 17 novembre) et les frais de Payrexx (lus le 23 novembre, non confirmés).</li>
+<li>Les deux points de droit : prix barré d'un prix de lancement, relance par courriel.</li>
+<li>Les notes du juge après ses derniers constats : les huit corrections d'après le tour 4 et la proposition E n'ont pas été rejugées.</li>
+<li>Le coût réel des quatre tours du juge et des 200 avis : estimé, pas mesuré.</li>
+<li>Les 200 avis : aucun n'était à l'aveugle, ton message était dans leur contexte. Aucun artisan réel n'a vu la page.</li>
+<li>Le thème sombre de cette planche.</li>
+<li>La réaction d'un artisan : personne d'autre que des modèles n'a vu la page.</li>
+</ul>
+
+<h2 id="reste" data-toc="Reste à faire">Ce qui manque pour le mettre en ligne</h2>
+<div class="defile"><table>
+<tr><th>Brique</th><th>État dans le code, lu le 27 novembre</th></tr>
+<tr><td>Dictée sans compte sur le site, avec ses plafonds</td><td><span class="etat">À faire</span> Le traitement existe (file, transcription, extraction). Le visiteur sans compte, les jetons et les plafonds manquent.</td></tr>
+<tr><td>Aperçu du PDF rendu en image par le serveur</td><td><span class="etat">À faire</span> Le PDF existe ; sa conversion en image demande un outil sur le serveur (à vérifier chez Infomaniak).</td></tr>
+<tr><td>Fiche de prospect née de l'essai, courriel avec le PDF</td><td><span class="etat">À adapter</span> La liste des prospects et l'envoi de courriels existent.</td></tr>
+<tr><td>Inscription en libre-service (Origin 465)</td><td><span class="etat">À faire</span> Aujourd'hui <code>/essai</code> envoie le courriel du visiteur à XtraDev, qui ouvre le compte à la main.</td></tr>
+<tr><td>Compteur d'offres par mois (20, 100)</td><td><span class="etat">À faire</span> Le plafond actuel est un total par compte (<code>offres_max</code>).</td></tr>
+<tr><td>Plusieurs personnes par compte (Équipe)</td><td><span class="etat">À faire</span> Un compte est un courriel.</td></tr>
+<tr><td>Paiement au mois et à l'année (Origin 469)</td><td><span class="etat">À faire</span> Payrexx à confirmer après ton appel (tâche 568, en retard).</td></tr>
+<tr><td>Agenda du rendez-vous</td><td><span class="etat">À faire</span> Selon A2. La demande de rappel existe pour les comptes connectés.</td></tr>
+<tr><td>Conditions générales, mention sur les courriels (Origin 463)</td><td><span class="etat">Non vérifié</span></td></tr>
+<tr><td>Bandeau, bouton du haut, tarifs, section « Comment dicter »</td><td><span class="etat ok">Prêt à intégrer</span> HTML et CSS de la maquette, sans attribut de style.</td></tr>
+</table></div>
+<p>Tes réponses du 28 fixent le périmètre : formules, plafonds, agenda dans Dicta, mot de passe de 8 caractères, 3 comptes pour Équipe. Le chiffrage vient avec la spécification, après ton choix de l'écran du courriel (E2).</p>
+
+<h2 id="reponses" data-toc="Tes réponses">Tes réponses</h2>
+<p>Ce bloc rassemble tes choix pour les coller dans la conversation. Il sert à copier : les boutons sont sous chaque image.</p>
+<div class="recap" id="recap" aria-live="polite"></div>
+<p><button type="button" class="copier" id="copier">Copier le texte</button> <span class="muted petit" id="copie" role="status"></span></p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var CLE = 'mk-dicta-site-vente-2026-11-30-scenarios', NB = String.fromCharCode(0xA0), etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { etat = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { /* navigation privée */ } }
+  function recap() {
+    var lignes = [];
+    document.querySelectorAll('.choix').forEach(function (c) {
+      var r = etat[c.dataset.q] || {};
+      lignes.push(c.dataset.titre + NB + ': ' + (r.v || '(pas de réponse)') + (r.c ? '\n   Commentaire' + NB + ': ' + r.c : ''));
+    });
+    document.getElementById('recap').textContent = 'Maquette du site de vente de Dicta, deux scénarios de lecture, 30 novembre 2026\n\n' + lignes.join('\n');
+  }
+  document.querySelectorAll('.choix').forEach(function (c) {
+    var q = c.dataset.q, zone = c.querySelector('textarea'), r = etat[q] || {};
+    c.querySelectorAll('.choix-btns button').forEach(function (b) {
+      b.setAttribute('aria-pressed', r.v === b.dataset.v ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        var deja = b.getAttribute('aria-pressed') === 'true';
+        c.querySelectorAll('.choix-btns button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        etat[q] = etat[q] || {};
+        if (deja) { delete etat[q].v; } else { b.setAttribute('aria-pressed', 'true'); etat[q].v = b.dataset.v; }
+        garder(); recap();
+      });
+    });
+    if (r.c) { zone.value = r.c; }
+    zone.addEventListener('input', function () { etat[q] = etat[q] || {}; etat[q].c = zone.value.trim(); garder(); recap(); });
+  });
+  document.getElementById('copier').addEventListener('click', function () {
+    var t = document.getElementById('recap').textContent, note = document.getElementById('copie');
+    function fait() { note.textContent = 'Copié.'; setTimeout(function () { note.textContent = ''; }, 2500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(fait, function () { note.textContent = 'Copie refusée par le navigateur : sélectionne le texte.'; }); }
+    else { var z = document.createElement('textarea'); z.value = t; document.body.appendChild(z); z.select(); try { document.execCommand('copy'); fait(); } catch (e) { note.textContent = 'Sélectionne le texte.'; } z.remove(); }
+  });
+  recap();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

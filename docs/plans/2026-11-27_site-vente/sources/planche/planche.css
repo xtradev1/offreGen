@@ -1,0 +1,80 @@
+@font-face{font-family:"Archivo";font-style:normal;font-weight:500 900;font-display:swap;src:url("../../../public/fonts/archivo-latin.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:swap;src:url("../../../public/fonts/inter-latin.woff2") format("woff2")}
+:root{--mk-ink:#23272D;--mk-bg:#F4F1EA;--mk-surface:#FFFFFF;--mk-line:#DDD8CC;--mk-accent:#C4552D;--p-muted:#454B55;--p-ok:#13553A;--p-ok-l:#E1EFE6;--p-av:#5A4300;--p-av-l:#FFFAE5}
+[data-theme="dark"]{--mk-ink:#F4F1EA;--mk-bg:#1B1E23;--mk-surface:#262A31;--mk-line:#454B55;--mk-accent:#E0714A;--p-muted:#B9BDC3;--p-ok:#9AD3B4;--p-ok-l:#1F3A2D;--p-av:#F0D98A;--p-av-l:#3A3212}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mk-ink:#F4F1EA;--mk-bg:#1B1E23;--mk-surface:#262A31;--mk-line:#454B55;--mk-accent:#E0714A;--p-muted:#B9BDC3;--p-ok:#9AD3B4;--p-ok-l:#1F3A2D;--p-av:#F0D98A;--p-av-l:#3A3212}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--mk-bg);color:var(--mk-ink);font:17px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+h1,h2,h3,.etq,.ouvrir{font-family:"Archivo",system-ui,sans-serif}
+h1{font-weight:700;font-size:clamp(30px,4.4vw,48px);line-height:1.06;letter-spacing:-1px;margin:34px 0 14px}
+h2{font-weight:700;font-size:clamp(24px,3vw,32px);line-height:1.12;letter-spacing:-.5px;margin:64px 0 12px;padding-top:26px;border-top:1px solid var(--mk-line)}
+h3{font-weight:700;font-size:20px;line-height:1.2;margin:28px 0 8px}
+p{margin:0 0 12px}
+a{color:inherit;text-underline-offset:3px}
+.lead{font-size:19px;max-width:44em}
+.muted{color:var(--p-muted)}
+.petit{font-size:15px}
+.etq{font-size:12.5px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--p-muted);margin:0 0 6px}
+.ouvrir{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:0 22px;border-radius:12px;background:var(--mk-ink);color:var(--mk-bg);font-weight:600;font-size:17px;text-decoration:none;margin:6px 10px 6px 0}
+.ouvrir.second{background:var(--mk-surface);color:var(--mk-ink);box-shadow:inset 0 0 0 1.5px var(--mk-ink);min-height:48px;font-size:15.5px;padding:0 16px}
+.ouvrir:focus-visible{outline:3px solid var(--mk-accent);outline-offset:2px}
+.carte{background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:16px;padding:18px 20px;margin:16px 0}
+.carte>*:last-child{margin-bottom:0}
+.alerte{background:var(--p-av-l);border:1px solid var(--p-av);color:var(--p-av);border-radius:16px;padding:16px 20px;margin:16px 0}
+.alerte b{font-family:"Archivo",system-ui,sans-serif}
+.alerte>*:last-child{margin-bottom:0}
+dl.demande{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:0;margin:16px 0;border:1px solid var(--mk-line);border-radius:16px;overflow:hidden;background:var(--mk-surface)}
+dl.demande dt,dl.demande dd{margin:0;padding:11px 16px;border-top:1px solid var(--mk-line);font-size:16px}
+dl.demande dt:first-of-type,dl.demande dt:first-of-type+dd{border-top:0}
+dl.demande dt{font-style:italic;color:var(--p-muted)}
+.rang{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:16px 0;align-items:start}
+.rang.trois{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.tels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,200px));gap:16px;margin:16px 0;align-items:start}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--mk-line);border-radius:10px;background:#fff}
+figcaption{font-size:14.5px;color:var(--p-muted);margin-top:6px}
+figcaption b{color:var(--mk-ink)}
+.mk-compare{margin:16px 0}
+table{width:100%;border-collapse:collapse;background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:14px;overflow:hidden;font-size:16px;margin:14px 0}
+th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--mk-line);vertical-align:top}
+tr:first-child th{border-top:0}
+th{font:600 13px "Archivo",system-ui,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:var(--p-muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.defile{overflow-x:auto}
+.defile table{min-width:560px}
+.etat{display:inline-block;font:600 12.5px "Archivo",system-ui,sans-serif;letter-spacing:.5px;padding:3px 9px;border-radius:999px;background:var(--p-av-l);color:var(--p-av);white-space:nowrap}
+.etat.ok{background:var(--p-ok-l);color:var(--p-ok)}
+.choix{background:var(--mk-surface);border:2px solid var(--mk-ink);border-radius:14px;padding:14px 16px;margin:18px 0 6px}
+.choix>p{font-weight:600;margin-bottom:10px}
+.choix .note{font-size:14.5px;color:var(--p-muted);margin:0 0 10px;font-weight:400}
+.choix-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.choix-btns button,.copier{font:600 14.5px/1.25 "Archivo",system-ui,sans-serif;min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--mk-ink);background:var(--mk-surface);color:var(--mk-ink);cursor:pointer;text-align:left}
+.choix-btns button[aria-pressed="true"]{background:var(--mk-ink);color:var(--mk-bg)}
+.choix-btns button:focus-visible,.copier:focus-visible,.choix textarea:focus-visible{outline:3px solid var(--mk-accent);outline-offset:2px}
+.choix textarea{width:100%;min-height:64px;font:15.5px/1.4 "Inter",system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--mk-line);background:var(--mk-bg);color:var(--mk-ink);resize:vertical}
+.recap{white-space:pre-wrap;font:14px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+ul.serre{margin:0 0 12px;padding-left:20px}
+ul.serre li{margin-bottom:6px}
+@media (max-width:700px){
+  dl.demande{grid-template-columns:minmax(0,1fr)}
+  dl.demande dd{border-top:0;padding-top:0}
+  dl.demande dt:first-of-type+dd{border-top:0}
+  h2{margin-top:44px}
+}
+.choix{scroll-margin-top:80px}
+.alerte a,.demande a{font-weight:600}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0}
+.notes .carte{margin:0}
+.notes h3{margin:0 0 6px;font-size:17px}
+.notes .chiffre{font:700 34px/1 "Archivo",system-ui,sans-serif;letter-spacing:-.5px}
+.notes .chiffre small{font:600 14px "Archivo",system-ui,sans-serif;color:var(--p-muted);letter-spacing:0}
+/* Les trois notes du juge tiennent sur une ligne, téléphone compris. */
+.notes3{white-space:nowrap}
+/* Un tableau de trois colonnes courtes tient dans un téléphone : pas de largeur minimale. */
+.defile table.etroit{min-width:0}
+/* Vidéos de la planche (T4) : pleine largeur de leur case, coins arrondis, fond sombre. */
+.video-planche{margin:0}
+.video-planche video{display:block;width:100%;height:auto;border-radius:12px;background:#1f2228}
+.tels .video-planche{grid-column:span 1;min-width:200px}

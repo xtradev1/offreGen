@@ -34,7 +34,10 @@ use OffreGen\Compte\SecondFacteur;
 use OffreGen\Donnees\DepotSecondFacteur;
 use OffreGen\Compte\CompteGratuit;
 use OffreGen\Compte\DemandesAppel;
-use OffreGen\Compte\DemandesEssai;
+use OffreGen\Compte\ContactSite;
+use OffreGen\Compte\EssaisSite;
+use OffreGen\Donnees\DepotContactSite;
+use OffreGen\Donnees\DepotEssaisSite;
 use OffreGen\Compte\Demos;
 use OffreGen\Compte\MoisGratuit;
 use OffreGen\Compte\SuppressionDemos;
@@ -855,15 +858,49 @@ final class Conteneur
     }
 
     /**
-     * Les demandes d'essai de la page de présentation : un courriel à l'exploitant (DEMANDES_ESSAI_DESTINATAIRE),
-     * plafonné par jour. Le compteur du jour tient dans DEMANDES_ESSAI_DOSSIER.
+     * La clé des empreintes d'adresse IP de la page de vente (EssaisSite::empreinteIp) : EMPREINTES_CLE si le site en
+     * a une, sinon la clé du second facteur, sinon le mot de passe de la base. Toutes trois sont des secrets propres
+     * à chaque site ; aucune ne sort d'ici, et l'empreinte ne sert qu'à compter sur une journée.
      */
-    public function demandesEssai(): DemandesEssai
+    public function cleEmpreintes(): string
     {
-        return $this->une(DemandesEssai::class, fn (): DemandesEssai => new DemandesEssai(
+        foreach (['EMPREINTES_CLE', 'SECOND_FACTEUR_CLE', 'DB_MOT_DE_PASSE'] as $nom) {
+            if ($this->parametre($nom) !== '') {
+                return hash('sha256', 'empreintes|' . $this->parametre($nom));
+            }
+        }
+        throw new \RuntimeException('Aucun secret pour les empreintes : renseigner EMPREINTES_CLE.');
+    }
+
+    /** Le contact de la page de vente : questions et démonstrations réservées partent à l'adresse de contact. */
+    public function contactSite(): ContactSite
+    {
+        return $this->une(ContactSite::class, fn (): ContactSite => new ContactSite(
+            new DepotContactSite($this->base()),
             $this->messagerie(),
-            $this->parametre('DEMANDES_ESSAI_DESTINATAIRE', 'info@xtradev.ch'),
-            $this->parametre('DEMANDES_ESSAI_DOSSIER', $this->racine . '/var/demandes-essai'),
+            $this->horloge(),
+            $this->adresseDeContact(),
+            $this->nomApplication(),
+            $this->parametre('APP_URL', 'http://localhost:8000'),
+        ));
+    }
+
+    /**
+     * L'essai sans compte de la page de vente (chantier 2026-11-27_site-vente). Son validateur plafonne l'audio à
+     * EssaisSite::OCTETS_MAX : une minute de dictée, pas un enregistrement de visite.
+     */
+    public function essaisSite(): EssaisSite
+    {
+        return $this->une(EssaisSite::class, fn (): EssaisSite => new EssaisSite(
+            $this->base(),
+            new DepotEssaisSite($this->base()),
+            $this->comptes(),
+            $this->artisans(),
+            new ValidateurAudio(EssaisSite::OCTETS_MAX),
+            $this->stockageAudio(),
+            $this->fileTraitement(),
+            $this->liensAcces(),
+            $this->depotEquipe(),
             $this->horloge(),
         ));
     }

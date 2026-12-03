@@ -1,0 +1,37 @@
+<p>Chaque ligne vient d'une commande rejouée sur la dernière version de la page. Les sorties sont dans <code>_controle/</code>.</p>
+<div class="defile"><table>
+<tr><th>Contrôle</th><th>Résultat</th><th>Où le relire</th></tr>
+<tr><td>Parcours joué par clics, touchers et saisie : grand écran (1360 px), téléphone (390 px), petit téléphone (320 px)</td><td>120 relevés, aucune erreur JavaScript, aucun fichier introuvable. Le 29 : un prix tapé « 38,5 » donne 38.50, le montant et le total suivent, la ligne dit « Votre prix. », le bouton « plus » touché juste après répond, l'écran du compte et le courriel passent à « Gardez vos prix. » Dans la nuit du 28 : écran du compte sans champ à remplir, compte créé d'un clic, bouton du courriel qui ouvre la page sur le compte créé, courriel sans débordement à 390 px. Le 28 au soir : écran du courriel sans reste de la barre de maquette, calculette à 70 francs (700 francs pour 10 heures), ligne retirée à zéro puis remise par « Annuler », troisième dictée arrêtée sur le message de plafond, cinq micros qui ouvrent la fenêtre. </td><td><code>releve.txt</code></td></tr>
+<tr><td>Totaux</td><td>CHF 1'750.00 à l'arrivée, 1'690.00 après « Prendre 26.00 », 1'818.00 après quatre « plus » au plafond. Les neuf totaux d'arrivée (1'750, 3'770, 1'188, 1'269, 1'490, 2'870, 2'284, 1'010, 800) sont ceux des PDF.</td><td><code>releve.txt</code>, <code>pdf/positions.json</code></td></tr>
+<tr><td>PDF</td><td>18 fichiers d'une page, produits par le code de l'application. Chaque ligne comparée au catalogue de départ avant le rendu : désignation, unité, catégorie, prix.</td><td><code>pdf.php</code>, <code>pdf/</code></td></tr>
+<tr><td>Les douze bogues du testeur</td><td>Rejoués par clics après correction : total entier à 320 px, double toucher sans compte créé, courriel long replié, étape 1 verrouillée, même métier conservé, « -3 » ramené à 0, nom d'entreprise affiché, focus gardé, messages du rendez-vous, « luc@morel..ch » refusé, ancre des tarifs à 64 px.</td><td><code>releve.txt</code>, lignes « testeur »</td></tr>
+<tr><td>Les corrections demandées par le juge, rejouées par touchers sur téléphone</td><td>Total du pied collant : CHF 1'750.00 puis 1'759.00 après un « plus », visible à l'arrivée à 320 px (bas à 552 px pour un écran de 640). « Vous avez dit » : 50 px replié, 174 px après « Tout lire ». PDF : « Toucher pour agrandir », puis « Toucher pour réduire » en haut de la feuille. Écran du métier, par le vrai parcours : saut de 0 px à 390 et à 320 px quand les premiers mots arrivent ; 23 px quand je retire la correction. « Voir les tarifs » depuis le compte créé : titre à 107 px sous une bande de 56. Fenêtre sur grand écran : 760 px de l'offre au compte créé.</td><td>Scripts du juge et les miens, hors dépôt</td></tr>
+<tr><td>Sondes de disposition et de contraste (seuil 7:1)</td><td>63 états sans défaut sur trois largeurs, courriel reçu et prix tapé compris ; la sonde y voit rouge quand un gris clair est réinjecté. </td><td><code>sondes.txt</code></td></tr>
+<tr><td>Les sondes voient-elles un défaut ?</td><td>Oui. Au premier passage : 77 signalements. Défauts réinjectés exprès : un texte gris (4,61:1) et le débordement du tampon (288 px) ont été signalés.</td><td><code>sonder.js … défaut</code></td></tr>
+<tr><td>Typographie</td><td>0 espace ordinaire devant : ; ! ? dans les deux pages et dans le texte affiché par le navigateur. 0 tiret long, 0 BOM, 26 fichiers lus.</td><td><code>verif_typo.py</code></td></tr>
+<tr><td>Relecture XtraDev</td><td>Trois tours cet après-midi, trois fois « À retoucher ». Onze corrections appliquées. La dernière (une phrase) est collée telle quelle et n'a pas été relue : limite de trois tours. Deux blocages attendent tes décisions : les prix barrés (T6) et la remise à l'année (T7). Textes du troisième tour (gain de temps, mot de passe, reprise) : deux tours, « À retoucher » puis « Prêt ». Textes changés pour le juge : « À retoucher » (deux corrections, appliquées telles quelles), puis « Prêt ». Textes du 28 novembre : « À retoucher », deux corrections appliquées (le prix barré à l'année, une phrase de l'aperçu du courriel) ; non repassés ensuite. Dernière relecture du jour (proposition E, prix barré, témoin) : « À retoucher », un mot corrigé (« avec vos prix »), collé tel quel et non relu ensuite : limite de trois tours. Textes du soir (phrase du courriel, 50 premiers abonnés, rendez-vous, ligne retirée) : « Prêt ».</td><td>Section <a href="#avis">Les avis</a></td></tr>
+<tr><td>Cette planche</td><td>38 images, aucune cassée. Aucun défilement de côté à 1440 ni à 390 px. Zoom des images, 7 blocs de choix, aucun lien interne sans cible. Un choix et un commentaire tiennent après rechargement.</td><td><code>check.js</code>, <code>planche.js</code></td></tr>
+</table></div>
+
+<h3>Ce que mes contrôles avaient manqué</h3>
+<ul class="serre">
+<li>Le tampon des tarifs poussait la page de 308 px sur le côté pendant son arrivée, sur téléphone. Le défaut était dans la maquette de ce matin : je mesurais le débordement au chargement, pas pendant les animations. La sonde le mesure maintenant, et le tampon a disparu.</li>
+<li>Dans la deuxième version, le prix des formules s'affichait plus petit que le prix barré. Les sondes étaient vertes : je l'ai vu en ouvrant la capture.</li>
+<li>Le nom d'entreprise tapé n'apparaissait nulle part, et un double clic créait un compte : c'est le testeur qui les a trouvés.</li>
+<li>Pendant les tours du juge, trois de mes contrôles étaient faux. J'avais annoncé la fenêtre « à la hauteur de son contenu » : elle faisait 760 px sur tous les écrans, je l'ai vu en la mesurant. Le total du pied collant s'est d'abord affiché en blanc sur blanc : le relevé le disait présent, et je lisais un fichier de sondes périmé ; c'est la capture qui l'a montré. Mon premier test du saut de l'écran du métier arrivait sur un écran déjà transcrit : il mesurait zéro sans rien prouver, je l'ai refait par le vrai parcours et avec le défaut réinjecté.</li>
+</ul>
+
+<h3>Non vérifié</h3>
+<ul class="serre">
+<li>Un vrai iPhone, Safari, Firefox, le clavier virtuel, un lecteur d'écran : seul Chromium a tourné.</li>
+<li>Le micro et sa demande d'autorisation : la maquette ne les joue pas.</li>
+<li>Le temps réel entre « J'ai fini » et l'offre : aucune dictée n'a été envoyée.</li>
+<li>Le temps gagné par offre : les « 30 minutes » de la calculette ne viennent d'aucune mesure.</li>
+<li>Les coûts d'IA (repris du 17 novembre) et les frais de Payrexx (lus le 23 novembre, non confirmés).</li>
+<li>Les deux points de droit : prix barré d'un prix de lancement, relance par courriel.</li>
+<li>Les notes du juge après ses derniers constats : les huit corrections d'après le tour 4 et la proposition E n'ont pas été rejugées.</li>
+<li>Le coût réel des quatre tours du juge et des 200 avis : estimé, pas mesuré.</li>
+<li>Les 200 avis : aucun n'était à l'aveugle, ton message était dans leur contexte. Aucun artisan réel n'a vu la page.</li>
+<li>Le thème sombre de cette planche.</li>
+<li>La réaction d'un artisan : personne d'autre que des modèles n'a vu la page.</li>
+</ul>

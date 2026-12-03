@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planche : la page A réglée sur le métier (deuxième tour)</title>
+<style>
+:root{--mk-ink:#23272D;--mk-bg:#F4F1EA;--mk-surface:#FFFFFF;--mk-line:#DDD8CC;--mk-accent:#C4552D;--doux:#5A606A;--ok:#1F6B3A}
+[data-theme="dark"]{--mk-ink:#ECE9E2;--mk-bg:#1B1E22;--mk-surface:#262A30;--mk-line:#3A3F47;--mk-accent:#E07A52;--doux:#B4B8BF;--ok:#7BC896}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mk-ink:#ECE9E2;--mk-bg:#1B1E22;--mk-surface:#262A30;--mk-line:#3A3F47;--mk-accent:#E07A52;--doux:#B4B8BF;--ok:#7BC896}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mk-bg);color:var(--mk-ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:30px;line-height:1.15;margin:8px 0 10px}
+h2{font-size:23px;margin:48px 0 8px;padding-top:12px;border-top:1px solid var(--mk-line)}
+h3{font-size:18px;margin:22px 0 6px}
+p{margin:0 0 12px}
+ul{margin:0 0 12px;padding-left:22px}
+.doux{color:var(--doux)}
+.regle{background:var(--mk-surface);border:1px solid var(--ok);border-radius:12px;padding:14px 16px;margin:16px 0}
+.regle b.t{color:var(--ok)}
+.regle ul{margin:6px 0 0}
+.cadres{display:grid;gap:16px;margin:16px 0 0}
+.cadres.trois{grid-template-columns:repeat(3,minmax(0,1fr))}
+figure{margin:0;background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;overflow:hidden}
+figure iframe{display:block;width:100%;height:720px;border:0;background:#F4F1EA}
+.ecran{position:relative;overflow:hidden}
+.ecran iframe{width:1280px;height:820px;transform-origin:0 0}
+.tel iframe{height:760px}
+figcaption{padding:10px 14px;font-size:14px;border-top:1px solid var(--mk-line)}
+figcaption a{color:var(--mk-accent);font-weight:600}
+.choix{background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;padding:14px 16px;margin:14px 0 0}
+.choix .q{font-weight:650;margin:0 0 10px}
+.choix .opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.choix button{font:inherit;border:1.5px solid var(--mk-line);background:var(--mk-bg);color:var(--mk-ink);border-radius:9px;padding:7px 12px;cursor:pointer;text-align:left}
+.choix button[aria-pressed="true"]{border-color:var(--mk-accent);background:var(--mk-accent);color:#fff}
+.choix textarea{width:100%;min-height:54px;font:inherit;border:1px solid var(--mk-line);border-radius:8px;padding:8px;background:var(--mk-bg);color:var(--mk-ink)}
+.table-l{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--mk-surface);border:1px solid var(--mk-line);font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--mk-line)}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--doux)}
+td.bon{color:var(--ok);font-weight:600}
+td.moyen{color:#8A6100;font-weight:600}
+td.faible{color:#A3341A;font-weight:600}
+[data-theme="dark"] td.moyen{color:#E5C15E}[data-theme="dark"] td.faible{color:#F08A6C}
+code{font-size:14px;background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:5px;padding:1px 5px;word-break:break-all}
+.liens{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.liens a{color:var(--mk-ink);background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:8px;padding:5px 10px;text-decoration:none;font-size:14px}
+.liens a:hover{border-color:var(--mk-accent)}
+.alerte{border:1px solid var(--mk-accent);border-radius:12px;padding:14px 16px;background:var(--mk-surface);margin:14px 0}
+.sources{font-size:14px}
+.sources a{color:var(--mk-accent)}
+.recap{background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;padding:16px;margin-top:16px}
+.recap pre{white-space:pre-wrap;font-size:14px;margin:10px 0 0}
+.recap button{font:inherit;font-weight:650;background:var(--mk-accent);color:#fff;border:0;border-radius:9px;padding:9px 14px;cursor:pointer}
+@media (max-width:900px){.cadres.trois{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<p class="doux">Chantier site de vente, 2 décembre 2026, deuxième tour. La première planche (<a href="MAQUETTE-site-metier.html">MAQUETTE-site-metier.html</a>) garde tes réponses du premier tour.</p>
+<h1>La page A, réglée sur le métier</h1>
+<p>La couche « métier » est posée sur la vraie page A : même haut de page, même récit, même essai, mêmes tarifs. Les cadres ci-dessous sont la page elle-même : cliquez dedans, ouvrez la liste des métiers, lancez l'essai.</p>
+
+<div class="regle"><b class="t">Réglé par toi (premier tour)</b>
+<ul>
+<li>D1 A : un visiteur arrivé par un lien de métier peut en changer. L'adresse suit le choix. Ton ajout sur Google : section « Google » plus bas.</li>
+<li>D2 B : l'adresse accepte les noms de personnes. La page écrit <code>?metier=jardinier</code>, <code>informaticien</code>, <code>consultant</code>, <code>poseur-de-sols</code>, <code>artisan</code>, <code>service</code> ; les clés de l'application marchent aussi.</li>
+<li>D3 B : le bouton dans le haut de page. Son emplacement exact est discuté plus bas, dans l'analyse.</li>
+<li>D4 A : sans choix, la page montre le peintre.</li>
+<li>D6 A : l'essai reprend le métier de la page, déjà sélectionné, avec « Continuer : Conseil » en tête de liste.</li>
+<li>« Dicta connaît votre métier » : gardé.</li>
+</ul></div>
+
+<h2 id="page">La page A par métier</h2>
+<p>Deux liens, deux pages. Ce qui change : le titre, la phrase, la démonstration du haut de page (mots dits, lignes écrites), le récit de l'offre (client, lignes, total), « Décrivez… comme à un collègue », la nouvelle section « Dicta connaît votre métier », la formule Solo, l'exemple de dictée et le métier de l'essai, le titre de l'onglet.</p>
+<div class="cadres">
+<figure><div class="ecran"><iframe src="MAQUETTE-site-vente-metier.html?metier=carreleur" title="Page A, carreleur" loading="lazy"></iframe></div><figcaption><code>?metier=carreleur</code> · <a href="MAQUETTE-site-vente-metier.html?metier=carreleur" target="_blank" rel="noopener">ouvrir en grand</a></figcaption></figure>
+<figure><div class="ecran"><iframe src="MAQUETTE-site-vente-metier.html?metier=consultant" title="Page A, consultant" loading="lazy"></iframe></div><figcaption><code>?metier=consultant</code> · <a href="MAQUETTE-site-vente-metier.html?metier=consultant" target="_blank" rel="noopener">ouvrir en grand</a></figcaption></figure>
+</div>
+<p style="margin-top:14px">Les treize liens :</p>
+<div class="liens" id="liens"></div>
+<p class="doux">Les PDF de l'essai pour les quatre métiers de prestations sont produits par le code de l'application, avec l'activité Prestations (« Nous vous remettons notre offre pour les prestations suivantes », lignes rangées par catégorie). Le script de production réglait jusqu'ici l'activité du compte fictif sur Bâtiment pour tous : corrigé.</p>
+
+<h2 id="d5">Tes corrections du premier tour (D5)</h2>
+<h3>Le titre de l'extérieur</h3>
+<p>Tu as écrit : « Dictez le tour du jardin. Dicta rédige l'offre. » n'est pas assez générique. Dans la page, j'ai mis la proposition A.</p>
+<div class="choix" data-id="E1">
+<p class="q">E1. Titre pour Jardinier, paysagiste (activité Extérieur)</p>
+<div class="opts"><button data-v="A">A. Dictez votre visite sur place. Dicta rédige l'offre pour vous.</button><button data-v="B">B. Dictez votre offre sur place. Dicta la rédige pour vous.</button><button data-v="C">C. Dictez votre visite. Dicta rédige l'offre pour vous.</button></div>
+<textarea placeholder="Commentaire, ou ton titre"></textarea></div>
+<h3>La formule Solo</h3>
+<p>Tes mots : « pour un compte, une personne qui rédige les offres ». Dans la page : « Pour un compte : une personne qui rédige les offres. » suivi de « Moins qu'une heure de régie. » pour le bâtiment et l'extérieur, et de « Moins qu'une heure facturée. » pour les prestations (la régie est un mot du bâtiment).</p>
+<div class="choix" data-id="E2">
+<p class="q">E2. Le texte de Solo</p>
+<div class="opts"><button data-v="OK">Valider</button><button data-v="A">Retirer « Moins qu'une heure… » partout</button><button data-v="NON">Pas valider</button></div>
+<textarea placeholder="Commentaire"></textarea></div>
+
+<h2 id="ux">Analyse UX : où placer le choix du métier</h2>
+<p>Une analyse par critères, appuyée sur des études publiées et sur les captures de la page. Elle classe les emplacements ; elle ne mesure rien. La preuve vient d'un test avec de vraies personnes (en fin de section).</p>
+<h3>Ce que le bouton doit réussir</h3>
+<ol>
+<li><b>Être vu avant que le visiteur décide de rester.</b> Selon Nielsen Norman Group (2018), 57 % du temps de lecture se passe sur le premier écran, 74 % sur les deux premiers.</li>
+<li><b>Se lire comme « pour moi ».</b> Le même institut conseille, pour un choix par public, des libellés qui commencent par « Pour » ou « Information pour » : la personne sait que le lien la concerne.</li>
+<li><b>Ne laisser personne sans case.</b> Les études sur les choix par public le répètent : une partie des gens ne se reconnaît dans aucun groupe, ou dans deux. D'où « Autre métier » et « Autre prestation », et une page lisible sans choix (le peintre, D4).</li>
+<li><b>Ne rien bloquer.</b> La fenêtre d'accueil (C du premier tour) est écartée.</li>
+<li><b>Montrer l'effet tout de suite.</b> La page change sous les yeux, sans rechargement : le titre, la démonstration, la phrase.</li>
+<li><b>Se retrouver plus bas.</b> Un visiteur qui découvre la liste des métiers en bas de page doit pouvoir changer sans remonter.</li>
+</ol>
+<h3>Trois emplacements, sur téléphone</h3>
+<div class="cadres trois">
+<figure class="tel"><iframe src="MAQUETTE-site-vente-metier.html?place=haut" title="Bouton au-dessus du titre" loading="lazy"></iframe><figcaption><b>Haut</b> : au-dessus du titre, sous « 100 % conçue en Suisse ». · <a href="MAQUETTE-site-vente-metier.html?place=haut" target="_blank" rel="noopener">ouvrir</a></figcaption></figure>
+<figure class="tel"><iframe src="MAQUETTE-site-vente-metier.html?place=phrase" title="Bouton dans la phrase" loading="lazy"></iframe><figcaption><b>Phrase</b> : « Une application pour les [peintres ▾] ». · <a href="MAQUETTE-site-vente-metier.html?place=phrase" target="_blank" rel="noopener">ouvrir</a></figcaption></figure>
+<figure class="tel"><iframe src="MAQUETTE-site-vente-metier.html?place=bande" title="Bouton dans la bande du logo" loading="lazy"></iframe><figcaption><b>Bande</b> : dans la barre du logo, collée en haut de l'écran. · <a href="MAQUETTE-site-vente-metier.html?place=bande" target="_blank" rel="noopener">ouvrir</a></figcaption></figure>
+</div>
+<div class="table-l" style="margin-top:16px"><table>
+<tr><th>Critère</th><th>Haut</th><th>Phrase</th><th>Bande</th></tr>
+<tr><td>1. Vu au premier écran, téléphone</td><td class="bon">Oui, avant le titre</td><td class="faible">Non : sur téléphone, la phrase passe sous la démonstration (capture vérifiée)</td><td class="bon">Oui, toujours</td></tr>
+<tr><td>1. Vu au premier écran, grand écran</td><td class="bon">Oui</td><td class="bon">Oui</td><td class="moyen">Oui, mais dans une barre que l'œil saute (navigation)</td></tr>
+<tr><td>2. Se lit « pour moi »</td><td class="bon">« Pour les carreleurs »</td><td class="bon">« pour les carreleurs », dans la phrase</td><td class="moyen">« Carreleur » seul, faute de place</td></tr>
+<tr><td>5. Effet visible au choix</td><td class="bon">Le titre juste en dessous change</td><td class="bon">Idem</td><td class="moyen">Le changement se passe loin du bouton</td></tr>
+<tr><td>6. Retrouvable plus bas</td><td class="moyen">Rappel dans la bande au-delà de 1360 px ; sur téléphone, lien en bas de page</td><td class="faible">Non</td><td class="bon">Oui, toujours là</td></tr>
+<tr><td>Coût sur téléphone</td><td class="bon">Aucun</td><td class="bon">Aucun</td><td class="faible">Chasse « Dicter ma première offre » de la bande ; sous 390 px, « Se connecter » sort de l'écran (capture à 367 px)</td></tr>
+</table></div>
+<p style="margin-top:14px"><b>Mon avis : Haut</b>, celui que tu as trouvé « pas trop mal ». C'est le seul qui gagne sur téléphone sans rien coûter. La Phrase perd le premier écran sur téléphone, là où arrivent la plupart des artisans. La Bande gagne en visibilité permanente mais enlève le bouton d'essai de la barre et parle en un mot. Le défaut du Haut, le retour depuis le bas de page, se règle par la ligne « Ce n'est pas votre métier ? Choisir le vôtre » (section suivante) et par le rappel dans la bande sur grand écran.</p>
+<p><b>Ce qui le prouverait.</b> Un test de cinq secondes avec cinq personnes, dont deux ou trois hors bâtiment : montrer la page sur leur téléphone cinq secondes, puis demander « Pour qui est cette page ? » et « Montrez-moi où dire votre métier ». Trois sur cinq qui trouvent le bouton sans aide : l'emplacement tient. Après la mise en ligne : la part des visiteurs sans lien qui touchent le bouton, et la part des essais lancés par métier.</p>
+<div class="choix" data-id="E3">
+<p class="q">E3. Emplacement du bouton</p>
+<div class="opts"><button data-v="A">A. Haut (recommandé)</button><button data-v="B">B. Phrase</button><button data-v="C">C. Bande</button></div>
+<textarea placeholder="Commentaire"></textarea></div>
+<div class="choix" data-id="E4">
+<p class="q">E4. Le test de cinq secondes avec cinq personnes</p>
+<div class="opts"><button data-v="OUI">Je le fais (je te prépare la fiche)</button><button data-v="NON">Pas maintenant</button></div>
+<textarea placeholder="Qui pourrait le faire ?"></textarea></div>
+<p class="sources">Sources : <a href="https://www.nngroup.com/articles/scrolling-and-attention/" target="_blank" rel="noopener">Nielsen Norman Group, Scrolling and Attention</a> ; <a href="https://www.nngroup.com/articles/audience-based-navigation/" target="_blank" rel="noopener">Nielsen Norman Group, Audience-Based Navigation</a> ; <a href="https://insidegovuk.blog.gov.uk/2014/07/18/hey-you-there-the-trouble-with-audience-based-navigation/" target="_blank" rel="noopener">GOV.UK, The trouble with audience-based navigation</a>.</p>
+
+<h2 id="connait">« Dicta connaît votre métier » et la liste des métiers</h2>
+<p>Tu gardes la section. Tu doutes de la liste des métiers placée dessous. Trois versions, page du consultant, à faire défiler jusqu'à la section :</p>
+<div class="cadres trois">
+<figure class="tel"><iframe src="MAQUETTE-site-vente-metier.html?metier=consultant#connait" title="Liste complète" loading="lazy"></iframe><figcaption><b>A. Liste complète</b> « Dicta connaît aussi ces métiers ». · <a href="MAQUETTE-site-vente-metier.html?metier=consultant#connait" target="_blank" rel="noopener">ouvrir</a></figcaption></figure>
+<figure class="tel"><iframe src="MAQUETTE-site-vente-metier.html?metier=consultant&amp;liste=lien#connait" title="Une ligne" loading="lazy"></iframe><figcaption><b>B. Une ligne</b> « Ce n'est pas votre métier ? Choisir le vôtre ». · <a href="MAQUETTE-site-vente-metier.html?metier=consultant&amp;liste=lien#connait" target="_blank" rel="noopener">ouvrir</a></figcaption></figure>
+<figure class="tel"><iframe src="MAQUETTE-site-vente-metier.html?metier=consultant&amp;liste=0#connait" title="Rien" loading="lazy"></iframe><figcaption><b>C. Rien</b> sous la section. · <a href="MAQUETTE-site-vente-metier.html?metier=consultant&amp;liste=0#connait" target="_blank" rel="noopener">ouvrir</a></figcaption></figure>
+</div>
+<p style="margin-top:14px">Mon avis : <b>B</b>. La liste complète redit ce que le bouton du haut montre déjà, et sur la page d'un consultant elle aligne huit métiers du bâtiment sous le titre « Dicta connaît votre métier » : la page se met à dire « tout le monde ». La ligne règle le seul vrai besoin, changer de métier depuis le bas de page.</p>
+<div class="choix" data-id="E5">
+<p class="q">E5. Sous « Dicta connaît votre métier »</p>
+<div class="opts"><button data-v="A">A. Liste complète</button><button data-v="B">B. Une ligne (recommandé)</button><button data-v="C">C. Rien</button></div>
+<textarea placeholder="Commentaire"></textarea></div>
+
+<h2 id="google">Google</h2>
+<p>Ton commentaire de D1 : « sur Google, s'adapter avec la recherche ». Deux cas, qui ne se règlent pas au même endroit.</p>
+<ul>
+<li><b>Annonces payantes.</b> Chaque groupe d'annonces pointe vers son lien : « logiciel devis carreleur » vers <code>?metier=carreleur</code>. La maquette le fait déjà.</li>
+<li><b>Recherche naturelle.</b> Google classe des pages, chacune à son adresse. Il faut donc une adresse par métier (<code>dicta.ch/carreleur</code>), avec le titre, la phrase et l'exemple du métier déjà écrits dans la page envoyée par le serveur, un titre d'onglet et une description propres, et un plan du site qui les liste. Le guide de Google sur JavaScript recommande que le contenu et la balise canonique figurent dans le HTML d'origine : une page qui se réécrit après chargement se fait mal indexer, et <code>?metier=</code> sera souvent rangé avec la page d'accueil.</li>
+</ul>
+<p>Dans l'application, la page d'accueil est un gabarit Twig : treize adresses qui rendent le même gabarit avec les mots du métier, puis le script actuel pour changer de métier sans recharger. C'est du code à écrire après la SPEC, la maquette ne le fait pas.</p>
+<div class="choix" data-id="E6">
+<p class="q">E6. Une adresse par métier pour Google</p>
+<div class="opts"><button data-v="A">A. Oui, une adresse par métier, rendue par le serveur (recommandé)</button><button data-v="B">B. Non, les annonces avec <code>?metier=</code> suffisent pour l'instant</button></div>
+<textarea placeholder="Commentaire"></textarea></div>
+<p class="sources">Source : <a href="https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics?hl=fr" target="_blank" rel="noopener">Google, Comprendre les bases du SEO JavaScript</a>.</p>
+
+<h2 id="reste">Ce qui reste celui du peintre</h2>
+<div class="alerte"><ul style="margin:0">
+<li><b>La vidéo « Dicta en 70 secondes »</b> filme une offre de peintre. Elle reste la même pour tous les métiers. Une vidéo par activité, ou un plan sans métier : à décider avec le tournage.</li>
+<li><b>Le témoignage d'exemple</b> (inventé, David R., peintre) ne paraît plus que sur la page des peintres. Toujours à remplacer par un vrai avant la mise en ligne.</li>
+<li><b>« Faites le compte avec vos chiffres »</b> parle d'heures et de francs, pas de métier : inchangé.</li>
+<li><b>La liste des métiers de l'essai</b> passe de 9 à 13 boutons, sans groupes, aussi dans la page A d'origine (même fichier <code>metiers.json</code>). Sur téléphone, il faut défiler pour voir « Autre prestation ».</li>
+<li><b>« 3 pce » pour trois demi-journées de conseil</b> : l'unité vient du catalogue de l'application (« Demi-journée de conseil », unité pce). Elle paraît telle quelle dans la page et dans le PDF. À corriger dans le catalogue, pas dans la page.</li>
+</ul></div>
+<div class="choix" data-id="E7">
+<p class="q">E7. Liste des métiers dans l'essai</p>
+<div class="opts"><button data-v="A">A. Rangée par activité, comme la liste du haut (recommandé)</button><button data-v="B">B. Telle quelle</button></div>
+<textarea placeholder="Commentaire"></textarea></div>
+
+<h2 id="reponses">Tes réponses</h2>
+<div class="recap"><button type="button" id="copier">Copier le texte</button> <span id="copie" class="doux"></span><pre id="texte-recap"></pre></div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var CLE = 'planche-site-metier-2026-12-02-tour2';
+  var NOMS = ['peintre', 'platrier', 'carreleur', 'macon', 'sanitaire', 'menuisier', 'poseur-de-sols', 'artisan', 'jardinier', 'informaticien', 'consultant', 'marketing', 'service'];
+  var liens = document.getElementById('liens');
+  NOMS.forEach(function (m) {
+    var a = document.createElement('a'); a.href = 'MAQUETTE-site-vente-metier.html?metier=' + m; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '?metier=' + m; liens.appendChild(a);
+  });
+  // Vue bureau réduite à la largeur du cadre ; sous 700 px, la page s'affiche telle qu'un téléphone la voit.
+  function echelle() {
+    document.querySelectorAll('.ecran').forEach(function (e) {
+      var f = e.querySelector('iframe'), w = e.clientWidth;
+      if (w < 700) { f.style.transform = ''; f.style.width = '100%'; f.style.height = '700px'; e.style.height = ''; return; }
+      var s = w / 1280; f.style.width = '1280px'; f.style.height = '820px'; f.style.transform = 'scale(' + s + ')'; e.style.height = Math.round(820 * s) + 'px';
+    });
+  }
+  echelle(); addEventListener('resize', echelle);
+  var etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { etat = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} recap(); }
+  function recap() {
+    var l = ['Planche « page A réglée sur le métier », deuxième tour (2 décembre) :'];
+    document.querySelectorAll('.choix').forEach(function (c) {
+      var id = c.dataset.id, r = etat[id] || {};
+      var b = r.v ? c.querySelector('button[data-v="' + r.v + '"]') : null;
+      l.push(id + ' : ' + (b ? b.textContent : '(pas répondu)') + (r.c ? '\n   Commentaire : ' + r.c : ''));
+    });
+    document.getElementById('texte-recap').textContent = l.join('\n');
+  }
+  document.querySelectorAll('.choix').forEach(function (c) {
+    var id = c.dataset.id, r = etat[id] || {};
+    c.querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', r.v === b.dataset.v ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        etat[id] = etat[id] || {}; etat[id].v = b.dataset.v;
+        c.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        garder();
+      });
+    });
+    var t = c.querySelector('textarea'); t.value = r.c || '';
+    t.addEventListener('input', function () { etat[id] = etat[id] || {}; etat[id].c = t.value; garder(); });
+  });
+  document.getElementById('copier').addEventListener('click', function () {
+    var s = document.getElementById('texte-recap').textContent, out = document.getElementById('copie');
+    (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(function () { out.textContent = 'Copié.'; }, function () {
+      var r = document.createRange(); r.selectNodeContents(document.getElementById('texte-recap'));
+      var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); out.textContent = 'Texte sélectionné : Ctrl+C.';
+    });
+  });
+  recap();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

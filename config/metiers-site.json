@@ -1,0 +1,93 @@
+{
+  "peintre": {
+    "cle": "peintre",
+    "libelle": "Peintre",
+    "titre": "Dicta, pour les peintres",
+    "h1": "Dictez votre visite de chantier. Dicta rédige l'offre pour vous.",
+    "intro": "Une application pour les peintres. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix."
+  },
+  "platrier": {
+    "cle": "platrier",
+    "libelle": "Plâtrier",
+    "titre": "Dicta, pour les plâtriers",
+    "h1": "Dictez votre visite de chantier. Dicta rédige l'offre pour vous.",
+    "intro": "Une application pour les plâtriers. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix."
+  },
+  "carreleur": {
+    "cle": "carreleur",
+    "libelle": "Carreleur",
+    "titre": "Dicta, pour les carreleurs",
+    "h1": "Dictez votre visite de chantier. Dicta rédige l'offre pour vous.",
+    "intro": "Une application pour les carreleurs. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix."
+  },
+  "macon": {
+    "cle": "macon",
+    "libelle": "Maçon",
+    "titre": "Dicta, pour les maçons",
+    "h1": "Dictez votre visite de chantier. Dicta rédige l'offre pour vous.",
+    "intro": "Une application pour les maçons. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix."
+  },
+  "sanitaire": {
+    "cle": "sanitaire",
+    "libelle": "Sanitaire",
+    "titre": "Dicta, pour les installateurs sanitaires",
+    "h1": "Dictez votre visite de chantier. Dicta rédige l'offre pour vous.",
+    "intro": "Une application pour les installateurs sanitaires. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix."
+  },
+  "menuisier": {
+    "cle": "menuisier",
+    "libelle": "Menuisier",
+    "titre": "Dicta, pour les menuisiers",
+    "h1": "Dictez votre visite de chantier. Dicta rédige l'offre pour vous.",
+    "intro": "Une application pour les menuisiers. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix."
+  },
+  "poseur-de-sols": {
+    "cle": "sols",
+    "libelle": "Poseur de sols",
+    "titre": "Dicta, pour les poseurs de sols",
+    "h1": "Dictez votre visite de chantier. Dicta rédige l'offre pour vous.",
+    "intro": "Une application pour les poseurs de sols. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix."
+  },
+  "jardinier": {
+    "cle": "paysagiste",
+    "libelle": "Jardinier, paysagiste",
+    "titre": "Dicta, pour les jardiniers et paysagistes",
+    "h1": "Dictez lors de votre visite. Dicta rédige l'offre pour vous.",
+    "intro": "Une application pour les jardiniers et paysagistes. Vous parlez zone par zone, l'offre arrive chiffrée avec vos prix."
+  },
+  "artisan": {
+    "cle": "autre",
+    "libelle": "Autre métier",
+    "titre": "Dicta, pour les artisans",
+    "h1": "Dictez votre visite de chantier. Dicta rédige l'offre pour vous.",
+    "intro": "Une application pour les artisans. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix."
+  },
+  "informaticien": {
+    "cle": "informatique",
+    "libelle": "Informatique",
+    "titre": "Dicta, pour les informaticiens",
+    "h1": "Dictez votre offre après le rendez-vous. Dicta la rédige pour vous.",
+    "intro": "Une application pour les informaticiens. Vous décrivez la prestation, l'offre arrive chiffrée avec vos tarifs."
+  },
+  "consultant": {
+    "cle": "conseil",
+    "libelle": "Conseil",
+    "titre": "Dicta, pour les consultants",
+    "h1": "Dictez votre offre après le rendez-vous. Dicta la rédige pour vous.",
+    "intro": "Une application pour les consultants. Vous décrivez la prestation, l'offre arrive chiffrée avec vos tarifs."
+  },
+  "marketing": {
+    "cle": "marketing",
+    "libelle": "Marketing",
+    "titre": "Dicta, pour les indépendants du marketing",
+    "h1": "Dictez votre offre après le rendez-vous. Dicta la rédige pour vous.",
+    "intro": "Une application pour les indépendants du marketing. Vous décrivez la prestation, l'offre arrive chiffrée avec vos tarifs."
+  },
+  "service": {
+    "cle": "prestation",
+    "libelle": "Autre prestation",
+    "titre": "Dicta, pour les prestataires de services",
+    "h1": "Dictez votre offre après le rendez-vous. Dicta la rédige pour vous.",
+    "intro": "Une application pour les prestataires de services. Vous décrivez la prestation, l'offre arrive chiffrée avec vos tarifs."
+  }
+}

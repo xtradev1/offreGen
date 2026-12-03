@@ -12,7 +12,7 @@ use Symfony\Component\Mime\Email;
 /**
  * Envoi réel, en texte ou en deux versions (texte et HTML), par le serveur d'envoi désigné par MAILER_DSN (smtp://utilisateur:motdepasse@hote:587).
  */
-final class MessagerieSmtp implements MessagerieMiseEnForme
+final class MessagerieSmtp implements MessageriePieces
 {
     private readonly TransportInterface $transport;
     private readonly Address $expediteur;
@@ -31,6 +31,15 @@ final class MessagerieSmtp implements MessagerieMiseEnForme
     public function envoyerMisEnForme(string $destinataire, string $sujet, string $texte, string $html, ?string $repondreA = null): void
     {
         $courriel = $this->courriel($destinataire, $sujet, $texte)->html($html);
+        if ($repondreA !== null) {
+            $courriel->replyTo(Address::create($repondreA));
+        }
+        $this->transport->send($courriel);
+    }
+
+    public function envoyerAvecPiece(string $destinataire, string $sujet, string $texte, string $html, string $nomPiece, string $contenu, ?string $repondreA = null): void
+    {
+        $courriel = $this->courriel($destinataire, $sujet, $texte)->html($html)->attach($contenu, $nomPiece, 'application/pdf');
         if ($repondreA !== null) {
             $courriel->replyTo(Address::create($repondreA));
         }

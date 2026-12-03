@@ -44,7 +44,9 @@ final class DepotEquipe
     public function artisans(PorteeEquipe $p, string $type, string $recherche, ?int $apporteur = null): array
     {
         // Les démos d'entraînement des membres ne sont pas des clients (c.b3.note ; vu à la recette du 2026-11-23).
-        $sql = self::COMPTES . ' AND a.entrainement = 0';
+        // Un compte de visiteur de la page de vente que personne n'a réclamé n'est pas un client (chantier
+        // 2026-11-27_site-vente) : jusqu'à 300 par jour, ils noieraient la liste. Devenu compte gratuit, il y entre.
+        $sql = self::COMPTES . ' AND a.entrainement = 0 AND NOT (a.demo = 1 AND EXISTS (SELECT 1 FROM essai_site s WHERE s.artisan_id = a.id))';
         $params = self::portee($p);
         if ($apporteur !== null) {
             $sql .= ' AND a.apporte_par = :par';
