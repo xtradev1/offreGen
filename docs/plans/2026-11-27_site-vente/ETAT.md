@@ -15,7 +15,7 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-**Deux corrections du 2026-12-03 au soir, écrites, testées et jouées au navigateur en local, ni commitées ni déployées** (copie `~/offreGen-vente-code`, arbre modifié au-dessus de `f02fde9`) : l'adresse d'un métier passe de `/peintre` à `/metiers/peintre` (décision de Xavier du 3 décembre dans le plan de référencement, que le code n'avait pas suivie) ; connecté, les micros de la page de vente ouvrent Dicta (ils ne répondaient à rien). Le test sert encore `073311d`, donc `/peintre`. Attendre l'accord de Xavier pour commiter, pousser et déployer : chaque accord vaut pour un déploiement.
+**Deux corrections du 2026-12-03 au soir, commitées (`91639cd`), poussées et déployées sur le test à 19:42** (accord de Xavier : « commite, pousse et déploie sur le test ») : l'adresse d'un métier est `/metiers/peintre` (l'adresse courte répond 404) ; connecté, les micros de la page de vente ouvrent Dicta. Vérifié sur le test au navigateur en visiteur. Le passage connecté n'y est pas joué par moi (aucun compte à moi sur le test) : il est prouvé en local, et les scripts servis par le test portent la correction. Suite : Xavier rejoue ses deux gestes, puis sa recette.
 
 Accord de Xavier le 2026-12-03 au soir : « commite, pousse et déploie sur le test ». Le code et ce dossier sont commités ensemble sur `chantier-voix-offre` et déployés sur le test (preuves du déploiement : journal et « Preuves »). Suite : la recette de Xavier sur iPhone (`RECETTE.md`, scénarios 2 et 5 d'abord), puis ses retours de design. **Ce dossier vit désormais sur la branche** : la copie `~/offreGen-site-vente` (où l'autre session écrit) n'est plus la seule ; avant d'y écrire ou de régénérer la page, comparer les deux et reporter. `_controle/integrer.py` prend la copie de code en argument (`python3 _controle/integrer.py <copie>`), `~/offreGen-vente-code` par défaut. À faire ensuite, demandé par Xavier : l'outil de suivi des comptes créés par l'essai (voir « En attente de toi » et le roadmap).
 
@@ -29,7 +29,7 @@ Avant cette décision : Lire les réponses de Xavier à la planche (`MAQUETTE-si
 
 ## En attente de toi
 
-- **Dire si je commite, pousse et déploie sur le test les deux corrections du soir** (`/metiers/peintre` ; micros de la page vue connecté). Le test porte-t-il toujours des données inventées seulement ?
+- **Rejouer tes deux gestes du 03.12 sur le test** : ouvrir `/metiers/peintre` ; puis, connecté, ouvrir `/decouvrir` et toucher le micro de la démonstration (il doit ouvrir tes offres). Le second, je ne l'ai joué qu'en local.
 - **Pour voir la page comme un visiteur, ouvre une fenêtre privée.** Connecté, la page (`/decouvrir`, ou une adresse de métier) n'a pas la fenêtre d'essai : c'est ce que tu as vu le 03.12 à 18:18. Dire si tu veux l'essai aussi pour un artisan connecté (je le déconseille : un second compte caché dans le même navigateur, et « Un compte existe déjà » au bout).
 - **Page `/metiers`** (la liste des métiers, prévue au plan de référencement) : elle répond 404. Dire si je la fais maintenant, ou avec le reste du référencement.
 - Connecté, sur grand écran, le sceau « 100 % » chevauche le bouton « Rejouer » de la démonstration (la colonne de gauche est plus courte sans le bouton « Dicter ma première offre »). Vu sur ma capture du 03.12, pas corrigé.
@@ -218,6 +218,7 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-03 (soir) : Xavier, sur le test : « On n'a pas dit que c'était /métier / le nom du métier. » Il a raison. Le plan de référencement du même jour (`docs/strategie/seo-geo-2026-12-03.md`, décision 2, écrit par une autre session et arrivé sur la branche à 17:58) dit `/metiers/peintre` (« adresse métier, ça me convient »). J'ai codé `/peintre` d'après la `SPEC.md` du matin, sans relire cette note, que l'index de la mémoire signalait pourtant (« tranchées, pour la SPEC »). Le journal d'accès du test le montre : à 18:18:06, Firefox demande `/metiers/peintre` sept fois, 404.
 - 2026-12-03 (soir) : Xavier : « il manque toute la partie […] où quand on clique sur le micro, ça fait les effets. Comme dans la maquette. » Comparaison au navigateur de la maquette A et du site de test, visiteur anonyme, 390 et 1360 px : mêmes huit boutons, même fenêtre, mêmes animations (30 barres « bat », « clign », la jauge), aucun écart. La cause est ailleurs : son Firefox était connecté. À 18:18:10 il ouvre `/`, puis `/decouvrir`, qui charge `site.js`, `metier.js`, `vente.js` et jamais `essai.js`. Connecté, la page n'a ni fenêtre d'essai ni `essai.js`, et c'était `essai.js` qui câblait les micros dessinés dans la page : ils battaient et ne répondaient à rien. Ma recette du jour n'avait ouvert la page qu'en visiteur.
 - 2026-12-03 (soir) : corrections, dans `~/offreGen-vente-code`, non commitées. Routes `/metiers/<nom>` (13), l'adresse courte et `/metiers` seul répondent 404 ; `integrer.py` fait poser `/metiers/<nom>` par le bouton du métier, `metier.js` régénéré (une ligne changée, rien d'autre). Le repérage des micros passe de `essai.js` à `vente.js` (`window.dictaMicros`) : le visiteur ouvre la fenêtre d'essai, l'artisan connecté ouvre Dicta (`/`), au clic comme au clavier. `SPEC.md` (lot 5), `PLAN.md`, `RECETTE.md` (scénarios 1 et 8) et le roadmap suivent. Un `__pycache__` commité par erreur dans `073311d` sort du dépôt.
+- 2026-12-03 (soir) : Xavier : « commite, pousse et déploie sur le test ». Il n'a pas répondu à la question sur les données du test ; je lis son accord comme valant aussi pour « données inventées seulement », d'après ses mots du 1er et du 2 décembre (mon interprétation, redite dans mon compte rendu). Commit `91639cd` (14 fichiers), poussé sur `chantier-voix-offre` (personne n'y avait poussé depuis `f02fde9`). Déployé de 19:36 à 19:42 par `outils/deployer-test.sh` : suite 2060 verte, aucune migration, sonde verte, version précédente `073311d`. Vérifié ensuite au navigateur sur le test, en visiteur, à 1360 et 390 px, sans envoyer de dictée.
 
 ## Décisions
 
@@ -357,7 +358,7 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 
 Commande exécutée et sortie collée. Pas de résumé.
 
-### Adresses sous `/metiers/` et micros de la page vue connecté (3 décembre, 19:10 à 19:45, local, non déployé)
+### Adresses sous `/metiers/` et micros de la page vue connecté (3 décembre au soir, local, puis déployé à 19:42)
 
 ```
 Journal d'accès du test (~/ik-logs/access.log, 3 décembre, hors HeadlessChrome), lecture seule :
@@ -390,7 +391,22 @@ Navigateur, serveur local (scratchpad parcours3.js, Chromium 1360 x 900, faux mi
     /metiers/jardinier : mêmes relevés, clic sur le micro -> /bienvenue/entreprise
     clavier : micro du haut role=button, tabindex=0, Entrée -> /bienvenue/entreprise
   erreurs de console : les deux 404 demandés (/peintre, /metiers)
-Non prouvé : rien de cela sur le site de test (pas déployé) ; Firefox, le navigateur de Xavier (passage en Chromium).
+
+Commit, push, déploiement :
+  git push origin HEAD:chantier-voix-offre     ->  f02fde9..91639cd  HEAD -> chantier-voix-offre
+  bash outils/deployer-test.sh (HEAD = origin/chantier-voix-offre = 91639cd), 19:36:55 à 19:42:17 :
+    OK (2060 tests, 17352 assertions) ; analyse statique : sans erreur ; 87M, 5837 fichiers
+    [OK] Already at the latest version (Version20261203120002)
+    en service : releases/91639cd3d6501bbbe1801cc984db175923607763 ; précédente : releases/073311db94288a4b3c70da9a8ec24df6d7e58375
+    38 contrôles OK ; LU /sante : {"commit":"91639cd3d6501bbbe1801cc984db175923607763","base":"ok","migrations":"ok"}
+    SONDE VERTE ; DÉPLOYÉ : 91639cd3d6501bbbe1801cc984db175923607763 sur https://easy-offres.xtradev.ch
+Site de test, visiteur (scratchpad verifier_test.js, Chromium, 1360 x 900 puis 390 x 844, mêmes relevés) :
+  GET /peintre 404 ; GET /metiers 404 ; GET /metiers/peintre 200, « Dicta, pour les peintres », data-page-metier=peintre
+  bouton du métier, « Carreleur » : /metiers/carreleur ; rechargée : 200, « Dicta, pour les carreleurs »
+  micro du haut : fenêtre ouverte, « rec on », « Enregistrement », 0:02, 30 barres ; fenêtre refermée ; aucun POST vers /essai/
+  scripts servis : vente.js porte « micros(versDicta, 'Ouvrir Dicta') », essai.js « window.dictaMicros(ouvrir, … »,
+                   metier.js « '/metiers/' + X[k].url » ; erreurs de page : aucune
+Non prouvé : sur le test, la page vue connecté (aucun compte de Claude sur le test) ; Firefox, le navigateur de Xavier.
 ```
 
 ### Déploiement sur le test et vrai essai (3 décembre, 17:59 à 18:06)
