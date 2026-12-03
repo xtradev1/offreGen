@@ -134,6 +134,8 @@ du test, marqué « d'exemple » ; signalé une fois à Xavier, qui l'a demandé
 - 2026-12-02 (soir), site de vente : captures refaites (tarifs sur l'image de Xavier, « dès 39 » dans le compte,
   garantie « au mois comme à l'année » et « une seule fois » dans la FAQ, 50 premiers clients, bande « Ce qu'attendent
   vos clients. », ligne retirée sous « Une question ? »). 564 textes, 51 écrans.
+- 2026-12-03, site de vente : captures refaites sur la page A avec le choix du métier (réglée sur le peintre par défaut),
+  bandeau « Solo dès 39 », bande des études adaptée aux prestations. 563 textes, 51 écrans.
 
 ## Vidéo de mode d'emploi
 

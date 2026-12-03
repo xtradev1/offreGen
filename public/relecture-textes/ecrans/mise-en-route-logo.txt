@@ -12,27 +12,27 @@
 <link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/mise-en-route-logo.css"></head>
 <body data-compte="2">
         <div class="app">
-    <header class="bar"><h1 data-t="T401">Bienvenue</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
+    <header class="bar"><h1 data-t="T399">Bienvenue</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="/css/demo.css?v=0a863d2e76ba">
   <div class="ruban-demo" role="note">
-    <span data-t="T393"><b>Compte gratuit</b> · 1 offre utilisée</span>
-    <a class="btn" data-t="T290">Voir les formules</a>
+    <span data-t="T391"><b>Compte gratuit</b> · 1 offre utilisée</span>
+    <a class="btn" data-t="T288">Voir les formules</a>
   </div>
 <main class="screen gris">          <form id="plus-tard" method="post" action="/bienvenue/passer" hidden=""><input type="hidden" name="_csrf" value=""></form>
 <div class="progression" aria-hidden="true"><i class="fait"></i><i class="fait"></i><i class="fait"></i><i></i><i></i></div>
-<p class="muted petit" data-t="T416">Étape 3 sur 5</p>
-<h2 class="etape-titre" data-t="T417">Votre logo</h2>
-<p class="etape-sous" data-t="T418">Il figure en tête de vos offres et de vos factures. Vous pourrez aussi l'ajouter plus tard, dans «&nbsp;Ma marque&nbsp;».</p>
+<p class="muted petit" data-t="T414">Étape 3 sur 5</p>
+<h2 class="etape-titre" data-t="T415">Votre logo</h2>
+<p class="etape-sous" data-t="T416">Il figure en tête de vos offres et de vos factures. Vous pourrez aussi l'ajouter plus tard, dans «&nbsp;Ma marque&nbsp;».</p>
       <form id="reglages" class="etape-logo" method="post" action="/bienvenue/logo">
     <input type="hidden" name="_csrf" value="">
     <input type="hidden" name="retour" value="">
             <div class="card" id="logo-etape">
   <div class="logo-ligne">
-        <label class="btn" for="logo" data-t="T419">Ajouter mon logo</label>
+        <label class="btn" for="logo" data-t="T417">Ajouter mon logo</label>
     <input class="cache" id="logo" name="logo" type="file" accept="image/png,image/jpeg" form="form-logo" data-envoi-auto="">
       </div>
   
-  <p class="muted petit" data-t="T420">Une image (PNG ou JPEG), 5 Mo au plus. Sa couleur devient celle de vos documents.</p>
+  <p class="muted petit" data-t="T418">Une image (PNG ou JPEG), 5 Mo au plus. Sa couleur devient celle de vos documents.</p>
 </div>
   </form>
           <form id="form-logo" method="post" action="/reglages/logo" enctype="multipart/form-data"><input type="hidden" name="_csrf" value=""><input type="hidden" name="retour" value="/bienvenue/logo"></form>
@@ -40,8 +40,8 @@
   </main>
                             <div class="bas">
         <div class="actionbar">
-                        <button class="btn" type="submit" form="plus-tard" data-t="T296">Plus tard</button>
-        <button class="btn primary" type="submit" form="reglages" data-t="T329">Suivant</button>
+                        <button class="btn" type="submit" form="plus-tard" data-t="T294">Plus tard</button>
+        <button class="btn primary" type="submit" form="reglages" data-t="T327">Suivant</button>
             </div>
                 </div>
   </div>

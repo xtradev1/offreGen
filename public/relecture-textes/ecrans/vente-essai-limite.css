@@ -1,6 +1,43 @@
-.rls-0 { left: 31.87% !important; top: 76.33% !important }
-.rls-1 { left: 31.87% !important; top: 76.33% !important }
-.rls-2 { width: 9% !important }
+.rls-0 { --i:0 !important }
+.rls-1 { --i:1 !important }
+.rls-2 { --i:2 !important }
+.rls-3 { --i:3 !important }
+.rls-4 { --i:4 !important }
+.rls-5 { --i:5 !important }
+.rls-6 { --i:6 !important }
+.rls-7 { --i:7 !important }
+.rls-8 { --i:8 !important }
+.rls-9 { --i:9 !important }
+.rls-10 { --i:10 !important }
+.rls-11 { --i:11 !important }
+.rls-12 { --i:12 !important }
+.rls-13 { --i:13 !important }
+.rls-14 { --i:14 !important }
+.rls-15 { --i:15 !important }
+.rls-16 { --i:16 !important }
+.rls-17 { --i:17 !important }
+.rls-18 { --i:18 !important }
+.rls-19 { --i:19 !important }
+.rls-20 { --i:20 !important }
+.rls-21 { --i:21 !important }
+.rls-22 { --i:22 !important }
+.rls-23 { --i:23 !important }
+.rls-24 { --i:24 !important }
+.rls-25 { --i:25 !important }
+.rls-26 { --i:26 !important }
+.rls-27 { --i:27 !important }
+.rls-28 { --i:28 !important }
+.rls-29 { --i:29 !important }
+.rls-30 { --i:30 !important }
+.rls-31 { --i:31 !important }
+.rls-32 { --i:32 !important }
+.rls-33 { --i:33 !important }
+.rls-34 { --i:34 !important }
+.rls-35 { --i:35 !important }
+.rls-36 { --i:36 !important }
+.rls-37 { left: 31.87% !important; top: 76.33% !important }
+.rls-38 { left: 31.87% !important; top: 76.33% !important }
+.rls-39 { width: 9% !important }
 
 /* Page de présentation de Dicta. Feuille propre à cette page : elle ne charge pas app.css. */
 @font-face{font-family:"Archivo";font-style:normal;font-weight:500 900;font-display:swap;src:url("/fonts/archivo-latin.woff2") format("woff2")}
@@ -1391,4 +1428,69 @@ dialog.essai::backdrop{background:rgba(35,39,45,.74)}
   #tarifs.tarifs-x .prix b{font-size:58px}
 }
 @media (max-width:480px){#tarifs.tarifs-x .rythme button{white-space:normal;padding:6px 14px;line-height:1.2;font-size:14.5px}}
+
+
+/* Couche « métier » de la page A (Xavier, 2026-12-02). Classes préfixées mt- : site.css prend déjà dit, geste, objet, mots. */
+[hidden]{display:none!important}
+.mt-choix{position:relative;display:inline-block;margin:0 0 16px}
+.mt-pilule{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--anth);background:var(--blanc);color:var(--anth);border-radius:999px;padding:7px 14px 7px 16px;font:650 16px/1.3 "Inter",system-ui,sans-serif;cursor:pointer;min-height:44px}
+.mt-pilule:hover{background:#FBFAF7}
+.mt-pilule .mt-fl{flex:none;transition:transform .2s}
+.mt-pilule[aria-expanded="true"] .mt-fl{transform:rotate(180deg)}
+.mt-pilule.mt-vide{border-color:var(--terra);color:#9E3F1E;animation:mt-appel 2.4s ease-in-out infinite}
+@keyframes mt-appel{0%,100%{box-shadow:0 0 0 0 rgba(196,85,45,.35)}50%{box-shadow:0 0 0 8px rgba(196,85,45,0)}}
+.mt-liste{position:absolute;z-index:60;top:calc(100% + 8px);left:0;width:min(560px,calc(100vw - 32px));background:var(--blanc);color:var(--anth);border:1px solid var(--trait);border-radius:14px;box-shadow:0 18px 50px rgba(35,39,45,.2);padding:16px;display:none;text-align:left}
+.mt-liste.mt-ouverte{display:block}
+.mt-groupe{margin:0 0 12px}
+.mt-groupe:last-child{margin:0}
+.mt-groupe h3{font:700 13px/1.3 "Inter",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--doux);margin:0 0 8px}
+.mt-puces{display:flex;flex-wrap:wrap;gap:8px}
+.mt-puce{border:1.5px solid var(--trait);background:var(--sable);color:var(--anth);border-radius:999px;padding:7px 13px;font:500 15px/1.3 "Inter",sans-serif;cursor:pointer;min-height:40px}
+.mt-puce:hover{border-color:var(--anth)}
+.mt-puce[aria-pressed="true"]{background:var(--anth);border-color:var(--anth);color:#fff}
+/* Placement « phrase » : le bouton dans la phrase sous le titre. */
+.mt-place-phrase .mt-choix{margin:0 4px;vertical-align:baseline}
+.mt-place-phrase .mt-pilule{padding:3px 10px 3px 12px;min-height:36px;font-size:inherit}
+/* Placement « bande » : le bouton dans la bande collante du logo. */
+.mt-place-bande .bande .mt-choix{margin:0 0 0 14px}
+.mt-place-bande .bande .mt-pilule{background:transparent;color:#fff;border-color:#fff;padding:5px 12px;min-height:36px;font-size:15px}
+.mt-place-bande .bande .mt-pilule.mt-vide{border-color:#F0A383;color:#F7C7B3}
+/* Rappel dans la bande, placement « haut », grand écran : paraît quand le haut de page sort de l'écran. */
+.mt-rappel{display:none;margin-left:14px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;padding:4px 12px;font:600 14px/1.3 "Inter",sans-serif;cursor:pointer;white-space:nowrap;flex:none}
+.mt-rappel.mt-vu{display:inline-flex}
+/* La bande n'a la place du rappel qu'au-delà de 1360 px : en dessous, la navigation passerait sur deux lignes. */
+@media (max-width:1360px){.mt-rappel.mt-vu{display:none}}
+/* Essai : le bouton « Continuer » au-dessus de la liste des métiers, visible sans défiler sur téléphone. */
+#metier-suite{display:flex;width:100%;justify-content:center;margin:0 0 12px}
+#metier-suite[hidden]{display:none}
+.mt-cite p{font-style:italic}
+.mt-autre-lien{margin:22px 0 0;font-size:16px}
+.mt-lien{background:none;border:0;padding:0;font:inherit;font-weight:650;color:#9E3F1E;text-decoration:underline;cursor:pointer}
+/* Dicta connaît votre métier */
+.mt-grille{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+.mt-bloc{background:var(--blanc);border:1px solid var(--trait);border-radius:14px;padding:22px}
+.mt-bloc h3{margin:0 0 12px;font-size:19px}
+.mt-cat{width:100%;border-collapse:collapse;font-size:15px}
+.mt-cat td{padding:8px 0;border-bottom:1px solid #EFEBE3;vertical-align:top}
+.mt-cat td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--doux);padding-left:12px}
+.mt-note{margin:12px 0 0;font-size:14px;color:var(--doux)}
+.mt-note.mt-haut{margin:-6px 0 12px}
+.mt-mots{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.mt-mots span{background:var(--chip);border-radius:8px;padding:4px 10px;font-size:15px}
+.mt-range{margin:0;font-size:15px}
+.mt-autres{margin-top:26px}
+.mt-autres-t{margin:0 0 10px;font-weight:600}
+.mt-autres .mt-groupe{margin-bottom:14px}
+@media (max-width:860px){
+  .mt-grille{grid-template-columns:minmax(0,1fr)}
+  .mt-rappel{display:none!important}
+  .mt-place-bande .bande .mt-choix{margin:0 0 0 auto}
+  .mt-place-bande .bande .mt-pilule{font-size:14px;padding:4px 10px;max-width:46vw;overflow:hidden;white-space:nowrap}
+  .mt-place-bande .bande .mt-pilule span{overflow:hidden;text-overflow:ellipsis}
+  .mt-place-bande .bande .btn{display:none}
+}
+@media (prefers-reduced-motion:reduce){.mt-pilule.mt-vide{animation:none}}
+/* Option ou variante : hors du total (2026-12-02). */
+.mt-nat{display:block;font-size:12px;font-weight:650;color:#9E3F1E;font-style:normal;margin-top:2px}
+#scene .ligne.mt-hors .q b,#fil .mt-hors b{color:var(--doux);font-weight:500;font-style:italic}
 

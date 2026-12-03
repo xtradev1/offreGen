@@ -12,27 +12,27 @@
 <link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/compte-mot-de-passe.css"></head>
 <body>
         <div class="app app-seule">
-    <header class="bar"><h1 data-t="T283">Créez votre mot de passe</h1></header>
+    <header class="bar"><h1 data-t="T281">Créez votre mot de passe</h1></header>
     <main class="screen">    <form id="nouveau" method="post" action="/mot-de-passe/fwikBYAz0F0TtD1KA5r5SfiDuB6hTpCi10DSIC6RdKg">
     <input type="hidden" name="_csrf" value="">
     <div class="champ">
-  <label for="compte_courriel" data-t="T284">Compte</label>
+  <label for="compte_courriel" data-t="T282">Compte</label>
   <input id="compte_courriel" type="email" autocomplete="username" value="client-relecture-1796222109786@exemple.ch" readonly="">
 </div>
     <div class="champ">
-  <label for="mot_de_passe" data-t="T285">Mot de passe</label>
+  <label for="mot_de_passe" data-t="T283">Mot de passe</label>
   <span class="avec-oeil">
     <input id="mot_de_passe" name="mot_de_passe" type="password" autocomplete="new-password" minlength="10" maxlength="128" required="" data-oeil-cible="" aria-describedby="regle-mdp">
     <button class="oeil" type="button" data-oeil="" aria-pressed="false" aria-label="Montrer le mot de passe">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
     </button>
   </span>
-  <small id="regle-mdp" class="muted" data-t="T286">10 caractères au moins. Une phrase facile à retenir convient.</small>
+  <small id="regle-mdp" class="muted" data-t="T284">10 caractères au moins. Une phrase facile à retenir convient.</small>
 </div>
   </form>
 </main>
                             <div class="bas">
-        <div class="actionbar"><button class="btn primary" type="submit" form="nouveau" data-t="T287">Enregistrer et dicter ma première offre</button></div>
+        <div class="actionbar"><button class="btn primary" type="submit" form="nouveau" data-t="T285">Enregistrer et dicter ma première offre</button></div>
                 </div>
   </div>
 

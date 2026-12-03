@@ -1044,7 +1044,7 @@
   "image": "vente-haut.jpg",
   "url": "",
   "textes": [
-   "5 offres gratuites, puis Solo à 44 francs par mois.",
+   "5 offres gratuites, puis Solo dès 39 francs par mois.",
    "Voir les tarifs",
    "Du chantier à la signature",
    "Faites le compte",
@@ -1054,13 +1054,13 @@
    "Se connecter",
    "Dicter ma première offre",
    "100 % conçue en Suisse",
+   "Choisissez votre métier",
    "Dictez votre visite de chantier. Dicta rédige l'offre pour vous.",
    "Dicter, vérifier, envoyer.",
-   "Une application pour les artisans du bâtiment. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix.",
+   "Une application pour les peintres. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix.",
    "Gratuit, sans compte",
    "30 secondes suffisent",
    "Votre offre en PDF",
-   "Pour les peintres, plâtriers, carreleurs, maçons, installateurs sanitaires, menuisiers, poseurs de sols et paysagistes.",
    "Voir Dicta en 70 secondes",
    "Une question ? Écrivez à Xavier",
    "Dicter",
@@ -1071,11 +1071,9 @@
    "Rebouchage et ponçage des murs",
    "30 m² × 9.00",
    "3 × 10 m² = 30 m²",
-   "Peinture des murs, 2 couches Prendre 26.00",
+   "Peinture des murs, 2 couches",
    "30 m² × 28.00",
    "Prix dicté 26.00, catalogue 28.00",
-   "Peinture du plafond",
-   "20 m² × 22.00",
    "Vérifier. Dicta compare chaque prix dicté à votre catalogue et vous montre l'écart. Vous confirmez ou vous corrigez.",
    "Rejouer",
    null,
@@ -1250,9 +1248,9 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8566,
+   "hauteurPage": 8593,
    "decalage": 0,
-   "hauteurVue": 985
+   "hauteurVue": 991
   }
  },
  {
@@ -1268,8 +1266,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8566,
-   "decalage": 984,
+   "hauteurPage": 8593,
+   "decalage": 991,
    "hauteurVue": 810
   }
  },
@@ -1285,7 +1283,7 @@
    "Mardi, 16 h 40, chez la cliente",
    "Vous dictez la visite.",
    "Pièce par pièce, comme à un collègue.",
-   "« Au salon, 30 mètres carrés de parquet à poncer et à vitrifier… »",
+   "« Alors, au salon. Trois murs de dix mètres carrés, on rebouche et on ponce. »",
    "Votre offre se prépare pendant la visite.",
    "Mardi, 16 h 45, dans la camionnette",
    "Vous vérifiez, l'offre part.",
@@ -1311,9 +1309,9 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8566,
-   "decalage": 1794,
-   "hauteurVue": 866
+   "hauteurPage": 8593,
+   "decalage": 1800,
+   "hauteurVue": 887
   }
  },
  {
@@ -1335,8 +1333,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8566,
-   "decalage": 2660,
+   "hauteurPage": 8593,
+   "decalage": 2686,
    "hauteurVue": 370
   }
  },
@@ -1381,8 +1379,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8566,
-   "decalage": 3029,
+   "hauteurPage": 8593,
+   "decalage": 3056,
    "hauteurVue": 985
   }
  },
@@ -1415,8 +1413,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8566,
-   "decalage": 4013,
+   "hauteurPage": 8593,
+   "decalage": 4040,
    "hauteurVue": 872
   }
  },
@@ -1446,8 +1444,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8566,
-   "decalage": 4885,
+   "hauteurPage": 8593,
+   "decalage": 4912,
    "hauteurVue": 860
   }
  },
@@ -1504,8 +1502,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8566,
-   "decalage": 5745,
+   "hauteurPage": 8593,
+   "decalage": 5771,
    "hauteurVue": 1340
   }
  },
@@ -1542,8 +1540,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8566,
-   "decalage": 7084,
+   "hauteurPage": 8593,
+   "decalage": 7111,
    "hauteurVue": 807
   }
  },
@@ -1567,8 +1565,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8566,
-   "decalage": 7891,
+   "hauteurPage": 8593,
+   "decalage": 7918,
    "hauteurVue": 585
   }
  },
@@ -1588,8 +1586,8 @@
   "apercu": {
    "fichier": "vente",
    "largeur": 1280,
-   "hauteurPage": 8566,
-   "decalage": 8476,
+   "hauteurPage": 8593,
+   "decalage": 8502,
    "hauteurVue": 91
   }
  },
@@ -1607,7 +1605,7 @@
    "Recevoir",
    "Enregistrement",
    "Dictez votre offre.",
-   "Par exemple : « Madame Lachat, à Delémont. Salon, trois murs de dix mètres carrés, peinture deux couches. »",
+   "Par exemple : « Madame Lachat, à Delémont. Alors, au salon. Trois murs de dix mètres carrés, on rebouche et on ponce. »",
    "30 secondes suffisent",
    "J'ai fini",
    "Recommencer",
