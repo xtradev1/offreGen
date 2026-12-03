@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Choisir un nouveau mot de passe pour Dicta</title><link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/courriel-oubli.css"></head>
-<body class="rls-0"><div class="rl-objet">Objet&nbsp;: <b data-t="T499">Choisir un nouveau mot de passe pour Dicta</b></div>
+<body class="rls-0"><div class="rl-objet">Objet&nbsp;: <b data-t="T497">Choisir un nouveau mot de passe pour Dicta</b></div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="rls-1"><tbody><tr><td align="center" class="rls-2">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="rls-3">
 <tbody><tr><td bgcolor="#23272D" class="rls-4">
@@ -8,14 +8,14 @@
 <span class="rls-6">Dicta</span>
 </td></tr>
 <tr><td class="rls-7">
-<h1 data-t="T500" class="rls-8">Nouveau mot de passe</h1>
+<h1 data-t="T498" class="rls-8">Nouveau mot de passe</h1>
 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tbody><tr><td bgcolor="#23272D" align="center" class="rls-9">
-<a data-t="T497" class="rls-10">Choisir mon mot de passe</a>
+<a data-t="T495" class="rls-10">Choisir mon mot de passe</a>
 </td></tr></tbody></table>
 <div class="rls-11">&nbsp;</div>
-<p data-t="T501" class="rls-12">Le lien sert une seule fois et est valable une heure.</p>
-<p data-t="T502" class="rls-13">Vous n'avez rien demandé&nbsp;? Ignorez ce courriel, votre mot de passe ne change pas.</p>
+<p data-t="T499" class="rls-12">Le lien sert une seule fois et est valable une heure.</p>
+<p data-t="T500" class="rls-13">Vous n'avez rien demandé&nbsp;? Ignorez ce courriel, votre mot de passe ne change pas.</p>
 <p class="rls-14">Dicta</p>
 </td></tr>
 </tbody></table>

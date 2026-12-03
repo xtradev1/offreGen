@@ -12,29 +12,29 @@
 <link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/mise-en-route-catalogue.css"></head>
 <body data-compte="2">
         <div class="app">
-    <header class="bar"><h1 data-t="T399">Bienvenue</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
+    <header class="bar"><h1 data-t="T397">Bienvenue</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="/css/demo.css?v=0a863d2e76ba">
   <div class="ruban-demo" role="note">
-    <span data-t="T391"><b>Compte gratuit</b> · 1 offre utilisée</span>
-    <a class="btn" data-t="T288">Voir les formules</a>
+    <span data-t="T389"><b>Compte gratuit</b> · 1 offre utilisée</span>
+    <a class="btn" data-t="T286">Voir les formules</a>
   </div>
 <main class="screen gris">          <form id="plus-tard" method="post" action="/bienvenue/passer" hidden=""><input type="hidden" name="_csrf" value=""></form>
 <div class="progression" aria-hidden="true"><i class="fait"></i><i class="fait"></i><i class="fait"></i><i class="fait"></i><i class="fait"></i></div>
-<p class="muted petit" data-t="T481">Étape 5 sur 5</p>
-<h2 class="etape-titre" data-t="T482">Votre catalogue</h2>
-<p class="etape-sous" data-t="T483">Vos anciennes offres en PDF&nbsp;: Dicta y lit vos produits et vos prix.</p>
+<p class="muted petit" data-t="T479">Étape 5 sur 5</p>
+<h2 class="etape-titre" data-t="T480">Votre catalogue</h2>
+<p class="etape-sous" data-t="T481">Vos anciennes offres en PDF&nbsp;: Dicta y lit vos produits et vos prix.</p>
       <form id="reglages" class="etape-catalogue" method="post" action="/bienvenue/catalogue">
     <input type="hidden" name="_csrf" value="">
     <input type="hidden" name="retour" value="">
             <div class="card etape-catalogue">
-  <button class="btn primary" type="submit" form="reglages" name="suite" value="importer" data-t="T484">Importer mes anciennes offres</button>
-  <p class="muted petit" data-t="T485">Plus tard&nbsp;: menu Plus, «&nbsp;Importer d'anciennes offres&nbsp;».</p>
+  <button class="btn primary" type="submit" form="reglages" name="suite" value="importer" data-t="T482">Importer mes anciennes offres</button>
+  <p class="muted petit" data-t="T483">Plus tard&nbsp;: menu Plus, «&nbsp;Importer d'anciennes offres&nbsp;».</p>
 </div>
   </form>
   </main>
                             <div class="bas">
         <div class="actionbar">
-                        <button class="btn primary" type="submit" form="reglages" data-t="T315">Terminer</button>
+                        <button class="btn primary" type="submit" form="reglages" data-t="T313">Terminer</button>
             </div>
                 </div>
   </div>

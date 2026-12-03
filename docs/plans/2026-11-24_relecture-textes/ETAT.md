@@ -136,6 +136,8 @@ du test, marqué « d'exemple » ; signalé une fois à Xavier, qui l'a demandé
   vos clients. », ligne retirée sous « Une question ? »). 564 textes, 51 écrans.
 - 2026-12-03, site de vente : captures refaites sur la page A avec le choix du métier (réglée sur le peintre par défaut),
   bandeau « Solo dès 39 », bande des études adaptée aux prestations. 563 textes, 51 écrans.
+- 2026-12-03, site de vente : captures refaites (lien « Une question ? Écrivez à Xavier » retiré du haut,
+  montant moyen d'une offre à 3'000 pour le bâtiment et l'extérieur, 4'000 pour les services). 561 textes, 51 écrans.
 
 ## Vidéo de mode d'emploi
 

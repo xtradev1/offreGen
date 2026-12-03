@@ -12,37 +12,37 @@
 <link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/mise-en-route-marque.css"></head>
 <body data-compte="2">
         <div class="app">
-    <header class="bar"><h1 data-t="T399">Bienvenue</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
+    <header class="bar"><h1 data-t="T397">Bienvenue</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="/css/demo.css?v=0a863d2e76ba">
   <div class="ruban-demo" role="note">
-    <span data-t="T391"><b>Compte gratuit</b> · 1 offre utilisée</span>
-    <a class="btn" data-t="T288">Voir les formules</a>
+    <span data-t="T389"><b>Compte gratuit</b> · 1 offre utilisée</span>
+    <a class="btn" data-t="T286">Voir les formules</a>
   </div>
 <main class="screen gris">          <form id="plus-tard" method="post" action="/bienvenue/passer" hidden=""><input type="hidden" name="_csrf" value=""></form>
 <div class="progression" aria-hidden="true"><i class="fait"></i><i class="fait"></i><i class="fait"></i><i class="fait"></i><i></i></div>
-<p class="muted petit" data-t="T419">Étape 4 sur 5</p>
-<h2 class="etape-titre" data-t="T420">Modèle et couleur</h2>
-<p class="etape-sous" data-t="T421">Touchez une couleur, puis un modèle. Les modèles s'affichent aussitôt dans votre couleur.</p>
+<p class="muted petit" data-t="T417">Étape 4 sur 5</p>
+<h2 class="etape-titre" data-t="T418">Modèle et couleur</h2>
+<p class="etape-sous" data-t="T419">Touchez une couleur, puis un modèle. Les modèles s'affichent aussitôt dans votre couleur.</p>
       <form id="reglages" class="etape-marque" method="post" action="/bienvenue/marque">
     <input type="hidden" name="_csrf" value="">
     <input type="hidden" name="retour" value="">
             <div class="card" id="marque">
       <fieldset class="groupe choix">
-    <legend data-t="T422">Votre couleur</legend>
+    <legend data-t="T420">Votre couleur</legend>
     <div class="teintes">
               <label class="teinte" title="#1D4E89"><input type="radio" name="couleur_choix" value="#1D4E89" checked="">
-          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#1D4E89"></circle></svg><span class="cache" data-t="T423">Couleur #1D4E89</span></label>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#1D4E89"></circle></svg><span class="cache" data-t="T421">Couleur #1D4E89</span></label>
               <label class="teinte" title="#246227"><input type="radio" name="couleur_choix" value="#246227">
-          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#246227"></circle></svg><span class="cache" data-t="T424">Couleur #246227</span></label>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#246227"></circle></svg><span class="cache" data-t="T422">Couleur #246227</span></label>
               <label class="teinte" title="#973127"><input type="radio" name="couleur_choix" value="#973127">
-          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#973127"></circle></svg><span class="cache" data-t="T425">Couleur #973127</span></label>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#973127"></circle></svg><span class="cache" data-t="T423">Couleur #973127</span></label>
               <label class="teinte" title="#754C25"><input type="radio" name="couleur_choix" value="#754C25">
-          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#754C25"></circle></svg><span class="cache" data-t="T426">Couleur #754C25</span></label>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#754C25"></circle></svg><span class="cache" data-t="T424">Couleur #754C25</span></label>
               <label class="teinte" title="#0C616D"><input type="radio" name="couleur_choix" value="#0C616D">
-          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#0C616D"></circle></svg><span class="cache" data-t="T427">Couleur #0C616D</span></label>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#0C616D"></circle></svg><span class="cache" data-t="T425">Couleur #0C616D</span></label>
               <label class="teinte" title="#3B3F46"><input type="radio" name="couleur_choix" value="#3B3F46">
-          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#3B3F46"></circle></svg><span class="cache" data-t="T428">Couleur #3B3F46</span></label>
-            <label class="puce teinte-autre" data-t="T429"><input type="radio" name="couleur_choix" value="autre">Autre</label>
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#3B3F46"></circle></svg><span class="cache" data-t="T426">Couleur #3B3F46</span></label>
+            <label class="puce teinte-autre" data-t="T427"><input type="radio" name="couleur_choix" value="autre">Autre</label>
     </div>
     <div class="champ si-autre">
       <label for="couleur">Votre couleur</label>
@@ -61,76 +61,76 @@
           </div>
   </fieldset>
   <fieldset class="groupe">
-    <legend data-t="T430">Votre modèle</legend>
-            <h3 class="famille" data-t="T431">Classiques</h3>
+    <legend data-t="T428">Votre modèle</legend>
+            <h3 class="famille" data-t="T429">Classiques</h3>
     <div class="modeles">
                       <div class="modele-case">
           <label class="modele"><input type="radio" name="modele" value="sobre">
             <span class="vignette rls-1" data-vignette="sobre"><article class="paper vignette-papier rls-2" aria-hidden="true"><div class="doc m-sobre rls-3" data-feuille="">
     <div class="doc-in">
-    <div class="doc-haut"><table class="doc-tete"><tbody><tr><td data-t="T289"><span class="doc-nom">Démo Peintre</span></td><td class="doc-coord"><b>Démo Peintre</b></td></tr></tbody></table></div>
+    <div class="doc-haut"><table class="doc-tete"><tbody><tr><td data-t="T287"><span class="doc-nom">Démo Peintre</span></td><td class="doc-coord"><b>Démo Peintre</b></td></tr></tbody></table></div>
     <div class="doc-filet c-fond"></div>
-    <div class="doc-adresse" data-t="T432">Madame Exemple<br>Rue de l'Exemple 1<br>2800 Delémont</div>
-    <div class="doc-titre c-texte" data-t="T229">Offre n°&nbsp;1</div>
-    <div class="doc-objet" data-t="T433">Rafraîchissement du séjour</div>
+    <div class="doc-adresse" data-t="T430">Madame Exemple<br>Rue de l'Exemple 1<br>2800 Delémont</div>
+    <div class="doc-titre c-texte" data-t="T227">Offre n°&nbsp;1</div>
+    <div class="doc-objet" data-t="T431">Rafraîchissement du séjour</div>
     
-                          <table class="doc-infos"><tbody><tr><td class=""><div class="doc-lab" data-t="T434">Date</div>02.12.2026</td><td class=""><div class="doc-lab" data-t="T435">Valable jusqu'au</div>01.01.2027</td></tr></tbody></table>
+                          <table class="doc-infos"><tbody><tr><td class=""><div class="doc-lab" data-t="T432">Date</div>02.12.2026</td><td class=""><div class="doc-lab" data-t="T433">Valable jusqu'au</div>01.01.2027</td></tr></tbody></table>
 
                 
   
             <table class="doc-lig">
     <thead><tr>
-            <th class="c-texte c-filet" data-t="T436">Désignation</th><th class="n c-texte c-filet" data-t="T437">Quantité</th><th class="n c-texte c-filet" data-t="T438">Prix unit.</th><th class="n c-texte c-filet" data-t="T439">Montant</th>
+            <th class="c-texte c-filet" data-t="T434">Désignation</th><th class="n c-texte c-filet" data-t="T435">Quantité</th><th class="n c-texte c-filet" data-t="T436">Prix unit.</th><th class="n c-texte c-filet" data-t="T437">Montant</th>
     </tr></thead>
     <tbody>
-                                      <tr class="doc-grp"><td class="" colspan="4" data-t="T440">Préparation</td></tr>                                                <tr>
-                                    <td class="" data-t="T441">Protection des sols et des meubles</td>
-            <td class="n" data-t="T442">1&nbsp;forfait</td>
+                                      <tr class="doc-grp"><td class="" colspan="4" data-t="T438">Préparation</td></tr>                                                <tr>
+                                    <td class="" data-t="T439">Protection des sols et des meubles</td>
+            <td class="n" data-t="T440">1&nbsp;forfait</td>
                         <td class="n">180.00</td>
             <td class="n">180.00</td>
           </tr>
                                                           <tr>
-                                    <td class="" data-t="T443">Ponçage et rebouchage des murs</td>
+                                    <td class="" data-t="T441">Ponçage et rebouchage des murs</td>
             <td class="n">42&nbsp;m²</td>
                         <td class="n">9.00</td>
             <td class="n">378.00</td>
           </tr>
-                                  <tr class="doc-st"><td colspan="3" data-t="T444">Total préparation</td><td class="n">558.00</td></tr>                                      <tr class="doc-grp"><td class="" colspan="4" data-t="T445">Peinture</td></tr>                                                <tr>
-                                    <td class="" data-t="T446">Peinture murale, deux couches</td>
+                                  <tr class="doc-st"><td colspan="3" data-t="T442">Total préparation</td><td class="n">558.00</td></tr>                                      <tr class="doc-grp"><td class="" colspan="4" data-t="T443">Peinture</td></tr>                                                <tr>
+                                    <td class="" data-t="T444">Peinture murale, deux couches</td>
             <td class="n">42&nbsp;m²</td>
                         <td class="n">18.50</td>
             <td class="n">777.00</td>
           </tr>
                                                           <tr>
-                                    <td class="" data-t="T447">Peinture du plafond</td>
+                                    <td class="" data-t="T445">Peinture du plafond</td>
             <td class="n">18&nbsp;m²</td>
                         <td class="n">21.00</td>
             <td class="n">378.00</td>
           </tr>
-                                  <tr class="doc-st"><td colspan="3" data-t="T448">Total peinture</td><td class="n">1’155.00</td></tr>          </tbody>
+                                  <tr class="doc-st"><td colspan="3" data-t="T446">Total peinture</td><td class="n">1’155.00</td></tr>          </tbody>
   </table>
 
                         <table class="doc-totaux">
-    <tbody><tr class="doc-av"><td data-t="T342">Sous-total</td><td class="n">1’713.00</td></tr>    <tr class="doc-tt"><td class="c-filet" data-t="T449">Total</td><td class="n c-filet">CHF&nbsp;1’713.00</td></tr>
+    <tbody><tr class="doc-av"><td data-t="T340">Sous-total</td><td class="n">1’713.00</td></tr>    <tr class="doc-tt"><td class="c-filet" data-t="T447">Total</td><td class="n c-filet">CHF&nbsp;1’713.00</td></tr>
           </tbody></table>
 
         
         
     <div class="doc-fin">
-                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab" data-t="T192">Conditions</div><ul><li data-t="T450">Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li data-t="T451">Offre valable jusqu'au 01.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab" data-t="T190">Conditions</div><ul><li data-t="T448">Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li data-t="T449">Offre valable jusqu'au 01.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
       
       
             <table class="doc-sign"><tbody><tr>
-      <td><div class="doc-lab" data-t="T452">L'entreprise</div><div class="doc-sig-nom"></div><div class="doc-sig-l"></div><div class="doc-sig-s" data-t="T453">Démo Peintre, le 02.12.2026</div></td>
-      <td><div class="doc-lab" data-t="T454">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s" data-t="T455">Lieu, date et signature du client</div></td>
+      <td><div class="doc-lab" data-t="T450">L'entreprise</div><div class="doc-sig-nom"></div><div class="doc-sig-l"></div><div class="doc-sig-s" data-t="T451">Démo Peintre, le 02.12.2026</div></td>
+      <td><div class="doc-lab" data-t="T452">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s" data-t="T453">Lieu, date et signature du client</div></td>
     </tr></tbody></table>
   
     </div>
   </div>
   <table class="doc-pied"><tbody><tr><td>Démo Peintre</td><td class="n"></td></tr></tbody></table></div>
 </article>
-</span><span data-t="T092">Sobre</span></label>
-          <a class="voir" data-grand="/img/modeles/grand/sobre.jpg?v=8338203005e1" data-cle="sobre" data-nom="Sobre" aria-label="Voir le modèle Sobre en grand" data-t="T456">
+</span><span data-t="T090">Sobre</span></label>
+          <a class="voir" data-grand="/img/modeles/grand/sobre.jpg?v=8338203005e1" data-cle="sobre" data-nom="Sobre" aria-label="Voir le modèle Sobre en grand" data-t="T454">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
         </div>
                       <div class="modele-case">
@@ -140,12 +140,12 @@
     <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Démo Peintre</span></td><td class="doc-coord"><b>Démo Peintre</b></td></tr></tbody></table></div>
     <table class="doc-env"><tbody><tr>
       <td><div class="doc-exp">Démo Peintre</div><div class="doc-adresse">Madame Exemple<br>Rue de l'Exemple 1<br>2800 Delémont</div></td>
-      <td class="doc-lieu" data-t="T457">Le 2 décembre 2026</td>
+      <td class="doc-lieu" data-t="T455">Le 2 décembre 2026</td>
     </tr></tbody></table>
-    <div class="doc-concerne" data-t="T458"><span class="c-texte">Offre n°&nbsp;1</span>&nbsp;: Rafraîchissement du séjour</div>
+    <div class="doc-concerne" data-t="T456"><span class="c-texte">Offre n°&nbsp;1</span>&nbsp;: Rafraîchissement du séjour</div>
     
-        <div class="doc-txt" data-t="T459">Madame, Monsieur,</div>
-                            <div class="doc-txt" data-t="T460">Nous vous remettons notre offre pour les travaux suivants.</div>
+        <div class="doc-txt" data-t="T457">Madame, Monsieur,</div>
+                            <div class="doc-txt" data-t="T458">Nous vous remettons notre offre pour les travaux suivants.</div>
                 <table class="doc-lig">
     <thead><tr>
             <th class="">Désignation</th><th class="n ">Quantité</th><th class="n ">Prix unit.</th><th class="n ">Montant</th>
@@ -184,8 +184,8 @@
 
         
     <div class="doc-fin">
-              <div class="doc-txt doc-apres" data-t="T461">Paiement&nbsp;: à 30 jours dès la fin des travaux. Offre valable jusqu'au 01.01.2027. Prix en francs suisses.</div>
-                        <div class="doc-txt" data-t="T462">Nous restons à votre disposition pour toute question et vous adressons, Madame, Monsieur, nos salutations les meilleures.</div>
+              <div class="doc-txt doc-apres" data-t="T459">Paiement&nbsp;: à 30 jours dès la fin des travaux. Offre valable jusqu'au 01.01.2027. Prix en francs suisses.</div>
+                        <div class="doc-txt" data-t="T460">Nous restons à votre disposition pour toute question et vous adressons, Madame, Monsieur, nos salutations les meilleures.</div>
             <table class="doc-sign"><tbody><tr>
         <td>Démo Peintre<div class="doc-sig-nom"></div></td>
         <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
@@ -194,7 +194,7 @@
   </div>
   <table class="doc-pied"><tbody><tr><td>Démo Peintre</td><td class="n"></td></tr></tbody></table></div>
 </article>
-</span><span data-t="T093">Lettre</span></label>
+</span><span data-t="T091">Lettre</span></label>
           <a class="voir" data-grand="/img/modeles/grand/lettre.jpg?v=93a323da448d" data-cle="lettre" data-nom="Lettre" aria-label="Voir le modèle Lettre en grand">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
         </div>
@@ -208,11 +208,11 @@
     </div>
     <div class="doc-double c-filet"></div>
     <table class="doc-tetiere"><tbody><tr>
-      <td><div class="doc-titre c-texte" data-t="T330">Offre</div><div class="doc-num">n°&nbsp;1</div></td>
+      <td><div class="doc-titre c-texte" data-t="T328">Offre</div><div class="doc-num">n°&nbsp;1</div></td>
       <td><div class="doc-adresse">Madame Exemple<br>Rue de l'Exemple 1<br>2800 Delémont</div></td>
     </tr></tbody></table>
     <div class="doc-objet">Rafraîchissement du séjour</div>
-    <div class="doc-meta" data-t="T463">02.12.2026 · valable jusqu'au 01.01.2027</div>
+    <div class="doc-meta" data-t="T461">02.12.2026 · valable jusqu'au 01.01.2027</div>
     
                 
   
@@ -267,12 +267,12 @@
   </div>
   <table class="doc-pied"><tbody><tr><td>Démo Peintre</td><td class="n"></td></tr></tbody></table></div>
 </article>
-</span><span data-t="T094">Atelier</span></label>
+</span><span data-t="T092">Atelier</span></label>
           <a class="voir" data-grand="/img/modeles/grand/atelier.jpg?v=02f695e48253" data-cle="atelier" data-nom="Atelier" aria-label="Voir le modèle Atelier en grand">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
         </div>
           </div>
-        <h3 class="famille" data-t="T104">Couleur</h3>
+        <h3 class="famille" data-t="T102">Couleur</h3>
     <div class="modeles">
                       <div class="modele-case">
           <label class="modele"><input type="radio" name="modele" value="bandeau">
@@ -342,7 +342,7 @@
     <table class="doc-bas c-fond"><tbody><tr><td>Démo Peintre</td><td class="n"></td></tr></tbody></table>
 </div>
 </article>
-</span><span data-t="T095">Bandeau</span></label>
+</span><span data-t="T093">Bandeau</span></label>
           <a class="voir" data-grand="/img/modeles/grand/bandeau.jpg?v=07a4c4ff9573" data-cle="bandeau" data-nom="Bandeau" aria-label="Voir le modèle Bandeau en grand">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
         </div>
@@ -410,7 +410,7 @@
   </div>
   <table class="doc-pied"><tbody><tr><td>Démo Peintre</td><td class="n"></td></tr></tbody></table></div>
 </article>
-</span><span data-t="T096">Moderne</span></label>
+</span><span data-t="T094">Moderne</span></label>
           <a class="voir" data-grand="/img/modeles/grand/moderne.jpg?v=34186d1b6f32" data-cle="moderne" data-nom="Moderne" aria-label="Voir le modèle Moderne en grand">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
         </div>
@@ -482,7 +482,7 @@
   <table class="doc-pied"><tbody><tr><td>&nbsp;</td><td class="n"></td></tr></tbody></table>
 </div>
 </article>
-</span><span data-t="T097">Latéral</span></label>
+</span><span data-t="T095">Latéral</span></label>
           <a class="voir" data-grand="/img/modeles/grand/lateral.jpg?v=d9e60fccb1e8" data-cle="lateral" data-nom="Latéral" aria-label="Voir le modèle Latéral en grand">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
         </div>
@@ -496,7 +496,7 @@
       <div class="doc-enseigne-c"></div>
     </div>
     <table class="doc-duo"><tbody><tr>
-      <td><table class="doc-ref"><tbody><tr><td data-t="T464">Offre n°</td><td><b>1</b></td></tr><tr><td>Date</td><td>02.12.2026</td></tr><tr><td>Valable jusqu'au</td><td>01.01.2027</td></tr></tbody></table></td>
+      <td><table class="doc-ref"><tbody><tr><td data-t="T462">Offre n°</td><td><b>1</b></td></tr><tr><td>Date</td><td>02.12.2026</td></tr><tr><td>Valable jusqu'au</td><td>01.01.2027</td></tr></tbody></table></td>
       <td><div class="doc-adresse">Madame Exemple<br>Rue de l'Exemple 1<br>2800 Delémont</div></td>
     </tr></tbody></table>
     <div class="doc-titre">Rafraîchissement du séjour</div>
@@ -554,12 +554,12 @@
   </div>
   <table class="doc-pied"><tbody><tr><td>Démo Peintre</td><td class="n"></td></tr></tbody></table></div>
 </article>
-</span><span data-t="T098">Enseigne</span></label>
+</span><span data-t="T096">Enseigne</span></label>
           <a class="voir" data-grand="/img/modeles/grand/enseigne.jpg?v=c72980e79ca2" data-cle="enseigne" data-nom="Enseigne" aria-label="Voir le modèle Enseigne en grand">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
         </div>
           </div>
-        <h3 class="famille" data-t="T465">Détaillés</h3>
+        <h3 class="famille" data-t="T463">Détaillés</h3>
     <div class="modeles">
                       <div class="modele-case">
           <label class="modele"><input type="radio" name="modele" value="technique">
@@ -568,7 +568,7 @@
     <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Démo Peintre</span></td><td class="doc-coord"><b>Démo Peintre</b></td></tr></tbody></table></div>
     <div class="doc-adresse">Madame Exemple<br>Rue de l'Exemple 1<br>2800 Delémont</div>
     <table class="doc-cart">
-      <tbody><tr><td colspan="3" class="doc-gros" data-t="T466"><b class="c-texte">OFFRE</b>&nbsp;&nbsp; Rafraîchissement du séjour</td></tr>
+      <tbody><tr><td colspan="3" class="doc-gros" data-t="T464"><b class="c-texte">OFFRE</b>&nbsp;&nbsp; Rafraîchissement du séjour</td></tr>
       <tr><td><div class="doc-lab">N°</div>1</td><td><div class="doc-lab">Date</div>02.12.2026</td><td><div class="doc-lab">Valable jusqu'au</div>01.01.2027</td></tr>
     </tbody></table>
     
@@ -576,13 +576,13 @@
   
             <table class="doc-lig">
     <thead><tr>
-      <th class="doc-pos " data-t="T467">Pos.</th>      <th class="">Désignation</th><th class="n ">Quantité</th><th class="doc-u " data-t="T468">Un.</th><th class="n ">Prix unit.</th><th class="n ">Montant</th>
+      <th class="doc-pos " data-t="T465">Pos.</th>      <th class="">Désignation</th><th class="n ">Quantité</th><th class="doc-u " data-t="T466">Un.</th><th class="n ">Prix unit.</th><th class="n ">Montant</th>
     </tr></thead>
     <tbody>
-                                      <tr class="doc-grp"><td class="c-teinte c-bord-gauche" colspan="6" data-t="T469">1&nbsp;&nbsp;Préparation</td></tr>                                                <tr>
+                                      <tr class="doc-grp"><td class="c-teinte c-bord-gauche" colspan="6" data-t="T467">1&nbsp;&nbsp;Préparation</td></tr>                                                <tr>
             <td class="doc-pos">1.1</td>                        <td class="">Protection des sols et des meubles</td>
             <td class="n">1</td>
-            <td class="doc-u" data-t="T470">forfait</td>            <td class="n">180.00</td>
+            <td class="doc-u" data-t="T468">forfait</td>            <td class="n">180.00</td>
             <td class="n">180.00</td>
           </tr>
                                                           <tr>
@@ -591,7 +591,7 @@
             <td class="doc-u">m²</td>            <td class="n">9.00</td>
             <td class="n">378.00</td>
           </tr>
-                                  <tr class="doc-st"><td colspan="5">Total préparation</td><td class="n">558.00</td></tr>                                      <tr class="doc-grp"><td class="c-teinte c-bord-gauche" colspan="6" data-t="T471">2&nbsp;&nbsp;Peinture</td></tr>                                                <tr>
+                                  <tr class="doc-st"><td colspan="5">Total préparation</td><td class="n">558.00</td></tr>                                      <tr class="doc-grp"><td class="c-teinte c-bord-gauche" colspan="6" data-t="T469">2&nbsp;&nbsp;Peinture</td></tr>                                                <tr>
             <td class="doc-pos">2.1</td>                        <td class="">Peinture murale, deux couches</td>
             <td class="n">42</td>
             <td class="doc-u">m²</td>            <td class="n">18.50</td>
@@ -625,7 +625,7 @@
   </div>
   <table class="doc-pied"><tbody><tr><td>Démo Peintre</td><td class="n"></td></tr></tbody></table></div>
 </article>
-</span><span data-t="T099">Technique</span></label>
+</span><span data-t="T097">Technique</span></label>
           <a class="voir" data-grand="/img/modeles/grand/technique.jpg?v=9d6a0c055e63" data-cle="technique" data-nom="Technique" aria-label="Voir le modèle Technique en grand">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
         </div>
@@ -636,14 +636,14 @@
     <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Démo Peintre</span></td><td class="doc-coord"><b>Démo Peintre</b></td></tr></tbody></table></div>
     <div class="doc-filet"></div>
     <div class="doc-adresse">Madame Exemple<br>Rue de l'Exemple 1<br>2800 Delémont</div>
-    <div class="doc-titre" data-t="T472"><span class="c-texte">Offre n°&nbsp;1</span> · Rafraîchissement du séjour</div>
+    <div class="doc-titre" data-t="T470"><span class="c-texte">Offre n°&nbsp;1</span> · Rafraîchissement du séjour</div>
     <div class="doc-meta">02.12.2026 · valable jusqu'au 01.01.2027</div>
     
                 
   
     <table class="doc-duo2"><tbody><tr>
       <td class="doc-g">
-        <div class="doc-h2" data-t="T100">Récapitulatif</div>
+        <div class="doc-h2" data-t="T098">Récapitulatif</div>
         <table class="doc-rec"><tbody><tr><td class="doc-let"><table class="doc-pas"><tbody><tr><td class="c-fond">A</td></tr></tbody></table></td><td>Préparation</td><td class="n">558.00</td></tr><tr><td class="doc-let"><table class="doc-pas"><tbody><tr><td class="c-fond">B</td></tr></tbody></table></td><td>Peinture</td><td class="n">1’155.00</td></tr></tbody></table>
       </td>
       <td><div class="doc-h2">&nbsp;</div>                    <table class="doc-bloc-tot c-teinte">
@@ -651,13 +651,13 @@
           </tbody></table>
 </td>
     </tr></tbody></table>
-    <div class="doc-h2 doc-detail" data-t="T473">Détail des travaux</div>
+    <div class="doc-h2 doc-detail" data-t="T471">Détail des travaux</div>
             <table class="doc-lig">
     <thead><tr>
             <th class="">Désignation</th><th class="n ">Quantité</th><th class="n ">Prix unit.</th><th class="n ">Montant</th>
     </tr></thead>
     <tbody>
-                                      <tr class="doc-grp"><td class="c-texte" colspan="4" data-t="T474">A&nbsp;·&nbsp;Préparation</td></tr>                                                <tr>
+                                      <tr class="doc-grp"><td class="c-texte" colspan="4" data-t="T472">A&nbsp;·&nbsp;Préparation</td></tr>                                                <tr>
                                     <td class="">Protection des sols et des meubles</td>
             <td class="n">1&nbsp;forfait</td>
                         <td class="n">180.00</td>
@@ -669,7 +669,7 @@
                         <td class="n">9.00</td>
             <td class="n">378.00</td>
           </tr>
-                                                                        <tr class="doc-grp"><td class="c-texte" colspan="4" data-t="T475">B&nbsp;·&nbsp;Peinture</td></tr>                                                <tr>
+                                                                        <tr class="doc-grp"><td class="c-texte" colspan="4" data-t="T473">B&nbsp;·&nbsp;Peinture</td></tr>                                                <tr>
                                     <td class="">Peinture murale, deux couches</td>
             <td class="n">42&nbsp;m²</td>
                         <td class="n">18.50</td>
@@ -712,14 +712,14 @@
     <table class="doc-duo"><tbody><tr>
       <td>
         <table class="doc-fiche c-filet">
-          <tbody><tr><th colspan="2" class="c-fond" data-t="T476">Références</th></tr>
+          <tbody><tr><th colspan="2" class="c-fond" data-t="T474">Références</th></tr>
           <tr><td class="c-teinte">Offre n°</td><td>1</td></tr><tr><td class="c-teinte">Date</td><td>02.12.2026</td></tr><tr><td class="c-teinte">Valable jusqu'au</td><td>01.01.2027</td></tr>        </tbody></table>
       </td>
       <td>
         <div class="doc-adresse">Madame Exemple<br>Rue de l'Exemple 1<br>2800 Delémont</div>
               </td>
     </tr></tbody></table>
-    <div class="doc-titre" data-t="T477"><span class="c-texte">Offre</span> · Rafraîchissement du séjour</div>
+    <div class="doc-titre" data-t="T475"><span class="c-texte">Offre</span> · Rafraîchissement du séjour</div>
     
                 
   
@@ -774,12 +774,12 @@
   </div>
   <table class="doc-pied"><tbody><tr><td>Démo Peintre</td><td class="n"></td></tr></tbody></table></div>
 </article>
-</span><span data-t="T101">Chantier</span></label>
+</span><span data-t="T099">Chantier</span></label>
           <a class="voir" data-grand="/img/modeles/grand/chantier.jpg?v=67547ca20537" data-cle="chantier" data-nom="Chantier" aria-label="Voir le modèle Chantier en grand">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
         </div>
           </div>
-        <h3 class="famille" data-t="T478">Simples</h3>
+        <h3 class="famille" data-t="T476">Simples</h3>
     <div class="modeles">
                       <div class="modele-case">
           <label class="modele"><input type="radio" name="modele" value="epure">
@@ -845,7 +845,7 @@
   </div>
   <table class="doc-pied"><tbody><tr><td>Démo Peintre</td><td class="n"></td></tr></tbody></table></div>
 </article>
-</span><span data-t="T102">Épuré</span></label>
+</span><span data-t="T100">Épuré</span></label>
           <a class="voir" data-grand="/img/modeles/grand/epure.jpg?v=6e2ec5e67e7a" data-cle="epure" data-nom="Épuré" aria-label="Voir le modèle Épuré en grand">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
         </div>
@@ -863,7 +863,7 @@
                 
   
       <table class="doc-lig">
-    <thead><tr><th class="doc-po" data-t="T479">Poste</th><th>Désignation</th><th class="n">Quantité</th><th class="n">Prix unit.</th><th class="n">Montant</th></tr></thead>
+    <thead><tr><th class="doc-po" data-t="T477">Poste</th><th>Désignation</th><th class="n">Quantité</th><th class="n">Prix unit.</th><th class="n">Montant</th></tr></thead>
     <tbody>
                                           <tr class="doc-prem">
             <td class="doc-po"><b class="c-texte">Préparation</b></td>
@@ -915,7 +915,7 @@
   </div>
   <table class="doc-pied"><tbody><tr><td>Démo Peintre</td><td class="n"></td></tr></tbody></table></div>
 </article>
-</span><span data-t="T103">Marge</span><span class="badge propose" data-t="T480">Proposé pour votre métier</span></label>
+</span><span data-t="T101">Marge</span><span class="badge propose" data-t="T478">Proposé pour votre métier</span></label>
           <a class="voir" data-grand="/img/modeles/grand/marge.jpg?v=86be2664d2ae" data-cle="marge" data-nom="Marge" aria-label="Voir le modèle Marge en grand">
             <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
         </div>
@@ -928,8 +928,8 @@
   </main>
                             <div class="bas">
         <div class="actionbar">
-                        <button class="btn" type="submit" form="plus-tard" data-t="T294">Plus tard</button>
-        <button class="btn primary" type="submit" form="reglages" data-t="T327">Suivant</button>
+                        <button class="btn" type="submit" form="plus-tard" data-t="T292">Plus tard</button>
+        <button class="btn primary" type="submit" form="reglages" data-t="T325">Suivant</button>
             </div>
                 </div>
   </div>

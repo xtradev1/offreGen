@@ -12,8 +12,8 @@
 <link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/demo-perimee.css"></head>
 <body>
         <div class="app app-seule">
-    <header class="bar"><h1 data-t="T397">Lien expiré</h1></header>
-    <main class="screen">  <p data-t="T398">Ce lien a expiré ou a déjà servi. Demandez-en un nouveau à la personne qui vous a présenté Dicta.</p>
+    <header class="bar"><h1 data-t="T395">Lien expiré</h1></header>
+    <main class="screen">  <p data-t="T396">Ce lien a expiré ou a déjà servi. Demandez-en un nouveau à la personne qui vous a présenté Dicta.</p>
 </main>
                             <div class="bas">
                       </div>

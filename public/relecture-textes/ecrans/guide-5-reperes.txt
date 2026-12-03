@@ -28,40 +28,40 @@
   </div>
 </aside>
     <div class="app">
-    <header class="bar"><a class="back" data-t="T295">Offres</a><h1 data-t="T328">Offre 1</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
+    <header class="bar"><a class="back" data-t="T293">Offres</a><h1 data-t="T326">Offre 1</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="/css/demo.css?v=0a863d2e76ba">
   <div class="ruban-demo" role="note">
-    <span data-t="T329"><b>Compte gratuit</b> · 4 offres restantes</span>
-    <a class="btn" data-t="T288">Voir les formules</a>
+    <span data-t="T327"><b>Compte gratuit</b> · 4 offres restantes</span>
+    <a class="btn" data-t="T286">Voir les formules</a>
   </div>
 <main class="screen" data-resume="etat-offre sauvegarde totaux options total-fixe renvoi actions-offre onglets-offre suivi-offre pc-3" data-fenetre="carte-client carte-representant carte-objet factures-offre onglets-offre suivi-offre avant-lignes carte-conditions lignes">  <div class="onglets-colles" id="onglets-offre">
   <nav class="onglets-offre" aria-label="Offre ou suivi">
-    <a data-onglet="offre" aria-current="page" data-t="T330">Offre</a>
-    <a data-onglet="suivi" data-t="T331">Suivi<small class="etat-onglet" data-t="T332">Prête</small></a>
+    <a data-onglet="offre" aria-current="page" data-t="T328">Offre</a>
+    <a data-onglet="suivi" data-t="T329">Suivi<small class="etat-onglet" data-t="T330">Prête</small></a>
   </nav>
 </div>
   <div id="panneau-offre" data-panneau="offre">
-    <div class="card carte-entreprise"><p data-t="T333"><b>Votre entreprise n'est pas sur vos offres.</b></p><a class="btn primary" data-t="T334">Ajouter mon entreprise</a></div>      <div class="ohead">
-    <a class="who carte-lien" id="carte-client" data-en-feuille="" aria-label="Client de l'offre : chercher ou changer"><span><span class="manque-client" data-t="T335">Choisir le client</span></span>
+    <div class="card carte-entreprise"><p data-t="T331"><b>Votre entreprise n'est pas sur vos offres.</b></p><a class="btn primary" data-t="T332">Ajouter mon entreprise</a></div>      <div class="ohead">
+    <a class="who carte-lien" id="carte-client" data-en-feuille="" aria-label="Client de l'offre : chercher ou changer"><span><span class="manque-client" data-t="T333">Choisir le client</span></span>
       <svg class="i loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></a>
-            <a class="t carte-lien" id="carte-objet" data-en-feuille=""><span><b data-t="T336">Visite du 02.12.2026</b><small data-t="T337">Objet de l'offre</small></span></a>
-            <span class="meta"><span id="etat-offre" class="status relue">Prête</span><span class="muted" id="sauvegarde" data-sauvegarde="" data-t="T338">Créée le 02.12.2026 15:35</span>
+            <a class="t carte-lien" id="carte-objet" data-en-feuille=""><span><b data-t="T334">Visite du 02.12.2026</b><small data-t="T335">Objet de l'offre</small></span></a>
+            <span class="meta"><span id="etat-offre" class="status relue">Prête</span><span class="muted" id="sauvegarde" data-sauvegarde="" data-t="T336">Créée le 02.12.2026 15:35</span>
             <button class="btn pc-seul doc-cote" type="button" data-doc-cote="/offres/3/document" aria-pressed="false">Document à côté</button></span>
   </div>
 
     
               <div id="avant-lignes">
         <div class="ajouts-offre" id="ajouts-offre">
-    <a class="lien" data-en-feuille="" data-t="T339">+ Représentant</a>    <details data-t="T340"><summary>+ Texte avant les lignes</summary>  <form class="texte-offre" method="post" action="/offres/3/textes" data-texte-offre="">
+    <a class="lien" data-en-feuille="" data-t="T337">+ Représentant</a>    <details data-t="T338"><summary>+ Texte avant les lignes</summary>  <form class="texte-offre" method="post" action="/offres/3/textes" data-texte-offre="">
     <input type="hidden" name="_csrf" value=""><input type="hidden" name="ou" value="avant">
     <label for="texte-avant">Texte avant les lignes</label>
-    <textarea id="texte-avant" name="texte" rows="2" maxlength="1000" placeholder="Facultatif" data-t="T357"></textarea>
+    <textarea id="texte-avant" name="texte" rows="2" maxlength="1000" placeholder="Facultatif" data-t="T355"></textarea>
     <button class="lien" type="submit" data-sans-js="" hidden="">Enregistrer le texte</button>
   </form>
 </details>  </div>
   </div>
   <div class="rows une" id="lignes">
-      <p class="vide" data-t="T341">Aucun poste dans cette offre. «&nbsp;Ajouter&nbsp;», en bas, en ajoute un.</p>
+      <p class="vide" data-t="T339">Aucun poste dans cette offre. «&nbsp;Ajouter&nbsp;», en bas, en ajoute un.</p>
   </div>
   <form class="ajout-pc pc-seul" method="get" action="/offres/3/ajouter" role="search" data-ajout-pc="" data-poste="/offres/3/lignes" data-csrf="53d8892ded2ebf9bc725df5.doWed0FafsYbiYPoQmGEnStco1aYE_oLtksvMi107SE.EbeuAQ8TD4Au7e27BDTN-wYD6D7sfr5p-Q8ZdRg-qEUxx_w7JDMLvH697A">
   <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
@@ -72,19 +72,19 @@
 </form>
 
         <div class="totals" id="totaux">
-    <div class="r"><span data-t="T342">Sous-total</span><span>CHF&nbsp;0.00</span></div>
-        <a class="lien plus" data-en-feuille="" data-t="T343">+ Rabais</a>
-                <div class="r"><span data-t="T344">Entreprise non définie, pas de TVA</span><a class="lien plus" data-en-feuille="" data-t="T345">+ TVA</a></div>      </div>
+    <div class="r"><span data-t="T340">Sous-total</span><span>CHF&nbsp;0.00</span></div>
+        <a class="lien plus" data-en-feuille="" data-t="T341">+ Rabais</a>
+                <div class="r"><span data-t="T342">Entreprise non définie, pas de TVA</span><a class="lien plus" data-en-feuille="" data-t="T343">+ TVA</a></div>      </div>
     <div class="options" id="options" data-options=""></div>
-  <a class="carte-lien conditions" id="carte-conditions" data-en-feuille=""><span><small data-t="T192">Conditions</small><b data-t="T346">Valable 30 jours, paiement à 30 jours</b><small data-t="T347">Pas d'escompte</small></span></a>
+  <a class="carte-lien conditions" id="carte-conditions" data-en-feuille=""><span><small data-t="T190">Conditions</small><b data-t="T344">Valable 30 jours, paiement à 30 jours</b><small data-t="T345">Pas d'escompte</small></span></a>
     <form class="texte-offre" method="post" action="/offres/3/textes" data-texte-offre="">
     <input type="hidden" name="_csrf" value=""><input type="hidden" name="ou" value="apres">
-    <label for="texte-apres" data-t="T348">Texte après les lignes</label>
+    <label for="texte-apres" data-t="T346">Texte après les lignes</label>
     <textarea id="texte-apres" name="texte" rows="2" maxlength="1000" placeholder="Facultatif"></textarea>
     <button class="lien" type="submit" data-sans-js="" hidden="">Enregistrer le texte</button>
   </form>
 
-  <p class="muted petit mobile-seul" data-t="T349">Touchez une quantité ou un prix pour le corriger, une désignation pour la ligne entière.</p>  <p class="aide-clavier pc-seul"><kbd>Tab</kbd> champ suivant · <kbd>Entrée</kbd> ligne suivante · <kbd>J</kbd> c'est juste · <kbd>Suppr</kbd> retirer la ligne (avec Annuler) · <kbd>D</kbd> dicter une offre</p>
+  <p class="muted petit mobile-seul" data-t="T347">Touchez une quantité ou un prix pour le corriger, une désignation pour la ligne entière.</p>  <p class="aide-clavier pc-seul"><kbd>Tab</kbd> champ suivant · <kbd>Entrée</kbd> ligne suivante · <kbd>J</kbd> c'est juste · <kbd>Suppr</kbd> retirer la ligne (avec Annuler) · <kbd>D</kbd> dicter une offre</p>
     <link rel="stylesheet" href="/css/guide.css?v=58b91ae2c923">
 
 <div class="guide" hidden="" data-guide="artisan" data-total="5" data-fin="/guide/fini" data-csrf="53d8892ded2ebf9bc725df5.doWed0FafsYbiYPoQmGEnStco1aYE_oLtksvMi107SE.EbeuAQ8TD4Au7e27BDTN-wYD6D7sfr5p-Q8ZdRg-qEUxx_w7JDMLvH697A">
@@ -118,25 +118,25 @@
 </div>
               <div class="totalbar" id="total-fixe" data-total-fixe=""><span>Total</span><b>CHF&nbsp;0.00</b></div>
       <div class="actionbar" id="actions-offre">
-    <a class="btn ajout" aria-label="Ajouter une ligne" data-en-feuille="" data-t="T350">
+    <a class="btn ajout" aria-label="Ajouter une ligne" data-en-feuille="" data-t="T348">
       <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Ligne</a>
-                <a class="btn primary grand" data-en-feuille=""><span class="libelle-total"><span data-t="T351">Générer l'offre</span><small data-total-bouton="">CHF&nbsp;0.00</small></span>
+                <a class="btn primary grand" data-en-feuille=""><span class="libelle-total"><span data-t="T349">Générer l'offre</span><small data-total-bouton="">CHF&nbsp;0.00</small></span>
         <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a>
       </div>
             <nav class="tabs" aria-label="Sections">
   <a class="marque-pc pc-seul" aria-label="Dicta, le site"><picture><source srcset="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" media="(prefers-color-scheme: dark)"><img src="/img/dicta-logo-clair.svg?v=6e7fb5d646e8" alt="" width="177" height="64"></picture></a>
   <a aria-current="page">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg>Offres</a>
-  <a data-t="T297">
+  <a data-t="T295">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.7 3 6"></path></svg>Clients</a>
         <button class="micro-central" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer=""><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span><b class="pc-seul">Dicter une offre</b></button>
-    <a data-t="T298">
+    <a data-t="T296">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6M9 16h3"></path></svg>Factures</a>
   <a class="pc-seul">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5M12 13v8"></path></svg>Catalogue</a>
   <a class="pc-seul">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Réglages</a>
-  <a class="mobile-seul" data-t="T299">
+  <a class="mobile-seul" data-t="T297">
     <svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>Plus</a>
       <a class="pc-seul importer" data-importer="">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Importer un fichier</a>
@@ -236,4 +236,4 @@
   </div>
 
 
-<div class="guide-bulle en-bas" role="dialog" aria-live="polite"><span class="guide-pas" data-t="T352">Guide · 5 sur 5</span><div class="guide-texte"><ol class="guide-reperes"><li><span data-t="T353"><b>À vérifier</b>&nbsp;: Dicta doute de cette ligne. Touchez-la pour confirmer ou corriger.</span></li><li><span data-t="T354"><b>Prendre</b> applique le prix que vous avez dit.</span></li><li><span data-t="T355">La corbeille retire une ligne&nbsp;; «&nbsp;Annuler&nbsp;» la remet.</span></li></ol></div><div class="guide-bas"><button type="button" class="guide-quitter" data-t="T302">Quitter le guide</button><button type="button" class="guide-suite" data-t="T356">Compris</button></div></div></body></html>
+<div class="guide-bulle en-bas" role="dialog" aria-live="polite"><span class="guide-pas" data-t="T350">Guide · 5 sur 5</span><div class="guide-texte"><ol class="guide-reperes"><li><span data-t="T351"><b>À vérifier</b>&nbsp;: Dicta doute de cette ligne. Touchez-la pour confirmer ou corriger.</span></li><li><span data-t="T352"><b>Prendre</b> applique le prix que vous avez dit.</span></li><li><span data-t="T353">La corbeille retire une ligne&nbsp;; «&nbsp;Annuler&nbsp;» la remet.</span></li></ol></div><div class="guide-bas"><button type="button" class="guide-quitter" data-t="T300">Quitter le guide</button><button type="button" class="guide-suite" data-t="T354">Compris</button></div></div></body></html>

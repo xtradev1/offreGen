@@ -12,41 +12,41 @@
 <link rel="stylesheet" href="/relecture-textes/ecrans/commun.css"><link rel="stylesheet" href="/relecture-textes/ecrans/mise-en-route-joindre.css"></head>
 <body data-compte="2">
         <div class="app">
-    <header class="bar"><h1 data-t="T399">Bienvenue</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
+    <header class="bar"><h1 data-t="T397">Bienvenue</h1><a class="vers-site mobile-seul" aria-label="Dicta, le site"><img class="logo" src="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="/css/demo.css?v=0a863d2e76ba">
   <div class="ruban-demo" role="note">
-    <span data-t="T391"><b>Compte gratuit</b> · 1 offre utilisée</span>
-    <a class="btn" data-t="T288">Voir les formules</a>
+    <span data-t="T389"><b>Compte gratuit</b> · 1 offre utilisée</span>
+    <a class="btn" data-t="T286">Voir les formules</a>
   </div>
 <main class="screen gris">          <form id="plus-tard" method="post" action="/bienvenue/passer" hidden=""><input type="hidden" name="_csrf" value=""></form>
 <div class="progression" aria-hidden="true"><i class="fait"></i><i class="fait"></i><i></i><i></i><i></i></div>
-<p class="muted petit" data-t="T405">Étape 2 sur 5</p>
-<h2 class="etape-titre" data-t="T406">Pour vous joindre</h2>
-<p class="etape-sous" data-t="T407">Ces coordonnées figurent sur vos offres.</p>
+<p class="muted petit" data-t="T403">Étape 2 sur 5</p>
+<h2 class="etape-titre" data-t="T404">Pour vous joindre</h2>
+<p class="etape-sous" data-t="T405">Ces coordonnées figurent sur vos offres.</p>
       <form id="reglages" class="etape-joindre" method="post" action="/bienvenue/joindre">
     <input type="hidden" name="_csrf" value="">
     <input type="hidden" name="retour" value="">
             <div class="card">
   <div class="champ">
-    <label for="telephone" data-t="T408">Téléphone</label>
+    <label for="telephone" data-t="T406">Téléphone</label>
     <input id="telephone" name="telephone" value="" inputmode="tel" autocomplete="tel" aria-describedby="err-telephone">
     <span class="err" id="err-telephone" data-erreur="telephone" hidden=""></span>
   </div>
   <div class="champ">
-    <label for="courriel_contact" data-t="T409">Courriel pour vos clients</label>
+    <label for="courriel_contact" data-t="T407">Courriel pour vos clients</label>
     <input id="courriel_contact" name="courriel_contact" type="email" value="" inputmode="email" autocomplete="email" aria-describedby="err-courriel_contact">
     <span class="err" id="err-courriel_contact" data-erreur="courriel_contact" hidden=""></span>
   </div>
   <div class="champ">
-    <label for="contact_nom" data-t="T410">Personne de contact</label>
+    <label for="contact_nom" data-t="T408">Personne de contact</label>
     <input id="contact_nom" name="contact_nom" value="" maxlength="120" autocomplete="name" aria-describedby="err-contact_nom">
     <span class="err" id="err-contact_nom" data-erreur="contact_nom" hidden=""></span>
   </div>
 </div>
 <div class="card">
   <fieldset class="groupe choix">
-  <legend data-t="T411">TVA</legend>  <div class="puces deux">
-    <label class="puce" data-t="T412"><input type="radio" name="tva" value="0">Non assujetti</label><label class="puce"><input type="radio" name="tva" value="810">8,1&nbsp;%</label><label class="puce"><input type="radio" name="tva" value="260">2,6&nbsp;%</label><label class="puce"><input type="radio" name="tva" value="380">3,8&nbsp;%</label>  </div>
+  <legend data-t="T409">TVA</legend>  <div class="puces deux">
+    <label class="puce" data-t="T410"><input type="radio" name="tva" value="0">Non assujetti</label><label class="puce"><input type="radio" name="tva" value="810">8,1&nbsp;%</label><label class="puce"><input type="radio" name="tva" value="260">2,6&nbsp;%</label><label class="puce"><input type="radio" name="tva" value="380">3,8&nbsp;%</label>  </div>
   </fieldset>
   <div class="champ si-taux">
     <label for="ide">Numéro de TVA</label>
@@ -58,8 +58,8 @@
   </main>
                             <div class="bas">
         <div class="actionbar">
-                        <button class="btn" type="submit" form="plus-tard" data-t="T294">Plus tard</button>
-        <button class="btn primary" type="submit" form="reglages" data-t="T413">Continuer</button>
+                        <button class="btn" type="submit" form="plus-tard" data-t="T292">Plus tard</button>
+        <button class="btn primary" type="submit" form="reglages" data-t="T411">Continuer</button>
             </div>
                 </div>
   </div>
