@@ -359,10 +359,12 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('suivi_facturer_accepter', '/offres/{id}/facturer/accepter', ['GET'], static fn (Request $r, array $p): Response => $suivi()->facturerAccepter($r, $p), Route::ARTISAN);
     $routes[] = new Route('suivi_verrou', '/offres/{id}/verrou', ['GET'], static fn (Request $r, array $p): Response => $suivi()->verrou($r, $p), Route::ARTISAN);
     $routes[] = new Route('suivi_chiffres', '/chiffres', ['GET'], static fn (Request $r): Response => $suivi()->chiffres($r), Route::ARTISAN);
-    // Une adresse par métier (Xavier, 2026-12-02, E6) : « /peintre », « /jardinier »… rendent la page de vente réglée
-    // sur ce métier. Publiques : l'artisan connecté y voit la même page, avec « Mes offres ».
+    // Une adresse par métier (Xavier, 2026-12-02, E6 ; forme tranchée le 2026-12-03) : « /metiers/peintre »,
+    // « /metiers/jardinier »… rendent la page de vente réglée sur ce métier. Sous « /metiers/ », un nom de métier ne
+    // prendra jamais la place d'une route de l'application. Publiques : l'artisan connecté y voit la même page,
+    // avec « Mes offres ».
     foreach (array_keys(PresentationControleur::metiers($c->racine())) as $adresse) {
-        $routes[] = new Route('metier_' . str_replace('-', '_', $adresse), '/' . $adresse, ['GET'],
+        $routes[] = new Route('metier_' . str_replace('-', '_', $adresse), '/metiers/' . $adresse, ['GET'],
             static fn (Request $r): Response => $presentation($r, $c->authentification()->artisanConnecte($r) !== null, $adresse), Route::PUBLIC);
     }
     // L'essai sans compte de la page de vente (chantier 2026-11-27_site-vente) : la fenêtre de la page parle à ces

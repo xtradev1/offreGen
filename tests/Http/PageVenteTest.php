@@ -83,7 +83,14 @@ final class PageVenteTest extends TestCase
         $page = (string) $artisan->get('/decouvrir')->getContent();
         self::assertStringNotContainsString('<dialog class="essai"', $page);
         self::assertStringNotContainsString('/js/essai.js', $page);
-        self::assertStringContainsString('/js/vente.js', $page, 'Ses boutons mènent à ses offres (vente.js).');
+        self::assertStringContainsString('/js/vente.js', $page, 'Ses boutons et ses micros mènent à ses offres (vente.js).');
+        $metier = (string) $artisan->get('/metiers/peintre')->getContent();
+        self::assertStringNotContainsString('/js/essai.js', $metier, 'Connecté, la page par métier n\'a pas de fenêtre d\'essai non plus.');
+        // Les micros de la page sont câblés par vente.js, pour le visiteur comme pour l'artisan connecté : sans ce
+        // câblage, un micro qui bat ne répond à rien (Xavier, 2026-12-03).
+        $racine = dirname(__DIR__, 2);
+        self::assertStringContainsString("micros(versDicta, 'Ouvrir Dicta');", (string) file_get_contents($racine . '/public/js/vente.js'));
+        self::assertStringContainsString("window.dictaMicros(ouvrir, 'Dicter ma première offre');", (string) file_get_contents($racine . '/public/js/essai.js'));
     }
 
     public function testChaqueMetierASonAdresseRendueParLeServeur(): void
@@ -91,17 +98,19 @@ final class PageVenteTest extends TestCase
         $metiers = PresentationControleur::metiers(dirname(__DIR__, 2));
         self::assertCount(13, $metiers);
         foreach ($metiers as $adresse => $m) {
-            $page = $this->page('/' . $adresse);
+            $page = $this->page('/metiers/' . $adresse);
+            self::assertSame(404, $this->visiteur->get('/' . $adresse)->getStatusCode(), "/$adresse : l'adresse courte ne répond plus.");
             self::assertStringContainsString('<html lang="fr-CH" data-page-metier="' . $adresse . '">', $page);
             self::assertStringContainsString('<title>' . htmlspecialchars($m['titre'], ENT_QUOTES) . '</title>', $page);
             self::assertStringContainsString('<h1>' . htmlspecialchars($m['h1'], ENT_QUOTES) . '</h1>', $page);
             self::assertSame(2, substr_count($page, htmlspecialchars($m['intro'], ENT_QUOTES) . '</p>'), "$adresse : l'introduction, grand écran et téléphone.");
             self::assertStringContainsString('<meta name="description" content="' . htmlspecialchars($m['intro'], ENT_QUOTES) . '">', $page);
         }
-        $jardinier = $this->page('/jardinier');
+        $jardinier = $this->page('/metiers/jardinier');
         self::assertStringContainsString('Dicta, pour les jardiniers et paysagistes', $jardinier);
         self::assertStringContainsString('Dictez lors de votre visite.', $jardinier);
-        self::assertSame(404, $this->visiteur->get('/astronaute')->getStatusCode());
+        self::assertSame(404, $this->visiteur->get('/metiers/astronaute')->getStatusCode());
+        self::assertSame(404, $this->visiteur->get('/metiers')->getStatusCode(), 'La page qui liste les métiers reste à écrire (plan de référencement).');
     }
 
     public function testSansMetierLaPageSeRegleSurLePeintre(): void
@@ -121,11 +130,10 @@ final class PageVenteTest extends TestCase
             $chemins[$route->chemin][] = $route->nom;
         }
         foreach (array_keys(PresentationControleur::metiers(dirname(__DIR__, 2))) as $adresse) {
-            self::assertSame(['metier_' . str_replace('-', '_', $adresse)], $chemins['/' . $adresse] ?? [], $adresse);
+            self::assertSame(['metier_' . str_replace('-', '_', $adresse)], $chemins['/metiers/' . $adresse] ?? [], $adresse);
             self::assertSame(Route::PUBLIC, $routes['metier_' . str_replace('-', '_', $adresse)]->droit);
-            // Un dossier public/<adresse> masquerait la route sous Apache (piège du 2026-11-24).
-            self::assertDirectoryDoesNotExist(dirname(__DIR__, 2) . '/public/' . $adresse);
         }
+        self::assertDirectoryDoesNotExist(dirname(__DIR__, 2) . '/public/metiers');
     }
 
     public function testLesFichiersDeLaPageExistent(): void

@@ -531,21 +531,8 @@
   }).join('');
 
   d.querySelectorAll('[data-essai]').forEach(function (b) { b.addEventListener('click', ouvrir); });
-  // Chaque micro de la page ouvre la dictée (demande de Xavier, 28 novembre). Hors d'un bloc masqué aux lecteurs
-  // d'écran, il devient un bouton atteignable au clavier.
-  d.querySelectorAll('svg').forEach(function (s) {
-    // Le repère « vous » de la carte de la Suisse reste hors du lot : le bouton du chantier le recouvre.
-    if (s.innerHTML.indexOf('M5 11a7 7 0 0 0 14 0') < 0 || s.closest('button, a, dialog, .pt')) { return; }
-    var m = s.closest('.micro, .rond, .dite') || s.parentElement;
-    if (m.classList.contains('ouvre')) { return; }
-    m.classList.add('ouvre');
-    m.addEventListener('click', ouvrir);
-    if (m.classList.contains('micro')) { m.removeAttribute('aria-hidden'); }
-    if (m.closest('[aria-hidden="true"]')) { return; }
-    m.setAttribute('role', 'button'); m.setAttribute('tabindex', '0');
-    if (!m.classList.contains('dite')) { m.setAttribute('aria-label', 'Dicter ma première offre'); }
-    m.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ouvrir(); } });
-  });
+  // Chaque micro de la page ouvre la dictée : le repérage est dans vente.js, chargé avant ce script.
+  window.dictaMicros(ouvrir, 'Dicter ma première offre');
   // Sur téléphone, la barre du bas s'efface dès qu'un bouton qui ouvre la dictée, ou la carte du contact, est à l'écran.
   var visibles = new Set();
   if ('IntersectionObserver' in window) {

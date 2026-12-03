@@ -236,11 +236,11 @@ def script_metier():
     js = une(js, 'var X = /*@COUCHE@*/{};', 'var X = window.DICTA_COUCHE || {};', 'couche')
     js = une(js, "var PLACE = /^(haut|phrase|bande)$/.test(q.get('place') || '') ? q.get('place') : 'haut';", "var PLACE = 'haut';", 'placement du bouton')
     js = une(js, "lc = q.get('liste') || 'lien';", "lc = 'lien';", 'liste des autres métiers')
-    # Le métier vient de l'adresse rendue par le serveur (/peintre), ou de ?metier= pour les anciens liens.
+    # Le métier vient de l'adresse rendue par le serveur (/metiers/peintre), ou de ?metier= pour les anciens liens.
     js = une(js, "var actuel = PAR_NOM[(q.get('metier') || '').toLowerCase()] || null;",
              "var actuel = PAR_NOM[(q.get('metier') || d.documentElement.dataset.pageMetier || '').toLowerCase()] || null;", 'métier de départ')
     js = une(js, "    q.set('metier', X[k].url);\n    try { history.replaceState(null, '', location.pathname + '?' + q.toString()); } catch (e) {}",
-             "    q.delete('metier');\n    try { history.replaceState(null, '', '/' + X[k].url + (q.toString() ? '?' + q.toString() : '')); } catch (e) {}", 'adresse du métier')
+             "    q.delete('metier');\n    try { history.replaceState(null, '', '/metiers/' + X[k].url + (q.toString() ? '?' + q.toString() : '')); } catch (e) {}", 'adresse du métier')
     # CSP fermée : pas d'attribut style écrit dans du HTML. Le rang de chaque mot se pose par le modèle d'objet.
     js = une(js, "'<span class=\"mot\" style=\"--i:' + i + '\">'", "'<span class=\"mot\" data-i=\"' + i + '\">'", 'rang des mots')
     js = une(js, '      mots.innerHTML = h;\n', "      mots.innerHTML = h;\n      $$('.mot', mots).forEach(function (s) { s.style.setProperty('--i', s.dataset.i); });\n", 'pose du rang')

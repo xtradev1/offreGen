@@ -102,10 +102,16 @@ Cinq lots, livrés dans cet ordre. Chaque phrase se vérifie.
 
 ### Lot 5 : une adresse par métier
 
-1. `/peintre`, `/jardinier`, `/consultant` et les dix autres rendent la page réglée sur le métier par le serveur :
-   titre de l'onglet, description, titre principal et phrase d'introduction sont dans le HTML reçu (Xavier, E6 A).
+1. `/metiers/peintre`, `/metiers/jardinier`, `/metiers/consultant` et les dix autres rendent la page réglée sur le
+   métier par le serveur : titre de l'onglet, description, titre principal et phrase d'introduction sont dans le HTML
+   reçu (Xavier, E6 A). Forme de l'adresse : décision de Xavier du 3 décembre (plan de référencement,
+   `docs/strategie/seo-geo-2026-12-03.md`, décision 2). Sous `/metiers/`, un nom de métier ne prend jamais la place
+   d'une route de l'application. L'adresse courte (`/peintre`), codée par erreur le 3 décembre et servie une heure
+   sur le test, ne répond plus.
 2. Le bouton du métier change l'adresse sans recharger.
 3. Un plan du site liste ces adresses. `noindex` reste posé tant que la page tourne sur le site de test.
+4. Restent au plan de référencement, hors de ce lot : la page `/metiers` qui liste les métiers (404 aujourd'hui), les
+   liens `<a href>` vers chaque page, la redirection de `?metier=`, les titres et descriptions validés le 3 décembre.
 
 ## Hors périmètre
 

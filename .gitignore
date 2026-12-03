@@ -23,3 +23,7 @@
 
 # Fichiers produits par l application (audio, courriels, cache)
 /var/
+
+# Caches de Python (scripts des chantiers)
+__pycache__/
+*.pyc

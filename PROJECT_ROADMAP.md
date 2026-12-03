@@ -85,7 +85,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - [ ] Transcription de secours (Origin 642, échéance 07.12) : file Whisper d'Infomaniak bouchée les 25.11 et 01.12 ; second prestataire contacté par Xavier, suite à ses réponses.
 - [ ] Corpus de vraies dictées (sous-chantier 29) à partir des dictées des testeurs ; puis extraction allégée (sous-chantier 20, quatre décisions de Xavier en retard, Origin 546) et banc des options.
 - [ ] Page d'accueil avant la production : pages légales, vraies vignettes des douze modèles, correction du sceau qui pousse la page sur téléphone (prête dans la maquette du site de vente).
-- [ ] Pages par métier pour Google (décision du 02.12) : une adresse par métier (`/peintre`, `/jardinier`...) rendue par le gabarit Twig, titre et description propres, plan du site ; le script garde le changement de métier sans rechargement. Après la `SPEC.md` du site de vente.
+- [ ] Pages par métier pour Google (décision du 02.12) : une adresse par métier (`/metiers/peintre`, `/metiers/jardinier`..., forme tranchée le 03.12) rendue par le gabarit Twig, titre et description propres, plan du site ; le script garde le changement de métier sans rechargement. Après la `SPEC.md` du site de vente.
 - [ ] Commerciaux (Origin 555) : règles C13 à C17 à coder (espace de démonstration, plafond de 200 dictées, compte personnel, remise). Avant le code : questions 12 et 14 du juriste, effet du blocage sur les démos ouvertes, R3 et R4.
 - [ ] Tenue en charge (Origin 473) : `SPEC.md` du 22.11 non commitée (`~/offreGen-tenue-en-charge`), gate intention ouvert.
 - [ ] Coût de l'IA (sous-chantier 26, Origin 422) : maquette validée (G1 à G5), `PLAN.md` à écrire.

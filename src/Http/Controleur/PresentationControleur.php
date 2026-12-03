@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * La page de vente de Dicta (chantier 2026-11-27_site-vente) : « / » pour un visiteur sans session, « /decouvrir »
- * pour tous, et une adresse par métier (« /peintre », « /jardinier »), que le serveur rend avec le titre et les deux
+ * pour tous, et une adresse par métier (« /metiers/peintre », « /metiers/jardinier »), que le serveur rend avec le titre et les deux
  * phrases du métier (Xavier, 2026-12-02, E6). Aucune donnée lue ni écrite : l'essai sans compte passe par
  * EssaiControleur.
  *

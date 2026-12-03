@@ -26,7 +26,7 @@ Chaque scénario dit quoi faire, ce que tu dois voir, et où regarder s'il écho
 2. Touche « Choisissez votre métier », puis « Carreleur ».
 
 Attendu : la page A (bandeau « dès 39 », vidéo muette, fil d'une offre, calculette, tarifs, questions, contact).
-Après le choix, le bouton dit « Pour les carreleurs », l'adresse devient `/carreleur`, le fil nomme Monsieur Favre.
+Après le choix, le bouton dit « Pour les carreleurs », l'adresse devient `/metiers/carreleur`, le fil nomme Monsieur Favre.
 Pas de témoignage de « David R. », aucune note « Maquette ».
 S'il échoue : console de Safari (refus de CSP), `public/js/metier.js`, `config/metiers-site.json`.
 
@@ -103,8 +103,9 @@ S'il échoue : table `contact_site`.
 
 1. Connecte-toi, puis ouvre `/decouvrir`.
 
-Attendu : la même page, « Mes offres » en haut, pas de fenêtre d'essai ; ses boutons disent « Ouvrir Dicta » et
-mènent à tes offres.
+Attendu : la même page, « Mes offres » en haut, pas de fenêtre d'essai ; ses boutons disent « Ouvrir Dicta » et
+mènent à tes offres, comme les micros de la page (celui de la démonstration du haut, ceux de « Comment dicter »).
+Pour voir ce que voit un visiteur (la fenêtre, le chrono, les barres qui battent), ouvre une fenêtre privée.
 
 ## Ce qui n'est PAS couvert
 

@@ -30,7 +30,7 @@ Tous `Route::PUBLIC`, réponses JSON, `Cache-Control: no-store`. L'essai visé e
 | `/question` | POST | `_csrf`, `courriel`, `question` (1000 caractères au plus) | 200 `{ok: true}` ; 422 ; 429 |
 | `/demo-reserver` | POST | `_csrf`, `jour` (AAAA-MM-JJ), `heure` (HH:MM), `nom`, `telephone` | 200 `{ok: true}` ; 409 créneau pris ; 422 |
 | `/demo-creneaux` | GET | rien | 200 `{jours: [{jour, heures: [{heure, libre}]}]}` |
-| `/{metier}` | GET | l'une des 13 adresses de `config/metiers-site.json` (à créer) | la page réglée sur ce métier |
+| `/metiers/{metier}` | GET | l'une des 13 adresses de `config/metiers-site.json` (à créer) | la page réglée sur ce métier |
 
 L'ancienne route `POST /essai` (`demande_essai`) est retirée avec son contrôleur : la page ne la montre plus.
 
@@ -261,9 +261,11 @@ Chaque lot laisse la suite verte. `[ ]` à faire, `[x]` fait avec preuve dans `E
 
 - État, 2026-12-03 : fait, sauf le plan du site.
 
-- Objectif : `/peintre` et les douze autres rendent la page réglée par le serveur.
+- Objectif : `/metiers/peintre` et les douze autres rendent la page réglée par le serveur.
+- Correction du 2026-12-03 au soir : les adresses étaient à la racine (`/peintre`). Xavier avait tranché
+  `/metiers/peintre` le jour même dans le plan de référencement, que je n'avais pas relu avant de coder.
 - Fichiers : `config/metiers-site.json` (écrit par `integrer.py`), `config/routes.php`, `templates/presentation.html.twig`.
-- Test : `tests/Http/PageVenteTest.php` : `/jardinier` porte son titre et son titre principal ; adresse inconnue 404 ;
+- Test : `tests/Http/PageVenteTest.php` : `/metiers/jardinier` porte son titre et son titre principal ; adresse inconnue, adresse courte et `/metiers` seul : 404 ;
   aucune adresse de métier ne masque une route existante.
 - Vérification : `--filter PageVenteTest` ; parcours local.
 - Dépend de : lot 0.

@@ -23,13 +23,35 @@
   }
   window.dictaPoster = poster;
 
-  // L'artisan connecté revoit la page sans fenêtre d'essai : ses boutons mènent à ses offres.
+  // Chaque micro dessiné dans la page devient un bouton (demande de Xavier, 28 novembre) : celui de la démonstration
+  // du haut, ceux de « Comment dicter ». Hors d'un bloc masqué aux lecteurs d'écran, il s'atteint au clavier.
+  function micros(action, libelle) {
+    d.querySelectorAll('svg').forEach(function (s) {
+      // Le repère « vous » de la carte de la Suisse reste hors du lot : le bouton du chantier le recouvre.
+      if (s.innerHTML.indexOf('M5 11a7 7 0 0 0 14 0') < 0 || s.closest('button, a, dialog, .pt')) { return; }
+      var m = s.closest('.micro, .rond, .dite') || s.parentElement;
+      if (m.classList.contains('ouvre')) { return; }
+      m.classList.add('ouvre');
+      m.addEventListener('click', action);
+      if (m.classList.contains('micro')) { m.removeAttribute('aria-hidden'); }
+      if (m.closest('[aria-hidden="true"]')) { return; }
+      m.setAttribute('role', 'button'); m.setAttribute('tabindex', '0');
+      if (!m.classList.contains('dite')) { m.setAttribute('aria-label', libelle); }
+      m.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); action(); } });
+    });
+  }
+  window.dictaMicros = micros;
+
+  // L'artisan connecté revoit la page sans fenêtre d'essai : ses boutons et ses micros mènent à ses offres. Sans
+  // cela un micro qui bat ne répondait à rien (Xavier, 2026-12-03, sur « /decouvrir »).
   if (!$('essai')) {
+    var versDicta = function () { location.href = '/'; };
     d.querySelectorAll('[data-essai]').forEach(function (b) {
       var libelle = b.querySelector('.libelle-essai');
       (libelle || b).textContent = 'Ouvrir Dicta';
-      b.addEventListener('click', function () { location.href = '/'; });
+      b.addEventListener('click', versDicta);
     });
+    micros(versDicta, 'Ouvrir Dicta');
   }
 
   // La vidéo : verticale sur téléphone, 16:9 sur grand écran.

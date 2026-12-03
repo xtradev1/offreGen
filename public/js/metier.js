@@ -285,7 +285,7 @@
     remplir(k); marquer(k);
     // L'adresse garde le métier, sous son nom de personne : copiée ou transmise, elle rouvre la même page.
     q.delete('metier');
-    try { history.replaceState(null, '', '/' + X[k].url + (q.toString() ? '?' + q.toString() : '')); } catch (e) {}
+    try { history.replaceState(null, '', '/metiers/' + X[k].url + (q.toString() ? '?' + q.toString() : '')); } catch (e) {}
   }
 
   remplir(actuel || 'peintre');
