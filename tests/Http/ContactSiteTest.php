@@ -170,4 +170,30 @@ final class ContactSiteTest extends TestCase
         }
         self::assertSame(429, $this->poster($n, '/demo-reserver', ['heure' => '13:30'] + $bon)->getStatusCode());
     }
+
+    /**
+     * Constaté le 2026-12-04 sur la production : la page de vente ouverte en visiteur, le compte créé dans un autre
+     * onglet par le lien du courriel, puis sept envois refusés (403) depuis le premier onglet. La session ouverte
+     * entre-temps a jeté le jeton de la page : la page en redemande un et renvoie.
+     */
+    public function testUnePageOuverteAvantLaConnexionRedemandeUnJetonEtEnvoie(): void
+    {
+        $n = $this->visiteur();
+        $question = ['courriel' => 'paul@morand.example', 'question' => 'Peut-on importer un catalogue Excel ?'];
+        self::assertSame(1, preg_match('/<meta name="csrf" content="([^"]+)">/', (string) $n->get('/')->getContent(), $m));
+        $ancien = html_entity_decode($m[1] ?? '', ENT_QUOTES);
+        self::assertSame(303, $n->connecter('a@exemple.ch')->getStatusCode());
+
+        self::assertSame(403, $n->post('/question', $question + ['_csrf' => $ancien], json: true)->getStatusCode());
+        self::assertSame(0, BaseDeTest::compter('contact_site'));
+
+        $r = $n->get('/jeton');
+        self::assertSame(200, $r->getStatusCode());
+        self::assertStringContainsString('no-store', (string) $r->headers->get('Cache-Control'));
+        $neuf = self::json($r)['jeton'];
+        self::assertIsString($neuf);
+        self::assertNotSame($ancien, $neuf);
+        self::assertSame(200, $n->post('/question', $question + ['_csrf' => $neuf], json: true)->getStatusCode());
+        self::assertSame(1, BaseDeTest::compter('contact_site'));
+    }
 }

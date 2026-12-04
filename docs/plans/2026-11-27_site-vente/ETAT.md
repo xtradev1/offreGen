@@ -80,6 +80,7 @@ Avant cette décision : Lire les réponses de Xavier à la planche (`MAQUETTE-si
 - Dire s'il faut une tâche Origin pour ce chantier.
 - Dire si je commite et pousse le dossier sur `chantier-voix-offre`, avec l'entrée du roadmap ; le roadmap de `~/offreGen` n'est pas touché.
 - Dire si je reporte dans `public/css/site.css` la correction du sceau (68 px de débordement au chargement sur téléphone, sur la page en service).
+- **Contact de la page de vente** (4 décembre, soir) : dire si les trois courriels de mes essais sur le test sont arrivés (deux « Question depuis le site de Dicta », une « Démonstration réservée depuis le site de Dicta », redirigés vers ton adresse). Le destinataire est `COURRIELS_REPONSE_A`, sinon `info@xtradev.ch` : vérifier ce que porte le `.env` de la production. Aucun écran de l'administration ne liste les demandes (table `contact_site`) : un courriel perdu est une demande perdue. Le visiteur ne reçoit aucune confirmation par courriel ; la réservation ne demande pas d'adresse.
 
 ## Journal
 
@@ -253,6 +254,7 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-04 (matin) : Xavier : « commite, pousse et déploie sur le test, données inventées seulement ». Commit `7727ed7` (7 fichiers), poussé (`9656c90..7727ed7`), déployé de 09:20 à 09:26 : suite 2063 verte, aucune migration, sonde verte, version précédente `9656c90`. Dossier de travail laissé intact pendant le déploiement. Vérifié ensuite sur le test, en visiteur, sans envoyer de dictée.
 - 2026-12-04 (matin) : Xavier : « si on clique sur le micro de votre chantier dans la partie où on parle de l'hébergement en Suisse, que ça ouvre aussi. […] Qu'on puisse le déplacer, mais si on clique sur le micro, ça ouvre le truc pour démarrer le chantier. » Relevé au navigateur : au centre du micro, c'est le bouton de la ville sélectionnée qui reçoit le clic (il recouvre le repère). Codé dans `vente.js` (`micros()`) : une écoute à la descente sur la carte ouvre la dictée quand la ville touchée porte déjà le chantier ; une autre ville le déplace, comme avant (`site.js` inchangé). Connecté : le même clic ouvre ses offres.
 - 2026-12-04 (matin) : Xavier : « que tu me refasses un peu comment sont affichées les données en mobile. Parce que je trouve qu'elles ne sont pas toujours bien mises dans l'ordre. […] tu l'analyses et que tu fasses que ce soit mieux visuellement en mobile. » et « tu me fais une capture d'écran de tout le truc pour me le donner. » Page entière capturée à 390 px (14,6 écrans, 17 tranches lues une à une) avec le plan des blocs. Deux défauts d'ordre corrigés dans `sources/telephone.css` (860 px et moins, grand écran intact) : la phrase d'introduction était après la démonstration, à 1,6 écran du titre, coincée contre le sceau ; elle remonte sous le titre, avant le bouton, et le sceau devient un tampon sur le coin de la démonstration. Les deux résultats de la calculette occupaient un écran au-dessus des réglages ; ils deviennent deux cartes basses, visibles pendant qu'on règle. Un premier essai en deux colonnes débordait à droite (« 1'800 francs »), abandonné. Le reste est listé pour Xavier, pas touché : c'est son contenu validé.
+- 2026-12-04 (soir, copie `~/offreGen-contact`) : Xavier : « j'aimerais que tu me dises où en est l'envoi, comment c'est géré, réserver une démo et puis poser une question. Parce qu'aujourd'hui, je crois que ça ne fonctionne pas. Fais en sorte que ça fonctionne. » Constat dans le journal d'accès (heure, méthode, adresse et code seulement, navigateur sous empreinte) : sur dicta.ch, de 20:58 à 21:01, cinq `POST /demo-reserver` et deux `POST /question` refusés en 403, tous partis de la page `/` ouverte en visiteur à 20:37, avant le compte créé à 20:40 par le lien du courriel (`POST /d/{jeton}`). Cause : `Authentification::ouvrirSession` vide la session, le jeton de la page restée ouverte ne vaut plus rien, et la page répondait « Réessayez » sans issue. Sur le test, en visiteur neuf et connecté depuis `/decouvrir`, les deux envois passaient (200). Correction : route publique `GET /jeton` (`ContactControleur::jeton`, réponse `no-store`) ; `poster` de `public/js/vente.js` redemande un jeton sur un 403 et renvoie une seule fois, sinon « Rechargez la page, puis réessayez. ». Test `ContactSiteTest::testUnePageOuverteAvantLaConnexionRedemandeUnJetonEtEnvoie`, rouge avant (404 sur `/jeton`), vert après ; suite 2074 verte, PHPStan sans erreur. Non corrigé, même cause : `public/js/essai.js` garde son propre jeton, une dictée d'essai lancée depuis un onglet périmé reste refusée.
 
 ## Décisions
 
@@ -395,6 +397,13 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 ## Preuves
 
 Commande exécutée et sortie collée. Pas de résumé.
+
+### Contact : jeton redemandé par la page (4 décembre, soir, local)
+
+- Avant, sur le test (`cccb078`), parcours à deux onglets au navigateur (Chromium, 390 x 844) : page de vente en visiteur, connexion de `documents-claude@exemple.ch` dans un second onglet, retour au premier. `POST /question` 403, écran « Votre question n'est pas partie. Réessayez. » ; `POST /demo-reserver` 403, écran « La réservation n'est pas partie. Réessayez. ».
+- Après, en local (`php -S` sur 8017, base `offregen_contact_vue`), même parcours : `POST /question` 403, `GET /jeton` 200, `POST /question` 200, écran « Votre question est partie. La réponse arrive à claude.recette.contact@exemple.ch. » ; `POST /demo-reserver` 200, écran « C’est réservé : jeudi 10 décembre à 7 h 30. […] ». Deux fichiers `.eml` dans `var/courriels`, à `info@xtradev.ch`, la question avec `Reply-To` du visiteur.
+- `vendor/bin/phpunit` : OK (2074 tests, 17533 assertions), base `offregen_contact_test`. `vendor/bin/phpstan analyse` : No errors.
+- Données de Claude sur le test : `contact_site` 1 à 3 (deux questions, une démonstration le vendredi 11 décembre à 17 h 30, créneau pris).
 
 ### Virgule de « Mardi après-midi » sur le test (4 décembre, soir)
 

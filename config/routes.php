@@ -388,6 +388,7 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('site_question', '/question', ['POST'], static fn (Request $r): Response => $contact()->question($r), Route::PUBLIC);
     $routes[] = new Route('site_demo_creneaux', '/demo-creneaux', ['GET'], static fn (): Response => $contact()->creneaux(), Route::PUBLIC);
     $routes[] = new Route('site_demo_reserver', '/demo-reserver', ['POST'], static fn (Request $r): Response => $contact()->reserver($r), Route::PUBLIC);
+    $routes[] = new Route('site_jeton', '/jeton', ['GET'], static fn (): Response => $contact()->jeton(), Route::PUBLIC);
     // Référencement (Xavier, 2026-12-04) : ouvert seulement là où le .env porte INDEXABLE=1, la production. Ailleurs,
     // robots.txt ferme tout et le plan du site répond 404.
     $routes[] = new Route('robots', '/robots.txt', ['GET'], static fn (): Response => (new ReferencementControleur($c))->robots(), Route::PUBLIC);
