@@ -92,6 +92,10 @@ Cinq lots, livrés dans cet ordre. Chaque phrase se vérifie.
    qui tient la boîte de l'adresse, et propose de se connecter ; rien n'est créé.
 6. Un compte de visiteur que personne ne réclame est supprimé 30 jours après sa création, avec son offre. Son audio
    est effacé dès que l'offre est prête. Le compte créé, le témoin du navigateur n'en lit plus rien. Claude.
+   Ce navigateur n'a alors plus d'essai en cours : son micro ouvre une nouvelle dictée, dans les limites du jour, et
+   seul « Se connecter » mène à la connexion (Xavier, 04.12 : « quand on clique sur le micro, […] parler, puis tester
+   le produit directement », « Mais si on est déjà connecté, là pas »). Connecté, pas de fenêtre d'essai : le micro
+   ouvre ses offres.
 7. Le mot de passe passe à 8 caractères au moins pour tous les comptes (Xavier, J1 B, 28.11).
 8. Une adresse jetable (Yopmail, Mailinator et semblables) est refusée là où un visiteur tape la sienne : l'essai, la
    question, l'écran du compte gratuit et le passage à l'essai (Xavier, 03.12 : « refusé par défaut »). Liste publique

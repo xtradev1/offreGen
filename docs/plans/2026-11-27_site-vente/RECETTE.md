@@ -41,7 +41,8 @@ S'il échoue : console de Safari (refus de CSP), `public/js/metier.js`, `config/
 5. Ouvre le courriel reçu, touche « Créer mon compte gratuit ». Sur l'écran qui s'ouvre, essaie d'abord un mot de
    passe de 5 caractères (refus attendu), puis choisis-en un de 10 caractères au moins et touche « Créer mon compte
    gratuit ».
-6. Déconnecte-toi, puis reconnecte-toi avec ton adresse et ce mot de passe.
+6. Déconnecte-toi. Sur l'accueil, touche le micro de la démonstration.
+7. Ferme la fenêtre, touche « Se connecter » et reconnecte-toi avec ton adresse et ce mot de passe.
 
 Attendu : l'écran du métier montre « Dictée transcrite » et tes premiers mots ; l'offre arrive en moins d'une minute,
 avec ton client, tes lignes et un total ; le total suit chaque changement ; l'aperçu montre le haut du PDF avec
@@ -51,8 +52,10 @@ ouvrez le courriel reçu et touchez « Créer mon compte gratuit ». » et ne
 courriel « Votre offre pour Madame Lachat » arrive avec `Offre-1.pdf`, dont le total égale celui de la fenêtre et porte
 ton prix ; l'écran du lien montre ton adresse, que tu ne peux pas changer, et un champ « Mot de passe » ; trop court,
 le navigateur retient l'envoi avec son propre message (10 caractères au moins) et le lien reste bon ; le compte créé,
-l'application s'ouvre ; aucun courriel « Créez votre mot de passe » n'arrive ; la reconnexion marche avec le mot de
-passe choisi ; le compte affiche 5 offres restantes.
+l'application s'ouvre ; aucun courriel « Créez votre mot de passe » n'arrive ; déconnecté, le bouton de la page dit
+« Dicter ma première offre » et le micro ouvre une dictée, jamais la connexion (2 dictées par jour et par
+navigateur : la troisième affiche la limite) ; la reconnexion marche avec le mot de passe choisi ; le compte affiche 5
+offres restantes.
 S'il échoue : le message de la fenêtre ; `partage/var/log/cron.log` ; table `essai_site` (une ligne par dictée) ;
 `/admin/dictees` pour l'état de la dictée.
 

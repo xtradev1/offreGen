@@ -43,7 +43,6 @@ Essai = {
   metier: string | null,       // clé choisie ; null tant qu'il ne l'est pas
   restants: int,               // offres d'essai encore permises aujourd'hui à ce navigateur
   courriel: string | null,     // adresse où l'offre est partie
-  compte: bool,                // le compte gratuit est créé
   erreur: string | null,       // phrase à montrer quand etat = "echec"
   offre: Offre | null          // seulement quand etat = "pret"
 }

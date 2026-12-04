@@ -22,7 +22,7 @@
   // essai : le dernier état rendu par le serveur ; lignes : l'offre telle que le visiteur la voit, corrections comprises.
   var e = { essai: null, lignes: [], retirees: [], retiree: null, vus: {}, dernier: null, total: 0, arrivee: 0, envoyeLe: 0,
     flux: null, rec: null, morceaux: [], debut: 0, duree: 0, horloge: null, image: 0, envoi: null, sonde: null, sale: false, entreprise: '',
-    envoye: '', compte: false, pdfDe: '', demande: 0, dictee: 0, version: 0, echec: '' };
+    envoye: '', pdfDe: '', demande: 0, dictee: 0, version: 0, echec: '' };
 
   function $(id) { return d.getElementById(id); }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
@@ -151,7 +151,7 @@
     };
     e.rec = null; e.flux = null; e.morceaux = [];
     rec.stop();
-    e.essai = null; e.lignes = []; e.retirees = []; e.envoye = ''; e.compte = false; e.pdfDe = ''; e.echec = '';
+    e.essai = null; e.lignes = []; e.retirees = []; e.envoye = ''; e.pdfDe = ''; e.echec = '';
     e.vus.offre = false; e.vus.pdf = false;
     aller('metier');
   }
@@ -373,7 +373,7 @@
   // Les corrections partent au serveur d'un coup, avant le PDF et avant le courriel : le PDF porte ce que l'écran montre.
   function synchroniser() {
     var nom = $('entreprise').value.trim();
-    if (!e.essai || e.essai.etat !== 'pret' || e.compte || (!e.sale && nom === e.entreprise)) { return Promise.resolve(true); }
+    if (!e.essai || e.essai.etat !== 'pret' || (!e.sale && nom === e.entreprise)) { return Promise.resolve(true); }
     var version = e.version;
     var saisies = e.lignes.concat(e.retirees).map(function (l) {
       return { id: l.id, quantite: l.q, prix: l.touche && l.choix === 'mien' ? l.prix : null, choix: l.touche ? l.choix : null, retiree: l.retiree };
@@ -488,8 +488,6 @@
     }
   }
   function ouvrir() {
-    // Compte créé depuis le courriel, session fermée depuis : la page mène à la connexion.
-    if (e.compte) { location.href = '/connexion'; return; }
     if (!fen.open) { if (fen.showModal) { fen.showModal(); } else { fen.setAttribute('open', ''); } }
     // Rouverte après la croix, elle revient au dernier écran ; sans dictée finie, elle repart de la dictée.
     var ou = e.dernier || 'dicter';
@@ -508,12 +506,13 @@
     else { e.dernier = s; }
     libelles();
   }
-  // Les boutons de la page disent ce qui attend le visiteur : sa première dictée, l'offre qu'il a laissée, ou son compte.
+  // Les boutons de la page disent ce qui attend le visiteur : sa première dictée, ou l'offre qu'il a laissée. Un essai
+  // devenu compte ne retient personne : le micro ouvre une dictée, « Se connecter » seul mène à la connexion
+  // (Xavier, 4 décembre).
   function libelles() {
-    var texte = e.compte ? 'Ouvrir Dicta' : (e.dernier ? 'Reprendre mon offre' : 'Dicter ma première offre');
+    var texte = e.dernier ? 'Reprendre mon offre' : 'Dicter ma première offre';
     d.querySelectorAll('.libelle-essai').forEach(function (s) { s.textContent = texte; });
     d.body.classList.toggle('offre-en-cours', !!e.dernier);
-    d.body.classList.toggle('compte-cree', !!e.compte);
   }
   function fermer() { if (fen.close && fen.open) { fen.close(); } else { fen.removeAttribute('open'); quitter(); } }
 
@@ -653,7 +652,6 @@
   requete('/essai/etat').then(function (r) {
     if (r.code !== 200 || r.donnees.etat === 'aucun' || fen.open) { return; }
     e.essai = r.donnees;
-    e.compte = !!r.donnees.compte;
     e.envoye = r.donnees.courriel || '';
     if (r.donnees.etat === 'pret' && r.donnees.offre) {
       charger(r.donnees.offre);

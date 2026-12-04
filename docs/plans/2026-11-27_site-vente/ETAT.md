@@ -15,7 +15,7 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-**Mot de passe choisi sur l'écran du lien : commité (`8d822b0`) et poussé sur `chantier-voix-offre` le 2026-12-04, pas déployé.** Xavier a répondu « oui commit push » à « Je commite, pousse et déploie sur le test ? » : je n'ai pas déployé, il n'a pas écrit le mot et chaque déploiement demande son accord. Le test sert encore `91639cd` (compte en un clic, mot de passe par un second courriel). Attendre son « déploie », puis vérifier sur le test au navigateur.
+**2026-12-04 : le mot de passe choisi sur l'écran du lien est sur le test** (`9656c90`, déployé de 09:06 à 09:11, sonde verte, accord de Xavier : « déploie sur le test, données inventées seulement »). **Correction du même matin : le micro ouvre toujours une dictée, jamais la connexion** ; accord de Xavier pour commiter, pousser et déployer (« commite, pousse et déploie sur le test, données inventées seulement »). Suite : vérifier sur le test au navigateur, puis sa recette. L'écran du lien n'est pas vu par moi sur le test : le lien n'arrive que dans la boîte de Xavier.
 
 **Deux corrections du 2026-12-03 au soir, commitées (`91639cd`), poussées et déployées sur le test à 19:42** (accord de Xavier : « commite, pousse et déploie sur le test ») : l'adresse d'un métier est `/metiers/peintre` (l'adresse courte répond 404) ; connecté, les micros de la page de vente ouvrent Dicta. Vérifié sur le test au navigateur en visiteur. Le passage connecté n'y est pas joué par moi (aucun compte à moi sur le test) : il est prouvé en local, et les scripts servis par le test portent la correction. Suite : Xavier rejoue ses deux gestes, puis sa recette.
 
@@ -31,7 +31,7 @@ Avant cette décision : Lire les réponses de Xavier à la planche (`MAQUETTE-si
 
 ## En attente de toi
 
-- **Dire « déploie » pour mettre sur le test le mot de passe choisi sur l'écran du lien** (`8d822b0`, commité et poussé le 04.12). Le test ne porte-t-il toujours que des données inventées ?
+- **Voir le nouvel écran du lien sur le test** : le courriel « [pour claude.recette.vente@exemple.ch] » du 03.12 porte un lien encore bon jusqu'au 10.12 ; son bouton ouvre l'écran avec le champ « Mot de passe ». Ou refaire un essai. Je ne peux pas l'ouvrir : le lien n'existe que dans ta boîte.
 - **« Un clic suffit : le compte s'ouvre avec votre adresse. »** (courriel qui porte l'offre) devient inexact : il faut un clic et un mot de passe. Tu avais dit de garder la phrase le 03.12, avant ce changement. Dire si tu la gardes, ou si je propose une phrase (relecteur).
 - **10 caractères au moins** : c'est la règle actuelle de l'application, reprise sur cet écran. Ta décision du 28.11 dit 8 pour tous les comptes (lot 6, pas fait). Le champ est maintenant au moment où le visiteur devient client : dire si je passe à 8.
 - **Rejouer tes deux gestes du 03.12 sur le test** : ouvrir `/metiers/peintre` ; puis, connecté, ouvrir `/decouvrir` et toucher le micro de la démonstration (il doit ouvrir tes offres). Le second, je ne l'ai joué qu'en local.
@@ -230,6 +230,9 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-03 (soir) : codé dans `~/offreGen-vente-code`, non commité. L'écran du lien `demo_site` porte le champ « Mot de passe » (gabarit partagé `_mot_de_passe_champs`, un seul champ, l'œil, la règle de l'application : 10 caractères). `DemoControleur::ouvrir` le valide (`MotDePasse::erreur`) sans consommer le lien, le hache, et `CompteGratuit::creer` le pose dans la transaction qui crée le compte (`acces_en_attente` à 0). La session s'ouvre, direction `/`. Ni courriel de bienvenue ni lien d'accès pour ce parcours. Aucun texte neuf : le libellé, la règle et le refus existaient. Les liens des commerciaux (code QR, message) ne changent pas.
 - 2026-12-03 (soir) : faute de ma part pendant ce travail, vue par les tests : ma fonction de typographie est passée sur une ligne de code et y a mis une espace insécable (`null` suivi d'une insécable devient un nom de constante, que `php -l` accepte). Erreur 500 à la création, 28 tests rouges. Corrigé ; les scripts de ce soir ne passent plus la typographie que sur des commentaires et de la prose, et un contrôle cherche les insécables hors commentaires et hors chaînes dans le code touché (aucune).
 - 2026-12-04 (matin) : Xavier : « oui commit push ». Rien n'avait bougé depuis la veille (HEAD égal à l'origine, fichiers de code datés du 03.12 à 20:01, suite 2062 verte sur cet arbre). Commit `8d822b0` (8 fichiers), poussé : `0e9a435..8d822b0`. Pas de déploiement : il ne l'a pas demandé.
+- 2026-12-04 (matin) : Xavier : « déploie sur le test, données inventées seulement ». `9656c90` déployé de 09:06 à 09:11 par `outils/deployer-test.sh` : suite 2062 verte, aucune migration, sonde verte, version précédente `91639cd`. Faute de ma part : j'ai modifié le dossier de travail pendant ce déploiement. Sans effet cette fois (le script construit par `git archive` du commit, et sa suite a compté 2062 tests, sans mon test neuf), mais sa suite tourne dans ce dossier : je n'y touche plus pendant un déploiement.
+- 2026-12-04 (matin) : Xavier, sur le test : « Il faut que quand on clique sur le micro, il y ait de pouvoir causer, puis parler, puis tester le produit directement. Parce que là, ça m'amène direct sur la page de connexion. Alors que ça devrait que par se connecter. » Puis : « Il doit ouvrir la dictée. Mais si on est déjà connecté, là pas. » Le journal d'accès du test le montre : 09:09:08 `POST /deconnexion`, 09:09:12 `GET /` et `GET /essai/etat`, puis 09:09:18, 09:09:21, 09:09:26 `GET /connexion`. Cause : son navigateur porte le témoin de son essai du 03.12, devenu un compte ; `essai.js` lisait « compte créé » et renvoyait tout clic vers la connexion (mon choix du 03.12, jamais demandé).
+- 2026-12-04 (matin) : corrigé. `EssaisSite::etat` rend « aucun » pour un essai devenu compte, la clé « compte » de l'état disparaît ; `essai.js` n'a plus ni renvoi vers `/connexion` ni libellé « Ouvrir Dicta » pour un visiteur sans session. Le micro ouvre la fenêtre, une nouvelle dictée part sur un compte de visiteur neuf, dans les limites du jour (2 par navigateur). Connecté : rien ne change, pas de fenêtre d'essai, le micro ouvre ses offres (ma lecture de « si on est déjà connecté, là pas »).
 
 ## Décisions
 
@@ -339,6 +342,7 @@ Ce qui a été tranché sans demander, et pourquoi.
 | 2026-12-03 | Le mot de passe sur l'écran du lien ne vaut que pour le lien de la page de vente (`demo_site`). Les liens des commerciaux gardent le compte sans champ et le courriel « Créez votre mot de passe ». | Par le lien de la page de vente, le clic dans le courriel a déjà prouvé l'adresse. Par un code QR ou un message, l'adresse est tapée à l'écran : le second courriel est sa seule preuve. |
 | 2026-12-03 | Aucun courriel à la création du compte par le lien de la page de vente. | Le mot de passe est choisi, le visiteur a déjà le courriel de son offre, et Xavier demande moins d'étapes. Un courriel de bienvenue sans lien de mot de passe demanderait un texte neuf : à sa demande seulement. |
 | 2026-12-03 | La règle du mot de passe reste celle de l'application (10 caractères), un seul champ sans confirmation. | Une seule règle pour tous les comptes tant que le lot 6 (8 caractères) n'est pas tranché ; le champ unique avec l'œil est le gabarit déjà validé pour le premier mot de passe d'un compte gratuit. |
+| 2026-12-04 | Après la création du compte, le navigateur de l'essai repart comme un visiteur neuf : état « aucun », bouton « Dicter ma première offre ». | Demande de Xavier : le micro sert à parler et à essayer, « Se connecter » seul mène à la connexion. Les limites du jour (2 par navigateur, 3 par adresse IP) bornent déjà les essais répétés. |
 
 ## Artefacts
 
@@ -372,7 +376,33 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 
 Commande exécutée et sortie collée. Pas de résumé.
 
-### Mot de passe choisi sur l'écran du lien (3 décembre, vers 20:00, local, non déployé)
+### Le micro ouvre toujours une dictée (4 décembre, 09:10 à 09:25, local)
+
+```
+Déploiement de 9656c90 (mot de passe à l'écran du lien), 09:06:11 à 09:11:36 :
+  OK (2062 tests, 17387 assertions) ; analyse statique : sans erreur ; [OK] Already at the latest version
+  en service : releases/9656c909202edaed048a56faf8720f26c7957715 ; précédente : releases/91639cd3d6501bbbe1801cc984db175923607763
+  38 contrôles OK ; LU /sante : {"commit":"9656c909202edaed048a56faf8720f26c7957715","base":"ok","migrations":"ok"} ; SONDE VERTE
+Journal d'accès du test, 4 décembre, Firefox (lecture seule) :
+  09:09:08 POST /deconnexion 303 ; 09:09:12 GET / 200 ; 09:09:12 GET /essai/etat 200
+  09:09:18 GET /connexion 200 ; 09:09:21 GET /connexion 200 ; 09:09:26 GET /connexion 200
+Après correction, copie ~/offreGen-vente-code (arbre modifié au-dessus de 9656c90) :
+  bash tests.sh  ->  OK (2063 tests, 17410 assertions) ; phpstan : 1 erreur dans mon test neuf
+    (fetchAll() sur PDOStatement|false), corrigée : EssaiSiteTest OK (32 tests, 610 assertions), phpstan [OK] No errors
+  mutation (l'essai devenu compte reste lu, scratchpad mutation4.py) : VUE, 3 tests en échec
+    (testLOffrePartEnPdfAvecLeLienDuCompte, testLeCompteGratuitSOuvreAvecLOffreEtCinqOffresDePlus,
+     testApresLeCompteLeMicroOuvreUneNouvelleDictee) ; fichier rendu à l'identique
+Navigateur, serveur local (scratchpad parcours5.js, Chromium 1360 x 900, faux micro) :
+  essai jusqu'à l'envoi ; page rechargée : « Reprendre mon offre »
+  compte créé par le lien dans un autre navigateur (mot de passe choisi) -> /bienvenue/entreprise
+  retour dans le navigateur de l'essai, sans session : bouton « Dicter ma première offre », « Se connecter » en haut
+  clic sur le micro du haut : on reste sur /, fenêtre à l'écran « dicter », « rec on | Enregistrement »
+  seconde dictée : POST /essai/dictee 201, « Dictée transcrite »
+  « Se connecter » : /connexion ; erreurs : aucune
+Non prouvé : le site de test (à déployer) ; Firefox ; l'écran du lien sur le test (lien dans la boîte de Xavier).
+```
+
+### Mot de passe choisi sur l'écran du lien (3 décembre vers 20:00 en local ; déployé le 4 décembre à 09:11)
 
 ```
 Lu sur le test avant de coder (lecture seule) : dernier compte créé, motif « acces » : 1 lien bon, expire le 2026-12-10

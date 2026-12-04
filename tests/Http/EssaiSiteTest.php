@@ -444,7 +444,8 @@ final class EssaiSiteTest extends TestCase
         self::assertSame(422, $this->poster($n, '/essai/courriel', ['courriel' => '  '])->getStatusCode());
         $reponse = $this->poster($n, '/essai/courriel', ['courriel' => ' Paul@Morand.Example ']);
         self::assertSame(200, $reponse->getStatusCode(), (string) $reponse->getContent());
-        self::assertSame(['paul@morand.example', false], [self::json($reponse)['courriel'], self::json($reponse)['compte']]);
+        self::assertSame('paul@morand.example', self::json($reponse)['courriel']);
+        self::assertArrayNotHasKey('compte', self::json($reponse));
         self::assertCount(0, $this->dossiers->courriels(), 'Le courriel part après la réponse.');
         $n->c->apresReponse()->executer();
 
@@ -470,8 +471,7 @@ final class EssaiSiteTest extends TestCase
         $compte = BaseDeTest::ligne("SELECT demo, offres_max, premiere_offre_courriel_le FROM artisan WHERE courriel = 'paul@morand.example'");
         self::assertSame([0, 6], [$compte['demo'], $compte['offres_max']]);
         self::assertNotNull($compte['premiere_offre_courriel_le'], 'Le courriel « première offre » du cron ferait doublon.');
-        self::assertTrue($this->etat($n)['compte']);
-        self::assertNull($this->etat($n)['offre'], 'Compte créé par le lien du courriel : le témoin n\'en lit plus l\'offre.');
+        self::assertSame(['etat' => 'aucun'], $this->etat($n), 'Compte créé par le lien du courriel : le témoin n\'en lit plus l\'offre.');
         self::assertSame(404, $n->get('/essai/apercu.pdf')->getStatusCode());
     }
 
@@ -614,10 +614,10 @@ final class EssaiSiteTest extends TestCase
         self::assertSame(200, $page->getStatusCode());
         self::assertStringContainsString((string) self::lignes($etat)[0]['designation'], html_entity_decode((string) $page->getContent()));
         self::assertSame(5, $n->c->plafondEssai((int) $compte['id'])?->restantes);
-        // Le compte est créé : le témoin du navigateur sait qu'il existe, et n'en lit ni n'en change plus rien.
+        // Le compte est créé : le témoin du navigateur n'en lit ni n'en change plus rien. Pour lui, plus d'essai en cours.
         // (La session vient de s'ouvrir : le jeton de la page d'avant ne vaut plus, la page se relit.)
         unset($this->jetons[spl_object_id($n)]);
-        self::assertSame(['etat' => 'pret', 'debut' => null, 'metier' => null, 'restants' => 1, 'courriel' => null, 'compte' => true, 'erreur' => null, 'offre' => null], $this->etat($n));
+        self::assertSame(['etat' => 'aucun'], $this->etat($n));
         self::assertSame(404, $n->get('/essai/apercu.pdf')->getStatusCode());
         $ligne = self::lignes($etat)[0];
         self::assertSame(409, $this->corriger($n, [['id' => $ligne['id'], 'quantite' => 1000, 'prix' => 1, 'choix' => 'mien', 'retiree' => false]])->getStatusCode());
@@ -625,6 +625,43 @@ final class EssaiSiteTest extends TestCase
         self::assertSame($ligne['prix'], (int) BaseDeTest::ligne("SELECT prix_centimes FROM ligne WHERE id = {$ligne['id']}")['prix_centimes']);
         // Une seconde demande ne crée rien de plus.
         self::assertSame(1, BaseDeTest::compter('artisan', "courriel = 'paul@morand.example'"));
+    }
+
+    public function testApresLeCompteLeMicroOuvreUneNouvelleDictee(): void
+    {
+        // Xavier, 2026-12-04 : déconnecté après avoir créé son compte, il touchait le micro et tombait sur la connexion.
+        $n = $this->visiteur();
+        $this->offre($n, 'peintre', 'Peinture Morand');
+        self::assertSame(200, $this->poster($n, '/essai/courriel', ['courriel' => 'paul@morand.example'])->getStatusCode());
+        $n->c->apresReponse()->executer();
+        // Le lien s'ouvre ailleurs (le téléphone, la messagerie) : ce navigateur-ci reste sans session.
+        $ailleurs = $this->visiteur('198.51.100.40');
+        $lien = $this->lienPour('paul@morand.example');
+        self::assertSame(200, $ailleurs->get($lien)->getStatusCode());
+        self::assertSame(303, $ailleurs->post($lien, ['courriel' => '', 'mot_de_passe' => 'un-mot-de-passe-long'])->getStatusCode());
+        $compte = (int) BaseDeTest::ligne("SELECT id FROM artisan WHERE courriel = 'paul@morand.example'")['id'];
+
+        // Pour le navigateur de l'essai : aucun essai en cours, et une nouvelle dictée part.
+        self::assertSame(['etat' => 'aucun'], $this->etat($n));
+        self::assertSame(201, $this->dicter($n)->getStatusCode());
+        $n->c->apresReponse()->executer();
+        self::assertSame(200, $this->poster($n, '/essai/metier', ['metier' => 'carreleur', 'entreprise' => 'Carrelage Favre'])->getStatusCode());
+        $n->c->apresReponse()->executer();
+        $etat = $this->etat($n);
+        self::assertSame('pret', $etat['etat']);
+        self::assertArrayNotHasKey('compte', $etat);
+        // Un second essai, sur un compte de visiteur neuf : le compte créé n'a rien reçu.
+        self::assertSame(2, BaseDeTest::compter('essai_site'));
+        $essais = [
+            BaseDeTest::ligne('SELECT artisan_id, compte_le FROM essai_site ORDER BY id LIMIT 1'),
+            BaseDeTest::ligne('SELECT artisan_id, compte_le FROM essai_site ORDER BY id DESC LIMIT 1'),
+        ];
+        self::assertSame($compte, (int) $essais[0]['artisan_id']);
+        self::assertNotNull($essais[0]['compte_le']);
+        self::assertNotSame($compte, (int) $essais[1]['artisan_id']);
+        self::assertNull($essais[1]['compte_le']);
+        self::assertSame(1, BaseDeTest::compter('offre', "artisan_id = $compte"));
+        self::assertSame(1, (int) BaseDeTest::ligne('SELECT demo FROM artisan WHERE id = ' . (int) $essais[1]['artisan_id'])['demo']);
     }
 
     public function testUneAdresseDejaPriseNeCreePasDeCompte(): void

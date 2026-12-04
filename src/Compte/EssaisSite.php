@@ -202,7 +202,7 @@ final class EssaisSite
     /**
      * L'état de l'essai du navigateur, tel que la fenêtre de la page le lit (structure « Essai » de PLAN.md).
      *
-     * @return array{etat: string, debut: string|null, metier: string|null, restants: int, courriel: string|null, compte: bool, erreur: string|null, offre: array<string, mixed>|null}|null
+     * @return array{etat: string, debut: string|null, metier: string|null, restants: int, courriel: string|null, erreur: string|null, offre: array<string, mixed>|null}|null
      *         null sans essai
      */
     public function etat(string $navigateur, string $ip): ?array
@@ -218,10 +218,12 @@ final class EssaisSite
         }
         $pris = $this->essais->essais($navigateur, $ip, $this->maintenant()->modify('-24 hours'));
         $restants = max(0, min(self::PAR_NAVIGATEUR - $pris['navigateur'], self::PAR_IP - $pris['ip'], self::PAR_JOUR - $pris['tous']));
-        // Le compte est créé : il appartient à qui tient son adresse et sa session. Le témoin du navigateur n'en lit
-        // plus rien (revue de sécurité du 2026-12-03) ; il sait seulement que le compte existe.
+        // Le compte est créé : il appartient à qui tient son adresse et sa session. Le témoin du navigateur n'en lit
+        // plus rien (revue de sécurité du 2026-12-03). Pour ce navigateur il n'y a plus d'essai en cours : le micro
+        // ouvre une nouvelle dictée, dans les limites du jour (Xavier, 2026-12-04 : seul « Se connecter » mène à la
+        // connexion).
         if ($compte['demo'] !== 1) {
-            return ['etat' => 'pret', 'debut' => null, 'metier' => null, 'restants' => $restants, 'courriel' => null, 'compte' => true, 'erreur' => null, 'offre' => null];
+            return null;
         }
         // L'offre est rédigée : l'audio ne sert plus, il est effacé (SPEC, lot 3, point 6).
         if ($e['statut'] === Statut::PRET && $e['fichier'] !== null) {
@@ -241,7 +243,6 @@ final class EssaisSite
             'metier' => $essai['metier_le'] === null ? null : $compte['metier'],
             'restants' => $restants,
             'courriel' => $essai['courriel'],
-            'compte' => false,
             'erreur' => $etat === 'echec' || ($etat === 'pret' && $offre === null) ? "Dicta n'a pas pu rédiger cette offre. Refaites la dictée." : null,
             'offre' => $offre,
         ];
