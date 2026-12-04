@@ -396,6 +396,17 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 
 Commande exécutée et sortie collée. Pas de résumé.
 
+### Virgule de « Mardi après-midi » sur le test (4 décembre, soir)
+
+```
+outils/deployer-test.sh (0b5835d, « tu peux juste commit tes push et déployer directement ») : OK (2064 tests, 17464
+  assertions) ; /sante annonce 0b5835d ; SONDE VERTE. La branche portait aussi 37b8cec (autre session, roadmap seul).
+Site de test, Chromium : « Mardi après-midi chez Madame Lachat, à Delémont. Suivez son offre. » (1440 et 390 px) ;
+  paysagiste : « Mardi après-midi chez Madame Vallat, à Courtételle. » ; HTTP 200, 8 sections, erreurs JS : aucune
+Xavier, pendant le déploiement : « Si jamais la pierre elle a planté » (lu : la page). Journal du test, 17 h à 23 h, hors
+  Claude : aucun 5xx ; 403 et 404 = la sonde du déploiement à 17:10:42 ; journal PHP sans erreur.
+```
+
 ### Textes du soir, calcul des heures et logo, sur le test (4 décembre, soir)
 
 ```
