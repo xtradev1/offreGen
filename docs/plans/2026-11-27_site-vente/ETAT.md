@@ -392,6 +392,20 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 
 Commande exécutée et sortie collée. Pas de résumé.
 
+### Nouvel en-tête sur le test (4 décembre, soir)
+
+```
+outils/deployer-test.sh (bf37afd, accord de Xavier : « données inventées seulement » ; lancé après la fin de la suite
+  d'une autre session dans ~/offreGen-cgv) : OK (2064 tests, 17445 assertions) ; /sante annonce bf37afd ; SONDE VERTE
+Site de test, Chromium, comme un visiteur :
+  1440, 1200 : bande claire, quatre liens, « Se connecter », bouton d'essai ; 1100, 1024 : liens dans le menu à icône,
+  « Se connecter » et bouton visibles ; 390, 320 : « Se connecter » et menu ; menu = Comment ça marche | Simulateur |
+  Tarifs | Questions fréquentes | Contact, croix à l'ouverture, « Simulateur » mène au titre et referme le menu
+  métiers : bande et menu « Comment ça marche » ; pied « De la visite… » (paysagiste), « Du rendez-vous… » (informatique)
+  gestes : barre du bas, vidéo, modèles, FAQ, contact, bouton du bilan ; erreurs JS : aucune
+  largeur de page : 1223 à 1200 px, 1163 à 1100, 1087 à 1024 (le sceau, identique avant ce déploiement)
+```
+
 ### Phrases des formules et de la Suisse sur le test (4 décembre, fin d’après-midi)
 
 ```
