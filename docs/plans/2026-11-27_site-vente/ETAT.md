@@ -15,7 +15,7 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-**2026-12-04 : le mot de passe choisi sur l'écran du lien est sur le test** (`9656c90`, déployé de 09:06 à 09:11, sonde verte, accord de Xavier : « déploie sur le test, données inventées seulement »). **Correction du même matin : le micro ouvre toujours une dictée, jamais la connexion** ; accord de Xavier pour commiter, pousser et déployer (« commite, pousse et déploie sur le test, données inventées seulement »). Suite : vérifier sur le test au navigateur, puis sa recette. L'écran du lien n'est pas vu par moi sur le test : le lien n'arrive que dans la boîte de Xavier.
+**2026-12-04, 09:26 : le test sert `7727ed7`**, sonde verte. Il porte le mot de passe choisi sur l'écran du lien (`8d822b0`) et le micro qui ouvre toujours une dictée (`7727ed7`), les deux avec l'accord de Xavier (« commite, pousse et déploie sur le test, données inventées seulement »). Vérifié sur le test au navigateur en visiteur neuf, à 1360 et 390 px. Pas vu par moi sur le test : l'écran du lien et le cas exact de Xavier (témoin d'un essai devenu compte), qui demandent le lien d'un courriel arrivé dans sa boîte. Suite : il rejoue ses gestes, puis sa recette (`RECETTE.md`).
 
 **Deux corrections du 2026-12-03 au soir, commitées (`91639cd`), poussées et déployées sur le test à 19:42** (accord de Xavier : « commite, pousse et déploie sur le test ») : l'adresse d'un métier est `/metiers/peintre` (l'adresse courte répond 404) ; connecté, les micros de la page de vente ouvrent Dicta. Vérifié sur le test au navigateur en visiteur. Le passage connecté n'y est pas joué par moi (aucun compte à moi sur le test) : il est prouvé en local, et les scripts servis par le test portent la correction. Suite : Xavier rejoue ses deux gestes, puis sa recette.
 
@@ -233,6 +233,7 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-04 (matin) : Xavier : « déploie sur le test, données inventées seulement ». `9656c90` déployé de 09:06 à 09:11 par `outils/deployer-test.sh` : suite 2062 verte, aucune migration, sonde verte, version précédente `91639cd`. Faute de ma part : j'ai modifié le dossier de travail pendant ce déploiement. Sans effet cette fois (le script construit par `git archive` du commit, et sa suite a compté 2062 tests, sans mon test neuf), mais sa suite tourne dans ce dossier : je n'y touche plus pendant un déploiement.
 - 2026-12-04 (matin) : Xavier, sur le test : « Il faut que quand on clique sur le micro, il y ait de pouvoir causer, puis parler, puis tester le produit directement. Parce que là, ça m'amène direct sur la page de connexion. Alors que ça devrait que par se connecter. » Puis : « Il doit ouvrir la dictée. Mais si on est déjà connecté, là pas. » Le journal d'accès du test le montre : 09:09:08 `POST /deconnexion`, 09:09:12 `GET /` et `GET /essai/etat`, puis 09:09:18, 09:09:21, 09:09:26 `GET /connexion`. Cause : son navigateur porte le témoin de son essai du 03.12, devenu un compte ; `essai.js` lisait « compte créé » et renvoyait tout clic vers la connexion (mon choix du 03.12, jamais demandé).
 - 2026-12-04 (matin) : corrigé. `EssaisSite::etat` rend « aucun » pour un essai devenu compte, la clé « compte » de l'état disparaît ; `essai.js` n'a plus ni renvoi vers `/connexion` ni libellé « Ouvrir Dicta » pour un visiteur sans session. Le micro ouvre la fenêtre, une nouvelle dictée part sur un compte de visiteur neuf, dans les limites du jour (2 par navigateur). Connecté : rien ne change, pas de fenêtre d'essai, le micro ouvre ses offres (ma lecture de « si on est déjà connecté, là pas »).
+- 2026-12-04 (matin) : Xavier : « commite, pousse et déploie sur le test, données inventées seulement ». Commit `7727ed7` (7 fichiers), poussé (`9656c90..7727ed7`), déployé de 09:20 à 09:26 : suite 2063 verte, aucune migration, sonde verte, version précédente `9656c90`. Dossier de travail laissé intact pendant le déploiement. Vérifié ensuite sur le test, en visiteur, sans envoyer de dictée.
 
 ## Décisions
 
@@ -399,7 +400,19 @@ Navigateur, serveur local (scratchpad parcours5.js, Chromium 1360 x 900, faux mi
   clic sur le micro du haut : on reste sur /, fenêtre à l'écran « dicter », « rec on | Enregistrement »
   seconde dictée : POST /essai/dictee 201, « Dictée transcrite »
   « Se connecter » : /connexion ; erreurs : aucune
-Non prouvé : le site de test (à déployer) ; Firefox ; l'écran du lien sur le test (lien dans la boîte de Xavier).
+
+Commit, push, déploiement de 7727ed7, 09:20:40 à 09:26:06 :
+  git push  ->  9656c90..7727ed7  HEAD -> chantier-voix-offre
+  OK (2063 tests, 17410 assertions) ; analyse statique : sans erreur ; [OK] Already at the latest version
+  en service : releases/7727ed7c1df0dd9562f68c0fd166e4df03a828c0 ; précédente : releases/9656c909202edaed048a56faf8720f26c7957715
+  38 contrôles OK ; LU /sante : {"commit":"7727ed7c1df0dd9562f68c0fd166e4df03a828c0","base":"ok","migrations":"ok"} ; SONDE VERTE
+Site de test, visiteur neuf (scratchpad verifier_test2.js, Chromium, 1360 x 900 puis 390 x 844, mêmes relevés) :
+  essai.js servi : aucun renvoi vers /connexion, aucun libellé « Ouvrir Dicta », plus d'état « compte »
+  GET /essai/etat : {"etat":"aucun"} ; bouton : « Dicter ma première offre »
+  clic sur le micro du haut : on reste sur /, fenêtre à l'écran « dicter », « rec on | Enregistrement » ; fenêtre refermée
+  « Se connecter » : /connexion ; aucun POST ; erreurs de page : aucune
+Non prouvé : sur le test, le cas exact de Xavier (navigateur dont l'essai est devenu un compte) et l'écran du lien,
+  qui demandent le lien d'un courriel arrivé dans sa boîte ; Firefox, son navigateur ; Safari sur iPhone.
 ```
 
 ### Mot de passe choisi sur l'écran du lien (3 décembre vers 20:00 en local ; déployé le 4 décembre à 09:11)
