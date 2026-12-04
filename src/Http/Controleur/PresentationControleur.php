@@ -75,16 +75,17 @@ final class PresentationControleur
     public function page(bool $connecte, ?string $adresse = null): Response
     {
         $metiers = self::metiers($this->c->racine());
-        $defaut = $metiers[self::METIER_PAR_DEFAUT] ?? ['h1' => self::H1, 'intro' => self::DESCRIPTION];
+        $defaut = $metiers[self::METIER_PAR_DEFAUT] ?? ['h1' => self::H1];
         $m = $adresse === null ? null : ($metiers[$adresse] ?? null);
         return new Response($this->c->twig()->render('presentation.html.twig', [
             'connecte' => $connecte,
             // L'adresse du métier : le script de la page y lit son réglage de départ.
             'metier' => $m === null ? '' : $adresse,
             'titre' => $m['titre'] ?? self::TITRE,
+            // La phrase par métier ne s'affiche plus dans la page (description de la maquette validée le 2026-12-04) :
+            // elle reste la description de la page pour les moteurs de recherche.
             'description' => $m['intro'] ?? self::DESCRIPTION,
             'h1' => ($m ?? $defaut)['h1'],
-            'intro' => ($m ?? $defaut)['intro'],
         ]));
     }
 }

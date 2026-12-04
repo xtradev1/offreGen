@@ -68,9 +68,12 @@ final class PresentationTest extends TestCase
         self::assertSame(200, $reponse->getStatusCode());
         $page = (string) $reponse->getContent();
         self::assertStringContainsString('Dictez votre visite de chantier.', $page);
-        self::assertSame(2, substr_count($page, 'href="/">Mes offres</a>'), 'En haut et dans la barre du pouce.');
+        self::assertSame(4, substr_count($page, 'href="/">Mes offres</a>'), 'En haut, dans le menu du téléphone, dans le pied de page et dans la barre du pouce.');
         self::assertStringNotContainsString('href="/connexion"', $page);
         self::assertStringNotContainsString('Dicter ma première offre', $page, 'Il a déjà un compte.');
+        self::assertStringNotContainsString('Sans compte', $page, 'Il a déjà un compte.');
+        self::assertStringNotContainsString('class="mic-tete"', $page, 'Le micro de la bande ouvre l\'essai : pas pour lui.');
+        self::assertSame(2, substr_count($page, '<span class="libelle-essai">Ouvrir Dicta</span>'), 'Le bouton du bilan et celui du bloc final.');
     }
 
     public function testLeLogoDeLApplicationMeneALaPage(): void

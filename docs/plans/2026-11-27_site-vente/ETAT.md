@@ -15,6 +15,10 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
+**2026-12-04, après-midi : la maquette de Chat devient la page d'accueil** (Xavier : « tu peux la mettre comme nouvelle homepage. Donc tu changes juste le design et les éléments, tu laisses le fonctionnement pour la dictée »), avec le micro de la carte et l'ordre des blocs sur téléphone du matin. Commit, push et déploiement demandés (« commite, pousse et déploie sur le test, données inventées seulement »). Après le déploiement : vérifier sur le test par l'interface, coller les preuves, puis la recette de Xavier.
+
+**2026-12-04, fin de matinée : deux demandes de Xavier écrites et jouées au navigateur en local, ni commitées ni déployées** (arbre modifié de `~/offreGen-vente-code` au-dessus de `28ac88e`). (1) Sur la carte de la Suisse, toucher le micro « Votre chantier » ouvre la dictée ; une autre ville déplace toujours le chantier. (2) Premier passage sur l'ordre des blocs en mobile : feuille `sources/telephone.css`, chargée en dernier par `integrer.py`. Le test sert encore `7727ed7`. Attendre l'avis de Xavier sur les deux captures (avant, après) et son accord pour commiter, pousser et déployer.
+
 **2026-12-04, 09:26 : le test sert `7727ed7`**, sonde verte. Il porte le mot de passe choisi sur l'écran du lien (`8d822b0`) et le micro qui ouvre toujours une dictée (`7727ed7`), les deux avec l'accord de Xavier (« commite, pousse et déploie sur le test, données inventées seulement »). Vérifié sur le test au navigateur en visiteur neuf, à 1360 et 390 px. Pas vu par moi sur le test : l'écran du lien et le cas exact de Xavier (témoin d'un essai devenu compte), qui demandent le lien d'un courriel arrivé dans sa boîte. Suite : il rejoue ses gestes, puis sa recette (`RECETTE.md`).
 
 **Deux corrections du 2026-12-03 au soir, commitées (`91639cd`), poussées et déployées sur le test à 19:42** (accord de Xavier : « commite, pousse et déploie sur le test ») : l'adresse d'un métier est `/metiers/peintre` (l'adresse courte répond 404) ; connecté, les micros de la page de vente ouvrent Dicta. Vérifié sur le test au navigateur en visiteur. Le passage connecté n'y est pas joué par moi (aucun compte à moi sur le test) : il est prouvé en local, et les scripts servis par le test portent la correction. Suite : Xavier rejoue ses deux gestes, puis sa recette.
@@ -31,6 +35,13 @@ Avant cette décision : Lire les réponses de Xavier à la planche (`MAQUETTE-si
 
 ## En attente de toi
 
+- **Planche `MAQUETTE-chat-planche.html` : répondue le 04.12.** Xavier valide accueil, vidéo, fil, études, calculette, « Vous parlez. Dicta s'occupe du reste. » (donc la section rétablie), modèles en vignettes, Suisse, abonnements, questions, dernière invitation, pied de page, barre du bas ; en-tête et menu sans réponse. Ses demandes : « enlever le mot client après le 4/10 et le 2/3 » et « l'artisan change en fonction du choix de la profession » ; « le menu doit aussi évoluer en fonction du choix du métier ». Fait dans la maquette (copie de `metier.js`) : les deux phrases sans « clients » ; « un peintre », « un installateur sanitaire », « un prestataire informatique », « une agence »…, « un artisan » tant qu'aucun métier n'est choisi ; le lien du fil suit le métier dans l'en-tête, le menu du téléphone et le pied de page. Vérifié sur sept réglages et par le bouton du métier au téléphone. Reste : porter la maquette dans le code, sur son accord. Puis, revenant sur sa validation : « Tu peux enlever ce que Dicta fait pour vous. En fait, c'est déjà donné, donc ça sert à rien de le remettre. » Section et lien du menu retirés de la maquette ; téléphone à 390 px : 12’465 px, 14,8 écrans (page actuelle 14,5). Ensuite (capture d’un bloc de contact à l’appui) : vidéo en une ligne qui ouvre la vidéo ; statistiques collées au fil, dans sa section (elles le suivaient déjà) ; « on regroupe les deux invitations au contact dans une seule section » : encadré de la FAQ retiré, bloc final « Votre prochaine offre commence par votre voix. », deux boutons qui déplient le vrai formulaire. Téléphone 13,7 écrans, ordinateur 8,7. Puis, sur la phrase de l’étude : « quand il y a une petite critique […] tu mets toujours le groupe. Comme ça, les gens se sentent moins visés. » Table par métier retirée : « un artisan » (bâtiment, extérieur), « un prestataire » (prestations), comme le code actuel. Règle notée en mémoire (`feedback_critique_au_groupe.md`).
+- Puis « Touchez un modèle ou une couleur : l'offre change. enlève », et la maquette mise en page d'accueil. Porté par une couche du générateur : `_controle/couche_chat.py` (appelée par `integrer.py` après la typographie, ancres uniques sinon refus), `sources/chat.css`, comportement ajouté à `public/js/vente.js`. Écarts avec la maquette, voulus : l'artisan connecté voit « Ouvrir Dicta » et « Mes offres » (menu, pied de page), sans micro d'essai ni « Sans compte » ; la phrase par métier quitte la page et reste la description (`PresentationControleur` ne passe plus `intro`). Référencement : chaque `/metiers/…` perd ce paragraphe visible, signalé à Xavier. La planche inachevée `MAQUETTE-mobile-2` n'est pas commitée.
+- **Répondre à la planche `MAQUETTE-mobile.html`** (ouverte le 04.12 à sa demande, « Ouvre-moi ») : haut de page, calculette, micro de la carte, quatre points vus et laissés (4.1 à 4.4), et ce qui reste mal ordonné. Ses réponses se copient par le bouton du bas.
+- **Regarder les deux captures de la page entière en mobile** (`C:\Users\xavie\recette-dicta\site-vente-mobile\`, avant et après) et dire si les deux corrections vont dans le bon sens, et ce qui reste mal ordonné à tes yeux : ta phrase (« pas toujours bien mises dans l'ordre ») ne nomme pas les blocs.
+- **Dire si je commite, pousse et déploie sur le test** le micro de la carte et la feuille du téléphone. Le test ne porte-t-il toujours que des données inventées ?
+- Mobile, vu et laissé tel quel, à ton choix : la démonstration, la vidéo et le fil racontent trois fois « dicter, vérifier, envoyer » sur 4 écrans avant toute autre information ; les deux cartes de tarif répètent la même liste « Tout est inclus » (un écran) ; la barre du bas occupe 77 px en permanence ; la rangée des modèles de l'offre se coupe à droite sans le montrer.
+- La maquette A (`MAQUETTE-site-vente-a.html`) ne porte pas `telephone.css` : seul `integrer.py` la charge. À reporter dans `generer.py` si tu gardes ces corrections.
 - **Voir le nouvel écran du lien sur le test** : le courriel « [pour claude.recette.vente@exemple.ch] » du 03.12 porte un lien encore bon jusqu'au 10.12 ; son bouton ouvre l'écran avec le champ « Mot de passe ». Ou refaire un essai. Je ne peux pas l'ouvrir : le lien n'existe que dans ta boîte.
 - **« Un clic suffit : le compte s'ouvre avec votre adresse. »** (courriel qui porte l'offre) devient inexact : il faut un clic et un mot de passe. Tu avais dit de garder la phrase le 03.12, avant ce changement. Dire si tu la gardes, ou si je propose une phrase (relecteur).
 - **10 caractères au moins** : c'est la règle actuelle de l'application, reprise sur cet écran. Ta décision du 28.11 dit 8 pour tous les comptes (lot 6, pas fait). Le champ est maintenant au moment où le visiteur devient client : dire si je passe à 8.
@@ -234,6 +245,8 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-04 (matin) : Xavier, sur le test : « Il faut que quand on clique sur le micro, il y ait de pouvoir causer, puis parler, puis tester le produit directement. Parce que là, ça m'amène direct sur la page de connexion. Alors que ça devrait que par se connecter. » Puis : « Il doit ouvrir la dictée. Mais si on est déjà connecté, là pas. » Le journal d'accès du test le montre : 09:09:08 `POST /deconnexion`, 09:09:12 `GET /` et `GET /essai/etat`, puis 09:09:18, 09:09:21, 09:09:26 `GET /connexion`. Cause : son navigateur porte le témoin de son essai du 03.12, devenu un compte ; `essai.js` lisait « compte créé » et renvoyait tout clic vers la connexion (mon choix du 03.12, jamais demandé).
 - 2026-12-04 (matin) : corrigé. `EssaisSite::etat` rend « aucun » pour un essai devenu compte, la clé « compte » de l'état disparaît ; `essai.js` n'a plus ni renvoi vers `/connexion` ni libellé « Ouvrir Dicta » pour un visiteur sans session. Le micro ouvre la fenêtre, une nouvelle dictée part sur un compte de visiteur neuf, dans les limites du jour (2 par navigateur). Connecté : rien ne change, pas de fenêtre d'essai, le micro ouvre ses offres (ma lecture de « si on est déjà connecté, là pas »).
 - 2026-12-04 (matin) : Xavier : « commite, pousse et déploie sur le test, données inventées seulement ». Commit `7727ed7` (7 fichiers), poussé (`9656c90..7727ed7`), déployé de 09:20 à 09:26 : suite 2063 verte, aucune migration, sonde verte, version précédente `9656c90`. Dossier de travail laissé intact pendant le déploiement. Vérifié ensuite sur le test, en visiteur, sans envoyer de dictée.
+- 2026-12-04 (matin) : Xavier : « si on clique sur le micro de votre chantier dans la partie où on parle de l'hébergement en Suisse, que ça ouvre aussi. […] Qu'on puisse le déplacer, mais si on clique sur le micro, ça ouvre le truc pour démarrer le chantier. » Relevé au navigateur : au centre du micro, c'est le bouton de la ville sélectionnée qui reçoit le clic (il recouvre le repère). Codé dans `vente.js` (`micros()`) : une écoute à la descente sur la carte ouvre la dictée quand la ville touchée porte déjà le chantier ; une autre ville le déplace, comme avant (`site.js` inchangé). Connecté : le même clic ouvre ses offres.
+- 2026-12-04 (matin) : Xavier : « que tu me refasses un peu comment sont affichées les données en mobile. Parce que je trouve qu'elles ne sont pas toujours bien mises dans l'ordre. […] tu l'analyses et que tu fasses que ce soit mieux visuellement en mobile. » et « tu me fais une capture d'écran de tout le truc pour me le donner. » Page entière capturée à 390 px (14,6 écrans, 17 tranches lues une à une) avec le plan des blocs. Deux défauts d'ordre corrigés dans `sources/telephone.css` (860 px et moins, grand écran intact) : la phrase d'introduction était après la démonstration, à 1,6 écran du titre, coincée contre le sceau ; elle remonte sous le titre, avant le bouton, et le sceau devient un tampon sur le coin de la démonstration. Les deux résultats de la calculette occupaient un écran au-dessus des réglages ; ils deviennent deux cartes basses, visibles pendant qu'on règle. Un premier essai en deux colonnes débordait à droite (« 1'800 francs »), abandonné. Le reste est listé pour Xavier, pas touché : c'est son contenu validé.
 
 ## Décisions
 
@@ -376,6 +389,47 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 ## Preuves
 
 Commande exécutée et sortie collée. Pas de résumé.
+
+### Nouvelle page d'accueil d'après la maquette de Chat (4 décembre, après-midi, local)
+
+```
+integrer.py : presentation.html.twig, vente.css, vente-donnees.js, metier.js, metiers-site.json écrits ; couche Chat sans refus
+Suite complète (tests.sh, base offregen_vente_test) : OK (2064 tests, 17434 assertions) ; phpstan : [OK] No errors
+  dont PageVenteTest::testLaPageSuitLaMaquetteValidee (vidéo en ligne, études dans le fil, contact en un bloc, 8 questions
+  name="faq", sans #produit ni « Touchez un modèle », lien du fil et mot du groupe dans metier.js) et PresentationTest
+  (connecté : 4 « Mes offres », 2 « Ouvrir Dicta », ni « Dicter ma première offre », ni « Sans compte », ni micro d'essai)
+Navigateur, serveur local, comme un visiteur (Chromium) :
+  téléphone : menu ouvert puis « Tarifs » (titre à 123 px sous la bande), micro de la bande -> fenêtre « dicter » ;
+  ordinateur : vidéo en fenêtre (readyState 4), Échap la ferme et la met en pause ; Bandeau et bleu changent l'offre ;
+  une seule réponse ouverte ; formulaire replié, « Réserver une démo » l'ouvre sur l'onglet moment avec ses créneaux,
+  « Poser une question » sur l'onglet question ; bouton du bilan -> fenêtre de dictée ; erreurs JS : aucune
+  métiers (?metier= et bouton au téléphone) : lien du fil chantier / visite / rendez-vous dans bande, menu et pied ;
+  études : « un artisan » (aucun, peintre, sanitaire, paysagiste, autre), « un prestataire » (informatique, marketing)
+  largeurs 320, 375, 390, 430, 768, 1440, 1920 : page à la largeur de l'écran ; 1024 : 1087 px, le sceau du haut de
+  page, déjà là avant ; hauteur au téléphone 11497 px (13,6 écrans, avant 14,5), ordinateur 7827 px (8,7, avant 9,3)
+Non prouvé : la page connectée à l'écran (tests serveur seulement) ; Safari et Firefox ; le site de test (pas déployé).
+```
+
+### Micro de la carte et ordre des blocs en mobile (4 décembre, fin de matinée, local, non déployé)
+
+```
+Carte de la Suisse, avant (scratchpad carte.js, Chromium 1360 x 900) :
+  au centre du repère #pt-vous : i dans button.lieu.sel (la ville sélectionnée recouvre le micro) ; clic : fenêtre fermée
+Après (carte.js à 1360 x 900 et 390 x 844, carte_connecte.js) :
+  visiteur : clic sur le micro -> fenêtre ouverte, écran « dicter », « rec on » ; clic sur Lausanne -> le chantier
+    passe à « left: 16.4%; top: 63.27% », fenêtre fermée ; au clavier, Entrée sur la ville du chantier -> fenêtre ouverte
+  connecté (/decouvrir, « Mes offres », pas de fenêtre) : Lausanne déplace le chantier ; clic sur le micro -> /bienvenue/entreprise
+Mobile (scratchpad mobile.js, 390 x 844, page entière et tranches) :
+  avant : 12334 px (14,6 écrans) ; haut de page : h1 à 277, boutons à 443, introduction après la démonstration ;
+          calculette 1432 px, résultats sur un écran au-dessus des réglages
+  après : 12226 px ; introduction sous le titre, boutons à 537 ; calculette 1327 px, deux cartes de 120 px environ ;
+          débordement horizontal 0 px à 390 et à 360 px ; erreurs : aucune
+  PageVenteTest et EssaiSiteTest : OK (40 tests, 819 assertions) ; phpstan : [OK] No errors
+  integrer.py relancé : seul public/css/vente.css change (+19 lignes, le bloc de telephone.css)
+Captures pour Xavier : C:\Users\xavie\recette-dicta\site-vente-mobile\2026-12-04-avant-page-entiere.jpg et …-apres-page-entiere.jpg
+Non prouvé : le site de test (pas déployé) ; Safari sur iPhone (captures en Chromium, écran émulé) ; la suite complète
+  sur cet arbre (elle tournera au déploiement).
+```
 
 ### Le micro ouvre toujours une dictée (4 décembre, 09:10 à 09:25, local)
 

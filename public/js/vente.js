@@ -39,6 +39,17 @@
       if (!m.classList.contains('dite')) { m.setAttribute('aria-label', libelle); }
       m.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); action(); } });
     });
+    // La carte de la Suisse (Xavier, 2026-12-04) : le micro « Votre chantier » ouvre aussi. Le bouton de la ville où
+    // le chantier est posé recouvre ce micro : c'est lui qu'on touche. Une autre ville déplace le chantier, comme
+    // avant (site.js). L'écoute se fait à la descente, sur la carte : elle lit l'état d'avant le clic, quel que
+    // soit l'ordre de chargement des scripts.
+    var carte = $('carte-d');
+    if (carte) {
+      carte.addEventListener('click', function (ev) {
+        var lieu = ev.target.closest ? ev.target.closest('.lieu') : null;
+        if (lieu && lieu.getAttribute('aria-pressed') === 'true') { action(); }
+      }, true);
+    }
   }
   window.dictaMicros = micros;
 
@@ -232,5 +243,67 @@
         }).catch(function () { occupe(f, false); refus('moment-refus', "La réservation n'est pas partie. Vérifiez le réseau, puis réessayez."); });
       });
     }
+  }
+})();
+
+// Couche « Chat » de la page (Xavier, 2026-12-04) : menu du téléphone, vidéo en fenêtre, contact déplié depuis le bloc
+// final ou le pied de page, vignette du modèle choisi gardée visible dans la rangée du téléphone.
+(function () {
+  'use strict';
+  var d = document;
+  var burger = d.querySelector('.burger'), menu = d.getElementById('menu-m');
+  if (burger && menu) {
+    burger.addEventListener('click', function () {
+      var ouvrir = menu.hidden;
+      menu.hidden = !ouvrir;
+      burger.setAttribute('aria-expanded', String(ouvrir));
+    });
+    menu.addEventListener('click', function (ev) {
+      if (ev.target.closest('a')) { menu.hidden = true; burger.setAttribute('aria-expanded', 'false'); }
+    });
+  }
+
+  var fen = d.getElementById('video-d'), video = d.getElementById('video-dicta');
+  if (fen && video && fen.showModal) {
+    d.querySelectorAll('[data-video-ouvrir]').forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        fen.showModal();
+        var lecture = video.play();
+        if (lecture && lecture.catch) { lecture.catch(function () {}); }
+      });
+    });
+    d.querySelectorAll('[data-video-fermer]').forEach(function (b) { b.addEventListener('click', function () { fen.close(); }); });
+    fen.addEventListener('click', function (ev) { if (ev.target === fen) { fen.close(); } });
+    fen.addEventListener('close', function () { video.pause(); });
+  }
+
+  // Les onglets du formulaire restent dans la page, masqués : c'est eux qu'on actionne, la logique du contact ne change pas.
+  var form = d.querySelector('.fin-form');
+  d.querySelectorAll('[data-onglet-vers]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var voie = a.dataset.ongletVers, onglet = d.querySelector('#agenda [data-onglet="' + voie + '"]');
+      if (form) { form.hidden = false; }
+      if (onglet) { onglet.click(); }
+      d.querySelectorAll('.fin-voies [data-onglet-vers]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ongletVers === voie)); });
+      if (a.tagName === 'BUTTON' && form) {
+        var champ = form.querySelector('form:not([hidden]) input, form:not([hidden]) textarea');
+        form.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        if (champ && !matchMedia('(pointer: coarse)').matches) { champ.focus({ preventScroll: true }); }
+      }
+    });
+  });
+
+  // Seulement quand la rangée est entière à l'écran, et sans animation : un défilement doux de la rangée interrompait
+  // celui de la page (relevé le 04.12 sur la maquette).
+  var rangee = d.querySelector('#image .puces');
+  if (rangee && 'MutationObserver' in window) {
+    new MutationObserver(function () {
+      var choisi = rangee.querySelector('[aria-pressed="true"]');
+      if (!choisi || rangee.scrollWidth <= rangee.clientWidth) { return; }
+      var r = rangee.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) { return; }
+      rangee.scrollLeft = Math.max(0, choisi.offsetLeft - (rangee.clientWidth - choisi.offsetWidth) / 2);
+    }).observe(rangee, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
   }
 })();

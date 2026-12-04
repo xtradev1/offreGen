@@ -90,6 +90,9 @@ final class PageVenteTest extends TestCase
         // câblage, un micro qui bat ne répond à rien (Xavier, 2026-12-03).
         $racine = dirname(__DIR__, 2);
         self::assertStringContainsString("micros(versDicta, 'Ouvrir Dicta');", (string) file_get_contents($racine . '/public/js/vente.js'));
+        // La carte de la Suisse : la ville où le chantier est posé porte le micro « Votre chantier » (Xavier, 2026-12-04).
+        self::assertStringContainsString("lieu.getAttribute('aria-pressed') === 'true'", (string) file_get_contents($racine . '/public/js/vente.js'));
+        self::assertStringContainsString('id="carte-d"', $page);
         self::assertStringContainsString("window.dictaMicros(ouvrir, 'Dicter ma première offre');", (string) file_get_contents($racine . '/public/js/essai.js'));
     }
 
@@ -103,7 +106,8 @@ final class PageVenteTest extends TestCase
             self::assertStringContainsString('<html lang="fr-CH" data-page-metier="' . $adresse . '">', $page);
             self::assertStringContainsString('<title>' . htmlspecialchars($m['titre'], ENT_QUOTES) . '</title>', $page);
             self::assertStringContainsString('<h1>' . htmlspecialchars($m['h1'], ENT_QUOTES) . '</h1>', $page);
-            self::assertSame(2, substr_count($page, htmlspecialchars($m['intro'], ENT_QUOTES) . '</p>'), "$adresse : l'introduction, grand écran et téléphone.");
+            // La phrase par métier n'est plus dans la page (maquette validée le 2026-12-04) : elle reste sa description.
+            self::assertSame(0, substr_count($page, htmlspecialchars($m['intro'], ENT_QUOTES) . '</p>'), "$adresse : la phrase par métier a quitté la page.");
             self::assertStringContainsString('<meta name="description" content="' . htmlspecialchars($m['intro'], ENT_QUOTES) . '">', $page);
         }
         $jardinier = $this->page('/metiers/jardinier');
@@ -118,7 +122,32 @@ final class PageVenteTest extends TestCase
         $page = $this->page();
         self::assertStringContainsString('<html lang="fr-CH" data-page-metier="">', $page);
         self::assertStringContainsString('<title>' . PresentationControleur::TITRE . '</title>', $page);
-        self::assertStringContainsString('Une application pour les peintres.', $page);
+        self::assertStringContainsString('<p class="desc-c">Dictez, vérifiez, envoyez. Vos offres sont chiffrées avec vos prix, directement depuis votre téléphone.</p>', $page);
+        self::assertStringNotContainsString('Une application pour les peintres.', $page);
+    }
+
+    public function testLaPageSuitLaMaquetteValidee(): void
+    {
+        $page = $this->page();
+        // Xavier, 2026-12-04 : la vidéo en une ligne, les études dans le fil, le contact en un seul bloc, sans « Ce que
+        // Dicta fait pour vous » ni « Touchez un modèle ou une couleur ».
+        self::assertStringContainsString('class="video-ligne" data-video-ouvrir', $page);
+        self::assertStringContainsString('<dialog class="video-d" id="video-d"', $page);
+        self::assertMatchesRegularExpression('#<section id="fil".*?<div id="clients" class="clients-c">.*?</section>#s', $page, 'Les études sont dans la section du fil.');
+        self::assertStringNotContainsString('<section id="clients"', $page);
+        self::assertStringContainsString("disent qu'un artisan les a laissés sans nouvelles.", $page);
+        self::assertStringNotContainsString('id="produit"', $page);
+        self::assertStringNotContainsString('Touchez un modèle', $page);
+        self::assertStringNotContainsString('faq-appel', $page);
+        self::assertSame(8, substr_count($page, '<details class="q-f" name="faq"'), 'Une seule réponse ouverte à la fois.');
+        self::assertMatchesRegularExpression('#<section id="appel".*?Votre prochaine offre commence par votre voix\..*?data-onglet-vers="question".*?data-onglet-vers="moment".*?<div class="fin-form" hidden><div class="carte-form agenda" id="agenda">#s', $page);
+        self::assertSame(1, substr_count($page, 'Toutes les fonctionnalités, dans chaque abonnement.'));
+        self::assertStringNotContainsString('compris-f', $page, 'La liste « Tout est inclus » n\'est plus répétée dans chaque carte.');
+        self::assertStringContainsString('class="mic-tete" data-essai', $page);
+        self::assertStringContainsString('<a class="entrer-m" href="/connexion">Se connecter</a>', $page);
+        $metier = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/metier.js');
+        self::assertStringContainsString("\$\$('a[href=\"#fil\"]').forEach(function (lien)", $metier, 'Le lien du fil suit le métier dans la bande, le menu et le pied de page.');
+        self::assertStringContainsString("(a === 'prestations' ? 'un prestataire' : 'un artisan')", $metier, 'Une critique nomme le groupe, jamais le métier.');
     }
 
     public function testUneAdresseDeMetierNeMasqueAucuneRoute(): void

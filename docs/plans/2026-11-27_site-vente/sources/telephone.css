@@ -1,0 +1,17 @@
+/* Téléphone (Xavier, 2026-12-04) : l'ordre et la place des blocs à 860 px et moins. Chargée après les autres
+   feuilles ; le grand écran n'est pas touché. */
+@media (max-width:860px){
+  /* Haut de page : la phrase qui dit ce qu'est Dicta vient sous le titre, avant le bouton. Elle était après la
+     démonstration, coincée contre le sceau. Le sceau reste, en tampon sur le coin de la démonstration. */
+  .hero.b-hero>div:first-child .intro{display:block;font-size:17px;margin:14px 0 0}
+  .hero.b-hero .intro.apres{display:none}
+  .hero.b-hero{padding-bottom:78px}
+  .hero.b-hero .sceau.petit{right:0;bottom:-62px;width:84px;height:84px}
+  /* Calculette : les deux résultats en cartes basses, juste au-dessus des réglages. On voit le chiffre bouger
+     pendant qu'on règle ; avant, ils occupaient un écran entier et il fallait remonter. */
+  #calculette.v1x .kpis-f{grid-template-columns:minmax(0,1fr);gap:10px}
+  #calculette.v1x .kpi-f{padding:14px 18px 15px;border-radius:16px;gap:3px}
+  #calculette.v1x .kpi-etq{font-size:11.5px}
+  #calculette.v1x .kpi-n{font-size:34px}
+  #calculette.v1x .kpi-s{font-size:14.5px;line-height:1.35}
+}

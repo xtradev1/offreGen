@@ -158,7 +158,7 @@
     if (dire) { dire.innerHTML = '<b>Dicter.</b> ' + esc(fr('Vous touchez le micro et vous parlez, jusqu\'à 30 minutes, ' + w.groupe + '. Si le réseau tombe, la dictée reste sur le téléphone.')); }
 
     // Le lien de la navigation vers le récit.
-    var lien = $('.bande nav a[href="#fil"]'); if (lien) { texte(lien, a === 'prestations' ? 'Du rendez-vous à la signature' : (a === 'exterieur' ? 'De la visite à la signature' : 'Du chantier à la signature')); }
+    $$('a[href="#fil"]').forEach(function (lien) { texte(lien, a === 'prestations' ? 'Du rendez-vous à la signature' : (a === 'exterieur' ? 'De la visite à la signature' : 'Du chantier à la signature')); });
 
     // Une offre, du premier rendez-vous à la signature.
     var fil = $('#fil');
@@ -179,9 +179,9 @@
         texte($('.envoi-f .ligne-f span', et[1]), 'CHF' + NB + fmt(m.lignes.reduce(function (s, l) { return s + (l.nature ? 0 : l.q * l.p); }, 0)));
         finTexte($('.gain-f', et[1]), (elle(m) ? 'Votre cliente reçoit' : 'Votre client reçoit') + ' son offre le jour même.');
         // Les prestations dictent après le rendez-vous (titre du haut de page) : pas pendant une visite.
-        finTexte($('.gain-f', et[0]), a === 'prestations' ? 'Votre offre se prépare juste après le rendez-vous.' : 'Votre offre se prépare pendant la visite.');
-        texte($('h3 + p', et[2]), m.client + " n'a pas encore répondu ? Dicta vous le rappelle et prépare un message de relance. Un geste suffit pour l'envoyer.");
-        texte($('h3 + p', et[3]), m.client + ' accepte votre offre. Vous la transformez directement en facture, avec son QR-code de paiement.');
+        finTexte($('.gain-f', et[0]), 'Votre offre prend forme.');
+        texte($('h3 + p', et[2]), 'Dicta vous rappelle les offres en attente et prépare votre message de relance.');
+        texte($('h3 + p', et[3]), m.client + ' accepte. Vous créez votre facture directement depuis l\'offre.');
       }
     }
 
@@ -196,7 +196,7 @@
 
     // « Ce qu'attendent vos clients. » : artisan et visite pour le bâtiment et l'extérieur, prestataire et rendez-vous
     // pour les prestations (Xavier, 2026-12-03 : « doit être adapté le terme artisan »).
-    var etudes = $$('#clients .etude-f > p:nth-child(2)');
+    var etudes = $$('#clients .chiffres-c > div > p:nth-child(2)');
     if (etudes.length === 2) {
       texte(etudes[0], 'aimeraient avoir leur offre au plus tard le lendemain ' + (a === 'prestations' ? 'du rendez-vous.' : 'de la visite.'));
       texte(etudes[1], 'disent qu' + "'" + (a === 'prestations' ? 'un prestataire' : 'un artisan') + ' les a laissés sans nouvelles.');

@@ -31,6 +31,8 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 DOSSIER = os.path.dirname(ICI)
 sys.path.insert(0, DOSSIER)
 import generer  # noqa: E402
+sys.path.insert(0, ICI)
+import couche_chat  # noqa: E402
 
 une = generer.une
 CIBLE = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.expanduser('~/offreGen-vente-code')
@@ -187,6 +189,8 @@ def gabarit():
     t = une(t, '</body>', '{% if not connecte %}{% verbatim %}\n' + fenetre + '\n{% endverbatim %}{% endif %}\n' + scripts
             + '{% if not connecte %}<script src="{{ fichier(\'/js/essai.js\') }}"></script>\n{% endif %}</body>', 'fin du corps')
     t = typo_twig(t)
+    # La maquette validée par Xavier le 04.12 (MAQUETTE-chat.html) : textes et blocs de la page, la dictée inchangée.
+    t = couche_chat.appliquer(t)
     # Hors des constructions Twig : ni script ni style en ligne dans ce que le navigateur reçoit.
     nu = re.sub(r'\{#.*?#\}', '', t, flags=re.S)
     if re.search(r'<script(?![^>]*\ssrc=)', nu) or re.search(r'<[^>]+\sstyle\s*=', nu) or '<style' in nu:
@@ -202,7 +206,7 @@ def gabarit():
 
 def feuille():
     css = '/* ' + ENTETE + ' */\n'
-    for f in ('vente.css', 'scenarios.css', 'metier-a.css'):
+    for f in ('vente.css', 'scenarios.css', 'metier-a.css', 'telephone.css', 'chat.css'):
         css += '\n/* ===== sources/' + f + ' ===== */\n' + generer.lire(DOSSIER, 'sources', f).strip() + '\n'
     # L'aperçu du PDF est une image dans la maquette, un canevas dans l'application (lecteur PDF) : mêmes règles.
     css, n = re.subn(r'(\.feuille-pdf[^{},]*?) img\b', r'\1 :is(img,canvas)', css)
@@ -245,6 +249,7 @@ def script_metier():
     js = une(js, "'<span class=\"mot\" style=\"--i:' + i + '\">'", "'<span class=\"mot\" data-i=\"' + i + '\">'", 'rang des mots')
     js = une(js, '      mots.innerHTML = h;\n', "      mots.innerHTML = h;\n      $$('.mot', mots).forEach(function (s) { s.style.setProperty('--i', s.dataset.i); });\n", 'pose du rang')
     js = une(js, "doc.src = 'MAQUETTE-site-vente-img/pdf-' + k + '-dicte.jpg';", "doc.src = '/img/vente/pdf-' + k + '-dicte.jpg';", 'image du PDF')
+    js = couche_chat.metier(js)
     if 'MAQUETTE-' in js or '/*@' in js or 'style="' in js:
         refus('metier.js : reste de maquette.')
     return '// ' + ENTETE + '\n' + js

@@ -1,0 +1,197 @@
+/* Maquette des propositions de Chat (4 décembre 2026). Chargée après site.css et vente.css, qui sont inchangées. */
+@font-face{font-family:"Archivo";font-style:normal;font-weight:500 900;font-display:swap;src:url("../../../../../public/fonts/archivo-latin.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:swap;src:url("../../../../../public/fonts/inter-latin.woff2") format("woff2")}
+:root{--vert-clair:#B9E3C6}
+html{scroll-padding-top:80px}
+
+/* Bouton clair sur fond anthracite */
+.btn.clair-c{background:#fff;color:var(--anth);box-shadow:none}
+.btn.clair-c:hover{background:var(--sable)}
+.btn.clair-c .mic,.btn.clair-c .lecture-c{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--terra);color:#fff}
+.btn.clair-c .mic svg{width:19px;height:19px}
+.btn.clair-c .lecture-c svg{width:16px;height:16px;margin-left:2px}
+
+/* 1. Navigation */
+.bande .mic-tete,.bande .burger{display:none}
+.menu-m[hidden]{display:none}
+@media (min-width:1180px){.bande nav a{white-space:nowrap}}
+@media (max-width:1020px){
+  .bande .in a.entrer,.bande .in>.btn[data-essai]{display:none!important}
+  .bande .mic-tete,.bande .burger{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:0;cursor:pointer;flex:none}
+  .bande .mic-tete{margin-left:auto;background:var(--terra);color:#fff}
+  .bande .burger{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+  .bande .mic-tete svg,.bande .burger svg{width:22px;height:22px}
+  .bande .in{gap:10px}
+  .menu-m{background:var(--anth);border-top:1px solid rgba(255,255,255,.12);padding:4px 20px 14px}
+  .menu-m a{display:flex;align-items:center;min-height:48px;color:#fff;text-decoration:none;font:600 17px "Archivo",system-ui,sans-serif;border-bottom:1px solid rgba(255,255,255,.1)}
+  .menu-m a.entrer-m{border:0;color:var(--bande-doux)}
+}
+
+/* 2. Accueil */
+.hero .desc-c{font-size:20px;line-height:1.45;margin:16px 0 0;max-width:30em;color:var(--doux)}
+.hero .intro.apres{display:none!important}
+.hero .rassure-c{margin:12px 0 0;font-size:15.5px;font-weight:500;color:var(--doux)}
+.hero .ensuite-c{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--ok)}
+@media (max-width:860px){
+  .hero.b-hero>div:first-child{display:flex;flex-direction:column}
+  .hero.b-hero>div:first-child>.surtitre{order:0}
+  .hero.b-hero>div:first-child>h1{order:1}
+  .hero.b-hero>div:first-child>.desc-c{order:2;font-size:17px;margin-top:12px}
+  .hero.b-hero>div:first-child>.mt-choix{order:3;margin:16px 0 0}
+  .hero.b-hero>div:first-child>.appels{order:4}
+  .hero.b-hero>div:first-child>.ou-appel{order:5}
+}
+
+/* 3. Vidéo */
+/* Une ligne cliquable : vignette, lecture, phrase, action, durée. */
+.video-c{border-top:0;padding:8px 0 24px}
+.video-ligne{display:flex;align-items:center;gap:20px;width:100%;padding:14px 22px 14px 14px;border:0;border-radius:18px;background:var(--anth);color:#fff;text-align:left;font:inherit;cursor:pointer}
+.video-ligne:hover .vl-action{background:var(--sable)}
+.vl-vignette{flex:none;width:168px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+.vl-vignette img{display:block;width:100%;height:100%;object-fit:cover;opacity:.85}
+.vl-play{flex:none;display:grid;place-items:center;width:52px;height:52px;margin-left:-82px;margin-right:30px;border-radius:50%;background:var(--terra);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.vl-play svg{width:22px;height:22px;margin-left:3px}
+.vl-texte{flex:1;min-width:0;display:grid;gap:3px}
+.vl-texte b{font:700 21px/1.2 "Archivo",system-ui,sans-serif;letter-spacing:-.3px}
+.vl-desc{color:var(--bande-doux);font-size:15.5px}
+.vl-action{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;background:#fff;color:var(--anth);font-weight:600}
+.vl-duree{flex:none;font-size:14px;font-weight:600;color:var(--bande-doux);font-variant-numeric:tabular-nums}
+.video-d{padding:0;border:0;background:#000;width:min(96vw,1100px);max-width:none;border-radius:14px;overflow:visible}
+.video-d::backdrop{background:rgba(10,12,14,.86)}
+.video-d .video-vraie{margin:0;max-width:none;width:100%;aspect-ratio:auto;border-radius:14px;overflow:hidden}
+.video-d video{display:block;width:100%;height:auto;max-height:86vh;background:#000}
+.fermer-c{position:absolute;top:-14px;right:-14px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--anth);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+@media (max-width:860px){
+  .video-c{padding:4px 0 20px}
+  .video-ligne{gap:14px;padding:10px 16px 10px 10px;border-radius:14px}
+  .vl-vignette,.vl-desc,.vl-action{display:none}
+  .vl-play{width:44px;height:44px;margin:0}
+  .vl-play svg{width:19px;height:19px}
+  .vl-texte b{font-size:16.5px}
+  .video-d{width:auto;max-width:94vw}
+  .video-d video{max-height:82vh;width:auto;max-width:94vw}
+  .fermer-c{top:8px;right:8px}
+}
+
+/* 4. Le fil : grille 2 × 2 sur ordinateur, cartes plus serrées sur téléphone */
+@media (min-width:861px){
+  .fil-x{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .fil-x::before{display:none}
+}
+.dictee-f{grid-template-columns:minmax(0,1fr)}
+.fil-x .etape-f{min-width:0}
+.duree-f{flex:none;margin-left:auto;font-size:14px;font-weight:600;color:var(--doux);font-variant-numeric:tabular-nums}
+@media (max-width:860px){.fil-x{gap:12px}.fil-x .etape-f{padding:18px 18px 16px;gap:9px}}
+
+/* 5. Attentes des clients */
+.clients-c{margin:28px 0 0}
+.bloc-c{background:var(--anth);color:#fff;border-radius:20px;padding:34px 40px 26px}
+.bloc-c h2{color:#fff;text-align:center;font-size:clamp(24px,2.6vw,30px);letter-spacing:-.4px;margin:0 0 24px}
+.chiffres-c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+.chiffres-c p{margin:0}
+.chiffres-c .n-c{font:700 clamp(46px,5vw,62px)/1 "Archivo",system-ui,sans-serif;color:var(--vert-clair);letter-spacing:-1px;margin-bottom:12px}
+.chiffres-c .n-c+p{font-size:17px;line-height:1.5}
+.chiffres-c .src-c{margin-top:8px;font-size:14px}
+.chiffres-c .src-c a{color:var(--bande-doux)}
+.conclu-c{margin:26px 0 0;padding-top:20px;border-top:1px solid rgba(255,255,255,.18);text-align:center;font-size:17px}
+@media (max-width:860px){
+  .clients-c{margin-top:16px}
+  .bloc-c{padding:26px 22px 22px}
+  .bloc-c h2{text-align:left}
+  .chiffres-c{grid-template-columns:minmax(0,1fr);gap:24px}
+  .conclu-c{text-align:left}
+}
+
+/* 6. Calculette : le bouton d'essai dans le bilan */
+.bilan-f .bilan-essai{margin:18px auto 0;max-width:100%;white-space:normal}
+.bilan-f{padding-bottom:26px}
+@media (max-width:860px){.bilan-f .bilan-essai{width:100%}}
+
+/* 7. Fonctionnalités : masquée sur la page actuelle depuis le 30.11, rendue visible ici */
+#produit{display:block}
+#produit .quatre-c .case{gap:12px}
+#produit .t-c{font:700 22px/1.2 "Archivo",system-ui,sans-serif;letter-spacing:-.3px;margin:0}
+#produit .onde-c .onde-f{display:flex;height:34px;justify-content:flex-start}
+#produit .conclu-p{display:flex;gap:10px;align-items:center;justify-content:center;margin:26px 0 0;font-size:17px;font-weight:600;color:var(--ok);text-align:center}
+#produit .conclu-p svg{width:22px;height:22px;flex:none}
+@media (max-width:860px){#produit .t-c{font-size:20px}#produit .conclu-p{justify-content:flex-start;text-align:left}}
+
+/* 8. Personnalisation : vignettes des modèles */
+#image .puces{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;overflow:visible;margin:0 0 6px;padding:0;-webkit-mask-image:none;mask-image:none}
+#image .puces button{display:flex;flex-direction:column;align-items:center;gap:6px;height:auto;min-height:0;padding:6px 5px 7px;border-radius:12px;background:var(--blanc);border:1.5px solid var(--trait);box-shadow:none;font-size:13px;font-weight:600;color:var(--anth);cursor:pointer;white-space:nowrap}
+#image .puces button img{display:block;width:100%;height:auto;aspect-ratio:560/792;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--trait)}
+#image .puces button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#image .puces button[aria-pressed="true"]{background:var(--blanc);color:var(--anth);border-color:var(--anth);box-shadow:0 0 0 2px var(--anth)}
+#image .puces button:hover{border-color:var(--anth)}
+@media (max-width:860px){
+  #image .choisir{display:flex;flex-direction:column;gap:18px}
+  #image .feuille{order:-1;align-self:center}
+  #image .choisir>div{min-width:0;width:100%}
+  #image .puces{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;gap:10px;margin:0 -20px 6px;padding:3px 20px 10px;scrollbar-width:none}
+  #image .puces::-webkit-scrollbar{display:none}
+  #image .puces button{flex:0 0 84px;scroll-snap-align:start}
+}
+
+/* 9. Suisse : le contact humain */
+.humain-c{margin:22px 0 0;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);font-size:16px;line-height:1.5;color:var(--bande-doux)}
+.humain-c b{display:block;color:#fff;margin-bottom:2px}
+
+/* 10. Abonnements : le bloc commun */
+.commun-c{margin:22px 0 0;padding:24px 28px;border-radius:20px;background:var(--blanc);border:1px solid var(--trait)}
+.commun-c h3{font:700 20px "Archivo",system-ui,sans-serif;margin:0 0 16px}
+.commun-c .inclus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin:0}
+@media (max-width:860px){
+  .commun-c{padding:20px 18px;margin-top:16px}
+  .commun-c h3{font-size:18px}
+  .commun-c .inclus{grid-template-columns:minmax(0,1fr);gap:10px}
+}
+
+/* 11. Questions */
+.faq-c{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-areas:"t q";gap:24px 56px;align-items:start}
+.faq-c .faq-t{grid-area:t;margin:0}
+.faq-c .faq{grid-area:q}
+@media (max-width:860px){.faq-c{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "q";gap:18px}}
+
+/* 12. Invitation et contact, un seul bloc (capture de Xavier) */
+.fin-c{border-top:0;padding:24px 0 64px}
+.fin-carte{max-width:780px;margin:0 auto;padding:34px 32px 30px;border-radius:22px;background:var(--anth);color:#fff;text-align:center}
+.fin-ico{display:inline-grid;place-items:center;color:var(--vert-clair)}
+.fin-ico svg{width:34px;height:34px}
+.fin-carte h2{color:#fff;font-size:clamp(24px,2.6vw,30px);letter-spacing:-.4px;margin:12px 0 8px}
+.fin-chapo{margin:0 0 20px;color:#E4E6E9;font-size:17px}
+.fin-carte .btn.clair-c{min-width:220px}
+.fin-carte .rassure-c{margin:12px 0 0;font-size:15px;color:var(--bande-doux)}
+.fin-contact{margin:26px 0 0;padding-top:22px;border-top:1px solid rgba(255,255,255,.18)}
+.fin-contact>p{margin:0 0 14px;font-size:16px}
+.fin-voies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fin-voies button{display:grid;justify-items:center;gap:8px;min-height:72px;padding:14px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.32);background:transparent;color:#fff;font:inherit;font-size:16px;cursor:pointer}
+.fin-voies button svg{width:20px;height:20px}
+.fin-voies button:hover{background:rgba(255,255,255,.07)}
+.fin-voies button[aria-pressed="true"]{background:#fff;color:var(--anth);border-color:#fff}
+.fin-form{margin:16px 0 0;text-align:left;color:var(--anth)}
+.fin-form .voies{display:none}
+.fin-form .carte-form{margin:0}
+@media (max-width:860px){
+  .fin-c{padding:16px 0 44px}
+  .fin-carte{padding:28px 18px 20px;border-radius:18px}
+  .fin-carte .btn.clair-c{width:100%}
+  .fin-voies{gap:10px}
+  .fin-voies button{min-height:64px;font-size:15px}
+}
+
+/* 13. Pied de page */
+footer.pied-c{background:var(--anth);color:var(--bande-doux);padding:44px 0 28px;border-top:1px solid rgba(255,255,255,.1)}
+footer.pied-c .in{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:28px;align-items:start}
+footer.pied-c .logo{display:block;width:118px;height:auto}
+footer.pied-c .pied-marque p{margin:8px 0 0;color:var(--bande-doux)}
+footer.pied-c .pied-marque p:first-of-type{color:#fff;font-weight:600;margin-top:12px}
+footer.pied-c h3{font:700 13px "Archivo",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.7px;color:#fff;margin:0 0 8px}
+footer.pied-c nav{display:grid;gap:0}
+footer.pied-c a{display:flex;align-items:center;min-height:34px;color:var(--bande-doux);text-decoration:none;margin:0}
+footer.pied-c a:hover{color:#fff;text-decoration:underline}
+footer.pied-c .pied-bas{grid-column:1/-1;margin:6px 0 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);font-size:14px}
+@media (max-width:860px){footer.pied-c .in{grid-template-columns:1fr 1fr;gap:24px 16px}footer.pied-c .pied-marque{grid-column:1/-1}}
+
+/* 14. Barre du bas */
+.pouce .pile-c{display:grid;line-height:1.15;text-align:left}
+.pouce .pile-c small{font-size:12.5px;font-weight:500;opacity:.78}
