@@ -395,6 +395,21 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 
 Commande exécutée et sortie collée. Pas de résumé.
 
+### Textes du soir, calcul des heures et logo, sur le test (4 décembre, soir)
+
+```
+outils/deployer-test.sh (e6677d3, « déploie sur le test, données inventées seulement ») : OK (2064 tests, 17463 assertions) ;
+  /sante annonce e6677d3 ; SONDE VERTE
+Site de test, Chromium, lu dans la page affichée :
+  fil « Mardi à 16 h 40, chez la cliente | Mardi à 16 h 45, dans la camionnette », « Comme à un collègue, pièce par pièce. »,
+    « L'offre part après votre vérification. » ; informatique : « chez le client », « dans la voiture », « prestation par prestation »
+  calculette « Ce que Dicta vous fait gagner. », « Calculez le gain pour votre entreprise. », « Chaque mois : 20 offres × 30 min
+    gagnées sur chacune, soit 700 francs de votre temps. » ; après +5 offres et -5 min : 10 h 25, « 25 offres × 25 min », 729 francs
+  identité, Suisse, tarifs, « Vos questions. » : les textes de Xavier
+  logo au téléphone, menu ouvert, depuis 5894 px : 0 px, menu fermé, adresse /
+  gestes : vidéo, contact, bouton du bilan ; erreurs JS : aucune
+```
+
 ### « Gérez » et pied de page aligné sur le menu, sur le test (4 décembre, soir)
 
 ```
