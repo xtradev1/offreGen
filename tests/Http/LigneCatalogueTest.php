@@ -180,6 +180,31 @@ final class LigneCatalogueTest extends TestCase
         self::assertSame(1, (int) BaseDeTest::ligne("SELECT nom_a_ranger FROM ligne WHERE id = $ligne")['nom_a_ranger']);
     }
 
+    public function testUneLigneRangeeChangeDeProduitDUnToucher(): void
+    {
+        // Xavier, 2026-12-04 : l'IA a pris le mauvais produit. La fiche de la ligne mène à la liste ; un toucher, et la
+        // ligne prend le nom, l'unité et le prix du bon produit, et garde sa quantité.
+        $ligne = (int) BaseDeTest::ligne("SELECT id FROM ligne WHERE offre_id = {$this->jeu->offre['a']} AND produit_id IS NOT NULL ORDER BY id LIMIT 1")['id'];
+        $avant = BaseDeTest::ligne("SELECT * FROM ligne WHERE id = $ligne");
+        $pdo = BaseDeTest::pdo();
+        $pdo->prepare('INSERT INTO produit (artisan_id, categorie, designation, unite, prix_centimes) VALUES (?, ?, ?, ?, ?)')
+            ->execute([$this->jeu->a, 'Sols', 'Travertin, pose', 'm', 9000]);
+        $bon = (int) $pdo->lastInsertId();
+        $fiche = $this->page("{$this->offre}/lignes/$ligne");
+        self::assertStringContainsString("href=\"{$this->offre}/lignes/$ligne/catalogue?onglet=existant\" data-en-feuille>Changer de produit</a>", $fiche);
+        // Une ligne hors catalogue n'a pas ce lien : elle a « Mettre au catalogue ».
+        self::assertStringNotContainsString('Changer de produit', $this->page("{$this->offre}/lignes/{$this->libre}"));
+        $liste = $this->page("{$this->offre}/lignes/$ligne/catalogue?onglet=existant");
+        self::assertMatchesRegularExpression('#name="onglet_catalogue" value="existant" checked#', $liste);
+        self::assertStringNotContainsString('devient un mot reconnu', $liste);
+        self::assertSame(303, $this->a->post("{$this->offre}/lignes/$ligne/rattacher", ['produit' => (string) $bon])->getStatusCode());
+        $apres = BaseDeTest::ligne("SELECT * FROM ligne WHERE id = $ligne");
+        self::assertSame(['Travertin, pose', 'm', $bon, (int) $avant['quantite_milliemes']],
+            [$apres['designation'], $apres['unite'], (int) $apres['produit_id'], (int) $apres['quantite_milliemes']]);
+        // L'ancien nom, celui d'un autre produit, ne devient pas un mot reconnu du nouveau.
+        self::assertNull(BaseDeTest::ligne("SELECT synonymes FROM produit WHERE id = $bon")['synonymes']);
+    }
+
     public function testUnPrixLaisseVideSurLaFicheNeVidePasCeluiDeLaLigne(): void
     {
         $this->page("{$this->offre}/lignes/{$this->libre}/catalogue");

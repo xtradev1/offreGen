@@ -122,6 +122,9 @@
     </details>
     {% if l.produit_id is not null %}
       <p class="muted petit">Corriger ici change {{ cible.ce }} seulement. Le prix du catalogue se change dans l'onglet Catalogue.</p>
+      {# Xavier, 2026-12-04 : l'IA a parfois pris le mauvais produit. La liste « Déjà au catalogue » donne le bon d'un
+         toucher : la ligne prend son nom, son unité et son prix, et garde sa quantité (LigneCatalogueControleur). #}
+      {% if cible.base starts with '/offres' %}<a class="lien" href="{{ cible.base }}/lignes/{{ l.id }}/catalogue?onglet=existant" data-en-feuille>Changer de produit</a>{% endif %}
     {% endif %}
   </form>
   <form class="pied" method="post" action="{{ cible.base }}/lignes/{{ l.id }}/supprimer">

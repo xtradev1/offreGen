@@ -94,6 +94,11 @@ final class AdresseTest extends TestCase
         self::assertEquals(new Adresse('Route du Test', '18', '2000', 'Neuchâtel'), Adresse::depuisTexte('Route du Test 18, 2000 Neuchâtel'));
         self::assertEquals(new Adresse('Les Prés', '', '2900', 'Porrentruy'), Adresse::depuisTexte("Les Prés\n2900 Porrentruy"));
         self::assertEquals(new Adresse('', '', '2800', 'Delémont'), Adresse::depuisTexte('Delémont'));
+        // La localité dite en premier, comme dans une dictée (offre de production du 2026-12-04).
+        self::assertEquals(new Adresse('Rue de la Fenaison', '37', '2800', 'Delémont'), Adresse::depuisTexte('Delémont, rue de la Fenaison 37'));
+        self::assertEquals(new Adresse('Chemin des Essais', '4a', '1700', 'Fribourg'), Adresse::depuisTexte('1700 Fribourg, chemin des Essais 4a'));
+        // Deux morceaux sans localité reconnue : toujours rien.
+        self::assertNull(Adresse::depuisTexte('chez Madame Exemple, rue de la Fenaison 37'));
         self::assertEquals(new Adresse('', '', '2900', 'Porrentruy'), Adresse::depuisTexte('2900 porrentruy'));
         // À reprendre à la main : trois lignes, NPA inconnu, localité qui ne correspond pas, rien de lisible.
         self::assertNull(Adresse::depuisTexte("c/o Dupont\nRue 1\n2800 Delémont"));
