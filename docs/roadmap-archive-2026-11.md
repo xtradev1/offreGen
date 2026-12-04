@@ -153,3 +153,5 @@ Entrées déplacées telles quelles de `PROJECT_ROADMAP.md` le 2026-11-19 (les d
   - Non vérifié sur iPhone. Détail : `docs/plans/2026-11-25_parcours-dictee/ETAT.md`.
 - [2026-11-26] **France et Allemagne : ce qu'il faudrait adapter, question générale**
   - France : facture électronique par plateforme agréée, rétractation sans paiement pendant 7 jours ; Allemagne : facture plus légère, langue et support lourds. Aucun code, aucune décision. Détail : `docs/strategie/france-allemagne-2026-11-26.md`.
+- [2026-11-27] **Application iOS : coût, effet sur les ventes, installation par « Partager », question générale**
+  - Pas d'application native pour l'instant ; manifeste web et notification poussée absents. Aucun code, aucune tâche Origin. Détail : `docs/strategie/app-ios-2026-11-27.md`.
