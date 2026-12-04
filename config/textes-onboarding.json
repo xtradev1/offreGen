@@ -306,10 +306,10 @@
   "texte": "Plus tard : menu Plus, « Importer d'anciennes offres »."
  },
  {
-  "id": "e.plus_tard",
+  "id": "e.passer",
   "ecran": "Artisan · mise en route de l'essai",
   "lecteur": "artisan",
-  "texte": "Plus tard"
+  "texte": "Passer"
  },
  {
   "id": "e.logo.titre",

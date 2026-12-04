@@ -72,6 +72,8 @@ final class EssaisSite
     public const APERCUS_PAR_ESSAI = 40;
     public const ENTREPRISE_MAX = 40;
     public const ENTREPRISE_PROVISOIRE = 'Votre entreprise';
+    /** Une offre rédigée sans ligne : la fenêtre la montre comme une dictée à refaire (Xavier, 2026-12-04). */
+    public const OFFRE_VIDE = "Dicta n'a rien trouvé à chiffrer. Refaites la dictée.";
     private const DEBUT_MOTS = 12;
     private const QUANTITE_MAX = 9_999_000;
     private const PRIX_MAX = 9_999_999;
@@ -237,14 +239,16 @@ final class EssaisSite
             default => 'transcription',
         };
         $offre = $etat === 'pret' ? $this->offre(new Portee($essai['artisan_id']), $e['id'], $compte['entreprise'], (string) $e['transcription']) : null;
+        // Une offre sans ligne n'est pas une offre : elle ne compte pas (DepotEssaisSite::essais), elle est à redicter.
+        $vide = $offre !== null && $this->essais->redigeeSansLigne($essai['uuid']);
         return [
-            'etat' => $etat === 'pret' && $offre === null ? 'echec' : $etat,
+            'etat' => $etat === 'pret' && ($offre === null || $vide) ? 'echec' : $etat,
             'debut' => $e['transcription'] === null ? null : self::debut($e['transcription']),
             'metier' => $essai['metier_le'] === null ? null : $compte['metier'],
             'restants' => $restants,
             'courriel' => $essai['courriel'],
-            'erreur' => $etat === 'echec' || ($etat === 'pret' && $offre === null) ? "Dicta n'a pas pu rédiger cette offre. Refaites la dictée." : null,
-            'offre' => $offre,
+            'erreur' => $vide ? self::OFFRE_VIDE : ($etat === 'echec' || ($etat === 'pret' && $offre === null) ? "Dicta n'a pas pu rédiger cette offre. Refaites la dictée." : null),
+            'offre' => $vide ? null : $offre,
         ];
     }
 
@@ -346,7 +350,9 @@ final class EssaisSite
         $e = $this->file->lire($essai['uuid']);
         $compte = $this->artisans->parId($essai['artisan_id']);
         // Un compte créé sort d'ici : ni lecture, ni correction, ni PDF par le témoin (revue de sécurité du 2026-12-03).
-        if ($e === null || $compte === null || $e['statut'] !== Statut::PRET || $compte['demo'] !== 1 || $essai['compte_le'] !== null) {
+        // Une offre sans ligne non plus : elle ne compte pas comme un essai, elle ne part pas comme une offre.
+        if ($e === null || $compte === null || $e['statut'] !== Statut::PRET || $compte['demo'] !== 1 || $essai['compte_le'] !== null
+            || $this->essais->redigeeSansLigne($essai['uuid'])) {
             return null;
         }
         $offreId = (new DepotOffres($this->base, new Portee($essai['artisan_id'])))->idParEnregistrement($e['id']);

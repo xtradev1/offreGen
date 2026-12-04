@@ -76,15 +76,76 @@
     })();
   }
 
+  // Le niveau du micro, mesuré comme sur l'écran de dictée de l'application (public/js/app.js, « ecoute ») : même
+  // seuil, même délai, mêmes textes (data-silence de templates/_nouvelle_offre.html.twig). Un micro débranché ou bloqué
+  // enregistre du silence, que l'IA transcrirait et rédigerait pour rien (Xavier, 2026-12-04). Le contexte audio naît
+  // dans le toucher (Safari le laisse sinon suspendu). S'il manque ou ne tourne pas, l'essai marche comme avant :
+  // jamais d'alerte, ni de dictée retenue, sur un micro qu'on n'écoute pas.
+  var ContexteAudio = window.AudioContext || window.webkitAudioContext;
+  var SILENCE_MS = 5000;
+  var SEUIL_VOIX = 0.02;
+  var MUET_TITRE = "Le micro n'entend rien", MUET_TEXTE = "Parlez plus près, ou vérifiez qu'un casque Bluetooth ne l'a pas pris.";
+  // depuis : la première mesure ; mesureLe : la dernière ; entendu : une voix au moins depuis le début de la dictée.
+  var ecoute = { contexte: null, source: null, analyseur: null, donnees: null, boucle: null, depuis: 0, mesureLe: 0, voixLe: 0, entendu: false, muet: false };
+  function sansErreur(promesse) { if (promesse && promesse.catch) { promesse.catch(function () {}); } }
+  function arreterEcoute() {
+    clearInterval(ecoute.boucle);
+    if (ecoute.source) { try { ecoute.source.disconnect(); } catch (x) { /* déjà débranchée */ } }
+    if (ecoute.contexte) { try { sansErreur(ecoute.contexte.close()); } catch (x) { /* déjà fermé */ } }
+    ecoute.contexte = null; ecoute.source = null; ecoute.analyseur = null; ecoute.boucle = null;
+    silence(false);
+  }
+  function preparerEcoute() {
+    arreterEcoute();
+    try { ecoute.contexte = ContexteAudio ? new ContexteAudio() : null; } catch (x) { ecoute.contexte = null; }
+  }
+  function brancherEcoute(flux) {
+    var c = ecoute.contexte;
+    ecoute.depuis = 0; ecoute.mesureLe = 0; ecoute.entendu = false;
+    if (!c) { return; }
+    try {
+      ecoute.source = c.createMediaStreamSource(flux);
+      ecoute.analyseur = c.createAnalyser();
+      ecoute.analyseur.fftSize = 1024;
+      ecoute.donnees = new Uint8Array(ecoute.analyseur.fftSize);
+      ecoute.source.connect(ecoute.analyseur);
+    } catch (x) { ecoute.analyseur = null; return; }
+    if (c.state === 'suspended') { try { sansErreur(c.resume()); } catch (x) { /* reste suspendu : pas de mesure */ } }
+    ecoute.boucle = setInterval(ecouter, 90);
+  }
+  function ecouter() {
+    var a = ecoute.analyseur, c = ecoute.contexte, somme = 0, i, v, maintenant = Date.now();
+    if (!a || !c || c.state !== 'running') { return; }
+    a.getByteTimeDomainData(ecoute.donnees);
+    for (i = 0; i < ecoute.donnees.length; i++) { v = (ecoute.donnees[i] - 128) / 128; somme += v * v; }
+    // Le silence se compte dès la première mesure : un contexte audio lent à démarrer ne compte pas comme du silence.
+    if (!ecoute.depuis) { ecoute.depuis = maintenant; ecoute.voixLe = maintenant; }
+    ecoute.mesureLe = maintenant;
+    if (Math.sqrt(somme / ecoute.donnees.length) >= SEUIL_VOIX) { ecoute.voixLe = maintenant; ecoute.entendu = true; }
+    silence(maintenant - ecoute.voixLe > SILENCE_MS);
+  }
+  // L'alerte s'affiche dans #rec-refus et s'efface quand la voix revient ; un autre message posé entre-temps reste.
+  function silence(oui) {
+    if (oui === ecoute.muet) { return; }
+    ecoute.muet = oui;
+    $('rec').classList.toggle('muet', oui);
+    if (oui) { dire('rec-refus', MUET_TITRE + '. ' + MUET_TEXTE); }
+    else if ($('rec-refus').textContent === nb(MUET_TITRE + '. ' + MUET_TEXTE)) { dire('rec-refus', ''); }
+  }
+  // Aucune voix depuis le début, l'alerte affichée, et une mesure encore vivante : la dictée est vide.
+  function sansVoix() { return ecoute.muet && !ecoute.entendu && Date.now() - ecoute.mesureLe < 1000; }
+
   // Écran 1 : la dictée. Le micro s'ouvre au toucher du bouton, s'arrête de lui-même à une minute.
   function liberer() {
     e.demande += 1;
     clearInterval(e.horloge);
     if (e.rec && e.rec.state !== 'inactive') { e.rec.onstop = null; try { e.rec.stop(); } catch (x) { /* déjà arrêté */ } }
     if (e.flux) { e.flux.getTracks().forEach(function (p) { p.stop(); }); }
+    arreterEcoute();
     e.flux = null; e.rec = null; e.morceaux = [];
   }
   function refusMicro(titre, texte) {
+    arreterEcoute();
     $('rec').classList.remove('on');
     $('rec-etat').textContent = titre;
     dire('rec-refus', texte);
@@ -101,6 +162,8 @@
       refusMicro('Micro indisponible', "Ce navigateur n'enregistre pas le son. Ouvrez cette page dans Safari ou Chrome.");
       return;
     }
+    // Dans le toucher, avant toute attente.
+    preparerEcoute();
     var demande = ++e.demande;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flux) {
       // La fenêtre a pu se fermer pendant la question du navigateur, ou une autre demande partir : ce micro se relâche.
@@ -121,6 +184,7 @@
     e.rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) { e.morceaux.push(ev.data); } };
     e.rec.start(1000);
     e.debut = Date.now();
+    brancherEcoute(e.flux);
     $('rec').classList.add('on');
     $('rec-etat').textContent = 'Enregistrement';
     function battre() {
@@ -138,6 +202,9 @@
     if (!rec || rec.state === 'inactive' || Date.now() - e.arrivee < 600) { return; }
     var duree = Date.now() - e.debut;
     if (duree < MINIMUM * 1000) { dire('rec-refus', 'Parlez ' + MINIMUM + ' secondes au moins, puis touchez « J' + AP + 'ai fini ».'); return; }
+    // Rien entendu de toute la dictée : rien ne part, aucun appel payé à l'IA. Le micro se referme ; « Recommencer »
+    // en rouvre un, celui qu'on vient de brancher le cas échéant.
+    if (sansVoix()) { liberer(); refusMicro(MUET_TITRE, MUET_TEXTE); return; }
     e.duree = duree;
     clearInterval(e.horloge);
     $('rec').classList.remove('on');
@@ -432,12 +499,31 @@
     $('e-client').textContent = client || 'votre client';
     $('form-recevoir').hidden = !!e.envoye;
     $('etat-envoye').hidden = !e.envoye;
+    $('consigne-compte').hidden = !e.envoye;
     $('envoye-courriel').textContent = e.envoye;
     // Réponse C2 de Xavier (29 novembre) : s'il a mis un prix à lui, le compte promet de le garder.
     $('compte-titre').textContent = miens() ? 'Gardez vos prix.' : 'Mettez vos prix et votre logo.';
     $('compte-texte').textContent = miens()
       ? 'Votre compte gratuit reprend vos prix dans vos prochaines offres et vous donne 5' + NB + 'offres de plus. Sans carte bancaire.'
       : 'Votre compte gratuit reprend cette offre et vous en donne 5 de plus. Sans carte bancaire.';
+  }
+
+  // La limite du jour atteinte : la dernière offre se reçoit par courriel, qui porte aussi le bouton du compte
+  // (Xavier, 2026-12-04, variante A). Après une dictée refusée, l'offre n'est plus dans la fenêtre : elle se relit.
+  // Sans offre à recevoir (adresse IP partagée, offre encore en rédaction), seul le lien des questions reste.
+  function limite() {
+    var choix = $('limite-choix');
+    function montrer() { choix.hidden = !(e.essai && e.essai.etat === 'pret' && e.lignes.length); }
+    montrer();
+    if (!choix.hidden) { return; }
+    requete('/essai/etat').then(function (r) {
+      if (fen.dataset.s !== 'limite' || r.code !== 200 || r.donnees.etat !== 'pret' || !r.donnees.offre) { return; }
+      e.essai = r.donnees;
+      e.envoye = r.donnees.courriel || '';
+      charger(r.donnees.offre);
+      e.vus.dicter = true; e.vus.metier = true; e.vus.offre = true;
+      montrer();
+    }).catch(function () { /* sans réseau, le lien des questions reste */ });
   }
 
   // D'un écran à l'autre.
@@ -479,7 +565,7 @@
     }
     if (fen.open) { corps.focus({ preventScroll: true }); }
     if (s === 'dicter') { demander(); }
-    if (s === 'limite') { var reprise = fen.querySelector('.limite [data-aller="offre"]'); if (reprise) { reprise.hidden = !e.lignes.length; } }
+    if (s === 'limite') { limite(); }
     if (s === 'pdf') {
       synchroniser().then(function (fait) {
         if (fen.dataset.s !== 'pdf') { return; }
@@ -626,7 +712,9 @@
         e.essai = r.donnees;
         e.envoye = r.donnees.courriel || c; e.envoyeLe = Date.now();
         pdf();
-        $('etat-envoye').focus({ preventScroll: true });
+        // La consigne du compte est en haut de l'écran (Xavier, 2026-12-04) : l'écran y remonte, elle reçoit le focus.
+        fen.querySelector('.essai-corps').scrollTop = 0;
+        $('consigne-compte').focus({ preventScroll: true });
       });
     }).catch(function () { bouton.disabled = false; dire('courriel-refus', "Votre offre n'est pas partie. Vérifiez le réseau, puis réessayez."); });
   });

@@ -253,7 +253,6 @@ return static function (Conteneur $c): array {
         new Route('facture_ligne_restaurer', '/factures/{id}/lignes/{ligne}/restaurer', ['POST'], static fn (Request $r, array $p): Response => $ligneFacture()->restaurer($r, $p), Route::ARTISAN),
         new Route('reglages', '/reglages', ['GET'], static fn (Request $r): Response => $reglages()->afficher($r), Route::ARTISAN),
         new Route('reglages_enregistrer', '/reglages', ['POST'], static fn (Request $r): Response => $reglages()->enregistrer($r), Route::ARTISAN),
-        new Route('bienvenue_passer', '/bienvenue/passer', ['POST'], static fn (Request $r): Response => $reglages()->passer($r), Route::ARTISAN),
         // L'étape 1 de la mise en route par le registre du commerce (lot 15, R19 et R20).
         new Route('bienvenue_registre', '/bienvenue/entreprise/registre', ['POST'], static fn (Request $r): Response => $reglages()->reprendre($r), Route::ARTISAN),
         new Route('registre_recherche', '/registre/recherche', ['GET'], static fn (Request $r): Response => (new RegistreControleur($c))->recherche($r), Route::ARTISAN),

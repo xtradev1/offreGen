@@ -191,16 +191,26 @@ def gabarit():
         ('<button type="button" class="lien-refaire" id="o-annuler">Annuler</button></p>', '<p class="reponse" id="offre-refus" role="alert" hidden></p>', 'refus des corrections'),
     ):
         fenetre = une(fenetre, ancre, ancre + ajout, quoi)
+    # Xavier, 2026-12-04 au soir (variante A) : à la limite du jour, la dernière offre se reçoit par courriel, et ce
+    # courriel porte le bouton du compte. Les deux boutons mènent donc à la même étape, celle du courriel. Cachés tant
+    # que public/js/essai.js n'a pas d'offre à recevoir ; le lien des questions reste.
+    fenetre = une(fenetre, '<button type="button" class="btn p g" data-aller="offre">Reprendre mon offre</button>',
+                  '<div class="limite-choix" id="limite-choix" hidden><button type="button" class="btn p g" data-aller="pdf">Recevoir mon offre</button>'
+                  '<button type="button" class="btn s g" data-aller="pdf">Créer mon compte gratuit</button></div>', 'boutons de la limite')
     fenetre = une(fenetre, '<ol class="etapes-ia" id="etapes-ia">', '<p class="note" id="attente-note" role="status" hidden></p><ol class="etapes-ia" id="etapes-ia">', 'attente longue')
     fenetre = une(fenetre, '<div class="vis-img">', '<div class="vis-img"><p class="note" id="pdf-attente" role="status" hidden></p>', 'aperçu en préparation')
     # Xavier, 2026-12-03 : le compte gratuit ne se crée que par le bouton du courriel, qui prouve l'adresse. Le bouton de
     # la fenêtre et ses deux notes laissent la place à la consigne ; l'état « compte créé » de la fenêtre n'existe plus.
     # Textes relus par l'agent XtraDev le 2026-12-03.
-    fenetre, n = re.subn(r'<button type="button" class="btn p" id="creer-compte">.*?</div>',
-                         '<p id="compte-suite">Pour créer votre compte, ouvrez le courriel reçu et touchez «&nbsp;Créer mon compte gratuit&nbsp;».</p>'
-                         '<p class="note">Rien reçu&nbsp;? Regardez dans vos indésirables, ou corrigez l\'adresse.</p></div>', fenetre, flags=re.S)
+    fenetre, n = re.subn(r'<button type="button" class="btn p" id="creer-compte">.*?</div>', '</div>', fenetre, flags=re.S)
     if n != 1:
         refus('bouton « Créer mon compte gratuit » de la fenêtre trouvé %d fois (attendu 1).' % n)
+    # Xavier, 2026-12-04, après un essai où le testeur ne l'a pas vue : la consigne passe tout en haut de l'écran, en
+    # grand, dans une carte pleine. public/js/essai.js la montre quand l'offre est partie.
+    fenetre = une(fenetre, '<div class="ecr" data-s="pdf">',
+                  '<div class="ecr" data-s="pdf"><div class="consigne-compte" id="consigne-compte" tabindex="-1" hidden>'
+                  '<p id="compte-suite">Pour créer votre compte, ouvrez le courriel reçu et touchez «&nbsp;Créer mon compte gratuit&nbsp;».</p>'
+                  '<p class="note">Rien reçu&nbsp;? Regardez dans vos indésirables, ou corrigez l\'adresse.</p></div>', 'consigne du compte')
     fenetre, n = re.subn(r'\s*<div class="carte-form suite-compte" id="etat-compte".*?</div>', '', fenetre, flags=re.S)
     if n != 1:
         refus('état « compte créé » de la fenêtre trouvé %d fois (attendu 1).' % n)

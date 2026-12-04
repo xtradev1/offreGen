@@ -55,6 +55,50 @@ final class PageVenteTest extends TestCase
         self::assertStringContainsString('ouvrez le courriel reçu', $page);
     }
 
+    public function testLEssaiRetientUneDicteeMuetteEtMontreLaConsigneDuCompteEnPremier(): void
+    {
+        $page = str_replace("\u{a0}", '&nbsp;', $this->page());
+        $racine = dirname(__DIR__, 2);
+        // Xavier, 2026-12-04 : l'offre partie, la consigne du compte ouvre l'écran, en grand, avec sa note ; elle a
+        // quitté la carte de l'état « envoyé », qui la portait en quatrième ligne.
+        self::assertMatchesRegularExpression('#<div class="ecr" data-s="pdf"><div class="consigne-compte" id="consigne-compte" tabindex="-1" hidden>'
+            . '<p id="compte-suite">Pour créer votre compte, ouvrez le courriel reçu et touchez «&nbsp;Créer mon compte gratuit&nbsp;»\.</p>'
+            . '<p class="note">Rien reçu&nbsp;\? Regardez dans vos indésirables, ou corrigez l\'adresse\.</p></div>\s*<div class="apercu"#u', $page);
+        self::assertSame(1, preg_match('#<div class="carte-form suite-compte" id="etat-envoye".*?</div>#s', $page, $envoye));
+        self::assertStringNotContainsString('compte-suite', $envoye[0] ?? '');
+        self::assertStringNotContainsString('Rien reçu', $envoye[0] ?? '');
+        $essai = (string) file_get_contents($racine . '/public/js/essai.js');
+        self::assertStringContainsString("\$('consigne-compte').hidden = !e.envoye;", $essai);
+        self::assertStringContainsString("\$('consigne-compte').focus({ preventScroll: true });", $essai);
+        // Le micro muet : l'alerte de l'essai reprend la mesure et les textes de l'écran de dictée de l'application.
+        self::assertStringContainsString('<p class="reponse" id="rec-refus" role="alert" hidden></p>', $page);
+        preg_match_all('/data-silence="([^"]+)"/', (string) file_get_contents($racine . '/templates/_nouvelle_offre.html.twig'), $textes);
+        self::assertCount(2, $textes[1]);
+        self::assertStringContainsString('var MUET_TITRE = "' . $textes[1][0] . '", MUET_TEXTE = "' . $textes[1][1] . '";', $essai);
+        $app = (string) file_get_contents($racine . '/public/js/app.js');
+        foreach (['SILENCE_MS', 'SEUIL_VOIX'] as $reglage) {
+            self::assertSame(1, preg_match('/const ' . $reglage . ' = ([0-9.]+);/', $app, $valeur), $reglage);
+            self::assertStringContainsString('var ' . $reglage . ' = ' . ($valeur[1] ?? '') . ';', $essai, $reglage);
+        }
+        self::assertStringContainsString('if (sansVoix()) { liberer(); refusMicro(MUET_TITRE, MUET_TEXTE); return; }', $essai, 'Une dictée sans voix ne part pas.');
+    }
+
+    public function testLaLimiteDuJourMeneAuCourrielDeLaDerniereOffre(): void
+    {
+        $page = str_replace("\u{a0}", '&nbsp;', $this->page());
+        // Xavier, 2026-12-04 au soir, variante A : deux boutons vers l'étape du courriel, le lien des questions gardé,
+        // aucun compteur d'essais.
+        self::assertMatchesRegularExpression('#<div class="ecr" data-s="limite"><div class="limite"><h3>Vous avez dicté vos deux offres d\'essai du jour\.</h3>'
+            . '<p>[^<]*</p><div class="limite-choix" id="limite-choix" hidden><button type="button" class="btn p g" data-aller="pdf">Recevoir mon offre</button>'
+            . '<button type="button" class="btn s g" data-aller="pdf">Créer mon compte gratuit</button></div>'
+            . '<p>Ou <a href="\#appel" data-vers-appel>posez-nous votre question</a>\.</p></div></div>#u', $page);
+        self::assertStringNotContainsString('Reprendre mon offre</button>', $page);
+        self::assertDoesNotMatchRegularExpression('/Essai\s*(&nbsp;)?\d\s*(&nbsp;)?sur/u', $page);
+        $essai = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/essai.js');
+        self::assertStringContainsString("if (s === 'limite') { limite(); }", $essai);
+        self::assertStringContainsString("choix.hidden = !(e.essai && e.essai.etat === 'pret' && e.lignes.length);", $essai);
+    }
+
     public function testCeQuiNeDoitPasPartirEnLigneNEstPasDansLaPage(): void
     {
         $page = $this->page();

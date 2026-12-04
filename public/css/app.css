@@ -198,6 +198,13 @@ body.calque-ouvert { overflow: hidden; }
 .snack span { flex: 1; }
 .snack a { color: inherit; font-weight: 700; text-decoration: underline; min-height: 48px; padding: 0 10px; display: inline-flex; align-items: center; }
 .snack button { font: inherit; border: 0; background: transparent; color: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; min-height: 48px; padding: 0 10px; }
+/* « Modification sauvegardée » (Xavier, 2026-12-04) : en haut, sous la barre du titre, ou tout en haut au-dessus d'une
+   fenêtre ouverte ; centré sur l'écran de l'application (--haut et --centre, posés par app.js). Il passe par-dessus la
+   page sans la pousser, ne prend aucun toucher et s'efface seul. Couleurs du bandeau : 7:1 en clair comme en sombre. */
+.snack.en-haut { top: max(var(--haut, 64px), calc(env(safe-area-inset-top) + 8px)); bottom: auto; left: var(--centre, 50%); z-index: 50; width: max-content; max-width: calc(100% - 24px); min-height: 44px; padding: 8px 18px; font-size: 15px; font-weight: 600; box-shadow: 0 6px 18px rgb(0 0 0 / .25); pointer-events: none; opacity: 0; translate: 0 -6px; transition: opacity .2s ease, translate .2s ease; }
+.snack.en-haut.vu { opacity: 1; translate: 0 0; }
+.snack.en-haut span { flex: none; }
+@media (prefers-reduced-motion: reduce) { .snack.en-haut { transition: none; translate: none; } }
 
 /* Liste des offres. */
 .ent { margin: 14px 2px 8px; }
