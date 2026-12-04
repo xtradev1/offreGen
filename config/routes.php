@@ -176,6 +176,8 @@ return static function (Conteneur $c): array {
         // Prix dicté à côté du catalogue (Xavier, 2026-11-17) : « Prendre », puis « Mettre aussi au catalogue ? ».
         new Route('ligne_prix_dicte', '/offres/{id}/lignes/{ligne}/prix-dicte', ['POST'], static fn (Request $r, array $p): Response => (new LigneCatalogueControleur($c))->prendrePrixDicte($r, $p), Route::ARTISAN),
         new Route('ligne_prix_dicte_catalogue', '/offres/{id}/lignes/{ligne}/prix-dicte/catalogue', ['POST'], static fn (Request $r, array $p): Response => (new LigneCatalogueControleur($c))->prixDicteAuCatalogue($r, $p), Route::ARTISAN),
+        // Nom d'une ligne rangée changé à la main (Xavier, 2026-12-04) : « Mettre aussi ce nom au catalogue ? ».
+        new Route('ligne_nom_catalogue', '/offres/{id}/lignes/{ligne}/nom/catalogue', ['POST'], static fn (Request $r, array $p): Response => (new LigneCatalogueControleur($c))->nomAuCatalogue($r, $p), Route::ARTISAN),
         // « Générer l'offre » : le PDF dans l'application (décision D7 A, 2026-11-15). Lecture seule.
         new Route('offre_apercu', '/offres/{id}/apercu', ['GET'], static fn (Request $r, array $p): Response => (new OffreControleur($c))->apercu($r, $p), Route::ARTISAN),
         // Le partage du téléphone a réussi : l'offre est notée envoyée (décision D8, 2026-11-15).

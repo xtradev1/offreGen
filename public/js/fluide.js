@@ -722,7 +722,9 @@ const fluide = (() => {
     }
     // Prix dicté : « Prendre », « Mettre au catalogue ? Oui / Non ».
     if (row && form.matches('.note.prix-dit')) {
-      return () => envoyer(form, { bouton, morceaux: idsDeLaLigne(row), anticiper: () => form.setAttribute('aria-busy', 'true') });
+      // Une réponse sur le catalogue (prix ou nom) change ce que le champ d'ajout du PC propose : sa liste revient aussi.
+      const liste = /\/catalogue$/.test(action) ? ['ajout-pc-liste'] : [];
+      return () => envoyer(form, { bouton, morceaux: [...idsDeLaLigne(row), ...liste], anticiper: () => form.setAttribute('aria-busy', 'true') });
     }
     return null;
   };

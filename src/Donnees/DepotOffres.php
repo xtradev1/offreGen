@@ -23,7 +23,7 @@ use OffreGen\Offre\Rabais;
  * par défaut) ou « client » (chez lui) (D10 C).
  *
  * @phpstan-type Offre array{id: int, numero: int, enregistrement_id: int|null, titre: string, client_id: int|null, client_nom: string|null, client_adresse: string|null, client_dicte: string|null, lieu_dicte: string|null, cree_le: string, modifiee_le: string|null, envoyee_le: string|null, postes_coupes: int, chantier_adresse: string|null, chantier_contact: string|null, chantier_acces: string|null, debut_travaux: string|null, duree_travaux: string|null, non_compris: string|null, visite_le: string|null, rabais: string|null, conditions: string|null, texte_avant: string|null, texte_apres: string|null, representant_id: int|null, representant_nom: string|null, representant_adresse: string|null, offre_adressee: string, factures_adressees: string, premier_envoi_le: string|null, acceptee_le: string|null, acceptee_apres_relance: int, refusee_le: string|null, refus_motif: string|null, classee_le: string|null, rouverte_le: string|null, rappel_reporte_au: string|null, relances_depuis_envoi: int, derniere_relance_le: string|null}
- * @phpstan-type Ligne array{id: int, offre_id: int, rang: int, designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, offerte: int, a_verifier: int, entendu: string|null, produit_id: int|null, categorie: string|null, tva_pour_dix_mille: int|null, tva_ligne: int|null, prix_dicte_centimes: int|null, prix_catalogue: int|null, piece: string|null, nature: string, remplace_id: int|null, retenue: int}
+ * @phpstan-type Ligne array{id: int, offre_id: int, rang: int, designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, offerte: int, a_verifier: int, entendu: string|null, produit_id: int|null, categorie: string|null, tva_pour_dix_mille: int|null, tva_ligne: int|null, prix_dicte_centimes: int|null, prix_catalogue: int|null, piece: string|null, nature: string, remplace_id: int|null, retenue: int, nom_a_ranger?: int}
  */
 final class DepotOffres implements SupportLignes
 {
@@ -40,7 +40,7 @@ final class DepotOffres implements SupportLignes
     /** Colonnes d'une ligne ; la catégorie vient du produit du catalogue, s'il existe encore. */
     private const COLONNES_LIGNE = 'l.id, l.offre_id, l.rang, l.designation, l.quantite_milliemes, l.unite, l.prix_centimes, l.offerte, l.a_verifier, l.entendu, l.produit_id, p.categorie,
             COALESCE(l.tva_pour_dix_mille, p.tva_pour_dix_mille) AS tva_pour_dix_mille, l.tva_pour_dix_mille AS tva_ligne,
-            l.prix_dicte_centimes, p.prix_centimes AS prix_catalogue, l.piece, l.nature, l.remplace_id, l.retenue
+            l.prix_dicte_centimes, p.prix_centimes AS prix_catalogue, l.piece, l.nature, l.remplace_id, l.retenue, l.nom_a_ranger
          FROM ligne l LEFT JOIN produit p ON p.id = l.produit_id AND p.artisan_id = l.artisan_id';
 
     public function __construct(private readonly Base $base, private readonly Portee $portee)
@@ -432,6 +432,18 @@ final class DepotOffres implements SupportLignes
     }
 
     /** La question du prix dicté est réglée (catalogue changé ou non) : la note disparaît. */
+    /**
+     * Le nom d'une ligne rangée au catalogue vient d'être changé à la main : la question « Mettre aussi ce nom au
+     * catalogue ? » se pose (vrai), ou elle a reçu sa réponse (faux). Xavier, 2026-12-04.
+     */
+    public function demanderNomAuCatalogue(int $offreId, int $ligneId, bool $demander): void
+    {
+        $this->base->ecrire(
+            'UPDATE ligne SET nom_a_ranger = :n WHERE id = :l AND offre_id = :o AND artisan_id = :a',
+            ['n' => $demander ? 1 : 0, 'l' => $ligneId, 'o' => $offreId, 'a' => $this->portee->artisanId],
+        );
+    }
+
     public function oublierPrixDicte(int $offreId, int $ligneId): void
     {
         $this->base->ecrire(
