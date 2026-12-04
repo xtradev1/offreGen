@@ -1,0 +1,11 @@
+{# « Offre | Suivi » en tête de toute offre, collés en haut quand on fait défiler (Xavier, 2026-12-01 : « tout en haut,
+   en dessus du texte […] quand je scrolle en bas, ça reste affiché »). Toujours là, envoyée ou non : avant l'envoi,
+   « Suivi » dit « Pas encore envoyée » et mène à l'envoi. Les deux panneaux sont dans la même page : suivi-offres.js
+   passe de l'un à l'autre sans recharger (« il n'y a pas de rechargement, ça doit vraiment être switch »). « Suivi »
+   porte un point rouge quand une relance est due, jaune quand l'offre est à envoyer ou à renvoyer. #}
+<div class="onglets-colles" id="onglets-offre">
+  <nav class="onglets-offre" aria-label="Offre ou suivi">
+    <a href="/offres/{{ offre.id }}" data-onglet="offre"{% if onglet == 'offre' %} aria-current="page"{% endif %}>Offre</a>
+    <a href="/offres/{{ offre.id }}/suivi" data-onglet="suivi"{% if onglet == 'suivi' %} aria-current="page"{% endif %}>Suivi{% if etat.couleur %}<span class="point {{ etat.couleur }}" aria-hidden="true"></span>{% endif %}<small class="etat-onglet">{{ etat.pastille }}</small></a>
+  </nav>
+</div>

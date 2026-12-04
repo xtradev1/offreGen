@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% set sans_menu = true %}
+{# Second facteur, écran e2 de la maquette : les codes de secours, montrés une seule fois. docs/plans/2026-12-02_second-facteur #}
+
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/connexion.css') }}"><script src="{{ fichier('/js/second-facteur.js') }}" defer></script>{% endblock %}
+{% block titre %}Codes de secours · {{ nom_application }}{% endblock %}
+{% block entete %}Codes de secours{% endblock %}
+
+{% block contenu %}
+  <p class="alerte warn">Ces codes ne s'afficheront plus. Rangez-les hors du téléphone&nbsp;: imprimés, ou dans votre gestionnaire de mots de passe.</p>
+  <p>Si vous perdez votre téléphone, chaque code vous ouvre le compte <b>une seule fois</b>.</p>
+  <div class="codes-secours" id="codes-secours">{% for code in codes %}<span>{{ code }}</span>{% endfor %}</div>
+  <div class="deux-boutons"><button class="btn" type="button" data-copier="codes-secours">Copier</button><button class="btn" type="button" data-imprimer>Imprimer</button></div>
+  {#- Sans « name », la case n'ajoute rien à l'adresse : elle bloque seulement « Terminer » tant qu'elle n'est pas cochée. -#}
+  <form id="codes-ranges" method="get" action="{{ apres }}">
+    <label class="case-2fa"><input type="checkbox" required> J'ai rangé mes codes de secours</label>
+  </form>
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar"><button class="btn primary" type="submit" form="codes-ranges">Terminer</button></div>
+{% endblock %}

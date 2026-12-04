@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : le courriel qui apporte l'offre</title>
+<style>
+@font-face{font-family:"Archivo";font-style:normal;font-weight:500 900;font-display:swap;src:url("../../../public/fonts/archivo-latin.woff2") format("woff2")}
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:swap;src:url("../../../public/fonts/inter-latin.woff2") format("woff2")}
+/* Contrastes mesurés par _controle/sonder.js : anthracite sur blanc 15,0:1 ; --doux sur blanc 8,9:1 ; blanc sur anthracite 15,0:1. */
+:root{--anth:#23272D;--sable:#F4F1EA;--blanc:#FFFFFF;--doux:#454B55;--trait:#DDD8CC;--chip:#EBE7DE}
+*{box-sizing:border-box}
+body{margin:0;background:var(--chip);color:var(--anth);font:17px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.cadre{max-width:680px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:12px}
+.note-maquette{margin:0;font-size:13.5px;color:var(--anth)}
+.message{background:var(--blanc);border:1px solid var(--trait);border-radius:16px;overflow:hidden}
+.entete{padding:18px 24px 16px;border-bottom:1px solid var(--trait);background:var(--blanc)}
+.entete h1{font:700 22px/1.2 "Archivo",system-ui,sans-serif;margin:0 0 10px;text-wrap:balance}
+.entete dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14.5px;color:var(--doux)}
+.entete dt{font-weight:600}
+.entete dd{margin:0;overflow-wrap:anywhere}
+.corps{padding:24px;display:grid;gap:16px}
+.corps p{margin:0;text-wrap:pretty}
+.piece{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--trait);border-radius:12px;background:var(--sable)}
+.piece svg{width:30px;height:30px;flex:none}
+.piece b{display:block;font:600 16px/1.3 "Archivo",system-ui,sans-serif;overflow-wrap:anywhere}
+.piece div>span{font-size:14px;color:var(--doux)}
+.invite{display:grid;gap:12px;padding:20px;border:1px solid var(--trait);border-radius:16px}
+.invite h2{font:700 20px/1.2 "Archivo",system-ui,sans-serif;margin:0;text-wrap:balance}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 22px;border-radius:12px;background:var(--anth);color:#fff;font:600 17px "Archivo",system-ui,sans-serif;text-decoration:none;justify-self:start}
+.btn:focus-visible,a:focus-visible{outline:3px solid #C4552D;outline-offset:3px}
+.petit{font-size:14.5px;color:var(--doux)}
+a{color:inherit;font-weight:600;text-underline-offset:3px}
+.signe{display:grid;gap:0}
+.pied{padding:14px 24px 18px;border-top:1px solid var(--trait);font-size:13.5px;color:var(--doux)}
+.pied p{margin:0}
+@media (max-width:520px){
+  .cadre{padding:12px 10px 28px}
+  .entete{padding:16px 16px 14px}
+  .corps{padding:18px 16px}
+  .invite{padding:16px}
+  .btn{justify-self:stretch}
+  .pied{padding:12px 16px 16px}
+}
+</style>
+</head>
+<body>
+<div class="cadre">
+<p class="note-maquette">Maquette : le courriel que le visiteur reçoit après « Recevoir mon offre », tel qu'il le lit dans sa messagerie.</p>
+<article class="message">
+<header class="entete"><h1>Votre offre pour <span data-client>Madame Lachat</span></h1>
+<dl><dt>De</dt><dd>Dicta, Xavier Freléchoz</dd><dt>À</dt><dd data-courriel>vous@exemple.ch</dd></dl></header>
+<div class="corps">
+<p>Bonjour,</p>
+<p>Voici votre offre pour <span data-client>Madame Lachat</span>, en PDF.</p>
+<div class="piece"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><div><b>Offre n°&nbsp;1, <span data-client>Madame Lachat</span>.pdf</b><span>Pièce jointe, 1&nbsp;page</span></div></div>
+<div class="invite">
+<h2 data-titre>Mettez vos prix et votre logo.</h2>
+<p data-texte>Les prix de cette offre sont des prix d'exemple. Votre compte gratuit la reprend : vous y mettez vos prix et vous avez 5&nbsp;offres de plus.</p>
+<a class="btn" href="MAQUETTE-site-vente-page.html?essai=pdf&amp;courriel=vous%40exemple.ch&amp;compte=1" data-bouton>Créer mon compte gratuit</a>
+<p class="petit">Un clic suffit : le compte s'ouvre avec votre adresse. Sans carte bancaire.</p>
+</div>
+<p>Une question&nbsp;? Répondez simplement à ce courriel.</p>
+<p class="signe"><span>Xavier Freléchoz</span><span class="petit">Dicta, Delémont</span></p>
+</div>
+<footer class="pied"><p>Vous recevez ce courriel parce que vous avez demandé cette offre sur le site de Dicta.</p></footer>
+</article>
+</div>
+<script>
+// Maquette : ?metier=… pose le client de l'offre d'exemple du métier, &courriel=… l'adresse du destinataire,
+// &prix=mien le courriel de celui qui a mis au moins un prix à lui dans l'offre d'essai.
+(function () {
+  var CLIENTS = /*@CLIENTS@*/{};
+  var q = new URLSearchParams(location.search), m = CLIENTS[q.get('metier')] ? q.get('metier') : 'peintre', c = q.get('courriel');
+  document.querySelectorAll('[data-client]').forEach(function (x) { x.textContent = CLIENTS[m]; });
+  if (c) { document.querySelector('[data-courriel]').textContent = c; }
+  if (q.get('prix') === 'mien') {
+    document.querySelector('[data-titre]').textContent = 'Gardez vos prix.';
+    document.querySelector('[data-texte]').textContent = 'Cette offre porte les prix que vous avez mis. Votre compte gratuit les reprend dans vos prochaines offres et vous donne 5' + String.fromCharCode(0xA0) + 'offres de plus.';
+  }
+  document.querySelector('[data-bouton]').href = 'MAQUETTE-site-vente-page.html?essai=pdf&metier=' + m + '&courriel=' + encodeURIComponent(c || 'vous@exemple.ch') + (q.get('prix') === 'mien' ? '&prix=mien' : '') + '&compte=1';
+})();
+</script>
+</body>
+</html>

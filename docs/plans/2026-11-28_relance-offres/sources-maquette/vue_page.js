@@ -1,0 +1,20 @@
+const pw = require(process.env.MK_PLAYWRIGHT);
+(async () => {
+  const b = await pw.chromium.launch({ executablePath: process.env.MK_CHROMIUM });
+  const err = [];
+  const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  p.on('pageerror', e => err.push(String(e)));
+  await p.goto('file:' + process.argv[2]);
+  for (const id of ['compte', 'gestes', 'enquetes', 'limites']) await p.locator('#' + id).screenshot({ path: process.argv[3] + '/p-' + id + '.png' });
+  console.log('calcul :', (await p.locator('.resultat').innerText()).replace(/\s+/g, ' '));
+  await p.locator('#c-n').fill('20'); await p.locator('#c-a').fill('2');
+  console.log('calcul 20, 2 :', (await p.locator('.resultat').innerText()).replace(/\s+/g, ' '));
+  await p.locator('#c-n').fill(''); 
+  console.log('calcul vide :', (await p.locator('.resultat').innerText()).replace(/\s+/g, ' '));
+  const m = await b.newPage({ viewport: { width: 390, height: 800 } });
+  await m.goto('file:' + process.argv[2]);
+  await m.locator('#gestes').screenshot({ path: process.argv[3] + '/m-gestes.png' });
+  await m.locator('#compte').screenshot({ path: process.argv[3] + '/m-compte.png' });
+  console.log('mobile :', await m.evaluate(() => document.documentElement.scrollWidth), '| espaces :', await p.evaluate(() => (document.body.innerText.match(/ [:;!?»%]/g) || []).length), '| erreurs :', err.length ? err.join(' ; ') : 'aucune');
+  await b.close();
+})();

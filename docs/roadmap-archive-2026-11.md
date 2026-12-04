@@ -1,0 +1,157 @@
+# Journal de session archivé, novembre 2026
+
+Entrées déplacées telles quelles de `PROJECT_ROADMAP.md` le 2026-11-19 (les dix plus récentes restent dans le roadmap).
+
+- [2026-11-05] Roadmap initialized. Cadrage, choix de la pile, pose du socle.
+- [2026-11-06] Cadrage produit reçu et archivé. Règle d'ergonomie, relecture par Fable, report de l'audit externe, GitHub Free, import audio prioritaire. Premier commit. Maquette v1, réponses de Xavier, maquette v2 (lignes, ajout, ligne libre, majoration, acomptes, catalogue, aperçu), réponses de Xavier, maquette v3 (unité, acompte à l'envoi).
+- [2026-11-07] Réponses sur la v3, maquette v4 (acompte à part, offre figée après l'envoi), validée et fusionnée. Environnement WSL installé, clone de travail. Chantier « de la voix à l'offre » ouvert, phase 0.
+
+## Archivées le 2026-11-20
+
+- [2026-11-07] Chantier : cadrage, découpage en neuf sous-chantiers, sous-chantier 01 enchaîné jusqu'au lot 8 (Xavier : « enchaîne jusqu'au dernier lot »). Défauts trouvés en route : variables d'environnement ignorées sous Ubuntu, en-têtes de sécurité absents hors Apache, purge oubliée pour les échecs, variable PHP avalée par une espace insécable.
+- [2026-11-12] Sous-chantier 10 : documentation d'Infomaniak lue, Whisper local au même protocole, extraction par Qwen dans Ollama, test de bout en bout et parcours cliqué sur les vrais services.
+- [2026-11-12 au 16] **Sous-chantiers 11 à 25**, écrans, offre, clients, facture, ergonomie, site de test monté (14.11) et branché sur Infomaniak.
+  - Détail : `docs/plans/2026-11-07_voix-offre/ETAT.md`.
+
+## Archivées le 2026-11-22
+
+- [2026-11-15] **Amélioration continue par l'usage, proposition**
+  - Constat : le modèle n'apprend rien ; une correction écrase sa proposition ; le synonyme appris est le mot de l'IA.
+  - Proposé : mesurer (23), candidats par le code (20), suggestions au catalogue, règles de l'artisan. Cinq questions à Xavier, sans réponse.
+  - Détail : `docs/plans/2026-11-15_amelioration-continue/PROPOSITION.md`.
+- [2026-11-17] Stratégie d'acquisition discutée et notée (`docs/strategie/acquisition.md`), tâche Origin 458 créée (19 sous-tâches).
+- [2026-11-17] **Luigi, limites, pièces, prix dicté, formules**
+  - Réunion avec Luigi ; limites 30 min et 300 postes ; plafond des comptes d'essai ; sous-chantier 28 (pièces) et prix dicté livrés sur le test.
+  - Coûts, prix, paiement et formules étudiés. Détail : `26-couts-ia/`, `docs/terrain/2026-11-17_luigi-peintre.md`.
+- [2026-11-18] **Mise en production ouverte**
+  - Inventaire, plan, recette regroupée ; `ETAT.md` des sous-chantiers remis à jour ; démo du test remise à zéro, compte `essai-recette` créé.
+  - Détail : `docs/plans/2026-11-17_mise-en-production/`.
+- [2026-11-18] **Coût des requêtes chez Infomaniak, spécification relue**
+  - Confirmé : aucun coût par requête ; Qwen exact par `usage`, Whisper au prorata, total par `/consumptions`.
+  - Nouveau : tarifs lisibles par `GET /1/ai/models?with=pricing`, proposé en contrôle de F4 (lot 425).
+  - Détail : `docs/plans/2026-11-07_voix-offre/26-couts-ia/ETAT.md`.
+- [2026-11-18] **Terrain : fiche d'essai et aide-mémoire de discussion**
+  - Deux messages pour les artisans à l'essai, six informations à ramener d'une discussion ; textes relus (« Prêt »), commit `96aaa2b`.
+  - Fiche à remplir (HTML) et à imprimer (PDF) dans `OffreGen/terrain/`, hors dépôt.
+  - Détail : `docs/terrain/`.
+- [2026-11-19] **Stratégie : roadmap raccordé aux concurrents et à l'argument unique**
+  - Décision du 19.11 sur l'argument unique inscrite ; référence vers `concurrents.md` et `usp.md`.
+  - Contradiction de prix notée (49, 44.90, 39) ; note d'acquisition du 17.11 marquée à revoir.
+  - Journal du 05 au 07.11 archivé dans `docs/roadmap-archive-2026-11.md`.
+  - Détail : `docs/strategie/`.
+- [2026-11-19] **Boutons et contrastes : maquette et décisions**
+  - Rapports recalculés sur `app.css` : anthracite 15:1 ; bord du bouton secondaire 1,4:1, bouton d'envoi délavé 2,8:1.
+  - Décisions B1 à B4, `CODING_RULES.md` mis à jour (48 px, 64 pour la barre d'action). Code confié au chantier responsive, rien codé.
+  - Détail : `docs/plans/2026-11-19_contrastes-boutons/`.
+- [2026-11-19] **Administration : rôles, équipe et artisans sur le test**
+  - Maquettes v1 à v7 validées ; lots 0 à 4 et écran Équipe refait codés, commits `7a7956d`, `56fbddd`, `bc9f3ca`, déployés (657 tests, sonde verte).
+  - Neuf : qui a amené un artisan (commission), accès en attente, essais dans la liste.
+  - Reste : démo par QR, suivi, tableau de bord, abonnement.
+  - Détail : `docs/plans/2026-11-19_admin-comptes/ETAT.md`.
+- [2026-11-19] **Prospect : marge par chantier et par client, proposition**
+  - Demande d'un artisan prospect, rapportée par Xavier : heures des employés, matériel, coût des éléments, marge par chantier et par client.
+  - Proposé par Claude : un « bilan de chantier » sur l'offre envoyée (heures au coût horaire, achats HT, marge brute). Maquette d'abord ; rien de codé.
+  - Détail : `docs/terrain/2026-11-19_prospect-marge-chantier.md`.
+- [2026-11-20] **Métiers, passage à l'essai et écran « Vos prix » sur le test**
+  - Neuf catalogues, métier sur le compte, `bin/passer-en-essai`, écran « Vos prix » validé par Xavier sur iPhone ; commit `163af05` déployé (684 tests, sonde verte).
+  - Revue : 22 trouvailles, 17 corrigées, dont deux bloquantes. Reste le lot 11 et la recette.
+  - Détail : `docs/plans/2026-11-19_metiers-demo/ETAT.md`.
+
+## Archivées le 2026-11-24
+- [2026-11-20] **Suivi des paiements par relevé bancaire, question générale**
+  - Import camt.053/054 jugé simple si la QR-facture porte une référence structurée ; pièges notés dans « Risks ».
+  - Aucun code, aucune décision, aucune tâche Origin.
+- [2026-11-20] **Import du catalogue depuis d'anciennes offres en PDF**
+  - Maquette validée (D1 à D12) ; banc de neuf PDF, quatre inventés et cinq publics : 47 lignes justes sur 47, environ CHF 0.01 l'import de cinq offres chez Infomaniak.
+  - Sortie du modèle en lignes de texte : par appel d'outil, Infomaniak rendait parfois une seule ligne.
+  - Prototype `8bb70cc` déployé sur le test, parcours cliqué sur PC et téléphone ; essai de Xavier attendu.
+  - Détail : `docs/plans/2026-11-20_import-catalogue/ETAT.md`.
+- [2026-11-21] **Langues et connexion à la base coupée**
+  - Dictée en suisse-allemand forcée en français, texte inventé ; extraction lente chez Infomaniak, connexion fermée à 60 s, offre rattrapée par cron.
+  - Correctif `wait_timeout` 1800 : test rouge puis vert, 991 tests, PHPStan sans erreur ; non commité.
+  - Tâche Origin 521 (allemand, anglais, italien, 45 h). Détail : « Risks », mémoire [[reference-limites-serveur-cloud]].
+- [2026-11-20] **Extraction allégée : bancs de fiabilité et de coût (sous-chantier 20)**
+  - 8 dictées inventées, catalogues de 100, 300 et 500 produits : l'allégé en JSON fait aussi bien ou mieux que l'extraction en service, 40 à 42 % moins cher, 2 à 4 fois plus rapide. Relecture des produits voisins : plus aucune ligne à corriger, consigne biaisée, à remesurer.
+  - `SPEC.md` réécrite, gate intention ouvert, rien de codé ; CHF 2.82 d'API. Rappel Origin 546 le 24.11.
+  - Détail : `docs/plans/2026-11-07_voix-offre/20-extraction-optimisee/`.
+- [2026-11-22] **Activités (bâtiment, extérieur, prestations)** : décision de Xavier, SPEC, plan, six lots, revue et recette écrite dans la journée (`docs/plans/2026-11-22_familles-activite/ETAT.md`, copie `~/offreGen-familles`). Commit `cedc573` poussé et déployé sur le test.
+- [2026-11-23] **Options et variantes déployées sur le test**
+  - Options, variantes, choix du client, facture qui suit ; italique, escompte sous le total, variantes sœurs retirées, pièces sur la facture, PDF resserré.
+  - Planche des douze modèles validée par Xavier ; contrôle de compatibilité vert (`f13de2e`, 1254 tests sur la base migrée), `e046e57` déployé, sonde verte.
+  - Détail : `docs/plans/2026-11-22_options-variantes/ETAT.md`.
+- [2026-11-23] **Application sans rechargement déployée sur le test**
+  - Lots 1 à 5, revue (4 bloquantes, 19 importantes corrigées), comparatif avant / après : sur réseau de chantier, médiane à l'écran 2,1 s → 632 ms, 31 → 10 rechargements, gestes gardés hors réseau.
+  - Banc et service worker corrigés en route ; `93a61d1` déployé, sonde verte. Recette de Xavier attendue.
+  - Détail : `docs/plans/2026-11-23_sans-rechargement/ETAT.md`.
+- [2026-11-23] **Commerciaux : codes, compte personnel, plafond des démos**
+  - Deux codes par commercial (parrainage avec commission, personnel sans commission) ; compte personnel payant, moitié dès 5 artisans payants, offert dès 10 ; échange de codes repéré au paiement.
+  - Espace de démonstration marqué, envoi bloqué, 200 dictées par mois, alerte à 80 %. Projet de règles v0.3, commit `9cf9b49` (document seul, rien à déployer).
+  - Tâche Origin 555. Détail : `docs/commerciaux/PROJET-regles-commission.md`.
+- [2026-11-24] **bLink de SIX, question générale**
+  - Admission réservée à une personne morale, processus de sécurité lourds : hors de portée avant une Sàrl. Ligne ajoutée dans « Risks ».
+  - Suivi des paiements : l'import camt.054 reste la voie. Aucun code, aucune décision, aucune tâche Origin.
+- [2026-11-24] **Magic Heidi et la suite après l'offre, réflexion**
+  - Magic Heidi : comptabilité et facturation des indépendants, 750 clients payants et environ CHF 200 000 de revenu annuel récurrent annoncés, aucune dictée ; site relevé par captures (PC et téléphone).
+  - Cinq étapes après l'offre notées dans « Future work ». Aucun code, aucune décision, aucune tâche Origin.
+  - Détail : `docs/strategie/magic-heidi-2026-11-24.md`, `docs/strategie/apres-offre-2026-11-24.md`.
+- [2026-11-24] **Chiffr et SecretarIA relus à la source, prix et acceptation en ligne**
+  - Qui et depuis quand (une personne chacun, domaines de juin et de février 2026), fonctionnement de leur dictée, suppléments de Chiffr, hausses du 1er janvier 2027. Aucune application essayée ; démo de SecretarIA fermée aux robots.
+  - Prix comparés HT et TTC ; acceptation en ligne lue en droit suisse, à confirmer par un juriste. Deux lignes dans « Risks », aucune décision, aucune tâche Origin.
+  - Détail : `docs/strategie/chiffr-secretaria-2026-11-24.md`, `docs/strategie/apres-offre-2026-11-24.md`.
+- [2026-11-24] **Dictée : vocabulaire du métier (sous-chantier 30, lot 8)**
+  - Recette MP-A8 : « à laquer » transcrit « à la quai ». Le catalogue de l'artisan part en `prompt` de Whisper : travertin, plinthes et crépi corrigés au banc, sans régression ; « à la quai » reste.
+  - Lexique par métier, couche phonétique et règle de réflexion mesurés puis écartés : le modèle d'extraction rattrape déjà les mots mal transcrits.
+  - `8bb25b1` en service sur le test, sonde verte. Détail : `docs/plans/2026-11-07_voix-offre/30-dictee-mal-comprise/ETAT.md`.
+
+## Archivées le 2026-12-01 (fusion des deux roadmaps)
+- [2026-11-20] **Page d'accueil de Dicta en ligne sur le test**
+  - Page à `/` (visiteur) et `/decouvrir`, formulaire d'essai, connexion en carte, logo de l'application vers le site, scène qui avance aussi avec « Réduire les animations ».
+  - Validée par Xavier ; restent la phrase « ni conservées », les pages légales, les vignettes.
+  - Détail : `docs/plans/2026-11-17_mise-en-production/ETAT.md`.
+- [2026-11-22] **Responsive livré sur le test**
+  - Audit, cinq tours de maquette et de décisions, corrections au téléphone, sur tablette et au PC ; recette par l'écran, 980 tests.
+  - Reporté depuis une copie propre après le commit des modèles ; 2a et 2b gardés dans leur version du chantier des modèles.
+  - Détail : `docs/plans/2026-11-19_responsive/ETAT.md`.
+- [2026-11-22] **Lignes et conditions de l'offre sur le test**
+  - Ligne offerte, rabais, conditions et textes par offre, « Représenté par », libellé d'acompte, escompte, bandeau « Renvoyer » (`d9f61e5`, `8385e78`).
+  - Revue Opus : 2 défauts importants corrigés ; parcours sur le test : 2 défauts corrigés. Recette de Xavier en attente.
+  - Détail : `docs/plans/2026-11-21_lignes-conditions/ETAT.md`.
+- [2026-11-24] **Prospects : rubrique de l'administration en service sur le test**
+  - Proposition, maquette validée par Xavier (P1 à P9), SPEC, plan, code, revue lourde (trois relecteurs, onze défauts corrigés), recette cliquée sur le test ; un défaut de fuseau trouvé par cette recette et corrigé.
+  - Commits `aa4d39f` et `5d60a46` déployés, sonde verte. Recette de Xavier attendue.
+  - Détail : `docs/plans/2026-11-24_prospects/ETAT.md`.
+- [2026-11-24] **Prospects : fiche gardée jusqu'à ce qu'on la lâche, sans plafond**
+  - Décision de Xavier : plus de libération 7 jours après un pas manqué, plus de plafond de 30 ; un pas se date dans l'année. Tâche Origin 616 créée.
+  - Tests rouges puis verts, suite complète 1608 tests ; `ec8bab0` déployé, sonde verte, relu en cliquant sur le test.
+  - Détail : `docs/plans/2026-11-24_prospects/ETAT.md`.
+- [2026-11-24] **Documents et réglages en service sur le test**
+  - Maquette et choix de Xavier (L1 à V3), code, revue (six défauts mineurs corrigés), 1550 tests verts ; aucune migration.
+  - `2ddda06` déployé, sonde verte ; recette de Claude sur le test conforme sur les quatre scénarios. Non vérifié : la ligne provisoire d'un ajout hors réseau. Recette de Xavier attendue.
+  - Détail : `docs/plans/2026-11-24_documents-reglages/ETAT.md`.
+- [2026-11-24] **Fluidité, suite : gestes dès l'affichage, Envoyer par offre, pièces en puces, fiche d'après la dictée**
+  - Maquette et choix de Xavier (D1 à D5), code, revue indépendante (six défauts importants corrigés), 1577 tests ; un geste touché pendant le chargement change l'écran en 70 à 90 ms, sans rechargement.
+  - « Enregistrer » sans effet après le clavier d'iOS : recalage au retour du clavier ; le fond d'une fenêtre qui redescend ne prend plus les touchers. `6708161` déployé, sonde verte.
+  - Détail : `docs/plans/2026-11-24_fluidite-suite/ETAT.md`.
+- [2026-11-24] **Chiffr comparé à Dicta, Webie relevée, question générale**
+  - Code de la branche (`1d02929`) contre 55 pages publiques : Dicta sans vente ni suivi après l'offre ; ses quatre avantages restent à prouver face à Chiffr.
+  - Webie : raison individuelle au registre du commerce ; Chiffr, Cloq et Kalio sans clientèle mesurable (Google Play « 5+ », 2 notes iPhone).
+  - Aucun code, aucune décision, aucune tâche Origin. Ligne dans « Risks ». Note écrite le 27.11 : `docs/strategie/chiffr-dicta-webie-2026-11-24.md`.
+- [2026-11-25] **Fluidité, suite : zoom de Safari et offre gardée sans réseau (M7)**
+  - Zoom à l'entrée d'un champ coupé dans Safari sur iOS, texte de l'offre à 16 px. Xavier : « c'est top ».
+  - M7 : anciennes versions des scripts gardées tant qu'une page gardée les cite, version récente en secours ; défaut reproduit au banc avec l'ancien service worker, absent avec le correctif ; 1618 tests.
+  - `1c5929e` déployé, sonde verte. Recette F-1 à F-11 attendue. Détail : `docs/plans/2026-11-24_fluidite-suite/ETAT.md`.
+- [2026-11-25] **Paiement par Payrexx : appel préparé par la doc**
+  - Doc publique, conditions générales et prix lus : sur 34 questions, 9 tranchées, 16 en partie, 5 muettes, 4 nouvelles. Aucun code, aucune décision ; l'appel (Origin 568) reste à faire.
+  - Détail : `docs/plans/2026-11-23_paiement-payrexx/` (copie SynologyDrive seulement, hors git).
+- [2026-11-25] **Connecteur bexio : ce qui est possible et où sont les limites**
+  - Doc de l'API (spécification des 391 routes) et CGU Marketplace lues en entier. Clients et offres lisibles et modifiables ; limites surtout techniques (pas de webhooks, débit non chiffré, totaux calculés par bexio, scopes figés).
+  - Limite administrative : déclaration à bexio dès 5 comptes connectés (art. 4.4). Ligne ajoutée dans « Risks ». Aucun code, aucune décision, aucune tâche Origin.
+  - Détail : `docs/strategie/bexio-connecteur-2026-11-25.md`.
+- [2026-11-26] **Parcours de la dictée et huit constats en service sur le test**
+  - Micro immédiat (25.11), deux maquettes validées, analyse des parcours (rapport, huit constats « À faire »), onze lots, revue indépendante (six défauts corrigés), 1655 tests.
+  - Arrivée sur le PDF sans toucher quand l'offre est propre ; enregistrement plein écran avec pause et alerte de silence ; « Mettre en arrière-plan ». `34cfb23` déployé, sonde verte.
+  - Non vérifié sur iPhone. Détail : `docs/plans/2026-11-25_parcours-dictee/ETAT.md`.
+- [2026-11-26] **France et Allemagne : ce qu'il faudrait adapter, question générale**
+  - France : facture électronique par plateforme agréée, rétractation sans paiement pendant 7 jours ; Allemagne : facture plus légère, langue et support lourds. Aucun code, aucune décision. Détail : `docs/strategie/france-allemagne-2026-11-26.md`.
+- [2026-11-27] **Application iOS : coût, effet sur les ventes, installation par « Partager », question générale**
+  - Pas d'application native pour l'instant ; manifeste web et notification poussée absents. Aucun code, aucune tâche Origin. Détail : `docs/strategie/app-ios-2026-11-27.md`.

@@ -1,0 +1,19 @@
+# Zones exclues de la production (Xavier, 2026-12-04).
+# Chaque chemin de cette liste est retiré de la version avant son envoi sur le serveur de production
+# (outils/deployer-production.sh). Un chemin par ligne, depuis la racine du dépôt, fichier ou dossier.
+# Le site de test, lui, reçoit ces zones : c'est là qu'un outil de recette ou de relecture a sa place.
+#
+# Un outil réservé au test se range dans un dossier listé ici, et sa route ne s'ouvre que par un réglage
+# du .env que la production ne porte pas. Les deux protections vont ensemble : la liste retire les fichiers,
+# le réglage retire la route.
+
+tests
+docs
+.claude
+outils/ia-locale
+phpunit.xml
+phpstan.neon
+
+# La vidéo de la page de vente est cachée tant que la définitive manque (Xavier, 2026-12-04) : la version à voix de
+# synthèse reste sur le test, elle ne part pas en production. À retirer d'ici quand la vidéo revient sur la page.
+public/video

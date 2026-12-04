@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{# Une rubrique des réglages, seule à l'écran ; ou une étape de l'assistant du premier lancement
+   (assistant défini). Dans les réglages, chaque changement s'enregistre seul (app.js, data-auto) ;
+   sans JavaScript, le bouton Enregistrer envoie le formulaire. #}
+{# Ma marque : le document et sa couleur, pour les vignettes vivantes (2a). #}
+{% block entete_html %}{% if assistant or (registre and 'entreprise' in sections) %}<link rel="stylesheet" href="{{ fichier('/css/mise-en-route.css') }}">{% endif %}{% if 'marque' in sections %}<link rel="stylesheet" href="{{ fichier('/css/document.css') }}"><link rel="stylesheet" href="{{ fichier('/css/document-ecran.css') }}"><link rel="stylesheet" href="/reglages/marque.css?v={{ marque.version }}" data-marque-css>{% endif %}{% endblock %}
+{% block titre %}{{ titre }} · {{ nom_application }}{% endblock %}
+{% block retour %}{% if not assistant %}<a class="back" href="/reglages">Réglages</a>{% endif %}{% endblock %}
+{% block entete %}{{ assistant ? 'Bienvenue' : titre }}{% endblock %}
+{% block ecran_classe %} gris{% endblock %}
+
+{% block contenu %}
+  {% if assistant %}
+    {# « Plus tard » à chaque étape, dans la barre du bas (lot 15, R22) ; « Passer le guide » n'existe plus. #}
+    {% include '_etape_tete.html.twig' with {numero: assistant.numero, total: assistant.total, titre: titre,
+      sous: {joindre: 'e.joindre.sous', logo: 'e.logo.sous', marque: 'e.mc.sous', catalogue: 'e.cat.sous'}[sections|first]} %}
+  {% endif %}
+  {% if erreurs is not empty %}<p class="alerte bad" role="alert">Pas enregistré&nbsp;: corrigez les champs signalés.</p>{% endif %}
+  <form id="reglages"{% if assistant %} class="etape-{{ sections|first }}"{% endif %} method="post" action="{{ assistant ? '/bienvenue/' ~ sections|first : '/reglages' }}"{% if not assistant %} data-auto{% endif %}>
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    <input type="hidden" name="retour" value="{{ retour }}">
+    {% if not assistant %}<p class="auto-etat" data-auto-etat aria-live="polite"></p>{% endif %}
+    {# Les étapes 2 et 5 de la mise en route ont leurs gabarits ; le logo et le modèle reprennent ceux des réglages. #}
+    {% for s in sections %}{% include (assistant and s in ['joindre', 'catalogue'] ? '_etape_' : '_reglages_') ~ s ~ '.html.twig' %}{% endfor %}
+  </form>
+  {% if 'marque' in sections or 'logo' in sections %}
+    {# Formulaires du logo, hors du formulaire principal : leurs champs s'y rattachent par l'attribut form. #}
+    <form id="form-logo" method="post" action="/reglages/logo" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="retour" value="{{ assistant ? '/bienvenue/' ~ sections|first : '/reglages/marque' }}"></form>
+    <form id="form-logo-retirer" method="post" action="/reglages/logo/retirer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="retour" value="{{ assistant ? '/bienvenue/' ~ sections|first : '/reglages/marque' }}"></form>
+  {% endif %}
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar">
+    {% if assistant %}
+      {# Les mots de la maquette validée : « Continuer » à l'étape 2, « Suivant » au logo et au modèle ; la cinquième n'a que
+         « Terminer », « Importer mes anciennes offres » est dans la page. #}
+      {% if sections|first == 'catalogue' %}
+        <button class="btn primary" type="submit" form="reglages">Terminer</button>
+      {% else %}
+        <button class="btn" type="submit" form="plus-tard">{{ texte('e.plus_tard') }}</button>
+        <button class="btn primary" type="submit" form="reglages">{{ sections|first == 'joindre' ? 'Continuer' : 'Suivant' }}</button>
+      {% endif %}
+    {% else %}
+      <button class="btn primary" type="submit" form="reglages" data-sans-auto>Enregistrer</button>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block onglets %}{% if not assistant %}{% include '_onglets.html.twig' with {actif: 'reglages'} %}{% endif %}{% endblock %}

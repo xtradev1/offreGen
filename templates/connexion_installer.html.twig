@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% set sans_menu = true %}
+{# Second facteur, écran e1 de la maquette : installation à la première connexion. docs/plans/2026-12-02_second-facteur #}
+
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/connexion.css') }}">{% endblock %}
+{% block titre %}Sécurité du compte · {{ nom_application }}{% endblock %}
+{% block entete %}Sécurité du compte{% endblock %}
+
+{% block contenu %}
+  {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
+  <p>Votre compte d'équipe voit les données des clients. Il demande désormais, en plus du mot de passe, un code donné par votre téléphone.</p>
+  <form id="installer-2fa" method="post" action="/connexion/installer">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    <ol class="etapes-2fa">
+      <li><span class="n">1</span><div><b>Installez une application de codes</b><p class="muted">Google Authenticator ou Microsoft Authenticator, gratuites.</p></div></li>
+      <li><span class="n">2</span><div><b>Scannez ce QR code avec elle</b>
+        {#- SVG produit par le serveur (SecondFacteur::qrSvg) : la CSP refuse les images data:. -#}
+        <div class="qr-2fa" role="img" aria-label="QR code à scanner">{{ qr|raw }}</div>
+        <p class="muted">Pas de scan possible&nbsp;? Tapez cette clé dans l'application&nbsp;:<br><span class="cle-2fa">{{ cle }}</span></p></div></li>
+      <li><span class="n">3</span><div><b>Tapez le code qu'elle affiche</b>
+        <div class="champ"><label for="code">Code à 6 chiffres</label><input id="code" name="code" class="code-2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="000 000" required{% if erreur %} aria-invalid="true"{% endif %}></div></div></li>
+    </ol>
+  </form>
+  <form method="post" action="/connexion/abandon" class="muted">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    Pas votre compte&nbsp;? <button class="lien" type="submit">Se déconnecter</button>
+  </form>
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar"><button class="btn primary" type="submit" form="installer-2fa">Valider</button></div>
+{% endblock %}

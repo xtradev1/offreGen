@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Maquette : la page introuvable (404) de Dicta</title>
+<style>
+:root { --ink: #23272d; --doux: #4a5058; --bg: #f4f1ea; --surface: #fffdf8; --line: #d9d2c3; --accent: #9b3d1c; --ok: #1f6b3a; --okbg: #e3f1e6; --avant: #8a2f2f;
+  --mk-ink: var(--ink); --mk-bg: var(--bg); --mk-surface: var(--surface); --mk-line: var(--line); --mk-accent: var(--accent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #ece7dc; --doux: #b9b3a6; --bg: #1b1d21; --surface: #25282e; --line: #3c4048; --accent: #f0a585; --ok: #8fd6a4; --okbg: #1e3326; --avant: #f0a0a0; } }
+:root[data-theme="dark"] { --ink: #ece7dc; --doux: #b9b3a6; --bg: #1b1d21; --surface: #25282e; --line: #3c4048; --accent: #f0a585; --ok: #8fd6a4; --okbg: #1e3326; --avant: #f0a0a0; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 20px 18px 80px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 14px 0 8px; }
+h2 { font-size: 24px; line-height: 1.25; margin: 56px 0 6px; padding-top: 14px; border-top: 2px solid var(--ink); scroll-margin-top: 110px; }
+p { margin: 8px 0; }
+.chapo { color: var(--doux); max-width: 70ch; }
+code { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: .92em; overflow-wrap: anywhere; }
+.etiq { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; margin-bottom: 6px; }
+.etiq.avant { color: var(--avant); }
+.etiq.apres { color: var(--ok); }
+figure { margin: 0; min-width: 0; }
+figcaption { color: var(--doux); font-size: 15px; }
+.tel { max-width: 340px; }
+.tel img, .pc img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.mk-compare figure { max-width: 340px; }
+.deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 340px)); gap: 18px; margin: 12px 0; }
+.choix { background: var(--surface); border: 2px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin: 14px 0 26px; }
+.choix-q { font-weight: 700; margin: 0 0 8px; }
+.choix-q b { display: inline-block; background: var(--accent); color: var(--bg); border-radius: 6px; padding: 0 7px; margin-right: 6px; font-size: 14px; }
+.choix-b { display: grid; gap: 7px; }
+.choix-b button { font: inherit; text-align: left; background: var(--bg); color: var(--ink); border: 1.5px solid var(--line); border-radius: 9px; padding: 8px 12px; cursor: pointer; }
+.choix-b button:hover, .choix-b button:focus-visible { border-color: var(--accent); }
+.choix-b button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.choix-b button b { margin-right: 6px; }
+.choix-b .rec { font-size: 13px; opacity: .8; }
+.choix textarea, #recap { width: 100%; font: inherit; font-size: 15px; margin-top: 8px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); min-height: 44px; resize: vertical; }
+#recap { min-height: 200px; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; }
+.bouton { font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); border: 0; border-radius: 9px; padding: 10px 18px; cursor: pointer; }
+.note { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--surface); margin: 12px 0; }
+.note ul { margin: 6px 0; padding-left: 20px; }
+.note li { margin: 4px 0; }
+@media (max-width: 760px) { h1 { font-size: 25px; } h2 { font-size: 21px; scroll-margin-top: 150px; } main { padding: 14px 12px 70px; } }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<h1>La page introuvable (404) de Dicta</h1>
+<p class="chapo">Maquette du 3 décembre 2026, faite à ta demande. Aujourd'hui, une adresse inconnue donne un titre, un gros « 404 » et un bouton : la personne repart. La proposition garde le code 404 et donne une suite : l'essai, l'accueil, et les pages par métier. Rien n'est codé.</p>
+
+<h2 id="visiteur" data-toc="Visiteur">Pour un visiteur</h2>
+<p>La capture du test (adresse <code>/metiers/peintre</code>, relevée aujourd'hui), puis la proposition. Les deux sur téléphone.</p>
+<div class="mk-compare">
+  <figure class="tel"><span class="etiq avant">Aujourd'hui</span><img src="MAQUETTE-404-img/test-404-tel.jpg" alt="Page introuvable du test sur téléphone : un titre, le chiffre 404 et un bouton Retour à l'accueil en bas"><figcaption>Le test aujourd'hui.</figcaption></figure>
+  <figure class="tel"><span class="etiq apres">Proposé</span><img src="MAQUETTE-404-img/apres-visiteur-tel.jpg" alt="Page introuvable proposée : logo, titre, phrase, boutons Essayer Dicta et Retour à l'accueil, puis la liste des onze métiers"><figcaption>Logo en haut, une phrase qui explique, deux boutons, les onze métiers.</figcaption></figure>
+</div>
+<p>Variante courte, sans la liste des métiers :</p>
+<figure class="tel"><img src="MAQUETTE-404-img/apres-court-tel.jpg" alt="Variante courte : titre, phrase et deux boutons, sans la liste des métiers"><figcaption>Variante courte.</figcaption></figure>
+
+<div class="choix" data-id="V1" data-titre="Contenu pour un visiteur">
+  <p class="choix-q"><b>V1</b>Ce que voit un visiteur</p>
+  <div class="choix-b">
+    <button type="button" data-v="A"><b>A</b>Avec la liste des onze métiers <span class="rec">(recommandé : un lien cassé vers une page de métier mène quand même à son métier)</span></button>
+    <button type="button" data-v="B"><b>B</b>Version courte, deux boutons seulement</button>
+  </div>
+  <textarea placeholder="Commentaire" aria-label="Commentaire sur V1"></textarea>
+</div>
+
+<div class="choix" data-id="V2" data-titre="Le chiffre 404">
+  <p class="choix-q"><b>V2</b>Le chiffre « 404 »</p>
+  <div class="choix-b">
+    <button type="button" data-v="A"><b>A</b>Aucun chiffre, le titre suffit, comme dans la proposition <span class="rec">(recommandé, avec le relecteur : « 404 » ne dit rien à un peintre)</span></button>
+    <button type="button" data-v="B"><b>B</b>En petit, « Erreur 404 » au-dessus du titre</button>
+    <button type="button" data-v="C"><b>C</b>En gros, comme aujourd'hui</button>
+  </div>
+  <textarea placeholder="Commentaire" aria-label="Commentaire sur V2"></textarea>
+</div>
+
+<h2 id="artisan" data-toc="Connecté">Pour un artisan connecté</h2>
+<p>Un artisan tombe sur cette page quand il suit le lien d'une offre supprimée, ou d'une offre d'un autre compte. La page ne dit jamais lequel des deux : c'est voulu dans le code, pour ne pas révéler qu'une offre existe ailleurs. Il ne reçoit pas la publicité du site : il reçoit ses offres.</p>
+<figure class="tel"><img src="MAQUETTE-404-img/apres-artisan-tel.jpg" alt="Version connectée : titre, phrase sur l'offre peut-être supprimée, bouton Mes offres"><figcaption>Version connectée.</figcaption></figure>
+
+<div class="choix" data-id="C1" data-titre="Version pour un artisan connecté">
+  <p class="choix-q"><b>C1</b>Une version à part pour l'artisan connecté</p>
+  <div class="choix-b">
+    <button type="button" data-v="Valider"><b>Valider</b></button>
+    <button type="button" data-v="Pas valider"><b>Pas valider</b> (la même page pour tout le monde)</button>
+  </div>
+  <textarea placeholder="Commentaire" aria-label="Commentaire sur C1"></textarea>
+</div>
+
+<h2 id="bureau" data-toc="Bureau">Sur un ordinateur</h2>
+<p>La même page, à 1360 pixels de large : la liste passe sur trois colonnes.</p>
+<div class="mk-compare">
+  <figure class="pc"><span class="etiq avant">Aujourd'hui</span><img src="MAQUETTE-404-img/test-404-pc.jpg" alt="Page introuvable du test sur ordinateur"><figcaption>Le test aujourd'hui.</figcaption></figure>
+  <figure class="pc"><span class="etiq apres">Proposé</span><img src="MAQUETTE-404-img/apres-visiteur-pc.jpg" alt="Page introuvable proposée sur ordinateur, métiers sur trois colonnes"><figcaption>Proposition.</figcaption></figure>
+</div>
+
+<h2 id="code" data-toc="Code">Ce que ça demande dans le code</h2>
+<div class="note">
+  <ul>
+    <li>Le gabarit <code>templates/erreur.html.twig</code> sert toutes les erreurs : 400, 403, 404, 405, 409, 413, 500. Seule la 404 reçoit la liste des métiers ; les autres prennent le même habillage (logo, titre, bouton) avec leur propre phrase.</li>
+    <li>La fonction qui rend la page (<code>Noyau::erreur</code>) ne sait pas aujourd'hui si la personne est connectée. Il faut le lui dire pour choisir entre les deux versions.</li>
+    <li>Le code 404 reste renvoyé au navigateur et aux robots, et la page est marquée <code>noindex</code>. Une page d'erreur qui répond 200 serait indexée par Google comme une vraie page.</li>
+    <li>Les liens <code>/metiers/peintre</code> n'existent sur le test qu'après le déploiement du site de vente. Les deux vont ensemble : la 404 se code dans le même chantier, après ce déploiement.</li>
+    <li>Le client d'un artisan ne tombe pas sur cette page aujourd'hui : il reçoit l'offre en PDF, aucune page d'offre ne lui est ouverte dans le code poussé (relevé le 3 décembre sur <code>chantier-voix-offre</code>). Le jour où une page de l'offre pour le client existera (chantier de la relance), son lien périmé aura sa propre page, sans « Essayer Dicta » ni liste des métiers : ce client vient voir l'offre de son artisan, pas acheter Dicta. Remarque du relecteur.</li>
+    <li>Aucune adresse de contact publique n'est dans le code ; la page n'en affiche donc pas.</li>
+  </ul>
+</div>
+
+<div class="choix" data-id="E1" data-titre="Même habillage pour les autres erreurs">
+  <p class="choix-q"><b>E1</b>Les autres erreurs (accès refusé, fichier trop gros, erreur du serveur) prennent le même habillage, sans la liste des métiers</p>
+  <div class="choix-b">
+    <button type="button" data-v="Valider"><b>Valider</b></button>
+    <button type="button" data-v="Pas valider"><b>Pas valider</b></button>
+  </div>
+  <textarea placeholder="Commentaire" aria-label="Commentaire sur E1"></textarea>
+</div>
+
+<h2 id="reponses" data-toc="Réponses">Tes réponses</h2>
+<p class="chapo">Ce bloc rassemble tes choix pour les coller dans la conversation. Il se remplit tout seul.</p>
+<p><button type="button" class="bouton" id="copier">Copier le texte</button> <span id="copie-etat" role="status"></span></p>
+<textarea id="recap" readonly aria-label="Récapitulatif de tes réponses"></textarea>
+</main>
+
+<script>
+(function () {
+  var CLE = 'maquette-404-2026-12-03';
+  var etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { etat = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { /* stockage refusé : les choix restent à l'écran */ } }
+  function tous(sel, racine) { return Array.prototype.slice.call((racine || document).querySelectorAll(sel)); }
+
+  function montrer(bloc, v) {
+    tous('.choix-b button', bloc).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v ? 'true' : 'false'); });
+  }
+
+  function libelle(b) {
+    var copie = b.cloneNode(true);
+    tous('.rec', copie).forEach(function (r) { r.remove(); });
+    var gras = copie.querySelector('b');
+    var cle = gras ? gras.textContent.trim() : '';
+    if (gras) { gras.remove(); }
+    var reste = copie.textContent.replace(/\s+/g, ' ').trim();
+    return reste ? cle + ' · ' + reste : cle;
+  }
+
+  function recap() {
+    var lignes = ['Page 404 de Dicta, mes réponses à la planche du 3 décembre 2026', ''];
+    tous('.choix').forEach(function (bloc) {
+      var id = bloc.getAttribute('data-id');
+      var e = etat[id] || {};
+      var b = e.v ? bloc.querySelector('.choix-b button[data-v="' + e.v + '"]') : null;
+      lignes.push(id + ' ' + bloc.getAttribute('data-titre') + ' : ' + (b ? libelle(b) : '(sans réponse)'));
+      if (e.c) { lignes.push('   commentaire : ' + e.c); }
+    });
+    document.getElementById('recap').value = lignes.join('\n');
+  }
+
+  tous('.choix').forEach(function (bloc) {
+    var id = bloc.getAttribute('data-id');
+    var zone = bloc.querySelector('textarea');
+    if (etat[id] && etat[id].v) { montrer(bloc, etat[id].v); }
+    if (etat[id] && etat[id].c) { zone.value = etat[id].c; }
+    tous('.choix-b button', bloc).forEach(function (b) {
+      if (!b.hasAttribute('aria-pressed')) { b.setAttribute('aria-pressed', 'false'); }
+      b.addEventListener('click', function () {
+        etat[id] = etat[id] || {};
+        etat[id].v = b.getAttribute('data-v');
+        montrer(bloc, etat[id].v);
+        garder(); recap();
+      });
+    });
+    zone.addEventListener('input', function () {
+      etat[id] = etat[id] || {};
+      etat[id].c = zone.value.trim();
+      garder(); recap();
+    });
+  });
+
+  document.getElementById('copier').addEventListener('click', function () {
+    var zone = document.getElementById('recap');
+    var dit = document.getElementById('copie-etat');
+    function fini(ok) { dit.textContent = ok ? 'Copié.' : 'Copie refusée par le navigateur : sélectionne le texte ci-dessous.'; }
+    zone.focus(); zone.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(zone.value).then(function () { fini(true); }, function () { fini(false); });
+    } else {
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      fini(ok);
+    }
+  });
+
+  recap();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

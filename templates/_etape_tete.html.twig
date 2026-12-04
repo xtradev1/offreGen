@@ -1,0 +1,8 @@
+{# La tête d'une étape de la mise en route (lot 15, R22) : la progression, « Étape n sur 5 », le titre et sa phrase ; et
+   le formulaire de « Plus tard », que le bouton de la barre du bas envoie (form="plus-tard"). Variables : numero, total,
+   titre, sous (l'identifiant de sa phrase dans config/textes-onboarding.json). #}
+<form id="plus-tard" method="post" action="/bienvenue/passer" hidden><input type="hidden" name="_csrf" value="{{ csrf() }}"></form>
+<div class="progression" aria-hidden="true">{% for i in 1..total %}<i{% if i <= numero %} class="fait"{% endif %}></i>{% endfor %}</div>
+<p class="muted petit">Étape {{ numero }} sur {{ total }}</p>
+<h2 class="etape-titre">{{ titre }}</h2>
+<p class="etape-sous">{{ texte(sous) }}</p>

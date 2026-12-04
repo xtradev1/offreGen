@@ -1,0 +1,109 @@
+{
+ "o1": {
+  "page": "{offre}",
+  "haut": "<div class=\"card\" style=\"display:grid;gap:12px;margin:0 0 12px\"><p style=\"margin:0\"><b>Votre entreprise n'est pas sur vos offres.</b></p><a class=\"btn primary\" href=\"#\">Ajouter mon entreprise</a></div>"
+ },
+ "e1": {
+  "main": "<div class=\"progression\" aria-hidden=\"true\"><i class=\"fait\"></i><i></i><i></i><i></i><i></i></div><p class=\"muted petit\">Étape 1 sur 5</p><h2 class=\"etape-titre\">Votre entreprise</h2><p class=\"etape-sous\">Trouvez-la dans le registre du commerce : Dicta reprend son nom et son adresse.</p><div class=\"card\"><div class=\"champ\"><label for=\"cherche\">Nom de l'entreprise</label><input id=\"cherche\" type=\"search\" value=\"Peinture Morel\" autocomplete=\"off\"></div><ul class=\"suggestions\" style=\"margin:0\" aria-label=\"Entreprises du registre du commerce\"><li><button type=\"button\"><b>Peinture Morel Sàrl</b><br><span class=\"muted petit\">Rue du Stand 12, 2800 Delémont</span></button></li><li><button type=\"button\"><b>Morel Peinture et Plâtrerie SA</b><br><span class=\"muted petit\">Route de Lausanne 40, 1950 Sion</span></button></li><li><button type=\"button\"><b>Luc Morel, Peinture</b><br><span class=\"muted petit\">Rue de la Gare 3, 2950 Courgenay</span></button></li></ul><p class=\"muted petit\">Source : registre du commerce (Zefix)</p></div><p><button class=\"lien\" type=\"button\">Elle n'est pas au registre</button></p>",
+  "barre": "<a class=\"btn\" href=\"#\">Plus tard</a>"
+ },
+ "e2": {
+  "main": "<div class=\"progression\" aria-hidden=\"true\"><i class=\"fait\"></i><i></i><i></i><i></i><i></i></div><p class=\"muted petit\">Étape 1 sur 5</p><h2 class=\"etape-titre\">Votre entreprise</h2><p class=\"etape-sous\">Repris du registre du commerce. Corrigez l'adresse si vos offres doivent en porter une autre.</p><div class=\"card\"><div class=\"champ\"><label for=\"nom\">Nom</label><input id=\"nom\" value=\"Peinture Morel Sàrl\" readonly><span class=\"muted petit\">Tel qu'il est inscrit au registre : la loi le demande sur vos offres.</span></div><fieldset class=\"adresse\"><legend>Adresse</legend><div class=\"rue-numero\"><div class=\"champ\"><label for=\"r\">Rue</label><input id=\"r\" value=\"Rue du Stand\"></div><div class=\"champ\"><label for=\"n\">N°</label><input id=\"n\" value=\"12\"></div></div><div class=\"npa-localite\"><div class=\"champ\"><label for=\"p\">NPA</label><input id=\"p\" value=\"2800\" inputmode=\"numeric\"></div><div class=\"champ\"><label for=\"l\">Localité</label><input id=\"l\" value=\"Delémont\"></div></div></fieldset><div class=\"champ\"><label for=\"ide\">Numéro IDE</label><input id=\"ide\" value=\"CHE-123.456.789\" readonly></div></div><p><button class=\"lien\" type=\"button\">Ce n'est pas la bonne : chercher à nouveau</button></p>",
+  "barre": "<a class=\"btn\" href=\"#\">Plus tard</a><button class=\"btn primary\" type=\"button\">Continuer</button>"
+ },
+ "e3": {
+  "main": "<div class=\"progression\" aria-hidden=\"true\"><i class=\"fait\"></i><i></i><i></i><i></i><i></i></div><p class=\"muted petit\">Étape 1 sur 5</p><h2 class=\"etape-titre\">Votre entreprise</h2><p class=\"etape-sous\">Tapez le nom et l'adresse de votre entreprise.</p><div class=\"card\"><div class=\"champ\"><label for=\"nom\">Nom</label><input id=\"nom\" value=\"Luc Morel, peintre\"></div><fieldset class=\"adresse\"><legend>Adresse <span class=\"badge manque\">à compléter</span></legend><div class=\"rue-numero\"><div class=\"champ\"><label for=\"r\">Rue</label><input id=\"r\" value=\"\"></div><div class=\"champ\"><label for=\"n\">N°</label><input id=\"n\" value=\"\"></div></div><div class=\"npa-localite\"><div class=\"champ\"><label for=\"p\">NPA</label><input id=\"p\" value=\"\" inputmode=\"numeric\"></div><div class=\"champ\"><label for=\"l\">Localité</label><input id=\"l\" value=\"\"></div></div></fieldset><div class=\"champ\"><label for=\"ide\">Numéro IDE</label><input id=\"ide\" placeholder=\"Facultatif\"></div></div><p><button class=\"lien\" type=\"button\">Chercher à nouveau dans le registre</button></p>",
+  "barre": "<a class=\"btn\" href=\"#\">Plus tard</a><button class=\"btn primary\" type=\"button\">Continuer</button>"
+ },
+ "t1": {
+  "main": "<div class=\"progression\" aria-hidden=\"true\"><i class=\"fait\"></i><i class=\"fait\"></i><i></i><i></i><i></i></div><p class=\"muted petit\">Étape 2 sur 5</p><h2 class=\"etape-titre\">Pour vous joindre</h2><p class=\"etape-sous\">Ces coordonnées figurent sur vos offres.</p><div class=\"card\"><div class=\"champ\"><label for=\"tel\">Téléphone</label><input id=\"tel\" value=\"079 123 45 67\" inputmode=\"tel\"></div><div class=\"champ\"><label for=\"mail\">Courriel pour vos clients</label><input id=\"mail\" type=\"email\" value=\"luc@peinture-morel.example\"></div><div class=\"champ\"><label for=\"contact\">Personne de contact</label><input id=\"contact\" value=\"Luc Morel\"></div></div><div class=\"card\"><fieldset class=\"groupe choix\"><legend>TVA</legend><div class=\"puces deux\"><label class=\"puce\"><input type=\"radio\" name=\"tva\" value=\"0\">Non assujetti</label><label class=\"puce\"><input type=\"radio\" name=\"tva\" value=\"810\" checked>8,1 %</label><label class=\"puce\"><input type=\"radio\" name=\"tva\" value=\"260\">2,6 %</label><label class=\"puce\"><input type=\"radio\" name=\"tva\" value=\"380\">3,8 %</label></div></fieldset><div class=\"champ\"><label for=\"notva\">Numéro de TVA</label><input id=\"notva\" value=\"CHE-123.456.789 TVA\"></div></div>",
+  "barre": "<a class=\"btn\" href=\"#\">Plus tard</a><button class=\"btn primary\" type=\"button\">Continuer</button>"
+ },
+ "t1b": {
+  "main": "<div class=\"progression\" aria-hidden=\"true\"><i class=\"fait\"></i><i class=\"fait\"></i><i></i><i></i><i></i></div><p class=\"muted petit\">Étape 2 sur 5</p><h2 class=\"etape-titre\">Pour vous joindre</h2><p class=\"etape-sous\">Ces coordonnées figurent sur vos offres.</p><div class=\"card\"><div class=\"champ\"><label for=\"tel\">Téléphone</label><input id=\"tel\" value=\"079 123 45 67\" inputmode=\"tel\"></div><div class=\"champ\"><label for=\"mail\">Courriel pour vos clients</label><input id=\"mail\" type=\"email\" value=\"luc@peinture-morel.example\"></div><div class=\"champ\"><label for=\"contact\">Personne de contact</label><input id=\"contact\" value=\"Luc Morel\"></div></div><div class=\"card\"><fieldset class=\"groupe choix\"><legend>TVA</legend><div class=\"puces deux\"><label class=\"puce\"><input type=\"radio\" name=\"tva\" value=\"0\" checked>Non assujetti</label><label class=\"puce\"><input type=\"radio\" name=\"tva\" value=\"810\">8,1 %</label><label class=\"puce\"><input type=\"radio\" name=\"tva\" value=\"260\">2,6 %</label><label class=\"puce\"><input type=\"radio\" name=\"tva\" value=\"380\">3,8 %</label></div></fieldset></div>",
+  "barre": "<a class=\"btn\" href=\"#\">Plus tard</a><button class=\"btn primary\" type=\"button\">Continuer</button>"
+ },
+ "o2": {
+  "page": "{offre}",
+  "haut": "<div class=\"card\" style=\"display:grid;gap:12px;margin:0 0 12px\"><p style=\"margin:0\"><b>Votre entreprise n'est pas sur vos offres.</b></p><a class=\"btn primary\" href=\"#\">Ajouter mon entreprise</a></div>",
+  "remplacer": [
+   [
+    "#totaux > div.r:last-of-type",
+    "<div class=\"r\"><span>Entreprise non définie, pas de TVA</span><a class=\"lien plus\" href=\"#\">+ TVA</a></div>"
+   ],
+   [
+    "#total-fixe",
+    "<div class=\"totalbar\" id=\"total-fixe\"><span>Total</span><b>CHF 2’692.00</b></div>"
+   ],
+   [
+    "[data-total-bouton]",
+    "<small>CHF 2’692.00</small>"
+   ]
+  ]
+ },
+ "o3": {
+  "page": "{offre}",
+  "plein": false,
+  "haut": "<div class=\"card\" style=\"display:grid;gap:12px;margin:0 0 12px\"><p style=\"margin:0\"><b>Votre entreprise n'est pas sur vos offres.</b></p><a class=\"btn primary\" href=\"#\">Ajouter mon entreprise</a></div>",
+  "fin": "<link rel=\"stylesheet\" href=\"/css/avertissement-envoi.css\"><div class=\"avertissement-envoi\"><div class=\"avertissement-carte\" role=\"dialog\" aria-modal=\"true\"><h2>TVA de l'entreprise</h2><div class=\"puces deux\"><label class=\"puce\"><input type=\"radio\" name=\"tva_o\" value=\"0\">Non assujetti</label><label class=\"puce\"><input type=\"radio\" name=\"tva_o\" value=\"810\">8,1 %</label><label class=\"puce\"><input type=\"radio\" name=\"tva_o\" value=\"260\">2,6 %</label><label class=\"puce\"><input type=\"radio\" name=\"tva_o\" value=\"380\">3,8 %</label></div><button class=\"btn primary\" type=\"button\">Enregistrer</button></div></div>",
+  "remplacer": [
+   [
+    "#totaux > div.r:last-of-type",
+    "<div class=\"r\"><span>Entreprise non définie, pas de TVA</span><a class=\"lien plus\" href=\"#\">+ TVA</a></div>"
+   ],
+   [
+    "#total-fixe",
+    "<div class=\"totalbar\" id=\"total-fixe\"><span>Total</span><b>CHF 2’692.00</b></div>"
+   ],
+   [
+    "[data-total-bouton]",
+    "<small>CHF 2’692.00</small>"
+   ]
+  ]
+ },
+ "l1": {
+  "page": "/bienvenue/logo",
+  "retirer": [
+   ".passer-guide"
+  ],
+  "remplacer": [
+   [
+    ".progression",
+    "<div class=\"progression\" aria-hidden=\"true\"><i class=\"fait\"></i><i class=\"fait\"></i><i class=\"fait\"></i><i></i><i></i></div>"
+   ],
+   [
+    "main > p.muted.petit",
+    "<p class=\"muted petit\">Étape 3 sur 5</p>"
+   ]
+  ],
+  "barre": "<a class=\"btn\" href=\"#\">Plus tard</a><button class=\"btn primary\" type=\"button\">Suivant</button>"
+ },
+ "m1": {
+  "page": "/bienvenue/marque",
+  "attente": 600,
+  "retirer": [
+   ".passer-guide"
+  ],
+  "remplacer": [
+   [
+    ".progression",
+    "<div class=\"progression\" aria-hidden=\"true\"><i class=\"fait\"></i><i class=\"fait\"></i><i class=\"fait\"></i><i class=\"fait\"></i><i></i></div>"
+   ],
+   [
+    "main > p.muted.petit",
+    "<p class=\"muted petit\">Étape 4 sur 5</p>"
+   ]
+  ],
+  "barre": "<a class=\"btn\" href=\"#\">Plus tard</a><button class=\"btn primary\" type=\"button\">Suivant</button>"
+ },
+ "f1": {
+  "main": "<div class=\"progression\" aria-hidden=\"true\"><i class=\"fait\"></i><i class=\"fait\"></i><i class=\"fait\"></i><i class=\"fait\"></i><i class=\"fait\"></i></div><p class=\"muted petit\">Étape 5 sur 5</p><h2 class=\"etape-titre\">Votre catalogue</h2><p class=\"etape-sous\">Vos anciennes offres en PDF : Dicta y lit vos produits et vos prix.</p><div class=\"card\" style=\"display:grid;gap:12px\"><a class=\"btn primary\" href=\"#\">Importer mes anciennes offres</a><p class=\"muted petit\" style=\"margin:0\">Plus tard : menu Plus, « Importer d'anciennes offres ».</p></div>",
+  "barre": "<button class=\"btn\" type=\"button\">Terminer</button>"
+ },
+ "a1": {
+  "page": "{offre}/apercu",
+  "attente": 2500,
+  "plein": false,
+  "fin": "<link rel=\"stylesheet\" href=\"/css/avertissement-envoi.css\"><div class=\"avertissement-envoi\"><div class=\"avertissement-carte\" role=\"alertdialog\" aria-modal=\"true\"><h2>Votre entreprise d'abord</h2><p>Ajoutez le nom, l'adresse et la TVA de votre entreprise, puis envoyez.</p><a class=\"btn primary\" href=\"#\">Ajouter mon entreprise</a><button class=\"btn\" type=\"button\">Revenir à l'aperçu</button></div></div>"
+ }
+}

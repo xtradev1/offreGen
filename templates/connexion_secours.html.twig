@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+{% set sans_menu = true %}
+{# Second facteur, écran e4 de la maquette. docs/plans/2026-12-02_second-facteur #}
+
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/connexion.css') }}">{% endblock %}
+{% block titre %}Code de secours · {{ nom_application }}{% endblock %}
+{% block entete %}Code de secours{% endblock %}
+
+{% block contenu %}
+  <picture><source srcset="{{ fichier('/img/dicta-logo-sombre.svg') }}" media="(prefers-color-scheme: dark)"><img class="accueil-marque" src="{{ fichier('/img/dicta-logo-clair.svg') }}" alt="" width="177" height="64"></picture>
+  {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
+  <p>Tapez un de vos 10 codes de secours. Il ne servira qu'une fois.</p>
+  <form id="secours-2fa" method="post" action="/connexion/secours">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    <div class="champ">
+      <label for="code">Code de secours</label>
+      <input id="code" name="code" class="code-2fa secours" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXXX-XXXXX" required autofocus{% if erreur %} aria-invalid="true"{% endif %}>
+    </div>
+  </form>
+  <p class="muted">Après l'entrée, pensez à changer de téléphone ou à refaire vos codes dans «&nbsp;Sécurité&nbsp;».</p>
+  <p><a class="lien" href="/connexion/code">Revenir au code de l'application</a></p>
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar"><button class="btn primary" type="submit" form="secours-2fa">Valider</button></div>
+{% endblock %}

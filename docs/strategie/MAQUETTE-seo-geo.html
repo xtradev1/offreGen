@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Maquette : référencement de Dicta, ce qui change</title>
+<style>
+:root { --ink: #23272d; --doux: #4a5058; --bg: #f4f1ea; --surface: #fffdf8; --line: #d9d2c3; --accent: #9b3d1c; --ok: #1f6b3a; --okbg: #e3f1e6; --avant: #8a2f2f;
+  --mk-ink: var(--ink); --mk-bg: var(--bg); --mk-surface: var(--surface); --mk-line: var(--line); --mk-accent: var(--accent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #ece7dc; --doux: #b9b3a6; --bg: #1b1d21; --surface: #25282e; --line: #3c4048; --accent: #f0a585; --ok: #8fd6a4; --okbg: #1e3326; --avant: #f0a0a0; } }
+:root[data-theme="dark"] { --ink: #ece7dc; --doux: #b9b3a6; --bg: #1b1d21; --surface: #25282e; --line: #3c4048; --accent: #f0a585; --ok: #8fd6a4; --okbg: #1e3326; --avant: #f0a0a0; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 20px 18px 80px; }
+h1 { font-size: 30px; line-height: 1.2; margin: 14px 0 8px; }
+h2 { font-size: 24px; line-height: 1.25; margin: 56px 0 6px; padding-top: 14px; border-top: 2px solid var(--ink); scroll-margin-top: 110px; }
+h3 { font-size: 18px; margin: 30px 0 6px; }
+p { margin: 8px 0; }
+.chapo { color: var(--doux); max-width: 70ch; }
+code, .mono { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: .92em; overflow-wrap: anywhere; }
+.etiq { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; margin-bottom: 6px; }
+.etiq.avant { color: var(--avant); }
+.etiq.apres { color: var(--ok); }
+figure { margin: 0; min-width: 0; }
+figcaption { color: var(--doux); }
+
+/* Réglé */
+.regle { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 8px; }
+.regle li { background: var(--okbg); border: 1px solid var(--ok); border-radius: 10px; padding: 9px 14px; }
+.regle b { color: var(--ok); }
+
+/* Résultat de moteur de recherche (image d'un produit tiers : couleurs fixes) */
+.serp { background: #fff; color: #202124; border: 1px solid #dadce0; border-radius: 12px; padding: 16px 18px; font-family: Arial, Helvetica, sans-serif; }
+.serp-site { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.3; color: #202124; }
+.serp-ico { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #c4552d; color: #fff; font-weight: 700; display: grid; place-items: center; }
+.serp-ico.vide { background: #e8eaed; color: #5f6368; }
+.serp-site span span { display: block; color: #4d5156; font-size: 12px; overflow-wrap: anywhere; }
+.serp-t { color: #1a0dab; font-size: 20px; line-height: 1.3; margin: 8px 0 4px; }
+.serp-d { color: #4d5156; font-size: 14px; line-height: 1.5; margin: 0; }
+.compte { display: block; font-size: 13px; color: var(--doux); margin-top: 6px; }
+
+/* Message de téléphone (image d'un produit tiers) */
+.fil { background: #efeae2; border-radius: 12px; padding: 18px 14px; font-family: Arial, Helvetica, sans-serif; }
+.bulle { background: #d9fdd3; color: #111b21; border-radius: 10px; padding: 6px; max-width: 340px; margin-left: auto; font-size: 14.5px; line-height: 1.35; box-shadow: 0 1px 1px rgba(0,0,0,.15); }
+.bulle .lien { color: #027eb5; text-decoration: underline; padding: 4px 6px 0; display: block; overflow-wrap: anywhere; }
+.bulle .heure { display: block; text-align: right; font-size: 11px; color: #667781; padding: 0 6px 2px; }
+.carte { background: #c9efc3; border-radius: 8px; overflow: hidden; }
+.carte-img { aspect-ratio: 1200 / 630; background: #f4f1ea; color: #23272d; padding: 7% 8%; display: flex; flex-direction: column; justify-content: center; gap: 6%; border-bottom: 4px solid #c4552d; }
+.carte-img .logo { font-weight: 800; font-size: 20px; color: #9b3d1c; letter-spacing: .01em; }
+.carte-img .dit { font-weight: 800; font-size: 19px; line-height: 1.2; }
+.carte-img .bas { font-size: 12px; color: #4a5058; }
+.carte-t { font-weight: 700; padding: 8px 10px 0; }
+.carte-d { padding: 2px 10px 0; color: #3b4a54; font-size: 13px; }
+.carte-h { padding: 2px 10px 8px; color: #667781; font-size: 12px; }
+
+/* Barre d'adresse et vue du robot */
+.adr { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; margin: 8px 0; }
+.adr::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--doux); }
+.robot { background: #16181c; color: #e6e1d6; border-radius: 12px; padding: 14px 16px; font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.robot .r-e { color: #9aa3ad; }
+.robot p { margin: 0 0 6px; }
+.robot mark { background: #5a3a10; color: #ffe2b0; padding: 0 3px; border-radius: 3px; }
+
+/* Liste des pages par métier */
+.metiers { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.metiers li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+.metiers .m-a { display: block; color: var(--ok); font-size: 13px; }
+.metiers .m-t { display: block; font-weight: 700; margin: 3px 0; }
+.metiers .m-d { display: block; font-size: 14.5px; color: var(--doux); }
+.metiers li.hors { border-style: dashed; }
+.metiers li.hors .m-a { color: var(--doux); }
+
+/* Morceaux de la page A */
+.site { background: #f4f1ea; color: #23272d; border: 1px solid #d9d2c3; border-radius: 12px; padding: 16px; font-size: 15.5px; line-height: 1.45; }
+.site .s-h1 { font-weight: 800; font-size: 22px; line-height: 1.2; margin: 0 0 8px; }
+.site .s-sur { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #9b3d1c; margin: 0 0 6px; }
+.site p { margin: 0 0 8px; }
+.site mark { background: #ffe2b0; color: #23272d; padding: 0 3px; border-radius: 3px; }
+.puces { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.puces li { background: #fffdf8; border: 1px solid #23272d; border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.puces small { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #1f6b3a; }
+.faq { margin: 0; padding: 0; list-style: none; }
+.faq li { border-bottom: 1px solid #d9d2c3; padding: 7px 0; }
+.faq li.neuve { background: #ffe9c7; border: 2px solid #9b3d1c; border-radius: 8px; padding: 9px 11px; margin: 6px 0; }
+.faq .q { font-weight: 700; display: block; }
+.pied { font-size: 13.5px; color: #4a5058; }
+.pied a { color: #23272d; }
+
+/* Page de faits et page de fond */
+.page { background: #fffdf8; color: #23272d; border: 1px solid #d9d2c3; border-radius: 12px; padding: 20px 22px; max-width: 720px; }
+.page h4 { font-size: 22px; line-height: 1.2; margin: 0 0 4px; }
+.page .maj { font-size: 13px; color: #4a5058; margin: 0 0 12px; }
+.page dl { margin: 0; }
+.page dt { font-weight: 700; margin-top: 12px; }
+.page dd { margin: 2px 0 0; }
+.page h5 { font-size: 16.5px; margin: 16px 0 4px; }
+.page .court { background: #f4f1ea; border-left: 4px solid #c4552d; padding: 10px 12px; margin: 10px 0; }
+.page .sign { font-size: 13.5px; color: #4a5058; border-top: 1px solid #d9d2c3; margin-top: 16px; padding-top: 10px; }
+.fond { margin: 12px 0; padding: 0 0 0 22px; }
+.fond li { margin: 6px 0; }
+.fond small { display: block; color: var(--doux); font-size: 14px; }
+pre.fichier { background: #16181c; color: #e6e1d6; border-radius: 12px; padding: 14px 16px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0; }
+
+/* Choix */
+.choix { background: var(--surface); border: 2px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin: 14px 0 26px; }
+.choix-q { font-weight: 700; margin: 0 0 8px; }
+.choix-q b { display: inline-block; background: var(--accent); color: var(--bg); border-radius: 6px; padding: 0 7px; margin-right: 6px; font-size: 14px; }
+.choix-b { display: grid; gap: 7px; }
+.choix-b button { font: inherit; text-align: left; background: var(--bg); color: var(--ink); border: 1.5px solid var(--line); border-radius: 9px; padding: 8px 12px; cursor: pointer; }
+.choix-b button:hover, .choix-b button:focus-visible { border-color: var(--accent); }
+.choix-b button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.choix-b button b { margin-right: 6px; }
+.choix-b .rec { font-size: 13px; opacity: .8; }
+.choix textarea, #recap { width: 100%; font: inherit; font-size: 15px; margin-top: 8px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); min-height: 44px; resize: vertical; }
+#recap { min-height: 260px; font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; }
+.bouton { font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); border: 0; border-radius: 9px; padding: 10px 18px; cursor: pointer; }
+.note { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--surface); margin: 12px 0; }
+.note ul { margin: 6px 0; padding-left: 20px; }
+@media (max-width: 760px) { h1 { font-size: 25px; } h2 { font-size: 21px; scroll-margin-top: 150px; } main { padding: 14px 12px 70px; } }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<nav id="mk-toc"></nav>
+
+<h1>Référencement de Dicta : ce qui change</h1>
+<p class="chapo">Planche du 3 décembre 2026. À gauche l'état d'aujourd'hui, à droite la proposition. Chaque proposition encore ouverte a ses boutons juste dessous. Quand tu touches une variante, l'aperçu se met à jour. Le plan complet : <span class="mono">docs/strategie/seo-geo-2026-12-03.md</span>.</p>
+
+<h2 id="regle" data-toc="Réglé">Réglé par tes réponses du 3 décembre</h2>
+<ul class="regle">
+  <li><b>Hôte.</b> <code>dicta.ch</code>. <code>www.dicta.ch</code> redirige vers lui.</li>
+  <li><b>Adresse des métiers.</b> <code>/metiers/peintre</code>, avec une page <code>/metiers</code> qui les liste.</li>
+  <li><b>Le mot « devis ».</b> Oui : dans le titre, la description et une question.</li>
+  <li><b>Informatique, conseil, marketing.</b> Indexés au lancement.</li>
+  <li><b>Robots des IA.</b> Autorisés sur le site public, robots d'entraînement compris.</li>
+  <li><b>Page de comparaison avec les concurrents.</b> Non.</li>
+  <li><b>Tâches Origin.</b> Aucune. Le travail reste sous la tâche générale.</li>
+</ul>
+
+<h2 id="google" data-toc="Google">Dans Google : le résultat de l'accueil</h2>
+<p class="chapo">Le titre et la description sont les deux premières lignes qu'un moteur lit, et les seules que le chercheur voit avant de cliquer.</p>
+<div class="mk-compare" data-mode="both">
+  <figure>
+    <span class="etiq avant">Avant</span>
+    <div class="serp">
+      <div class="serp-site"><span class="serp-ico vide">D</span><span>dicta.ch<span>https://dicta.ch</span></span></div>
+      <p class="serp-t">Dicta, vos offres dictées</p>
+      <p class="serp-d">5 offres gratuites, puis Solo dès 39 francs par mois. Voir les tarifs. Du chantier à la signature. Faites le compte. Tarifs. Questions. Contact. Se connecter. Dicter ma première offre ...</p>
+    </div>
+    <figcaption>Simulation : la page A sans description. Le moteur compose l'extrait avec le haut de la page, soit le bandeau et le menu. Aujourd'hui la page porte <code>noindex</code> : elle n'a aucun résultat.</figcaption>
+  </figure>
+  <figure>
+    <span class="etiq apres">Après</span>
+    <div class="serp">
+      <div class="serp-site"><span class="serp-ico">D</span><span>Dicta<span>https://dicta.ch</span></span></div>
+      <p class="serp-t"><span data-pour="g-titre" data-variante="A">Dicta : offres et devis dictés pour les artisans, en Suisse</span><span data-pour="g-titre" data-variante="B" hidden>Devis dicté sur le chantier : Dicta, pour les artisans suisses</span></p>
+      <p class="serp-d"><span data-pour="g-desc" data-variante="A" hidden>Dictez votre visite sur le téléphone. Dicta rédige l'offre avec vos prix, puis la QR-facture. Voix et IA hébergées en Suisse. 5 offres gratuites.</span><span data-pour="g-desc" data-variante="B">Application suisse pour artisans : dictez la visite de chantier, Dicta rédige le devis avec vos prix. PDF à votre en-tête, QR-facture, 5 offres gratuites.</span><span data-pour="g-desc" data-variante="C" hidden>Logiciel de devis à la voix pour peintres, carreleurs, menuisiers, jardiniers. Vos prix, votre en-tête, la QR-facture. IA hébergée en Suisse.</span></p>
+    </div>
+    <figcaption>Titre : <span data-compte="g-titre"></span> (le moteur en montre environ 60). Description : <span data-compte="g-desc"></span> (environ 155).</figcaption>
+  </figure>
+</div>
+
+<div class="choix" data-id="G1" data-titre="Titre de l'accueil" data-voir="g-titre">
+  <p class="choix-q"><b>G1</b>Le titre de l'accueil</p>
+  <div class="choix-b">
+    <button type="button" data-v="A"><b>A</b>Dicta : offres et devis dictés pour les artisans, en Suisse <span class="rec">(recommandé : le nom d'abord, tes deux mots, la cible, le pays)</span></button>
+    <button type="button" data-v="B"><b>B</b>Devis dicté sur le chantier : Dicta, pour les artisans suisses</button>
+  </div>
+  <textarea placeholder="Commentaire ou autre formulation" aria-label="Commentaire sur G1"></textarea>
+</div>
+
+<div class="choix" data-id="G2" data-titre="Description de l'accueil" data-voir="g-desc">
+  <p class="choix-q"><b>G2</b>La description de l'accueil</p>
+  <div class="choix-b">
+    <button type="button" data-v="A"><b>A</b>Dictez votre visite sur le téléphone. Dicta rédige l'offre avec vos prix, puis la QR-facture. Voix et IA hébergées en Suisse. 5 offres gratuites.</button>
+    <button type="button" data-v="B"><b>B</b>Application suisse pour artisans : dictez la visite de chantier, Dicta rédige le devis avec vos prix. PDF à votre en-tête, QR-facture, 5 offres gratuites. <span class="rec">(recommandé : « application », « artisans », « devis » et « suisse » y sont)</span></button>
+    <button type="button" data-v="C"><b>C</b>Logiciel de devis à la voix pour peintres, carreleurs, menuisiers, jardiniers. Vos prix, votre en-tête, la QR-facture. IA hébergée en Suisse.</button>
+  </div>
+  <textarea placeholder="Commentaire ou autre formulation" aria-label="Commentaire sur G2"></textarea>
+</div>
+
+<h2 id="partage" data-toc="Partage">Le lien collé dans un message</h2>
+<p class="chapo">Un artisan qui recommande Dicta colle le lien dans WhatsApp. Le titre et la description servent une seconde fois ici, avec une image.</p>
+<div class="mk-compare" data-mode="both">
+  <figure>
+    <span class="etiq avant">Avant</span>
+    <div class="fil"><div class="bulle"><span class="lien">https://dicta.ch</span><span class="heure">16:42</span></div></div>
+    <figcaption>Aucune balise de partage : le lien s'affiche nu.</figcaption>
+  </figure>
+  <figure>
+    <span class="etiq apres">Après</span>
+    <div class="fil"><div class="bulle">
+      <div class="carte">
+        <div class="carte-img"><span class="logo">Dicta</span><span class="dit">Dictez votre visite de chantier. Dicta rédige l'offre pour vous.</span><span class="bas">Application suisse pour artisans</span></div>
+        <div class="carte-t"><span data-pour="g-titre" data-variante="A">Dicta : offres et devis dictés pour les artisans, en Suisse</span><span data-pour="g-titre" data-variante="B" hidden>Devis dicté sur le chantier : Dicta, pour les artisans suisses</span></div>
+        <div class="carte-d"><span data-pour="g-desc" data-variante="A" hidden>Dictez votre visite sur le téléphone. Dicta rédige l'offre avec vos prix, puis la QR-facture. Voix et IA hébergées en Suisse. 5 offres gratuites.</span><span data-pour="g-desc" data-variante="B">Application suisse pour artisans : dictez la visite de chantier, Dicta rédige le devis avec vos prix. PDF à votre en-tête, QR-facture, 5 offres gratuites.</span><span data-pour="g-desc" data-variante="C" hidden>Logiciel de devis à la voix pour peintres, carreleurs, menuisiers, jardiniers. Vos prix, votre en-tête, la QR-facture. IA hébergée en Suisse.</span></div>
+        <div class="carte-h">dicta.ch</div>
+      </div>
+      <span class="lien">https://dicta.ch</span><span class="heure">16:42</span>
+    </div></div>
+    <figcaption>Une image de 1200 sur 630 pixels, qui reprend ta phrase du haut de page. Esquisse : l'image réelle se dessine avec la page.</figcaption>
+  </figure>
+</div>
+<div class="choix" data-id="P1" data-titre="Image de partage">
+  <p class="choix-q"><b>P1</b>L'image de partage reprend la phrase du haut de page</p>
+  <div class="choix-b">
+    <button type="button" data-v="Valider"><b>Valider</b></button>
+    <button type="button" data-v="Pas valider"><b>Pas valider</b></button>
+  </div>
+  <textarea placeholder="Commentaire" aria-label="Commentaire sur P1"></textarea>
+</div>
+
+<h2 id="metiers" data-toc="Métiers">Une adresse par métier</h2>
+<p class="chapo">Exemple du carreleur. Les robots de ChatGPT, de Claude et de Perplexity lisent la page telle que le serveur l'envoie, sans lancer le JavaScript.</p>
+<div class="mk-compare" data-mode="both">
+  <figure>
+    <span class="etiq avant">Avant</span>
+    <div class="adr mono">dicta.ch/?metier=carreleur</div>
+    <div class="robot">
+      <p class="r-e">Ce que lit un robot sans JavaScript</p>
+      <p>titre : Dicta</p>
+      <p>Dictez votre visite de chantier. Dicta rédige l'offre pour vous.</p>
+      <p>Vous dites : <mark>Salon. Trois murs de dix mètres carrés. Rebouchage et ponçage, puis peinture deux couches à vingt-six francs.</mark></p>
+      <p><mark>Peinture des murs, 2 couches</mark> 30 m² × 28.00</p>
+    </div>
+    <figcaption>Le métier se règle dans le navigateur. Le robot reçoit le texte du peintre, à chacune des treize adresses.</figcaption>
+  </figure>
+  <figure>
+    <span class="etiq apres">Après</span>
+    <div class="adr mono">dicta.ch/metiers/carreleur</div>
+    <div class="robot">
+      <p class="r-e">Ce que lit un robot sans JavaScript</p>
+      <p>titre : <mark>Devis de carrelage dicté, pour les carreleurs | Dicta</mark></p>
+      <p><span data-pour="m-h1" data-variante="A"><mark>Pour les carreleurs.</mark> Dictez votre visite de chantier. Dicta rédige l'offre pour vous.</span><span data-pour="m-h1" data-variante="B" hidden>Dictez votre visite de chantier. Dicta rédige votre <mark>offre de carreleur</mark>.</span></p>
+      <p>Vous dites : <mark>Salle de bains. On dépose l'ancien carrelage, deux mètres sur trois. Étanchéité, puis le carrelage au sol, pose seule, à quatre-vingts francs.</mark></p>
+      <p>2 × 3 m = <mark>6 m²</mark></p>
+      <p>Vos prix de départ : <mark>Carrelage de sol, pose seule, 85 francs le m²</mark></p>
+      <p>Vos mots : <mark>catelles, natte, piquer, faïence, grand format</mark></p>
+    </div>
+    <figcaption>Le serveur envoie le texte du carreleur. L'ancienne adresse <code>?metier=carreleur</code> redirige vers la nouvelle. Les prix de départ et les mots viennent de la section « Dicta connaît votre métier », qui reste sur ces pages.</figcaption>
+  </figure>
+</div>
+<div class="choix" data-id="M1" data-titre="Grand titre des pages par métier" data-voir="m-h1">
+  <p class="choix-q"><b>M1</b>Le grand titre des pages par métier</p>
+  <div class="choix-b">
+    <button type="button" data-v="A"><b>A</b>Ta phrase reste telle quelle, précédée d'une ligne « Pour les carreleurs. » <span class="rec">(recommandé : une seule règle pour les treize métiers ; « offre de carreleur » peut se lire comme une offre d'emploi)</span></button>
+    <button type="button" data-v="B"><b>B</b>Le métier entre dans ta phrase : « Dicta rédige votre offre de carreleur. »</button>
+  </div>
+  <textarea placeholder="Commentaire" aria-label="Commentaire sur M1"></textarea>
+</div>
+
+<h3>Les treize pages, leur adresse, leur titre et leur description</h3>
+<p class="chapo">Chaque description part de la dictée d'exemple du métier, déjà dans la maquette : c'est ce qui rend les treize pages différentes aux yeux d'un moteur.</p>
+<ul class="metiers">
+  <li><span class="m-a mono">/metiers/peintre</span><span class="m-t">Devis de peinture dicté, pour les peintres | Dicta</span><span class="m-d">Dites « trois murs de dix mètres carrés, deux couches » : Dicta calcule 30 m² et rédige l'offre avec vos prix. Logiciel suisse, 5 offres gratuites.</span></li>
+  <li><span class="m-a mono">/metiers/platrier</span><span class="m-t">Devis de plâtrerie dicté, pour les plâtriers | Dicta</span><span class="m-d">Dites « faux plafond, trois mètres sur quatre » : Dicta calcule 12 m² et rédige l'offre avec vos prix. Logiciel suisse, 5 offres gratuites.</span></li>
+  <li><span class="m-a mono">/metiers/carreleur</span><span class="m-t">Devis de carrelage dicté, pour les carreleurs | Dicta</span><span class="m-d">Dites « on dépose l'ancien carrelage, deux mètres sur trois » : Dicta calcule 6 m² et rédige l'offre avec vos prix. Logiciel suisse, 5 offres gratuites.</span></li>
+  <li><span class="m-a mono">/metiers/macon</span><span class="m-t">Devis de maçonnerie dicté, pour les maçons | Dicta</span><span class="m-d">Dites « on démolit la cloison, trois mètres sur trois » : Dicta calcule 9 m² et rédige l'offre avec vos prix. Logiciel suisse, 5 offres gratuites.</span></li>
+  <li><span class="m-a mono">/metiers/sanitaire</span><span class="m-t">Devis d'installation sanitaire dicté | Dicta</span><span class="m-d">Dites « un WC suspendu avec le bâti, deux mitigeurs » : Dicta rédige l'offre avec vos prix, puis la QR-facture. Logiciel suisse, 5 offres gratuites.</span></li>
+  <li><span class="m-a mono">/metiers/menuisier</span><span class="m-t">Devis de menuiserie dicté, pour les menuisiers | Dicta</span><span class="m-d">Dites « trois portes intérieures complètes, posées » : Dicta rédige l'offre avec vos prix, puis la QR-facture. Logiciel suisse, 5 offres gratuites.</span></li>
+  <li><span class="m-a mono">/metiers/poseur-de-sols</span><span class="m-t">Devis de parquet et de sols dicté, pour les poseurs | Dicta</span><span class="m-d">Dites « on enlève la moquette, quatre mètres sur quatre » : Dicta calcule 16 m² et rédige l'offre avec vos prix. Logiciel suisse, 5 offres gratuites.</span></li>
+  <li><span class="m-a mono">/metiers/jardinier</span><span class="m-t">Devis de jardinage et de paysagisme dicté | Dicta</span><span class="m-d">Dites « deux haies de dix-neuf mètres à tailler » : Dicta calcule 38 m et rédige l'offre avec vos prix. Logiciel suisse, 5 offres gratuites.</span></li>
+  <li><span class="m-a mono">/metiers/informaticien</span><span class="m-t">Devis informatique dicté, pour les informaticiens | Dicta</span><span class="m-d">Dites « trois postes de travail à installer, la messagerie à migrer » : Dicta rédige l'offre avec vos tarifs. Logiciel suisse, 5 offres gratuites.</span></li>
+  <li><span class="m-a mono">/metiers/consultant</span><span class="m-t">Offre de conseil dictée, pour les consultants | Dicta</span><span class="m-d">Dites « un entretien de cadrage, puis trois demi-journées de conseil » : Dicta rédige l'offre avec vos tarifs. Logiciel suisse, 5 offres gratuites.</span></li>
+  <li><span class="m-a mono">/metiers/marketing</span><span class="m-t">Devis de communication dicté, pour les indépendants | Dicta</span><span class="m-d">Dites « un logo, un flyer, les réseaux sociaux pendant trois mois » : Dicta rédige l'offre avec vos tarifs. Logiciel suisse, 5 offres gratuites.</span></li>
+  <li class="hors"><span class="m-a mono">/metiers/artisan</span><span class="m-t">« Autre métier »</span><span class="m-d">Note de la planche : catalogue général. Le titre et la description s'écrivent si tu choisis B en M2.</span></li>
+  <li class="hors"><span class="m-a mono">/metiers/service</span><span class="m-t">« Autre prestation »</span><span class="m-d">Note de la planche : catalogue général. Le titre et la description s'écrivent si tu choisis B en M2.</span></li>
+</ul>
+<div class="choix" data-id="M0" data-titre="Titres et descriptions des onze métiers">
+  <p class="choix-q"><b>M0</b>Les titres et les descriptions des onze métiers, sur ce modèle</p>
+  <div class="choix-b">
+    <button type="button" data-v="A"><b>A</b>Valider avec « dicté » : « Devis de peinture dicté, pour les peintres ». <span class="rec">(recommandé : ton mot, celui de « vos offres dictées »)</span></button>
+    <button type="button" data-v="B"><b>B</b>Valider avec « à la voix » : « Devis de peinture à la voix, pour les peintres ». <span class="rec">(avis du relecteur : un artisan ne dit pas qu'un devis est « dicté » ; deux titres à raccourcir)</span></button>
+    <button type="button" data-v="Pas valider"><b>Pas valider</b></button>
+  </div>
+  <textarea placeholder="Commentaire : un métier à reprendre, un mot à changer" aria-label="Commentaire sur M0"></textarea>
+</div>
+<div class="choix" data-id="M2" data-titre="Pages « Autre métier » et « Autre prestation »">
+  <p class="choix-q"><b>M2</b>« Autre métier » et « Autre prestation » : dans Google ou non ?</p>
+  <div class="choix-b">
+    <button type="button" data-v="A"><b>A</b>Hors de l'index : les pages existent pour le visiteur, les moteurs les ignorent. <span class="rec">(recommandé : leur texte est général, elles feraient concurrence à l'accueil sur « artisans »)</span></button>
+    <button type="button" data-v="B"><b>B</b>Indexées comme les onze autres : tu as dit « on indexe tout ».</button>
+  </div>
+  <textarea placeholder="Commentaire" aria-label="Commentaire sur M2"></textarea>
+</div>
+
+<h2 id="page-a" data-toc="Page A">Sur la page A : quatre retouches</h2>
+
+<h3>1. Le choix du métier devient une suite de liens</h3>
+<div class="mk-compare" data-mode="both">
+  <figure>
+    <span class="etiq avant">Avant</span>
+    <div class="site"><p><b>Choisissez votre métier</b></p>
+      <ul class="puces"><li>Peintre</li><li>Plâtrier</li><li>Carreleur</li><li>Maçon</li><li>Sanitaire</li><li>Menuisier</li></ul></div>
+    <figcaption>Des boutons : la page se transforme sur place. Un robot ne clique pas, il ne voit aucune autre page.</figcaption>
+  </figure>
+  <figure>
+    <span class="etiq apres">Après</span>
+    <div class="site"><p><b>Choisissez votre métier</b></p>
+      <ul class="puces"><li>Peintre<small>/metiers/peintre</small></li><li>Plâtrier<small>/metiers/platrier</small></li><li>Carreleur<small>/metiers/carreleur</small></li><li>Maçon<small>/metiers/macon</small></li><li>Sanitaire<small>/metiers/sanitaire</small></li><li>Menuisier<small>/metiers/menuisier</small></li></ul></div>
+    <figcaption>Même apparence. Chaque métier est un lien : le visiteur arrive sur la page du métier, et l'adresse change, comme tu l'as demandé le 2 décembre. Les adresses en vert ne s'affichent pas, elles montrent où mène chaque lien.</figcaption>
+  </figure>
+</div>
+<p class="note">Réglé : c'est la suite directe de ta décision « une adresse par métier ». Aucun bouton ici.</p>
+
+<h3>2. Le pied de page nomme les métiers</h3>
+<div class="mk-compare" data-mode="both">
+  <figure>
+    <span class="etiq avant">Avant</span>
+    <div class="site pied"><p>Dicta est développée à Delémont par Xavier Freléchoz, XtraDev.</p><p><a href="#page-a">Mentions légales</a> · <a href="#page-a">Protection des données</a> · <a href="#page-a">Conditions</a> · <a href="#page-a">Se connecter</a></p></div>
+    <figcaption>Quatre liens, tous vers le juridique et la connexion.</figcaption>
+  </figure>
+  <figure>
+    <span class="etiq apres">Après</span>
+    <div class="site pied"><p>Dicta est développée à Delémont par Xavier Freléchoz, XtraDev.</p>
+      <p><mark>Dicta pour les <a href="#metiers">peintres</a> · <a href="#metiers">plâtriers</a> · <a href="#metiers">carreleurs</a> · <a href="#metiers">maçons</a> · <a href="#metiers">installateurs sanitaires</a> · <a href="#metiers">menuisiers</a> · <a href="#metiers">poseurs de sols</a> · <a href="#metiers">jardiniers</a> · <a href="#metiers">informaticiens</a> · <a href="#metiers">consultants</a> · <a href="#metiers">indépendants du marketing</a></mark></p>
+      <p><mark><a href="#bref">Dicta en bref</a></mark> · <a href="#page-a">Mentions légales</a> · <a href="#page-a">Protection des données</a> · <a href="#page-a">Conditions</a> · <a href="#page-a">Se connecter</a></p></div>
+    <figcaption>Une ligne de plus sur chaque page du site : chaque page par métier reçoit un lien de toutes les autres.</figcaption>
+  </figure>
+</div>
+<div class="choix" data-id="A1" data-titre="Pied de page avec les métiers">
+  <p class="choix-q"><b>A1</b>La ligne des métiers dans le pied de page</p>
+  <div class="choix-b">
+    <button type="button" data-v="Valider"><b>Valider</b></button>
+    <button type="button" data-v="Pas valider"><b>Pas valider</b></button>
+  </div>
+  <textarea placeholder="Commentaire" aria-label="Commentaire sur A1"></textarea>
+</div>
+
+<h3>3. Une question de plus : offre ou devis</h3>
+<div class="mk-compare" data-mode="both">
+  <figure>
+    <span class="etiq avant">Avant</span>
+    <div class="site"><p><b>Vos questions, avant de commencer.</b></p>
+      <ul class="faq"><li><span class="q">Dicta met-il mes prix ?</span></li><li><span class="q">Et si Dicta comprend mal ?</span></li><li><span class="q">Faut-il un ordinateur ?</span></li><li><span class="q">Où vont ma voix et mes offres ?</span></li><li><span class="q">Et la facture ?</span></li></ul></div>
+    <figcaption>Huit questions (cinq montrées). Le mot « devis » : 0 fois sur toute la page, « offre » : 81 fois.</figcaption>
+  </figure>
+  <figure>
+    <span class="etiq apres">Après</span>
+    <div class="site"><p><b>Vos questions, avant de commencer.</b></p>
+      <ul class="faq"><li><span class="q">Dicta met-il mes prix ?</span></li><li><span class="q">Et si Dicta comprend mal ?</span></li>
+        <li class="neuve"><span data-pour="a-q" data-variante="A"><span class="q">Offre ou devis, c'est pareil ?</span>Oui. En Suisse romande, on dit l'un ou l'autre pour le document chiffré que le client reçoit avant les travaux. Dicta écrit « Offre » en tête du PDF.</span><span data-pour="a-q" data-variante="B" hidden><span class="q">Dicta fait-il aussi les devis ?</span>Oui. Offre et devis désignent le même document : le chiffrage que votre client reçoit avant les travaux. Dicta l'intitule « Offre ».</span></li>
+        <li><span class="q">Faut-il un ordinateur ?</span></li><li><span class="q">Où vont ma voix et mes offres ?</span></li><li><span class="q">Et la facture ?</span></li></ul></div>
+    <figcaption>Une neuvième question, montrée ouverte. Sa place dans la liste se règle avec la page.</figcaption>
+  </figure>
+</div>
+<div class="choix" data-id="A2" data-titre="Question « offre ou devis »" data-voir="a-q">
+  <p class="choix-q"><b>A2</b>La question et sa réponse</p>
+  <div class="choix-b">
+    <button type="button" data-v="A"><b>A</b>Offre ou devis, c'est pareil ? Oui. En Suisse romande, on dit l'un ou l'autre pour le document chiffré que le client reçoit avant les travaux. Dicta écrit « Offre » en tête du PDF. <span class="rec">(recommandé : la question telle qu'on la pose)</span></button>
+    <button type="button" data-v="B"><b>B</b>Dicta fait-il aussi les devis ? Oui. Offre et devis désignent le même document : le chiffrage que votre client reçoit avant les travaux. Dicta l'intitule « Offre ».</button>
+  </div>
+  <textarea placeholder="Commentaire ou autre formulation" aria-label="Commentaire sur A2"></textarea>
+</div>
+
+<h3>4. En option : « devis » dans la phrase sous le grand titre</h3>
+<div class="mk-compare" data-mode="both">
+  <figure>
+    <span class="etiq avant">Avant</span>
+    <div class="site"><p class="s-h1">Dictez votre visite de chantier. Dicta rédige l'offre pour vous.</p><p>Une application pour les artisans du bâtiment. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix.</p></div>
+  </figure>
+  <figure>
+    <span class="etiq apres">Après</span>
+    <div class="site"><p class="s-h1">Dictez votre visite de chantier. Dicta rédige l'offre pour vous.</p><p>Une application <mark>de devis</mark> pour les artisans du bâtiment. Vous parlez pièce par pièce, l'offre arrive chiffrée avec vos prix.</p></div>
+    <figcaption>Deux mots de plus. Tu n'as demandé que la description et la question : celle-ci est en plus, à toi de voir.</figcaption>
+  </figure>
+</div>
+<div class="choix" data-id="A3" data-titre="« de devis » sous le grand titre">
+  <p class="choix-q"><b>A3</b>« Une application de devis pour les artisans du bâtiment »</p>
+  <div class="choix-b">
+    <button type="button" data-v="Oui"><b>Oui</b></button>
+    <button type="button" data-v="Non"><b>Non</b>la phrase reste comme elle est</button>
+  </div>
+  <textarea placeholder="Commentaire" aria-label="Commentaire sur A3"></textarea>
+</div>
+
+<h2 id="robots" data-toc="Robots">Ce que les robots reçoivent</h2>
+<p class="chapo">Réglé par ta réponse : tous les robots lisent le site public. Un seul bloc suffit, il vaut pour Google, Bing et les robots des IA (OAI-SearchBot, GPTBot, ClaudeBot, Claude-SearchBot, PerplexityBot).</p>
+<pre class="fichier">https://dicta.ch/robots.txt
+
+User-agent: *
+Allow: /
+Disallow: /offres
+Disallow: /clients
+Disallow: /reglages
+Disallow: /admin
+Disallow: /d/
+Disallow: /essai
+
+Sitemap: https://dicta.ch/sitemap.xml</pre>
+<pre class="fichier">https://dicta.ch/sitemap.xml (la liste des pages à lire)
+
+https://dicta.ch/
+https://dicta.ch/metiers
+https://dicta.ch/metiers/peintre
+... les autres pages par métier
+https://dicta.ch/dicta-en-bref
+https://dicta.ch/mentions-legales
+https://dicta.ch/protection-des-donnees
+https://dicta.ch/conditions</pre>
+<div class="note">
+  <ul>
+    <li>La liste des chemins fermés se relève dans les routes de l'application au moment du code.</li>
+    <li>Le site de test reste fermé à tous les moteurs : <code>noindex</code> sur tout l'hôte.</li>
+    <li>Aucun fichier <code>llms.txt</code> : aucun effet mesuré, Google dit l'ignorer.</li>
+  </ul>
+</div>
+
+<h2 id="bref" data-toc="En bref">Une page neuve : « Dicta en bref »</h2>
+<p class="chapo">Une page de faits, sans argument de vente. Quand quelqu'un demande à une IA « combien coûte Dicta » ou « où sont hébergées les données », c'est cette page qu'elle recopie. Tous les chiffres viennent de la page A.</p>
+<div class="adr mono">dicta.ch/dicta-en-bref</div>
+<div class="page">
+  <h4>Dicta en bref</h4>
+  <p class="maj">Mis à jour le 3 décembre 2026</p>
+  <dl>
+    <dt>Ce que c'est</dt>
+    <dd>Dicta est une application suisse qui rédige des offres (des devis) à partir d'une dictée. L'artisan décrit sa visite à voix haute sur son téléphone. Dicta calcule les quantités, applique les prix de son catalogue et produit l'offre en PDF.</dd>
+    <dt>Pour qui</dt>
+    <dd>Peintres, plâtriers, carreleurs, maçons, installateurs sanitaires, menuisiers, poseurs de sols, jardiniers et paysagistes. Aussi : informaticiens, consultants, indépendants du marketing.</dd>
+    <dt>Prix</dt>
+    <dd>5 offres gratuites, sans carte bancaire. Solo : 44 francs par mois, ou 468 francs par an (39 francs par mois) ; 20 offres par mois, 1 utilisateur. Équipe : 88 francs par mois, ou 948 francs par an (79 francs par mois) ; 100 offres par mois, 3 utilisateurs. Prix hors TVA. Abonnement au mois sans engagement.</dd>
+    <dt>Ce que Dicta fait</dt>
+    <dd>Dictées jusqu'à 30 minutes. Offre en PDF à l'en-tête de l'entreprise. Rappel des offres sans réponse, avec un message de relance prêt à envoyer. Facture avec QR-facture, créée depuis l'offre acceptée.</dd>
+    <dt>Où tournent la voix et l'IA</dt>
+    <dd>Chez Infomaniak, en Suisse : la transcription de la voix, la rédaction de l'offre et le stockage des données.</dd>
+    <dt>Appareils</dt>
+    <dd>Dicta s'ouvre dans le navigateur du téléphone, sans installation. Dicta marche aussi sur ordinateur.</dd>
+    <dt>Langue</dt>
+    <dd>Français.</dd>
+    <dt>Qui l'édite</dt>
+    <dd>XtraDev, Xavier Freléchoz, à Delémont (Jura, Suisse).</dd>
+  </dl>
+</div>
+<div class="note"><ul><li>Manque une ligne « Ce que Dicta ne fait pas » (comptabilité, planning, stock ?) : elle s'écrit avec toi, je n'invente pas la liste.</li><li>La ligne sur la relance décrit le suivi qui tourne sur le test, recette attendue. Elle sort si le suivi n'est pas en ligne le jour de la publication.</li><li>Les 30 minutes : lues dans le code (<code>DUREE_MAX_SECONDES=1800</code>).</li></ul></div>
+<div class="choix" data-id="B1" data-titre="Page « Dicta en bref »">
+  <p class="choix-q"><b>B1</b>La page « Dicta en bref »</p>
+  <div class="choix-b">
+    <button type="button" data-v="Valider"><b>Valider</b></button>
+    <button type="button" data-v="Pas valider"><b>Pas valider</b></button>
+  </div>
+  <textarea placeholder="Commentaire : un fait faux, une ligne à ajouter" aria-label="Commentaire sur B1"></textarea>
+</div>
+
+<h2 id="fond" data-toc="Fond">Les pages de fond : ce que je veux dire</h2>
+<p>Une page de fond répond à une question que ton futur client tape dans Google ou pose à une IA, avant de connaître Dicta. Elle donne la réponse tout de suite, avec un exemple chiffré, et nomme Dicta à la dernière ligne. La page de vente convainc celui qui est déjà arrivé ; la page de fond fait arriver celui qui cherchait autre chose.</p>
+<p>Cinq pages, une toutes les deux semaines : dix semaines. Je les écris, tu les relis, environ vingt minutes par page. Chaque point de droit est lu sur Fedlex.</p>
+<ol class="fond">
+  <li>Que doit contenir une offre en Suisse ?<small>Pour celui qui tape « modèle d'offre artisan » ou « que mettre dans un devis ».</small></li>
+  <li>Offre ou devis : quelle différence ?<small>L'exemple ci-dessous.</small></li>
+  <li>De l'offre à la QR-facture.<small>Pour celui qui cherche comment facturer après une offre acceptée.</small></li>
+  <li>La TVA sur une offre.<small>8,1 %, et le cas de l'artisan qui n'y est pas assujetti.</small></li>
+  <li>Quand et comment relancer une offre.<small>Avec tes deux études, ArcSite et HomeServe.</small></li>
+</ol>
+<h3>L'exemple : la page 2</h3>
+<div class="adr mono">dicta.ch/guides/offre-ou-devis</div>
+<div class="page">
+  <h4>Offre ou devis : quelle différence ?</h4>
+  <p class="maj">Mis à jour le 3 décembre 2026</p>
+  <div class="court">Dans le métier, les deux mots désignent le même document. Dans le Code des obligations, l'offre vous engage sur votre prix tant que son délai court. Le devis approximatif est une estimation que la facture peut dépasser dans une certaine mesure.</div>
+  <h5>L'offre vous lie</h5>
+  <p>Si vous fixez un délai, vous êtes lié par votre offre jusqu'à la fin de ce délai (art. 3 CO). Vous restez libre si vous l'avez écrit en toutes lettres, par exemple « sans engagement » (art. 7 CO).</p>
+  <h5>Le devis approximatif laisse une marge</h5>
+  <p>Si le devis approximatif est dépassé « dans une mesure excessive », sans que le client y soit pour quelque chose, le client peut se départir du contrat (art. 375 CO).</p>
+  <h5>Un exemple</h5>
+  <p>Vous remettez une offre de 1 750 francs, valable 30 jours. Votre cliente accepte le vingtième jour. Le prix annoncé vous lie, même si le parquet a augmenté entre-temps.</p>
+  <h5>À retenir</h5>
+  <p>Écrivez sur chaque document sa durée de validité, et dites si le prix est ferme ou approximatif.</p>
+  <p class="sign">Xavier Freléchoz, XtraDev, Delémont. Source : Code des obligations, art. 3, 7 et 375, sur fedlex.admin.ch.<br>Dicta rédige vos offres à partir d'une dictée. 5 offres gratuites.</p>
+</div>
+<p class="note">Exemple de forme. Les articles 3, 7 et 375 ont été lus sur Fedlex le 3 décembre (état du 1er octobre 2026). Aucun juriste n'a relu le texte : avant publication, ta fiduciaire ou un juriste le lit une fois.</p>
+<div class="choix" data-id="F1" data-titre="Pages de fond">
+  <p class="choix-q"><b>F1</b>Les pages de fond</p>
+  <div class="choix-b">
+    <button type="button" data-v="A"><b>A</b>Les cinq, une toutes les deux semaines.</button>
+    <button type="button" data-v="B"><b>B</b>Deux pour commencer (1 et 2), la suite selon ce qu'elles amènent. <span class="rec">(recommandé : ton temps de relecture est compté)</span></button>
+    <button type="button" data-v="C"><b>C</b>Aucune : le plan s'arrête aux pages par métier.</button>
+  </div>
+  <textarea placeholder="Commentaire : un sujet à changer, un sujet à ajouter" aria-label="Commentaire sur F1"></textarea>
+</div>
+
+<h2 id="avant" data-toc="À régler">À régler avant la mise en ligne</h2>
+<div class="note">
+  <p>Relevé ce matin sur la maquette A de 10 h 06 et sur la branche. Une page indexée est une page que les moteurs IA répètent, avec ton nom à côté.</p>
+  <ul>
+    <li>Le témoignage de « David R. » est inventé : il sort, ou un vrai le remplace.</li>
+    <li>« Vos dictées ne sont ni conservées ni utilisées pour entraîner des modèles » : le roadmap dit que l'audio est gardé aujourd'hui. À rendre vraie ou à réécrire.</li>
+    <li>« Dicta en 70 secondes » dans le titre, 67 secondes dans l'étiquette de la vidéo : un seul chiffre.</li>
+    <li>Le serveur refuse les fichiers <code>.mp4</code> et <code>.xml</code> : la vidéo et le plan du site ne passeraient pas. À ouvrir dans le <code>.htaccess</code>.</li>
+  </ul>
+</div>
+
+<h2 id="hors" data-toc="Limites">Ce qu'aucune de ces retouches ne change</h2>
+<div class="note">
+  <ul>
+    <li>Le délai : trois à six mois avant qu'une recherche générale amène une visite (mon estimation, sans mesure).</li>
+    <li>La taille du marché romand : un filet d'inscriptions, derrière le parrainage et les associations.</li>
+    <li>Le nom « Dicta », partagé avec d'autres applications de dictée : « Dicta » seul restera disputé.</li>
+    <li>Les réponses des IA : elles changent d'un jour à l'autre, aucune place ne se réserve.</li>
+  </ul>
+</div>
+
+<h2 id="reponses" data-toc="Réponses">Tes réponses</h2>
+<p class="chapo">Ce bloc rassemble tes choix pour les coller dans la conversation. Il se remplit tout seul.</p>
+<p><button type="button" class="bouton" id="copier">Copier le texte</button> <span id="copie-etat" role="status"></span></p>
+<textarea id="recap" readonly aria-label="Récapitulatif de tes réponses"></textarea>
+</main>
+
+<script>
+(function () {
+  var CLE = 'maquette-seo-geo-2026-12-03';
+  var etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { etat = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { /* stockage refusé : les choix restent à l'écran */ } }
+  function tous(sel, racine) { return Array.prototype.slice.call((racine || document).querySelectorAll(sel)); }
+
+  function compter() {
+    tous('[data-compte]').forEach(function (c) {
+      var vu = tous('[data-pour="' + c.getAttribute('data-compte') + '"]').filter(function (e) { return !e.hidden; })[0];
+      if (vu) { c.textContent = vu.textContent.trim().length + ' caractères'; }
+    });
+  }
+
+  function montrer(bloc, v) {
+    tous('.choix-b button', bloc).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v ? 'true' : 'false'); });
+    var cible = bloc.getAttribute('data-voir');
+    if (!cible) { return; }
+    var variantes = tous('[data-pour="' + cible + '"]');
+    if (!variantes.some(function (e) { return e.getAttribute('data-variante') === v; })) { return; }
+    variantes.forEach(function (e) { e.hidden = e.getAttribute('data-variante') !== v; });
+  }
+
+  function libelle(b) {
+    var copie = b.cloneNode(true);
+    tous('.rec', copie).forEach(function (r) { r.remove(); });
+    var gras = copie.querySelector('b');
+    var cle = gras ? gras.textContent.trim() : '';
+    if (gras) { gras.remove(); }
+    var reste = copie.textContent.replace(/\s+/g, ' ').trim();
+    return reste ? cle + ' · ' + reste : cle;
+  }
+
+  function recap() {
+    var lignes = ['Référencement de Dicta, mes réponses à la planche du 3 décembre 2026', ''];
+    tous('.choix').forEach(function (bloc) {
+      var id = bloc.getAttribute('data-id');
+      var e = etat[id] || {};
+      var b = e.v ? bloc.querySelector('.choix-b button[data-v="' + e.v + '"]') : null;
+      lignes.push(id + ' ' + bloc.getAttribute('data-titre') + ' : ' + (b ? libelle(b) : '(sans réponse)'));
+      if (e.c) { lignes.push('   commentaire : ' + e.c); }
+    });
+    document.getElementById('recap').value = lignes.join('\n');
+  }
+
+  tous('.choix').forEach(function (bloc) {
+    var id = bloc.getAttribute('data-id');
+    var zone = bloc.querySelector('textarea');
+    if (etat[id] && etat[id].v) { montrer(bloc, etat[id].v); }
+    if (etat[id] && etat[id].c) { zone.value = etat[id].c; }
+    tous('.choix-b button', bloc).forEach(function (b) {
+      if (!b.hasAttribute('aria-pressed')) { b.setAttribute('aria-pressed', 'false'); }
+      b.addEventListener('click', function () {
+        etat[id] = etat[id] || {};
+        etat[id].v = b.getAttribute('data-v');
+        montrer(bloc, etat[id].v);
+        garder(); compter(); recap();
+      });
+    });
+    zone.addEventListener('input', function () {
+      etat[id] = etat[id] || {};
+      etat[id].c = zone.value.trim();
+      garder(); recap();
+    });
+  });
+
+  document.getElementById('copier').addEventListener('click', function () {
+    var zone = document.getElementById('recap');
+    var dit = document.getElementById('copie-etat');
+    function fini(ok) { dit.textContent = ok ? 'Copié.' : 'Copie refusée par le navigateur : sélectionne le texte ci-dessous.'; }
+    zone.focus(); zone.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(zone.value).then(function () { fini(true); }, function () { fini(false); });
+    } else {
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      fini(ok);
+    }
+  });
+
+  compter(); recap();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

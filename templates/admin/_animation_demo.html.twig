@@ -1,0 +1,176 @@
+{# L'animation de la bienvenue d'un commercial (chantier onboarding, lot 12 ; maquette du 2026-11-26) : deux
+   téléphones dessinés, le sien et celui du client, 44 secondes. Les écrans dessinés reprennent les libellés des
+   vrais écrans (tests/Http/AnimationDemoTest.php le vérifie) ; les légendes sont les textes validés de la bienvenue
+   et du guide. Aucun attribut style : la CSP les refuse, public/js/animation-demo.js écrit par le CSSOM.
+   Variables : membre (son nom), mois, jour, jour_long. #}
+<div class="dx" data-dx>
+  <div class="dx-tete">
+    <button class="dx-jouer" type="button" aria-label="{{ texte('c.an.lire') }}" data-lire="{{ texte('c.an.lire') }}" data-pause="{{ texte('c.an.pause') }}" data-revoir="{{ texte('c.an.revoir') }}"><svg class="ic-lire" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg></button>
+    <div class="dx-actes" role="group" aria-label="{{ texte('c.an.parties') }}">
+      {% for n in 1..4 %}<button type="button" aria-label="{{ texte('c.an.partie', {n: n, total: 4}) }}"><i></i></button>{% endfor %}
+    </div>
+  </div>
+  <div class="dx-scene" aria-hidden="true">
+    <div class="dx-plan" data-k="plan">
+      <span class="dx-qui a" data-k="qui-a">{{ texte('c.an.vous') }}</span>
+      <span class="dx-qui b" data-k="qui-b">{{ texte('c.an.client') }}</span>
+
+      <div class="dx-tel a" data-k="tel-a"><div class="dx-ecran" data-k="ecran-a">
+        <div class="dx-vue" data-k="a-suivi">
+          <div class="dx-barre equipe"><img src="{{ fichier('/img/dicta-logo-sombre.svg') }}" alt=""><span class="dx-role">COMMERCIAL</span></div>
+          <div class="dx-corps">
+            <p class="dx-h1">Mon suivi</p>
+            <p class="dx-doux">{{ mois }}</p>
+            <p class="dx-sur">{{ texte('s.gratuits') }}</p>
+            <div class="dx-pile">
+              <p class="dx-doux" data-k="a-vide">{{ texte('s.gratuits.vide') }}</p>
+              <div class="dx-carte dx-demo" data-k="a-demo"><b>Démo Peintre</b><span>j.roux@exemple.ch · Peintre · <em>1 offre sur 5</em>, la dernière le {{ jour }}</span></div>
+            </div>
+            <div class="dx-tuiles"><span>{{ texte('s.amenes') }}<b data-k="a-amenes">0</b></span><span>{{ texte('s.essai') }}<b>0</b></span><span>{{ texte('s.payants') }}<b>0</b></span></div>
+          </div>
+          <div class="dx-pied"><span class="dx-btn">Créer une démo</span></div>
+          <div class="dx-onglets" data-barre="equipe" data-ici="0"></div>
+        </div>
+        <div class="dx-vue" data-k="a-clients">
+          <div class="dx-barre equipe"><img src="{{ fichier('/img/dicta-logo-sombre.svg') }}" alt=""><span class="dx-role">COMMERCIAL</span></div>
+          <div class="dx-corps">
+            <p class="dx-h1">Clients</p>
+            <p class="dx-doux">0 client amené par {{ membre }}</p>
+          </div>
+          <div class="dx-pied"><span class="dx-btn" data-k="a-creer1">Créer une démo</span></div>
+          <div class="dx-onglets" data-barre="equipe" data-ici="2"></div>
+        </div>
+        <div class="dx-vue" data-k="a-nouvelle">
+          <div class="dx-barre equipe"><span class="dx-retour"><i data-ic="retour"></i>Clients</span><span class="dx-role">COMMERCIAL</span></div>
+          <div class="dx-corps">
+            <p class="dx-h1">{{ texte('cg.e.titre') }}</p>
+            <p class="dx-sur">Bâtiment</p>
+            <div class="dx-metiers"><span data-k="a-peintre">Peintre</span><span>Plâtrier</span><span>Carreleur</span><span>Maçon</span><span>Menuisier</span><span>Sols</span></div>
+            <p class="dx-sur">Extérieur</p>
+            <div class="dx-metiers"><span>Paysagiste</span></div>
+            <p class="dx-etq">Entreprise<i>facultatif</i></p>
+            <div class="dx-champ"></div>
+            <p class="dx-etq">{{ texte('cg.e.courriel') }}<i>facultatif</i></p>
+            <div class="dx-champ"></div>
+          </div>
+          <div class="dx-pied fin"><span class="dx-btn" data-k="a-creer2">{{ texte('cg.e.bouton') }}</span></div>
+        </div>
+        <div class="dx-vue" data-k="a-qr">
+          <div class="dx-barre equipe"><img src="{{ fichier('/img/dicta-logo-sombre.svg') }}" alt=""><span class="dx-role">COMMERCIAL</span></div>
+          <div class="dx-corps centre">
+            <p class="dx-h1">Démo Peintre</p>
+            <p class="dx-doux">{{ texte('cg.f.sous', {metier: 'Peintre'}) }}</p>
+            <div class="dx-carte dx-qr-carte"><div class="dx-qr" data-qr data-k="a-qrimg"></div></div>
+            <p class="dx-doux dx-petit">{{ texte('cg.f.texte') }}</p>
+          </div>
+          <div class="dx-pied deux"><span class="dx-btn clair">Envoyer par message</span><span class="dx-btn" data-k="a-termine">Terminé</span></div>
+          <div class="dx-onglets" data-barre="equipe" data-ici="2"></div>
+        </div>
+        <i class="dx-rond" data-k="rond-a"></i><i class="dx-doigt" data-k="doigt-a"></i>
+      </div></div>
+
+      <div class="dx-tel b" data-k="tel-b"><div class="dx-ecran" data-k="ecran-b">
+        <div class="dx-vue nuit" data-k="b-veille">
+          <p class="dx-heure">14:32</p>
+          <p class="dx-date">{{ jour_long }}</p>
+        </div>
+        <div class="dx-vue nuit" data-k="b-camera">
+          <div class="dx-viseur"><div class="dx-qr" data-qr data-k="b-qrimg"></div><div class="dx-coins" data-k="b-coins"><i></i><i></i><i></i><i></i></div></div>
+          <span class="dx-lien" data-k="b-lien"><img src="{{ fichier('/img/dicta-icone.svg') }}" alt="">Dicta</span>
+          <span class="dx-declencheur"></span>
+        </div>
+        <div class="dx-vue" data-k="b-entrer">
+          <div class="dx-corps haut">
+            <img class="dx-logo" src="{{ fichier('/img/dicta-logo-clair.svg') }}" alt="">
+            <p class="dx-doux">{{ texte('cg.a.texte', {metier: 'peintre'}) }}</p>
+            <p class="dx-etq">{{ texte('cg.a.champ') }}</p>
+            <div class="dx-champ actif"><span data-k="b-courriel"></span><i class="dx-curseur" data-k="b-curseur"></i></div>
+          </div>
+          <div class="dx-pied fin"><span class="dx-btn" data-k="b-commencer">{{ texte('cg.a.bouton') }}</span></div>
+        </div>
+        <div class="dx-vue" data-k="b-offres">
+          <div class="dx-barre"><span>Mes offres</span><img src="{{ fichier('/img/dicta-logo-sombre.svg') }}" alt=""></div>
+          <div class="dx-ruban"><span>{{ texte('cg.c.reste', {n: 5}) }}</span><span class="dx-mini">{{ texte('cg.c.bouton') }}</span></div>
+          <div class="dx-corps">
+            <p class="dx-sur">Offres</p>
+            <div class="dx-carte dx-offre neuve" data-k="b-neuve" hidden><b>Peinture du séjour</b><span class="dx-etat">Envoyée</span><span>Madame Modèle · Offre 3</span><span class="dx-prix">CHF 2’110.10</span></div>
+            <div class="dx-carte dx-offre"><b>Rafraîchissement du séjour</b><span class="dx-etat">Prête</span><span>Famille Exemple · Offre 2</span><span class="dx-prix">CHF 3’106.80</span></div>
+            <div class="dx-carte dx-offre"><b>Façade de la maison</b><span class="dx-etat">Prête</span><span>Monsieur Modèle · Offre 1</span><span class="dx-prix">CHF 8’496.65</span></div>
+          </div>
+          <div class="dx-onglets" data-barre="app" data-ici="0"></div>
+        </div>
+        <div class="dx-vue nuit" data-k="b-attente">
+          <div class="dx-anneau"><svg viewBox="0 0 100 100"><circle class="fond" cx="50" cy="50" r="42"/><circle class="trait" data-k="b-anneau" cx="50" cy="50" r="42"/></svg><img src="{{ fichier('/img/dicta-icone.svg') }}" alt=""></div>
+          <ul class="dx-etapes">
+            {% for libelle in constant('OffreGen\\Http\\Controleur\\EnregistrementControleur::ETAPES') %}<li data-k="b-e{{ loop.index }}"><i data-ic="coche"></i>{{ libelle }}</li>{% endfor %}
+          </ul>
+        </div>
+        <div class="dx-vue" data-k="b-offre">
+          <div class="dx-barre"><span class="dx-retour"><i data-ic="retour"></i>Offres</span><span>Offre 3</span><img src="{{ fichier('/img/dicta-logo-sombre.svg') }}" alt=""></div>
+          <div class="dx-ruban"><span>{{ texte('cg.c.reste', {n: 4}) }}</span><span class="dx-mini">{{ texte('cg.c.bouton') }}</span></div>
+          <div class="dx-corps serre">
+            <div class="dx-carte"><b>Madame Modèle</b><span>Rue du Test 4, 2800 Delémont</span></div>
+            <div class="dx-carte"><b>Peinture du séjour</b><span>Objet de l'offre</span></div>
+            <p class="dx-sur">Séjour</p>
+            <div class="dx-lignes">
+              <div class="dx-ligne" data-k="b-l0"><b>Peinture des murs, 2 couches</b><em>1’176.00</em><span>42 m² × 28.00</span></div>
+              <div class="dx-ligne" data-k="b-l1"><b>Peinture du plafond</b><em>576.00</em><span>18 m² × 32.00</span></div>
+              <div class="dx-ligne doute" data-k="b-l2"><b>Laquage de porte, 2 faces</b><em>200.00</em><span>1 pce × 200.00</span><p class="dx-verif"><span class="dx-jaune">À vérifier</span><span class="dx-mini sombre" data-k="b-juste">C'est juste</span></p></div>
+            </div>
+            <div class="dx-total"><span>Total TTC</span><b data-k="b-total">CHF 0.00</b></div>
+          </div>
+          <div class="dx-pied fin"><span class="dx-btn" data-k="b-generer">Générer l'offre</span></div>
+        </div>
+        <div class="dx-vue gris" data-k="b-pdf">
+          <div class="dx-barre"><span class="dx-retour"><i data-ic="retour"></i>Offre</span><span>Offre 3 · PDF</span><img src="{{ fichier('/img/dicta-logo-sombre.svg') }}" alt=""></div>
+          <div class="dx-corps pdf">
+            <div class="dx-page" data-k="b-page">
+              <p class="p-ent">Démo Peintre</p>
+              <p class="p-adr">Madame Modèle<br>Rue du Test 4<br>2800 Delémont</p>
+              <p class="p-titre"><span>Offre n° 3</span> · Peinture du séjour</p>
+              <p class="p-tab">
+                <span><b>Désignation</b><i>Quantité</i><i>Prix</i><i>Montant</i></span>
+                <span><b>Peinture des murs, 2 couches</b><i>42 m²</i><i>28.00</i><i>1’176.00</i></span>
+                <span><b>Peinture du plafond</b><i>18 m²</i><i>32.00</i><i>576.00</i></span>
+                <span><b>Laquage de porte, 2 faces</b><i>1 pce</i><i>200.00</i><i>200.00</i></span>
+              </p>
+              <p class="p-tot"><span><b>Sous-total HT</b><i>1’952.00</i></span><span><b>TVA 8,1 %</b><i>158.11</i></span><span><b>Arrondi</b><i>-0.01</i></span><span><b>Total TTC</b><i>CHF 2’110.10</i></span></p>
+              <p class="p-sig"><span>L'entreprise</span><span>Bon pour accord</span></p>
+            </div>
+            <span class="dx-toast" data-k="b-toast"><i data-ic="coche"></i>Offre 3 envoyée</span>
+          </div>
+          <div class="dx-pied fin"><span class="dx-btn clair">Modifier</span><span class="dx-btn clair">Facturer</span><span class="dx-btn" data-k="b-envoyer"><i data-ic="avion"></i>Envoyer</span></div>
+        </div>
+        <div class="dx-voile" data-k="b-voile"></div>
+        <div class="dx-feuille" data-k="b-feuille">
+          <p class="dx-rec-haut"><span><i class="dx-point" data-k="b-point"></i>Enregistrement</span><span>Nouvelle offre</span></p>
+          <p class="dx-minuteur" data-k="b-minuteur">00:00</p>
+          <div class="dx-ondes" data-k="b-ondes"></div>
+          <div class="dx-conseil"><small>Conseil 2 sur 3</small><p>Puis pièce par pièce : les travaux, les surfaces, les quantités.</p></div>
+          <div class="dx-commandes">
+            <span class="dx-cmd"><i data-ic="croix"></i>Abandonner</span>
+            <span class="dx-stop"><i data-k="b-terminer"><u></u></i>Terminer</span>
+            <span class="dx-cmd"><i data-ic="pause"></i>Pause</span>
+          </div>
+        </div>
+        <i class="dx-rond" data-k="rond-b"></i><i class="dx-doigt" data-k="doigt-b"></i>
+      </div></div>
+
+      <p class="dx-bulle" data-k="bulle">{{ texte('c.an.dictee') }}</p>
+      <div class="dx-cadenas" data-k="cadenas"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    </div>
+  </div>
+  <div class="dx-legende"><span class="dx-chip" data-k="chip"></span><p class="dx-phrase" data-k="phrase"></p></div>
+  {# Les légendes : une seule source pour l'affichage et pour les lecteurs d'écran. La troisième revient après
+     l'attente, avec le verbe du moment souligné. #}
+  {% set dicte %}{{ texte('c.an.l3')|replace({' dicte ': ' <span data-v="1">dicte</span> ', ' vérifie ': ' <span data-v="2">vérifie</span> ', "l'envoie": "l'<span data-v=\"3\">envoie</span>"})|raw }}{% endset %}
+  <ol class="dx-lu">
+    <li data-qui="a" data-de="0" data-a="8.4">{{ texte('c.b1.p1') }}</li>
+    <li data-qui="b" data-de="8.4" data-a="15.6">{{ texte('g.qr.note') }}</li>
+    <li data-qui="b" data-de="15.6" data-a="22.9">{{ dicte }}</li>
+    <li data-qui="a" data-de="22.9" data-a="28.1">{{ texte('g.attente') }}</li>
+    <li data-qui="b" data-de="28.1" data-a="36.6" aria-hidden="true">{{ dicte }}</li>
+    <li data-qui="a" data-de="36.6" data-a="40.5">{{ texte('c.b1.p2') }}</li>
+    <li data-qui="a" data-de="40.5" data-a="44">{{ texte('c.b1.p3') }}</li>
+  </ol>
+</div>

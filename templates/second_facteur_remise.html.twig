@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+{% set sans_menu = true %}
+{# Remise à zéro du second facteur, confirmée par la personne depuis son courriel (Xavier, 2026-12-02). docs/plans/2026-12-02_second-facteur #}
+
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/connexion.css') }}">{% endblock %}
+{% block titre %}Remise à zéro · {{ nom_application }}{% endblock %}
+{% block entete %}{{ etat == 'perime' ? 'Lien expiré' : 'Remise à zéro' }}{% endblock %}
+
+{% block contenu %}
+  <picture><source srcset="{{ fichier('/img/dicta-logo-sombre.svg') }}" media="(prefers-color-scheme: dark)"><img class="accueil-marque" src="{{ fichier('/img/dicta-logo-clair.svg') }}" alt="" width="177" height="64"></picture>
+  {% if etat == 'demande' %}
+    <p><b>{{ demandeur }}</b> demande de remettre à zéro le code du téléphone du compte <b>{{ courriel }}</b>.</p>
+    <p>Confirmez si c'est convenu avec vous. Votre code, vos codes de secours et vos appareils retenus seront effacés, et vos sessions ouvertes fermées. À votre prochaine connexion, vous installerez de nouveau l'application.</p>
+    <p class="alerte warn">Cette demande vous surprend&nbsp;? Ne confirmez pas et prévenez {{ contact }}.</p>
+    <form id="remise-2fa" method="post" action="/second-facteur/remise/{{ jeton }}">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    </form>
+  {% elseif etat == 'faite' %}
+    <p class="alerte info" role="status">Le code du téléphone de votre compte est remis à zéro.</p>
+    <p>Connectez-vous avec votre mot de passe&nbsp;: l'application s'installera de nouveau, avec de nouveaux codes de secours.</p>
+  {% else %}
+    <p>Ce lien a expiré, a déjà servi ou a été remplacé par une demande plus récente. Votre compte reste tel quel.</p>
+    <p>Pour une nouvelle demande, adressez-vous à votre administrateur.</p>
+  {% endif %}
+{% endblock %}
+
+{% block actions %}
+  {% if etat == 'demande' %}
+    <div class="actionbar"><button class="btn danger" type="submit" form="remise-2fa">Confirmer la remise à zéro</button></div>
+  {% elseif etat == 'faite' %}
+    <div class="actionbar"><a class="btn primary" href="/connexion">Me connecter</a></div>
+  {% endif %}
+{% endblock %}

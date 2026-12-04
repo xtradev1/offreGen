@@ -1,0 +1,79 @@
+<p>Quatre agents sur Opus, lancés en parallèle, chacun avec sa consigne et sans mes conclusions : un testeur qui cherche à casser la page, et trois avis (un artisan de 50 ans sur son téléphone, un spécialiste du tunnel de vente, un directeur artistique). Chacun a joué la page lui-même et regardé ses captures.</p>
+<div class="alerte"><p><b>Ce sont des avis de modèles, pas une mesure.</b> Aucun artisan n'a touché la page. Les deux estimations de conversion ci-dessous diffèrent d'un facteur quatre : elles donnent des raisons, pas un chiffre. Cinq vrais artisans devant la page en diront plus.</p></div>
+
+<h3>Les notes, sur 10</h3>
+<div class="defile"><table>
+<tr><th>Critère</th><th class="n">Artisan sur téléphone</th><th class="n">Tunnel de vente</th><th class="n">Finition</th></tr>
+<tr><td>Facilité du premier clic</td><td class="n">5</td><td class="n">5</td><td class="n"></td></tr>
+<tr><td>Engagement après le premier clic</td><td class="n">7</td><td class="n">5</td><td class="n"></td></tr>
+<tr><td>Peu de texte</td><td class="n">4</td><td class="n">7</td><td class="n">5</td></tr>
+<tr><td>Clarté des écrans, hiérarchie</td><td class="n">6</td><td class="n">6</td><td class="n">6</td></tr>
+<tr><td>Envie de laisser son courriel</td><td class="n">6</td><td class="n">5</td><td class="n"></td></tr>
+<tr><td>Tarifs</td><td class="n"></td><td class="n">6</td><td class="n">6</td></tr>
+<tr><td>Envie d'acheter</td><td class="n">3</td><td class="n">5</td><td class="n"></td></tr>
+<tr><td>Cohérence avec la page d'origine</td><td class="n"></td><td class="n"></td><td class="n">5</td></tr>
+<tr><td>Impression haut de gamme</td><td class="n"></td><td class="n"></td><td class="n">5</td></tr>
+</table></div>
+<p class="muted petit">Notes données l'après-midi, sur la version d'avant les corrections ci-dessous et d'avant le juge du soir (ses notes sont en tête de planche). Verdict du troisième avis : « la maquette n'est pas à la hauteur de la page d'origine ».</p>
+
+<h3>Sur 100 visiteurs, selon eux</h3>
+<div class="defile"><table>
+<tr><th>Étape</th><th class="n">Artisan sur téléphone</th><th class="n">Tunnel de vente</th></tr>
+<tr><td>Touchent le bouton</td><td class="n">25 à 40</td><td class="n">8 à 14</td></tr>
+<tr><td>Finissent une dictée</td><td class="n">13 à 24</td><td class="n">4 à 7</td></tr>
+<tr><td>Voient leur offre</td><td class="n">12 à 22</td><td class="n">3,5 à 6</td></tr>
+<tr><td>Laissent leur courriel</td><td class="n">7 à 13</td><td class="n">1,5 à 3</td></tr>
+<tr><td>Créent le compte</td><td class="n">5 à 10</td><td class="n">1 à 2</td></tr>
+<tr><td>S'abonnent dans le mois</td><td class="n">non estimé</td><td class="n">0,1 à 0,5</td></tr>
+</table></div>
+<p>Les deux s'accordent sur l'endroit où l'on perd le plus de monde : avant la fin de la dictée. Le visiteur clique, le micro tourne, et il n'a rien en tête à dire. L'autorisation du micro, que la maquette ne joue pas, en fera partir d'autres.</p>
+
+<h3>Ce qu'ils ont trouvé, et ce que j'en ai fait</h3>
+<div class="defile"><table>
+<tr><th>Constat</th><th>Qui</th><th>Dans la maquette</th></tr>
+<tr><td>Sur téléphone, le haut de page n'a aucun bouton ; la barre du bas donne la moitié de sa largeur à « Se connecter » et nomme l'action « Essayer gratuitement ».</td><td>Les trois</td><td><span class="etat ok">Corrigé</span> Le bouton est visible. La barre du bas n'a plus qu'un bouton, « Dicter ma première offre », et s'efface tant que celui du haut est à l'écran. « Se connecter » remonte dans la bande. Cela revient sur ton choix de responsive : à valider en H1.</td></tr>
+<tr><td>Le micro tourne et le visiteur n'a rien à dire.</td><td>Téléphone, vente</td><td><span class="etat ok">Corrigé</span> La consigne est devenue un exemple à lire. Tu avais dit « pas forcément besoin » : voir E7.</td></tr>
+<tr><td>L'aperçu du PDF est illisible (texte de 4 à 6 px) et dit trois fois « aperçu » ; les cadenas donnent l'impression d'une rançon.</td><td>Les trois</td><td><span class="etat ok">Corrigé</span> Une feuille plus grande, sans cadre sombre, sans filigrane ni cadenas, une seule phrase. Après le courriel, la phrase devient « PDF complet envoyé. »</td></tr>
+<tr><td>Trois remises se marchent dessus : bandeau, tampon, prix barrés, remise à l'année.</td><td>Vente, finition</td><td><span class="etat ok">Corrigé</span> Le tampon est retiré. À l'année, le prix barré est le prix au mois (44, 88) : le juge avait demandé l'inverse au tour 2, il y est revenu au tour 4 devant l'écran.</td></tr>
+<tr><td>La fenêtre empile les cadres : carte sombre dans le corps clair, pied blanc vide, étapes faites sans coche, deux vocabulaires d'étapes.</td><td>Finition</td><td><span class="etat ok">Corrigé</span> La dictée occupe tout le corps, en anthracite. Le pied ne paraît qu'à l'écran de l'offre. Les étapes faites portent une coche. Les étapes s'appellent Dicter, Métier, Vérifier, Recevoir.</td></tr>
+<tr><td>« Comment dicter » : cinq blocs sombres, et le même exemple trois fois sur la page.</td><td>Finition</td><td><span class="etat ok">Allégé</span> Trois rangées au lieu de cinq, phrases posées sur le sable. La question V1 reste ouverte.</td></tr>
+<tr><td>Couleurs hors charte (rose, brun), filet sur un seul côté de la ligne à vérifier.</td><td>Finition</td><td><span class="etat ok">Corrigé</span> Pastilles neutres. Filet entier, selon ta règle du 24 novembre. La page d'origine garde son filet latéral : je ne l'ai pas touchée.</td></tr>
+<tr><td>Rendez-vous : trois formes de pastilles, heure manquante signalée sans un mot, la carte se replie après la réservation, « vous montre Dicta » alors que l'appel est téléphonique, avatar à initiales.</td><td>Finition, vente</td><td><span class="etat ok">Corrigé</span> Une seule forme de pastille, « Choisissez une heure. », phrase retirée, avatar retiré. Après la réservation, la carte se réduit à sa réponse : le juge du soir l'a demandé, l'avis « finition » voulait garder la hauteur.</td></tr>
+<tr><td>« Changez une quantité ou un prix » : le prix ne se tape pas.</td><td>Vente</td><td><span class="etat ok">Corrigé</span> La phrase est retirée : les boutons plus et moins le disent (juge).</td></tr>
+<tr><td>Le micro orange de la démonstration ne réagit pas au toucher.</td><td>Téléphone</td><td><span class="etat ok">Corrigé</span> Il ouvre la dictée.</td></tr>
+<tr><td>Au chargement sur téléphone, la page déborde un instant.</td><td>Téléphone</td><td><span class="etat ok">Corrigé</span> Mesuré : 68 px pendant 0,7 seconde, à cause du sceau de la page d'origine, donc aussi sur le site de test aujourd'hui. Corrigé dans la maquette, à reporter dans <code>site.css</code>.</td></tr>
+<tr><td>Titres avec un mot seul sur la dernière ligne, boutons sans survol ni pression.</td><td>Finition</td><td><span class="etat ok">Corrigé</span> Titres équilibrés, survol et pression sur les boutons ajoutés.</td></tr>
+</table></div>
+
+<h3>Ce que je n'ai pas fait, et pourquoi</h3>
+<div class="defile"><table>
+<tr><th>Demande</th><th>Raison</th></tr>
+<tr><td>Une photo de toi dans la section du rendez-vous</td><td>Je n'en ai pas. Avec une photo, le bloc revient.</td></tr>
+<tr><td>Le témoignage d'un artisan pilote</td><td>Aucun n'existe. Le 28 novembre, à ta demande, un témoignage inventé est entré dans la maquette, marqué « d'exemple » : il ne part pas en ligne.</td></tr>
+<tr><td>« Prix de lancement garanti jusqu'au… », l'engagement, la résiliation, le dépassement du quota</td><td>Décidé le 28 novembre : prix gardé tant que l'abonnement court, sans engagement au mois. Dans la page. Le dépassement du quota : la formule au-dessus.</td></tr>
+<tr><td>Montrer le PDF entier et un bouton « Télécharger » après le courriel</td><td>Contraire à ta consigne (« pas téléchargeable »), et un faux courriel suffirait alors à l'obtenir.</td></tr>
+<tr><td>Entrer dans le compte tout de suite, sans passer par le courriel</td><td>Tranché par toi au troisième tour : le mot de passe se choisit à la création du compte, un courriel confirme l'adresse.</td></tr>
+<tr><td>Prendre par défaut le prix dicté (26.00) à la place de celui du catalogue (28.00)</td><td>C'est ta décision du 17 novembre (« le catalogue reste par défaut »), et le comportement de l'application. Les deux avis le jugent contraire à « avec vos prix ».</td></tr>
+<tr><td>« Moins d'une heure de votre travail par mois » sous le prix de Solo</td><td>Fait au troisième tour, à ta demande : c'est le titre de la section du gain de temps (G1).</td></tr>
+<tr><td>Retirer « Dicter, vérifier, envoyer. » du haut de page sur téléphone</td><td>Texte de la page d'origine, que tu as validé.</td></tr>
+</table></div>
+<p class="muted petit">Deux points de droit soulevés par l'avis « vente », non vérifiés : le prix barré d'un prix de lancement (ordonnance sur l'indication des prix, art. 16) et la relance par courriel (loi contre la concurrence déloyale, art. 3). À poser dans la tâche juridique (Origin 463).</p>
+
+<h3>Le testeur</h3>
+<p>Il a joué la page d'avant les corrections pendant une demi-heure, sur cinq largeurs, par clics, touchers et clavier, quinze passages : aucun bogue bloquant, 4 gênants, 8 mineurs, chacun reproduit deux fois. Aucune erreur JavaScript. Les douze sont corrigés et rejoués par clics.</p>
+<div class="defile"><table>
+<tr><th>Bogue</th><th>Gravité</th><th>Correction</th></tr>
+<tr><td>À 320 px, le total s'affichait « CHF 2'284.( » ; à 390 px, même défaut dès six chiffres.</td><td>Gênant</td><td>Sur téléphone, le total vit maintenant dans le pied collant (juge). Rejoué à 320 px : il va de 141 à 304 px, visible sans défiler.</td></tr>
+<tr><td>Double clic sur « Recevoir mon offre » : le second clic tombait sur « Créer mon compte gratuit », qui avait pris sa place.</td><td>Gênant</td><td>Le bouton qui prend la place attend 0,7 seconde.</td></tr>
+<tr><td>Un courriel de 128 caractères faisait déborder la fenêtre de 312 px.</td><td>Gênant</td><td>L'adresse se replie dans sa carte.</td></tr>
+<tr><td>Revenir à l'étape 1 effaçait l'offre et relançait la dictée sans prévenir ; rechoisir le même métier aussi.</td><td>Gênant</td><td>L'étape 1 se verrouille une fois la dictée faite. « Refaire la dictée » se demande par son nom, à l'écran 2. Le même métier rouvre l'offre telle qu'on l'a laissée.</td></tr>
+<tr><td>Une quantité « -3 » restait écrite alors que la ligne valait 0.</td><td>Mineur</td><td>Le champ reprend la valeur comptée dès qu'on le quitte. Quantité bornée de 0 à 9'999.</td></tr>
+<tr><td>Le nom d'entreprise tapé n'apparaissait nulle part.</td><td>Mineur</td><td>Il figure en tête de la carte de l'offre. L'aperçu du PDF reste celui de l'exemple.</td></tr>
+<tr><td>Au clavier, le focus se perdait après « Prendre », après l'envoi et après la création du compte.</td><td>Mineur</td><td>Il reste sur la ligne, puis passe à la réponse.</td></tr>
+<tr><td>Rendez-vous : erreurs sans texte, et « Xavier vous appelle au pas de numéro ».</td><td>Mineur</td><td>« Indiquez votre nom. », « Ce numéro semble incomplet. » ; le champ fautif vient au milieu de l'écran.</td></tr>
+<tr><td>À 320 px, le bouton de la barre du bas et le tampon étaient coupés.</td><td>Mineur</td><td>Barre à un bouton, tampon retiré. Rejoué à 320 px.</td></tr>
+<tr><td>« luc@morel..ch » était accepté.</td><td>Mineur</td><td>Refusé.</td></tr>
+<tr><td>Sur téléphone, « Voir les tarifs » s'arrêtait 148 px trop bas.</td><td>Mineur</td><td>Rejoué : la section s'arrête à 64 px, comme les autres ancres. Je n'ai pas cherché la cause : le défaut a disparu avec le tampon et son débordement.</td></tr>
+</table></div>
+<div class="tels"><figure><img src="MAQUETTE-site-vente-img/m320-total.jpg" alt="Écran de l'offre à 320 px de large après correction : dans le pied collant, « Total hors TVA » et « CHF 2'284.00 » entier sur un rang, au-dessus du bouton"><figcaption>À 320 px : le total tient.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m-courriel-long.jpg" alt="Écran 4 sur téléphone après un courriel de 128 caractères : l'adresse se replie sur quatre lignes dans sa carte, le bouton « Créer mon compte gratuit » reste entier"><figcaption>Un courriel de 128 caractères se replie.</figcaption></figure><figure><img src="MAQUETTE-site-vente-img/m320-haut.jpg" alt="Haut de page à 320 px de large : bandeau, bande avec « Se connecter », bouton « Dicter ma première offre » entier"><figcaption>Le haut de page à 320 px.</figcaption></figure></div>
+<p class="muted petit">Non testé par lui : Safari sur iPhone, Firefox, le clavier virtuel, le bouton Retour d'Android, un lecteur d'écran, le zoom à 200 %.</p>

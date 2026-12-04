@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{# « + TVA » de l'offre (lot 15, R24 ; O-2 de Xavier, 2026-12-01) : la TVA de l'entreprise en pastilles, comme à l'étape 2
+   de la mise en route. Dans une feuille par-dessus l'offre (data-en-feuille) ; sans JavaScript, cette page seule.
+   Variables : offre, taux (Reglages::TAUX_PERMIS), choisi, erreur. #}
+{% block titre %}TVA de l'entreprise · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/offres/{{ offre.id }}">Offre</a>{% endblock %}
+{% block entete %}TVA de l'entreprise{% endblock %}
+
+{% block contenu %}
+  <form id="tva-entreprise" method="post" action="/offres/{{ offre.id }}/tva">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    {% include '_tva_puces.html.twig' with {choisi: choisi, erreur: erreur} %}
+  </form>
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar">
+    <a class="btn" href="/offres/{{ offre.id }}">Annuler</a>
+    <button class="btn primary" type="submit" form="tva-entreprise">Enregistrer</button>
+  </div>
+{% endblock %}

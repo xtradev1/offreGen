@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+{% import '_reglages_macros.html.twig' as f %}
+
+{# Étape 1 de la mise en route, « Votre entreprise » (lot 15, R19 à R21 ; MAQUETTE-mise-en-route-registre.html, E1 à E3).
+   mode « cherche » : la recherche au registre du commerce, prête avec le nom tapé au rendez-vous ; registre.js la lance
+   à l'ouverture et pendant la frappe, sans JavaScript elle part au serveur (?q=). mode « repris » : nom et IDE du
+   registre, figés (CO art. 954a), l'adresse modifiable (le siège est parfois chez une fiduciaire). mode « main » : hors
+   registre, nom et adresse tapés, IDE facultatif (LIDE art. 3). Variables : mode, champs, erreurs, q, resultats (null :
+   pas cherché), panne, numero, total. #}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/mise-en-route.css') }}">{% if mode == 'cherche' %}<script src="{{ fichier('/js/registre.js') }}" defer></script>{% endif %}{% endblock %}
+{% block titre %}Votre entreprise · {{ nom_application }}{% endblock %}
+{% block entete %}Bienvenue{% endblock %}
+{% block ecran_classe %} gris{% endblock %}
+
+{% block contenu %}
+  {% set sous = {cherche: 'e.ent.sous.cherche', repris: 'e.ent.sous.repris', main: 'e.ent.sous.main'}[mode] %}
+  {% include '_etape_tete.html.twig' with {titre: 'Votre entreprise', sous: sous} %}
+  {% if mode == 'cherche' %}
+    <form class="card registre" method="get" action="/bienvenue/entreprise" role="search">
+      <div class="champ">
+        <label for="q">Nom de l'entreprise</label>
+        <div class="registre-ligne"><input id="q" name="q" type="search" value="{{ q }}" autocomplete="off" enterkeyhint="search" data-registre="/registre/recherche"><button class="btn" type="submit" data-sans-script>{{ texte('e.ent.chercher') }}</button></div>
+      </div>
+      <ul class="suggestions registre-resultats" data-registre-resultats data-jeton="{{ csrf() }}" aria-label="Entreprises du registre du commerce"{% if not resultats %} hidden{% endif %}>
+        {% for e in resultats ?? [] %}<li>{% include '_registre_choix.html.twig' %}</li>{% endfor %}
+      </ul>
+      <p class="muted petit" data-registre-aucune role="status"{% if resultats is not same as([]) %} hidden{% endif %}>{{ texte('e.ent.aucune') }}</p>
+      <p class="muted petit">{{ texte('e.ent.source') }}</p>
+    </form>
+    <p><a class="lien" href="/bienvenue/entreprise?saisie=main">{{ texte('e.ent.absente') }}</a></p>
+  {% else %}
+    {% if panne %}<p class="alerte warn" role="status">{{ texte('e.ent.panne') }}</p>{% endif %}
+    {% if erreurs is not empty %}<p class="alerte bad" role="alert">Pas enregistré&nbsp;: corrigez les champs signalés.</p>{% endif %}
+    <form id="reglages" class="card" method="post" action="/bienvenue/entreprise">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      {% if mode == 'main' %}<input type="hidden" name="saisie" value="main">{% endif %}
+      <div class="champ">
+        <label for="entreprise">Nom</label>
+        {% if mode == 'repris' %}
+          <input id="entreprise" name="entreprise" value="{{ champs.entreprise }}" readonly>
+          <span class="muted petit">{{ texte('e.ent.loi') }}</span>
+        {% else %}
+          <input id="entreprise" name="entreprise" value="{{ champs.entreprise }}" maxlength="190" required autocomplete="organization"{{ f.invalide(erreurs, 'entreprise') }}>
+          {{ f.erreur(erreurs, 'entreprise') }}
+        {% endif %}
+      </div>
+      {% include '_adresse.html.twig' with {p: 'adresse_', manque: true, ancienne: ''} %}
+      <div class="champ">
+        <label for="ide">Numéro IDE</label>
+        {% if mode == 'repris' %}
+          <input id="ide" name="ide" value="{{ champs.ide }}" readonly>
+        {% else %}
+          <input id="ide" name="ide" value="{{ champs.ide }}" placeholder="Facultatif" autocomplete="off"{{ f.invalide(erreurs, 'ide') }}>
+          {{ f.erreur(erreurs, 'ide') }}
+        {% endif %}
+      </div>
+    </form>
+    <p><a class="lien" href="/bienvenue/entreprise?chercher=1">{{ texte(mode == 'repris' ? 'e.ent.autre' : 'e.ent.rechercher') }}</a></p>
+  {% endif %}
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar">
+    <button class="btn" type="submit" form="plus-tard">{{ texte('e.plus_tard') }}</button>
+    {% if mode != 'cherche' %}<button class="btn primary" type="submit" form="reglages">Continuer</button>{% endif %}
+  </div>
+{% endblock %}

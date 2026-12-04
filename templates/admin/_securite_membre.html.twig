@@ -1,0 +1,47 @@
+{# Fiche d'un membre, cartes « Sécurité » et « Droit administrateur » (second facteur, écrans e6 à e8 ; SPEC 7, 8, 14). #}
+{% set r = securite.resume %}
+<div class="carte-2fa">
+  <h2>Sécurité</h2>
+  {% if r.dispense %}<p class="alerte warn">Dispensé du second facteur&nbsp;: ce compte entre avec le mot de passe seul. Se règle dans la base ou par <code>bin/second-facteur</code>.</p>{% endif %}
+  {% if r.installe_le %}
+    <div class="etat-2fa"><b>Code du téléphone installé le {{ r.installe_le|date_fr('d MMMM') }}</b><small>{% if r.dernier_code %}Dernier code tapé&nbsp;: {{ r.dernier_code|date_fr("d MMMM 'à' HH:mm") }}{% else %}Aucun code tapé{% endif %}</small></div>
+  {% else %}
+    <div class="etat-2fa"><b>Code du téléphone pas encore installé</b><small>Il s'installera à la prochaine connexion de ce compte.</small></div>
+  {% endif %}
+  <div class="etat-2fa"><b>{{ securite.appareils }} appareil{{ securite.appareils > 1 ? 's' : '' }} retenu{{ securite.appareils > 1 ? 's' : '' }} · {{ r.codes }} code{{ r.codes > 1 ? 's' : '' }} de secours</b><small>{% if r.dernier_secours %}Le dernier code de secours a servi le {{ r.dernier_secours|date_fr('d MMMM') }}{% else %}Aucun code de secours n'a servi{% endif %}</small></div>
+  <form class="pile-2fa" method="post" action="/admin/equipe/{{ membre.id }}/appareils">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    <button class="btn" type="submit">Oublier ses appareils</button>
+  </form>
+  {% if securite.remise_jusqua %}<p class="alerte info" role="status">Remise à zéro demandée&nbsp;: en attente de la confirmation de {{ membre.entreprise }} jusqu'à {{ securite.remise_jusqua|date_fr("HH:mm") }}.</p>{% endif %}
+  <details class="refaire-2fa"{% if securite.panneau_remise %} open{% endif %}>
+    <summary class="btn contour-bad">Réinitialiser son second facteur</summary>
+    <p class="alerte warn">Appelez d'abord {{ membre.entreprise }} pour vérifier que la demande vient bien de cette personne.</p>
+    <p>Un courriel part à {{ membre.courriel }}. Quand la personne confirme, dans l'heure, son code, ses codes de secours et ses appareils retenus sont effacés et ses sessions fermées. L'application se réinstalle à sa prochaine connexion.</p>
+    <form method="post" action="/admin/equipe/{{ membre.id }}/second-facteur">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      {% if securite.code_exige %}
+        <p>Confirmez avec le code de votre application.</p>
+        <div class="champ"><label for="code-remise">Votre code à 6 chiffres</label><input id="code-remise" name="code" class="code-2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="000 000" required></div>
+      {% endif %}
+      <button class="btn danger" type="submit">Envoyer la demande</button>
+    </form>
+  </details>
+</div>
+<div class="carte-2fa">
+  <h2>Droit administrateur</h2>
+  {% set admin = membre.role == 'administrateur' %}
+  <p class="muted">{% if admin %}Ce compte est administrateur.{% else %}Ce compte n'est pas administrateur.{% endif %} Un administrateur voit tout&nbsp;: argent, équipe, tous les clients.</p>
+  <details class="refaire-2fa"{% if securite.panneau_droit %} open{% endif %}>
+    <summary class="btn{% if admin %} contour-bad{% endif %}">{{ admin ? 'Retirer le droit administrateur' : 'Donner le droit administrateur' }}</summary>
+    <form method="post" action="/admin/equipe/{{ membre.id }}/administrateur">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <input type="hidden" name="droit" value="{{ admin ? 'non' : 'oui' }}">
+      {% if securite.code_exige %}
+        <p>Confirmez avec le code de votre application.</p>
+        <div class="champ"><label for="code-admin">Votre code à 6 chiffres</label><input id="code-admin" name="code" class="code-2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="000 000" required></div>
+      {% endif %}
+      <button class="btn {{ admin ? 'danger' : 'primary' }}" type="submit">{{ admin ? 'Retirer le droit' : 'Donner le droit' }}</button>
+    </form>
+  </details>
+</div>

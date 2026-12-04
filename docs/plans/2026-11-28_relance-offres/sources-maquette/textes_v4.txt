@@ -1,0 +1,57 @@
+TEXTES NOUVEAUX DE L'APPLICATION DICTA (suivi des offres), troisième tour
+Lecteur : un artisan (peintre, carreleur, menuisier), sur son téléphone, sans notion d'informatique. Dicta le vouvoie.
+Le texte 3 part chez le client de l'artisan, sous le nom de l'artisan.
+Les espaces insécables sont posées par le code à l'affichage (vérifié : 0 espace ordinaire devant la ponctuation haute dans le texte rendu).
+Exemple suivi : offre Girardin, valable jusqu'au 4 décembre ; dernier rappel le 5 décembre ; classée le 18 décembre (4 + 14 jours).
+
+1. Fenêtre ouverte quand l'artisan touche un prix d'une offre acceptée
+Titre : Offre acceptée, verrouillée
+Texte : Votre client a accepté cette version : ses lignes et ses prix ne changent plus.
+Texte : Pour la corriger, remettez-la en attente. Une fois corrigée, renvoyez-la à votre client.
+Bouton principal : Remettre en attente et modifier
+Lien : Laisser l'offre telle quelle
+
+2. Fenêtre ouverte quand l'artisan touche « Facturer » sur une offre que le client n'a pas encore acceptée
+Titre : Cette offre n'est pas encore acceptée
+Texte : En la facturant, vous la notez comme acceptée : elle se verrouille et Dicta ne vous la rappelle plus.
+Bouton principal : Accepter et facturer
+   (gardé : ce sont les mots de Xavier, « cliquer pour accepter puis facturer » ; ta proposition « Noter comme acceptée et facturer » lui est soumise)
+Lien : Annuler
+
+3. Message de relance prêt, proposé le lendemain de la fin de validité (l'artisan le retouche dans sa messagerie)
+Bonjour, mon offre du 4 novembre pour le ponçage et le vernis des volets était valable jusqu'au 4 décembre. Si le projet vous intéresse toujours, je la mets à jour volontiers. Meilleures salutations, Luc Morand
+
+4. Messages courts
+Après un envoi : Envoi noté. Sans réponse de votre client, Dicta vous rappelle l'offre dans 7 jours.
+Après une relance : Relance notée. Dicta vous la rappelle dans 7 jours.
+Après la deuxième relance : Relance notée. Dicta vous la rappelle 5 jours avant la fin de validité.
+Après la relance de fin de validité : Relance notée. Dicta vous la rappelle une dernière fois le 05.12, lendemain de la fin de validité.
+Après le dernier rappel : Relance notée. Sans réponse d'ici là, l'offre sera classée le 18.12.
+Lien de la fenêtre de relance : Pas maintenant, me la rappeler dans 3 jours
+Après ce lien : Dicta vous la rappelle dans 3 jours.
+
+5. États affichés dans l'offre
+Plus valable depuis le 05.12
+Relancée le 06.12, sera classée le 18.12
+Dicta vous la rappelle le 03.12
+Classée sans réponse le 18.12
+Ligne d'historique : Classée sans réponse, 14 jours après la fin de validité
+
+6. Courriel envoyé par Dicta à l'artisan, le lundi et le jeudi à 7 h, quand une offre attend (exemple du lundi 21 décembre, tel que la démo le produit)
+Objet : 3 offres à relancer (CHF 26'250)
+  Salle de bain, rénovation · CHF 8'450
+  Mme Rochat · Dernier jour de validité
+  Cage d'escalier, peinture · CHF 5'200
+  Régie du Tilleul · Plus valable depuis le 16.12
+  Façade nord, crépi · CHF 12'600
+  Mme Froidevaux · Sans réponse depuis 24 jours
+Rubrique : Offre classée sans réponse   (au pluriel : Offres classées sans réponse)
+  Volets, ponçage et vernis · CHF 2'300
+  M. Girardin · Plus valable depuis le 05.12, sans réponse
+  Une offre classée se rouvre depuis son onglet « Suivi ».
+Lien : Ouvrir mes offres
+Une offre classée n'est nommée qu'une fois, dans le courriel qui suit son classement.
+Objet, quand il n'y a que des offres classées ce jour-là : 1 offre classée sans réponse
+
+7. Pastilles de la liste (un ou deux mots)
+Prête, À envoyer, À renvoyer, Envoyée, Relancée, À relancer, Acceptée, Refusée, Classée

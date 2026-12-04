@@ -1,0 +1,158 @@
+{
+    "peintre": {
+        "modele": "marge",
+        "totaux_haut": 359.1,
+        "ht": 1750,
+        "ttc": 1891.75
+    },
+    "peintre-dicte": {
+        "modele": "marge",
+        "totaux_haut": 359.1,
+        "ht": 1690,
+        "ttc": 1826.9
+    },
+    "platrier": {
+        "modele": "chantier",
+        "totaux_haut": 388.4,
+        "ht": 3770,
+        "ttc": 4075.35
+    },
+    "platrier-dicte": {
+        "modele": "chantier",
+        "totaux_haut": 388.4,
+        "ht": 3700,
+        "ttc": 3999.7
+    },
+    "carreleur": {
+        "modele": "sobre",
+        "totaux_haut": 417.2,
+        "ht": 1020,
+        "ttc": 1102.6
+    },
+    "carreleur-dicte": {
+        "modele": "sobre",
+        "totaux_haut": 417.2,
+        "ht": 990,
+        "ttc": 1070.2
+    },
+    "macon": {
+        "modele": "bandeau",
+        "totaux_haut": 421.9,
+        "ht": 1269,
+        "ttc": 1371.8
+    },
+    "macon-dicte": {
+        "modele": "bandeau",
+        "totaux_haut": 421.9,
+        "ht": 1245,
+        "ttc": 1345.85
+    },
+    "sanitaire": {
+        "modele": "technique",
+        "totaux_haut": 395.7,
+        "ht": 1040,
+        "ttc": 1124.25
+    },
+    "sanitaire-dicte": {
+        "modele": "technique",
+        "totaux_haut": 395.7,
+        "ht": 1020,
+        "ttc": 1102.6
+    },
+    "menuisier": {
+        "modele": "atelier",
+        "totaux_haut": 382.4,
+        "ht": 2870,
+        "ttc": 3102.45
+    },
+    "menuisier-dicte": {
+        "modele": "atelier",
+        "totaux_haut": 382.4,
+        "ht": 2780,
+        "ttc": 3005.2
+    },
+    "sols": {
+        "modele": "moderne",
+        "totaux_haut": 425.8,
+        "ht": 2156,
+        "ttc": 2330.65
+    },
+    "sols-dicte": {
+        "modele": "moderne",
+        "totaux_haut": 425.8,
+        "ht": 2076,
+        "ttc": 2244.15
+    },
+    "paysagiste": {
+        "modele": "epure",
+        "totaux_haut": 397.7,
+        "ht": 930,
+        "ttc": 1005.35
+    },
+    "paysagiste-dicte": {
+        "modele": "epure",
+        "totaux_haut": 397.7,
+        "ht": 892,
+        "ttc": 964.25
+    },
+    "autre": {
+        "modele": "sobre",
+        "totaux_haut": 417.2,
+        "ht": 800,
+        "ttc": 864.8
+    },
+    "autre-dicte": {
+        "modele": "sobre",
+        "totaux_haut": 417.2,
+        "ht": 770,
+        "ttc": 832.35
+    },
+    "informatique": {
+        "modele": "technique",
+        "totaux_haut": 416.1,
+        "ht": 3180,
+        "ttc": 3437.6
+    },
+    "informatique-dicte": {
+        "modele": "technique",
+        "totaux_haut": 416.1,
+        "ht": 3150,
+        "ttc": 3405.15
+    },
+    "conseil": {
+        "modele": "lettre",
+        "totaux_haut": 448.3,
+        "ht": 5250,
+        "ttc": 5675.25
+    },
+    "conseil-dicte": {
+        "modele": "lettre",
+        "totaux_haut": 448.3,
+        "ht": 5100,
+        "ttc": 5513.1
+    },
+    "marketing": {
+        "modele": "moderne",
+        "totaux_haut": 428.2,
+        "ht": 7750,
+        "ttc": 8377.75
+    },
+    "marketing-dicte": {
+        "modele": "moderne",
+        "totaux_haut": 428.2,
+        "ht": 6850,
+        "ttc": 7404.85
+    },
+    "prestation": {
+        "modele": "sobre",
+        "totaux_haut": 445.7,
+        "ht": 2900,
+        "ttc": 3134.9
+    },
+    "prestation-dicte": {
+        "modele": "sobre",
+        "totaux_haut": 445.7,
+        "ht": 2800,
+        "ttc": 3026.8
+    }
+}

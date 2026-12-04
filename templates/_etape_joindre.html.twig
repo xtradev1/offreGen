@@ -1,0 +1,29 @@
+{% import '_reglages_macros.html.twig' as f %}
+{# Étape 2 de la mise en route, « Pour vous joindre » (lot 15, R22 ; T-1 et M-4 C de Xavier : « juste le taux suffit »,
+   « la ligne numéro TVA si affilié »). Le numéro de TVA est l'IDE suivi de « TVA » : il ne paraît qu'avec un taux
+   (mise-en-route.css) ; repris du registre, il est figé comme l'IDE (R20). #}
+<div class="card">
+  <div class="champ">
+    <label for="telephone">Téléphone</label>
+    <input id="telephone" name="telephone" value="{{ champs.telephone }}" inputmode="tel" autocomplete="tel"{{ f.invalide(erreurs, 'telephone') }}>
+    {{ f.erreur(erreurs, 'telephone') }}
+  </div>
+  <div class="champ">
+    <label for="courriel_contact">Courriel pour vos clients</label>
+    <input id="courriel_contact" name="courriel_contact" type="email" value="{{ champs.courriel_contact }}" inputmode="email" autocomplete="email"{{ f.invalide(erreurs, 'courriel_contact') }}>
+    {{ f.erreur(erreurs, 'courriel_contact') }}
+  </div>
+  <div class="champ">
+    <label for="contact_nom">Personne de contact</label>
+    <input id="contact_nom" name="contact_nom" value="{{ champs.contact_nom }}" maxlength="120" autocomplete="name"{{ f.invalide(erreurs, 'contact_nom') }}>
+    {{ f.erreur(erreurs, 'contact_nom') }}
+  </div>
+</div>
+<div class="card">
+  {% include '_tva_puces.html.twig' with {choisi: champs.tva, legende: 'TVA', erreur: erreurs.tva is defined} %}
+  <div class="champ si-taux">
+    <label for="ide">Numéro de TVA</label>
+    <input id="ide" name="ide" value="{{ champs.ide ? champs.ide ~ ' TVA' : '' }}" autocomplete="off" placeholder="CHE-123.456.789 TVA"{% if registre %} readonly{% endif %}{{ f.invalide(erreurs, 'ide') }}>
+    {{ f.erreur(erreurs, 'ide') }}
+  </div>
+</div>

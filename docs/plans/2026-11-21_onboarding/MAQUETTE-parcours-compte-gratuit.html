@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compte gratuit : le parcours, deuxième version</title>
+<style>
+@font-face { font-family:"Archivo"; font-style:normal; font-weight:500 700; font-display:swap; src:url("../../../public/fonts/archivo-latin.woff2") format("woff2"); }
+@font-face { font-family:"Inter"; font-style:normal; font-weight:400 700; font-display:swap; src:url("../../../public/fonts/inter-latin.woff2") format("woff2"); }
+:root { --mk-ink:#23272D; --mk-bg:#F4F1EA; --mk-surface:#FFFFFF; --mk-line:#DDD8CC; --mk-accent:#C4552D; --doux:#454B55; }
+[data-theme="dark"] { --mk-ink:#ECEAE6; --mk-bg:#15171A; --mk-surface:#1E2125; --mk-line:#33373D; --mk-accent:#E07A52; --doux:#B4B9C0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink:#ECEAE6; --mk-bg:#15171A; --mk-surface:#1E2125; --mk-line:#33373D; --mk-accent:#E07A52; --doux:#B4B9C0; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--mk-bg); color:var(--mk-ink); font:16px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:980px; margin:0 auto; padding:16px 16px 64px; }
+h1 { font:700 30px/1.15 "Archivo", system-ui, sans-serif; margin:10px 0 6px; }
+h2 { font:700 22px/1.2 "Archivo", system-ui, sans-serif; margin:44px 0 8px; padding-top:14px; border-top:1px solid var(--mk-line); }
+.meta { color:var(--doux); font-size:15px; margin:0 0 12px; }
+.cadre { background:var(--mk-surface); border:1px solid var(--mk-line); border-radius:12px; padding:12px 16px; margin:12px 0; }
+.cadre ul, .cadre ol { margin:6px 0; padding-left:20px; }
+.cadre li { margin:5px 0; }
+.decision { background:var(--mk-surface); border:1.5px solid var(--mk-line); border-radius:12px; padding:12px 14px; margin:12px 0; }
+.decision[data-etat] { border-color:var(--mk-accent); }
+.decision header { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.code { font:600 14px ui-monospace, Consolas, monospace; }
+.voir { min-height:36px; padding:4px 12px; border-radius:999px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); font:inherit; font-size:14px; cursor:pointer; }
+.question { margin:4px 0; font-weight:600; }
+.reco { margin:6px 0; font-size:15px; color:var(--doux); }
+.reco b { color:var(--mk-ink); }
+.regle { margin:6px 0 0; padding:8px 10px; border-radius:8px; background:var(--mk-bg); font-size:15px; }
+.regle b { color:var(--mk-accent); }
+.choix { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 6px; }
+.choix button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); font:inherit; cursor:pointer; text-align:left; flex:1 1 200px; }
+.choix button[aria-pressed="true"] { background:var(--mk-accent); color:#fff; border-color:transparent; }
+[data-theme="dark"] .choix button[aria-pressed="true"] { color:#15171A; }
+textarea { width:100%; min-height:44px; font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); resize:vertical; }
+.outils { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.outils button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--mk-accent); background:var(--mk-accent); color:#fff; font:inherit; cursor:pointer; }
+#texte { min-height:200px; font:14px/1.4 ui-monospace, Consolas, monospace; }
+
+/* ---------- La scène : le téléphone et son tableau de bord ---------- */
+.scene { display:grid; grid-template-columns:390px minmax(0, 1fr); gap:24px; align-items:start; margin:14px 0; }
+.cote { position:sticky; top:64px; display:grid; gap:12px; }
+.cote .bloc { background:var(--mk-surface); border:1px solid var(--mk-line); border-radius:12px; padding:12px 14px; }
+.cote h3 { margin:0 0 6px; font:700 13px "Archivo", system-ui, sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--doux); }
+.qui { display:inline-block; padding:4px 12px; border-radius:999px; background:var(--mk-ink); color:var(--mk-bg); font:600 15px "Archivo", system-ui, sans-serif; }
+.actes { display:grid; gap:6px; }
+.actes button { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; min-height:48px; padding:6px 12px; border-radius:10px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); font:inherit; text-align:left; cursor:pointer; }
+.actes button[aria-current="true"] { border-color:var(--mk-accent); box-shadow:inset 0 0 0 1px var(--mk-accent); }
+.actes b { font:600 15px "Archivo", system-ui, sans-serif; }
+.actes span { font:600 15px ui-monospace, Consolas, monospace; font-variant-numeric:tabular-nums; }
+.actes small { grid-column:1 / -1; color:var(--doux); font-size:13px; }
+#note { margin:0; font-size:15px; }
+.nav { display:flex; gap:8px; flex-wrap:wrap; }
+.nav button { flex:1; min-height:44px; padding:6px 10px; border-radius:10px; border:1px solid var(--mk-line); background:var(--mk-surface); color:var(--mk-ink); font:inherit; cursor:pointer; }
+@media (max-width:860px) { .scene { grid-template-columns:minmax(0, 1fr); } .cote { position:static; } }
+
+/* ---------- Le téléphone : écrans clairs, comme l'application ---------- */
+.tp { width:390px; max-width:100%; height:780px; margin:0 auto; position:relative; overflow:hidden; border:1px solid #BDB7AA; border-radius:30px; background:#F4F1EA; color:#23272D; font:16px/1.45 "Inter", system-ui, sans-serif; }
+.ec { position:absolute; inset:0; display:flex; flex-direction:column; }
+.ec[hidden] { display:none; }
+.barre { flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:56px; padding:6px 16px; background:#23272D; color:#fff; }
+.barre.equipe { border-bottom:3px solid #C4552D; }
+.barre img { height:26px; width:auto; display:block; }
+.barre b { font:600 17px "Archivo", system-ui, sans-serif; }
+.role { border:1.5px solid #C4552D; border-radius:999px; padding:3px 10px; font:700 11px "Archivo", system-ui, sans-serif; letter-spacing:.06em; }
+.ruban { flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px 8px 16px; background:#EBE7DE; border-bottom:1px solid #DDD8CC; font-size:15px; }
+.ruban button { min-height:40px; padding:4px 12px; border-radius:10px; border:1.5px solid #23272D; background:#fff; color:#23272D; font:600 14px "Archivo", system-ui, sans-serif; cursor:pointer; white-space:nowrap; }
+.corps { flex:1; min-height:0; overflow-y:auto; padding:16px; display:grid; gap:12px; align-content:start; }
+.corps.blanc { background:#fff; }
+.tp h3 { margin:0; font:700 25px/1.15 "Archivo", system-ui, sans-serif; }
+.tp h4 { margin:0; font:700 18px/1.2 "Archivo", system-ui, sans-serif; }
+.tp p { margin:0; }
+.doux { color:#454B55; font-size:15px; }
+.petit { font-size:13.5px; color:#454B55; }
+.petit a, .lien { color:#23272D; text-decoration:underline; cursor:pointer; background:none; border:0; padding:0; font:inherit; }
+.rang { font:600 13px "Archivo", system-ui, sans-serif; letter-spacing:.05em; text-transform:uppercase; color:#A2431F; }
+.champ { display:grid; gap:4px; }
+.champ label, .champ .lab { font:600 15px "Archivo", system-ui, sans-serif; }
+.champ label i { font-style:normal; font-weight:400; color:#454B55; font-size:13px; margin-left:4px; }
+.champ input { width:100%; min-height:52px; padding:8px 12px; border:1.5px solid #7C838C; border-radius:12px; background:#fff; color:#23272D; font:inherit; }
+.champ input:focus { outline:3px solid #C4552D; outline-offset:1px; }
+.puces { display:flex; flex-wrap:wrap; gap:8px; }
+.puces button { min-height:44px; padding:6px 14px; border-radius:10px; border:1.5px solid #7C838C; background:#fff; color:#23272D; font:600 15px "Archivo", system-ui, sans-serif; cursor:pointer; }
+.puces button[aria-pressed="true"] { background:#23272D; color:#fff; border-color:#23272D; }
+.carte { display:grid; gap:6px; padding:14px; border:1px solid #DDD8CC; border-radius:14px; background:#fff; }
+.carte.appel { border:1.5px solid #C4552D; }
+.offre { display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:12px 14px; border:1px solid #DDD8CC; border-radius:14px; background:#fff; }
+.offre b { font:600 16px "Archivo", system-ui, sans-serif; }
+.offre span { font-size:14px; color:#454B55; }
+.offre em { font:700 15px "Archivo", system-ui, sans-serif; font-style:normal; white-space:nowrap; align-self:end; }
+.badge { justify-self:end; align-self:start; padding:1px 9px; border-radius:999px; background:#E1EFE6; color:#13553A; font:600 12px "Archivo", system-ui, sans-serif; }
+.badge.av { background:#FFF0B3; color:#5A4300; }
+.pied { flex:none; display:grid; gap:8px; padding:10px 16px 14px; background:#fff; border-top:1px solid #DDD8CC; }
+.btn { min-height:54px; padding:6px 14px; border-radius:14px; border:1.5px solid #23272D; background:#23272D; color:#fff; font:600 16px/1.2 "Archivo", system-ui, sans-serif; cursor:pointer; text-align:center; }
+.btn.clair { background:#fff; color:#23272D; border-color:#7C838C; }
+.btn.proto { background:#FFF0B3; color:#5A4300; border:2px dashed #5A4300; }
+.onglets { flex:none; position:relative; display:flex; background:#fff; border-top:1px solid #DDD8CC; }
+.onglets span { flex:1; padding:10px 0 12px; text-align:center; font-size:12px; color:#454B55; }
+.onglets .ici { font-weight:700; color:#23272D; }
+.onglets .trou { flex:0 0 84px; }
+.micro { position:absolute; left:50%; top:-30px; transform:translateX(-50%); width:72px; height:72px; border-radius:50%; border:5px solid #fff; background:#C4552D; color:#fff; display:grid; place-items:center; cursor:pointer; box-shadow:0 0 0 2px #C4552D; }
+.micro svg { width:30px; height:30px; }
+.micro.pouls { animation:pouls 1.6s ease-out infinite; }
+@keyframes pouls { 0% { box-shadow:0 0 0 2px #C4552D, 0 0 0 2px rgba(196,85,45,.5); } 100% { box-shadow:0 0 0 2px #C4552D, 0 0 0 20px rgba(196,85,45,0); } }
+@media (prefers-reduced-motion: reduce) { .micro.pouls, .onde i { animation:none; } }
+.bulle { padding:12px 14px; border-radius:14px; background:#23272D; color:#fff; font-size:15px; }
+.bulle small { display:block; font:700 12px "Archivo", system-ui, sans-serif; letter-spacing:.06em; color:#F0A988; }
+.qr { justify-self:center; width:210px; height:210px; padding:12px; background:#fff; border:1px solid #DDD8CC; border-radius:14px; }
+.qr svg { width:100%; height:100%; display:block; }
+.chrono-dictee { justify-self:center; font:700 54px "Archivo", system-ui, sans-serif; font-variant-numeric:tabular-nums; }
+.onde { justify-self:center; display:flex; align-items:center; gap:5px; height:60px; }
+.onde i { width:6px; height:14px; border-radius:3px; background:#C4552D; animation:onde 1s ease-in-out infinite; }
+.onde i:nth-child(2n) { animation-delay:.2s; } .onde i:nth-child(3n) { animation-delay:.45s; }
+@keyframes onde { 50% { height:54px; } }
+.etapes { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.etapes li { display:flex; align-items:center; gap:10px; padding:12px 14px; border:1px solid #DDD8CC; border-radius:12px; background:#fff; color:#454B55; }
+.etapes li::before { content:""; width:20px; height:20px; border-radius:50%; border:2px solid #7C838C; flex:none; }
+.etapes li.fait { color:#23272D; font-weight:600; }
+.etapes li.fait::before { background:#13553A; border-color:#13553A; }
+.lignes { display:grid; gap:0; border:1px solid #DDD8CC; border-radius:14px; background:#fff; overflow:hidden; }
+.lignes div { display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:10px 14px; border-bottom:1px solid #EBE7DE; font-size:15px; }
+.lignes div:last-child { border-bottom:0; background:#F4F1EA; font:700 17px "Archivo", system-ui, sans-serif; }
+.lignes small { grid-column:1 / -1; color:#454B55; }
+.resultat { display:grid; gap:2px; width:100%; padding:12px 14px; border:1.5px solid #23272D; border-radius:12px; background:#fff; color:#23272D; font:inherit; text-align:left; cursor:pointer; }
+.resultat b { font:600 16px "Archivo", system-ui, sans-serif; }
+.resultat span { font-size:14px; color:#454B55; }
+.voies { display:grid; gap:8px; }
+.entete-offre { display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:center; padding:16px; border:1px solid #DDD8CC; border-radius:6px; background:#fff; box-shadow:0 2px 0 #DDD8CC; }
+.entete-offre .logo { width:56px; height:56px; border-radius:10px; background:#C4552D; color:#fff; display:grid; place-items:center; font:700 24px "Archivo", system-ui, sans-serif; }
+.entete-offre .logo[hidden] { display:none; }
+.entete-offre b { display:block; font:700 20px/1.15 "Archivo", system-ui, sans-serif; }
+.entete-offre span { display:block; font-size:13.5px; color:#454B55; }
+.mail { background:#fff; }
+.mail .objet { font:700 19px/1.25 "Archivo", system-ui, sans-serif; }
+.mail .de { font-size:13.5px; color:#454B55; padding-bottom:10px; border-bottom:1px solid #DDD8CC; }
+/* Les cartes des formules : celles du site de vente, en une colonne. */
+.sur { font:700 13px "Archivo", system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#A2431F; }
+.rythme { display:inline-grid; grid-template-columns:1fr 1fr; background:#EBE7DE; border-radius:999px; padding:4px; justify-self:start; }
+.rythme button { min-height:44px; padding:0 18px; border:0; border-radius:999px; background:transparent; color:#23272D; font:600 15.5px "Archivo", system-ui, sans-serif; cursor:pointer; }
+.rythme button[aria-pressed="true"] { background:#23272D; color:#fff; }
+.garde-prix { font:600 15px/1.35 "Archivo", system-ui, sans-serif; }
+.formule { background:#fff; border:1px solid #DDD8CC; border-radius:20px; padding:22px 20px 20px; display:flex; flex-direction:column; gap:8px; }
+.formule h4 { font:700 26px/1.1 "Archivo", system-ui, sans-serif; letter-spacing:-.3px; }
+.formule .pour { color:#454B55; font-size:15.5px; line-height:1.4; }
+.prix { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 12px; margin-top:8px; font-family:"Archivo", system-ui, sans-serif; }
+.prix b { font-weight:700; font-size:64px; line-height:.92; letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
+.prix b.texte { font-size:34px; line-height:1.3; letter-spacing:-.6px; }
+.prix s { font-weight:600; font-size:26px; color:#454B55; text-decoration-thickness:2px; }
+.prix > span { flex-basis:100%; font-weight:600; font-size:15px; color:#454B55; margin-top:8px; }
+.facture { font-size:14px; color:#454B55; }
+.quota { margin-top:6px; padding:10px 0; border-top:1px solid #DDD8CC; border-bottom:1px solid #DDD8CC; font:600 16.5px/1.25 "Archivo", system-ui, sans-serif; }
+.quota b { font-weight:700; font-size:24px; }
+.inclus { list-style:none; margin:6px 0 12px; padding:0; display:grid; gap:8px; font-size:15.5px; }
+.inclus li::before, .partout li::before { content:"\2713"; display:inline-block; width:22px; font-weight:700; color:#C4552D; }
+.formule .btn { width:100%; }
+.formule.vedette { background:#23272D; border-color:#23272D; color:#fff; }
+.formule.vedette .pour, .formule.vedette .prix s, .formule.vedette .prix > span, .formule.vedette .facture { color:#B9BDC3; }
+.formule.vedette .quota { border-color:#454B55; }
+.formule.vedette .btn { background:#fff; color:#23272D; border-color:#fff; }
+.formule.vedette .inclus li::before { color:#F0A988; }
+[data-rythme="mois"] .an, [data-rythme="an"] .mois { display:none; }
+.partout { list-style:none; margin:0; padding:0; display:grid; gap:8px; font-size:15.5px; }
+.code-zone { display:grid; gap:8px; }
+.code-zone .ligne { display:grid; grid-template-columns:1fr auto; gap:8px; }
+.code-zone input { min-height:48px; padding:6px 12px; border:1.5px solid #7C838C; border-radius:12px; font:600 16px ui-monospace, Consolas, monospace; text-transform:uppercase; }
+.code-zone .ok { padding:10px 12px; border-radius:12px; background:#E1EFE6; color:#13553A; font-weight:600; font-size:15px; }
+.code-zone .non { color:#8A2F12; font-size:14.5px; }
+.vide { color:#454B55; text-align:center; padding:28px 0 8px; }
+.voile { position:absolute; inset:0; z-index:5; display:flex; align-items:flex-end; background:rgba(35,39,45,.55); }
+.feuille { width:100%; display:grid; gap:10px; padding:22px 18px 18px; border-radius:22px 22px 0 0; background:#fff; }
+.feuille .mise { padding:12px 14px; border-radius:14px; background:#23272D; color:#fff; font:600 16px/1.35 "Archivo", system-ui, sans-serif; }
+.feuille .mise small { display:block; margin-top:2px; color:#B9BDC3; font:400 13.5px/1.4 "Inter", system-ui, sans-serif; }
+.feuille .lien { justify-self:center; min-height:44px; }
+.coches { display:flex; flex-wrap:wrap; gap:14px; }
+.coches label { display:flex; align-items:center; gap:8px; font:600 15px "Archivo", system-ui, sans-serif; }
+.coches input { width:22px; height:22px; accent-color:#23272D; }
+.cote .nav button { font-size:14px; }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<h1>Compte gratuit : le parcours, deuxième version</h1>
+<p class="meta">30.11.2026, deuxième version, après tes réponses du matin. Un prototype : tout se touche, rien n'est branché. Les offres, le registre, la dictée et le paiement sont simulés. Les chronos comptent ton propre test.</p>
+
+<div class="cadre">
+<p><b>Ce qui cloche</b></p>
+<ul>
+<li><b>Tes chronos ne comptent pas la vraie dictée.</b> 1:14, 1:32 et 1:25 : 2:46 jusqu'à des offres à ton nom, 4:11 en tout. Au rendez-vous s'ajoutent la durée de la dictée et l'attente de l'offre, que rien ne mesure encore sur un vrai téléphone.</li>
+<li><b>Le code du lot 13 garde les offres d'exemple de la démo dans le compte gratuit.</b> La conversion ne change que les champs du compte. Q-2 A demande donc une retouche du code, avec son test.</li>
+<li><b>Un code limité au mois ou à l'année dépend de Payrexx.</b> L'appel à leur commercial est en retard depuis le 24.11 ; d'ici là, Q-5 reste une hypothèse.</li>
+<li><b>« Le nombre de comptes qu'il vous faut », sur la carte Sur mesure, est ma formule.</b> Rien n'est décidé sur cette formule.</li>
+<li><b>Le paiement n'existe pas</b>, et les conditions d'utilisation restent un projet. Toujours bloquant.</li>
+</ul>
+</div>
+
+<div class="cadre">
+<p><b>Tes questions du 30.11, mes réponses</b></p>
+<ul>
+<li><b>Les offres d'exemple ne servent à rien dans le compte gratuit.</b> Elles servent au commercial, pour montrer une liste remplie avant toute dictée. Dans le compte gratuit, ton client dicte sa propre offre au rendez-vous : les exemples ne font plus que mêler deux faux clients aux siens, dans ses offres et dans ses clients. Ils partent de toute façon à l'abonnement (G-8). Je les retire à la création du compte et je les garde dans la démo du commercial : Q-2.</li>
+<li><b>Les prix d'exemple servent.</b> Ce sont eux qui chiffrent la première offre : sans eux, chaque ligne dictée au rendez-vous arrive « prix manquant » et l'offre n'a pas de total. Leur défaut est connu, « ce ne sont pas mes prix », et la réponse existe déjà : quand il corrige un prix, Dicta propose de le garder au catalogue. Dicter son catalogue à la voix serait une fonction de plus ; je la note en idée, à reprendre si de vrais artisans la demandent.</li>
+<li><b>Les coordonnées à la voix :</b> tu as tranché, pas de voix (P-4). L'écran garde le registre et le clavier.</li>
+<li><b>Bloquant ou pas :</b> rien n'est exigé avant le premier envoi (P-3). La TVA se demande en une question, parce qu'elle change le total. Le numéro peut attendre : la loi l'exige sur la facture (LTVA art. 26, lu sur Fedlex ce matin), et rien ne l'exige sur une offre. Il se demande donc avant la première facture, avec l'IBAN. Le logo reste facultatif : sans logo, le nom s'écrit en grand.</li>
+<li><b>Un mode « tout d'un coup » et un mode « au fur et à mesure » :</b> un seul parcours suffit. Chaque étape a son « Plus tard », et chaque donnée manquante se demande au moment où elle sert. Qui veut tout faire d'un coup enchaîne les trois étapes ; les autres avancent au fil des offres. Deux modes ajouteraient un choix avant même de commencer, et deux parcours à tenir.</li>
+<li><b>Le lien du courriel avec un compte déjà ouvert : il marche.</b> La page du lien ne regarde pas la session (lu dans le code). Sur le même téléphone, il reste connecté. Sur un autre appareil, choisir le mot de passe ferme la session du téléphone : il s'y reconnecte avec son mot de passe. À garder ou non : Q-6.</li>
+<li><b>Le courriel quand rien n'est dicté :</b> il part 15 minutes après la création du compte, sans offre. Les deux versions sont dans le prototype, avec l'écran du lien expiré (« Les autres écrans », à droite du téléphone).</li>
+<li><b>Une offre envoyée avant de confirmer le courriel :</b> noté, rien ne la retient, comme tu le décides.</li>
+<li><b>Le code de réduction à l'année :</b> chaque code peut dire s'il vaut au mois, à l'année ou pour les deux. L'écran où tu le crées est dans le prototype : Q-5.</li>
+</ul>
+</div>
+
+<h2 id="proto" data-toc="Le prototype">Le prototype : trois actes</h2>
+<div class="scene">
+<div class="tp" id="tel" data-rythme="mois">
+
+<!-- ACTE 1 : le rendez-vous -->
+<section class="ec" data-id="c1" data-acte="1" data-qui="Le commercial" data-note="Le commercial prépare : un métier, et c'est tout. Le nom de l'entreprise et le courriel sont facultatifs.">
+  <div class="barre equipe"><b>‹ Clients</b><span class="role">COMMERCIAL</span></div>
+  <div class="corps">
+    <h3>Nouveau compte gratuit</h3>
+    <div class="champ"><span class="lab">Métier</span><div class="puces" data-puces><button type="button" aria-pressed="true">Peintre</button><button type="button" aria-pressed="false">Plâtrier</button><button type="button" aria-pressed="false">Carreleur</button><button type="button" aria-pressed="false">Maçon</button><button type="button" aria-pressed="false">Sanitaire</button><button type="button" aria-pressed="false">Menuisier</button></div></div>
+    <div class="champ"><label for="c-ent">Entreprise <i>facultatif</i></label><input id="c-ent" type="text" autocomplete="off"></div>
+    <div class="champ"><label for="c-mail">Courriel du client <i>facultatif</i></label><input id="c-mail" type="email" autocomplete="off"><span class="petit">Laissé vide : votre client le tape en créant son compte.</span></div>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="c2">Préparer le compte</button></div>
+</section>
+
+<section class="ec" data-id="c2" data-acte="1" data-qui="Le commercial" data-note="Le code sert une fois, une heure. Le commercial ne peut pas ouvrir le compte à la place de son client." hidden>
+  <div class="barre equipe"><b>‹ Clients</b><span class="role">COMMERCIAL</span></div>
+  <div class="corps">
+    <h3>Compte gratuit · Peintre</h3>
+    <div class="qr" id="qr"></div>
+    <p>Faites scanner ce code avec l'appareil photo du téléphone de votre client. Il est valable 1 heure et sert une seule fois. C'est votre client qui crée son compte, sur son téléphone.</p>
+    <button class="btn clair" type="button">Envoyer par message</button>
+  </div>
+  <div class="pied"><button class="btn proto" type="button" data-go="k1">Prototype : le client scanne le code</button></div>
+</section>
+
+<section class="ec" data-id="k1" data-acte="1" data-qui="Le client" data-note="Un champ, un bouton. Le mot de passe attend le soir. Les deux liens légaux sont sous le champ." hidden>
+  <div class="barre"><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt="Dicta"></div>
+  <div class="corps blanc">
+    <p><b>Votre compte gratuit vous attend.</b> Les lignes et prix d'exemple du métier de peintre y sont déjà. Vous avez 5 offres gratuites à dicter, sans carte bancaire.</p>
+    <div class="champ"><label for="k-mail">Votre courriel</label><input id="k-mail" type="email" inputmode="email" autocomplete="off" value="luc@peinture-morel.example"><span class="petit">C'est l'adresse de votre compte. Vous y recevez un lien pour créer votre mot de passe. Nina Rey, qui vous a présenté Dicta, reçoit aussi cette adresse pour vous recontacter.</span></div>
+    <p class="petit">En créant votre compte, vous acceptez les <a>conditions d'utilisation</a> et confirmez avoir lu la page <a>Protection des données</a>.</p>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="k2">Créer mon compte gratuit</button></div>
+</section>
+
+<section class="ec" data-id="k2" data-acte="1" data-qui="Le client" data-note="Il arrive droit sur ses offres, sans offre d'exemple (Q-2). Le guide montre le micro : c'est le seul geste à faire." hidden>
+  <div class="barre"><b>Mes offres</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="ruban"><span><b>Compte gratuit</b> · 5 offres restantes</span><button type="button" data-go="f1">Voir les formules</button></div>
+  <div class="corps">
+    <p class="vide">Aucune offre pour l'instant.</p>
+    <div class="bulle"><small>GUIDE · 1 SUR 5</small>Dictez votre première visite : touchez le micro et décrivez les travaux comme à un collègue.</div>
+    <button class="btn proto" type="button" data-go="m1b">Prototype : il ne dicte rien et rentre chez lui</button>
+  </div>
+  <div class="onglets"><span class="ici">Offres</span><span>Clients</span><span class="trou"></span><span>Factures</span><span>Plus</span><button class="micro pouls" type="button" data-go="k3" aria-label="Dicter une offre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+</section>
+
+<section class="ec" data-id="k3" data-acte="1" data-qui="Le client" data-note="La vraie dictée dure le temps de la visite. Ici, touche « Terminer » quand tu veux." hidden>
+  <div class="barre"><b>Nouvelle offre</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="corps blanc">
+    <p class="chrono-dictee" id="chrono-dictee">0:00</p>
+    <div class="onde" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="carte"><h4>Dites, dans l'ordre</h4><p class="doux">Le client et l'adresse. Puis pièce par pièce : les surfaces, le travail, les finitions.</p></div>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="k4">Terminer</button><button class="btn clair" type="button" data-go="k2">Abandonner</button></div>
+</section>
+
+<section class="ec" data-id="k4" data-acte="1" data-qui="Le client" data-note="L'attente réelle dépend de la longueur de la dictée. Rien n'est promis à l'écran." hidden>
+  <div class="barre"><b>Nouvelle offre</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="corps">
+    <h3>Votre offre se prépare</h3>
+    <ul class="etapes" id="etapes"><li>Envoi de l'enregistrement</li><li>Transcription de la dictée</li><li>Lignes de l'offre</li></ul>
+  </div>
+</section>
+
+<section class="ec" data-id="k5" data-acte="1" data-qui="Le client" data-note="Les prix viennent du catalogue d'exemple du métier. Quand il en corrige un, Dicta propose de le garder au catalogue : c'est en service." hidden>
+  <div class="barre"><b>‹ Offres</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="corps">
+    <h3>Chambre et couloir à repeindre</h3>
+    <p class="doux">Madame Rochat · Rue des Granges 4, 2800 Delémont</p>
+    <div class="lignes">
+      <div><span>Protection des sols et des meubles</span><b>CHF 180.00</b><small>Forfait</small></div>
+      <div><span>Peinture des murs, deux couches</span><b>CHF 1’512.00</b><small>54 m² à CHF 28.00</small></div>
+      <div><span>Peinture du plafond</span><b>CHF 468.00</b><small>18 m² à CHF 26.00 · <span class="badge av">À vérifier</span></small></div>
+      <div><span>Total</span><span>CHF 2’160.00</span></div>
+    </div>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="k6">C'est juste</button></div>
+</section>
+
+<section class="ec" data-id="k6" data-acte="1" data-fin="1" data-qui="Le client" data-note="Fin du rendez-vous : une offre faite, 4 restantes. La carte propose les coordonnées sans les exiger. Passe à l'acte 2, ou touche « Ajouter mon entreprise »." hidden>
+  <div class="barre"><b>Mes offres</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="ruban"><span><b>Compte gratuit</b> · 4 offres restantes</span><button type="button" data-go="f1">Voir les formules</button></div>
+  <div class="corps">
+    <div class="carte appel"><h4>Votre nom sur vos offres</h4><p class="doux">Pour l'instant, vos offres portent un nom provisoire. Ajoutez vos coordonnées avant d'envoyer la première.</p><button class="btn" type="button" data-go="e1">Ajouter mon entreprise</button><button class="lien" type="button">Plus tard</button></div>
+    <div class="offre"><b>Chambre et couloir à repeindre</b><span class="badge">Prête</span><span>Madame Rochat · Offre 1</span><em>CHF 2’160.00</em></div>
+  </div>
+  <div class="pied"><button class="btn proto" type="button" data-go="m1">Prototype : le soir, il ouvre son courriel</button></div>
+</section>
+
+<!-- ACTE 2 : le soir, seul -->
+<section class="ec" data-id="m1" data-acte="2" data-qui="Le client, seul" data-note="Le courriel part quand sa première offre est prête, 15 minutes au plus tard. La deuxième phrase dit que le mot de passe se choisit maintenant ; le bouton le dit aussi." hidden>
+  <div class="barre"><b>Boîte de réception</b></div>
+  <div class="corps mail">
+    <p class="objet">Votre offre « Chambre et couloir à repeindre » est prête dans Dicta</p>
+    <p class="de">Xavier Freléchoz, Dicta · à luc@peinture-morel.example</p>
+    <p>Bonjour,</p>
+    <p>Votre première offre est prête : Chambre et couloir à repeindre, CHF 2’160.00.</p>
+    <p data-texte="mdp-a">Il reste une étape pour garder votre compte : créer votre mot de passe. Le bouton ouvre la page où vous le créez ; votre offre s'affiche ensuite.</p>
+    <button class="btn" type="button" data-go="m2">Créer mon mot de passe</button>
+    <p class="petit">Lien valable 7 jours, une seule fois.</p>
+    <p>Il vous reste 4 offres gratuites, sans carte bancaire. Vous pouvez dicter la prochaine sur le chantier, pendant la visite.</p>
+    <p>Avant d'envoyer une offre, ajoutez le nom et l'adresse de votre entreprise. Si elle est inscrite au registre du commerce, Dicta les reprend : il vous reste à les vérifier.</p>
+    <p>Une question ? Répondez à ce courriel : c'est moi qui fais Dicta, à Delémont.</p>
+    <p>Xavier Freléchoz<br>XtraDev, Delémont</p>
+    <p class="petit">Ce compte a été ouvert à cette adresse lors d'un rendez-vous avec Nina Rey. Ce n'était pas vous ? Ne faites rien : sans mot de passe créé, le compte et ses offres sont supprimés après 30 jours. Lien expiré ? Sur la page de connexion, touchez « Mot de passe oublié » : vous recevez un nouveau lien pour créer le vôtre.</p>
+    <button class="btn proto" type="button" data-go="m2x">Prototype : il touche le bouton 8 jours plus tard</button>
+  </div>
+</section>
+
+<section class="ec" data-id="m1b" data-acte="2" data-qui="Le client, seul" data-note="Rien dicté au rendez-vous : ce courriel part 15 minutes après la création du compte, sans offre. Il n'y a que le mot de passe à faire." hidden>
+  <div class="barre"><b>Boîte de réception</b></div>
+  <div class="corps mail">
+    <p class="objet">Créez votre mot de passe Dicta</p>
+    <p class="de">Xavier Freléchoz, Dicta · à luc@peinture-morel.example</p>
+    <p>Bonjour,</p>
+    <p data-texte="mdp-b">Votre compte gratuit est ouvert. Il reste une étape pour le garder : créer votre mot de passe. Le bouton ouvre la page où vous le créez.</p>
+    <button class="btn" type="button" data-go="m2b">Créer mon mot de passe</button>
+    <p class="petit">Lien valable 7 jours, une seule fois.</p>
+    <p>Vous avez 5 offres gratuites, sans carte bancaire. Pour la première, touchez le micro et décrivez les travaux comme à un collègue.</p>
+    <p>Une question ? Répondez à ce courriel : c'est moi qui fais Dicta, à Delémont.</p>
+    <p>Xavier Freléchoz<br>XtraDev, Delémont</p>
+    <p class="petit">Ce compte a été ouvert à cette adresse lors d'un rendez-vous avec Nina Rey. Ce n'était pas vous ? Ne faites rien : sans mot de passe créé, le compte est supprimé après 30 jours. Lien expiré ? Sur la page de connexion, touchez « Mot de passe oublié » : vous recevez un nouveau lien pour créer le vôtre.</p>
+  </div>
+</section>
+
+<section class="ec" data-id="m2" data-acte="2" data-qui="Le client, seul" data-note="Un seul champ. Sur le même téléphone, il reste connecté. Sur un autre appareil, ce choix ferme la session du téléphone (Q-6)." hidden>
+  <div class="barre"><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt="Dicta"></div>
+  <div class="corps blanc">
+    <h3>Créez votre mot de passe</h3>
+    <div class="champ"><label for="m-mdp">Mot de passe</label><input id="m-mdp" type="password" autocomplete="off"><span class="petit">8 caractères au moins. Une phrase facile à retenir convient.</span></div>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="o1">Enregistrer et ouvrir mon offre</button></div>
+</section>
+
+<section class="ec" data-id="m2b" data-acte="2" data-qui="Le client, seul" data-note="Même écran ; le bouton mène à sa liste, encore vide." hidden>
+  <div class="barre"><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt="Dicta"></div>
+  <div class="corps blanc">
+    <h3>Créez votre mot de passe</h3>
+    <div class="champ"><label for="m-mdp2">Mot de passe</label><input id="m-mdp2" type="password" autocomplete="off"><span class="petit">8 caractères au moins. Une phrase facile à retenir convient.</span></div>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="v1">Enregistrer et dicter ma première offre</button></div>
+</section>
+
+<section class="ec" data-id="v1" data-acte="2" data-qui="Le client, seul" data-note="Sa liste, vide. Le guide reprend au micro, la carte de l'entreprise attend sa première offre." hidden>
+  <div class="barre"><b>Mes offres</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="ruban"><span><b>Compte gratuit</b> · 5 offres restantes</span><button type="button" data-go="f1">Voir les formules</button></div>
+  <div class="corps">
+    <p class="vide">Aucune offre pour l'instant.</p>
+    <div class="bulle"><small>GUIDE · 1 SUR 5</small>Dictez votre première visite : touchez le micro et décrivez les travaux comme à un collègue.</div>
+    <button class="btn proto" type="button" data-go="m1">Prototype : revenir au parcours où il avait dicté</button>
+  </div>
+  <div class="onglets"><span class="ici">Offres</span><span>Clients</span><span class="trou"></span><span>Factures</span><span>Plus</span><button class="micro pouls" type="button" aria-label="Dicter une offre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+</section>
+
+<section class="ec" data-id="m2x" data-acte="2" data-qui="Le client, seul" data-note="La page « Lien expiré » en service aujourd'hui, texte inchangé. Le bouton mène à « Mot de passe oublié » : il retape son courriel et reçoit un lien neuf." hidden>
+  <div class="barre"><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt="Dicta"></div>
+  <div class="corps blanc">
+    <h3>Lien expiré</h3>
+    <p>Ce lien a expiré ou a déjà servi. Un nouveau lien part en une minute.</p>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="m1">Demander un nouveau lien</button></div>
+</section>
+
+<section class="ec" data-id="o1" data-acte="2" data-qui="Le client, seul" data-note="Il retrouve son offre. Les coordonnées sont demandées au moment où elles servent : avant l'envoi. Les deux boutons y mènent." hidden>
+  <div class="barre"><b>‹ Offres</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="corps">
+    <div class="carte appel"><p>Avant d'envoyer cette offre, mettez votre entreprise dessus.</p></div>
+    <h3>Chambre et couloir à repeindre</h3>
+    <p class="doux">Madame Rochat · Rue des Granges 4, 2800 Delémont</p>
+    <div class="lignes">
+      <div><span>Protection des sols et des meubles</span><b>CHF 180.00</b><small>Forfait</small></div>
+      <div><span>Peinture des murs, deux couches</span><b>CHF 1’512.00</b><small>54 m² à CHF 28.00</small></div>
+      <div><span>Peinture du plafond</span><b>CHF 468.00</b><small>18 m² à CHF 26.00</small></div>
+      <div><span>Total</span><span>CHF 2’160.00</span></div>
+    </div>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="e1">Ajouter mon entreprise</button><button class="btn clair" type="button" data-go="e1">Envoyer l'offre</button></div>
+</section>
+
+<section class="ec" data-id="e1" data-acte="2" data-qui="Le client, seul" data-note="Tape trois lettres, « mor » par exemple. Le registre donne le nom et l'adresse officiels. Absent du registre : il les tape (P-4, sans la voix)." hidden>
+  <div class="barre"><b>Mise en route</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="corps blanc">
+    <p class="rang">1 sur 3</p>
+    <h3>Votre entreprise</h3>
+    <p class="doux">Cherchez-la dans le registre du commerce : si elle y figure, Dicta reprend son nom et son adresse.</p>
+    <div class="champ"><label for="e-cherche">Nom de l'entreprise</label><input id="e-cherche" type="search" autocomplete="off" placeholder="Peinture Morel"></div>
+    <div id="e-resultats" hidden><button class="resultat" type="button" id="e-choisir"><b>Peinture Morel Sàrl</b><span>Rue du Stand 12, 2800 Delémont</span></button></div>
+    <div class="voies"><button class="btn clair" type="button" id="e-taper">Pas dans le registre : les taper</button></div>
+  </div>
+  <div class="pied"><button class="lien" type="button" data-go="h1">Plus tard</button></div>
+</section>
+
+<section class="ec" data-id="e1b" data-acte="2" data-qui="Le client, seul" data-note="Les champs restent modifiables, d'où qu'ils viennent." hidden>
+  <div class="barre"><b>Mise en route</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="corps blanc">
+    <p class="rang">1 sur 3</p>
+    <h3>Votre entreprise</h3>
+    <p class="petit" id="e-source"></p>
+    <div class="champ"><label for="e-nom">Nom</label><input id="e-nom" type="text" autocomplete="off"></div>
+    <div class="champ"><label for="e-rue">Rue et numéro</label><input id="e-rue" type="text" autocomplete="off"></div>
+    <div class="champ"><label for="e-lieu">NPA et localité</label><input id="e-lieu" type="text" autocomplete="off"></div>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="e2">Continuer</button></div>
+</section>
+
+<section class="ec" data-id="e2" data-acte="2" data-qui="Le client, seul" data-note="Le courriel est déjà connu, le téléphone ouvre le clavier des chiffres. La TVA change le total des offres : elle se demande ici, en une question." hidden>
+  <div class="barre"><b>Mise en route</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="corps blanc">
+    <p class="rang">2 sur 3</p>
+    <h3>Pour vous joindre</h3>
+    <p class="doux">Ces coordonnées figurent sur vos offres.</p>
+    <div class="champ"><label for="e-tel">Téléphone</label><input id="e-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="079 000 00 00"></div>
+    <div class="champ"><label for="e-mail">Courriel</label><input id="e-mail" type="email" autocomplete="off" value="luc@peinture-morel.example"></div>
+    <div class="champ"><span class="lab">Êtes-vous assujetti à la TVA ?</span><div class="puces" data-puces id="e-tva"><button type="button" aria-pressed="true" data-v="non">Non</button><button type="button" aria-pressed="false" data-v="oui">Oui</button></div></div>
+    <div class="champ" id="e-tva-no" hidden><label for="e-ide">Numéro de TVA</label><input id="e-ide" type="text" autocomplete="off" value="CHE-123.456.789 TVA"><span class="petit">Repris du registre s'il y figure. Vous pouvez l'ajouter plus tard : il est demandé avant votre première facture.</span></div>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="e3">Continuer</button></div>
+</section>
+
+<section class="ec" data-id="e3" data-acte="2" data-qui="Le client, seul" data-note="Le logo se prend en photo. Sans logo, le nom s'écrit en grand : l'offre reste présentable." hidden>
+  <div class="barre"><b>Mise en route</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="corps blanc">
+    <p class="rang">3 sur 3</p>
+    <h3>Votre logo</h3>
+    <p class="doux">Une photo ou une image suffit. Sans logo, votre nom s'écrit en grand.</p>
+    <div class="voies"><button class="btn clair" type="button" data-logo="1">Prendre une photo</button><button class="btn clair" type="button" data-logo="1">Choisir une image</button><button class="btn clair" type="button" data-logo="0">Sans logo pour l'instant</button></div>
+  </div>
+</section>
+
+<section class="ec" data-id="e4" data-acte="2" data-fin="1" data-qui="Le client, seul" data-note="Fin de l'acte 2 : le produit est fonctionnel. Regarde le chrono des deux premiers actes : c'est ta mesure." hidden>
+  <div class="barre"><b>Mise en route</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="corps">
+    <h3>Vos offres portent votre nom</h3>
+    <p class="doux">Voici l'en-tête de vos offres.</p>
+    <div class="entete-offre"><span class="logo" id="a-logo">PM</span><div><b id="a-nom">Peinture Morel Sàrl</b><span id="a-adresse">Rue du Stand 12, 2800 Delémont</span><span id="a-contact">luc@peinture-morel.example</span></div></div>
+    <p>Vos prix se règlent au fil des offres : quand vous corrigez un prix, Dicta vous propose de le garder dans votre catalogue.</p>
+    <p class="petit">Votre IBAN, et votre numéro de TVA si vous êtes assujetti, vous seront demandés quand vous ferez votre première facture. Le modèle et la couleur de vos offres se changent dans vos réglages.</p>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="h1">Dicter une offre</button><button class="btn proto" type="button" data-go="d5">Prototype : quelques jours plus tard, sa 5e offre est prête</button></div>
+</section>
+
+<section class="ec" data-id="h1" data-acte="2" data-qui="Le client, seul" data-note="Retour aux offres. La carte des coordonnées a disparu si elles sont remplies." hidden>
+  <div class="barre"><b>Mes offres</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="ruban"><span><b>Compte gratuit</b> · 4 offres restantes</span><button type="button" data-go="f1">Voir les formules</button></div>
+  <div class="corps">
+    <div class="offre"><b>Chambre et couloir à repeindre</b><span class="badge">Prête</span><span>Madame Rochat · Offre 1</span><em>CHF 2’160.00</em></div>
+  </div>
+  <div class="pied"><button class="btn proto" type="button" data-go="d5">Prototype : quelques jours plus tard, sa 5e offre est prête</button></div>
+</section>
+
+<!-- ACTE 3 : les 5 offres sont utilisées -->
+<section class="ec" data-id="d5" data-acte="3" data-qui="Le client" data-note="Sa 5e offre est prête. La fenêtre s'ouvre une fois, à ce moment-là : il vient de voir ce que Dicta fait pour lui. Ensuite, le ruban et le micro mènent aux formules." hidden>
+  <div class="barre"><b>‹ Offres</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="corps">
+    <h3>Cuisine et salle de bains</h3>
+    <p class="doux">Madame Bron · Chemin des Vergers 9, 2800 Delémont</p>
+    <div class="lignes">
+      <div><span>Protection des sols et des meubles</span><b>CHF 180.00</b><small>Forfait</small></div>
+      <div><span>Peinture des murs, deux couches</span><b>CHF 1’680.00</b><small>60 m² à CHF 28.00</small></div>
+      <div><span>Peinture du plafond</span><b>CHF 832.00</b><small>26 m² à CHF 32.00</small></div>
+      <div><span>Laquage de porte, deux faces</span><b>CHF 320.00</b><small>2 pièces à CHF 160.00</small></div>
+      <div><span>Laquage des plinthes</span><b>CHF 168.00</b><small>14 m à CHF 12.00</small></div>
+      <div><span>Total</span><span>CHF 3’180.00</span></div>
+    </div>
+  </div>
+  <div class="voile">
+    <div class="feuille" role="dialog" aria-label="Dernière offre gratuite">
+      <h4>C'était votre dernière offre gratuite</h4>
+      <p class="doux">Vos 5 offres restent dans votre compte : vous pouvez les corriger et les envoyer. Pour dicter la suivante, choisissez votre formule.</p>
+      <p class="mise">Solo, 44 francs par mois au lieu de 55.<small>Prix de lancement, réservé aux 50 premiers abonnés.</small></p>
+      <button class="btn" type="button" data-go="f1">Voir les formules</button>
+      <button class="lien" type="button" data-go="h2">Plus tard</button>
+    </div>
+  </div>
+</section>
+
+<section class="ec" data-id="h2" data-acte="3" data-qui="Le client" data-note="Le ruban dit où il en est. Touche le micro : il mène aux formules." hidden>
+  <div class="barre"><b>Mes offres</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="ruban"><span><b>Compte gratuit</b> · 5 offres utilisées</span><button type="button" data-go="f1">Voir les formules</button></div>
+  <div class="corps">
+    <div class="offre"><b>Cage d'escalier, immeuble du Stand</b><span class="badge">Envoyée</span><span>Régie Duval · Offre 5</span><em>CHF 9’840.00</em></div>
+    <div class="offre"><b>Façade nord, villa Chappuis</b><span class="badge">Envoyée</span><span>Monsieur Chappuis · Offre 4</span><em>CHF 6’420.00</em></div>
+    <div class="offre"><b>Cuisine et salle de bains</b><span class="badge">Prête</span><span>Madame Bron · Offre 3</span><em>CHF 3’180.00</em></div>
+    <div class="offre"><b>Boiseries extérieures</b><span class="badge">Envoyée</span><span>Famille Girard · Offre 2</span><em>CHF 1’880.00</em></div>
+    <div class="offre"><b>Chambre et couloir à repeindre</b><span class="badge">Envoyée</span><span>Madame Rochat · Offre 1</span><em>CHF 2’160.00</em></div>
+  </div>
+  <div class="onglets"><span class="ici">Offres</span><span>Clients</span><span class="trou"></span><span>Factures</span><span>Plus</span><button class="micro" type="button" data-go="f1" aria-label="Dicter une offre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+</section>
+
+<section class="ec" data-id="f1" data-acte="3" data-qui="Le client" data-note="Le titre part de son propre chiffre, sans les exemples. Chaque carte liste tout ce qu'elle contient (ta demande du 30.11). Essaie le code FOIRE26, puis la bascule « À l'année »." hidden>
+  <div class="barre"><b>‹ Offres</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="corps">
+    <h3>Vous avez chiffré CHF 23’480 de travaux avec Dicta.</h3>
+    <p>Vos 5 offres gratuites sont utilisées. Elles restent dans votre compte : vous pouvez toujours les corriger et les envoyer. Pour dicter la suivante, choisissez votre formule.</p>
+    <div class="rythme" role="group" aria-label="Rythme de paiement"><button type="button" data-rythme="mois" aria-pressed="true">Au mois</button><button type="button" data-rythme="an" aria-pressed="false">À l'année</button></div>
+    <p class="garde-prix">Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné.</p>
+    <article class="formule vedette"><h4>Solo</h4><p class="pour">Pour un artisan seul. Moins qu'une heure de régie.</p><p class="prix"><s><span class="mois" id="solo-s">55</span><span class="an">44</span></s><b><span class="mois" id="solo-b">44</span><span class="an">39</span></b><span id="solo-u">francs par mois</span></p><p class="facture an">468 francs par an, soit 60 francs de moins qu'en payant au mois.</p><p class="quota"><b>20</b> offres par mois</p><ul class="inclus"><li>Un compte</li><li>Vos données en Suisse</li><li>Dictée jusqu'à 30 minutes</li><li>Offre en PDF à votre en-tête</li><li>Facture avec QR-facture</li><li>Lignes et prix d'exemple pour votre métier</li></ul><button class="btn" type="button" data-formule="Solo">Continuer avec Solo</button></article>
+    <article class="formule"><h4>Équipe</h4><p class="pour">Pour une entreprise où plusieurs personnes dictent.</p><p class="prix"><s><span class="mois">110</span><span class="an">88</span></s><b><span class="mois">88</span><span class="an">79</span></b><span>francs par mois</span></p><p class="facture an">948 francs par an, soit 108 francs de moins qu'en payant au mois.</p><p class="quota"><b>100</b> offres par mois</p><ul class="inclus"><li>3 comptes</li><li>Vos données en Suisse</li><li>Dictée jusqu'à 30 minutes</li><li>Offre en PDF à votre en-tête</li><li>Facture avec QR-facture</li><li>Lignes et prix d'exemple pour votre métier</li></ul><button class="btn clair" type="button" data-formule="Équipe">Continuer avec Équipe</button></article>
+    <article class="formule"><h4>Sur mesure</h4><p class="pour">Plus de 100 offres par mois, ou plusieurs équipes.</p><p class="prix"><b class="texte">Parlons-en</b></p><ul class="inclus"><li>Le nombre de comptes qu'il vous faut</li><li>Le nombre d'offres qu'il vous faut</li><li>Vos données en Suisse</li><li>Dictée jusqu'à 30 minutes</li><li>Offre en PDF à votre en-tête</li><li>Facture avec QR-facture</li><li>Lignes et prix d'exemple pour votre métier</li></ul><button class="btn clair" type="button">Réserver un appel</button></article>
+    <p class="petit">Au mois, sans engagement. En francs suisses, hors TVA.</p>
+    <div class="code-zone"><button class="lien" type="button" id="code-ouvrir">J'ai un code de réduction</button><div id="code-champ" hidden><div class="ligne"><input id="code-saisi" type="text" autocomplete="off" aria-label="Code de réduction" placeholder="FOIRE26"><button class="btn clair" type="button" id="code-appliquer">Appliquer</button></div><p class="ok" id="code-ok" hidden>Code FOIRE26 : 20 % de moins pendant 3 mois, sur l'abonnement au mois. Solo : 35.20 francs par mois, puis 44 francs.</p><p class="non" id="code-non" hidden>Ce code n'est pas valable.</p><p class="non" id="code-an" hidden>Le code FOIRE26 vaut pour l'abonnement au mois. Choisissez « Au mois » pour en profiter.</p></div></div>
+  </div>
+  <div class="pied"><button class="btn" type="button" id="cta-bas" data-formule="Solo">Continuer avec Solo · 44 francs par mois</button><button class="lien" type="button" data-go="h2">Voir mes offres</button></div>
+</section>
+
+<section class="ec" data-id="p1" data-acte="3" data-qui="Le client" data-note="Le paiement n'existe pas : cet écran tient sa place. Payrexx ou QR-facture, à trancher après ton appel." hidden>
+  <div class="barre"><b>‹ Formules</b><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt=""></div>
+  <div class="corps blanc">
+    <h3 id="p-titre">Solo, 44 francs par mois</h3>
+    <p>Vous reprenez la dictée dès le paiement. <span id="p-arret">Sans engagement : vous arrêtez quand vous voulez, depuis vos réglages.</span></p>
+    <p class="petit" id="p-code" hidden>Code FOIRE26 : 35.20 francs par mois pendant 3 mois, puis 44 francs.</p>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="p2">Payer</button><button class="lien" type="button" data-go="f1">Changer de formule</button></div>
+</section>
+
+<section class="ec" data-id="p2" data-acte="3" data-fin="1" data-qui="Le client" data-note="Fin du parcours. « Recommencer » remet les chronos à zéro." hidden>
+  <div class="barre"><img data-no-zoom src="../../../public/img/dicta-logo-sombre.svg" alt="Dicta"></div>
+  <div class="corps blanc">
+    <h3>C'est reparti.</h3>
+    <p id="p-fin">20 offres par mois, dès maintenant. Votre facture arrive par courriel.</p>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="c1" data-zero="1">Dicter une offre</button></div>
+</section>
+<section class="ec" data-id="x1" data-acte="0" data-qui="Toi, dans l'administration" data-note="Hors parcours : l'écran où tu crées un code. Chaque code dit pour quel rythme il vaut (Q-5). Rien n'est codé, et Payrexx doit savoir le faire." hidden>
+  <div class="barre equipe"><b>‹ Codes</b><span class="role">ADMINISTRATION</span></div>
+  <div class="corps blanc">
+    <h3>Nouveau code de réduction</h3>
+    <div class="champ"><label for="x-code">Code</label><input id="x-code" type="text" autocomplete="off" value="FOIRE26"></div>
+    <div class="champ"><label for="x-pct">Réduction, en %</label><input id="x-pct" type="number" inputmode="numeric" autocomplete="off" value="20"></div>
+    <div class="champ"><span class="lab">Pendant</span><div class="puces" data-puces><button type="button" aria-pressed="true">3 mois</button><button type="button" aria-pressed="false">6 mois</button><button type="button" aria-pressed="false">12 mois</button><button type="button" aria-pressed="false">Tant que l'abonnement court</button></div></div>
+    <div class="champ"><span class="lab">Vaut pour</span><div class="puces" data-puces><button type="button" aria-pressed="true">Au mois</button><button type="button" aria-pressed="false">À l'année</button><button type="button" aria-pressed="false">Les deux</button></div><span class="petit">À l'année, la réduction porte sur les mois de sa durée : 20 % pendant 3 mois, c'est 23.40 francs de moins sur la première année de Solo.</span></div>
+    <div class="champ"><span class="lab">Formules</span><div class="coches"><label><input type="checkbox" checked> Solo</label><label><input type="checkbox" checked> Équipe</label></div></div>
+    <div class="champ"><label for="x-fin">Valable jusqu'au</label><input id="x-fin" type="text" autocomplete="off" value="31.03.2027"></div>
+    <div class="champ"><label for="x-max">Utilisations, au plus</label><input id="x-max" type="number" inputmode="numeric" autocomplete="off" value="50"></div>
+  </div>
+  <div class="pied"><button class="btn" type="button" data-go="f1">Créer le code et voir l'écran du client</button></div>
+</section>
+</div>
+
+<aside class="cote">
+  <div class="bloc"><h3>Qui tient le téléphone</h3><span class="qui" id="qui">Le commercial</span></div>
+  <div class="bloc"><h3>Les trois actes et ton chrono</h3>
+    <div class="actes">
+      <button type="button" data-go="c1" data-acte-btn="1"><b>1. Le rendez-vous</b><span id="t1">0:00</span><small>Le commercial prépare, le client crée son compte et dicte.</small></button>
+      <button type="button" data-go="m1" data-acte-btn="2"><b>2. Le soir, seul</b><span id="t2">0:00</span><small>Mot de passe, puis ses coordonnées sur ses offres.</small></button>
+      <button type="button" data-go="d5" data-acte-btn="3"><b>3. Les 5 offres sont utilisées</b><span id="t3">0:00</span><small>La dernière offre, les formules, le code de réduction, le paiement.</small></button>
+    </div>
+  </div>
+  <div class="bloc"><h3>Les autres écrans</h3><div class="nav"><button type="button" data-go="m1b">Courriel sans offre</button><button type="button" data-go="m2x">Lien expiré</button><button type="button" data-go="x1">Créer un code (toi)</button></div></div>
+  <div class="bloc"><h3>Ce que j'ai pensé ici</h3><p id="note"></p></div>
+  <div class="nav"><button type="button" id="b-retour">Écran précédent</button><button type="button" id="b-zero">Recommencer</button></div>
+</aside>
+</div>
+
+<h2 id="choix" data-toc="Tes choix">Tes choix, écran par écran</h2>
+<p class="meta">« Voir l'écran » amène le téléphone du dessus sur l'écran concerné.</p>
+
+<article class="decision" data-code="Q-1">
+  <header><span class="code">Q-1</span><button class="voir" type="button" data-go="m1">Voir l'écran</button></header>
+  <p class="question">Les deux courriels et l'écran du mot de passe :</p>
+  <p class="reco"><b>Ma recommandation</b> Valider. La deuxième phrase dit qu'il crée son mot de passe maintenant, et le bouton porte « Créer mon mot de passe » (« créer » : ton mot, et celui du relecteur). Celui qui n'a rien dicté reçoit la version sans offre, 15 minutes après la création du compte (« Les autres écrans »). <b>Ce que ça coûte</b> Le délai de 15 minutes est ma lecture du « sans délai » de la loi.</p>
+  <div class="choix" role="group" aria-label="Réponse Q-1"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire Q-1"></textarea>
+</article>
+
+<article class="decision" data-code="Q-2">
+  <header><span class="code">Q-2</span><button class="voir" type="button" data-go="k2">Voir l'écran</button></header>
+  <p class="question">Les offres d'exemple dans le compte gratuit :</p>
+  <p class="reco"><b>Ma recommandation</b> A. Le client dicte sa propre offre au rendez-vous ; les exemples ne servent qu'à la démo du commercial, qui les garde. Les prix d'exemple restent : ils chiffrent sa première offre. <b>Ce que ça coûte</b> Une retouche du lot 13 et son test.</p>
+  <div class="choix" role="group" aria-label="Réponse Q-2"><button type="button" data-r="A">A : retirées à la création du compte, prix d'exemple gardés</button><button type="button" data-r="B">B : gardées jusqu'à l'abonnement, comme le code aujourd'hui</button><button type="button" data-r="C">C : retirer aussi les prix d'exemple</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire Q-2"></textarea>
+</article>
+
+<article class="decision" data-code="Q-3">
+  <header><span class="code">Q-3</span><button class="voir" type="button" data-go="d5">Voir l'écran</button></header>
+  <p class="question">La fenêtre de la dernière offre :</p>
+  <p class="reco"><b>Ma recommandation</b> Valider. Elle s'ouvre une fois, quand la 5e offre est prête : il vient de voir ce que Dicta fait pour lui. Elle rappelle le prix de lancement. <b>Ce que ça coûte</b> « Plus tard » la ferme pour de bon ; ensuite, le ruban et le micro prennent le relais.</p>
+  <div class="choix" role="group" aria-label="Réponse Q-3"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire Q-3"></textarea>
+</article>
+
+<article class="decision" data-code="Q-4">
+  <header><span class="code">Q-4</span><button class="voir" type="button" data-go="f1">Voir l'écran</button></header>
+  <p class="question">Les cartes des formules, chacune avec tout ce qu'elle contient :</p>
+  <p class="reco"><b>Ma recommandation</b> Valider. Chaque carte liste ses six points ; le bloc « Dans toutes les formules » disparaît. J'ai gardé « Lignes et prix d'exemple pour votre métier », le mot du site, à la place de « catalogue de départ ». <b>Ce que ça coûte</b> Les cartes s'allongent : sur téléphone, Équipe arrive plus bas. Le bouton collé en bas reste à l'écran.</p>
+  <div class="choix" role="group" aria-label="Réponse Q-4"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider (commentaire)</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire Q-4"></textarea>
+</article>
+
+<article class="decision" data-code="Q-5">
+  <header><span class="code">Q-5</span><button class="voir" type="button" data-go="x1">Voir l'écran</button></header>
+  <p class="question">Le code de réduction, au mois ou à l'année :</p>
+  <p class="reco"><b>Ma recommandation</b> A. Tu règles la portée de chaque code. À l'année, la réduction porte sur les mois de sa durée : 20 % pendant 3 mois, c'est 26.40 francs de moins au mois (Solo à 44) et 23.40 francs sur la première année (Solo à 39). <b>Ce que ça coûte</b> Une case de plus quand tu crées un code, et une question pour Payrexx.</p>
+  <div class="choix" role="group" aria-label="Réponse Q-5"><button type="button" data-r="A">A : chaque code dit « au mois », « à l'année » ou « les deux »</button><button type="button" data-r="B">B : au mois seulement, toujours</button><button type="button" data-r="C">C : les deux, toujours</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire Q-5"></textarea>
+</article>
+
+<article class="decision" data-code="Q-6">
+  <header><span class="code">Q-6</span><button class="voir" type="button" data-go="m2">Voir l'écran</button></header>
+  <p class="question">Le mot de passe choisi sur un autre appareil :</p>
+  <p class="reco"><b>Ma recommandation</b> A. Garder la règle d'aujourd'hui : choisir le mot de passe ferme les autres sessions. Si quelqu'un a ouvert le compte avec l'adresse d'un autre, c'est ainsi que le vrai titulaire le reprend. <b>Ce que ça coûte</b> Celui qui choisit son mot de passe sur l'ordinateur se reconnecte une fois sur son téléphone.</p>
+  <div class="choix" role="group" aria-label="Réponse Q-6"><button type="button" data-r="A">A : garder, la session du téléphone se ferme</button><button type="button" data-r="B">B : la laisser ouverte au premier mot de passe</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire Q-6"></textarea>
+</article>
+
+<article class="decision" data-code="Q-7">
+  <header><span class="code">Q-7</span><button class="voir" type="button" data-go="p1">Voir l'écran</button></header>
+  <p class="question">L'abonnement à l'année, arrêté en cours d'année :</p>
+  <p class="reco"><b>Ma recommandation</b> A. Il court jusqu'à la fin de l'année payée, sans remboursement : la règle la plus simple à écrire dans les conditions. <b>Ce que ça coûte</b> « Sans engagement » ne vaut que pour le mois ; l'écran du paiement le dit déjà.</p>
+  <div class="choix" role="group" aria-label="Réponse Q-7"><button type="button" data-r="A">A : il court jusqu'à la fin de l'année payée</button><button type="button" data-r="B">B : remboursé au prorata des mois restants</button></div>
+  <textarea rows="1" placeholder="Commentaire" aria-label="Commentaire Q-7"></textarea>
+</article>
+
+<h2 id="regle" data-toc="Réglé">Réglé</h2>
+<div class="cadre">
+<ul>
+<li><b>P-2, l'écran des formules :</b> validé le 30.11. Les cartes changent encore à ta demande : Q-4.</li>
+<li><b>P-3 :</b> A. Les coordonnées sont proposées après la première offre et exigées seulement avant le premier envoi.</li>
+<li><b>P-4 :</b> A, sans la voix : « beaucoup de risque de mal noté », à ajouter si on la demande. Le registre d'abord, le clavier ensuite.</li>
+<li><b>P-5 :</b> A. Trois étapes ; l'IBAN à la première facture, les prix au fil des offres, le modèle dans les réglages.</li>
+<li><b>P-6 :</b> A, ça tient. Tes chronos : 1:14, 1:32, 1:25.</li>
+<li><b>P-1, le courriel :</b> sans réponse, refait d'après ton commentaire : Q-1.</li>
+<li><b>Une offre envoyée avant la confirmation du courriel :</b> possible, tu acceptes le risque (30.11).</li>
+<li><b>29.11 :</b> H-2 A, H-3 A, H-4 A. Un code donne un pourcentage pendant une durée, sur le prix payé, et toi seul le donnes.</li>
+</ul>
+</div>
+
+<h2 id="relecteur" data-toc="Relecteur">Au choix, selon le relecteur XtraDev</h2>
+<div class="cadre">
+<p>Trois tours sur les textes de cette version : « À retoucher », « À retoucher », puis une dernière remarque que je n'ai pas reprise. Il demandait « Pas assujetti à la TVA ? Laissez ce champ vide » sous le numéro de TVA ; ce champ n'apparaît qu'après « Oui ». Repris des deux premiers tours : « créer » le mot de passe partout, le pied du courriel (« Ce compte a été ouvert à cette adresse lors d'un rendez-vous avec Nina Rey. Ce n'était pas vous ? »), et le courriel sans offre qui ne parle plus d'offres supprimées. Reste à ton choix :</p>
+<ul>
+<li>Ton numéro de portable dans la signature, avec « ou appelez-moi ». Les réponses au courriel partent aujourd'hui vers l'adresse réglée par <code>COURRIELS_REPONSE_A</code>, par défaut info@xtradev.ch.</li>
+<li>Courriel sans offre : « Le bouton ouvre la page où vous le créez » répète le bouton juste en dessous ; la phrase peut partir.</li>
+<li>Courriel avec l'offre : « Votre offre s'affiche dès que votre mot de passe est créé », plus court.</li>
+<li>Pied des courriels : « touchez « Mot de passe oublié » » suppose un téléphone ; « choisissez » vaut aussi sur un ordinateur.</li>
+<li>« Facture avec QR-facture » dit deux fois « facture », et « Dictée jusqu'à 30 minutes » pourrait finir par « par offre ». J'ai gardé les mots du site.</li>
+<li>« En francs suisses, hors TVA » : XtraDev n'est pas assujettie (chantier paiement, 23.11), et tu regardes l'administratif de la TVA. La mention reste à trancher, ici comme sur le site.</li>
+</ul>
+</div>
+
+<h2 id="copier" data-toc="Copier">Récapitulatif à copier</h2>
+<div class="outils"><button type="button" id="b-copier">Copier le texte</button></div>
+<textarea id="texte" readonly aria-label="Texte à coller dans le chat"></textarea>
+</main>
+<script>
+(function () {
+  'use strict';
+  function un(s, r) { return (r || document).querySelector(s); }
+  function tous(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  var tel = un('#tel'), ecrans = {}, ici = null, pile = [], minuteries = [];
+  tous('.ec', tel).forEach(function (e) { ecrans[e.getAttribute('data-id')] = e; });
+
+  // ---------- Les chronos : un par acte, lancés au premier écran, arrêtés au dernier ----------
+  var temps = { 1: { d: null, f: null }, 2: { d: null, f: null }, 3: { d: null, f: null } };
+  function duree(n) { var t = temps[n]; return t.d === null ? 0 : Math.floor(((t.f === null ? Date.now() : t.f) - t.d) / 1000); }
+  function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function peindreChronos() { [1, 2, 3].forEach(function (n) { un('#t' + n).textContent = mmss(duree(n)); }); bilan(); }
+  setInterval(peindreChronos, 500);
+
+  function plus(f, ms) { minuteries.push(setTimeout(f, ms)); }
+  function aller(id, sansPile) {
+    var e = ecrans[id]; if (!e) { return; }
+    minuteries.forEach(clearTimeout); minuteries = [];
+    if (ici && !sansPile) { pile.push(ici); }
+    tous('.ec', tel).forEach(function (x) { x.hidden = x !== e; });
+    ici = id;
+    var acte = +e.getAttribute('data-acte'), t = temps[acte];
+    // L'écran des codes (acte 0) est hors parcours : il ne lance aucun chrono.
+    if (t && t.d === null) { t.d = Date.now(); }
+    if (t && e.hasAttribute('data-fin') && t.f === null) { t.f = Date.now(); }
+    un('#qui').textContent = e.getAttribute('data-qui');
+    un('#note').textContent = e.getAttribute('data-note');
+    tous('[data-acte-btn]').forEach(function (b) { b.setAttribute('aria-current', +b.getAttribute('data-acte-btn') === acte ? 'true' : 'false'); });
+    var corps = un('.corps', e); if (corps) { corps.scrollTop = 0; }
+    if (entrees[id]) { entrees[id](e); }
+    peindreChronos();
+  }
+  function zero() {
+    temps = { 1: { d: null, f: null }, 2: { d: null, f: null }, 3: { d: null, f: null } };
+    pile = []; ici = null; code = false; logo = true;
+    tous('input', tel).forEach(function (i) { i.value = i.defaultValue; });
+    un('#e-resultats').hidden = true; un('#code-champ').hidden = true; un('#code-ok').hidden = true; un('#code-non').hidden = true; code = false;
+    rythme('mois'); aller('c1', true);
+  }
+
+  // ---------- Ce qui se passe à l'entrée d'un écran ----------
+  var code = false, logo = true, formule = 'Solo';
+  var entrees = {
+    k3: function () {
+      var s = 0, z = un('#chrono-dictee'); z.textContent = '0:00';
+      (function tic() { plus(function () { s++; z.textContent = mmss(s); tic(); }, 1000); })();
+    },
+    k4: function () {
+      var l = tous('#etapes li'); l.forEach(function (x) { x.className = ''; });
+      l.forEach(function (x, i) { plus(function () { x.className = 'fait'; }, 700 * (i + 1)); });
+      plus(function () { aller('k5', true); }, 700 * l.length + 600);
+    },
+    e4: function () {
+      var nom = un('#e-nom').value.trim() || 'Peinture Morel Sàrl';
+      un('#a-nom').textContent = nom;
+      un('#a-adresse').textContent = [un('#e-rue').value.trim(), un('#e-lieu').value.trim()].filter(Boolean).join(', ') || 'Rue du Stand 12, 2800 Delémont';
+      un('#a-contact').textContent = [un('#e-tel').value.trim(), un('#e-mail').value.trim()].filter(Boolean).join(' · ');
+      var l = un('#a-logo'); l.hidden = !logo;
+      l.textContent = nom.split(/\s+/).slice(0, 2).map(function (m) { return m.charAt(0).toUpperCase(); }).join('');
+    },
+    p1: function () {
+      var an = tel.getAttribute('data-rythme') === 'an', prix = formule === 'Solo' ? (an ? 39 : 44) : (an ? 79 : 88);
+      un('#p-titre').textContent = formule + ', ' + prix + ' francs par mois' + (an ? ', payé à l\'année' : '');
+      un('#p-code').hidden = !(code && formule === 'Solo' && !an);
+      un('#p-arret').textContent = an ? 'Vous arrêtez quand vous voulez depuis vos réglages : l\'abonnement court jusqu\'à la fin de l\'année payée.' : 'Sans engagement : vous arrêtez quand vous voulez, depuis vos réglages.';
+      un('#p-fin').textContent = (formule === 'Solo' ? '20' : '100') + ' offres par mois, dès maintenant. Votre facture arrive par courriel.';
+    }
+  };
+
+  // ---------- Les gestes ----------
+  function remplir(nom, rue, lieu, source) {
+    un('#e-nom').value = nom; un('#e-rue').value = rue; un('#e-lieu').value = lieu; un('#e-source').textContent = source; aller('e1b');
+  }
+  function rythme(r) {
+    tel.setAttribute('data-rythme', r);
+    tous('[data-rythme]', un('.rythme')).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-rythme') === r ? 'true' : 'false'); });
+    un('#code-an').hidden = !(code && r === 'an');
+    if (code) { un('#code-ok').hidden = r === 'an'; }
+    peindreCta();
+  }
+  function peindreCta() {
+    var an = tel.getAttribute('data-rythme') === 'an';
+    un('#solo-s').textContent = code ? '44' : '55'; un('#solo-b').textContent = code ? '35.20' : '44';
+    un('#solo-u').textContent = code && !an ? 'francs par mois pendant 3 mois, puis 44' : 'francs par mois';
+    un('#cta-bas').textContent = 'Continuer avec Solo · ' + (an ? '39' : (code ? '35.20' : '44')) + ' francs par mois';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button, a'); if (!b) { return; }
+    if (b.hasAttribute('data-zero')) { zero(); return; }
+    if (b.parentNode && b.parentNode.hasAttribute('data-puces')) {
+      tous('button', b.parentNode).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      if (b.parentNode.id === 'e-tva') { un('#e-tva-no').hidden = b.getAttribute('data-v') !== 'oui'; }
+      return;
+    }
+    if (b.hasAttribute('data-rythme') && b.closest('.rythme')) { rythme(b.getAttribute('data-rythme')); return; }
+    if (b.hasAttribute('data-logo')) { logo = b.getAttribute('data-logo') === '1'; aller('e4'); return; }
+    if (b.hasAttribute('data-formule')) { formule = b.getAttribute('data-formule'); aller('p1'); return; }
+    if (b.id === 'e-choisir') { remplir('Peinture Morel Sàrl', 'Rue du Stand 12', '2800 Delémont', 'Nom et adresse repris du registre du commerce. Corrigez si besoin.'); return; }
+    if (b.id === 'e-taper') { remplir('', '', '', 'Tapez le nom et l\'adresse tels qu\'ils doivent figurer sur vos offres.'); return; }
+    if (b.id === 'code-ouvrir') { un('#code-champ').hidden = false; un('#code-saisi').focus(); return; }
+    if (b.id === 'code-appliquer') {
+      code = un('#code-saisi').value.trim().toUpperCase() === 'FOIRE26';
+      un('#code-ok').hidden = !code; un('#code-non').hidden = code; if (code) { rythme('mois'); } peindreCta(); un(code ? '#code-ok' : '#code-non').scrollIntoView({ block: 'nearest' }); return;
+    }
+    if (b.id === 'b-retour') { if (pile.length) { aller(pile.pop(), true); } return; }
+    if (b.id === 'b-zero') { zero(); return; }
+    if (b.hasAttribute('data-go')) {
+      aller(b.getAttribute('data-go'));
+      if (b.classList.contains('voir')) { tel.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    }
+  });
+  un('#e-cherche').addEventListener('input', function () { un('#e-resultats').hidden = this.value.trim().length < 3; });
+
+  // Un code QR de décor, toujours le même : trois repères et un semis fixe.
+  (function () {
+    var n = 25, c = [], g = 7;
+    function repere(x, y) { c.push('<rect x="' + x + '" y="' + y + '" width="7" height="7"/><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3"/>'); }
+    for (var y = 0; y < n; y++) { for (var x = 0; x < n; x++) {
+      g = (g * 73 + 41) % 997;
+      var coin = (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+      if (!coin && g % 2 === 0) { c.push('<rect x="' + x + '" y="' + y + '" width="1" height="1"/>'); }
+    } }
+    repere(0, 0); repere(n - 7, 0); repere(0, n - 7);
+    un('#qr').innerHTML = '<svg viewBox="0 0 ' + n + ' ' + n + '" fill="#23272D" shape-rendering="crispEdges" role="img" aria-label="Code QR de décor">' + c.join('') + '</svg>';
+  })();
+
+  // ---------- Les réponses de Xavier : gardées dans le navigateur, rassemblées pour le chat ----------
+  var CLE = 'parcours-compte-gratuit-2026-11-30', reponses = {};
+  try { reponses = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { reponses = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(reponses)); } catch (e) {} }
+  var decisions = tous('.decision');
+  function peindre(art) {
+    var v = reponses[art.getAttribute('data-code')] || {};
+    tous('.choix button', art).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-r') === v.r ? 'true' : 'false'); });
+    if (v.r) { art.setAttribute('data-etat', v.r); } else { art.removeAttribute('data-etat'); }
+    var z = un('textarea', art); if (document.activeElement !== z) { z.value = v.n || ''; }
+  }
+  function texte() {
+    var l = ['Parcours du compte gratuit, deuxième version, réponses du ' + new Date().toLocaleDateString('fr-CH')];
+    decisions.forEach(function (art) {
+      var c = art.getAttribute('data-code'), v = reponses[c] || {};
+      l.push('- ' + c + ' : ' + (v.r || 'sans réponse') + (v.n ? ' (' + v.n.replace(/\s+/g, ' ').trim() + ')' : ''));
+    });
+    l.push('- Chronos : acte 1 ' + mmss(duree(1)) + ', acte 2 ' + mmss(duree(2)) + ', acte 3 ' + mmss(duree(3)));
+    return l.join('\n');
+  }
+  function bilan() { var z = un('#texte'); if (z && document.activeElement !== z) { z.value = texte(); } }
+  decisions.forEach(function (art) {
+    var c = art.getAttribute('data-code'); peindre(art);
+    un('.choix', art).addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-r]'); if (!b) { return; }
+      var v = reponses[c] || {}, r = b.getAttribute('data-r'); v.r = v.r === r ? null : r; reponses[c] = v; garder(); peindre(art); bilan();
+    });
+    var z = un('textarea', art);
+    z.addEventListener('input', function () { var v = reponses[c] || {}; v.n = z.value; reponses[c] = v; garder(); bilan(); });
+  });
+  un('#b-copier').addEventListener('click', function () {
+    var zone = un('#texte'), b = this; zone.value = texte();
+    function fini() { b.textContent = 'Copié'; setTimeout(function () { b.textContent = 'Copier le texte'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(zone.value).then(fini, function () { zone.select(); document.execCommand('copy'); fini(); }); }
+    else { zone.select(); document.execCommand('copy'); fini(); }
+  });
+
+  // Départ : le premier écran, sans lancer de chrono avant le premier geste.
+  tous('.ec', tel).forEach(function (x) { x.hidden = x !== ecrans.c1; });
+  ici = 'c1'; un('#qui').textContent = ecrans.c1.getAttribute('data-qui'); un('#note').textContent = ecrans.c1.getAttribute('data-note');
+  un('[data-acte-btn="1"]').setAttribute('aria-current', 'true');
+  bilan();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

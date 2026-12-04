@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : les propositions de Chat pour la page de vente</title>
+<style>
+:root{--mk-ink:#23272D;--mk-bg:#F4F1EA;--mk-surface:#FFFFFF;--mk-line:#DDD8CC;--mk-accent:#C4552D;--doux:#5A606A;--ok:#1F6B3A;--av:#7A4A00}
+[data-theme="dark"]{--mk-ink:#ECE9E2;--mk-bg:#1B1E22;--mk-surface:#262A30;--mk-line:#3A3F47;--mk-accent:#E07A52;--doux:#B4B8BF;--ok:#7BC896;--av:#E8B866}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mk-ink:#ECE9E2;--mk-bg:#1B1E22;--mk-surface:#262A30;--mk-line:#3A3F47;--mk-accent:#E07A52;--doux:#B4B8BF;--ok:#7BC896;--av:#E8B866}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mk-bg);color:var(--mk-ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px 18px 80px}
+h1{font-size:28px;line-height:1.2;margin:18px 0 6px}
+h2{font-size:23px;margin:52px 0 8px;padding-top:14px;border-top:1px solid var(--mk-line)}
+p{margin:8px 0}
+.chapo{color:var(--doux);max-width:820px}
+.etat{background:var(--mk-surface);border:1px solid var(--ok);border-radius:12px;padding:12px 16px;margin:16px 0;max-width:860px}
+.etat b{color:var(--ok)}
+.ouvrir{display:inline-block;margin:6px 0 0;padding:10px 16px;border-radius:10px;background:var(--mk-ink);color:var(--mk-bg);font-weight:650;text-decoration:none}
+.notes{max-width:860px;margin:10px 0;padding:12px 16px 12px 34px;background:var(--mk-surface);border:1px solid var(--av);border-radius:12px}
+.notes li{margin:4px 0}
+.vue{margin-top:16px}
+.vue-t{font-weight:650;margin:0 0 6px}
+.bureau .mk-compare[data-mode="both"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.tel .mk-compare figure img{max-width:390px}
+figure{margin:0;background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;margin:0 auto}
+.tel figure img{max-width:390px}
+figcaption{padding:8px 12px;font-size:14px;border-top:1px solid var(--mk-line)}
+figcaption b{color:var(--mk-accent)}
+.vide{padding:40px 16px;text-align:center;color:var(--doux)}
+.gestes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+.gestes img{max-height:520px;object-fit:contain}
+.choix{background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;padding:14px 16px;margin:14px 0 0}
+.choix .q{font-weight:650;margin:0 0 10px}
+.choix .opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.choix button{font:inherit;border:1.5px solid var(--mk-line);background:var(--mk-bg);color:var(--mk-ink);border-radius:9px;padding:8px 13px;cursor:pointer;text-align:left}
+.choix button[aria-pressed="true"]{border-color:var(--mk-accent);background:var(--mk-accent);color:#fff}
+.choix textarea{display:block;width:100%;min-height:54px;font:inherit;border:1px solid var(--mk-line);border-radius:8px;padding:8px;background:var(--mk-bg);color:var(--mk-ink)}
+.recap{background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;padding:14px 16px;margin-top:14px}
+.recap pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Consolas,monospace;margin:0 0 12px}
+.recap button{font:inherit;font-weight:650;border:0;background:var(--mk-accent);color:#fff;border-radius:9px;padding:9px 16px;cursor:pointer}
+@media (max-width:640px){h1{font-size:24px}}
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Les propositions de Chat, mises en maquette</h1>
+<p class="chapo">4 décembre 2026. À gauche la page d'aujourd'hui (ma copie de travail, avec la phrase sous le titre et la calculette que tu as validées ce matin), à droite la maquette. Ordinateur à 1440 px, téléphone à 390 px. Ta réponse se donne sous chaque section ; le bouton du bas rassemble tout.</p>
+<p class="etat"><b>Rien n'est en ligne, et le site n'a pas changé.</b> La maquette est une copie figée de la page, dans le dossier du chantier. Elle se clique comme la vraie : micro, dictée (jusqu'à l'envoi au serveur, absent ici), vidéo, calculette, modèles, tarifs, questions, formulaire.<br>
+<a class="ouvrir" href="MAQUETTE-chat.html">Ouvrir la maquette cliquable</a></p>
+<p class="chapo">Les textes sont ceux de Chat, mot pour mot, pour que tu puisses comparer avec votre discussion. Ils ne sont pas passés par la relecture XtraDev : ce sera à faire avant toute mise en ligne. Les points encadrés sont les endroits où Chat se contredit, se trompe ou s'écarte de tes décisions.</p>
+<nav id="mk-toc"></nav>
+<h2 id="entete" data-toc="En-tête">En-tête et menu</h2>
+<p class="chapo">Ordinateur : les liens, « Se connecter », le bouton d&#x27;essai. Téléphone : le logo, un micro qui ouvre la dictée, un menu (avec « Se connecter » dedans).</p>
+<ul class="notes"><li>Chat demande un bouton « Essayer Dicta » dans l&#x27;en-tête, puis exige au § 19 une seule formulation par action : j&#x27;ai gardé « Dicter ma première offre ».</li><li>Sur téléphone, le micro de l&#x27;en-tête et la barre du bas sont deux boutons d&#x27;essai visibles en même temps : c&#x27;est ta question 4.4 de ce matin.</li><li>Le lien « Fonctionnalités » n&#x27;est que dans le menu du téléphone : sur ordinateur, six liens passaient sur deux lignes.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-bureau-entete.jpg" alt="En-tête et menu, page actuelle, ordinateur" width="900" height="40" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-entete.jpg" alt="En-tête et menu, maquette de Chat, ordinateur" width="900" height="40" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-entete.jpg" alt="En-tête et menu, page actuelle, téléphone" width="390" height="56" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-entete.jpg" alt="En-tête et menu, maquette de Chat, téléphone" width="390" height="56" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="gestes"><figure><img src="MAQUETTE-chat-img/geste-tel-menu.jpg" alt="Geste sur la maquette" width="390" height="844" loading="lazy"><figcaption>Le menu du téléphone, ouvert.</figcaption></figure></div>
+<div class="choix" data-q="entete" data-titre="En-tête et menu"><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : En-tête et menu"></textarea></div>
+<h2 id="accueil" data-toc="Accueil">Accueil</h2>
+<p class="chapo">La description de Chat sous le titre, la réassurance en une ligne, une ligne sur les 5 offres du compte. Sur téléphone, le choix du métier passe sous la description.</p>
+<ul class="notes"><li>La description de Chat remplace la phrase par métier (« Une application pour les peintres… ») : choisir un métier ne change plus cette phrase. Chat demande pourtant de garder les adaptations par métier.</li><li>« Puis vos 5 premières offres gratuites, avec votre compte. » est de moi : Chat demande de le dire, sans donner la phrase.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-bureau-accueil.jpg" alt="Accueil, page actuelle, ordinateur" width="900" height="551" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-accueil.jpg" alt="Accueil, maquette de Chat, ordinateur" width="900" height="516" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-accueil.jpg" alt="Accueil, page actuelle, téléphone" width="390" height="1406" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-accueil.jpg" alt="Accueil, maquette de Chat, téléphone" width="390" height="1369" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="choix" data-q="accueil" data-titre="Accueil"><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button><button type="button">Garder la phrase par métier</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Accueil"></textarea></div>
+<h2 id="video" data-toc="Vidéo">Vidéo</h2>
+<p class="chapo">Bandeau anthracite : texte à gauche, vignette à droite. La vidéo d&#x27;origine s&#x27;ouvre dans une fenêtre, avec ses commandes.</p>
+<ul class="notes"><li>« Voir la démonstration » (la vidéo) et « Réserver une démonstration » (le rendez-vous) : même mot pour deux actions. C&#x27;est la liste de Chat elle-même.</li><li>Le titre dit 70 secondes, la vidéo dure 1:07. C&#x27;était déjà le cas.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-bureau-video.jpg" alt="Vidéo, page actuelle, ordinateur" width="900" height="506" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-video.jpg" alt="Vidéo, maquette de Chat, ordinateur" width="900" height="264" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-video.jpg" alt="Vidéo, page actuelle, téléphone" width="390" height="573" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-video.jpg" alt="Vidéo, maquette de Chat, téléphone" width="390" height="420" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="gestes"><figure><img src="MAQUETTE-chat-img/geste-bureau-video.jpg" alt="Geste sur la maquette" width="900" height="562" loading="lazy"><figcaption>La vignette touchée : la vidéo d'origine dans sa fenêtre.</figcaption></figure></div>
+<div class="choix" data-q="video" data-titre="Vidéo"><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Vidéo"></textarea></div>
+<h2 id="fil" data-toc="Fil">Du chantier à la signature</h2>
+<p class="chapo">Grille 2 × 2 sur ordinateur, textes de Chat, durée de la dictée dans l&#x27;étape 1. Le nom du client suit toujours le métier.</p>
+<ul class="notes"><li>Chat sépare « Offre » et « Madame Lachat » par un tiret long : j&#x27;ai gardé la virgule.</li><li>Chat dit d&#x27;harmoniser les montants : le fil (CHF 1&#x27;750.00), la démonstration du haut (1&#x27;550.00 pour le salon) et la carte « Facturez » (3&#x27;106.80) racontent trois offres différentes. Je n&#x27;ai rien inventé pour les aligner.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-bureau-fil.jpg" alt="Du chantier à la signature, page actuelle, ordinateur" width="900" height="554" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-fil.jpg" alt="Du chantier à la signature, maquette de Chat, ordinateur" width="900" height="539" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-fil.jpg" alt="Du chantier à la signature, page actuelle, téléphone" width="390" height="1660" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-fil.jpg" alt="Du chantier à la signature, maquette de Chat, téléphone" width="390" height="1480" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="choix" data-q="fil" data-titre="Du chantier à la signature"><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Du chantier à la signature"></textarea></div>
+<h2 id="clients" data-toc="Clients">Vos clients attendent de vos nouvelles</h2>
+<p class="chapo">Bandeau anthracite, chiffres en vert clair, comme ta capture. Sources et liens d&#x27;origine.</p>
+<ul class="notes"><li>Chat propose « souhaitent recevoir leur offre » et « disent avoir été laissés sans nouvelles » : il écrit lui-même de garder la formulation exacte des études. J&#x27;ai gardé les phrases actuelles.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-bureau-clients.jpg" alt="Vos clients attendent de vos nouvelles, page actuelle, ordinateur" width="900" height="231" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-clients.jpg" alt="Vos clients attendent de vos nouvelles, maquette de Chat, ordinateur" width="900" height="256" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-clients.jpg" alt="Vos clients attendent de vos nouvelles, page actuelle, téléphone" width="390" height="498" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-clients.jpg" alt="Vos clients attendent de vos nouvelles, maquette de Chat, téléphone" width="390" height="570" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="choix" data-q="clients" data-titre="Vos clients attendent de vos nouvelles"><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Vos clients attendent de vos nouvelles"></textarea></div>
+<h2 id="gain" data-toc="Calculette">Faites le compte</h2>
+<p class="chapo">Rien ne change dans les calculs. Le bilan dit « avec l&#x27;abonnement annuel » et porte le bouton d&#x27;essai.</p>
+<ul class="notes"><li>La note sur les relances et « Estimations indicatives… » sont déjà sur la page : Chat demande de les ajouter. Le 30.11 tu as refusé ce genre de phrase sur une autre page (« Ils savent que c&#x27;est un exemple »).</li><li>Saisie directe des chiffres : pas faite. Il faudrait toucher le code de la calculette ; Chat écrit « si possible ».</li><li>Le prix du bilan passe à 79 francs au-delà de 20 offres par mois (Équipe), toujours au tarif annuel : rien n&#x27;est mélangé.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-bureau-gain.jpg" alt="Faites le compte, page actuelle, ordinateur" width="900" height="615" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-gain.jpg" alt="Faites le compte, maquette de Chat, ordinateur" width="900" height="659" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-gain.jpg" alt="Faites le compte, page actuelle, téléphone" width="390" height="1327" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-gain.jpg" alt="Faites le compte, maquette de Chat, téléphone" width="390" height="1423" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="choix" data-q="gain" data-titre="Faites le compte"><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Faites le compte"></textarea></div>
+<h2 id="produit" data-toc="Fonctionnalités">Vous parlez. Dicta s&#x27;occupe du reste.</h2>
+<p class="chapo">Quatre cartes, avec les illustrations d&#x27;origine, et la phrase « Vous gardez le contrôle ».</p>
+<ul class="notes"><li>Cette section est masquée sur la page actuelle depuis le 30.11. C&#x27;est mon choix pour les scénarios, tu ne l&#x27;as pas demandé. Le plan de Chat la ramène : la page sur téléphone passe de 14,5 à 16,2 écrans, à l&#x27;opposé de son « plus compact sur mobile ».</li><li>« Ce que Dicta ne fait pas pour vous » disparaît : la Suisse et l&#x27;entraînement passent dans la section suivante, « rien ne part sans vous » dans la phrase du bas.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><p class="vide">Section masquée sur la page actuelle.</p><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-produit.jpg" alt="Vous parlez. Dicta s&#x27;occupe du reste., maquette de Chat, ordinateur" width="900" height="526" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><p class="vide">Section masquée sur la page actuelle.</p><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-produit.jpg" alt="Vous parlez. Dicta s&#x27;occupe du reste., maquette de Chat, téléphone" width="390" height="1247" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="choix" data-q="produit" data-titre="Vous parlez. Dicta s&#x27;occupe du reste."><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Garder la section masquée</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Vous parlez. Dicta s&#x27;occupe du reste."></textarea></div>
+<h2 id="image" data-toc="Modèles">Vos offres. Votre identité.</h2>
+<p class="chapo">Les boutons de modèle portent la vignette du vrai modèle. Ordinateur : deux rangées de six. Téléphone : l&#x27;offre d&#x27;abord, puis une rangée qui défile, la vignette coupée au bord montre qu&#x27;il y en a d&#x27;autres.</p>
+<ul class="notes"><li>C&#x27;est la réponse de Chat à ton point 4.3 (carrousel). Je t&#x27;avais conseillé une grille : à toi de voir sur l&#x27;image du téléphone.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-bureau-image.jpg" alt="Vos offres. Votre identité., page actuelle, ordinateur" width="900" height="545" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-image.jpg" alt="Vos offres. Votre identité., maquette de Chat, ordinateur" width="900" height="545" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-image.jpg" alt="Vos offres. Votre identité., page actuelle, téléphone" width="390" height="879" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-image.jpg" alt="Vos offres. Votre identité., maquette de Chat, téléphone" width="390" height="1088" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="gestes"><figure><img src="MAQUETTE-chat-img/geste-bureau-modele.jpg" alt="Geste sur la maquette" width="900" height="562" loading="lazy"><figcaption>Bandeau et bleu choisis : l'offre change.</figcaption></figure></div>
+<div class="choix" data-q="image" data-titre="Vos offres. Votre identité."><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Vos offres. Votre identité."></textarea></div>
+<h2 id="suisse" data-toc="Suisse">Tout reste en Suisse</h2>
+<p class="chapo">Titre et arguments de Chat, la carte d&#x27;origine, un encadré « Une entreprise suisse, un interlocuteur direct ».</p>
+<ul class="notes"><li>« L&#x27;une des seules applications dont l&#x27;IA tourne en Suisse » est retiré, comme Chat le demande (affirmation non démontrée).</li><li>Avant : « Vos dictées ne sont ni conservées ni utilisées pour entraîner des modèles ». Chat ne garde que l&#x27;entraînement. Laquelle est vraie pour la conservation : à vérifier, je ne l&#x27;ai pas fait.</li><li>Delémont revient trois fois (carte « Jura », encadré, pied de page). « Proche de votre quotidien » ne dit rien de concret.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-bureau-suisse.jpg" alt="Tout reste en Suisse, page actuelle, ordinateur" width="900" height="538" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-suisse.jpg" alt="Tout reste en Suisse, maquette de Chat, ordinateur" width="900" height="566" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-suisse.jpg" alt="Tout reste en Suisse, page actuelle, téléphone" width="390" height="1172" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-suisse.jpg" alt="Tout reste en Suisse, maquette de Chat, téléphone" width="390" height="1282" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="choix" data-q="suisse" data-titre="Tout reste en Suisse"><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Tout reste en Suisse"></textarea></div>
+<h2 id="tarifs" data-toc="Tarifs">Abonnements</h2>
+<p class="chapo">Textes de Chat. Les listes « Tout est inclus » quittent les cartes : un seul bloc commun sous les trois. Équipe garde son prix, son bouton, ses 100 offres et ses 3 utilisateurs.</p>
+<ul class="notes"><li>Chat demande de supprimer le « prix moyen par offre » : il n&#x27;existe pas sur la page.</li><li>Chat place le bloc commun sous les cartes. Je t&#x27;avais conseillé de le mettre avant : j&#x27;ai suivi Chat.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-bureau-tarifs.jpg" alt="Abonnements, page actuelle, ordinateur" width="900" height="720" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-tarifs.jpg" alt="Abonnements, maquette de Chat, ordinateur" width="900" height="678" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-tarifs.jpg" alt="Abonnements, page actuelle, téléphone" width="390" height="2490" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-tarifs.jpg" alt="Abonnements, maquette de Chat, téléphone" width="390" height="2061" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="choix" data-q="tarifs" data-titre="Abonnements"><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Abonnements"></textarea></div>
+<h2 id="questions" data-toc="Questions">Questions</h2>
+<p class="chapo">Ordinateur : le titre et le contact à gauche, les questions à droite. Une seule réponse ouverte à la fois. Le bouton « Écrire à Xavier » ouvre l&#x27;onglet « Poser une question ».</p>
+<ul class="notes"><li>Chat veut aussi une introduction à gauche, sans la donner : je n&#x27;en ai pas écrit.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-bureau-questions.jpg" alt="Questions, page actuelle, ordinateur" width="900" height="504" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-questions.jpg" alt="Questions, maquette de Chat, ordinateur" width="900" height="454" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-questions.jpg" alt="Questions, page actuelle, téléphone" width="390" height="1094" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-questions.jpg" alt="Questions, maquette de Chat, téléphone" width="390" height="1062" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="choix" data-q="questions" data-titre="Questions"><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Questions"></textarea></div>
+<h2 id="appel" data-toc="Invitation">Dernière invitation</h2>
+<p class="chapo">Bandeau anthracite : l&#x27;essai d&#x27;abord, puis le lien de réservation, à côté du vrai formulaire (question ou démo).</p>
+<ul class="notes"><li>Le plan de Chat oublie la section Contact. Le formulaire de réservation est le vrai : je l&#x27;ai mis dans ce bandeau pour ne rien perdre.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-bureau-appel.jpg" alt="Dernière invitation, page actuelle, ordinateur" width="900" height="366" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-appel.jpg" alt="Dernière invitation, maquette de Chat, ordinateur" width="900" height="380" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-appel.jpg" alt="Dernière invitation, page actuelle, téléphone" width="390" height="720" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-appel.jpg" alt="Dernière invitation, maquette de Chat, téléphone" width="390" height="951" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="gestes"><figure><img src="MAQUETTE-chat-img/geste-bureau-reserver.jpg" alt="Geste sur la maquette" width="900" height="562" loading="lazy"><figcaption>« Réserver une démonstration » : l'onglet de la démo s'ouvre.</figcaption></figure></div>
+<div class="choix" data-q="appel" data-titre="Dernière invitation"><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Dernière invitation"></textarea></div>
+<h2 id="pied" data-toc="Pied">Pied de page</h2>
+<p class="chapo">Logo, deux lignes, trois groupes de liens (Navigation, Contact, Informations légales).</p>
+<ul class="notes"><li>Aucune adresse électronique affichée : il n&#x27;y en a pas sur la page actuelle, je n&#x27;en ai pas inventé.</li></ul>
+<div class="vue bureau"><p class="vue-t">Ordinateur, 1440 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-bureau-pied.jpg" alt="Pied de page, page actuelle, ordinateur" width="900" height="56" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-bureau-pied.jpg" alt="Pied de page, maquette de Chat, ordinateur" width="900" height="191" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div><div class="vue tel"><p class="vue-t">Téléphone, 390 px</p><div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-pied.jpg" alt="Pied de page, page actuelle, téléphone" width="390" height="263" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/apres-tel-pied.jpg" alt="Pied de page, maquette de Chat, téléphone" width="390" height="615" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div></div>
+<div class="choix" data-q="pied" data-titre="Pied de page"><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Pied de page"></textarea></div>
+<h2 id="barre" data-toc="Barre du bas">Barre du bas sur téléphone</h2>
+<p class="chapo">Le sous-texte « Gratuit · Sans compte » sous le bouton. Elle s'efface toujours quand un autre bouton d'essai est à l'écran (ta réponse A de ce matin).</p>
+<div class="mk-compare"><figure><img src="MAQUETTE-chat-img/avant-tel-barre.jpg" alt="Barre du bas, page actuelle" width="390" height="844" loading="lazy"><figcaption><b>Aujourd'hui</b></figcaption></figure><figure><img src="MAQUETTE-chat-img/geste-tel-barre.jpg" alt="Barre du bas, maquette, avec le sous-texte" width="390" height="844" loading="lazy"><figcaption><b>Maquette</b></figcaption></figure></div>
+<div class="choix" data-q="barre" data-titre="Barre du bas"><p class="q">Ta réponse</p><div class="opts"><button type="button">Valider</button><button type="button">Pas valider</button></div><textarea placeholder="Commentaire" aria-label="Commentaire : Barre du bas"></textarea></div>
+<h2 id="reponses" data-toc="Copier">Tes réponses</h2>
+<div class="recap"><pre id="texte">Aucune réponse pour l'instant.</pre><button type="button" id="copier">Copier le texte</button></div>
+</main>
+<script>
+(function () {
+  var CLE = 'dicta-maquette-chat-2026-12-04', etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { etat = {}; }
+  var blocs = [].slice.call(document.querySelectorAll('.choix'));
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { /* navigation privée */ } texte(); }
+  function texte() {
+    var lignes = [];
+    blocs.forEach(function (b) {
+      var r = etat[b.dataset.q] || {};
+      if (!r.choix && !r.mot) { return; }
+      lignes.push(b.dataset.titre + ' : ' + (r.choix || 'sans choix') + (r.mot ? '. Commentaire : ' + r.mot : ''));
+    });
+    document.getElementById('texte').textContent = lignes.length ? lignes.join('\n') : "Aucune réponse pour l'instant.";
+  }
+  blocs.forEach(function (b) {
+    var q = b.dataset.q, r = etat[q] || (etat[q] = {}), boutons = [].slice.call(b.querySelectorAll('.opts button')), zone = b.querySelector('textarea');
+    function peindre() { boutons.forEach(function (x) { x.setAttribute('aria-pressed', x.textContent === r.choix ? 'true' : 'false'); }); }
+    boutons.forEach(function (x) { x.addEventListener('click', function () { r.choix = r.choix === x.textContent ? '' : x.textContent; peindre(); garder(); }); });
+    if (zone) { zone.value = r.mot || ''; zone.addEventListener('input', function () { r.mot = zone.value.trim(); garder(); }); }
+    peindre();
+  });
+  texte();
+  document.getElementById('copier').addEventListener('click', function () {
+    var t = document.getElementById('texte').textContent, bouton = this;
+    function dit() { bouton.textContent = 'Copié'; setTimeout(function () { bouton.textContent = 'Copier le texte'; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(dit, function () {}); }
+    else { var z = document.createElement('textarea'); z.value = t; document.body.appendChild(z); z.select(); try { document.execCommand('copy'); dit(); } catch (e) { /* rien */ } z.remove(); }
+  });
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

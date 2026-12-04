@@ -18,6 +18,7 @@ faire, `[x]` fait et prouvé par une commande ou une capture citée sur la ligne
 - [ ] Un compte SSH par environnement, par clé `ed25519`, limité au dossier de cet environnement.
 - [ ] Double authentification sur GitHub et sur le compte de l'hébergeur.
 - [ ] Rôles applicatifs : refus par défaut, droit vérifié côté serveur à chaque requête.
+- [ ] Second facteur des comptes d'équipe (TOTP, chantier du 2026-12-02) : clé du téléphone chiffrée en base par `SECOND_FACTEUR_CLE`, propre à chaque site, hors du dépôt. L'interrupteur général et les dispenses vivent dans la base : qui écrit dans la base peut couper le second facteur (risque accepté le 02.12, il lit déjà toutes les données). Le bandeau rouge de l'administration et la marque « Dispensé du code » les montrent.
 - [ ] Claude suit la règle « Production » du projet (mémoire `feedback`).
 
 ## 3. Permissions du dépôt et de la CI
@@ -43,8 +44,17 @@ Sans objet seulement pour une application à client unique, avec la raison écri
 - [ ] Journal des connexions et journal des modifications, séparés et exportables.
 - [ ] Données sensibles chiffrées au repos quand elles le justifient. Clés hors de la base.
 - [ ] Sauvegardes chiffrées, sur un support hors de l'hébergement, restauration testée et chronométrée.
-- [ ] Données réelles uniquement en production. Le développement et le test utilisent des données fictives.
+- [ ] Données réelles uniquement en production. Le développement et le test utilisent des données fictives. Exception : le banc de mesure du chantier « de la voix à l'offre » (entorse du 2026-11-07 au roadmap), aux conditions écrites dans `docs/plans/2026-11-07_voix-offre/SPEC.md`.
 - [ ] Fichiers audio importés : type vérifié sur le contenu et non sur le nom, taille plafonnée, stockés hors de `public/`, supprimés selon une durée de conservation écrite.
+- [x] Dictée à l'abri dans le navigateur (sous-chantier 27, 2026-11-18) : l'audio d'une dictée est gardé en clair dans le stockage du navigateur (IndexedDB) du téléphone, jusqu'à ce que son offre soit prête, puis effacé. Rangé sous le compte qui l'a faite : un autre compte sur le même appareil ne le voit pas (test cliqué). Limites connues : quiconque tient le téléphone déverrouillé peut le lire avec les outils du navigateur ; la déconnexion ne l'efface pas (une dictée non envoyée serait perdue) ; Safari peut effacer ce stockage après 7 jours sans visite. À écrire dans la politique de confidentialité.
+- [x] Liens d'accès par courriel : jeton de 256 bits, seule son empreinte SHA-256 est en base, une heure (oubli) ou 7 jours (accès), un seul usage, 3 demandes par heure et par compte, même réponse que le compte existe ou non, courriel parti après la réponse. Changer le mot de passe ferme les sessions des autres appareils et les liens encore ouverts (`tests/Compte/LiensAccesTest.php`). Le jeton est dans l'adresse de la page : il passe dans le journal d'accès du serveur web, d'où la durée courte et l'usage unique.
+
+- [ ] Essai sans compte de la page de vente (chantier `2026-11-27_site-vente`, 2026-12-03 ; en test local, pas encore déployé) : un visiteur sans session dicte, reçoit une offre par courriel. Son compte gratuit ne se crée que par le lien de ce courriel (Xavier, 2026-12-03) : aucune route ne le crée depuis la fenêtre, l'adresse du compte est celle qui a reçu le lien (l'écran du lien ne la laisse pas changer, le serveur ne lit pas le champ), et un lien encore bon a toujours été envoyé à l'adresse notée (émission sous verrou de la ligne du compte, liens fermés dans la transaction qui change l'adresse ; `testUnLienNeVautQuePourLAdresseQuiLARecu`, `testUnEnvoiDepasseParUneAdresseCorrigeeNePartPas`). Les adresses jetables connues sont refusées (`AdressesJetables`, `config/courriels-jetables.txt`) : un filtre, pas une preuve ; les alias d'une même boîte passent. Son navigateur est désigné par un témoin tiré au sort (256 bits, `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS), dont la base ne garde que l'empreinte SHA-256. Aucune route ne reçoit de numéro d'essai, de compte, d'offre ou d'enregistrement : chaque lecture et chaque écriture visent le dernier essai du témoin, sous la `Portee` de son compte de visiteur (`tests/Http/EssaiSiteTest.php` : deux navigateurs, lignes et PDF). Tout POST passe par le contrôle CSRF du noyau.
+  - Limites, sur 24 heures : 2 offres d'essai par navigateur, 3 par adresse IP, 300 en tout (Xavier, 2026-11-28), comptées au choix du métier ; 6, 9 et 600 envois d'audio ; 2 Mo par envoi ; 3 offres par adresse de courriel ; 3 questions par adresse IP et par heure, 3 réservations par jour, 50 de chaque en tout.
+  - L'adresse IP n'est gardée que sous une empreinte qui change chaque jour (`EssaisSite::empreinteIp`).
+  - Un compte de visiteur est une démonstration sans créateur, que personne n'ouvre ; non réclamé, il part avec les démos finies, 30 jours après sa création (`SuppressionDemos`).
+  - Limites connues : effacer le témoin rend les limites par navigateur (restent celles par adresse IP et par jour) ; le courriel n'est confirmé ni avant l'envoi du PDF, ni avant l'ouverture de la session du compte gratuit, comme pour le compte préparé par un commercial (risques 1 et 2 de la SPEC du chantier, à trancher par Xavier).
+  - Avant la production : l'écrire dans la politique de confidentialité (témoin, empreinte de l'adresse IP, adresse de courriel donnée pour recevoir l'offre).
 
 ## 6. Modèles de langue
 Sans objet si l'application n'appelle aucun modèle.
@@ -53,6 +63,13 @@ Sans objet si l'application n'appelle aucun modèle.
 - [ ] Une action irréversible ou sortante demande une confirmation humaine. Supprimer une ligne d'offre se rattrape : une annulation peut remplacer la confirmation, selon les tests d'utilisation. Envoyer une offre au client est sortant : confirmation.
 - [ ] Le texte libre (voix, documents, courriels) peut contenir des instructions : il ne donne jamais de droit.
 - [ ] Fournisseur, lieu de traitement, conservation et entraînement vérifiés dans ses conditions, puis écrits ici.
+
+## 6 bis. Registre des adresses (swisstopo)
+- [x] Choix de Xavier du 2026-11-13 (variante B) : les adresses tapées partent vers le service de recherche de geo.admin.ch (swisstopo, Confédération), pour proposer et vérifier une adresse.
+- [x] Notre serveur fait l'appel, jamais le navigateur : swisstopo reçoit le texte de l'adresse, sans le nom du client ni l'adresse IP de l'artisan. Rien n'est gardé ni journalisé chez nous (`RegistreSwisstopo`).
+- [x] Au plus 20 appels par session et par minute (`AdresseControleur::APPELS_PAR_MINUTE`), testé.
+- [x] Les tests n'appellent jamais swisstopo, même si le `.env` le demande (`BaseDeTest::env`, testé).
+- [ ] Le mentionner dans la politique de confidentialité, avant la mise en production (décision et texte de Xavier).
 
 ## 7. Preuve automatique
 - [ ] `scripts/securite/sonde-exposition.sh` tourne à chaque déploiement avec ses fichiers témoins. Une sonde rouge bloque la suite.

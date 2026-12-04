@@ -1,0 +1,68 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Lancé par cron chaque minute : reprend chaque enregistrement ni prêt ni en échec dont le verrou
+// est libre ou expiré. Deux lancements qui se chevauchent ne traitent pas le même enregistrement.
+// Puis le courriel de la première offre des comptes gratuits (onboarding, lot 13 b).
+// Usage : bin/traiter-file [--silencieux]
+
+use OffreGen\Audio\VeilleDictees;
+use OffreGen\Http\Conteneur;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+const DUREE_MAX_SECONDES = 50;
+
+$silencieux = in_array('--silencieux', $argv, true);
+$c = Conteneur::depuisEnvironnement(dirname(__DIR__));
+$debut = time();
+$vus = 0;
+foreach ($c->fileTraitement()->aReprendre($c->horloge()->now(), 20) as $uuid) {
+    // Une erreur sur un enregistrement (base indisponible un instant) n'arrête pas la passe (revue du 2026-11-18, B5).
+    try {
+        $statut = $c->traiteur()->avancer($uuid);
+    } catch (\Throwable $e) {
+        $c->journal()->error("offreGen, traiter-file, $uuid : " . $e::class . ' : ' . $e->getMessage());
+        $statut = 'erreur';
+    }
+    $vus++;
+    if (!$silencieux) {
+        echo "{$uuid} : {$statut}\n";
+    }
+    // La minute suivante, cron relance : on ne déborde pas sur lui.
+    if (time() - $debut > DUREE_MAX_SECONDES) {
+        break;
+    }
+}
+if (!$silencieux) {
+    echo "$vus enregistrement(s) repris.\n";
+}
+// Envoi pendant la dictée (chantier envoi-reseau-faible, PLAN-C) : les tranches d'une dictée jamais terminée, sans
+// nouvelle depuis 24 h, sont effacées.
+try {
+    $purgees = $c->tranchesEnCours()->purger($c->horloge()->now()->modify('-24 hours'));
+    if (!$silencieux && $purgees > 0) {
+        echo "$purgees dictée(s) en cours abandonnée(s) effacée(s).\n";
+    }
+} catch (\Throwable $e) {
+    $c->journal()->error('offreGen, traiter-file, tranches en cours : ' . $e::class . ' : ' . $e->getMessage());
+}
+// Point de vérification (Xavier, 2026-11-25) : une dictée qui attend depuis plus de 5 minutes part en alerte.
+try {
+    (new VeilleDictees($c->fileTraitement(), $c->journal()))->verifier($c->horloge()->now());
+} catch (\Throwable $e) {
+    $c->journal()->error('offreGen, traiter-file, veille des dictées : ' . $e::class . ' : ' . $e->getMessage());
+}
+try {
+    $accueillis = $c->bienvenueGratuite()->envoyer();
+    if (!$silencieux && $accueillis > 0) {
+        echo "$accueillis courriel(s) de première offre envoyé(s).\n";
+    }
+} catch (\Throwable $e) {
+    $c->journal()->error('offreGen, traiter-file, courriels de première offre : ' . $e::class . ' : ' . $e->getMessage());
+}

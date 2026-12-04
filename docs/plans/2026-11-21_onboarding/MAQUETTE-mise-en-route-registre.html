@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La mise en route par le registre du commerce</title>
+<style>
+@font-face { font-family:"Archivo"; font-style:normal; font-weight:500 700; font-display:swap; src:url("../../../public/fonts/archivo-latin.woff2") format("woff2"); }
+@font-face { font-family:"Inter"; font-style:normal; font-weight:400 700; font-display:swap; src:url("../../../public/fonts/inter-latin.woff2") format("woff2"); }
+:root { --mk-ink:#23272D; --mk-bg:#F4F1EA; --mk-surface:#FFFFFF; --mk-line:#DDD8CC; --mk-accent:#C4552D; --doux:#454B55; --ok-fond:#E1EFE6; --ok:#13553A; --mal-fond:#F8DDD3; --mal:#8A2F12; --att-fond:#FFF0B3; --att:#5A4300; }
+[data-theme="dark"] { --mk-ink:#ECEAE6; --mk-bg:#15171A; --mk-surface:#1E2125; --mk-line:#33373D; --mk-accent:#E07A52; --doux:#B4B9C0; --ok-fond:#173B2B; --ok:#BFE5CF; --mal-fond:#4A2014; --mal:#F6C4B1; --att-fond:#4A3B08; --att:#F5E3A0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink:#ECEAE6; --mk-bg:#15171A; --mk-surface:#1E2125; --mk-line:#33373D; --mk-accent:#E07A52; --doux:#B4B9C0; --ok-fond:#173B2B; --ok:#BFE5CF; --mal-fond:#4A2014; --mal:#F6C4B1; --att-fond:#4A3B08; --att:#F5E3A0; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--mk-bg); color:var(--mk-ink); font:16px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:900px; margin:0 auto; padding:16px 16px 64px; }
+h1 { font:700 30px/1.15 "Archivo", system-ui, sans-serif; margin:10px 0 6px; }
+h2 { font:700 22px/1.2 "Archivo", system-ui, sans-serif; margin:44px 0 8px; padding-top:14px; border-top:1px solid var(--mk-line); }
+h3 { font:700 18px/1.25 "Archivo", system-ui, sans-serif; margin:30px 0 6px; }
+.meta { color:var(--doux); font-size:15px; margin:0 0 12px; }
+.cadre { background:var(--mk-surface); border:1px solid var(--mk-line); border-radius:12px; padding:12px 16px; margin:12px 0; }
+.cadre ul, .cadre ol { margin:6px 0; padding-left:20px; }
+.cadre li { margin:5px 0; }
+table { width:100%; border-collapse:collapse; font-size:15px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--mk-line); }
+th { font:600 13px "Archivo", system-ui, sans-serif; color:var(--doux); }
+.tableau { overflow-x:auto; }
+@media (max-width:700px) {
+  .tableau thead { display:none; }
+  .tableau table, .tableau tbody, .tableau tr, .tableau td { display:block; }
+  .tableau tr { padding:12px 0; border-bottom:1px solid var(--mk-line); }
+  .tableau td { border:0; padding:4px 0; }
+  .tableau td:first-child { font-size:17px; }
+  .tableau td:nth-child(n+2)::before { display:block; font:600 12px "Archivo", system-ui, sans-serif; color:var(--doux); }
+  .tableau td:nth-child(2)::before { content:"Ce que dit le texte"; }
+  .tableau td:nth-child(3)::before { content:"Aujourd'hui dans Dicta"; }
+  .tableau td:nth-child(4)::before { content:"À faire"; }
+}
+td q { quotes:"«\00a0" "\00a0»"; font-style:italic; }
+.source { display:block; margin-top:4px; font:600 12px "Archivo", system-ui, sans-serif; color:var(--doux); }
+.etat { display:inline-block; padding:1px 9px; border-radius:999px; font:600 12px/1.6 "Archivo", system-ui, sans-serif; white-space:nowrap; }
+.etat.ok { background:var(--ok-fond); color:var(--ok); }
+.etat.mal { background:var(--mal-fond); color:var(--mal); }
+.etat.att { background:var(--att-fond); color:var(--att); }
+figure { margin:0; }
+figure img { display:block; width:100%; max-width:390px; height:auto; margin:0 auto; border:1px solid var(--mk-line); border-radius:14px; }
+figcaption { max-width:390px; margin:6px auto 0; font-size:14px; color:var(--doux); }
+.courriel { max-width:520px; margin:12px auto; background:#fff; color:#23272D; border:1px solid #BDB7AA; border-radius:12px; padding:14px 18px; font-size:15px; }
+.courriel p { margin:0 0 10px; }
+.courriel .objet { font:700 17px "Archivo", system-ui, sans-serif; padding-bottom:8px; border-bottom:1px solid #DDD8CC; }
+.courriel .lien-mail { display:inline-block; padding:10px 16px; border-radius:10px; background:#23272D; color:#fff; font-weight:600; }
+.courriel small { color:#454B55; }
+.decision { background:var(--mk-surface); border:1.5px solid var(--mk-line); border-radius:12px; padding:12px 14px; margin:12px 0; }
+.decision[data-etat] { border-color:var(--mk-accent); }
+.regle { margin:6px 0 0; padding:8px 10px; border-radius:8px; background:var(--mk-bg); font-size:15px; }
+.regle b { color:var(--mk-accent); }
+.decision header { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+.code { font:600 14px ui-monospace, Consolas, monospace; }
+.question { margin:4px 0; font-weight:600; }
+.reco { margin:6px 0; font-size:15px; color:var(--doux); }
+.reco b { color:var(--mk-ink); }
+.choix { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 6px; }
+.choix button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); font:inherit; cursor:pointer; text-align:left; flex:1 1 200px; }
+.choix button[aria-pressed="true"] { background:var(--mk-accent); color:#fff; border-color:transparent; }
+[data-theme="dark"] .choix button[aria-pressed="true"] { color:#15171A; }
+textarea { width:100%; min-height:44px; font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); resize:vertical; }
+.outils { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.outils button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--mk-accent); background:var(--mk-accent); color:#fff; font:inherit; cursor:pointer; }
+#texte { min-height:220px; font:14px/1.4 ui-monospace, Consolas, monospace; }
+.seule { margin:12px 0; }
+code { font-size:14px; }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<h1>La mise en route par le registre du commerce</h1>
+<p class="meta">1er décembre 2026, troisième tour. Tes réponses de ce matin sont notées comme réglées sous chaque image. Tout est réglé : F-1, O-2 et Z-1 le 01.12 au soir. Le lot est écrit dans PLAN.md (lot 15). Les écrans « proposés » sont les vraies pages de l'application, sur le serveur local, leur contenu remplacé : rien n'est codé. Toutes les données sont inventées.</p>
+
+<div class="cadre">
+<p><b>Ce qui cloche</b></p>
+<ul>
+<li><b>« Dans tous les cas » défait ton O7 du 21.11.</b> L'avertissement d'une démo au nom provisoire laissait « Envoyer quand même » (« c'est l'utilisateur qui gère ses envois »). Avec ta règle de ce matin, aucun compte n'envoie sans nom, adresse et TVA : démo, essai, compte gratuit, abonné. Section 8.</li>
+<li><b>Le parcours repasse à cinq écrans.</b> P-5 l'avait ramené à trois ; logo, modèle et catalogue en ajoutent deux. Chacun a son « Plus tard », mais personne ne l'a chronométré.</li>
+<li><b>L'import d'anciennes offres appelle l'IA.</b> Je n'ai vérifié ni son coût en centimes par PDF, ni s'il est plafonné pour un compte gratuit. Proposé en un clic à la fin de la mise en route, il sera plus utilisé qu'aujourd'hui.</li>
+<li><b>Je me suis trompé le 30.11 sur la lenteur du registre.</b> Mes 9,5 secondes venaient d'une recherche mal écrite ; son index répond en 0,25 seconde. Réglé : M-5.</li>
+<li><b>Sans localité, l'offre se signe « Peinture Morel, le 30.11.2026 ».</b> Le blocage de l'envoi l'empêche de partir ; l'aperçu l'écrit encore ainsi. Section 8.</li>
+<li><b>Je lis la loi, je ne suis pas juriste.</b> Ce que j'en tire pour M-2 et pour l'IDE est à confirmer.</li>
+</ul>
+</div>
+
+<h2 id="offre" data-toc="L'offre">1. Sur l'offre : la carte qui propose</h2>
+<p>La carte se montre en tête de chaque offre tant que le nom, l'adresse ou la TVA manquent.</p>
+<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/o-avant.jpg" alt="Offre aujourd'hui, sans rien sur l'entreprise" width="390"><figcaption>aujourd'hui : rien ne dit que l'entreprise manque.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/o1.jpg" alt="Offre proposée, avec la carte Votre entreprise n'est pas sur vos offres" width="390"><figcaption>proposé : une phrase, un bouton.</figcaption></figure></div>
+<article class="decision reglee" data-code="P-3">
+  <header><span class="code">P-3</span></header>
+  <p class="question">Le moment où ton client met ses coordonnées :</p>
+  <p class="regle"><b>Réglé le 30.11 :</b> A. Proposé après la première offre, rien au rendez-vous.</p>
+</article>
+
+<article class="decision reglee" data-code="C-1">
+  <header><span class="code">C-1</span></header>
+  <p class="question">Le texte de la carte :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> ta phrase : « Votre entreprise n'est pas sur vos offres. » La suite est retirée.</p>
+</article>
+
+
+<h2 id="entreprise" data-toc="Étape 1">2. Étape 1 : trouver l'entreprise</h2>
+<p>Le nom tapé par le commercial au rendez-vous remplit déjà le champ : la recherche part à l'ouverture de l'écran, dans le registre en direct, par son index. La ligne « Source » est demandée par la licence du registre.</p>
+<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/e-avant.jpg" alt="Étape Votre entreprise aujourd'hui, douze champs" width="390"><figcaption>aujourd'hui : étape 1 sur 5, douze champs, l'IBAN dès le départ.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/e1.jpg" alt="Étape proposée, recherche au registre avec trois résultats" width="390"><figcaption>proposé : étape 1 sur 5, un champ déjà rempli, trois résultats du registre.</figcaption></figure></div>
+<article class="decision reglee" data-code="M-5">
+  <header><span class="code">M-5</span></header>
+  <p class="question">Où Dicta cherche l'entreprise :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> B, le registre en direct par son index : « on va pas télécharger le registre. Si c'est 0,25 secondes. » Remplace M-1 A.</p>
+</article>
+
+<div class="cadre"><p><b>Ce qui fonde M-5 : les règles du registre</b> (base de connaissances LINDAS, « How to Use LINDAS Efficiently and Responsibly », lue le 01.12)</p><ul><li>« Avoid unbounded queries that scan large parts of the dataset. » « Be aware that queries exceeding 120 seconds execution time will be terminated. »</li><li>« IP addresses may be temporarily blocked if: A high volume of requests is detected in a short period of time. […] Automated scripts generate sustained load without proper throttling. »</li><li>« Identify your application using a meaningful User-Agent header. »</li><li>La licence du jeu Zefix : « Open use. Must provide the source. »</li><li>Mesuré le 01.12 par l'index de recherche : 0,23 à 0,72 seconde, trouvé ou non. Une recherche part après trois lettres et une courte pause de frappe : quelques requêtes par artisan.</li></ul></div>
+<h3>Il a touché la sienne</h3>
+<div class="seule"><figure><img src="MAQUETTE-mise-en-route-registre-img/e2.jpg" alt="Entreprise choisie, nom, adresse et IDE repris du registre" width="390"><figcaption>Nom, adresse et IDE repris. Le nom est figé (M-2 A), l'adresse se corrige.</figcaption></figure></div>
+<article class="decision reglee" data-code="M-2">
+  <header><span class="code">M-2</span></header>
+  <p class="question">Le nom repris du registre :</p>
+  <p class="regle"><b>Réglé le 30.11 :</b> A. Nom figé tel qu'au registre (CO art. 954a), adresse modifiable.</p>
+</article>
+
+<h3>Elle n'est pas au registre</h3>
+<div class="seule"><figure><img src="MAQUETTE-mise-en-route-registre-img/e3.jpg" alt="Entreprise absente du registre, nom, adresse et IDE à taper" width="390"><figcaption>Absente du registre : le nom, l'adresse en grand, l'IDE s'il en a un.</figcaption></figure></div>
+<p class="meta">Les suggestions d'adresse de swisstopo, déjà en service sur ce champ, restent : il tape « Rue du » et choisit. Ce qu'il tape n'est pas contrôlé au-delà d'un champ rempli : « si la personne veut mettre n'importe quoi, ça c'est son problème ».</p>
+<article class="decision reglee" data-code="E-3">
+  <header><span class="code">E-3</span></header>
+  <p class="question">Le numéro IDE hors registre :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> ajouté, facultatif. Tu avais raison : la LIDE donne un IDE à l'entreprise individuelle et à l'assujetti à la TVA qui ne sont pas au registre (art. 3 let. c ch. 2 et 3).</p>
+</article>
+
+<article class="decision reglee" data-code="P-4">
+  <header><span class="code">P-4</span></header>
+  <p class="question">La façon de les mettre :</p>
+  <p class="regle"><b>Réglé le 30.11 :</b> A, sans la voix : « beaucoup de risque de mal noté ». Le registre d'abord, le clavier ensuite.</p>
+</article>
+
+
+<h2 id="joindre" data-toc="Étape 2">3. Étape 2 : pour le joindre, et la TVA</h2>
+<p>Les taux en pastilles, sans explication. La ligne du numéro de TVA n'apparaît qu'avec un taux ; quand l'entreprise vient du registre, elle est déjà remplie (le numéro IDE suivi de « TVA »).</p>
+<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/t-avant.jpg" alt="Étape TVA aujourd'hui" width="390"><figcaption>aujourd'hui : étape 2 sur 5, la TVA seule, et l'arrondi.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/t1.jpg" alt="Étape proposée, téléphone, courriel et TVA" width="390"><figcaption>proposé : étape 2 sur 5, 8,1 % touché : le numéro de TVA apparaît, rempli.</figcaption></figure></div>
+<h3>Non assujetti : la ligne du numéro disparaît</h3>
+<div class="seule"><figure><img src="MAQUETTE-mise-en-route-registre-img/t1b.jpg" alt="Étape 2 proposée, Non assujetti touché, sans ligne de numéro" width="390"><figcaption>Non assujetti touché : pas de numéro à donner.</figcaption></figure></div>
+<article class="decision reglee" data-code="T-1">
+  <header><span class="code">T-1</span></header>
+  <p class="question">L'étape 2, les taux en pastilles :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> validé : « Laisse comme c'est là, ça va bien, on reste dans le même style, ça avance plus vite. »</p>
+</article>
+
+
+<h2 id="logo" data-toc="Étape 3">4. Étape 3 : le logo</h2>
+<p>L'écran d'aujourd'hui, seul sur son étape, renuméroté.</p>
+<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/l-avant.jpg" alt="Étape logo aujourd'hui" width="390"><figcaption>aujourd'hui : étape 3 sur 5, « Passer le guide ».</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/l1.jpg" alt="Étape 3 proposée, le logo" width="390"><figcaption>proposé : étape 3 sur 5, « Plus tard » ou « Suivant ».</figcaption></figure></div>
+
+<h2 id="modele" data-toc="Étape 4">5. Étape 4 : le modèle</h2>
+<p>L'écran « Modèle et couleur » d'aujourd'hui, renuméroté. Le modèle proposé pour son métier est déjà coché : « Suivant » suffit à qui ne veut pas choisir.</p>
+<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/m-avant.jpg" alt="Étape modèle et couleur aujourd'hui" width="390"><figcaption>aujourd'hui : étape 4 sur 5, « Passer le guide ».</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/m1.jpg" alt="Étape 4 proposée, modèle et couleur" width="390"><figcaption>proposé : étape 4 sur 5, le modèle du métier déjà coché.</figcaption></figure></div>
+<article class="decision reglee" data-code="L-1">
+  <header><span class="code">L-1</span></header>
+  <p class="question">Le logo et le modèle :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> séparés : « fait le logo sur une étape, tu rajoutes une étape pour le modèle. Donc ça c'est vraiment suivi de bout en bout. » Remplace P-5 A (trois étapes).</p>
+</article>
+
+
+<h2 id="catalogue" data-toc="Étape 5">6. Étape 5 : le catalogue, ou terminer</h2>
+<p>Un clic pour importer ses anciennes offres en PDF : l'import en service depuis le 20.11 (« Importer d'anciennes offres », dans Plus) lit ses produits et ses prix et remplit son catalogue. « Terminer » ramène à l'offre d'où il venait, qui porte maintenant son entreprise. La ligne du bas lui dit où retrouver l'import.</p>
+<div class="seule"><figure><img src="MAQUETTE-mise-en-route-registre-img/f1.jpg" alt="Étape 5 proposée, importer ses anciennes offres ou terminer" width="390"><figcaption>Étape 5 sur 5 : importer en un clic, ou terminer ; la ligne du bas dit où retrouver l'import.</figcaption></figure></div>
+<article class="decision reglee" data-code="F-1">
+  <header><span class="code">F-1</span></header>
+  <p class="question">L'étape 5, importer ses anciennes offres ou terminer :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> validé.</p>
+</article>
+
+
+<h2 id="tva-offre" data-toc="TVA de l'offre">7. La TVA de la première offre</h2>
+<p>Un compte gratuit neuf n'a plus de taux. L'offre est calculée sans TVA et le dit à la place de la ligne de TVA. « + TVA » ouvre les mêmes pastilles qu'à l'étape 2 ; le choix vaut pour l'entreprise, donc pour toutes ses offres.</p>
+<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/o-avant.jpg" alt="Première offre avec TVA 8,1 % appliquée par défaut" width="390"><figcaption>aujourd'hui : TVA 8,1 %, CHF 218.05, sans que personne l'ait demandé.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/o2.jpg" alt="Première offre proposée, Entreprise non définie, pas de TVA" width="390"><figcaption>proposé : « Entreprise non définie, pas de TVA », total CHF 2’692.00.</figcaption></figure></div>
+<h3>Il touche « + TVA »</h3>
+<div class="seule"><figure><img src="MAQUETTE-mise-en-route-registre-img/o3.jpg" alt="Feuille TVA de l'entreprise ouverte depuis l'offre" width="390"><figcaption>Les pastilles de l'étape 2, depuis l'offre.</figcaption></figure></div>
+<article class="decision reglee" data-code="M-4">
+  <header><span class="code">M-4</span></header>
+  <p class="question">La TVA de la première offre :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> ta remarque : « au lieu de mettre TVA, tu mets juste entreprise non définie, pas de TVA. Puis là, s'il clique, il doit pouvoir rajouter une TVA. »</p>
+</article>
+
+<article class="decision reglee" data-code="O-2">
+  <header><span class="code">O-2</span></header>
+  <p class="question">La ligne « Entreprise non définie, pas de TVA » et sa feuille :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> validé.</p>
+</article>
+
+<article class="decision reglee" data-code="V-1">
+  <header><span class="code">V-1</span></header>
+  <p class="question">La TVA avant le premier envoi :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> A : « Oui, il faut demander. »</p>
+</article>
+
+
+<h3>Une ligne hors TVA, ou à un autre taux</h3>
+<p>Ta demande de ce matin : « vérifier si on peut mettre d'autres types de TVA et puis si ça monte ». Vérifié par les tests, verts ce matin : une ligne, ou un produit du catalogue, prend 2,6 %, 3,8 % ou « sans TVA » à la place du taux de l'entreprise (<code>tests/Http/TvaTest.php</code>, et <code>tests/Http/TvaHorsTvaTest.php</code> ajouté ce matin). Les totaux suivent : une ligne de TVA par taux, et le total juste. Sur une offre de 231.25 à 8,1 % plus des débours de 100.00 hors TVA, le document affiche aujourd'hui :</p>
+<div class="cadre"><p><code>Débours · TVA 0 %</code> sur la ligne, puis dans les totaux :<br><code>TVA 8,1 % sur 231.25 : 18.73</code><br><code>TVA 0 % sur 100.00 : 0.00</code><br><code>Total TTC : CHF 350.00</code></p></div>
+<article class="decision reglee" data-code="Z-1">
+  <header><span class="code">Z-1</span></header>
+  <p class="question">Le libellé d'une ligne hors TVA :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> A. « hors TVA » sur la ligne, pas de ligne à 0 % dans les totaux.</p>
+</article>
+
+
+<h2 id="envoi" data-toc="L'envoi">8. À l'envoi</h2>
+<div class="mk-compare"><figure><img src="MAQUETTE-mise-en-route-registre-img/a-avant.jpg" alt="Aperçu de l'offre aujourd'hui, en-tête sans adresse" width="390"><figcaption>aujourd'hui : l'aperçu, « Envoyer » part tel quel.</figcaption></figure><figure><img src="MAQUETTE-mise-en-route-registre-img/a1.jpg" alt="Feuille Votre entreprise d'abord avant l'envoi" width="390"><figcaption>proposé : l'envoi attend le nom, l'adresse et la TVA, pour tous les comptes.</figcaption></figure></div>
+<article class="decision reglee" data-code="M-3">
+  <header><span class="code">M-3</span></header>
+  <p class="question">Envoyer une offre sans nom ni adresse :</p>
+  <p class="regle"><b>Réglé le 30.11 :</b> A. Envoi bloqué.</p>
+</article>
+
+<article class="decision reglee" data-code="B-1">
+  <header><span class="code">B-1</span></header>
+  <p class="question">Pour quels comptes :</p>
+  <p class="regle"><b>Réglé le 01.12 :</b> tous : « il faut que ce soit dans tous les cas, qu'on ne puisse pas envoyer si on n'a pas configuré ces données. Après, si la personne veut mettre n'importe quoi, ça c'est son problème. » Le nom, l'adresse et la TVA ; l'avertissement O7 disparaît.</p>
+</article>
+
+
+<h2 id="code" data-toc="Le code">Ce que le lot touchera</h2>
+<div class="cadre"><ul>
+<li><b>La recherche passe par notre serveur, jamais par le navigateur</b>, comme les adresses de swisstopo aujourd'hui (<code>src/Adresse/RegistreSwisstopo.php</code>). Le serveur s'annonce au registre par un en-tête User-Agent, comme ses règles le demandent. Registre en panne : l'écran ouvre la saisie à la main.</li>
+<li><b>Les écrans <code>/bienvenue/…</code> existants sont repris</b> : cinq étapes, « Plus tard » à chacune, l'étape 5 neuve. Les réglages « Votre entreprise » reçoivent la même recherche.</li>
+<li><b>Un état « TVA non définie » pour l'entreprise</b> : aujourd'hui le taux vaut 8,1 % dès la création du compte. Une migration additive, et le calcul des offres qui le lit.</li>
+<li><b>Le blocage de l'envoi pour tous les comptes</b>, au serveur et à l'écran : sans nom, adresse et TVA, l'envoi est refusé. Il remplace l'avertissement O7.</li>
+</ul></div>
+
+<h2 id="non-verifie" data-toc="Non vérifié">Non vérifié</h2>
+<div class="cadre"><ul>
+<li>Si le registre garde les entreprises radiées. Des raisons sociales « en liquidation » y figurent (relevé du 27.11 pour le Jura).</li>
+<li>Le coût d'un import d'anciennes offres, et s'il est plafonné pour un compte gratuit.</li>
+<li>Le temps que met un artisan à faire les cinq étapes : aucun chrono sur cet écran-ci.</li>
+</ul></div>
+
+<h2 id="copier" data-toc="Copier">Récapitulatif à copier</h2>
+<div class="outils"><button type="button" id="b-copier">Copier le texte</button></div>
+<textarea id="texte" readonly aria-label="Texte à coller dans le chat"></textarea>
+</main>
+<script>
+(function () {
+  'use strict';
+  // Les réponses de Xavier : gardées dans le navigateur, rassemblées pour le chat.
+  var CLE = 'mise-en-route-registre-2026-11-30', reponses = {};
+  try { reponses = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { reponses = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(reponses)); } catch (e) {} }
+  var decisions = Array.prototype.slice.call(document.querySelectorAll('.decision:not(.reglee)'));
+  decisions.sort(function (a, b) { return a.getAttribute('data-code').localeCompare(b.getAttribute('data-code')); });
+  function peindre(art) {
+    var v = reponses[art.getAttribute('data-code')] || {};
+    Array.prototype.forEach.call(art.querySelectorAll('.choix button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-r') === v.r ? 'true' : 'false'); });
+    if (v.r) { art.setAttribute('data-etat', v.r); } else { art.removeAttribute('data-etat'); }
+    var z = art.querySelector('textarea'); if (document.activeElement !== z) { z.value = v.n || ''; }
+  }
+  function texte() {
+    var l = ['Mise en route par le registre, troisième tour, réponses du ' + new Date().toLocaleDateString('fr-CH')];
+    decisions.forEach(function (art) {
+      var c = art.getAttribute('data-code'), v = reponses[c] || {};
+      l.push('- ' + c + ' : ' + (v.r || 'sans réponse') + (v.n ? ' (' + v.n.replace(/\s+/g, ' ').trim() + ')' : ''));
+    });
+    return l.join('\n');
+  }
+  function bilan() { document.getElementById('texte').value = texte(); }
+  decisions.forEach(function (art) {
+    var c = art.getAttribute('data-code'); peindre(art);
+    art.querySelector('.choix').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-r]'); if (!b) { return; }
+      var v = reponses[c] || {}, r = b.getAttribute('data-r'); v.r = v.r === r ? null : r; reponses[c] = v; garder(); peindre(art); bilan();
+    });
+    var z = art.querySelector('textarea');
+    z.addEventListener('input', function () { var v = reponses[c] || {}; v.n = z.value; reponses[c] = v; garder(); bilan(); });
+  });
+  document.getElementById('b-copier').addEventListener('click', function () {
+    var zone = document.getElementById('texte'), b = this; zone.value = texte();
+    function fini() { b.textContent = 'Copié'; setTimeout(function () { b.textContent = 'Copier le texte'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(zone.value).then(fini, function () { zone.select(); document.execCommand('copy'); fini(); }); }
+    else { zone.select(); document.execCommand('copy'); fini(); }
+  });
+  bilan();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

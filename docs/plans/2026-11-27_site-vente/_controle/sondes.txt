@@ -1,0 +1,92 @@
+bureau, bandeau de lancement : contraste 0 sur 2 textes lus, disposition 0 sur 3 éléments
+bureau, boutons du haut de page : contraste 3 sur 43 textes lus, disposition 1 sur 89 éléments
+    SOUS LE SEUIL 4.48 (seuil 7) small « 1 » rgb(255, 255, 255) sur rgb(196,85,45)
+    SOUS LE SEUIL 3.97 (seuil 7) textpath.[object « CONÇUE EN SUISSE » rgb(196, 85, 45) sur rgb(244,241,234)
+    SOUS LE SEUIL 3.97 (seuil 7) textpath.[object « HÉBERGÉE EN SUISSE » rgb(196, 85, 45) sur rgb(244,241,234)
+    detailTextesCoupes : {"el":"text","contenu":279,"visible":110} ; {"el":"text","contenu":315,"visible":111}
+bureau, section gain : débordement horizontal passager de la page, au pire 0 px
+bureau, gain de temps : contraste 0 sur 13 textes lus, disposition 0 sur 40 éléments
+bureau, section dicter : débordement horizontal passager de la page, au pire 0 px
+bureau, comment dicter : contraste 0 sur 21 textes lus, disposition 0 sur 60 éléments
+bureau, section tarifs : débordement horizontal passager de la page, au pire 0 px
+bureau, tarifs au mois : contraste 0 sur 39 textes lus, disposition 0 sur 77 éléments
+bureau, tarifs à l'année : contraste 0 sur 41 textes lus, disposition 0 sur 81 éléments
+bureau, section appel : débordement horizontal passager de la page, au pire 0 px
+bureau, rendez-vous : contraste 0 sur 33 textes lus, disposition 0 sur 54 éléments
+bureau, rendez-vous, jour et heure choisis : contraste 0 sur 33 textes lus, disposition 0 sur 54 éléments
+bureau, être rappelé : contraste 0 sur 14 textes lus, disposition 0 sur 28 éléments
+bureau, fenêtre : la dictée : contraste 0 sur 19 textes lus, disposition 0 sur 79 éléments
+bureau, fenêtre : le métier : contraste 0 sur 26 textes lus, disposition 0 sur 58 éléments
+bureau, fenêtre : l'offre du peintre : contraste 0 sur 35 textes lus, disposition 0 sur 93 éléments
+bureau, fenêtre : l'offre du sanitaire : contraste 0 sur 41 textes lus, disposition 0 sur 106 éléments
+bureau, fenêtre : l'offre du paysagiste : contraste 0 sur 41 textes lus, disposition 0 sur 106 éléments
+bureau, fenêtre : le PDF et le courriel : contraste 0 sur 17 textes lus, disposition 0 sur 61 éléments
+bureau, fenêtre : la limite des essais : contraste 0 sur 7 textes lus, disposition 0 sur 14 éléments
+bureau, fenêtre : le PDF, offre envoyée, compte en un clic : contraste 0 sur 20 textes lus, disposition 0 sur 56 éléments
+bureau, fenêtre : l'offre, un prix tapé : contraste 0 sur 37 textes lus, disposition 0 sur 98 éléments
+bureau, fenêtre : le PDF, offre envoyée, un prix tapé : contraste 0 sur 20 textes lus, disposition 0 sur 56 éléments
+bureau, fenêtre : le PDF, compte créé : contraste 0 sur 17 textes lus, disposition 0 sur 53 éléments
+bureau, le courriel reçu : contraste 0 sur 22 textes lus, disposition 0 sur 34 éléments
+bureau, fenêtre : l'attente : contraste 0 sur 11 textes lus, disposition 0 sur 42 éléments
+téléphone, bandeau de lancement : contraste 0 sur 2 textes lus, disposition 0 sur 3 éléments
+téléphone, boutons du haut de page : contraste 3 sur 43 textes lus, disposition 1 sur 89 éléments
+    SOUS LE SEUIL 4.48 (seuil 7) small « 1 » rgb(255, 255, 255) sur rgb(196,85,45)
+    SOUS LE SEUIL 3.97 (seuil 7) textpath.[object « CONÇUE EN SUISSE » rgb(196, 85, 45) sur rgb(244,241,234)
+    SOUS LE SEUIL 3.97 (seuil 7) textpath.[object « HÉBERGÉE EN SUISSE » rgb(196, 85, 45) sur rgb(244,241,234)
+    detailTextesCoupes : {"el":"div.avec-sceau","contenu":359,"visible":350} ; {"el":"text","contenu":226,"visible":110} ; {"el":"text","contenu":255,"visible":111}
+téléphone, section gain : débordement horizontal passager de la page, au pire 0 px
+téléphone, gain de temps : contraste 0 sur 13 textes lus, disposition 0 sur 40 éléments
+téléphone, section dicter : débordement horizontal passager de la page, au pire 0 px
+téléphone, comment dicter : contraste 0 sur 19 textes lus, disposition 0 sur 57 éléments
+téléphone, section tarifs : débordement horizontal passager de la page, au pire 0 px
+téléphone, tarifs au mois : contraste 0 sur 36 textes lus, disposition 0 sur 71 éléments
+téléphone, tarifs à l'année : contraste 0 sur 38 textes lus, disposition 0 sur 75 éléments
+téléphone, section appel : débordement horizontal passager de la page, au pire 0 px
+téléphone, rendez-vous : contraste 0 sur 33 textes lus, disposition 0 sur 54 éléments
+téléphone, rendez-vous, jour et heure choisis : contraste 0 sur 33 textes lus, disposition 0 sur 54 éléments
+téléphone, être rappelé : contraste 0 sur 14 textes lus, disposition 0 sur 28 éléments
+téléphone, fenêtre : la dictée : contraste 0 sur 15 textes lus, disposition 0 sur 75 éléments
+téléphone, fenêtre : le métier : contraste 0 sur 22 textes lus, disposition 0 sur 54 éléments
+téléphone, fenêtre : l'offre du peintre : contraste 0 sur 32 textes lus, disposition 0 sur 90 éléments
+téléphone, fenêtre : l'offre du sanitaire : contraste 0 sur 38 textes lus, disposition 0 sur 103 éléments
+téléphone, fenêtre : l'offre du paysagiste : contraste 0 sur 38 textes lus, disposition 0 sur 103 éléments
+téléphone, fenêtre : le PDF et le courriel : contraste 0 sur 14 textes lus, disposition 0 sur 61 éléments
+téléphone, fenêtre : la limite des essais : contraste 0 sur 6 textes lus, disposition 0 sur 13 éléments
+téléphone, fenêtre : le PDF, offre envoyée, compte en un clic : contraste 0 sur 16 textes lus, disposition 0 sur 50 éléments
+téléphone, fenêtre : l'offre, un prix tapé : contraste 0 sur 34 textes lus, disposition 0 sur 95 éléments
+téléphone, fenêtre : le PDF, offre envoyée, un prix tapé : contraste 0 sur 16 textes lus, disposition 0 sur 50 éléments
+téléphone, fenêtre : le PDF, compte créé : contraste 0 sur 13 textes lus, disposition 0 sur 47 éléments
+téléphone, le courriel reçu : contraste 0 sur 22 textes lus, disposition 0 sur 34 éléments
+téléphone, fenêtre : l'attente : contraste 0 sur 7 textes lus, disposition 0 sur 38 éléments
+petit téléphone, bandeau de lancement : contraste 0 sur 2 textes lus, disposition 0 sur 3 éléments
+petit téléphone, boutons du haut de page : contraste 3 sur 43 textes lus, disposition 1 sur 89 éléments
+    SOUS LE SEUIL 4.48 (seuil 7) small « 1 » rgb(255, 255, 255) sur rgb(196,85,45)
+    SOUS LE SEUIL 3.97 (seuil 7) textpath.[object « CONÇUE EN SUISSE » rgb(196, 85, 45) sur rgb(244,241,234)
+    SOUS LE SEUIL 3.97 (seuil 7) textpath.[object « HÉBERGÉE EN SUISSE » rgb(196, 85, 45) sur rgb(244,241,234)
+    detailTextesCoupes : {"el":"div.avec-sceau","contenu":289,"visible":280} ; {"el":"text","contenu":226,"visible":110} ; {"el":"text","contenu":255,"visible":111}
+petit téléphone, section gain : débordement horizontal passager de la page, au pire 0 px
+petit téléphone, gain de temps : contraste 0 sur 13 textes lus, disposition 0 sur 40 éléments
+petit téléphone, section dicter : débordement horizontal passager de la page, au pire 0 px
+petit téléphone, comment dicter : contraste 0 sur 19 textes lus, disposition 0 sur 57 éléments
+petit téléphone, section tarifs : débordement horizontal passager de la page, au pire 0 px
+petit téléphone, tarifs au mois : contraste 0 sur 36 textes lus, disposition 0 sur 71 éléments
+petit téléphone, tarifs à l'année : contraste 0 sur 38 textes lus, disposition 0 sur 75 éléments
+petit téléphone, section appel : débordement horizontal passager de la page, au pire 0 px
+petit téléphone, rendez-vous : contraste 0 sur 33 textes lus, disposition 0 sur 54 éléments
+petit téléphone, rendez-vous, jour et heure choisis : contraste 0 sur 33 textes lus, disposition 0 sur 54 éléments
+petit téléphone, être rappelé : contraste 0 sur 14 textes lus, disposition 0 sur 28 éléments
+petit téléphone, fenêtre : la dictée : contraste 0 sur 15 textes lus, disposition 0 sur 75 éléments
+petit téléphone, fenêtre : le métier : contraste 0 sur 22 textes lus, disposition 0 sur 54 éléments
+petit téléphone, fenêtre : l'offre du peintre : contraste 0 sur 32 textes lus, disposition 0 sur 90 éléments
+petit téléphone, fenêtre : l'offre du sanitaire : contraste 0 sur 38 textes lus, disposition 0 sur 103 éléments
+petit téléphone, fenêtre : l'offre du paysagiste : contraste 0 sur 38 textes lus, disposition 0 sur 103 éléments
+petit téléphone, fenêtre : le PDF et le courriel : contraste 0 sur 14 textes lus, disposition 0 sur 61 éléments
+petit téléphone, fenêtre : la limite des essais : contraste 0 sur 6 textes lus, disposition 0 sur 13 éléments
+petit téléphone, fenêtre : le PDF, offre envoyée, compte en un clic : contraste 0 sur 16 textes lus, disposition 0 sur 50 éléments
+petit téléphone, fenêtre : l'offre, un prix tapé : contraste 0 sur 34 textes lus, disposition 0 sur 95 éléments
+petit téléphone, fenêtre : le PDF, offre envoyée, un prix tapé : contraste 0 sur 16 textes lus, disposition 0 sur 50 éléments
+petit téléphone, fenêtre : le PDF, compte créé : contraste 0 sur 13 textes lus, disposition 0 sur 47 éléments
+petit téléphone, le courriel reçu : contraste 0 sur 22 textes lus, disposition 0 sur 34 éléments
+petit téléphone, fenêtre : l'attente : contraste 0 sur 7 textes lus, disposition 0 sur 38 éléments
+
+TOTAL des défauts : 12

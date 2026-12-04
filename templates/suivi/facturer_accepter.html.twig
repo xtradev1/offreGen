@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{# « Facturer » sur une offre que le client n'a pas encore acceptée (W6 et son commentaire, Xavier, 2026-11-30 :
+   « l'offre n'est pas encore acceptée, cliquer pour accepter puis facturer »). La facture créée note l'acceptation. #}
+{% block titre %}Facturer · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/offres/{{ offre.id }}">Offre</a>{% endblock %}
+{% block entete %}Cette offre n'est pas encore acceptée{% endblock %}
+
+{% block contenu %}
+  <p>En la facturant, vous la notez comme acceptée&nbsp;: elle se verrouille et Dicta ne vous la rappelle plus.</p>
+  <a class="btn primary large" href="/offres/{{ offre.id }}/facturer">Accepter et facturer</a>
+  <button class="lien" type="button" data-fermer>Annuler</button>
+{% endblock %}
