@@ -170,7 +170,10 @@ demos="27 3 * * * cd \$HOME/$app/current && test -f bin/supprimer-demos && $php 
 # Suivi des offres (chantier 2026-11-28_relance-offres) : classement des offres échues et courriel du lundi et du mercredi
 # dès 7 h à Zurich, une fois par jour au plus (noté avant l'envoi).
 offres="*/10 * * * * cd \$HOME/$app/current && test -f bin/rappeler-offres && $php bin/rappeler-offres >> \$HOME/$app/partage/var/log/cron.log 2>&1"
-( crontab -l 2>/dev/null | grep -v -e 'bin/traiter-file' -e 'bin/purger-audio' -e 'bin/rappeler-demos' -e 'bin/supprimer-demos' -e 'bin/rappeler-offres' || true; echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres" ) | crontab -
+# La table des tâches est commune au test et à la production, posés sur le même hébergement (2026-12-04) :
+# ne retirer que les lignes de ce site, reconnues à son dossier. L'ancien filtre, par nom de commande,
+# aurait effacé les tâches de la production à chaque déploiement du test.
+( crontab -l 2>/dev/null | grep -v -F "/$app/" || true; echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres" ) | crontab -
 echo "$precedent"
 DISTANT
 )"

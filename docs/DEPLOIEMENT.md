@@ -11,7 +11,7 @@ lancer la mise en production du commit recetté.
 | Déclencheur | Poste de travail | Fusion dans `main` | Lancement manuel par Xavier |
 | Données | Fictives | Fictives | Réelles |
 | Base, compte SSH, secrets | Propres | Propres | Propres |
-| Accès de Claude | Autorisé | Complet, déploiement compris, tant que les données sont inventées (Xavier, 2026-11-14) | Aucun accès direct, workflow lancé par Xavier |
+| Accès de Claude | Autorisé | Complet, déploiement compris, tant que les données sont inventées (Xavier, 2026-11-14) | Par `outils/deployer-production.sh` seulement, sur accord de Xavier ; aucune lecture des données (Xavier, 2026-12-04) |
 
 ## Parcours
 
@@ -62,6 +62,18 @@ Jamais pour la production.
 - Un déploiement à la fois sur le poste : verrou `/tmp/offregen-deployer-test.verrou`, le suivant attend son tour, 30 minutes au plus. Si la version en service contient déjà le commit (une autre session a déployé plus loin pendant l'attente), le script s'arrête sans rien changer et l'annonce (« DÉJÀ EN SERVICE »). `RETOUR_ARRIERE=1` devant la commande pour revenir exprès à un commit plus ancien.
 - Courriels du test : `MESSAGERIE=smtp` et `COURRIELS_REDIRIGER_VERS` dans `partage/.env` : tout part vers l'adresse de Xavier, le vrai destinataire dans l'objet. Le script de déploiement refuse l'envoi réel sans cette redirection. Pour une recette des envois réels (Xavier, 2026-11-24 : « une période de 1 ou 2 heures »), `outils/courriels-reels-test.sh <minutes>` ouvre une fenêtre de 120 minutes au plus : chaque courriel part chez son destinataire et laisse une ligne au journal du site. À l'heure dite, tout repart seul vers la redirection ; une fin à plus de 2 heures, même écrite à la main, n'ouvre rien (`MessagerieRedirigee`). `… fermer` ferme tout de suite, `… etat` dit si elle est ouverte. Seulement à la demande de Xavier.
 - Alertes : `ALERTES_A` dans `partage/.env`, rempli sur le test le 2026-11-25 avec l'adresse XtraDev de Xavier (son choix, « pour l'instant ça partira sur XtraDev »). Chaque erreur du journal part à cette adresse, la même une fois par heure, 30 courriels par jour au plus. Deux de ces erreurs surveillent la charge : « Infomaniak refuse des appels » (HTTP 429 ou 503, sur n'importe quel appel) et « dictées bloquées » (offre attendue depuis plus de 5 minutes, vu par `bin/traiter-file` chaque minute). Vide : rien ne part, aucune panne ne prévient personne. Preuve qu'il marche : une erreur écrite au journal laisse un fichier `derniere-<empreinte>` et un compteur `jour-<date>` dans `partage/var/alertes`.
+
+## Production (lancement du 2026-12-04)
+
+Entorses décidées par Xavier le 2026-12-04, détail dans `docs/plans/2026-11-17_mise-en-production/LANCEMENT-2026-12-04.md`. Le workflow « Mettre en production » n'existe pas encore : la production se déploie par `outils/deployer-production.sh <commit>`, sur l'accord de Xavier à chaque fois.
+
+- **Même hébergement que le test.** `sites/dicta.ch` à côté de `sites/easy-offres.xtradev.ch`, même utilisateur, même table de tâches planifiées. Le code du test peut lire le `.env`, les audios et la base de la production : accepté « pour l'instant », jusqu'au déménagement du test. Chaque script de déploiement ne retire de la table que les lignes de son propre site.
+- **Preuves du commit**, à la place du statut `controles-test-verts` : le commit est dans `main`, le workflow « Contrôles » est vert sur ce commit, `/sante` du test rend ce commit.
+- **Réglages refusés.** Avant tout envoi, le script lit `partage/.env` sur le serveur et refuse : redirection des courriels remplie, `ALERTES_A` vide, IA factice, `SECOND_FACTEUR_CLE` vide, base au nom de test, bcmath ou ffmpeg absents. Seuls les noms des réglages sortent.
+- **Zones exclues.** `outils/exclus-production.txt`, lu dans le commit mis en production, liste les fichiers et dossiers qui ne partent jamais sur le serveur. Un outil réservé au test se range dans un dossier de cette liste, et sa route ne s'ouvre que par un réglage que la production ne porte pas.
+- **Sonde rouge.** Retour au code précédent ; au premier déploiement, le lien `current` est retiré et le site ne sert plus rien.
+- **Sauvegarde.** Filet : la sauvegarde quotidienne de la base par Infomaniak, gardée 7 jours (dit par Xavier). La sauvegarde chiffrée hors hébergement est prévue la semaine du 07.12 ou du 14.12 (Origin 668). Ni maintenance ni retour arrière de la base d'ici là.
+- **IA et boîte d'envoi.** Celles du test, reprises telles quelles (Xavier, 04.12). Le plafond de requêtes de l'IA est partagé entre les deux sites.
 
 ## PDF.js (sous-chantier 24, lot 5)
 
