@@ -142,6 +142,15 @@ final class PageVenteTest extends TestCase
         self::assertSame(8, substr_count($page, '<details class="q-f" name="faq"'), 'Une seule réponse ouverte à la fois.');
         self::assertMatchesRegularExpression('#<section id="appel".*?Votre prochaine offre commence par votre voix\..*?data-onglet-vers="question".*?data-onglet-vers="moment".*?<div class="fin-form" hidden><div class="carte-form agenda" id="agenda">#s', $page);
         self::assertSame(1, substr_count($page, 'Toutes les fonctionnalités, dans chaque abonnement.'));
+        // Phrases raccourcies par Xavier le 2026-12-04 : formules et arguments de la Suisse.
+        foreach (['<p class="pour">Une personne pour gérer vos offres.</p>', '<p class="pour">Gérer vos offres à plusieurs.</p>',
+                     "<p class=\"pour\">Dicta s'adapte à vos besoins.</p>", '<b>Hébergement suisse</b><p>Chez Infomaniak.</p>',
+                     '<b>Intelligence artificielle en Suisse</b><p>Traitement de vos dictées en Suisse.</p>',
+                     "<b>Vos dictées restent privées</b><p>Aucun entraînement de l'IA sur vos dictées.</p>",
+                     '<b>Développée dans le Jura</b><p>À Delémont, par XtraDev.</p>'] as $texte) {
+            self::assertStringContainsString($texte, $page);
+        }
+        self::assertSame(1, substr_count($page, 'Infomaniak'), 'Infomaniak dit une fois, dans l\'argument de l\'hébergement.');
         self::assertStringNotContainsString('compris-f', $page, 'La liste « Tout est inclus » n\'est plus répétée dans chaque carte.');
         self::assertStringContainsString('class="mic-tete" data-essai', $page);
         self::assertStringContainsString('<a class="entrer-m" href="/connexion">Se connecter</a>', $page);

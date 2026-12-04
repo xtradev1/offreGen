@@ -134,27 +134,29 @@ def appliquer(t):
          r'<button type="button" data-m="\1" aria-pressed="\2"><img src="/img/presentation/\1.jpg" alt="" width="560" height="792" loading="lazy"><span>\3</span></button>',
          'boutons de modèle', 12)
 
-    # 9. Suisse : titre et arguments de Chat, la carte d'origine, le contact humain.
+    # 9. Suisse : titre de Chat, arguments raccourcis par Xavier (2026-12-04), la carte d'origine, le contact humain.
     p.un('<h2>Votre voix, vos prix, vos clients&nbsp;: traités et stockés en Suisse.</h2>', '<h2>Votre voix, vos prix, vos clients. Tout reste en Suisse.</h2>')
     p.un('<p class="chapo seule rv">Dicta est l&#x27;une des seules applications de ce genre dont l&#x27;IA tourne en Suisse.</p>',
          '<p class="chapo seule rv">De votre dictée à votre offre, vos données sont traitées et hébergées en Suisse.</p>')
     p.un('<b>Hébergée en Suisse</b><p>Vos offres, vos clients et vos prix sont stockés dans des centres de données en Suisse.</p>',
-         '<b>Hébergement suisse</b><p>Vos offres, vos clients et vos prix restent en Suisse.</p>')
+         '<b>Hébergement suisse</b><p>Chez Infomaniak.</p>')
+    # Infomaniak est dit dans l'argument : la ligne sous la carte part (Xavier, 2026-12-04).
+    p.re(r'<p class="legende hote-f">Hébergeur' + NB + r': Infomaniak, entreprise suisse\.</p>', '', 'ligne de l\'hébergeur sous la carte')
     p.un('<b>L&#x27;IA tourne sur des serveurs en Suisse</b><p>Votre voix est transcrite et l&#x27;offre rédigée sur des serveurs en Suisse.</p>',
-         '<b>Intelligence artificielle en Suisse</b><p>Votre voix est transcrite et vos offres sont rédigées en Suisse.</p>')
+         '<b>Intelligence artificielle en Suisse</b><p>Traitement de vos dictées en Suisse.</p>')
     p.un('<b>Aucun entraînement de l&#x27;IA sur vos dictées</b><p>Vos dictées ne sont ni conservées ni utilisées pour entraîner des modèles.</p>',
-         "<b>Vos dictées restent privées</b><p>Elles ne servent pas à entraîner les modèles d'intelligence artificielle.</p>")
+         "<b>Vos dictées restent privées</b><p>Aucun entraînement de l'IA sur vos dictées.</p>")
     p.un('<b>Conçue en Suisse, dans le Jura</b><p>Dicta est pensée et développée à Delémont par Xavier Freléchoz, XtraDev.</p></li></ul>',
-         '<b>Développée dans le Jura</b><p>Un produit conçu à Delémont, proche de votre quotidien.</p></li></ul>'
+         '<b>Développée dans le Jura</b><p>À Delémont, par XtraDev.</p></li></ul>'
          '<p class="humain-c"><b>Une entreprise suisse, un interlocuteur direct.</b>Dicta est développée par Xavier Freléchoz, XtraDev, à Delémont.</p>')
 
-    # 10. Abonnements : textes de Chat, une seule liste commune sous les trois cartes.
+    # 10. Abonnements : textes de Chat, phrases des formules par Xavier (2026-12-04), une liste commune sous les cartes.
     p.un('<p class="chapo">Toutes les fonctionnalités, sans carte bancaire pour commencer.</p>', '<p class="chapo">Découvrez Dicta avec toutes ses fonctionnalités, sans carte bancaire.</p>')
     p.un("Satisfait ou remboursé pendant 30&nbsp;jours après la souscription, au mois comme à l'année.", '30&nbsp;jours satisfait ou remboursé après votre premier abonnement.')
     p.un("À l'année · Économisez plus de&nbsp;10&nbsp;%", "À l'année · Plus de&nbsp;10&nbsp;% d'économie")
-    p.un('<p class="pour">Pour une gestion individuelle de vos offres.</p>', '<p class="pour">Pour préparer vos offres avec un seul compte.</p>')
-    p.un('<p class="pour">Pour créer et gérer vos offres à plusieurs.</p>', '<p class="pour">Pour préparer et gérer vos offres à plusieurs.</p>')
-    p.un('<p class="pour">Pour aller plus loin, au rythme de votre entreprise.</p>', '<p class="pour">Besoin de plus d\'offres ou d\'utilisateurs&nbsp;?</p>')
+    p.un('<p class="pour">Pour une gestion individuelle de vos offres.</p>', '<p class="pour">Une personne pour gérer vos offres.</p>')
+    p.un('<p class="pour">Pour créer et gérer vos offres à plusieurs.</p>', '<p class="pour">Gérer vos offres à plusieurs.</p>')
+    p.un('<p class="pour">Pour aller plus loin, au rythme de votre entreprise.</p>', '<p class="pour">Dicta s\'adapte à vos besoins.</p>')
     p.un('<span class="mesure-x">Une offre adaptée à votre activité.</span>', '<span class="mesure-x">Un abonnement adapté à votre activité.</span>')
     p.un("<span>Volume d'offres adapté</span>", "<span>Nombre d'offres adapté</span>")
     p.re(r'<p class="compris-f">Tout est inclus</p>\s*<ul class="inclus">.*?</ul>', '', 'listes « Tout est inclus »', 3)
