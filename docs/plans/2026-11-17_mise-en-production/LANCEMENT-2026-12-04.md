@@ -102,3 +102,16 @@ Réglage commun aux lots A et C : `INDEXABLE=1` dans le `.env`. Absent ou autre
 - Version d'attente `releases/attente` (la page par défaut d'Infomaniak, recopiée), `current` et `public -> current/public` posés : Xavier peut régler la racine web sur `sites/dicta.ch/public`. Tant qu'elle reste sur `sites/dicta.ch`, `partage/` est sous la racine web, protégé par ses seuls droits.
 - ffmpeg : celui du test, 7.0.2 d'août 2024, « à remplacer avant la production » (`docs/DEPLOIEMENT.md`). Non remplacé à cette heure.
 - Reste : accès à la base et `partage/.env.structure`, racine web et certificat (Xavier), fusion dans `main`, premier `outils/deployer-production.sh`, compte administrateur, second facteur.
+
+## Premier déploiement de production, 04.12 à 19 h 30
+
+Accords de Xavier : « tu peux verser dans main », « tu peux faire ces éléments comme tu as dit » (fusion de la PR #3, redéploiement du test, premier déploiement de production).
+
+- Vidéo cachée (`131d4dd`) : commentaire Twig posé par le générateur (`integrer.py`, `cacher_video`), `public/video` exclu de la production. Suite complète : 2057 tests verts.
+- Test redéployé sur `131d4dd`, sonde verte ; ses 5 tâches planifiées sont restées (correctif du filtre prouvé sur la vraie table).
+- PR #3 fusionnée dans `main` par un commit de fusion (`0e90fb1`). Les prochains commits de `chantier-voix-offre` demandent une nouvelle PR.
+- Production : `outils/deployer-production.sh 131d4dd` vert au premier passage. 59 migrations jouées sur la base vide, IA joignable, sonde d'exposition verte sur `https://dicta.ch`, `/sante` rend `131d4dd`, 5 tâches planifiées par site. Mots de passe de la base changés par Xavier dans les deux `.env` du serveur, connexions essayées.
+- Prouvés par ce passage (essais « À prouver ») : la racine web suit `current/public`, l'utilisateur de structure joue les migrations, la sonde est verte avec ses témoins.
+- À partir de ce passage, Claude ne touche `sites/dicta.ch` que par le script, sur accord de Xavier.
+
+Reste avant d'ouvrir l'indexation : compte administrateur de Xavier et second facteur ; `INDEXABLE` n'est lu par aucun code (`noindex` en dur, ni `robots.txt` ni plan du site) ; zoom de Safari ; pages juridiques (lot D, autre chat) ; relecture de sécurité réduite ; ffmpeg 7.0.2 à remplacer ; recette de Xavier sur `dicta.ch`, téléphone et ordinateur.
