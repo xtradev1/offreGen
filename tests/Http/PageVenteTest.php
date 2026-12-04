@@ -153,8 +153,11 @@ final class PageVenteTest extends TestCase
         self::assertSame(1, substr_count($page, 'Infomaniak'), 'Infomaniak dit une fois, dans l\'argument de l\'hébergement.');
         self::assertStringNotContainsString('compris-f', $page, 'La liste « Tout est inclus » n\'est plus répétée dans chaque carte.');
         // En-tête des captures de Xavier (2026-12-04) : quatre liens, « Se connecter » visible, menu à cinq entrées.
-        self::assertStringContainsString('<nav><a href="#fil">Comment ça marche</a><a href="#gain">Simulateur</a><a href="#tarifs">Tarifs</a><a href="#questions">Questions fréquentes</a></nav>', $page);
+        self::assertStringContainsString('<nav><a href="#fil">Comment ça marche</a><a href="#gain">Simulateur</a><a href="#tarifs">Tarifs</a><a href="#questions">FAQ</a></nav>', $page);
         self::assertStringContainsString('<a class="entrer" href="/connexion">Se connecter</a>', $page);
+        self::assertSame(2, substr_count($page, '<a href="#questions">FAQ</a>'), 'La bande et le pied de page disent « FAQ ».');
+        self::assertStringContainsString('<a href="#questions"><span>FAQ</span>', $page);
+        self::assertStringNotContainsString('Questions fréquentes', $page);
         self::assertMatchesRegularExpression('#<div class="menu-m" id="menu-m" hidden>(<a href="\#[a-z]+"><span>[^<]+</span><svg[^>]*>.*?</svg></a>){5}</div>#s', $page);
         self::assertStringNotContainsString('mic-tete', $page);
         self::assertStringContainsString('<span class="l-court">5&nbsp;offres gratuites · Dès 39&nbsp;francs / mois</span>', $page);

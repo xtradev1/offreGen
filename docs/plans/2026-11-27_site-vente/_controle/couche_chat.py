@@ -70,17 +70,17 @@ def appliquer(t):
     coche = p.extrait(r'<ul class="inclus">\s*<li>(<svg.*?</svg>)', 'coche')
 
     # 1. Bandeau de lancement et bande (captures de Xavier, 2026-12-04) : bandeau foncé, phrase courte sur téléphone ;
-    # bande claire, quatre liens, « Se connecter », le bouton d'essai avec son micro ; sur téléphone, « Se connecter »
+    # bande claire, quatre liens (« Questions fréquentes » devenu « FAQ », Xavier, 2026-12-04), « Se connecter », le bouton d'essai avec son micro ; sur téléphone, « Se connecter »
     # et un menu à chevrons qui ajoute « Contact ». Les libellés ne suivent plus le métier : « Comment ça marche ».
     p.un('<div class="lancement"><div class="in"><p>5&nbsp;offres gratuites, puis Solo dès 39&nbsp;francs par mois.</p><a href="#tarifs">Voir les tarifs</a></div></div>',
          '<div class="lancement"><div class="in"><p><span class="l-long">5&nbsp;offres gratuites, puis dès 39&nbsp;francs par mois.</span>'
          '<span class="l-court">5&nbsp;offres gratuites · Dès 39&nbsp;francs / mois</span></p><a href="#tarifs">Voir les tarifs</a></div></div>', 'bandeau de lancement')
     p.un('<nav><a href="#fil">Du chantier à la signature</a><a href="#gain">Faites le compte</a><a href="#tarifs">Tarifs</a><a href="#questions">Questions</a><a href="#appel">Contact</a></nav>',
-         '<nav><a href="#fil">Comment ça marche</a><a href="#gain">Simulateur</a><a href="#tarifs">Tarifs</a><a href="#questions">Questions fréquentes</a></nav>', 'liens de la bande')
+         '<nav><a href="#fil">Comment ça marche</a><a href="#gain">Simulateur</a><a href="#tarifs">Tarifs</a><a href="#questions">FAQ</a></nav>', 'liens de la bande')
     p.un('<button type="button" class="btn" data-essai><span class="libelle-essai">Dicter ma première offre</span></button>',
          '<button type="button" class="btn" data-essai><span class="mic-b" aria-hidden="true">' + mic + '</span><span class="libelle-essai">Dicter ma première offre</span></button>', 'bouton de la bande')
     liens = ''.join('<a href="#%s"><span>%s</span>%s</a>' % (a, t, CHEVRON) for a, t in (
-        ('fil', 'Comment ça marche'), ('gain', 'Simulateur'), ('tarifs', 'Tarifs'), ('questions', 'Questions fréquentes'), ('appel', 'Contact')))
+        ('fil', 'Comment ça marche'), ('gain', 'Simulateur'), ('tarifs', 'Tarifs'), ('questions', 'FAQ'), ('appel', 'Contact')))
     p.un('{% endverbatim %}{% endif %}{% verbatim %}</div></div> <main>',
          '{% endverbatim %}{% endif %}{% verbatim %}'
          '<button type="button" class="burger" aria-expanded="false" aria-controls="menu-m" aria-label="Menu"><span class="b-ouvrir">' + MENU + '</span><span class="b-fermer">' + FERMER + '</span></button></div>'
@@ -200,7 +200,7 @@ def appliquer(t):
     p.re(r'<footer><div class="in"><p>Dicta est développée à Delémont par Xavier Freléchoz, XtraDev\.</p>.*?</footer>',
          lambda m: '<footer class="pied-c"><div class="in"><div class="pied-marque">' + logo
          + '<p>Dicta vous rend du temps.</p><p>Développée à Delémont, en Suisse.</p></div>'
-         '<nav aria-label="Navigation"><h3>Navigation</h3><a href="#fil">Du chantier à la signature</a><a href="#gain">Faites le compte</a><a href="#tarifs">Tarifs</a><a href="#questions">Questions</a></nav>'
+         '<nav aria-label="Navigation"><h3>Navigation</h3><a href="#fil">Du chantier à la signature</a><a href="#gain">Faites le compte</a><a href="#tarifs">Tarifs</a><a href="#questions">FAQ</a></nav>'
          '<nav aria-label="Contact"><h3>Contact</h3><a href="#appel" data-onglet-vers="question">Poser une question</a><a href="#appel" data-onglet-vers="moment">Réserver une démonstration</a>'
          + (ENTRER % ('', '')) + '</nav>'
          '<nav aria-label="Informations légales"><h3>Informations légales</h3><a href="/mentions-legales">Mentions légales</a><a href="/protection-des-donnees">Protection des données</a><a href="/conditions">Conditions</a></nav>'
