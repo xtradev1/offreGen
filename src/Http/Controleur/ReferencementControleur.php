@@ -29,14 +29,22 @@ final class ReferencementControleur
         return rtrim($c->parametre('APP_URL'), '/') . $chemin;
     }
 
+    /**
+     * Le texte de robots.txt. Ouvert : tout le site public se lit, robots des moteurs d'IA compris (décision du
+     * 2026-12-03) ; les pages de l'application portent leur propre « noindex ». Le déploiement l'écrit aussi dans
+     * public/robots.txt (bin/robots) : chez Infomaniak, sans ce fichier, un robots.txt par défaut répond à la place
+     * de la route (constaté sur le site de test le 2026-12-04).
+     */
+    public static function texteRobots(Conteneur $c): string
+    {
+        return self::ouvert($c)
+            ? "User-agent: *\nAllow: /\n\nSitemap: " . self::adresse($c, '/sitemap.xml') . "\n"
+            : "User-agent: *\nDisallow: /\n";
+    }
+
     public function robots(): Response
     {
-        // Ouvert : tout le site public se lit, robots des moteurs d'IA compris (décision du 2026-12-03). Les pages
-        // de l'application portent leur propre « noindex ».
-        $texte = self::ouvert($this->c)
-            ? "User-agent: *\nAllow: /\n\nSitemap: " . self::adresse($this->c, '/sitemap.xml') . "\n"
-            : "User-agent: *\nDisallow: /\n";
-        return new Response($texte, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        return new Response(self::texteRobots($this->c), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     public function plan(): Response
