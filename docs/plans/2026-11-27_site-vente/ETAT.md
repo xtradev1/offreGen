@@ -394,6 +394,16 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 
 Commande exécutée et sortie collée. Pas de résumé.
 
+### « Gérez » et pied de page aligné sur le menu, sur le test (4 décembre, soir)
+
+```
+outils/deployer-test.sh (31691b7, « que des données de test, c'est tout bon ») : OK (2064 tests, 17449 assertions) ;
+  /sante annonce 31691b7 ; SONDE VERTE
+Site de test, Chromium, sans métier, paysagiste, informatique (mêmes relevés pour les trois) :
+  bande « Comment ça marche | Simulateur | Tarifs | FAQ » ; menu « … | FAQ | Contact » ;
+  pied « Comment ça marche | Simulateur | Tarifs | FAQ » ; Équipe « Gérez vos offres à plusieurs. » ; erreurs JS : aucune
+```
+
 ### « FAQ » sur le test (4 décembre, soir)
 
 ```
