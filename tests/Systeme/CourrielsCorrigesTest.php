@@ -13,8 +13,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 
 /**
- * Les corrections de Xavier sur les courriels du compte (relecture des textes, 2026-12-02 ; chantier
- * 2026-11-24_relecture-textes) : textes exacts, plus de ligne de secours, « mot de passe changé » sans bouton ni lien.
+ * Les corrections de Xavier sur les courriels du compte (relecture des textes, 2026-12-02) :
+ * textes exacts, plus de ligne de secours, « mot de passe changé » sans bouton ni lien.
  */
 final class CourrielsCorrigesTest extends TestCase
 {

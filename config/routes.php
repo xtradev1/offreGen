@@ -42,7 +42,6 @@ use OffreGen\Http\Controleur\RelectureControleur;
 use OffreGen\Http\Controleur\RepresentantControleur;
 use OffreGen\Http\Controleur\SanteControleur;
 use OffreGen\Http\Controleur\SuiviOffreControleur;
-use OffreGen\Http\Controleur\TextesARelireControleur;
 use OffreGen\Http\Controleur\VosPrixControleur;
 use OffreGen\Http\Route;
 use Symfony\Component\HttpFoundation\Request;
@@ -382,11 +381,5 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('site_question', '/question', ['POST'], static fn (Request $r): Response => $contact()->question($r), Route::PUBLIC);
     $routes[] = new Route('site_demo_creneaux', '/demo-creneaux', ['GET'], static fn (): Response => $contact()->creneaux(), Route::PUBLIC);
     $routes[] = new Route('site_demo_reserver', '/demo-reserver', ['POST'], static fn (Request $r): Response => $contact()->reserver($r), Route::PUBLIC);
-    // La relecture des textes par un correcteur (chantier 2026-11-24_relecture-textes) : seulement là où le .env porte
-    // RELECTURE_TEXTES=1, le site de test. Ailleurs, production comprise, la route n'existe pas. Ses fichiers sont dans
-    // public/relecture-textes : un dossier public/relecture ferait rediriger /relecture vers /relecture/ par Apache.
-    if ($c->parametre('RELECTURE_TEXTES') === '1') {
-        $routes[] = new Route('relecture_textes', '/relecture', ['GET'], static fn (): Response => (new TextesARelireControleur($c->racine() . '/relecture/index.html'))->page(), Route::PUBLIC);
-    }
     return SuiviOffreControleur::verrouiller($routes, $c);
 };
