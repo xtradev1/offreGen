@@ -22,6 +22,8 @@ final class PresentationControleur
     public const H1 = "Dictez votre visite de chantier. Dicta rédige l'offre pour vous.";
     /** Sans métier choisi, la page se règle sur le peintre (Xavier, 2026-12-03 : « garde le peintre »). */
     public const METIER_PAR_DEFAUT = 'peintre';
+    /** « Autre métier » et « Autre prestation » n'ont rien de propre à dire : hors index (Xavier, 2026-12-03). */
+    private const HORS_INDEX = ['autre', 'prestation'];
 
     public function __construct(private readonly Conteneur $c)
     {
@@ -37,6 +39,16 @@ final class PresentationControleur
         // Lu une fois par requête : la déclaration des routes et la page le demandent toutes deux.
         static $lus = [];
         return $lus[$racine] ??= self::lire($racine . '/config/metiers-site.json');
+    }
+
+    /**
+     * Les adresses des métiers que les moteurs de recherche peuvent indexer, dans l'ordre du fichier.
+     *
+     * @return list<string>
+     */
+    public static function adressesIndexees(string $racine): array
+    {
+        return array_keys(array_filter(self::metiers($racine), static fn (array $m): bool => !in_array($m['cle'], self::HORS_INDEX, true)));
     }
 
     /**
@@ -86,6 +98,10 @@ final class PresentationControleur
             // elle reste la description de la page pour les moteurs de recherche.
             'description' => $m['intro'] ?? self::DESCRIPTION,
             'h1' => ($m ?? $defaut)['h1'],
+            // Indexation (Xavier, 2026-12-04) : ouverte par INDEXABLE=1 dans le .env, que seule la production porte.
+            // « /decouvrir » rend la même page que « / » : son adresse canonique est l'accueil.
+            'indexable' => ReferencementControleur::ouvert($this->c) && ($m === null || !in_array($m['cle'], self::HORS_INDEX, true)),
+            'canonique' => ReferencementControleur::adresse($this->c, $m === null ? '/' : '/metiers/' . $adresse),
         ]));
     }
 }

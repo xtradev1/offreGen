@@ -38,6 +38,7 @@ use OffreGen\Http\Controleur\OffreControleur;
 use OffreGen\Http\Controleur\PieceControleur;
 use OffreGen\Http\Controleur\RabaisControleur;
 use OffreGen\Http\Controleur\RangementControleur;
+use OffreGen\Http\Controleur\ReferencementControleur;
 use OffreGen\Http\Controleur\RelectureControleur;
 use OffreGen\Http\Controleur\RepresentantControleur;
 use OffreGen\Http\Controleur\SanteControleur;
@@ -109,10 +110,15 @@ return static function (Conteneur $c): array {
         new Route('decouvrir', '/decouvrir', ['GET'], static fn (Request $r): Response => $presentation($r, true), Route::ARTISAN,
             static fn (Request $r): Response => $presentation($r, false)),
         // Pages juridiques du pied de page (tâche Origin 463, 2026-11-20) : statiques, aucune donnée lue ni écrite.
-        ...array_map(static fn (string $nom, string $chemin): Route => new Route($nom, $chemin, ['GET'],
-            static fn (): Response => new Response($c->twig()->render("juridique/$nom.html.twig", ['page' => $chemin])), Route::PUBLIC),
+        // Xavier, 2026-12-04 : tant qu'elles ne sont pas finies, chacune ne montre que son titre et « En cours de
+        // rédaction. ». Les textes en projet ne se lisent que là où le .env porte PAGES_JURIDIQUES=publiees.
+        ...array_map(static fn (string $nom, string $chemin, string $titre): Route => new Route($nom, $chemin, ['GET'],
+            static fn (): Response => new Response($c->parametre('PAGES_JURIDIQUES') === 'publiees'
+                ? $c->twig()->render("juridique/$nom.html.twig", ['page' => $chemin])
+                : $c->twig()->render('juridique/en_cours.html.twig', ['page' => $chemin, 'titre' => $titre])), Route::PUBLIC),
             ['mentions_legales', 'protection_donnees', 'conditions'],
-            ['/mentions-legales', '/protection-des-donnees', '/conditions']),
+            ['/mentions-legales', '/protection-des-donnees', '/conditions'],
+            ['Mentions légales', 'Protection des données', "Conditions d'utilisation"]),
         // « Plus » (décision D2, 2026-11-15) : catalogue, réglages, import, et le compte avec sa déconnexion. Lecture seule.
         new Route('plus', '/plus', ['GET'], static fn (Request $r): Response => new Response($c->twig()->render('plus.html.twig', [
             'courriel' => $c->artisans()->parId($r->attributes->getInt('_artisan'))['courriel'] ?? '',
@@ -381,5 +387,9 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('site_question', '/question', ['POST'], static fn (Request $r): Response => $contact()->question($r), Route::PUBLIC);
     $routes[] = new Route('site_demo_creneaux', '/demo-creneaux', ['GET'], static fn (): Response => $contact()->creneaux(), Route::PUBLIC);
     $routes[] = new Route('site_demo_reserver', '/demo-reserver', ['POST'], static fn (Request $r): Response => $contact()->reserver($r), Route::PUBLIC);
+    // Référencement (Xavier, 2026-12-04) : ouvert seulement là où le .env porte INDEXABLE=1, la production. Ailleurs,
+    // robots.txt ferme tout et le plan du site répond 404.
+    $routes[] = new Route('robots', '/robots.txt', ['GET'], static fn (): Response => (new ReferencementControleur($c))->robots(), Route::PUBLIC);
+    $routes[] = new Route('plan_du_site', '/sitemap.xml', ['GET'], static fn (): Response => (new ReferencementControleur($c))->plan(), Route::PUBLIC);
     return SuiviOffreControleur::verrouiller($routes, $c);
 };

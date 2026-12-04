@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  {# En recette sur le site de test : pas d'indexation tant que cette page n'est pas l'accueil public de dicta.ch. #}
-  <meta name="robots" content="noindex">
+  {# Indexation ouverte par INDEXABLE=1 dans le .env (la production) ; ailleurs la page reste hors index. #}
+  {% if indexable %}<link rel="canonical" href="{{ canonique }}">{% else %}<meta name="robots" content="noindex">{% endif %}
   <title>{{ titre }}</title>
   <meta name="description" content="{{ description }}">
   <meta name="csrf" content="{{ csrf() }}">
