@@ -393,6 +393,16 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 
 Commande exécutée et sortie collée. Pas de résumé.
 
+### « FAQ » sur le test (4 décembre, soir)
+
+```
+outils/deployer-test.sh (12eaeb4, « tu peux directement commit et push et déployer ») : OK (2064 tests, 17448 assertions) ;
+  /sante annonce 12eaeb4 ; SONDE VERTE
+Site de test, Chromium : bande « Comment ça marche | Simulateur | Tarifs | FAQ » ; menu du téléphone
+  « Comment ça marche | Simulateur | Tarifs | FAQ | Contact » ; pied « … | Tarifs | FAQ » ; clic sur « FAQ » : titre de la
+  section à 141 px ; erreurs JS : aucune
+```
+
 ### Nouvel en-tête sur le test (4 décembre, soir)
 
 ```
