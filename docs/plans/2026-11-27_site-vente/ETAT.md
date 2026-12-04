@@ -391,6 +391,18 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 
 Commande exécutée et sortie collée. Pas de résumé.
 
+### Phrases des formules et de la Suisse sur le test (4 décembre, fin d’après-midi)
+
+```
+outils/deployer-test.sh (4370c51, accord de Xavier : « oui, données inventées seulement ») :
+  OK (2064 tests, 17442 assertions) ; /sante : {"commit":"4370c51dd18df05bedbcfb4949b1b5b5e7773a8a","base":"ok","migrations":"ok"} ; SONDE VERTE
+Site de test, Chromium, lu dans la page :
+  formules : Une personne pour gérer vos offres. | Gérer vos offres à plusieurs. | Dicta s'adapte à vos besoins.
+  Suisse : Chez Infomaniak. | Traitement de vos dictées en Suisse. | Aucun entraînement de l'IA sur vos dictées. | À Delémont, par XtraDev.
+  sous la carte : la seule phrase « La dictée part du chantier… » ; « Infomaniak » une fois dans la page
+  gestes : micro de la bande, vidéo en fenêtre, contact, bouton du bilan ; erreurs JS : aucune
+```
+
 ### Nouvelle page d'accueil déployée sur le test (4 décembre, après-midi)
 
 ```
