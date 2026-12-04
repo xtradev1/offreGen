@@ -59,17 +59,20 @@ final class PageVenteTest extends TestCase
     {
         $page = str_replace("\u{a0}", '&nbsp;', $this->page());
         $racine = dirname(__DIR__, 2);
-        // Xavier, 2026-12-04 : l'offre partie, la consigne du compte ouvre l'écran, en grand, avec sa note ; elle a
-        // quitté la carte de l'état « envoyé », qui la portait en quatrième ligne.
-        self::assertMatchesRegularExpression('#<div class="ecr" data-s="pdf"><div class="consigne-compte" id="consigne-compte" tabindex="-1" hidden>'
-            . '<p id="compte-suite">Pour créer votre compte, ouvrez le courriel reçu et touchez «&nbsp;Créer mon compte gratuit&nbsp;»\.</p>'
-            . '<p class="note">Rien reçu&nbsp;\? Regardez dans vos indésirables, ou corrigez l\'adresse\.</p></div>\s*<div class="apercu"#u', $page);
-        self::assertSame(1, preg_match('#<div class="carte-form suite-compte" id="etat-envoye".*?</div>#s', $page, $envoye));
-        self::assertStringNotContainsString('compte-suite', $envoye[0] ?? '');
-        self::assertStringNotContainsString('Rien reçu', $envoye[0] ?? '');
+        // Xavier, 2026-12-04 : l'offre partie, la consigne du compte est une carte en grand, à la place du titre « Gardez
+        // vos prix. » du bloc de l'offre partie ; « Rien reçu ? » reste dessous, hors de la carte.
+        self::assertMatchesRegularExpression('#id="corriger">Corriger l\'adresse</button>'
+            . '<div class="consigne-compte" id="consigne-compte"><p id="compte-suite">Pour créer votre compte, ouvrez le courriel reçu et touchez «&nbsp;Créer mon compte gratuit&nbsp;»\.</p></div>'
+            . '<p id="compte-texte">[^<]+</p>'
+            . '<p class="note">Rien reçu&nbsp;\? Regardez dans vos indésirables, ou corrigez l\'adresse\.</p></div>#u', $page);
+        self::assertSame(1, substr_count($page, 'id="consigne-compte"'));
+        self::assertStringNotContainsString('<div class="ecr" data-s="pdf"><div class="consigne-compte"', $page, 'La consigne a quitté le haut de l\'écran.');
+        foreach (['compte-titre', 'Mettez vos prix et votre logo', 'Gardez vos prix'] as $parti) {
+            self::assertStringNotContainsString($parti, $page, $parti);
+        }
         $essai = (string) file_get_contents($racine . '/public/js/essai.js');
-        self::assertStringContainsString("\$('consigne-compte').hidden = !e.envoye;", $essai);
-        self::assertStringContainsString("\$('consigne-compte').focus({ preventScroll: true });", $essai);
+        self::assertStringNotContainsString('compte-titre', $essai);
+        self::assertStringContainsString("\$('consigne-compte').scrollIntoView({ block: 'center' });", $essai);
         // Le micro muet : l'alerte de l'essai reprend la mesure et les textes de l'écran de dictée de l'application.
         self::assertStringContainsString('<p class="reponse" id="rec-refus" role="alert" hidden></p>', $page);
         preg_match_all('/data-silence="([^"]+)"/', (string) file_get_contents($racine . '/templates/_nouvelle_offre.html.twig'), $textes);

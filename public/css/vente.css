@@ -338,13 +338,12 @@ dialog.essai::backdrop{background:rgba(35,39,45,.74)}
 .suite-compte h3{margin-top:6px}
 .suite-compte a{font-weight:600;text-underline-offset:3px}
 .offre-carte .ligne:focus,.suite-compte:focus{outline:none}
-/* L'essai réel, offre partie : la consigne du compte, en haut de l'écran, en grand (Xavier, 2026-12-04). Carte pleine,
-   sans filet ; posée par _controle/integrer.py, absente de la maquette. */
+/* L'essai réel, offre partie : la consigne du compte, en grand, dans le bloc de l'offre partie, à la place du titre
+   « Gardez vos prix. » (Xavier, 2026-12-04). Carte pleine, sans filet ; posée par _controle/integrer.py, absente de la
+   maquette. */
 .consigne-compte{grid-column:1/-1;display:grid;gap:10px;padding:22px 24px;border-radius:18px;background:var(--anth);color:#fff}
-.consigne-compte:focus{outline:none}
 .consigne-compte p{margin:0}
 .consigne-compte #compte-suite{font:700 clamp(21px,2.6vw,27px)/1.25 "Archivo",system-ui,sans-serif;letter-spacing:-.2px;text-wrap:balance}
-.consigne-compte .note{font-size:15px;color:var(--bande-doux)}
 [hidden]{display:none!important}
 
 @media (prefers-reduced-motion:reduce){.rythme button,.pouce{transition:none!important}.resultat b.saute,.prix :is(b,s).saute,.rec *,.rec *::before,.rec *::after,.mini-anneau,.essai .anneau .tour,.total b.bouge,.ecart.montre,.offre-carte.arrive .ligne,.offre-carte.arrive .total b{animation:none!important}.essai[data-s="attente"] .anneau .tour{stroke-dashoffset:0}.ecart.montre{opacity:1}}

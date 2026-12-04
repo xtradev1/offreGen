@@ -202,15 +202,17 @@ def gabarit():
     # Xavier, 2026-12-03 : le compte gratuit ne se crée que par le bouton du courriel, qui prouve l'adresse. Le bouton de
     # la fenêtre et ses deux notes laissent la place à la consigne ; l'état « compte créé » de la fenêtre n'existe plus.
     # Textes relus par l'agent XtraDev le 2026-12-03.
-    fenetre, n = re.subn(r'<button type="button" class="btn p" id="creer-compte">.*?</div>', '</div>', fenetre, flags=re.S)
+    fenetre, n = re.subn(r'<button type="button" class="btn p" id="creer-compte">.*?</div>',
+                         '<p class="note">Rien reçu&nbsp;? Regardez dans vos indésirables, ou corrigez l\'adresse.</p></div>', fenetre, flags=re.S)
     if n != 1:
         refus('bouton « Créer mon compte gratuit » de la fenêtre trouvé %d fois (attendu 1).' % n)
-    # Xavier, 2026-12-04, après un essai où le testeur ne l'a pas vue : la consigne passe tout en haut de l'écran, en
-    # grand, dans une carte pleine. public/js/essai.js la montre quand l'offre est partie.
-    fenetre = une(fenetre, '<div class="ecr" data-s="pdf">',
-                  '<div class="ecr" data-s="pdf"><div class="consigne-compte" id="consigne-compte" tabindex="-1" hidden>'
-                  '<p id="compte-suite">Pour créer votre compte, ouvrez le courriel reçu et touchez «&nbsp;Créer mon compte gratuit&nbsp;».</p>'
-                  '<p class="note">Rien reçu&nbsp;? Regardez dans vos indésirables, ou corrigez l\'adresse.</p></div>', 'consigne du compte')
+    # Xavier, 2026-12-04, après un essai où le testeur ne l'avait pas vue, puis après son propre essai sur le test : la
+    # consigne du compte est une carte anthracite, en grand, à la place du titre « Gardez vos prix. » (ou « Mettez vos
+    # prix et votre logo. ») du bloc de l'offre partie ; « Rien reçu ? » reste dessous, hors de la carte.
+    fenetre, n = re.subn(r'<h3 id="compte-titre">.*?</h3>',
+                         '<div class="consigne-compte" id="consigne-compte"><p id="compte-suite">Pour créer votre compte, ouvrez le courriel reçu et touchez «&nbsp;Créer mon compte gratuit&nbsp;».</p></div>', fenetre, flags=re.S)
+    if n != 1:
+        refus('titre du compte de la fenêtre trouvé %d fois (attendu 1).' % n)
     fenetre, n = re.subn(r'\s*<div class="carte-form suite-compte" id="etat-compte".*?</div>', '', fenetre, flags=re.S)
     if n != 1:
         refus('état « compte créé » de la fenêtre trouvé %d fois (attendu 1).' % n)

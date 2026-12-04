@@ -499,10 +499,9 @@
     $('e-client').textContent = client || 'votre client';
     $('form-recevoir').hidden = !!e.envoye;
     $('etat-envoye').hidden = !e.envoye;
-    $('consigne-compte').hidden = !e.envoye;
     $('envoye-courriel').textContent = e.envoye;
-    // Réponse C2 de Xavier (29 novembre) : s'il a mis un prix à lui, le compte promet de le garder.
-    $('compte-titre').textContent = miens() ? 'Gardez vos prix.' : 'Mettez vos prix et votre logo.';
+    // Réponse C2 de Xavier (29 novembre) : s'il a mis un prix à lui, le compte promet de le garder. Le titre
+    // (« Gardez vos prix. ») a laissé sa place à la consigne du compte (Xavier, 2026-12-04).
     $('compte-texte').textContent = miens()
       ? 'Votre compte gratuit reprend vos prix dans vos prochaines offres et vous donne 5' + NB + 'offres de plus. Sans carte bancaire.'
       : 'Votre compte gratuit reprend cette offre et vous en donne 5 de plus. Sans carte bancaire.';
@@ -712,9 +711,10 @@
         e.essai = r.donnees;
         e.envoye = r.donnees.courriel || c; e.envoyeLe = Date.now();
         pdf();
-        // La consigne du compte est en haut de l'écran (Xavier, 2026-12-04) : l'écran y remonte, elle reçoit le focus.
-        fen.querySelector('.essai-corps').scrollTop = 0;
-        $('consigne-compte').focus({ preventScroll: true });
+        // La consigne du compte (Xavier, 2026-12-04, après un essai où le testeur ne l'avait pas vue) : le bloc de
+        // l'offre partie reçoit le focus, et la carte de la consigne vient au milieu de l'écran.
+        $('etat-envoye').focus({ preventScroll: true });
+        $('consigne-compte').scrollIntoView({ block: 'center' });
       });
     }).catch(function () { bouton.disabled = false; dire('courriel-refus', "Votre offre n'est pas partie. Vérifiez le réseau, puis réessayez."); });
   });
