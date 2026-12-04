@@ -15,7 +15,7 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-**2026-12-04, après-midi : la maquette de Chat devient la page d'accueil** (Xavier : « tu peux la mettre comme nouvelle homepage. Donc tu changes juste le design et les éléments, tu laisses le fonctionnement pour la dictée »), avec le micro de la carte et l'ordre des blocs sur téléphone du matin. Commit, push et déploiement demandés (« commite, pousse et déploie sur le test, données inventées seulement »). Après le déploiement : vérifier sur le test par l'interface, coller les preuves, puis la recette de Xavier.
+**2026-12-04, après-midi : la maquette de Chat est la page d'accueil du test** (commit `ab97a44`, déployé à la demande de Xavier, « données inventées seulement », sonde verte, vérifié par l'interface sur le test). Attendre la recette de Xavier, sur iPhone et en connecté.
 
 **2026-12-04, fin de matinée : deux demandes de Xavier écrites et jouées au navigateur en local, ni commitées ni déployées** (arbre modifié de `~/offreGen-vente-code` au-dessus de `28ac88e`). (1) Sur la carte de la Suisse, toucher le micro « Votre chantier » ouvre la dictée ; une autre ville déplace toujours le chantier. (2) Premier passage sur l'ordre des blocs en mobile : feuille `sources/telephone.css`, chargée en dernier par `integrer.py`. Le test sert encore `7727ed7`. Attendre l'avis de Xavier sur les deux captures (avant, après) et son accord pour commiter, pousser et déployer.
 
@@ -389,6 +389,20 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 ## Preuves
 
 Commande exécutée et sortie collée. Pas de résumé.
+
+### Nouvelle page d'accueil déployée sur le test (4 décembre, après-midi)
+
+```
+outils/deployer-test.sh (ab97a44, HEAD = origin/chantier-voix-offre, aucune suite en cours, arbre sans modification) :
+  OK (2064 tests, 17434 assertions) ; en service : releases/ab97a44… ; précédente : releases/7727ed7…
+  /sante : {"commit":"ab97a44295d199c52e352826b34a3c620c36d588","base":"ok","migrations":"ok"} ; SONDE VERTE
+Site de test, comme un visiteur (Chromium), aucun formulaire envoyé, aucune dictée :
+  mêmes relevés qu'en local : menu, micro de la bande, vidéo en fenêtre (readyState 4), modèles, une seule réponse
+  ouverte, contact replié puis ouvert sur le bon onglet, bouton du bilan ; erreurs JS : aucune ;
+  lien du fil et mot du groupe justes sur les sept réglages ; largeurs : seul le sceau à 1024 px déborde (déjà avant) ;
+  hauteur au téléphone 11497 px, à l'ordinateur 7827 px
+Non prouvé : la page connectée à l'écran ; Safari sur iPhone ; Firefox.
+```
 
 ### Nouvelle page d'accueil d'après la maquette de Chat (4 décembre, après-midi, local)
 
