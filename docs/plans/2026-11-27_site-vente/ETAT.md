@@ -15,7 +15,7 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-**Demande de Xavier du 2026-12-03 au soir, écrite, testée et jouée au navigateur en local, ni commitée ni déployée** (arbre modifié de `~/offreGen-vente-code` au-dessus de `0e9a435`) : par le lien du courriel de la page de vente, le mot de passe se choisit sur l'écran du lien, avant d'entrer ; plus de courriel « Créez votre mot de passe » pour ce parcours. Le test sert encore `91639cd` (compte en un clic, mot de passe par un second courriel). Attendre l'accord de Xavier pour commiter, pousser et déployer.
+**Mot de passe choisi sur l'écran du lien : commité (`8d822b0`) et poussé sur `chantier-voix-offre` le 2026-12-04, pas déployé.** Xavier a répondu « oui commit push » à « Je commite, pousse et déploie sur le test ? » : je n'ai pas déployé, il n'a pas écrit le mot et chaque déploiement demande son accord. Le test sert encore `91639cd` (compte en un clic, mot de passe par un second courriel). Attendre son « déploie », puis vérifier sur le test au navigateur.
 
 **Deux corrections du 2026-12-03 au soir, commitées (`91639cd`), poussées et déployées sur le test à 19:42** (accord de Xavier : « commite, pousse et déploie sur le test ») : l'adresse d'un métier est `/metiers/peintre` (l'adresse courte répond 404) ; connecté, les micros de la page de vente ouvrent Dicta. Vérifié sur le test au navigateur en visiteur. Le passage connecté n'y est pas joué par moi (aucun compte à moi sur le test) : il est prouvé en local, et les scripts servis par le test portent la correction. Suite : Xavier rejoue ses deux gestes, puis sa recette.
 
@@ -31,7 +31,7 @@ Avant cette décision : Lire les réponses de Xavier à la planche (`MAQUETTE-si
 
 ## En attente de toi
 
-- **Dire si je commite, pousse et déploie sur le test le mot de passe choisi sur l'écran du lien.** Le test ne porte-t-il toujours que des données inventées ?
+- **Dire « déploie » pour mettre sur le test le mot de passe choisi sur l'écran du lien** (`8d822b0`, commité et poussé le 04.12). Le test ne porte-t-il toujours que des données inventées ?
 - **« Un clic suffit : le compte s'ouvre avec votre adresse. »** (courriel qui porte l'offre) devient inexact : il faut un clic et un mot de passe. Tu avais dit de garder la phrase le 03.12, avant ce changement. Dire si tu la gardes, ou si je propose une phrase (relecteur).
 - **10 caractères au moins** : c'est la règle actuelle de l'application, reprise sur cet écran. Ta décision du 28.11 dit 8 pour tous les comptes (lot 6, pas fait). Le champ est maintenant au moment où le visiteur devient client : dire si je passe à 8.
 - **Rejouer tes deux gestes du 03.12 sur le test** : ouvrir `/metiers/peintre` ; puis, connecté, ouvrir `/decouvrir` et toucher le micro de la démonstration (il doit ouvrir tes offres). Le second, je ne l'ai joué qu'en local.
@@ -229,6 +229,7 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-03 (soir) : Xavier, après avoir reçu le courriel « Créez votre mot de passe » alors qu'il était déjà dans son compte : « si déjà je clique sur le mail pour créer une session, bah, il faut qu'à ce moment-là, j'entre le mot de passe. Enfin, ça me semble beaucoup plus logique. On met le mot de passe, on fait les trucs, puis on n'a pas 3 trucs à faire, quoi. » Cela remplace sa décision C1 du 29.11 (compte sans champ, mot de passe par un second courriel), pour le lien de la page de vente.
 - 2026-12-03 (soir) : codé dans `~/offreGen-vente-code`, non commité. L'écran du lien `demo_site` porte le champ « Mot de passe » (gabarit partagé `_mot_de_passe_champs`, un seul champ, l'œil, la règle de l'application : 10 caractères). `DemoControleur::ouvrir` le valide (`MotDePasse::erreur`) sans consommer le lien, le hache, et `CompteGratuit::creer` le pose dans la transaction qui crée le compte (`acces_en_attente` à 0). La session s'ouvre, direction `/`. Ni courriel de bienvenue ni lien d'accès pour ce parcours. Aucun texte neuf : le libellé, la règle et le refus existaient. Les liens des commerciaux (code QR, message) ne changent pas.
 - 2026-12-03 (soir) : faute de ma part pendant ce travail, vue par les tests : ma fonction de typographie est passée sur une ligne de code et y a mis une espace insécable (`null` suivi d'une insécable devient un nom de constante, que `php -l` accepte). Erreur 500 à la création, 28 tests rouges. Corrigé ; les scripts de ce soir ne passent plus la typographie que sur des commentaires et de la prose, et un contrôle cherche les insécables hors commentaires et hors chaînes dans le code touché (aucune).
+- 2026-12-04 (matin) : Xavier : « oui commit push ». Rien n'avait bougé depuis la veille (HEAD égal à l'origine, fichiers de code datés du 03.12 à 20:01, suite 2062 verte sur cet arbre). Commit `8d822b0` (8 fichiers), poussé : `0e9a435..8d822b0`. Pas de déploiement : il ne l'a pas demandé.
 
 ## Décisions
 
