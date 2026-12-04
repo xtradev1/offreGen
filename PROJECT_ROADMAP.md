@@ -7,7 +7,7 @@
 - Goal : application d'offres vocales pour artisans. L'artisan décrit les travaux à voix haute pendant la visite, l'application produit une offre à partir de son catalogue, il la corrige à la voix ou à l'écran.
 - Owner : Xavier Frelechoz (XtraDev)
 - Created : 2026-11-05
-- Last updated : 2026-12-03
+- Last updated : 2026-12-04
 
 ## Executive summary
 - L'application tourne de bout en bout sur le site de test (`easy-offres.xtradev.ch`, commit `df041df` ou plus récent) : dictée ou import, Whisper et Qwen 27B chez Infomaniak, offre rangée par pièce, options et variantes, lignes offertes et rabais, douze modèles, clients, PDF, facture avec QR-facture, administration, démo et compte gratuit, mise en route par le registre du commerce, prospects des commerciaux, suivi et relance des offres. Suite de 1807 tests verte au dernier déploiement.
@@ -59,6 +59,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - [ ] Administration des comptes et des démos (`docs/plans/2026-11-19_admin-comptes/`, Origin 460) : lots 0 à 4 du lot A et écran Équipe (`bc9f3ca`). Reste : lots 5 à 9 (démo par QR et par message, ruban, fin de démo, suivi, tableau de bord, suppression des démos, revue de sécurité), puis le lot B (formule, abonnement, inscription), à refaire avec Payrexx : `PLAN-lot-A.md`, `DECOUPAGE-lot-B.md`.
 - [ ] Métiers de la démo et de l'essai (`docs/plans/2026-11-19_metiers-demo/`, Origin 483) : lots 0 à 10 et revue (`163af05`). Reste : lot 11 (une dictée d'essai par nouveau métier), recette, décision D4 de `REVUE.md`.
 - [ ] Douze modèles d'offre et phrases de la Lettre (`docs/plans/2026-11-19_modeles-offre/`, Origin 488, 510) : livrés (`4848073`). Reste : trois choix du 23.11, recette (scénarios 2, 2 bis, 8 bis, 8 ter).
+- [ ] Modèles par activité (`docs/plans/2026-12-02_modeles-par-activite/`, sans tâche Origin) : douze modèles par compte, six communs et six de l'activité ; douze feuilles nouvelles (prestations et extérieur) dessinées dans une maquette, gate visuel ouvert. Page d'avis pour des artisans et des prestataires publiée en artefact le 03.12. Reste : réponses de Xavier (30 décisions), avis recueillis, puis essai par dompdf. Dossier non commité dans `~/offreGen-activites`.
 - [ ] Import du catalogue depuis d'anciennes offres en PDF (`docs/plans/2026-11-20_import-catalogue/`, Origin 467) : prototype `8bb70cc`. Reste : l'essai de Xavier sur ses propres offres.
 - [ ] Lignes offertes, rabais, conditions par offre, représentant, acomptes, escompte, renvoi (`docs/plans/2026-11-21_lignes-conditions/`, sans tâche Origin) : lots 1 à 7 (`d9f61e5`, `8385e78`). Reste : recette, D17, D18, M2, M5 ; les deux correctifs trouvés par le parcours sur le test sont en service sur le test (constaté par la recette vidéo, LC-6 et LC-7, 01.12).
 - [ ] Activités, au-delà du bâtiment (`docs/plans/2026-11-22_familles-activite/`, Origin 539) : `cedc573`, trois activités, quatre catalogues de prestations, réglage « Votre activité ». Reste : recette (sept scénarios, cinq dictées par activité). Justesse hors bâtiment jamais mesurée.
@@ -194,6 +195,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - Obsolètes (résolus) : accès de Claude au test (14.11) ; jeton Infomaniak (14.11) ; format `data` et envoi multipart de Whisper (14.11) ; ffmpeg sur le test (14.11) ; prix d'une démo passée à l'essai (20.11) ; offre figée après l'envoi (une offre reste modifiable, bandeau « Renvoyer », 22.11) ; trois prix qui coexistaient (formules du 28.11) ; statut TVA de XtraDev (hors TVA, Xavier, 23.11 et 01.12).
 - Correcteur des localités (02.12) : sans NPA d'entreprise (compte neuf), il cherche dans toute la Suisse, et « Belfort » devient Belfaux ; dans la région 2, Paris, Héricourt, Audincourt, Colmar et Montbéliard sont remplacés à tort ; une fiche client enregistrée avant lui garde sa faute (offre 254 du test, fiche 113). Seuil réglé sur 23 exemples choisis par Claude, à revoir sur de vraies dictées.
 - 2026-12-03, tarifs de la page A : la note « Abonnements mensuels sans engagement » se lit sous un prix annuel affiché par défaut (39, payé d'avance) ; le réabonnement après résiliation (garantie, prix de lancement) n'est pas tranché ; les études de la bande (ArcSite, HomeServe) ne sont ni suisses ni sur les services, gardées comme ordre de grandeur (Xavier).
+- 2026-12-04, page d'avis sur les modèles : publiée le 03.12 en artefact claude.ai (privée, à partager par Xavier) ; la règle écrite le 04.12 dans `CLAUDE.md` refuse les artefacts sans demande en toutes lettres. À trancher par Xavier : la garder, la retirer, ou la servir depuis le test. Un lecteur sans compte claude.ai ne peut rien enregistrer : il copie ses réponses et les renvoie par message.
 
 ## Archives
 - Décisions anciennes → `docs/roadmap-archive-decisions.md`
@@ -201,13 +203,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - Journal de session ancien → `docs/roadmap-archive-2026-11.md`
 
 ## Session log
-- Entrées du 05.11 au 25.11 → `docs/roadmap-archive-2026-11.md`.
-- [2026-11-26] **Parcours de la dictée et huit constats en service sur le test**
-  - Micro immédiat (25.11), deux maquettes validées, analyse des parcours (rapport, huit constats « À faire »), onze lots, revue indépendante (six défauts corrigés), 1655 tests.
-  - Arrivée sur le PDF sans toucher quand l'offre est propre ; enregistrement plein écran avec pause et alerte de silence ; « Mettre en arrière-plan ». `34cfb23` déployé, sonde verte.
-  - Non vérifié sur iPhone. Détail : `docs/plans/2026-11-25_parcours-dictee/ETAT.md`.
-- [2026-11-26] **France et Allemagne : ce qu'il faudrait adapter, question générale**
-  - France : facture électronique par plateforme agréée, rétractation sans paiement pendant 7 jours ; Allemagne : facture plus légère, langue et support lourds. Aucun code, aucune décision. Détail : `docs/strategie/france-allemagne-2026-11-26.md`.
+- Entrées du 05.11 au 26.11 → `docs/roadmap-archive-2026-11.md`.
 - [2026-11-27] **Application iOS : coût, effet sur les ventes, installation par « Partager », question générale**
   - Pas d'application native pour l'instant ; manifeste web et notification poussée absents. Aucun code, aucune tâche Origin. Détail : `docs/strategie/app-ios-2026-11-27.md`.
 - [2026-11-27] **Site de vente : maquette, quatre tours de jugement, trois passages de 200 avis simulés, rien de codé**
@@ -242,3 +238,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - [2026-12-03] **Relecture des textes et site de vente A : textes de Xavier appliqués, relecture redéployée**
   - Courriel « dictée en échec » au texte de Xavier (`7f84102`) ; page A : fil, compte, tarifs, garantie, études, Lachat, choix du métier, montants par métier.
   - Relecture du test `e0de1bf`, 561 textes, sonde verte. Site de vente non commité. Détail : `docs/plans/2026-11-24_relecture-textes/ETAT.md`, `docs/plans/2026-11-27_site-vente/ETAT.md`.
+- [2026-12-04] **Modèles par activité : maquette et page d'avis, rien de codé**
+  - Proposition : douze modèles par compte, six communs à tous les métiers et six de l'activité (bâtiment, extérieur, prestations), vingt-quatre gabarits dont douze nouveaux.
+  - Douze feuilles dessinées et mesurées (une page chacune, adresse à la place de la fenêtre) ; maquette avec démo par métier et cinq questions.
+  - Page d'avis mobile publiée en artefact le 03.12, relue (ton), parcours joué sur iPhone. Détail : `docs/plans/2026-12-02_modeles-par-activite/ETAT.md` (copie `~/offreGen-activites`, non commité).

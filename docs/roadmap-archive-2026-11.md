@@ -147,3 +147,9 @@ Entrées déplacées telles quelles de `PROJECT_ROADMAP.md` le 2026-11-19 (les d
   - Doc de l'API (spécification des 391 routes) et CGU Marketplace lues en entier. Clients et offres lisibles et modifiables ; limites surtout techniques (pas de webhooks, débit non chiffré, totaux calculés par bexio, scopes figés).
   - Limite administrative : déclaration à bexio dès 5 comptes connectés (art. 4.4). Ligne ajoutée dans « Risks ». Aucun code, aucune décision, aucune tâche Origin.
   - Détail : `docs/strategie/bexio-connecteur-2026-11-25.md`.
+- [2026-11-26] **Parcours de la dictée et huit constats en service sur le test**
+  - Micro immédiat (25.11), deux maquettes validées, analyse des parcours (rapport, huit constats « À faire »), onze lots, revue indépendante (six défauts corrigés), 1655 tests.
+  - Arrivée sur le PDF sans toucher quand l'offre est propre ; enregistrement plein écran avec pause et alerte de silence ; « Mettre en arrière-plan ». `34cfb23` déployé, sonde verte.
+  - Non vérifié sur iPhone. Détail : `docs/plans/2026-11-25_parcours-dictee/ETAT.md`.
+- [2026-11-26] **France et Allemagne : ce qu'il faudrait adapter, question générale**
+  - France : facture électronique par plateforme agréée, rétractation sans paiement pendant 7 jours ; Allemagne : facture plus légère, langue et support lourds. Aucun code, aucune décision. Détail : `docs/strategie/france-allemagne-2026-11-26.md`.
