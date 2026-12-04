@@ -57,13 +57,15 @@ final class CompteGratuit
      * Le client crée son compte par le lien du code QR ou du message. Une transaction : le lien est consommé, le compte
      * préparé prend le courriel, quitte la démo et reçoit ses offres ; rien de tout cela si le courriel est déjà pris.
      *
-     * @return array{id: int, version: int}|null le compte et son numéro de session ; null si le lien ne vaut plus
+     * @param string|null $hache le mot de passe choisi sur l'écran du lien, déjà haché (lien de la page de vente) ;
+     *                           null : le client le crée par le lien du courriel de bienvenue
+     * @return array{id: int, version: int}|null le compte et son numéro de session ; null si le lien ne vaut plus
      * @throws \DomainException le courriel appartient déjà à un compte
      */
-    public function creer(string $jeton, string $courriel): ?array
+    public function creer(string $jeton, string $courriel, ?string $hache = null): ?array
     {
         $maintenant = \DateTimeImmutable::createFromInterface($this->horloge->now());
-        return $this->base->transaction(function () use ($jeton, $courriel, $maintenant): ?array {
+        return $this->base->transaction(function () use ($jeton, $courriel, $hache, $maintenant): ?array {
             if ($this->artisans->parCourriel($courriel) !== null) {
                 throw new \DomainException('Courriel déjà pris.');
             }
@@ -80,7 +82,11 @@ final class CompteGratuit
             (new DepotOffres($this->base, $portee))->effacerExemples();
             (new DepotClients($this->base, $portee))->effacerExemplesSansOffre();
             $this->journal->noter($ouverte['artisan'], $ouverte['artisan'], 'compte_gratuit_cree', null, $maintenant);
-            return ['id' => $ouverte['artisan'], 'version' => $ouverte['version']];
+            // Le mot de passe choisi sur l'écran du lien (page de vente, Xavier, 2026-12-03) se pose avec le compte : créé
+            // sans lui, le compte attendrait un courriel que ce parcours n'envoie pas. Le poser change le numéro de session.
+            $version = $hache === null ? $ouverte['version']
+                : ($this->artisans->remplacerMotDePasse($ouverte['artisan'], $hache) ?? throw new \LogicException('Mot de passe non posé à la création du compte.'));
+            return ['id' => $ouverte['artisan'], 'version' => $version];
         });
     }
 }

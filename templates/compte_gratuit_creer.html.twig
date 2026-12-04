@@ -15,9 +15,12 @@
       <label for="courriel">{{ texte('cg.a.champ') }}</label>
       {# fixe : le lien vient du courriel d'une offre dictée sur la page de vente. Cette adresse l'a reçu, elle est prouvée ;
          le serveur ne lit pas ce champ (DemoControleur::ouvrir). #}
-      <input id="courriel" name="courriel" type="email" inputmode="email" autocomplete="email" maxlength="190" value="{{ courriel }}" required{% if fixe|default(false) %} readonly{% endif %}>
-      <small class="muted">{{ texte('cg.a.adresse') }} {{ par_courriel ? texte('cg.a.lien') : texte('cg.a.sanslien') }}{% if presente_par %} {{ texte('cg.a.presente', {presente_par: presente_par}) }}{% endif %}</small>
+      <input id="courriel" name="courriel" type="email" inputmode="email" autocomplete="{{ fixe|default(false) ? 'username' : 'email' }}" maxlength="190" value="{{ courriel }}" required{% if fixe|default(false) %} readonly{% endif %}>
+      <small class="muted">{{ texte('cg.a.adresse') }}{% if not fixe|default(false) %} {{ par_courriel ? texte('cg.a.lien') : texte('cg.a.sanslien') }}{% endif %}{% if presente_par %} {{ texte('cg.a.presente', {presente_par: presente_par}) }}{% endif %}</small>
     </div>
+    {# Lien de la page de vente (Xavier, 2026-12-03) : le clic dans le courriel a prouvé l'adresse, le mot de passe se
+       choisit ici, avant d'entrer. Aucun second courriel. #}
+    {% if fixe|default(false) %}{% include '_mot_de_passe_champs.html.twig' with {seul: true} %}{% endif %}
     <p class="muted">{{ texte('cg.a.conditions') }}</p>
   </form>
 {% endblock %}

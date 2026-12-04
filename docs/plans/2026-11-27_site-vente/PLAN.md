@@ -26,7 +26,7 @@ Tous `Route::PUBLIC`, réponses JSON, `Cache-Control: no-store`. L'essai visé e
 | `/essai/apercu.pdf` | GET | rien | 200 `application/pdf` et l'en-tête `X-Dicta-Coupe` (où arrêter le dessin) ; 404 ; 429 au-delà de 40 par essai |
 | `/essai/courriel` | POST | `_csrf`, `courriel` | 200 `Essai` ; 422 ; 429 |
 | `/essai/compte` | | | retirée le 03.12 (décision de Xavier) : 404 ; le compte se crée par `/d/{jeton}` seul |
-| `/d/{jeton}` | GET, POST | existant (`DemoControleur`) : le bouton du courriel, seul chemin vers le compte | écran « Créer mon compte gratuit », adresse figée (celle qui a reçu le lien `demo_site`), puis `/` |
+| `/d/{jeton}` | GET, POST | existant (`DemoControleur`) : le bouton du courriel, seul chemin vers le compte | écran « Créer mon compte gratuit », adresse figée (celle qui a reçu le lien `demo_site`) et mot de passe choisi sur l'écran (03.12 au soir), puis `/` |
 | `/question` | POST | `_csrf`, `courriel`, `question` (1000 caractères au plus) | 200 `{ok: true}` ; 422 ; 429 |
 | `/demo-reserver` | POST | `_csrf`, `jour` (AAAA-MM-JJ), `heure` (HH:MM), `nom`, `telephone` | 200 `{ok: true}` ; 409 créneau pris ; 422 |
 | `/demo-creneaux` | GET | rien | 200 `{jours: [{jour, heures: [{heure, libre}]}]}` |
@@ -94,8 +94,10 @@ Après la création du compte, `Essai` ne porte plus que `compte: true` : ni off
    PDF joint par `MessageriePieces` (à créer, portée par les trois messageries).
 9. Compte (03.12, décision de Xavier) : plus de route dans la fenêtre. `/d/{jeton}` (`DemoControleur`) : pour un lien
    `demo_site` (`LiensAcces::estLienDuSite`), l'adresse du compte est `courriel_saisi`, celle qui a reçu le lien ; ce
-   que le formulaire envoie n'est pas lu. Puis `CompteGratuit::creer`, `EssaisSite::compteCree`,
-   `Authentification::ouvrirSession`, `BienvenueGratuite::accueillir`. Le lien et l'adresse tiennent ensemble :
+   que le formulaire envoie n'est pas lu. Le mot de passe vient du même écran (`MotDePasse::erreur`, refus sans
+   consommer le lien) et se pose dans la transaction de `CompteGratuit::creer` (`DepotArtisans::remplacerMotDePasse`,
+   `acces_en_attente` à 0). Puis `EssaisSite::compteCree`, `Authentification::ouvrirSession`, et `/` ; ni
+   `BienvenueGratuite::accueillir` ni lien d'accès pour ce parcours (03.12 au soir). Le lien et l'adresse tiennent ensemble :
    `EssaisSite::lienDuCompte` n'émet le lien que si l'adresse notée est encore celle de l'envoi (ligne du compte
    verrouillée, `DepotEssaisSite::courrielVerrouille`) ; `noterCourriel` ferme les liens partis quand l'adresse change
    (`LiensAcces::fermerLiensDuSite`), dans la même transaction. `DepotEquipe::noterPremiereOffre` pour que le courriel

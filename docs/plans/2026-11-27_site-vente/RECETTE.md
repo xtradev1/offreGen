@@ -38,8 +38,10 @@ S'il échoue : console de Safari (refus de CSP), `public/js/metier.js`, `config/
 3. Sur l'offre : change un prix, ajoute une unité à une ligne, mets une quantité à zéro puis touche « Annuler ».
 4. Touche « Voir mon offre en PDF ». Tape d'abord `essai@yopmail.com` et touche « Recevoir mon offre » : refus attendu.
    Donne ensuite ton adresse et touche « Recevoir mon offre ».
-5. Ouvre le courriel reçu, touche « Créer mon compte gratuit », puis de nouveau « Créer mon compte gratuit » sur
-   l'écran qui s'ouvre.
+5. Ouvre le courriel reçu, touche « Créer mon compte gratuit ». Sur l'écran qui s'ouvre, essaie d'abord un mot de
+   passe de 5 caractères (refus attendu), puis choisis-en un de 10 caractères au moins et touche « Créer mon compte
+   gratuit ».
+6. Déconnecte-toi, puis reconnecte-toi avec ton adresse et ce mot de passe.
 
 Attendu : l'écran du métier montre « Dictée transcrite » et tes premiers mots ; l'offre arrive en moins d'une minute,
 avec ton client, tes lignes et un total ; le total suit chaque changement ; l'aperçu montre le haut du PDF avec
@@ -47,8 +49,10 @@ avec ton client, tes lignes et un total ; le total suit chaque changement ; l'
 adresses jetables. Indiquez votre adresse habituelle. » ; après l'envoi, la fenêtre dit « Pour créer votre compte,
 ouvrez le courriel reçu et touchez « Créer mon compte gratuit ». » et ne porte aucun bouton qui crée le compte ; le
 courriel « Votre offre pour Madame Lachat » arrive avec `Offre-1.pdf`, dont le total égale celui de la fenêtre et porte
-ton prix ; l'écran du lien montre ton adresse, que tu ne peux pas changer ; le compte créé, l'application s'ouvre ; un
-second courriel propose de choisir le mot de passe ; le compte affiche 5 offres restantes.
+ton prix ; l'écran du lien montre ton adresse, que tu ne peux pas changer, et un champ « Mot de passe » ; trop court,
+le navigateur retient l'envoi avec son propre message (10 caractères au moins) et le lien reste bon ; le compte créé,
+l'application s'ouvre ; aucun courriel « Créez votre mot de passe » n'arrive ; la reconnexion marche avec le mot de
+passe choisi ; le compte affiche 5 offres restantes.
 S'il échoue : le message de la fenêtre ; `partage/var/log/cron.log` ; table `essai_site` (une ligne par dictée) ;
 `/admin/dictees` pour l'état de la dictée.
 
@@ -78,7 +82,7 @@ S'il échoue : `POST /essai/offre` dans l'onglet réseau ; `essai.js`, fonctions
 3. Rouvre le lien du second courriel.
 
 Attendu : le lien du premier courriel dit qu'il ne vaut plus (l'adresse a changé) ; celui du second ouvre l'écran
-« Créer mon compte gratuit » avec la seconde adresse, figée, et crée le compte. Rouvert, il ne vaut plus : il sert une
+« Créer mon compte gratuit » avec la seconde adresse, figée, et crée le compte une fois le mot de passe choisi. Rouvert, il ne vaut plus : il sert une
 fois, pendant 7 jours.
 S'il échoue : table `jeton_acces`, motif `demo_site`.
 

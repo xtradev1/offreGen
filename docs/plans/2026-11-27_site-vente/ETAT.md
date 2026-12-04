@@ -15,6 +15,8 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
+**Demande de Xavier du 2026-12-03 au soir, écrite, testée et jouée au navigateur en local, ni commitée ni déployée** (arbre modifié de `~/offreGen-vente-code` au-dessus de `0e9a435`) : par le lien du courriel de la page de vente, le mot de passe se choisit sur l'écran du lien, avant d'entrer ; plus de courriel « Créez votre mot de passe » pour ce parcours. Le test sert encore `91639cd` (compte en un clic, mot de passe par un second courriel). Attendre l'accord de Xavier pour commiter, pousser et déployer.
+
 **Deux corrections du 2026-12-03 au soir, commitées (`91639cd`), poussées et déployées sur le test à 19:42** (accord de Xavier : « commite, pousse et déploie sur le test ») : l'adresse d'un métier est `/metiers/peintre` (l'adresse courte répond 404) ; connecté, les micros de la page de vente ouvrent Dicta. Vérifié sur le test au navigateur en visiteur. Le passage connecté n'y est pas joué par moi (aucun compte à moi sur le test) : il est prouvé en local, et les scripts servis par le test portent la correction. Suite : Xavier rejoue ses deux gestes, puis sa recette.
 
 Accord de Xavier le 2026-12-03 au soir : « commite, pousse et déploie sur le test ». Le code et ce dossier sont commités ensemble sur `chantier-voix-offre` et déployés sur le test (preuves du déploiement : journal et « Preuves »). Suite : la recette de Xavier sur iPhone (`RECETTE.md`, scénarios 2 et 5 d'abord), puis ses retours de design. **Ce dossier vit désormais sur la branche** : la copie `~/offreGen-site-vente` (où l'autre session écrit) n'est plus la seule ; avant d'y écrire ou de régénérer la page, comparer les deux et reporter. `_controle/integrer.py` prend la copie de code en argument (`python3 _controle/integrer.py <copie>`), `~/offreGen-vente-code` par défaut. À faire ensuite, demandé par Xavier : l'outil de suivi des comptes créés par l'essai (voir « En attente de toi » et le roadmap).
@@ -29,6 +31,9 @@ Avant cette décision : Lire les réponses de Xavier à la planche (`MAQUETTE-si
 
 ## En attente de toi
 
+- **Dire si je commite, pousse et déploie sur le test le mot de passe choisi sur l'écran du lien.** Le test ne porte-t-il toujours que des données inventées ?
+- **« Un clic suffit : le compte s'ouvre avec votre adresse. »** (courriel qui porte l'offre) devient inexact : il faut un clic et un mot de passe. Tu avais dit de garder la phrase le 03.12, avant ce changement. Dire si tu la gardes, ou si je propose une phrase (relecteur).
+- **10 caractères au moins** : c'est la règle actuelle de l'application, reprise sur cet écran. Ta décision du 28.11 dit 8 pour tous les comptes (lot 6, pas fait). Le champ est maintenant au moment où le visiteur devient client : dire si je passe à 8.
 - **Rejouer tes deux gestes du 03.12 sur le test** : ouvrir `/metiers/peintre` ; puis, connecté, ouvrir `/decouvrir` et toucher le micro de la démonstration (il doit ouvrir tes offres). Le second, je ne l'ai joué qu'en local.
 - **Pour voir la page comme un visiteur, ouvre une fenêtre privée.** Connecté, la page (`/decouvrir`, ou une adresse de métier) n'a pas la fenêtre d'essai : c'est ce que tu as vu le 03.12 à 18:18. Dire si tu veux l'essai aussi pour un artisan connecté (je le déconseille : un second compte caché dans le même navigateur, et « Un compte existe déjà » au bout).
 - **Page `/metiers`** (la liste des métiers, prévue au plan de référencement) : elle répond 404. Dire si je la fais maintenant, ou avec le reste du référencement.
@@ -219,6 +224,11 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-03 (soir) : Xavier : « il manque toute la partie […] où quand on clique sur le micro, ça fait les effets. Comme dans la maquette. » Comparaison au navigateur de la maquette A et du site de test, visiteur anonyme, 390 et 1360 px : mêmes huit boutons, même fenêtre, mêmes animations (30 barres « bat », « clign », la jauge), aucun écart. La cause est ailleurs : son Firefox était connecté. À 18:18:10 il ouvre `/`, puis `/decouvrir`, qui charge `site.js`, `metier.js`, `vente.js` et jamais `essai.js`. Connecté, la page n'a ni fenêtre d'essai ni `essai.js`, et c'était `essai.js` qui câblait les micros dessinés dans la page : ils battaient et ne répondaient à rien. Ma recette du jour n'avait ouvert la page qu'en visiteur.
 - 2026-12-03 (soir) : corrections, dans `~/offreGen-vente-code`, non commitées. Routes `/metiers/<nom>` (13), l'adresse courte et `/metiers` seul répondent 404 ; `integrer.py` fait poser `/metiers/<nom>` par le bouton du métier, `metier.js` régénéré (une ligne changée, rien d'autre). Le repérage des micros passe de `essai.js` à `vente.js` (`window.dictaMicros`) : le visiteur ouvre la fenêtre d'essai, l'artisan connecté ouvre Dicta (`/`), au clic comme au clavier. `SPEC.md` (lot 5), `PLAN.md`, `RECETTE.md` (scénarios 1 et 8) et le roadmap suivent. Un `__pycache__` commité par erreur dans `073311d` sort du dépôt.
 - 2026-12-03 (soir) : Xavier : « commite, pousse et déploie sur le test ». Il n'a pas répondu à la question sur les données du test ; je lis son accord comme valant aussi pour « données inventées seulement », d'après ses mots du 1er et du 2 décembre (mon interprétation, redite dans mon compte rendu). Commit `91639cd` (14 fichiers), poussé sur `chantier-voix-offre` (personne n'y avait poussé depuis `f02fde9`). Déployé de 19:36 à 19:42 par `outils/deployer-test.sh` : suite 2060 verte, aucune migration, sonde verte, version précédente `073311d`. Vérifié ensuite au navigateur sur le test, en visiteur, à 1360 et 390 px, sans envoyer de dictée.
+- 2026-12-03 (soir) : premier retour de Xavier après un essai complet sur le test : « c'est assez sympa ». Il confirme le courriel de mon essai (« j'ai bien reçu Claude recette vente […] Avec le PDF ») : le courriel reçu avec son PDF est donc prouvé, par lui. Sa question : « quand est-ce qu'il y a le mot de passe ? […] j'ai créé un compte, ça a vraiment pris 2 secondes […] J'ai même pas eu à rentrer de mot de passe et j'étais déjà dedans. »
+- 2026-12-03 (soir) : réponse, lue dans le code (`DemoControleur::creerCompteGratuit`, `BienvenueGratuite::courrielCreation`) : la session s'ouvre à la création (14 jours sur ce navigateur) et un second courriel part aussitôt, « Créez votre mot de passe Dicta », bouton « Créer mon mot de passe », lien de 7 jours à usage unique (sa décision C1 du 29.11). Sans mot de passe créé, « Mot de passe oublié » de l'écran de connexion rattrape (lien d'une heure). Lu sur le test : le dernier compte créé a un lien de ce genre en attente, qui expire le 10.12. Manque constaté : l'écran du lien l'annonce en une phrase, puis plus rien dans l'application ne le rappelle. Proposé à Xavier : un rappel dans l'application tant que le mot de passe n'est pas créé. Pas codé.
+- 2026-12-03 (soir) : Xavier, après avoir reçu le courriel « Créez votre mot de passe » alors qu'il était déjà dans son compte : « si déjà je clique sur le mail pour créer une session, bah, il faut qu'à ce moment-là, j'entre le mot de passe. Enfin, ça me semble beaucoup plus logique. On met le mot de passe, on fait les trucs, puis on n'a pas 3 trucs à faire, quoi. » Cela remplace sa décision C1 du 29.11 (compte sans champ, mot de passe par un second courriel), pour le lien de la page de vente.
+- 2026-12-03 (soir) : codé dans `~/offreGen-vente-code`, non commité. L'écran du lien `demo_site` porte le champ « Mot de passe » (gabarit partagé `_mot_de_passe_champs`, un seul champ, l'œil, la règle de l'application : 10 caractères). `DemoControleur::ouvrir` le valide (`MotDePasse::erreur`) sans consommer le lien, le hache, et `CompteGratuit::creer` le pose dans la transaction qui crée le compte (`acces_en_attente` à 0). La session s'ouvre, direction `/`. Ni courriel de bienvenue ni lien d'accès pour ce parcours. Aucun texte neuf : le libellé, la règle et le refus existaient. Les liens des commerciaux (code QR, message) ne changent pas.
+- 2026-12-03 (soir) : faute de ma part pendant ce travail, vue par les tests : ma fonction de typographie est passée sur une ligne de code et y a mis une espace insécable (`null` suivi d'une insécable devient un nom de constante, que `php -l` accepte). Erreur 500 à la création, 28 tests rouges. Corrigé ; les scripts de ce soir ne passent plus la typographie que sur des commentaires et de la prose, et un contrôle cherche les insécables hors commentaires et hors chaînes dans le code touché (aucune).
 
 ## Décisions
 
@@ -325,6 +335,9 @@ Ce qui a été tranché sans demander, et pourquoi.
 | 2026-12-03 | Aucune redirection de `/peintre` vers `/metiers/peintre` : l'adresse courte répond 404. | Elle n'a été servie qu'une heure, sur un test fermé aux moteurs ; la garder occuperait à la racine les noms que la décision de Xavier veut libérer. |
 | 2026-12-03 | Connecté, les micros de la page de vente mènent à `/` (ses offres), comme ses boutons « Ouvrir Dicta ». Pas de fenêtre d'essai pour un artisan connecté. | Un micro qui bat doit répondre. L'essai sans compte crée un compte caché par navigateur : le jouer dans une session ouverte mêlerait deux comptes et finirait sur « Un compte existe déjà ». À revoir si Xavier veut l'essai aussi connecté. |
 | 2026-12-03 | La page `/metiers` (liste des métiers) n'est pas faite ici. | Elle appartient au plan de référencement, avec ses liens et ses titres ; l'écrire sans maquette inventerait une page publique. |
+| 2026-12-03 | Le mot de passe sur l'écran du lien ne vaut que pour le lien de la page de vente (`demo_site`). Les liens des commerciaux gardent le compte sans champ et le courriel « Créez votre mot de passe ». | Par le lien de la page de vente, le clic dans le courriel a déjà prouvé l'adresse. Par un code QR ou un message, l'adresse est tapée à l'écran : le second courriel est sa seule preuve. |
+| 2026-12-03 | Aucun courriel à la création du compte par le lien de la page de vente. | Le mot de passe est choisi, le visiteur a déjà le courriel de son offre, et Xavier demande moins d'étapes. Un courriel de bienvenue sans lien de mot de passe demanderait un texte neuf : à sa demande seulement. |
+| 2026-12-03 | La règle du mot de passe reste celle de l'application (10 caractères), un seul champ sans confirmation. | Une seule règle pour tous les comptes tant que le lot 6 (8 caractères) n'est pas tranché ; le champ unique avec l'œil est le gabarit déjà validé pour le premier mot de passe d'un compte gratuit. |
 
 ## Artefacts
 
@@ -357,6 +370,34 @@ Hors dépôt : `.env` et `vendor/` dans la copie de travail (ignorés par git) ;
 ## Preuves
 
 Commande exécutée et sortie collée. Pas de résumé.
+
+### Mot de passe choisi sur l'écran du lien (3 décembre, vers 20:00, local, non déployé)
+
+```
+Lu sur le test avant de coder (lecture seule) : dernier compte créé, motif « acces » : 1 lien bon, expire le 2026-12-10
+  (le courriel « Créez votre mot de passe Dicta », que Xavier confirme avoir reçu).
+Copie ~/offreGen-vente-code, arbre modifié au-dessus de 0e9a435 :
+  bash tests.sh  ->  OK (2062 tests, 17387 assertions) ; phpstan : [OK] No errors
+  mutations (scratchpad mutations3.py, --filter EssaiSiteTest, fichiers rendus à l'identique) :
+    le courriel « Créez votre mot de passe » repart : VUE, 2 tests (testLeCompteGratuitSOuvreAvecLOffreEtCinqOffresDePlus,
+                                                      testAvecDesCourrielsLeCompteDuSiteNEnvoiePasDeLienDeMotDePasse)
+    un mot de passe trop court passe              : VUE, 1 test (testLEcranDuLienDemandeLeMotDePasseEtLeRefuseSansConsommerLeLien)
+    le mot de passe choisi n'est pas posé         : VUE, 2 tests
+    l'écran ne montre pas le champ                : VUE, 1 test
+    sans mutation : OK (31 tests, 587 assertions)
+Navigateur, serveur local (scratchpad parcours4.js, Chromium 390 x 844, faux micro) :
+  écran du lien : « Créer mon compte gratuit · Dicta », adresse figée (autocomplete=username), sous elle
+    « C'est l'adresse de votre compte. », champ « Mot de passe » (password, minlength 10, requis),
+    « 10 caractères au moins. Une phrase facile à retenir convient. », bouton « Créer mon compte gratuit »
+  sans mot de passe : on reste sur /d/<jeton> ; « court » : le navigateur retient l'envoi
+    (« Veuillez allonger ce texte pour qu'il comporte au moins 10 caractères. »)
+  l'œil montre le mot de passe ; bon mot de passe : POST /d/<jeton> 303 -> /bienvenue/entreprise
+  courriels écrits à la création : 0 ; lien rejoué : 410
+  navigateur neuf, /connexion : mauvais mot de passe, on reste sur /connexion ; le bon -> /bienvenue/entreprise
+  erreurs : aucune
+Non prouvé : le site de test (pas déployé) ; Safari sur iPhone et Firefox ; le refus du serveur (422) n'est joué que
+  par les tests, le navigateur retenant l'envoi avant lui.
+```
 
 ### Adresses sous `/metiers/` et micros de la page vue connecté (3 décembre au soir, local, puis déployé à 19:42)
 

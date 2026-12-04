@@ -80,9 +80,13 @@ Cinq lots, livrés dans cet ordre. Chaque phrase se vérifie.
 3. « Créer mon compte gratuit » est le bouton du courriel, et lui seul (Xavier, 03.12 : « si elle crée son compte, on
    est d'accord que c'est par le mail qu'elle entre »). La fenêtre dit d'ouvrir le courriel reçu ; elle ne crée plus de
    compte. Le lien ouvre l'écran du compte gratuit avec l'adresse qui l'a reçu, figée : le compte de visiteur devient
-   un compte gratuit à cette adresse, avec l'offre dictée, les prix corrigés et 5 offres de plus. La session s'ouvre ;
-   le mot de passe se choisit par le courriel de bienvenue (`BienvenueGratuite`, lien de 7 jours). Une adresse
-   corrigée ferme les liens partis vers l'ancienne.
+   un compte gratuit à cette adresse, avec l'offre dictée, les prix corrigés et 5 offres de plus. Le mot de passe se
+   choisit sur ce même écran, avant d'entrer (Xavier, 03.12 au soir : « si déjà je clique sur le mail pour créer une
+   session, […] il faut qu'à ce moment-là, j'entre le mot de passe », « on n'a pas 3 trucs à faire ») : un champ, la
+   règle de l'application, puis la session s'ouvre. Aucun courriel « Créez votre mot de passe » pour ce parcours. Cela
+   remplace, pour le lien de la page de vente seulement, sa décision C1 du 29.11 (compte sans champ, mot de passe par
+   un second courriel) : les liens des commerciaux (code QR, message) la gardent, l'adresse y est tapée et ce second
+   courriel la prouve. Une adresse corrigée ferme les liens partis vers l'ancienne.
 4. Un prix tapé par le visiteur devient le prix de ce produit dans son catalogue (« le compte garde ces prix », C2 A).
 5. Adresse déjà prise par un compte : l'offre part quand même et la fenêtre n'en dit rien. L'écran du lien le dit à
    qui tient la boîte de l'adresse, et propose de se connecter ; rien n'est créé.

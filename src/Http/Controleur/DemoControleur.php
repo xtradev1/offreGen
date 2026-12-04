@@ -10,6 +10,7 @@ use OffreGen\Compte\CompteGratuit;
 use OffreGen\Compte\Demos;
 use OffreGen\Compte\LiensAcces;
 use OffreGen\Compte\MoisGratuit;
+use OffreGen\Compte\MotDePasse;
 use OffreGen\Donnees\Dates;
 use OffreGen\Http\Conteneur;
 use OffreGen\Http\Flash;
@@ -50,6 +51,7 @@ final class DemoControleur
                 'presente_par' => $demo['presente_par'],
                 'courriel' => $duSite ? ($demo['courriel_saisi'] ?? '') : ($saisi ?? $demo['courriel_saisi'] ?? ''),
                 'fixe' => $duSite,
+                'longueur_min' => MotDePasse::LONGUEUR_MIN,
                 'par_courriel' => $this->c->messagerieReelle(),
                 'erreur' => $erreur,
             ], $code);
@@ -89,7 +91,18 @@ final class DemoControleur
             return $this->entrer($requete, $p, $e->getMessage(), 422, $saisi);
         }
         if ($this->comptePrepare($demo)) {
-            return $this->creerCompteGratuit($requete, $p, $demo, $courriel, $saisi, $duSite);
+            $hache = null;
+            if ($duSite) {
+                // Xavier, 2026-12-03 : le clic dans le courriel a prouvé l'adresse, le mot de passe se choisit donc sur cet
+                // écran, avant d'entrer. Refusé, il ne consomme pas le lien. Un seul champ, rien à confirmer.
+                $motDePasse = $requete->request->getString('mot_de_passe');
+                $erreur = MotDePasse::erreur($motDePasse, $motDePasse);
+                if ($erreur !== null) {
+                    return $this->entrer($requete, $p, $erreur, 422, $saisi);
+                }
+                $hache = $this->c->hacheur()->hash($motDePasse);
+            }
+            return $this->creerCompteGratuit($requete, $p, $demo, $courriel, $saisi, $duSite, $hache);
         }
         $ouverte = $this->c->liensAcces()->ouvrirDemo($p['jeton']);
         if ($ouverte === null) {
@@ -146,10 +159,10 @@ final class DemoControleur
      * @param array<string, string> $p
      * @param array{id: int, presente_par: string|null} $demo
      */
-    private function creerCompteGratuit(Request $requete, array $p, array $demo, string $courriel, string $saisi, bool $duSite = false): Response
+    private function creerCompteGratuit(Request $requete, array $p, array $demo, string $courriel, string $saisi, bool $duSite = false, ?string $hache = null): Response
     {
         try {
-            $compte = $this->c->comptesGratuits()->creer($p['jeton'], $courriel);
+            $compte = $this->c->comptesGratuits()->creer($p['jeton'], $courriel, $hache);
         } catch (\DomainException) {
             // Par le lien de la page de vente, l'adresse ne se change pas ici : il reste à se connecter.
             return $this->entrer($requete, $p, $duSite ? 'Un compte existe déjà avec cette adresse. Connectez-vous.' : $this->c->textes()->enClair('cg.a.pris'), 422, $saisi);
@@ -161,6 +174,10 @@ final class DemoControleur
             $this->c->essaisSite()->compteCree($compte['id']);
         }
         $this->c->authentification()->ouvrirSession($requete, $compte['id'], $compte['version']);
+        if ($hache !== null) {
+            // Le mot de passe est déjà choisi : aucun courriel « Créez votre mot de passe », le compte est complet.
+            return new RedirectResponse('/', 303);
+        }
         if (!$this->c->messagerieReelle()) {
             // Sans mot de passe choisi tout de suite, le compte serait perdu à la fin de la session.
             return new RedirectResponse((string) parse_url($this->c->liensAcces()->lienDAcces($compte['id']), PHP_URL_PATH), 303);

@@ -354,7 +354,7 @@ final class EssaiSiteTest extends TestCase
         // Comme lui : il ouvre l'écran du lien, puis touche « Créer mon compte gratuit ».
         $lien = $this->lienPour($courriel);
         self::assertSame(200, $n->get($lien)->getStatusCode());
-        return $n->post($lien, ['courriel' => '']);
+        return $n->post($lien, ['courriel' => '', 'mot_de_passe' => 'un-mot-de-passe-long']);
     }
 
     public function testUnNavigateurNeLitNiNeChangeLEssaiDUnAutre(): void
@@ -464,7 +464,7 @@ final class EssaiSiteTest extends TestCase
         self::assertMatchesRegularExpression('/<input id="courriel"[^>]* value="paul@morand\.example"[^>]* readonly>/', (string) $page->getContent());
         // Xavier, 2026-12-03 : le compte prend l'adresse qui a reçu le lien. Une autre adresse envoyée par le
         // formulaire n'est pas lue : rien ne la prouve.
-        self::assertSame(303, $n->post($m[1] ?? '', ['courriel' => 'tiers@exemple.ch'])->getStatusCode());
+        self::assertSame(303, $n->post($m[1] ?? '', ['courriel' => 'tiers@exemple.ch', 'mot_de_passe' => 'un-mot-de-passe-long'])->getStatusCode());
         self::assertSame(0, BaseDeTest::compter('artisan', "courriel = 'tiers@exemple.ch'"));
         self::assertNotNull(BaseDeTest::ligne('SELECT compte_le FROM essai_site')['compte_le']);
         $compte = BaseDeTest::ligne("SELECT demo, offres_max, premiere_offre_courriel_le FROM artisan WHERE courriel = 'paul@morand.example'");
@@ -594,14 +594,19 @@ final class EssaiSiteTest extends TestCase
 
         $reponse = $this->creerCompteParLeCourriel($n, 'paul@morand.example');
         self::assertSame(303, $reponse->getStatusCode(), (string) $reponse->getContent());
-        // Ce site de test n'envoie pas de courriels : le mot de passe se choisit tout de suite.
-        self::assertMatchesRegularExpression('#^/mot-de-passe/[A-Za-z0-9_-]{43}$#', (string) $reponse->headers->get('Location'));
+        // Xavier, 2026-12-03 : le mot de passe est choisi sur l'écran du lien. Il entre aussitôt, sans autre étape.
+        self::assertSame('/', $reponse->headers->get('Location'));
+        self::assertSame(0, $n->c->apresReponse()->nombre(), 'Aucun courriel « Créez votre mot de passe » ne part.');
         // Le lien a servi : il ne rouvre rien.
         self::assertSame(410, $this->visiteur('198.51.100.30')->get($this->lienPour('paul@morand.example'))->getStatusCode());
         $compte = BaseDeTest::ligne("SELECT id, demo, demo_fin, offres_max, acces_en_attente, compte_gratuit_le, entreprise, metier FROM artisan WHERE courriel = 'paul@morand.example'");
-        self::assertSame([0, null, 6, 1, 'Peinture Morand', 'peintre'], [$compte['demo'], $compte['demo_fin'], $compte['offres_max'], $compte['acces_en_attente'], $compte['entreprise'], $compte['metier']]);
+        self::assertSame([0, null, 6, 0, 'Peinture Morand', 'peintre'], [$compte['demo'], $compte['demo_fin'], $compte['offres_max'], $compte['acces_en_attente'], $compte['entreprise'], $compte['metier']]);
         self::assertNotNull($compte['compte_gratuit_le']);
         self::assertNotNull(BaseDeTest::ligne('SELECT compte_le FROM essai_site')['compte_le']);
+        // Aucun lien « créer mon mot de passe » n'attend : le compte est complet, il s'ouvre ailleurs avec ce mot de passe.
+        self::assertSame(0, BaseDeTest::compter('jeton_acces', "artisan_id = {$compte['id']} AND motif = 'acces'"));
+        self::assertSame(303, $this->visiteur('198.51.100.31')->connecter('paul@morand.example', 'un-mot-de-passe-long')->getStatusCode());
+        self::assertNotSame(303, $this->visiteur('198.51.100.32')->connecter('paul@morand.example', 'un-autre-mot-de-passe')->getStatusCode());
 
         // La session est ouverte : il lit son offre dans l'application, et il lui reste 5 offres.
         $id = (int) BaseDeTest::ligne("SELECT id FROM offre WHERE artisan_id = {$compte['id']}")['id'];
@@ -686,7 +691,52 @@ final class EssaiSiteTest extends TestCase
         $n->c->apresReponse()->executer();
         self::assertCount(2, $this->dossiers->courriels());
         self::assertSame(200, $n->get($premier)->getStatusCode());
-        self::assertSame(303, $n->post($premier, ['courriel' => ''])->getStatusCode(), 'Le premier courriel reçu reste bon : même adresse.');
+        self::assertSame(303, $n->post($premier, ['courriel' => '', 'mot_de_passe' => 'un-mot-de-passe-long'])->getStatusCode(), 'Le premier courriel reçu reste bon : même adresse.');
+    }
+
+    public function testLEcranDuLienDemandeLeMotDePasseEtLeRefuseSansConsommerLeLien(): void
+    {
+        $n = $this->visiteur();
+        $this->offre($n);
+        $this->poster($n, '/essai/courriel', ['courriel' => 'lea@exemple.ch']);
+        $n->c->apresReponse()->executer();
+        $lien = $this->lienPour('lea@exemple.ch');
+        $ecran = html_entity_decode((string) $n->get($lien)->getContent(), ENT_QUOTES);
+        self::assertStringContainsString('name="mot_de_passe" type="password" autocomplete="new-password" minlength="10"', $ecran);
+        self::assertStringContainsString('autocomplete="username"', $ecran, 'Un gestionnaire de mots de passe rattache le mot de passe à cette adresse.');
+        self::assertStringContainsString("C'est l'adresse de votre compte.", $ecran);
+        self::assertStringNotContainsString('un lien pour créer votre mot de passe', $ecran);
+        self::assertStringNotContainsString('juste après', $ecran);
+        // Sans mot de passe, ou trop court : refusé, dit, et le lien reste bon.
+        foreach ([['courriel' => ''], ['courriel' => '', 'mot_de_passe' => 'court']] as $champs) {
+            $refus = $n->post($lien, $champs);
+            self::assertSame(422, $refus->getStatusCode());
+            self::assertStringContainsString('Le mot de passe doit compter 10 caractères au moins.', html_entity_decode((string) $refus->getContent(), ENT_QUOTES));
+        }
+        self::assertSame(0, BaseDeTest::compter('artisan', 'demo = 0 AND compte_gratuit_le IS NOT NULL'));
+        self::assertSame(200, $n->get($lien)->getStatusCode());
+        self::assertSame(303, $n->post($lien, ['courriel' => '', 'mot_de_passe' => 'un-mot-de-passe-long'])->getStatusCode());
+        self::assertSame(1, BaseDeTest::compter('artisan', "courriel = 'lea@exemple.ch' AND demo = 0 AND acces_en_attente = 0"));
+    }
+
+    public function testAvecDesCourrielsLeCompteDuSiteNEnvoiePasDeLienDeMotDePasse(): void
+    {
+        $n = $this->visiteur();
+        $this->offre($n);
+        $this->poster($n, '/essai/courriel', ['courriel' => 'marc@exemple.ch']);
+        $n->c->apresReponse()->executer();
+        $lien = $this->lienPour('marc@exemple.ch');
+        // Le site en service envoie des courriels : c'est là que partait « Créez votre mot de passe ».
+        $reel = new Navigateur(Monde::conteneur($this->horloge, $this->dossiers->env() + ['MESSAGERIE' => 'smtp', 'MAILER_DSN' => 'null://null', 'COURRIELS_EXPEDITEUR' => 'Dicta <notifications@exemple.ch>']), '203.0.113.7');
+        self::assertSame(200, $reel->get($lien)->getStatusCode());
+        $creation = $reel->post($lien, ['courriel' => '', 'mot_de_passe' => 'un-mot-de-passe-long']);
+        self::assertSame(303, $creation->getStatusCode());
+        self::assertSame('/', $creation->headers->get('Location'));
+        self::assertSame(0, $reel->c->apresReponse()->nombre(), 'Aucun courriel à la création : le mot de passe est choisi.');
+        $id = (int) BaseDeTest::ligne("SELECT id FROM artisan WHERE courriel = 'marc@exemple.ch'")['id'];
+        self::assertSame(0, BaseDeTest::compter('jeton_acces', "artisan_id = $id AND motif = 'acces'"));
+        // La session est ouverte : un compte neuf arrive sur sa mise en route, jamais sur la connexion.
+        self::assertSame('/bienvenue/entreprise', $reel->get('/')->headers->get('Location'));
     }
 
     public function testUneAdresseJetableEstRefusee(): void
