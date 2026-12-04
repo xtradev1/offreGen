@@ -77,7 +77,7 @@ Réglage commun aux lots A et C : `INDEXABLE=1` dans le `.env`. Absent ou autre
 - 04.12, lot B : retrait fait dans `~/offreGen-retrait-relecture` (sur `bf3b959`, rien de commité), relu par Claude : 147 fichiers supprimés, 3 modifiés, suite complète rejouée (2057 tests verts), analyse statique sans erreur. Attend l'accord de Xavier pour commiter, pousser et déployer sur le test. Le roadmap (ligne « Relecture des textes par un correcteur », Origin 622) reste à mettre à jour.
 - 04.12, lot A : brouillon `outils/deployer-production.sh` dans `~/offreGen-lancement`, syntaxe vérifiée, jamais lancé. Attend les questions 1 et 2.
 
-## Décisions de Xavier, 04.12, second message (vers 18 h 45)
+## Décisions de Xavier, 04.12, second message
 
 - Outil de relecture : retiré partout, « le correcteur sera pas là ». Commit `d4e5a22`.
 - Zones d'exclusion : « il faut pouvoir avoir des zones d'exclusion qui ne sont pas envoyées en prod ». Fait par `outils/exclus-production.txt`, lu dans le commit mis en production. Le refus d'un commit qui porte l'outil de relecture reste.
@@ -86,7 +86,7 @@ Réglage commun aux lots A et C : `INDEXABLE=1` dans le `.env`. Absent ou autre
 - Questions encore ouvertes : 2 (voie A ou B, expliquée à Xavier), 3 (accord de fusion de la PR #3), 4 (heure du gel).
 - 04.12, lot B, suite : `d4e5a22` poussé sur `chantier-voix-offre` et déployé sur le test (accord lu dans « je veux que ça pousse »). Sonde verte, `/sante` rend `d4e5a22`, `/relecture` et `/relecture-textes/kit.js` répondent 404. Lot B clos. Reste à Xavier : fermer la tâche Origin 622 ; `RELECTURE_TEXTES=1` reste dans le `.env` du test, sans effet.
 
-## Décisions de Xavier, 04.12, troisième et quatrième messages (vers 19 h 15)
+## Décisions de Xavier, 04.12, troisième et quatrième messages
 
 - Constat de Claude : `sites/dicta.ch` est sur l'hébergement du test, même utilisateur ; la clé du test y lit et y écrit. La question 2 (voie A ou B) tombe.
 - Règle d'accès acceptée (« je suis d'accord avec la règle numéro 1 ») : Claude installe ce soir avec la clé du test, base vide ; ensuite il ne touche `sites/dicta.ch` que par `outils/deployer-production.sh`, sur accord à chaque fois, sans lire les données ; « tu peux accéder à des données anonymisées, on va dire, si je te le demande ». Le déménagement du test rétablira la règle stricte.
@@ -94,4 +94,11 @@ Réglage commun aux lots A et C : `INDEXABLE=1` dans le `.env`. Absent ou autre
 - Tâches planifiées communes : le filtre par nom de commande de `outils/deployer-test.sh` aurait effacé celles de la production. Corrigé dans les deux scripts (filtre par dossier de site), accord de Xavier pour pousser.
 - IA et boîte d'envoi : celles du test (« tu peux tout reprendre »).
 - Accès à la base : Xavier crée la base et ses deux utilisateurs, puis remplit `C:\Users\xavie\.offregen-production-secrets.txt` ; Claude copie sans afficher.
-- Statistiques : Xavier veut savoir ce que le test consomme et ce que la production consomme. À cadrer : l'application ne tient aucun journal de ses appels à l'IA.
+- Statistiques : Xavier veut savoir ce que le test consomme et ce que la production consomme. Constat (lu dans le code, écran non ouvert ce jour) : chaque site a sa base, donc son journal `dictee_etape` (durée, modèle, jetons envoyés et reçus par étape), montré par `/admin/dictees` et son export CSV. Les deux consommations sont séparées de fait. Manquent : une vue côte à côte et la conversion en centimes.
+
+## Installation, état au 04.12 à 18 h 50
+
+- Sur le serveur, `sites/dicta.ch` : `releases/`, `partage/` (700), `partage/.env` (600) bâti sur celui du test. Changés : `APP_ENV=prod`, `APP_URL=https://dicta.ch`, redirection des courriels vidée, `RELECTURE_TEXTES` retiré, `INDEXABLE=0`, `SECOND_FACTEUR_CLE` neuve, accès à la base vidés (ils attendent le fichier de Xavier). PHP 8.5.12 et bcmath présents.
+- Version d'attente `releases/attente` (la page par défaut d'Infomaniak, recopiée), `current` et `public -> current/public` posés : Xavier peut régler la racine web sur `sites/dicta.ch/public`. Tant qu'elle reste sur `sites/dicta.ch`, `partage/` est sous la racine web, protégé par ses seuls droits.
+- ffmpeg : celui du test, 7.0.2 d'août 2024, « à remplacer avant la production » (`docs/DEPLOIEMENT.md`). Non remplacé à cette heure.
+- Reste : accès à la base et `partage/.env.structure`, racine web et certificat (Xavier), fusion dans `main`, premier `outils/deployer-production.sh`, compte administrateur, second facteur.
