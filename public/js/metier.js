@@ -158,7 +158,6 @@
     if (dire) { dire.innerHTML = '<b>Dicter.</b> ' + esc(fr('Vous touchez le micro et vous parlez, jusqu\'à 30 minutes, ' + w.groupe + '. Si le réseau tombe, la dictée reste sur le téléphone.')); }
 
     // Le lien de la navigation vers le récit.
-    var lien = $('footer a[href="#fil"]'); if (lien) { texte(lien, a === 'prestations' ? 'Du rendez-vous à la signature' : (a === 'exterieur' ? 'De la visite à la signature' : 'Du chantier à la signature')); }
 
     // Une offre, du premier rendez-vous à la signature.
     var fil = $('#fil');

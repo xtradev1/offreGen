@@ -143,7 +143,7 @@ final class PageVenteTest extends TestCase
         self::assertMatchesRegularExpression('#<section id="appel".*?Votre prochaine offre commence par votre voix\..*?data-onglet-vers="question".*?data-onglet-vers="moment".*?<div class="fin-form" hidden><div class="carte-form agenda" id="agenda">#s', $page);
         self::assertSame(1, substr_count($page, 'Toutes les fonctionnalités, dans chaque abonnement.'));
         // Phrases raccourcies par Xavier le 2026-12-04 : formules et arguments de la Suisse.
-        foreach (['<p class="pour">Une personne pour gérer vos offres.</p>', '<p class="pour">Gérer vos offres à plusieurs.</p>',
+        foreach (['<p class="pour">Une personne pour gérer vos offres.</p>', '<p class="pour">Gérez vos offres à plusieurs.</p>',
                      "<p class=\"pour\">Dicta s'adapte à vos besoins.</p>", '<b>Hébergement suisse</b><p>Chez Infomaniak.</p>',
                      '<b>Intelligence artificielle en Suisse</b><p>Traitement de vos dictées en Suisse.</p>',
                      "<b>Vos dictées restent privées</b><p>Aucun entraînement de l'IA sur vos dictées.</p>",
@@ -162,7 +162,8 @@ final class PageVenteTest extends TestCase
         self::assertStringNotContainsString('mic-tete', $page);
         self::assertStringContainsString('<span class="l-court">5&nbsp;offres gratuites · Dès 39&nbsp;francs / mois</span>', $page);
         $metier = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/metier.js');
-        self::assertStringContainsString("var lien = \$('footer a[href=\"#fil\"]');", $metier, 'Seul le lien du pied de page suit le métier : la bande et le menu disent « Comment ça marche ».');
+        self::assertStringNotContainsString('a[href="#fil"]', $metier, 'Aucun lien du fil ne suit le métier : la navigation dit partout « Comment ça marche ».');
+        self::assertStringContainsString('<nav aria-label="Navigation"><h3>Navigation</h3><a href="#fil">Comment ça marche</a><a href="#gain">Simulateur</a><a href="#tarifs">Tarifs</a><a href="#questions">FAQ</a></nav>', $page);
         self::assertStringContainsString("(a === 'prestations' ? 'un prestataire' : 'un artisan')", $metier, 'Une critique nomme le groupe, jamais le métier.');
     }
 

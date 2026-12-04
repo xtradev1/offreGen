@@ -167,7 +167,7 @@ def appliquer(t):
     p.un("Satisfait ou remboursé pendant 30&nbsp;jours après la souscription, au mois comme à l'année.", '30&nbsp;jours satisfait ou remboursé après votre premier abonnement.')
     p.un("À l'année · Économisez plus de&nbsp;10&nbsp;%", "À l'année · Plus de&nbsp;10&nbsp;% d'économie")
     p.un('<p class="pour">Pour une gestion individuelle de vos offres.</p>', '<p class="pour">Une personne pour gérer vos offres.</p>')
-    p.un('<p class="pour">Pour créer et gérer vos offres à plusieurs.</p>', '<p class="pour">Gérer vos offres à plusieurs.</p>')
+    p.un('<p class="pour">Pour créer et gérer vos offres à plusieurs.</p>', '<p class="pour">Gérez vos offres à plusieurs.</p>')
     p.un('<p class="pour">Pour aller plus loin, au rythme de votre entreprise.</p>', '<p class="pour">Dicta s\'adapte à vos besoins.</p>')
     p.un('<span class="mesure-x">Une offre adaptée à votre activité.</span>', '<span class="mesure-x">Un abonnement adapté à votre activité.</span>')
     p.un("<span>Volume d'offres adapté</span>", "<span>Nombre d'offres adapté</span>")
@@ -200,7 +200,7 @@ def appliquer(t):
     p.re(r'<footer><div class="in"><p>Dicta est développée à Delémont par Xavier Freléchoz, XtraDev\.</p>.*?</footer>',
          lambda m: '<footer class="pied-c"><div class="in"><div class="pied-marque">' + logo
          + '<p>Dicta vous rend du temps.</p><p>Développée à Delémont, en Suisse.</p></div>'
-         '<nav aria-label="Navigation"><h3>Navigation</h3><a href="#fil">Du chantier à la signature</a><a href="#gain">Faites le compte</a><a href="#tarifs">Tarifs</a><a href="#questions">FAQ</a></nav>'
+         '<nav aria-label="Navigation"><h3>Navigation</h3><a href="#fil">Comment ça marche</a><a href="#gain">Simulateur</a><a href="#tarifs">Tarifs</a><a href="#questions">FAQ</a></nav>'
          '<nav aria-label="Contact"><h3>Contact</h3><a href="#appel" data-onglet-vers="question">Poser une question</a><a href="#appel" data-onglet-vers="moment">Réserver une démonstration</a>'
          + (ENTRER % ('', '')) + '</nav>'
          '<nav aria-label="Informations légales"><h3>Informations légales</h3><a href="/mentions-legales">Mentions légales</a><a href="/protection-des-donnees">Protection des données</a><a href="/conditions">Conditions</a></nav>'
@@ -222,10 +222,9 @@ def metier(js):
             (r"finTexte\(\$\('\.gain-f', et\[0\]\), .*?\);", "finTexte($('.gain-f', et[0]), 'Votre offre prend forme.');"),
             (r"texte\(\$\('h3 \+ p', et\[2\]\), .*?\);", "texte($('h3 + p', et[2]), 'Dicta vous rappelle les offres en attente et prépare votre message de relance.');"),
             (r"texte\(\$\('h3 \+ p', et\[3\]\), .*?\);", "texte($('h3 + p', et[3]), m.client + ' accepte. Vous créez votre facture directement depuis l\\'offre.');"),
-            # La bande et le menu disent « Comment ça marche » (captures de Xavier, 2026-12-04) : seul le lien du pied de
-            # page porte encore le titre du fil, qui suit le métier.
-            (r"var lien = \$\('\.bande nav a\[href=\"#fil\"\]'\); if \(lien\) \{ texte\(lien, (.*?)\); \}",
-             lambda m: "var lien = $('footer a[href=\"#fil\"]'); if (lien) { texte(lien, " + m.group(1) + "); }"),
+            # La bande, le menu et le pied de page disent « Comment ça marche » (Xavier, 2026-12-04 : « la navigation, elle
+            # soit à jour en rapport avec le menu ») : plus aucun lien du fil ne suit le métier.
+            (r"\s*var lien = \$\('\.bande nav a\[href=\"#fil\"\]'\); if \(lien\) \{ texte\(lien, .*?\); \}", ''),
             # Le bandeau des études. Le mot reste celui du groupe, « artisan » ou « prestataire », jamais le métier
             # (Xavier, 2026-12-04 : « quand il y a une petite critique […] tu mets toujours le groupe »).
             (r"var etudes = \$\$\('#clients \.etude-f > p:nth-child\(2\)'\);", "var etudes = $$('#clients .chiffres-c > div > p:nth-child(2)');")):
