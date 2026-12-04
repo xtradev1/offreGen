@@ -10,20 +10,44 @@ html{scroll-padding-top:80px}
 .btn.clair-c .mic svg{width:19px;height:19px}
 .btn.clair-c .lecture-c svg{width:16px;height:16px;margin-left:2px}
 
-/* 1. Navigation */
-.bande .mic-tete,.bande .burger{display:none}
+/* 1. Bandeau de lancement et bande (captures de Xavier, 2026-12-04) : bandeau foncé, bande claire */
+.lancement{background:var(--anth);color:#fff}
+.lancement a{color:#fff}
+.lancement .l-court{display:none}
+.bande{background:var(--sable);color:var(--anth);border-bottom:1px solid var(--trait)}
+.bande svg.logo path[fill="#FFFFFF"]{fill:var(--anth)}
+.bande nav a{color:var(--anth);font-weight:500}
+.bande nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.bande a.entrer{color:var(--anth);font-weight:500}
+.bande .in>.btn[data-essai]{background:var(--anth);color:#fff;gap:9px}
+.bande .in>.btn[data-essai]:hover{background:var(--survol)}
+.bande .mic-b{display:inline-grid;place-items:center}
+.bande .mic-b svg{width:18px;height:18px}
+.bande .burger{display:none}
 .menu-m[hidden]{display:none}
-@media (min-width:1180px){.bande nav a{white-space:nowrap}}
+.bande nav a{white-space:nowrap}
+@media (max-width:860px){
+  .lancement .l-long,.lancement a{display:none}
+  .lancement .l-court{display:inline}
+  .lancement .in{min-height:38px}
+}
 @media (max-width:1020px){
-  .bande .in a.entrer,.bande .in>.btn[data-essai]{display:none!important}
-  .bande .mic-tete,.bande .burger{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:0;cursor:pointer;flex:none}
-  .bande .mic-tete{margin-left:auto;background:var(--terra);color:#fff}
-  .bande .burger{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
-  .bande .mic-tete svg,.bande .burger svg{width:22px;height:22px}
-  .bande .in{gap:10px}
-  .menu-m{background:var(--anth);border-top:1px solid rgba(255,255,255,.12);padding:4px 20px 14px}
-  .menu-m a{display:flex;align-items:center;min-height:48px;color:#fff;text-decoration:none;font:600 17px "Archivo",system-ui,sans-serif;border-bottom:1px solid rgba(255,255,255,.1)}
-  .menu-m a.entrer-m{border:0;color:var(--bande-doux)}
+  .bande .in>.btn[data-essai]{display:none!important}
+}
+/* Sous 1180 px, les quatre liens, « Se connecter » et le bouton ne tiennent plus sur une ligne : le menu passe à l'icône. */
+@media (max-width:1180px){
+  .bande nav{display:none}
+  .bande .in{gap:6px}
+  .bande a.entrer{display:inline-flex;margin-left:auto}
+  .bande .in>.btn[data-essai]{margin-left:10px}
+  .bande .burger{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--anth);cursor:pointer;flex:none}
+  .bande .burger svg{width:24px;height:24px}
+  .bande .burger .b-fermer,.bande .burger[aria-expanded="true"] .b-ouvrir{display:none}
+  .bande .burger[aria-expanded="true"] .b-fermer{display:inline-grid}
+  .menu-m{background:var(--sable);padding:0 20px 8px;max-height:calc(100vh - 100px);overflow:auto}
+  .menu-m a{display:flex;align-items:center;justify-content:space-between;min-height:64px;color:var(--anth);text-decoration:none;font-size:18px;border-bottom:1px solid var(--trait)}
+  .menu-m a:last-child{border-bottom:0}
+  .menu-m a svg{width:20px;height:20px;flex:none;color:var(--doux)}
 }
 
 /* 2. Accueil */

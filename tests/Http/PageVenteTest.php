@@ -152,10 +152,14 @@ final class PageVenteTest extends TestCase
         }
         self::assertSame(1, substr_count($page, 'Infomaniak'), 'Infomaniak dit une fois, dans l\'argument de l\'hébergement.');
         self::assertStringNotContainsString('compris-f', $page, 'La liste « Tout est inclus » n\'est plus répétée dans chaque carte.');
-        self::assertStringContainsString('class="mic-tete" data-essai', $page);
-        self::assertStringContainsString('<a class="entrer-m" href="/connexion">Se connecter</a>', $page);
+        // En-tête des captures de Xavier (2026-12-04) : quatre liens, « Se connecter » visible, menu à cinq entrées.
+        self::assertStringContainsString('<nav><a href="#fil">Comment ça marche</a><a href="#gain">Simulateur</a><a href="#tarifs">Tarifs</a><a href="#questions">Questions fréquentes</a></nav>', $page);
+        self::assertStringContainsString('<a class="entrer" href="/connexion">Se connecter</a>', $page);
+        self::assertMatchesRegularExpression('#<div class="menu-m" id="menu-m" hidden>(<a href="\#[a-z]+"><span>[^<]+</span><svg[^>]*>.*?</svg></a>){5}</div>#s', $page);
+        self::assertStringNotContainsString('mic-tete', $page);
+        self::assertStringContainsString('<span class="l-court">5&nbsp;offres gratuites · Dès 39&nbsp;francs / mois</span>', $page);
         $metier = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/metier.js');
-        self::assertStringContainsString("\$\$('a[href=\"#fil\"]').forEach(function (lien)", $metier, 'Le lien du fil suit le métier dans la bande, le menu et le pied de page.');
+        self::assertStringContainsString("var lien = \$('footer a[href=\"#fil\"]');", $metier, 'Seul le lien du pied de page suit le métier : la bande et le menu disent « Comment ça marche ».');
         self::assertStringContainsString("(a === 'prestations' ? 'un prestataire' : 'un artisan')", $metier, 'Une critique nomme le groupe, jamais le métier.');
     }
 

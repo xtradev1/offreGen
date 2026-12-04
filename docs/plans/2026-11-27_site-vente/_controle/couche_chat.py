@@ -14,7 +14,9 @@ ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 LECTURE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'
 AGENDA = ICO % '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
 BULLE = ICO % '<path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.1A8 8 0 1 1 20 11.5z"/>'
-MENU = ICO % '<path d="M4 7h16M4 12h16M4 17h16"/>'
+MENU = ICO % '<path d="M4 9h16M8 15h12"/>'
+FERMER = ICO % '<path d="M6 6l12 12M18 6L6 18"/>'
+CHEVRON = ICO % '<path d="M9 6l6 6-6 6"/>'
 # Ce qui change pour l'artisan connecté, comme dans la bande et la barre du bas d'origine.
 ENTRER = '{%% endverbatim %%}{%% if connecte %%}<a%s href="/">Mes offres</a>{%% else %%}<a%s href="/connexion">Se connecter</a>{%% endif %%}{%% verbatim %%}'
 # Un bouton d'essai vu par un artisan connecté ouvre Dicta (vente.js) : son libellé le dit dès le serveur.
@@ -67,12 +69,22 @@ def appliquer(t):
     logo = p.extrait(r'(<svg class="logo".*?</svg>)', 'logo')
     coche = p.extrait(r'<ul class="inclus">\s*<li>(<svg.*?</svg>)', 'coche')
 
-    # 1. Bande : sur téléphone, le micro (visiteur seulement) et un menu ; « Se connecter » passe dans le menu.
-    liens = '<a href="#fil">Du chantier à la signature</a><a href="#gain">Faites le compte</a><a href="#tarifs">Tarifs</a><a href="#questions">Questions</a><a href="#appel">Contact</a>'
+    # 1. Bandeau de lancement et bande (captures de Xavier, 2026-12-04) : bandeau foncé, phrase courte sur téléphone ;
+    # bande claire, quatre liens, « Se connecter », le bouton d'essai avec son micro ; sur téléphone, « Se connecter »
+    # et un menu à chevrons qui ajoute « Contact ». Les libellés ne suivent plus le métier : « Comment ça marche ».
+    p.un('<div class="lancement"><div class="in"><p>5&nbsp;offres gratuites, puis Solo dès 39&nbsp;francs par mois.</p><a href="#tarifs">Voir les tarifs</a></div></div>',
+         '<div class="lancement"><div class="in"><p><span class="l-long">5&nbsp;offres gratuites, puis dès 39&nbsp;francs par mois.</span>'
+         '<span class="l-court">5&nbsp;offres gratuites · Dès 39&nbsp;francs / mois</span></p><a href="#tarifs">Voir les tarifs</a></div></div>', 'bandeau de lancement')
+    p.un('<nav><a href="#fil">Du chantier à la signature</a><a href="#gain">Faites le compte</a><a href="#tarifs">Tarifs</a><a href="#questions">Questions</a><a href="#appel">Contact</a></nav>',
+         '<nav><a href="#fil">Comment ça marche</a><a href="#gain">Simulateur</a><a href="#tarifs">Tarifs</a><a href="#questions">Questions fréquentes</a></nav>', 'liens de la bande')
+    p.un('<button type="button" class="btn" data-essai><span class="libelle-essai">Dicter ma première offre</span></button>',
+         '<button type="button" class="btn" data-essai><span class="mic-b" aria-hidden="true">' + mic + '</span><span class="libelle-essai">Dicter ma première offre</span></button>', 'bouton de la bande')
+    liens = ''.join('<a href="#%s"><span>%s</span>%s</a>' % (a, t, CHEVRON) for a, t in (
+        ('fil', 'Comment ça marche'), ('gain', 'Simulateur'), ('tarifs', 'Tarifs'), ('questions', 'Questions fréquentes'), ('appel', 'Contact')))
     p.un('{% endverbatim %}{% endif %}{% verbatim %}</div></div> <main>',
-         '{% endverbatim %}{% endif %}{% if not connecte %}<button type="button" class="mic-tete" data-essai aria-label="Dicter ma première offre">' + mic + '</button>{% endif %}{% verbatim %}'
-         '<button type="button" class="burger" aria-expanded="false" aria-controls="menu-m" aria-label="Menu">' + MENU + '</button></div>'
-         '<div class="menu-m" id="menu-m" hidden>' + liens + (ENTRER % (' class="entrer-m"', ' class="entrer-m"')) + '</div></div> <main>', 'fin de la bande')
+         '{% endverbatim %}{% endif %}{% verbatim %}'
+         '<button type="button" class="burger" aria-expanded="false" aria-controls="menu-m" aria-label="Menu"><span class="b-ouvrir">' + MENU + '</span><span class="b-fermer">' + FERMER + '</span></button></div>'
+         '<div class="menu-m" id="menu-m" hidden>' + liens + '</div></div> <main>', 'fin de la bande')
 
     # 2. Haut de page : la description de Chat remplace la phrase par métier (Xavier a validé, en sachant qu'elle ne suit
     # plus le métier) ; la réassurance en une ligne et les 5 offres du compte.
@@ -210,9 +222,10 @@ def metier(js):
             (r"finTexte\(\$\('\.gain-f', et\[0\]\), .*?\);", "finTexte($('.gain-f', et[0]), 'Votre offre prend forme.');"),
             (r"texte\(\$\('h3 \+ p', et\[2\]\), .*?\);", "texte($('h3 + p', et[2]), 'Dicta vous rappelle les offres en attente et prépare votre message de relance.');"),
             (r"texte\(\$\('h3 \+ p', et\[3\]\), .*?\);", "texte($('h3 + p', et[3]), m.client + ' accepte. Vous créez votre facture directement depuis l\\'offre.');"),
-            # Le lien du fil suit le métier partout : bande, menu du téléphone, pied de page (Xavier, 2026-12-04).
+            # La bande et le menu disent « Comment ça marche » (captures de Xavier, 2026-12-04) : seul le lien du pied de
+            # page porte encore le titre du fil, qui suit le métier.
             (r"var lien = \$\('\.bande nav a\[href=\"#fil\"\]'\); if \(lien\) \{ texte\(lien, (.*?)\); \}",
-             lambda m: "$$('a[href=\"#fil\"]').forEach(function (lien) { texte(lien, " + m.group(1) + "); });"),
+             lambda m: "var lien = $('footer a[href=\"#fil\"]'); if (lien) { texte(lien, " + m.group(1) + "); }"),
             # Le bandeau des études. Le mot reste celui du groupe, « artisan » ou « prestataire », jamais le métier
             # (Xavier, 2026-12-04 : « quand il y a une petite critique […] tu mets toujours le groupe »).
             (r"var etudes = \$\$\('#clients \.etude-f > p:nth-child\(2\)'\);", "var etudes = $$('#clients .chiffres-c > div > p:nth-child(2)');")):
