@@ -1,0 +1,18 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Écrit sur la sortie le robots.txt de ce site, d'après son .env (INDEXABLE, APP_URL). Le déploiement le range dans
+// public/robots.txt : chez Infomaniak, sans ce fichier, un robots.txt par défaut répond à la place de l'application.
+// Usage : bin/robots > public/robots.txt
+
+use OffreGen\Http\Conteneur;
+use OffreGen\Http\Controleur\ReferencementControleur;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+echo ReferencementControleur::texteRobots(Conteneur::depuisEnvironnement(dirname(__DIR__)));

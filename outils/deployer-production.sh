@@ -200,6 +200,9 @@ for d in audio logos log sessions courriels alertes; do mkdir -p "partage/var/$d
 # Jeton, produit et modèles de l'IA : n'envoie ni audio ni texte (docs/DEPLOIEMENT.md, IA d'Infomaniak).
 ( cd "$r" && "$php" bin/verifier-ia >&2 ) || { echo "REFUS : bin/verifier-ia en échec, rien n'est basculé." >&2; exit 1; }
 ( cd "$r" && "$php" vendor/bin/doctrine-migrations migrate --no-interaction --allow-no-migration >&2 )
+# robots.txt de ce site, d'après son .env (INDEXABLE) : sans ce fichier, Infomaniak sert le sien à la place de
+# l'application (2026-12-04). La garde couvre le retour arrière vers une version sans la commande.
+[ ! -f "$r/bin/robots" ] || ( cd "$r" && "$php" bin/robots > public/robots.txt.neuf && mv -f public/robots.txt.neuf public/robots.txt )
 ln -sfn "$r" current.nouveau && mv -Tf current.nouveau current
 [ "$(readlink public 2>/dev/null)" = "current/public" ] || echo "ALERTE : $app/public ne pointe pas sur current/public" >&2
 for v in $(ls -1dt releases/*/ | sed 's#/$##' | tail -n +"$((garder + 1))"); do

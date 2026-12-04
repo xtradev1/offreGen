@@ -28,6 +28,10 @@ final class BaseDeTest
             $env['CONTACT_ALERTE_SECURITE'], $env['CONTACT_ALERTE_COURRIEL']);
         // Une clé fixe, la même sur toutes les copies et pour les tests d'outils/deployer-test.sh : aucun .env n'en a besoin.
         $env['SECOND_FACTEUR_CLE'] = base64_encode(str_repeat('t', 32));
+        // Indexation fermée et pages juridiques lisibles, quel que soit le .env du poste : les tests qui regardent
+        // l'autre état le demandent eux-mêmes (ReferencementTest, PagesJuridiquesEnCoursTest).
+        unset($env['INDEXABLE']);
+        $env['PAGES_JURIDIQUES'] = 'publiees';
         return $env;
     }
 

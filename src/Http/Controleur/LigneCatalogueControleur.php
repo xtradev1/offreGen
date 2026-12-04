@@ -24,11 +24,13 @@ use Symfony\Component\HttpFoundation\Response;
  * Une ligne d'offre et le catalogue (décision D6 de Xavier, maquette 24, 2026-11-15).
  *
  * - « Créer le produit » : une ligne hors catalogue devient un produit (désignation, unité, prix de la ligne, catégorie
- *   « Divers »), et la ligne s'y rattache. Un toucher.
+ *   « Divers »), et la ligne s'y rattache. Un toucher. Depuis la fiche, la ligne prend le nom, l'unité et le prix que
+ *   l'artisan y a écrits, et n'est plus « à vérifier » (2026-12-04).
  * - « Rattacher à un produit » : la ligne devient ce produit (désignation, unité, prix du catalogue, comme l'extraction
  *   le fait), sa quantité reste. Si la ligne était hors catalogue, le nom que l'IA lui avait donné devient un synonyme du
  *   produit : la prochaine dictée le reconnaîtra. Une ligne déjà au catalogue peut changer de produit (l'IA s'est
  *   trompée) sans rien ajouter aux synonymes : son nom est celui d'un autre produit.
+ * - Nom changé à la main sur une ligne rangée (Xavier, 2026-12-04) : « Mettre aussi ce nom au catalogue ? », oui ou non.
  * - Prix dicté (Xavier, 2026-11-17) : la ligne garde le prix du catalogue ; « Prendre » met le prix dicté, puis
  *   « Mettre aussi … au catalogue ? » : oui change le produit, non le laisse. Dans les deux cas, la note disparaît.
  *
@@ -67,6 +69,12 @@ final class LigneCatalogueControleur
         }
         $id = $this->c->produits($this->portee($requete))->creer($produit);
         $offres = $this->offres($requete);
+        // Xavier, 2026-12-04 (« Travers teints » corrigé en « Travertins » sur la fiche, resté faux sur l'offre) : la ligne
+        // devient le produit qu'elle vient de créer, comme « Rattacher » le fait. Le nom et l'unité de la fiche s'écrivent
+        // sur l'offre, et la ligne n'est plus « à vérifier » : la ranger au catalogue, c'est la valider. Un prix laissé
+        // vide sur la fiche ne vide pas celui de la ligne.
+        $offres->corrigerLigne($offre['id'], $l['id'], $produit['designation'], $l['quantite_milliemes'], $produit['unite'],
+            $produit['prix_centimes'] === 0 ? $l['prix_centimes'] : $produit['prix_centimes']);
         $offres->rattacherProduit($offre['id'], $l['id'], $id);
         $offres->marquerModifiee($offre['id'], $this->c->horloge()->now());
         Flash::dire($requete, 'info', Flash::cite($produit['designation']) . ' ajouté au catalogue');
@@ -152,6 +160,8 @@ final class LigneCatalogueControleur
         $offres = $this->offres($requete);
         $offres->corrigerLigne($offre['id'], $l['id'], $p['designation'], $l['quantite_milliemes'], $p['unite'], $p['prix_centimes']);
         $offres->rattacherProduit($offre['id'], $l['id'], $p['id']);
+        // La ligne porte le nom du produit : plus de question de nom en attente.
+        $offres->demanderNomAuCatalogue($offre['id'], $l['id'], false);
         // 4b (2026-11-20) : un autre prix au catalogue ; la ligne garde le sien en note et passe à vérifier, en jaune.
         if ($l['prix_centimes'] !== 0 && $l['prix_centimes'] !== $p['prix_centimes']) {
             $offres->garderPrixDeLaLigne($offre['id'], $l['id'], $l['prix_centimes']);
@@ -197,6 +207,32 @@ final class LigneCatalogueControleur
             Flash::dire($requete, 'info', Flash::cite($p['designation']) . "\u{00A0}: " . Formats::montant($l['prix_dicte_centimes']) . ' au catalogue');
         }
         $this->offres($requete)->oublierPrixDicte($offre['id'], $l['id']);
+        return new RedirectResponse('/offres/' . $offre['id'] . '#l' . $l['id'], 303);
+    }
+
+    /**
+     * « Mettre aussi ce nom au catalogue ? » (Xavier, 2026-12-04) : oui, le produit prend le nom de la ligne ; non, il
+     * garde le sien et la ligne le sien. Dans les deux cas, la question disparaît.
+     *
+     * @param array<string, string> $parametres
+     */
+    public function nomAuCatalogue(Request $requete, array $parametres): Response
+    {
+        [$offre, $l] = $this->ligne($requete, $parametres);
+        if (($l['nom_a_ranger'] ?? 0) !== 1) {
+            throw new Conflit('Aucun nom à ranger sur cette ligne.');
+        }
+        if ($requete->request->getString('choix') === 'oui') {
+            $catalogue = $this->c->produits($this->portee($requete));
+            $p = $l['produit_id'] === null ? null : $catalogue->parId($l['produit_id']);
+            if ($p === null) {
+                throw new Conflit('Cette ligne n\'est plus rattachée à un produit du catalogue.');
+            }
+            // Le produit entier repasse : modifier() remet à NULL ce qu'on ne lui donne pas.
+            $catalogue->modifier($p['id'], ['designation' => $l['designation']] + $p);
+            Flash::dire($requete, 'info', "Nom changé au catalogue\u{00A0}: " . Flash::cite($l['designation']));
+        }
+        $this->offres($requete)->demanderNomAuCatalogue($offre['id'], $l['id'], false);
         return new RedirectResponse('/offres/' . $offre['id'] . '#l' . $l['id'], 303);
     }
 

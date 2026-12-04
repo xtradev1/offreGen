@@ -85,11 +85,119 @@ final class LigneCatalogueTest extends TestCase
         self::assertSame($avant, BaseDeTest::compter('produit', "artisan_id = {$this->jeu->a}"));
     }
 
+    public function testLaFicheCorrigeAussiLaLigneDeLOffreEtLaValide(): void
+    {
+        // Xavier, 2026-12-04, en production : « Travers teints » corrigé en « Travertins » sur la fiche. Le catalogue
+        // prenait le bon nom, l'offre gardait le faux, et la ligne restait « à vérifier ».
+        BaseDeTest::pdo()->exec("UPDATE ligne SET a_verifier = 1 WHERE id = {$this->libre}");
+        self::assertStringContainsString("{$this->offre}/lignes/{$this->libre}/juste", $this->page($this->offre));
+        $r = $this->a->post("{$this->offre}/lignes/{$this->libre}/produit", ['designation' => 'Crépi du soubassement, deux couches', 'unite' => 'm',
+            'prix' => '45', 'categorie' => '', 'nouvelle_categorie' => 'Façades']);
+        self::assertSame(303, $r->getStatusCode(), (string) $r->getContent());
+        $p = BaseDeTest::ligne("SELECT * FROM produit WHERE artisan_id = {$this->jeu->a} AND designation = 'Crépi du soubassement, deux couches'");
+        $l = $this->ligneEnBase();
+        self::assertSame(['Crépi du soubassement, deux couches', 'm', 4500, 18000, 0, (int) $p['id']],
+            [$l['designation'], $l['unite'], (int) $l['prix_centimes'], (int) $l['quantite_milliemes'], (int) $l['a_verifier'], (int) $l['produit_id']]);
+        $page = $this->page($this->offre);
+        self::assertStringContainsString('Crépi du soubassement, deux couches', $page);
+        self::assertStringNotContainsString('Crépi de soubassement', $page, 'L\'ancien nom a quitté l\'offre.');
+        self::assertStringNotContainsString("{$this->offre}/lignes/{$this->libre}/juste", $page, 'Plus de « C\'est juste » sur une ligne rangée.');
+    }
+
+    public function testLaListeDuChampDAjoutRevientAvecLeProduitCree(): void
+    {
+        // Xavier, 2026-12-04, en production : un produit créé depuis l'offre ne se proposait à l'ajout d'une ligne
+        // qu'après un rechargement. fluide.js demande le morceau « ajout-pc-liste » avec l'envoi de la fiche.
+        self::assertStringNotContainsString('Travertin', $this->page($this->offre));
+        $this->page("{$this->offre}/lignes/{$this->libre}/catalogue");
+        $r = $this->a->post("{$this->offre}/lignes/{$this->libre}/produit", ['designation' => 'Travertin, pose', 'unite' => 'm²', 'prix' => '90',
+            'categorie' => '', 'nouvelle_categorie' => 'Sols'], entetes: ['X-Morceaux' => 'lignes ajout-pc-liste', 'X-Morceaux-Ici' => $this->offre]);
+        self::assertSame(200, $r->getStatusCode(), (string) $r->getContent());
+        $corps = (string) $r->getContent();
+        self::assertStringNotContainsString('<html', $corps);
+        self::assertMatchesRegularExpression('#<ul id="ajout-pc-liste"[^>]*>.*<li role="option" data-id="\d+" data-texte="[^"]*travertin[^"]*" hidden(="")?><span>Travertin, pose</span>#s', $corps);
+        self::assertStringContainsString('id="lignes"', $corps);
+    }
+
+    public function testChangerLeNomDUneLigneRangeeDemandeSiLeCatalogueSuit(): void
+    {
+        // Xavier, 2026-12-04 : « Travertin » devient « Travertins » sur l'offre ; la ligne demande une fois si le catalogue suit.
+        $ligne = (int) BaseDeTest::ligne("SELECT id FROM ligne WHERE offre_id = {$this->jeu->offre['a']} AND produit_id IS NOT NULL ORDER BY id LIMIT 1")['id'];
+        $produit = (int) BaseDeTest::ligne("SELECT produit_id FROM ligne WHERE id = $ligne")['produit_id'];
+        $nom = static fn (): string => (string) BaseDeTest::ligne("SELECT designation FROM produit WHERE id = $produit")['designation'];
+        $question = "{$this->offre}/lignes/$ligne/nom/catalogue";
+        $avant = $nom();
+        self::assertStringNotContainsString($question, $this->page($this->offre));
+        // Une quantité changée ne pose pas la question.
+        self::assertSame(303, $this->a->post("{$this->offre}/lignes/$ligne", ['quantite' => '3'])->getStatusCode());
+        self::assertStringNotContainsString($question, $this->page($this->offre));
+        // Le nom changé à la main la pose ; « Non » laisse le catalogue comme il est.
+        self::assertSame(303, $this->a->post("{$this->offre}/lignes/$ligne", ['designation' => $avant . 's'])->getStatusCode());
+        $page = $this->page($this->offre);
+        self::assertStringContainsString($question, $page);
+        self::assertStringContainsString('Mettre aussi ce nom au catalogue', $page);
+        // Une quantité changée entre-temps ne retire pas la question.
+        self::assertSame(303, $this->a->post("{$this->offre}/lignes/$ligne", ['quantite' => '4'])->getStatusCode());
+        self::assertStringContainsString($question, $this->page($this->offre));
+        self::assertSame(303, $this->a->post($question, ['choix' => 'non'])->getStatusCode());
+        self::assertSame($avant, $nom());
+        self::assertStringNotContainsString($question, $this->page($this->offre));
+        self::assertSame($avant . 's', (string) BaseDeTest::ligne("SELECT designation FROM ligne WHERE id = $ligne")['designation'], 'La ligne garde son nom.');
+        // Un nouveau nom repose la question ; « Oui » change le produit.
+        self::assertSame(303, $this->a->post("{$this->offre}/lignes/$ligne", ['designation' => $avant . ' fin'])->getStatusCode());
+        $this->page($this->offre);
+        self::assertSame(303, $this->a->post($question, ['choix' => 'oui'])->getStatusCode());
+        self::assertSame($avant . ' fin', $nom());
+        $page = $this->page($this->offre);
+        self::assertStringNotContainsString($question, $page);
+        self::assertStringContainsString('Nom changé au catalogue', $page);
+        // Sans question en attente : refus, le catalogue ne bouge pas.
+        self::assertSame(409, $this->a->post($question, ['choix' => 'oui'])->getStatusCode());
+        // Le nom du produit remis tel quel ne pose rien.
+        $this->page($this->offre);
+        self::assertSame(303, $this->a->post("{$this->offre}/lignes/$ligne", ['designation' => $avant . ' autre'])->getStatusCode());
+        $this->page($this->offre);
+        self::assertSame(303, $this->a->post("{$this->offre}/lignes/$ligne", ['designation' => $avant . ' fin'])->getStatusCode());
+        self::assertStringNotContainsString($question, $this->page($this->offre));
+    }
+
+    public function testUneLigneHorsCatalogueOuDejaDifferenteNePoseAucuneQuestion(): void
+    {
+        // Hors catalogue : rien à faire suivre.
+        $this->page($this->offre);
+        self::assertSame(303, $this->a->post("{$this->offre}/lignes/{$this->libre}", ['designation' => 'Crépi du bas'])->getStatusCode());
+        self::assertStringNotContainsString('/nom/catalogue', $this->page($this->offre));
+        // Une ligne dont le nom différait déjà de son produit (offre d'avant le 2026-12-04) : aucune question sans geste.
+        $ligne = (int) BaseDeTest::ligne("SELECT id FROM ligne WHERE offre_id = {$this->jeu->offre['a']} AND produit_id IS NOT NULL ORDER BY id LIMIT 1")['id'];
+        BaseDeTest::pdo()->exec("UPDATE ligne SET designation = 'Ancien nom' WHERE id = $ligne");
+        self::assertStringNotContainsString('/nom/catalogue', $this->page($this->offre));
+        // Un autre artisan ne répond pas à la question d'une ligne qui n'est pas la sienne.
+        BaseDeTest::pdo()->exec("UPDATE ligne SET nom_a_ranger = 1 WHERE id = $ligne");
+        $b = new Navigateur(Monde::conteneur());
+        $b->connecter('b@exemple.ch');
+        $b->get('/offres/' . $this->jeu->offre['b']);
+        self::assertSame(404, $b->post("{$this->offre}/lignes/$ligne/nom/catalogue", ['choix' => 'oui'])->getStatusCode());
+        self::assertSame(1, (int) BaseDeTest::ligne("SELECT nom_a_ranger FROM ligne WHERE id = $ligne")['nom_a_ranger']);
+    }
+
+    public function testUnPrixLaisseVideSurLaFicheNeVidePasCeluiDeLaLigne(): void
+    {
+        $this->page("{$this->offre}/lignes/{$this->libre}/catalogue");
+        $r = $this->a->post("{$this->offre}/lignes/{$this->libre}/produit", ['designation' => 'Crépi de soubassement', 'unite' => 'm²',
+            'prix' => '', 'categorie' => '', 'nouvelle_categorie' => 'Façades']);
+        self::assertSame(303, $r->getStatusCode(), (string) $r->getContent());
+        $p = BaseDeTest::ligne("SELECT * FROM produit WHERE artisan_id = {$this->jeu->a} AND designation = 'Crépi de soubassement'");
+        self::assertSame(0, (int) $p['prix_centimes']);
+        self::assertSame(3800, (int) $this->ligneEnBase()['prix_centimes']);
+    }
+
     public function testCreerLeProduitRangeLaLigneAuCatalogueEnUnToucher(): void
     {
         $this->page($this->offre);
+        BaseDeTest::pdo()->exec("UPDATE ligne SET a_verifier = 1 WHERE id = {$this->libre}");
         $r = $this->a->post("{$this->offre}/lignes/{$this->libre}/produit", []);
         self::assertSame(303, $r->getStatusCode());
+        self::assertSame(0, (int) $this->ligneEnBase()['a_verifier'], 'Ranger au catalogue valide la ligne.');
         $p = BaseDeTest::ligne("SELECT * FROM produit WHERE artisan_id = {$this->jeu->a} AND designation = 'Crépi de soubassement'");
         self::assertSame(['m²', 3800], [$p['unite'], (int) $p['prix_centimes']]);
         self::assertSame((int) $p['id'], (int) $this->ligneEnBase()['produit_id']);

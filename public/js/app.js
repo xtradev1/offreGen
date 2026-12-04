@@ -1471,6 +1471,10 @@ function fichesEnFenetre() {
         return;
       }
       disparaitre(fond);
+      // La fenêtre « + Ligne » préparée d'avance date d'avant ce geste : un produit créé depuis l'offre n'y est pas
+      // (Xavier, 2026-12-04). Elle est jetée ; la suivante se prépare, ou se charge à l'ouverture.
+      prechargees.clear();
+      generationPrechargee++;
       prechargerAjout();
       if (ajoutees.length) {
         // La dernière ligne ajoutée vient au milieu de l'écran, éclairée, le curseur dans sa quantité. Après la fenêtre :
@@ -1541,6 +1545,8 @@ function fichesEnFenetre() {
   // Lot 3 du chantier sans rechargement (D4 : en arrière-plan, l'artisan d'abord) : la fenêtre « + Ligne » se prépare
   // quand le navigateur est libre, jamais pendant un geste, et s'ouvre ensuite sans requête. Refaite après chaque usage.
   const prechargees = new Map();
+  // Une préparation lancée avant qu'une fenêtre se ferme ne se range plus : elle porte l'ancien catalogue.
+  let generationPrechargee = 0;
   const cleDe = (url) => new URL(url, window.location.href).href;
   // Un seul préchargement à la fois : sans réseau, chaque fermeture de fenêtre en ajoutait un (revue, B-M13).
   let precharge = false;
@@ -1550,9 +1556,10 @@ function fichesEnFenetre() {
     precharge = true;
     const essayer = () => {
       if (fluide.file.length || document.visibilityState !== 'visible' || calques.ouvert() === calque) { setTimeout(essayer, 3000); return; }
+      const generation = generationPrechargee;
       fetch(lien.href, { credentials: 'same-origin', priority: 'low', headers: { Accept: 'text/html' } })
         .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-        .then((html) => { prechargees.set(cleDe(lien.href), html); })
+        .then((html) => { if (generation === generationPrechargee) prechargees.set(cleDe(lien.href), html); })
         .catch(() => { /* pas de réseau : la fenêtre se chargera à l'ouverture */ })
         .finally(() => { precharge = false; });
     };
@@ -2730,12 +2737,13 @@ function feuillesFacturer() {
 function ajoutPc() {
   document.querySelectorAll('form[data-ajout-pc]').forEach((form) => {
     const champ = form.querySelector('input[name="q"]');
-    const liste = form.querySelector('[role="listbox"]');
-    const produits = [...liste.querySelectorAll('li[data-id]')];
-    const libre = liste.querySelector('li[data-libre]');
-    const libreTexte = libre.querySelector('[data-libre-texte]');
+    // La liste est relue à chaque usage : un produit créé depuis l'offre (« Créer et ranger ») la remplace sans
+    // recharger la page (morceau « ajout-pc-liste », fluide.js). Xavier, 2026-12-04.
+    const liste = () => form.querySelector('[role="listbox"]');
+    const produits = () => [...liste().querySelectorAll('li[data-id]')];
+    const libre = () => liste().querySelector('li[data-libre]');
     let actif = -1;
-    const visibles = () => [...liste.querySelectorAll('li:not([hidden])')];
+    const visibles = () => [...liste().querySelectorAll('li:not([hidden])')];
     const marquer = (i) => {
       const v = visibles();
       actif = v.length ? (i + v.length) % v.length : -1;
@@ -2745,15 +2753,15 @@ function ajoutPc() {
       const texte = champ.value.trim();
       const mots = normaliser(texte).split(' ').filter(Boolean);
       let n = 0;
-      produits.forEach((li) => {
+      produits().forEach((li) => {
         const garde = mots.length > 0 && n < 6 && mots.every((m) => li.dataset.texte.includes(m));
         li.hidden = !garde;
         if (garde) n++;
       });
-      libre.hidden = texte === '';
-      libreTexte.textContent = '« ' + texte + ' »';
-      liste.hidden = texte === '';
-      champ.setAttribute('aria-expanded', String(!liste.hidden));
+      libre().hidden = texte === '';
+      libre().querySelector('[data-libre-texte]').textContent = '« ' + texte + ' »';
+      liste().hidden = texte === '';
+      champ.setAttribute('aria-expanded', String(texte !== ''));
       marquer(0);
     };
     const envoyer = (li) => {
@@ -2799,11 +2807,11 @@ function ajoutPc() {
       else if (e.key === 'Escape') { champ.value = ''; filtrer(); }
     });
     // mousedown plutôt que click : le champ ne perd pas la main avant le choix.
-    liste.addEventListener('mousedown', (e) => {
-      const li = e.target.closest('li');
+    form.addEventListener('mousedown', (e) => {
+      const li = e.target.closest('[role="listbox"] li');
       if (li) { e.preventDefault(); envoyer(li); }
     });
-    champ.addEventListener('blur', () => setTimeout(() => { liste.hidden = true; champ.setAttribute('aria-expanded', 'false'); }, 150));
+    champ.addEventListener('blur', () => setTimeout(() => { liste().hidden = true; champ.setAttribute('aria-expanded', 'false'); }, 150));
     champ.addEventListener('focus', () => { if (champ.value.trim()) filtrer(); });
   });
 }

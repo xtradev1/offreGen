@@ -66,6 +66,14 @@
       </form>
     {% endif %}
   {% endif %}
+  {# Nom changé à la main sur une ligne rangée au catalogue (Xavier, 2026-12-04) : le catalogue suit, ou non. Les
+     lignes de facture n'en ont pas. #}
+  {% if modifiable and (l.nom_a_ranger ?? 0) and l.produit_id is not null %}
+    <form class="note prix-dit" method="post" action="{{ lien }}/nom/catalogue">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <span>Mettre aussi ce nom au catalogue&nbsp;?</span><button class="okbtn" type="submit" name="choix" value="oui"><span>Oui</span></button><button class="okbtn" type="submit" name="choix" value="non"><span>Non</span></button>
+    </form>
+  {% endif %}
   {% if manque %}
     <div class="note bad"><span>Prix manquant</span></div>
   {% elseif l.a_verifier %}

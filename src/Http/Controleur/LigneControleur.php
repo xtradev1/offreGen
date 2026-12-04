@@ -130,6 +130,13 @@ final class LigneControleur
         }
         $support = $this->support($requete);
         $support->corrigerLigne($cible['id'], $l['id'], $designation, $quantite, $unite, $prix);
+        // Xavier, 2026-12-04 : le nom d'une ligne rangée au catalogue change à la main (« Travertin » devient
+        // « Travertins ») : la ligne demande si le catalogue doit suivre. Le nom du produit remis tel quel retire la
+        // question ; une quantité ou un prix changés ne la touchent pas.
+        if ($this->genre === self::OFFRE && ($l['produit_id'] ?? null) !== null && $designation !== $l['designation']) {
+            $rangee = $this->c->produits($this->portee($requete))->parId((int) $l['produit_id']);
+            $this->c->offres($this->portee($requete))->demanderNomAuCatalogue($cible['id'], $l['id'], $rangee !== null && $rangee['designation'] !== $designation);
+        }
         $offerte = Offerte::apresSaisie(Offerte::est($l), $l['prix_centimes'], $r->has('prix') ? $r->getString('prix') : null, $prix, $choix);
         if ($offerte !== Offerte::est($l)) {
             $support->changerOfferte($cible['id'], $l['id'], $offerte);

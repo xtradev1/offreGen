@@ -149,6 +149,9 @@ if grep -Eq "^MESSAGERIE=['\"]?smtp" partage/.env && ! grep -Eq "^COURRIELS_REDI
   exit 1
 fi
 ( cd "$r" && "$php" vendor/bin/doctrine-migrations migrate --no-interaction --allow-no-migration >&2 )
+# robots.txt de ce site, d'après son .env (INDEXABLE) : sans ce fichier, Infomaniak sert le sien à la place de
+# l'application (2026-12-04). La garde couvre le retour arrière vers une version sans la commande.
+[ ! -f "$r/bin/robots" ] || ( cd "$r" && "$php" bin/robots > public/robots.txt.neuf && mv -f public/robots.txt.neuf public/robots.txt )
 precedent="$(readlink current 2>/dev/null || true)"
 ln -sfn "$r" current.nouveau && mv -Tf current.nouveau current
 # Racine web du Manager : public, lien vers current/public.

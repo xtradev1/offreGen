@@ -146,6 +146,12 @@ def gabarit():
     t = git_origine('templates/presentation.html.twig')
     # L'état « avant l'ouverture » (?etat=avant) part avec le formulaire « Bon pour essai » : la page A ouvre l'essai.
     t = une(t, '<html lang="fr-CH"{% if avant %} class="avant"{% endif %}>', '<html lang="fr-CH" data-page-metier="{{ metier }}">', 'balise html')
+    # Indexation (Xavier, 2026-12-04) : ouverte par INDEXABLE=1 dans le .env, que seule la production porte. Le serveur
+    # décide (PresentationControleur) : hors index ailleurs, et pour « Autre métier » et « Autre prestation ».
+    t = une(t, "{# En recette sur le site de test : pas d'indexation tant que cette page n'est pas l'accueil public de dicta.ch. #}\n"
+            '  <meta name="robots" content="noindex">',
+            '{# Indexation ouverte par INDEXABLE=1 dans le .env (la production) ; ailleurs la page reste hors index. #}\n'
+            '  {% if indexable %}<link rel="canonical" href="{{ canonique }}">{% else %}<meta name="robots" content="noindex">{% endif %}', 'indexation')
     t = une(t, '<title>Dicta, vos offres dictées</title>',
             '<title>{{ titre }}</title>\n  <meta name="description" content="{{ description }}">\n  <meta name="csrf" content="{{ csrf() }}">', 'titre')
     t = une(t, '<link rel="stylesheet" href="{{ fichier(\'/css/site.css\') }}">',
