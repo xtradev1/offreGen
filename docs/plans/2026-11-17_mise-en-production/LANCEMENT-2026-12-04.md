@@ -115,3 +115,24 @@ Accords de Xavier : « tu peux verser dans main », « tu peux faire ces él
 - À partir de ce passage, Claude ne touche `sites/dicta.ch` que par le script, sur accord de Xavier.
 
 Reste avant d'ouvrir l'indexation : compte administrateur de Xavier et second facteur ; `INDEXABLE` n'est lu par aucun code (`noindex` en dur, ni `robots.txt` ni plan du site) ; zoom de Safari ; pages juridiques (lot D, autre chat) ; relecture de sécurité réduite ; ffmpeg 7.0.2 à remplacer ; recette de Xavier sur `dicta.ch`, téléphone et ordinateur.
+
+## État au 04.12 à 22 h 30, note de reprise
+
+**Production** (`dicta.ch`) : sert `29b6aa9` depuis 21 h 25, sonde verte (PR #4 fusionnée, `f79518e`). Depuis le premier passage : « Créer et ranger » corrige la ligne et la valide ; un produit créé depuis l'offre se propose à l'ajout sans rechargement ; « Mettre aussi ce nom au catalogue ? » (migration `Version20261204200001`) ; pages juridiques « En cours de rédaction. » ; indexation par réglage, fermée (`INDEXABLE=0`), `robots.txt` écrit par le déploiement.
+
+**Test** : sert `714e6c1`, suite complète verte (2080 tests avant le dernier commit), sonde verte. En avance sur la production, en attente de l'essai et de l'accord de Xavier :
+
+- essai sans compte : micro muet annoncé après 5 secondes, rien ne part sans voix ; offre sans ligne non comptée ; écran de la limite à deux boutons (variante A) ; consigne du compte en carte anthracite à la place du titre « Gardez vos prix. », « Rien reçu ? » dessous ;
+- mise en route : « Passer » ne saute que l'étape en cours ; réglages : « Modification sauvegardée » ;
+- offre : « Changer de produit » dans la fiche d'une ligne rangée ; adresse dictée avec la localité en premier rangée dans la fiche du client (cas de l'offre 10 de production) ;
+- `310be33`, commit d'un autre chat (contact du site), non relu ici.
+
+Recettes par l'interface jouées par Claude sur le test (Chromium, compte `lancement-claude@exemple.ch`) : catalogue (12 constats), question du nom (9), micro muet, « Passer », « Modification sauvegardée » (12), « Changer de produit » (8), consigne du compte avec les routes de l'essai simulées (12). Non rejoué par l'interface : une vraie dictée jusqu'au courriel, l'adresse dictée dans la fiche du client, l'offre vide et la limite sur le vrai serveur. Rien n'a été vu sur un vrai iPhone.
+
+**Prochain pas** : accord de Xavier, puis nouvelle PR vers `main`, contrôles verts, fusion, `outils/deployer-production.sh` sur le commit que sert le test.
+
+**Décisions en attente de Xavier** : « Passer » depuis une offre ; « Votre compte est prêt » après avoir tout passé ; message de sauvegarde sur la fiche client ; phrase des conditions de l'écran du compte gratuit, fausse tant que les pages juridiques sont en attente ; maquette `MAQUETTE-compte-entreprise.html` (D1 à D11, dans la copie `~/offreGen-maquette-compte` et dans la copie SynologyDrive, non commitée) ; ouverture de l'indexation ; lecture de `dicta.ch/robots.txt` et `/sitemap.xml`.
+
+**Erreurs de Claude ce soir** : mots de passe de la base vus par le chat (fichier créé par Claude, retransmis à l'enregistrement ; changés ensuite par Xavier) ; un commit poussé avec un test d'isolation rouge (`c6428c9`), refusé par le déploiement, corrigé par `29b6aa9`. Depuis : suite complète avant chaque push.
+
+**Tâches Origin créées** : 668 sauvegarde (18.12), 669 déménager le test, 670 statistiques test et production, 671 et 672 (faits sur le test), 673 parcours d'achat au moins de clics. Mesure du tunnel (464, autre chat) : y porter les tentatives muettes, des totaux qui survivent à l'effacement des essais après 30 jours, les envois de courriel et les comptes créés.
