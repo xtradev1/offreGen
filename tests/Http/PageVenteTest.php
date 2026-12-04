@@ -145,7 +145,7 @@ final class PageVenteTest extends TestCase
         // Textes de Xavier du 2026-12-04 au soir.
         foreach (['<h2 class="faq-t">Vos questions.</h2>', 'Dicta fonctionne aussi sur ordinateur.', 'Offres PDF avec votre en-tête',
                      '<h2>Vos offres avec votre identité.</h2>', 'votre identité visuelle sur chacune de vos offres et factures.',
-                     'Mardi à 16&nbsp;h&nbsp;40, chez la cliente', 'Mardi à 16&nbsp;h&nbsp;45, dans la camionnette',
+                     'Mardi après-midi chez Madame Lachat, à Delémont.', 'Mardi à 16&nbsp;h&nbsp;40, chez la cliente', 'Mardi à 16&nbsp;h&nbsp;45, dans la camionnette',
                      '<p>Comme à un collègue, pièce par pièce.</p>', "<h3>L'offre part après votre vérification.</h3>",
                      '<h2>Ce que Dicta vous fait gagner.</h2>', '<p class="reg-titre">Calculez le gain pour votre entreprise.</p>',
                      '<span data-v-out="offres">20</span>&nbsp;offres × <span data-v-out="minutes">30&nbsp;min</span> gagnées sur chacune',

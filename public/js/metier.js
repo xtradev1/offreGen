@@ -164,7 +164,7 @@
     if (fil) {
       // Le titre suit le lien de la navigation (Xavier, 2026-12-03 : « vérifie que tout ce qui doit être adapté est adapté »).
       texte($('.tete h2', fil), a === 'prestations' ? 'Une offre, du rendez-vous à la signature.' : (a === 'exterieur' ? 'Une offre, de la visite à la signature.' : 'Une offre, du chantier à la signature.'));
-      texte($('.chapo', fil), 'Mardi après-midi, chez ' + m.client + ', à ' + m.lieu + '. Suivez son offre.');
+      texte($('.chapo', fil), 'Mardi après-midi chez ' + m.client + ', à ' + m.lieu + '. Suivez son offre.');
       var et = $$('.etape-f', fil);
       if (et.length === 4) {
         finTexte($('.quand', et[0]), 'Mardi à 16 h 40, chez ' + (elle(m) ? 'la cliente' : 'le client'));

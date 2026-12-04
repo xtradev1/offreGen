@@ -112,6 +112,7 @@ def appliquer(t):
 
     # 4. Le fil de Madame Lachat : textes de Chat, durée de la dictée. metier.js les réécrit aussi (couche_chat.metier).
     p.re(r'(<span class="onde-f" aria-hidden="true">(?:\s*<i></i>)+\s*</span>)', r'\1<span class="duree-f">0:42</span>', 'onde de la dictée')
+    p.un('Mardi après-midi, chez Madame Lachat, à Delémont.', 'Mardi après-midi chez Madame Lachat, à Delémont.')
     p.un('Votre offre se prépare pendant la visite.', 'Votre offre prend forme.')
     p.un('Mardi, 16&nbsp;h&nbsp;40, chez la cliente', 'Mardi à 16&nbsp;h&nbsp;40, chez la cliente')
     p.un('Mardi, 16&nbsp;h&nbsp;45, dans la camionnette', 'Mardi à 16&nbsp;h&nbsp;45, dans la camionnette')
@@ -233,6 +234,7 @@ def metier(js):
     """metier.js réécrit le fil et les études par métier au chargement : les textes de la couche y entrent aussi."""
     for expr, neuf in (
             (r"finTexte\(\$\('\.gain-f', et\[0\]\), .*?\);", "finTexte($('.gain-f', et[0]), 'Votre offre prend forme.');"),
+            (r"texte\(\$\('\.chapo', fil\), 'Mardi après-midi, chez ' \+", "texte($('.chapo', fil), 'Mardi après-midi chez ' +"),
             (r"finTexte\(\$\('\.quand', et\[0\]\), 'Mardi, 16 h 40, chez ' \+", "finTexte($('.quand', et[0]), 'Mardi à 16 h 40, chez ' +"),
             (r"texte\(\$\('h3 \+ p', et\[0\]\), w\.Groupe \+ ', comme à un collègue\.'\);", "texte($('h3 + p', et[0]), 'Comme à un collègue, ' + w.groupe + '.');"),
             (r"finTexte\(\$\('\.quand', et\[1\]\), 'Mardi, 16 h 45, ' \+ w\.vehicule\);", "finTexte($('.quand', et[1]), 'Mardi à 16 h 45, ' + w.vehicule);"),
