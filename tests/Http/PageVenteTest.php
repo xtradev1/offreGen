@@ -141,7 +141,18 @@ final class PageVenteTest extends TestCase
         self::assertStringNotContainsString('faq-appel', $page);
         self::assertSame(8, substr_count($page, '<details class="q-f" name="faq"'), 'Une seule réponse ouverte à la fois.');
         self::assertMatchesRegularExpression('#<section id="appel".*?Votre prochaine offre commence par votre voix\..*?data-onglet-vers="question".*?data-onglet-vers="moment".*?<div class="fin-form" hidden><div class="carte-form agenda" id="agenda">#s', $page);
-        self::assertSame(1, substr_count($page, 'Toutes les fonctionnalités, dans chaque abonnement.'));
+        self::assertSame(1, substr_count($page, 'Toutes les fonctionnalités comprises dans chaque abonnement.'));
+        // Textes de Xavier du 2026-12-04 au soir.
+        foreach (['<h2 class="faq-t">Vos questions.</h2>', 'Dicta fonctionne aussi sur ordinateur.', 'Offres PDF avec votre en-tête',
+                     '<h2>Vos offres avec votre identité.</h2>', 'votre identité visuelle sur chacune de vos offres et factures.',
+                     'Mardi à 16&nbsp;h&nbsp;40, chez la cliente', 'Mardi à 16&nbsp;h&nbsp;45, dans la camionnette',
+                     '<p>Comme à un collègue, pièce par pièce.</p>', "<h3>L'offre part après votre vérification.</h3>",
+                     '<h2>Ce que Dicta vous fait gagner.</h2>', '<p class="reg-titre">Calculez le gain pour votre entreprise.</p>',
+                     '<span data-v-out="offres">20</span>&nbsp;offres × <span data-v-out="minutes">30&nbsp;min</span> gagnées sur chacune',
+                     '<a class="logo-lien" href="#" aria-label="Dicta, haut de la page"><svg class="logo"'] as $texte) {
+            self::assertStringContainsString($texte, str_replace("\u{a0}", '&nbsp;', $page));
+        }
+        self::assertMatchesRegularExpression('#<h2>Votre voix, vos prix, vos clients(&nbsp;|\x{a0}): tout reste en Suisse\.</h2>#u', $page);
         // Phrases raccourcies par Xavier le 2026-12-04 : formules et arguments de la Suisse.
         foreach (['<p class="pour">Une personne pour gérer vos offres.</p>', '<p class="pour">Gérez vos offres à plusieurs.</p>',
                      "<p class=\"pour\">Dicta s'adapte à vos besoins.</p>", '<b>Hébergement suisse</b><p>Chez Infomaniak.</p>',

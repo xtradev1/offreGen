@@ -1187,3 +1187,7 @@ footer.pied-c .pied-bas{grid-column:1/-1;margin:6px 0 0;padding-top:18px;border-
 /* 14. Barre du bas */
 .pouce .pile-c{display:grid;line-height:1.15;text-align:left}
 .pouce .pile-c small{font-size:12.5px;font-weight:500;opacity:.78}
+
+/* Le logo de la bande remonte en haut de la page (vente.js). */
+.bande .logo-lien{display:inline-flex;flex:none;border-radius:8px}
+.bande .logo-lien:focus-visible{outline:2px solid var(--terra);outline-offset:4px}

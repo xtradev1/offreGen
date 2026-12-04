@@ -72,6 +72,8 @@ def appliquer(t):
     # 1. Bandeau de lancement et bande (captures de Xavier, 2026-12-04) : bandeau foncé, phrase courte sur téléphone ;
     # bande claire, quatre liens (« Questions fréquentes » devenu « FAQ », Xavier, 2026-12-04), « Se connecter », le bouton d'essai avec son micro ; sur téléphone, « Se connecter »
     # et un menu à chevrons qui ajoute « Contact ». Les libellés ne suivent plus le métier : « Comment ça marche ».
+    p.re(r'(<div class="bande"><div class="in">)(<svg class="logo".*?</svg>)',
+         r'\1<a class="logo-lien" href="#" aria-label="Dicta, haut de la page">\2</a>', 'logo de la bande')
     p.un('<div class="lancement"><div class="in"><p>5&nbsp;offres gratuites, puis Solo dès 39&nbsp;francs par mois.</p><a href="#tarifs">Voir les tarifs</a></div></div>',
          '<div class="lancement"><div class="in"><p><span class="l-long">5&nbsp;offres gratuites, puis dès 39&nbsp;francs par mois.</span>'
          '<span class="l-court">5&nbsp;offres gratuites · Dès 39&nbsp;francs / mois</span></p><a href="#tarifs">Voir les tarifs</a></div></div>', 'bandeau de lancement')
@@ -111,6 +113,10 @@ def appliquer(t):
     # 4. Le fil de Madame Lachat : textes de Chat, durée de la dictée. metier.js les réécrit aussi (couche_chat.metier).
     p.re(r'(<span class="onde-f" aria-hidden="true">(?:\s*<i></i>)+\s*</span>)', r'\1<span class="duree-f">0:42</span>', 'onde de la dictée')
     p.un('Votre offre se prépare pendant la visite.', 'Votre offre prend forme.')
+    p.un('Mardi, 16&nbsp;h&nbsp;40, chez la cliente', 'Mardi à 16&nbsp;h&nbsp;40, chez la cliente')
+    p.un('Mardi, 16&nbsp;h&nbsp;45, dans la camionnette', 'Mardi à 16&nbsp;h&nbsp;45, dans la camionnette')
+    p.un('<h3>Vous dictez la visite.</h3><p>Pièce par pièce, comme à un collègue.</p>', '<h3>Vous dictez la visite.</h3><p>Comme à un collègue, pièce par pièce.</p>')
+    p.un("<h3>Vous vérifiez, l'offre part.</h3>", "<h3>L'offre part après votre vérification.</h3>")
     p.un("<p>Dicta calcule les quantités et applique les prix de votre catalogue. Vous ajustez si besoin, puis envoyez l'offre.</p>",
          '<p>Dicta calcule les quantités et applique vos prix. Vous vérifiez et envoyez.</p>')
     p.un("<p>Madame Lachat n'a pas encore répondu&nbsp;? Dicta vous le rappelle et prépare un message de relance. Un geste suffit pour l'envoyer.</p>",
@@ -130,7 +136,13 @@ def appliquer(t):
          '<p class="src-c"><a href="https://www.homeserve.co.uk/about/homeserve-media-centre/Ghosted-Tradespeople" target="_blank" rel="noopener">Sondage HomeServe</a></p></div>'
          '</div><p class="conclu-c">Envoyez vos offres rapidement. Gardez le contact avec vos clients.</p></div></div></div></section>', 'fin du fil')
 
-    # 6. Calculette : le tarif annuel dit, et le bouton d'essai dans le bilan.
+    # 6. Calculette : le tarif annuel dit, le bouton d'essai dans le bilan. Xavier, 2026-12-04 au soir : titre plus explicite,
+    # « Calculez le gain », et les heures montrées comme un calcul (offres × minutes), que vente.js remplit.
+    p.un('<h2>Faites le compte avec vos chiffres.</h2>', '<h2>Ce que Dicta vous fait gagner.</h2>')
+    p.un('<p class="reg-titre">Et pour votre entreprise&nbsp;?</p>', '<p class="reg-titre">Calculez le gain pour votre entreprise.</p>')
+    p.un('<p class="kpi-s">Chaque mois, soit <b><span data-v-out="temps-fr">700&nbsp;francs</span></b> de votre temps.</p>',
+         '<p class="kpi-s">Chaque mois&nbsp;: <span data-v-out="offres">20</span>&nbsp;offres × <span data-v-out="minutes">30&nbsp;min</span> gagnées sur chacune, '
+         'soit <b><span data-v-out="temps-fr">700&nbsp;francs</span></b> de votre temps.</p>')
     p.un('<p class="bilan-prix">Chaque mois, dès <span data-v-out="abo">39</span>&nbsp;francs.</p>',
          '<p class="bilan-prix">Chaque mois, dès <span data-v-out="abo">39</span>&nbsp;francs avec l\'abonnement annuel.</p>'
          '<button type="button" class="btn clair-c bilan-essai" data-essai><span class="mic" aria-hidden="true">' + mic + '</span>' + LIBELLE + '</button>')
@@ -140,14 +152,14 @@ def appliquer(t):
 
     # 8. Personnalisation : titre de Chat, vignettes des vrais modèles, sans la phrase « Touchez un modèle… » (Xavier).
     p.un('<h2>Une offre à votre image</h2></div><p class="chapo">Personnalisez vos offres&nbsp;: votre logo, votre couleur, votre modèle. Vos factures les reprennent.</p>',
-         '<h2>Vos offres. Votre identité.</h2></div><p class="chapo">Retrouvez votre logo, vos couleurs et votre identité sur chacune de vos offres et factures.</p>')
+         '<h2>Vos offres avec votre identité.</h2></div><p class="chapo">Retrouvez votre logo, vos couleurs et votre identité visuelle sur chacune de vos offres et factures.</p>')
     p.re(r'<p class="note">Touchez un modèle ou une couleur' + NB + r': l(?:&#x27;|\')offre change\.</p>', '', 'phrase « Touchez un modèle »')
     p.re(r'<button type="button" data-m="([a-z]+)" aria-pressed="(true|false)">([^<]+)</button>',
          r'<button type="button" data-m="\1" aria-pressed="\2"><img src="/img/presentation/\1.jpg" alt="" width="560" height="792" loading="lazy"><span>\3</span></button>',
          'boutons de modèle', 12)
 
     # 9. Suisse : titre de Chat, arguments raccourcis par Xavier (2026-12-04), la carte d'origine, le contact humain.
-    p.un('<h2>Votre voix, vos prix, vos clients&nbsp;: traités et stockés en Suisse.</h2>', '<h2>Votre voix, vos prix, vos clients. Tout reste en Suisse.</h2>')
+    p.un('<h2>Votre voix, vos prix, vos clients&nbsp;: traités et stockés en Suisse.</h2>', '<h2>Votre voix, vos prix, vos clients&nbsp;: tout reste en Suisse.</h2>')
     p.un('<p class="chapo seule rv">Dicta est l&#x27;une des seules applications de ce genre dont l&#x27;IA tourne en Suisse.</p>',
          '<p class="chapo seule rv">De votre dictée à votre offre, vos données sont traitées et hébergées en Suisse.</p>')
     p.un('<b>Hébergée en Suisse</b><p>Vos offres, vos clients et vos prix sont stockés dans des centres de données en Suisse.</p>',
@@ -172,14 +184,15 @@ def appliquer(t):
     p.un('<span class="mesure-x">Une offre adaptée à votre activité.</span>', '<span class="mesure-x">Un abonnement adapté à votre activité.</span>')
     p.un("<span>Volume d'offres adapté</span>", "<span>Nombre d'offres adapté</span>")
     p.re(r'<p class="compris-f">Tout est inclus</p>\s*<ul class="inclus">.*?</ul>', '', 'listes « Tout est inclus »', 3)
-    commun = ("Dictées jusqu'à 30&nbsp;minutes", 'Offres PDF à votre en-tête', 'Rappels et relances', 'Facturation avec QR-facture', 'Données hébergées en Suisse', 'Assistance par e-mail')
+    commun = ("Dictées jusqu'à 30&nbsp;minutes", 'Offres PDF avec votre en-tête', 'Rappels et relances', 'Facturation avec QR-facture', 'Données hébergées en Suisse', 'Assistance par e-mail')
     p.re(r'(</article>\s*</div>)(\s*<p class="note">Prix en francs suisses)',
-         r'\1<div class="commun-c"><h3>Toutes les fonctionnalités, dans chaque abonnement.</h3><ul class="inclus">'
+         r'\1<div class="commun-c"><h3>Toutes les fonctionnalités comprises dans chaque abonnement.</h3><ul class="inclus">'
          + ''.join('<li>' + coche.replace('\\', '\\\\') + '<span>' + x + '</span></li>' for x in commun) + r'</ul></div>\2', 'fin des cartes de tarif')
 
     # 11. Questions : titre à gauche, questions à droite, une seule réponse ouverte ; l'encadré de contact part dans le
     # bloc final (Xavier : « on regroupe les deux invitations au contact dans une seule section »).
-    p.un('<div class="tete"><h2>Vos questions, avant de commencer.</h2></div> <div class="faq-zone">', '<div class="faq-zone faq-c"><h2 class="faq-t">Vos questions, avant de commencer.</h2>')
+    p.un('<div class="tete"><h2>Vos questions, avant de commencer.</h2></div> <div class="faq-zone">', '<div class="faq-zone faq-c"><h2 class="faq-t">Vos questions.</h2>')
+    p.un("Dicta marche aussi sur l'ordinateur.", 'Dicta fonctionne aussi sur ordinateur.')
     p.re(r'<details class="q-f"', '<details class="q-f" name="faq"', 'questions', 8)
     p.re(r'<aside class="faq-appel">.*?</aside>', '', 'encadré de contact de la FAQ')
 
@@ -220,6 +233,9 @@ def metier(js):
     """metier.js réécrit le fil et les études par métier au chargement : les textes de la couche y entrent aussi."""
     for expr, neuf in (
             (r"finTexte\(\$\('\.gain-f', et\[0\]\), .*?\);", "finTexte($('.gain-f', et[0]), 'Votre offre prend forme.');"),
+            (r"finTexte\(\$\('\.quand', et\[0\]\), 'Mardi, 16 h 40, chez ' \+", "finTexte($('.quand', et[0]), 'Mardi à 16 h 40, chez ' +"),
+            (r"texte\(\$\('h3 \+ p', et\[0\]\), w\.Groupe \+ ', comme à un collègue\.'\);", "texte($('h3 + p', et[0]), 'Comme à un collègue, ' + w.groupe + '.');"),
+            (r"finTexte\(\$\('\.quand', et\[1\]\), 'Mardi, 16 h 45, ' \+ w\.vehicule\);", "finTexte($('.quand', et[1]), 'Mardi à 16 h 45, ' + w.vehicule);"),
             (r"texte\(\$\('h3 \+ p', et\[2\]\), .*?\);", "texte($('h3 + p', et[2]), 'Dicta vous rappelle les offres en attente et prépare votre message de relance.');"),
             (r"texte\(\$\('h3 \+ p', et\[3\]\), .*?\);", "texte($('h3 + p', et[3]), m.client + ' accepte. Vous créez votre facture directement depuis l\\'offre.');"),
             # La bande, le menu et le pied de page disent « Comment ça marche » (Xavier, 2026-12-04 : « la navigation, elle

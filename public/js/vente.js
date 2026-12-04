@@ -263,6 +263,17 @@
     });
   }
 
+  // Le logo remonte en haut de la page et referme le menu (Xavier, 2026-12-04 : « elle clique sur Dicta, boum, elle est
+  // remontée tout en haut »).
+  var logo = d.querySelector('.logo-lien');
+  if (logo) {
+    logo.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      if (menu && burger) { menu.hidden = true; burger.setAttribute('aria-expanded', 'false'); }
+      scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+  }
+
   var fen = d.getElementById('video-d'), video = d.getElementById('video-dicta');
   if (fen && video && fen.showModal) {
     d.querySelectorAll('[data-video-ouvrir]').forEach(function (b) {

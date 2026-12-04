@@ -167,10 +167,10 @@
       texte($('.chapo', fil), 'Mardi après-midi, chez ' + m.client + ', à ' + m.lieu + '. Suivez son offre.');
       var et = $$('.etape-f', fil);
       if (et.length === 4) {
-        finTexte($('.quand', et[0]), 'Mardi, 16 h 40, chez ' + (elle(m) ? 'la cliente' : 'le client'));
+        finTexte($('.quand', et[0]), 'Mardi à 16 h 40, chez ' + (elle(m) ? 'la cliente' : 'le client'));
         texte($('h3', et[0]), w.visite);
-        texte($('h3 + p', et[0]), w.Groupe + ', comme à un collègue.');
-        finTexte($('.quand', et[1]), 'Mardi, 16 h 45, ' + w.vehicule);
+        texte($('h3 + p', et[0]), 'Comme à un collègue, ' + w.groupe + '.');
+        finTexte($('.quand', et[1]), 'Mardi à 16 h 45, ' + w.vehicule);
         // Fil refait sur les images de Xavier (2026-12-02) : ses phrases des étapes 2 à 4 valent pour tous les
         // métiers ; seuls le client, la phrase dictée et le montant suivent le métier. Les études ont quitté le fil.
         texte($('.dictee-f-cite', et[0]), '« ' + x.phr[0][0] + ' »');
