@@ -41,7 +41,7 @@ final class PageVenteTest extends TestCase
             self::assertMatchesRegularExpression('#<script src="/js/' . preg_quote($script, '#') . '\?v=[0-9a-f]+"></script>#', $page, $script);
         }
         self::assertMatchesRegularExpression('#<link rel="stylesheet" href="/css/vente.css\?v=[0-9a-f]+">#', $page);
-        foreach (['id="video"', 'id="fil"', 'id="clients"', 'id="gain"', 'id="tarifs"', 'id="questions"', 'id="appel"', 'id="mt-pilule"'] as $section) {
+        foreach (['id="fil"', 'id="clients"', 'id="gain"', 'id="tarifs"', 'id="questions"', 'id="appel"', 'id="mt-pilule"'] as $section) {
             self::assertStringContainsString($section, $page, $section);
         }
         // Les emplacements des messages que l'essai réel remplit.
@@ -131,8 +131,11 @@ final class PageVenteTest extends TestCase
         $page = $this->page();
         // Xavier, 2026-12-04 : la vidéo en une ligne, les études dans le fil, le contact en un seul bloc, sans « Ce que
         // Dicta fait pour vous » ni « Touchez un modèle ou une couleur ».
-        self::assertStringContainsString('class="video-ligne" data-video-ouvrir', $page);
-        self::assertStringContainsString('<dialog class="video-d" id="video-d"', $page);
+        // Xavier, 2026-12-04 au soir : la vidéo est cachée tant que la définitive manque. Elle reste dans le gabarit en
+        // commentaire Twig (integrer.py, cacher_video) : rien d'elle n'arrive au navigateur.
+        foreach (['id="video"', 'video-ligne', 'video-lien', 'data-video-ouvrir', 'id="video-d"', '.mp4', 'Vidéo cachée', '{#'] as $cache) {
+            self::assertStringNotContainsString($cache, $page, $cache);
+        }
         self::assertMatchesRegularExpression('#<section id="fil".*?<div id="clients" class="clients-c">.*?</section>#s', $page, 'Les études sont dans la section du fil.');
         self::assertStringNotContainsString('<section id="clients"', $page);
         self::assertStringContainsString("disent qu'un artisan les a laissés sans nouvelles.", $page);
@@ -198,7 +201,8 @@ final class PageVenteTest extends TestCase
         $public = dirname(__DIR__, 2) . '/public';
         $page = $this->page();
         preg_match_all('#"(/(?:img/vente|video)/[^"?]+)"#', $page, $cites);
-        self::assertNotEmpty($cites[1]);
+        // Vidéo cachée (Xavier, 2026-12-04) : son affiche était le seul fichier cité en dur, la liste est vide tant
+        // qu'elle l'est. La boucle garde tout fichier que la page citera de nouveau.
         foreach (array_unique($cites[1]) as $chemin) {
             self::assertFileExists($public . $chemin);
         }

@@ -107,6 +107,22 @@ def typo_twig(t):
     return re.sub(r'\x00(\d+)\x00', lambda m: gardes[int(m.group(1))], t)
 
 
+# Xavier, 2026-12-04 : la vidéo est cachée tant que la définitive manque (voix de synthèse provisoire). Le lien du haut
+# de page et la section restent dans le gabarit, en commentaire Twig, hors des blocs verbatim où un commentaire serait
+# rendu tel quel. Pour la remontrer : retirer l'appel dans gabarit(), relancer ce script, rétablir les contrôles de
+# tests/Http/PageVenteTest.php et retirer public/video de outils/exclus-production.txt.
+def cacher_video(t):
+    for motif, quoi in ((r'<p class="ou-appel"><a class="video-lien".*?</a></p>', 'lien de la vidéo'),
+                        (r'<section id="video".*?</section>', 'section de la vidéo')):
+        trouves = re.findall(motif, t, flags=re.S)
+        if len(trouves) != 1:
+            refus('%s trouvé %d fois (attendu 1).' % (quoi, len(trouves)))
+        if '#}' in trouves[0] or '{%' in trouves[0] or '{{' in trouves[0]:
+            refus('%s : du Twig dans le bloc à cacher.' % quoi)
+        t = t.replace(trouves[0], '{% endverbatim %}{# Vidéo cachée (Xavier, 2026-12-04) : ' + trouves[0] + ' #}{% verbatim %}')
+    return t
+
+
 def gabarit():
     compte = {'temoignage': 0, 'notes': 0, 'scripts': 0}
     b = generer.blocs()
@@ -191,6 +207,7 @@ def gabarit():
     t = typo_twig(t)
     # La maquette validée par Xavier le 04.12 (MAQUETTE-chat.html) : textes et blocs de la page, la dictée inchangée.
     t = couche_chat.appliquer(t)
+    t = cacher_video(t)
     # Hors des constructions Twig : ni script ni style en ligne dans ce que le navigateur reçoit.
     nu = re.sub(r'\{#.*?#\}', '', t, flags=re.S)
     if re.search(r'<script(?![^>]*\ssrc=)', nu) or re.search(r'<[^>]+\sstyle\s*=', nu) or '<style' in nu:
