@@ -24,7 +24,8 @@ use Symfony\Component\HttpFoundation\Response;
  * Une ligne d'offre et le catalogue (décision D6 de Xavier, maquette 24, 2026-11-15).
  *
  * - « Créer le produit » : une ligne hors catalogue devient un produit (désignation, unité, prix de la ligne, catégorie
- *   « Divers »), et la ligne s'y rattache. Un toucher.
+ *   « Divers »), et la ligne s'y rattache. Un toucher. Depuis la fiche, la ligne prend le nom, l'unité et le prix que
+ *   l'artisan y a écrits, et n'est plus « à vérifier » (2026-12-04).
  * - « Rattacher à un produit » : la ligne devient ce produit (désignation, unité, prix du catalogue, comme l'extraction
  *   le fait), sa quantité reste. Si la ligne était hors catalogue, le nom que l'IA lui avait donné devient un synonyme du
  *   produit : la prochaine dictée le reconnaîtra. Une ligne déjà au catalogue peut changer de produit (l'IA s'est
@@ -67,6 +68,12 @@ final class LigneCatalogueControleur
         }
         $id = $this->c->produits($this->portee($requete))->creer($produit);
         $offres = $this->offres($requete);
+        // Xavier, 2026-12-04 (« Travers teints » corrigé en « Travertins » sur la fiche, resté faux sur l'offre) : la ligne
+        // devient le produit qu'elle vient de créer, comme « Rattacher » le fait. Le nom et l'unité de la fiche s'écrivent
+        // sur l'offre, et la ligne n'est plus « à vérifier » : la ranger au catalogue, c'est la valider. Un prix laissé
+        // vide sur la fiche ne vide pas celui de la ligne.
+        $offres->corrigerLigne($offre['id'], $l['id'], $produit['designation'], $l['quantite_milliemes'], $produit['unite'],
+            $produit['prix_centimes'] === 0 ? $l['prix_centimes'] : $produit['prix_centimes']);
         $offres->rattacherProduit($offre['id'], $l['id'], $id);
         $offres->marquerModifiee($offre['id'], $this->c->horloge()->now());
         Flash::dire($requete, 'info', Flash::cite($produit['designation']) . ' ajouté au catalogue');

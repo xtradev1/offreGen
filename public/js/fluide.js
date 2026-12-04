@@ -671,12 +671,15 @@ const fluide = (() => {
    * l'écran derrière se posent. Résout « pose » (fermer la fenêtre), « attente » (pas de réseau : le geste attend) ou
    * {html, code} (refus à montrer dans la fenêtre). `page` : l'écran derrière, quand l'action mène ailleurs (« + Ligne »).
    */
+  // « Créer et ranger » et « Rattacher » changent le catalogue : la liste du champ d'ajout du PC (_ajout_pc) se refait
+  // avec les lignes. Xavier, 2026-12-04 : un produit créé depuis l'offre ne s'y proposait qu'après un rechargement.
+  const changeLeCatalogue = (form) => /\/lignes\/\d+\/(produit|rattacher)$/.test(new URL(form.action, window.location.href).pathname);
   const fenetre = (form, bouton, page = null, ids = null, extra = {}) => new Promise((ok) => {
     envoyer(form, {
       ...extra,
       bouton,
       page,
-      morceaux: ids || liste(ecran() && ecran().dataset.fenetre),
+      morceaux: [...(ids || liste(ecran() && ecran().dataset.fenetre)), ...(changeLeCatalogue(form) ? ['ajout-pc-liste'] : [])],
       apres: (r) => ok({ etat: 'pose', reponse: r }),
       aller: (adresse) => ok({ etat: 'aller', adresse }),
       attente: () => ok({ etat: 'attente' }),

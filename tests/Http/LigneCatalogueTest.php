@@ -85,11 +85,58 @@ final class LigneCatalogueTest extends TestCase
         self::assertSame($avant, BaseDeTest::compter('produit', "artisan_id = {$this->jeu->a}"));
     }
 
+    public function testLaFicheCorrigeAussiLaLigneDeLOffreEtLaValide(): void
+    {
+        // Xavier, 2026-12-04, en production : « Travers teints » corrigé en « Travertins » sur la fiche. Le catalogue
+        // prenait le bon nom, l'offre gardait le faux, et la ligne restait « à vérifier ».
+        BaseDeTest::pdo()->exec("UPDATE ligne SET a_verifier = 1 WHERE id = {$this->libre}");
+        self::assertStringContainsString("{$this->offre}/lignes/{$this->libre}/juste", $this->page($this->offre));
+        $r = $this->a->post("{$this->offre}/lignes/{$this->libre}/produit", ['designation' => 'Crépi du soubassement, deux couches', 'unite' => 'm',
+            'prix' => '45', 'categorie' => '', 'nouvelle_categorie' => 'Façades']);
+        self::assertSame(303, $r->getStatusCode(), (string) $r->getContent());
+        $p = BaseDeTest::ligne("SELECT * FROM produit WHERE artisan_id = {$this->jeu->a} AND designation = 'Crépi du soubassement, deux couches'");
+        $l = $this->ligneEnBase();
+        self::assertSame(['Crépi du soubassement, deux couches', 'm', 4500, 18000, 0, (int) $p['id']],
+            [$l['designation'], $l['unite'], (int) $l['prix_centimes'], (int) $l['quantite_milliemes'], (int) $l['a_verifier'], (int) $l['produit_id']]);
+        $page = $this->page($this->offre);
+        self::assertStringContainsString('Crépi du soubassement, deux couches', $page);
+        self::assertStringNotContainsString('Crépi de soubassement', $page, 'L\'ancien nom a quitté l\'offre.');
+        self::assertStringNotContainsString("{$this->offre}/lignes/{$this->libre}/juste", $page, 'Plus de « C\'est juste » sur une ligne rangée.');
+    }
+
+    public function testLaListeDuChampDAjoutRevientAvecLeProduitCree(): void
+    {
+        // Xavier, 2026-12-04, en production : un produit créé depuis l'offre ne se proposait à l'ajout d'une ligne
+        // qu'après un rechargement. fluide.js demande le morceau « ajout-pc-liste » avec l'envoi de la fiche.
+        self::assertStringNotContainsString('Travertin', $this->page($this->offre));
+        $this->page("{$this->offre}/lignes/{$this->libre}/catalogue");
+        $r = $this->a->post("{$this->offre}/lignes/{$this->libre}/produit", ['designation' => 'Travertin, pose', 'unite' => 'm²', 'prix' => '90',
+            'categorie' => '', 'nouvelle_categorie' => 'Sols'], entetes: ['X-Morceaux' => 'lignes ajout-pc-liste', 'X-Morceaux-Ici' => $this->offre]);
+        self::assertSame(200, $r->getStatusCode(), (string) $r->getContent());
+        $corps = (string) $r->getContent();
+        self::assertStringNotContainsString('<html', $corps);
+        self::assertMatchesRegularExpression('#<ul id="ajout-pc-liste"[^>]*>.*<li role="option" data-id="\d+" data-texte="[^"]*travertin[^"]*" hidden(="")?><span>Travertin, pose</span>#s', $corps);
+        self::assertStringContainsString('id="lignes"', $corps);
+    }
+
+    public function testUnPrixLaisseVideSurLaFicheNeVidePasCeluiDeLaLigne(): void
+    {
+        $this->page("{$this->offre}/lignes/{$this->libre}/catalogue");
+        $r = $this->a->post("{$this->offre}/lignes/{$this->libre}/produit", ['designation' => 'Crépi de soubassement', 'unite' => 'm²',
+            'prix' => '', 'categorie' => '', 'nouvelle_categorie' => 'Façades']);
+        self::assertSame(303, $r->getStatusCode(), (string) $r->getContent());
+        $p = BaseDeTest::ligne("SELECT * FROM produit WHERE artisan_id = {$this->jeu->a} AND designation = 'Crépi de soubassement'");
+        self::assertSame(0, (int) $p['prix_centimes']);
+        self::assertSame(3800, (int) $this->ligneEnBase()['prix_centimes']);
+    }
+
     public function testCreerLeProduitRangeLaLigneAuCatalogueEnUnToucher(): void
     {
         $this->page($this->offre);
+        BaseDeTest::pdo()->exec("UPDATE ligne SET a_verifier = 1 WHERE id = {$this->libre}");
         $r = $this->a->post("{$this->offre}/lignes/{$this->libre}/produit", []);
         self::assertSame(303, $r->getStatusCode());
+        self::assertSame(0, (int) $this->ligneEnBase()['a_verifier'], 'Ranger au catalogue valide la ligne.');
         $p = BaseDeTest::ligne("SELECT * FROM produit WHERE artisan_id = {$this->jeu->a} AND designation = 'Crépi de soubassement'");
         self::assertSame(['m²', 3800], [$p['unite'], (int) $p['prix_centimes']]);
         self::assertSame((int) $p['id'], (int) $this->ligneEnBase()['produit_id']);
