@@ -1,0 +1,7 @@
+# Recettes attendues (Xavier, 2026-12-05).
+# Tant que ce fichier porte une ligne, outils/deployer-production.sh refuse le commit qui le contient.
+#
+# Un travail arrive sur la branche commune après la recette de Xavier, donc ce fichier reste vide. S'il faut
+# quand même y poser un travail avant sa recette, la session ajoute ici une ligne dans le même commit :
+#   <chantier> : <ce que Xavier doit recetter>, <date>
+# La ligne se retire dans un commit qui cite les mots de Xavier.
