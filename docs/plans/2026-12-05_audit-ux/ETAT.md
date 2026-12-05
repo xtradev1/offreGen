@@ -4,9 +4,9 @@ Chantier ouvert le 2026-12-05. Branche `audit-ux`, copie de travail `~/offreGen-
 
 ## Où on en est
 
-- Lot 1 codé en entier (lots 0 à J du plan) sur la branche `audit-ux`, le 05.12 : suite complète verte, analyse propre, recette locale jouée dans un navigateur. Aucun déploiement : accord de Xavier attendu pour le test.
+- Lot 1 codé en entier (lots 0 à J du plan) sur la branche `audit-ux`, le 05.12 : suite complète verte, analyse propre, recette locale jouée dans un navigateur. Déployé sur le test le 05.12 (`9f8a4ac`, sonde verte) : recette de Xavier attendue.
 - Lots 2 et 3 de la SPEC : ni plan ni code.
-- `RECETTE.md` : cinq parcours pour Xavier, à jouer sur le test. Le compte de recette se crée au déploiement.
+- `RECETTE.md` : cinq parcours pour Xavier, à jouer sur le test. Compte de recette du test : `audit-versions@exemple.ch`.
 - Recette locale : base `offregen_auditux_vue`, compte `recette-audit@exemple.ch` (mot de passe dans `~/.offregen-auditux-compte`, WSL), serveur `DB_NOM=offregen_auditux_vue PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8111 -t public public/index.php`. Suite : base `offregen_auditux_test` (`.env.test.local`). Les deux bases se suppriment à la clôture du chantier.
 - Non vérifié : un vrai iPhone (partage réel), Safari.
 
@@ -80,3 +80,5 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-05 : accord de Xavier sur le plan, lots 0 à J. Lot 0 : les factures émises gardent leur PDF en base, les versions suivent ce modèle.
 - 2026-12-05 : lots A à D commités (`78b1b1f`), lots E à I (`1502485`), puis recette locale, `RECETTE.md` et relecture indépendante.
 - 2026-12-05 : relecture indépendante (un agent Opus) : rien en sécurité, cinq défauts de justesse, tous vérifiés ; quatre corrigés, le cinquième en partie (`REVUE.md`). Phase 7 : une lentille au lieu des trois du profil, revue lourde non faite.
+- 2026-12-05 : accord de Xavier (« oui, déploie sur le test »). Branche commune reprise dans `audit-ux` (`9f8a4ac`), poussée, déployée sur le test : suite du script verte, migration jouée, `SONDE VERTE`, `/sante` : commit `9f8a4ac`, base et migrations « ok ». Le test portait `1330a7a`, base de la branche : aucun travail d'une autre branche retiré.
+- 2026-12-05 : compte de recette `audit-versions@exemple.ch` créé sur le test par `bin/creer-compte --demo --metier=peintre` (SSH), entreprise remplie et accueil passé par l'interface ; offres d'exemple 270 et 271. Contrôle sur le test, session unique : aperçu de l'offre 271 avec « Partager le PDF », envoi permis, aucune erreur JavaScript ni réponse 500. Recette de Xavier attendue (`RECETTE.md`).
