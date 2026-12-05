@@ -63,10 +63,15 @@ final class DepotSuiviOffres
             'rappel_reporte_au = :j', ['j' => $jour], envoyee: true);
     }
 
-    /** Acceptée : le gain « après une relance » se lit au moment de l'acceptation (W8). */
-    public function accepter(int $offreId, \DateTimeImmutable $quand): bool
+    /**
+     * Acceptée : le gain « après une relance » se lit au moment de l'acceptation (W8). L'historique garde la version
+     * acceptée (chantier 2026-12-05_audit-ux) : sa référence et son montant.
+     *
+     * @param array{reference: string, total: int}|null $version
+     */
+    public function accepter(int $offreId, \DateTimeImmutable $quand, ?array $version = null): bool
     {
-        return $this->geste($offreId, self::ACCEPTEE, $quand, null,
+        return $this->geste($offreId, self::ACCEPTEE, $quand, $version === null ? null : ['version' => $version],
             'acceptee_le = :q, acceptee_apres_relance = IF(envoyee_le IS NOT NULL AND relances_depuis_envoi > 0, 1, 0), refusee_le = NULL, refus_motif = NULL, classee_le = NULL',
             ['q' => Dates::versBase($quand)]);
     }

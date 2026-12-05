@@ -19,6 +19,7 @@ use OffreGen\Http\Flash;
 use OffreGen\Http\PageIntrouvable;
 use OffreGen\Http\Parametres;
 use OffreGen\Offre\Chantier;
+use OffreGen\Offre\Contenu;
 use OffreGen\Offre\Piece;
 use OffreGen\Offre\Offerte;
 use OffreGen\Offre\Options;
@@ -140,7 +141,8 @@ final class OffreControleur
         $differe = VersionsOffre::differe($this->c, $portee, $offre, $this->c->offres($portee)->lignes($offre['id']));
         $derniere = $this->c->versions($portee)->derniere($offre['id']);
         $modifiee = $differe ?? ($offre['envoyee_le'] !== null && $offre['modifiee_le'] !== null && $offre['modifiee_le'] > $offre['envoyee_le']);
-        $aMarquer = $derniere !== null && $differe === false && $derniere['envoyee_le'] === null && $offre['acceptee_le'] === null;
+        $aMarquer = $derniere !== null && $differe === false && $derniere['envoyee_le'] === null && $derniere['sortie'] !== DepotVersions::ACCEPTATION
+            && $offre['acceptee_le'] === null;
         return new Response($this->c->twig()->render('apercu_pdf.html.twig', [
             'pdfjs' => self::PDFJS,
             'titre' => 'Offre ' . $offre['numero'],
@@ -359,7 +361,7 @@ final class OffreControleur
      * Tout ce que montrent l'écran de l'offre et son document.
      *
      * @param array<string, string> $parametres
-     * @return array{activite: Activite, mots: array<string, string>, m: Marque, logo_src: string|null, offre: Offre, chantier: Chantier, groupes: list<array{nom: string, lignes: list<array{l: Ligne, total: int}>, total: int}>, totaux: array{lignes: list<int>, ht: int, tva: int, arrondi: int, ttc: int, par_taux: list<array{taux: int, ht: int, tva: int}>}, tva: int, r: \OffreGen\Compte\Reglages, valable_jusqu_au: string, manque: int, doute: int}
+     * @return array{activite: Activite, mots: array<string, string>, m: Marque, logo_src: string|null, offre: Offre, chantier: Chantier, groupes: list<array{nom: string, lignes: list<array{l: Ligne, total: int}>, total: int}>, totaux: array{lignes: list<int>, ht: int, tva: int, arrondi: int, ttc: int, par_taux: list<array{taux: int, ht: int, tva: int}>}, tva: int, r: \OffreGen\Compte\Reglages, valable_jusqu_au: string, mise_a_jour: string|null, manque: int, doute: int}
      */
     private function donnees(Request $requete, array $parametres): array
     {
@@ -373,7 +375,7 @@ final class OffreControleur
      *
      * @param Offre $offre
      * @param list<Ligne> $lignes
-     * @return array{activite: Activite, mots: array<string, string>, m: Marque, logo_src: string|null, offre: Offre, chantier: Chantier, groupes: list<array{nom: string, lignes: list<array{l: Ligne, total: int}>, total: int}>, totaux: array{lignes: list<int>, ht: int, tva: int, arrondi: int, ttc: int, par_taux: list<array{taux: int, ht: int, tva: int}>}, tva: int, r: \OffreGen\Compte\Reglages, valable_jusqu_au: string, manque: int, doute: int}
+     * @return array{activite: Activite, mots: array<string, string>, m: Marque, logo_src: string|null, offre: Offre, chantier: Chantier, groupes: list<array{nom: string, lignes: list<array{l: Ligne, total: int}>, total: int}>, totaux: array{lignes: list<int>, ht: int, tva: int, arrondi: int, ttc: int, par_taux: list<array{taux: int, ht: int, tva: int}>}, tva: int, r: \OffreGen\Compte\Reglages, valable_jusqu_au: string, mise_a_jour: string|null, manque: int, doute: int}
      */
     public function vueDocument(Portee $portee, array $offre, array $lignes, Marque $m): array
     {
@@ -398,6 +400,11 @@ final class OffreControleur
             'tva' => $r->tvaPourDixMille,
             'r' => $r,
             'valable_jusqu_au' => $valable,
+            // Le PDF d'une offre déjà sortie et changée depuis dit qu'il remplace le précédent (chantier 2026-12-05_audit-ux,
+            // SPEC, point 6) : le client qui a deux PDF du même numéro sait lequel vaut.
+            'mise_a_jour' => ($offre['version_empreinte'] ?? null) !== null
+                && Contenu::empreinte(Contenu::de($offre, $lignes, $r->tvaPourDixMille, $r->arrondiCinqCentimes)) !== $offre['version_empreinte']
+                ? \DateTimeImmutable::createFromInterface($this->c->horloge()->now())->setTimezone(new \DateTimeZone('Europe/Zurich'))->format('d.m.Y') : null,
             'manque' => count(array_filter($lignes, static fn (array $l): bool => Offerte::prixManquant($l))),
             'doute' => count(array_filter($lignes, static fn (array $l): bool => !Offerte::prixManquant($l) && $l['a_verifier'] === 1)),
         ];

@@ -65,9 +65,27 @@
     {% endif %}
   </div>
 
-  {% if historique is not empty %}
-    <h2 class="suivi-h">Historique</h2>
-    <ol class="historique">{% for h in historique %}<li><span>{{ h.texte }}</span><time>{{ h.date }}</time></li>{% endfor %}</ol>
+  {# Chantier 2026-12-05_audit-ux (SPEC, point 19) : ce qui touche aux versions vit ici, fermé par défaut. L'artisan qui
+     ne l'ouvre jamais n'a rien à comprendre ; celui qui en a besoin y trouve chaque PDF sorti. #}
+  {% if versions is not empty or historique is not empty %}
+    {% set gardees = versions|filter(v => v.reference is not null)|length %}
+    <details class="suivi-avance" id="options-avancees">
+      <summary><span>Options avancées<small>{% if gardees > 0 %}{{ gardees }} version{{ gardees > 1 ? 's' }}, anciens PDF, historique{% else %}Historique{% endif %}</small></span></summary>
+      {% if versions is not empty %}
+        <h2 class="suivi-h">Versions</h2>
+        {% for v in versions %}
+          <div class="version">
+            <span><b>{{ v.nom }}</b><small>{% if v.reference is not null %}Réf. {{ v.reference }} · {% endif %}{% if v.total is not null %}{{ v.total|chf }}{% if v.ecart is not null %} ({{ v.ecart >= 0 ? '+' : '−' }} {{ v.ecart|abs|chf }}){% endif %} · {% endif %}{{ v.etat }}</small></span>
+            {% if v.compare %}<a class="btn" href="/offres/{{ id }}/versions/{{ v.rang }}/ecarts" data-en-feuille>Ce qui a changé</a>{% endif %}
+            {% if v.pdf %}<a class="btn" href="{{ v.pdf }}">Voir le PDF</a>{% endif %}
+          </div>
+        {% endfor %}
+      {% endif %}
+      {% if historique is not empty %}
+        <h2 class="suivi-h">Historique</h2>
+        <ol class="historique">{% for h in historique %}<li><span>{{ h.texte }}</span><time>{{ h.date }}</time></li>{% endfor %}</ol>
+      {% endif %}
+    </details>
   {% endif %}
   {% if factures is not empty %}<p class="suivi-factures">{% for f in factures %}<a class="etiquette facture{% if f.statut == 'annulee' %} annulee{% endif %}" href="/factures/{{ f.id }}{{ f.statut != 'brouillon' ? '/apercu' }}">{{ f.numero ? 'Facture ' ~ f.numero : 'Brouillon de facture' }}</a>{% endfor %}</p>{% endif %}
 </section>

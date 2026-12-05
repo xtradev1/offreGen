@@ -99,10 +99,21 @@ final class ContenuTest extends TestCase
         self::assertSame($depart, Contenu::empreinte(Contenu::de($offre, $lignes, 810, true)));
     }
 
+    public function testLEmpreinteNeTientPasAuxIdentifiantsDesLignes(): void
+    {
+        $lignes = self::lignes();
+        $lignes[1] = ['nature' => 'variante', 'remplace_id' => 1] + $lignes[1];
+        $depart = Contenu::empreinte(Contenu::de(self::offre(), $lignes, 810, true));
+        // Les mêmes lignes recréées (une ancienne version reprise) : d'autres identifiants, la variante suit sa ligne.
+        $recreees = [['id' => 41] + $lignes[0], ['id' => 42, 'remplace_id' => 41] + $lignes[1]];
+        self::assertSame($depart, Contenu::empreinte(Contenu::de(self::offre(), $recreees, 810, true)));
+        self::assertSame(0, Contenu::de(self::offre(), $recreees, 810, true)['lignes'][1]['remplace']);
+    }
+
     public function testLaRepriseGardeLeProduitEtLeRang(): void
     {
         $contenu = Contenu::de(self::offre(), self::lignes(), 810, true);
-        self::assertSame(['rang' => 2, 'produit_id' => 12, 'tva_ligne' => null, 'categorie' => 'Peinture'], $contenu['lignes'][1]['_']);
+        self::assertSame(['id' => 2, 'rang' => 2, 'produit_id' => 12, 'tva_ligne' => null, 'categorie' => 'Peinture'], $contenu['lignes'][1]['_']);
         self::assertSame(4, $contenu['_']['client_id']);
     }
 }

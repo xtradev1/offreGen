@@ -6,6 +6,7 @@ namespace OffreGen\Http;
 
 use OffreGen\Compte\Reglages;
 use OffreGen\Donnees\DepotOffres;
+use OffreGen\Donnees\DepotVersions;
 use OffreGen\Donnees\Portee;
 use OffreGen\Http\Controleur\OffreControleur;
 use OffreGen\Offre\Contenu;
@@ -65,6 +66,21 @@ final class VersionsOffre
             static fn (): string => OffreControleur::rendrePdf($c, $d));
         return $c->versions($portee)->ajouter($offre['id'], $sortie, $empreinte, $contenu, $d['totaux']['ttc'], $d['r']->tvaPourDixMille,
             $d['r']->arrondiCinqCentimes, $pdf, $quand);
+    }
+
+    /**
+     * « Acceptée » porte sur l'offre telle qu'elle est à cet instant, envoyée ou non (Xavier, 2026-12-05 : « les gens
+     * peuvent discuter et valider au téléphone ») : sans rien demander, Dicta garde la copie de ce qui est accepté, puis
+     * note l'acceptation avec sa référence et son montant.
+     *
+     * @param Offre $offre
+     */
+    public static function accepter(Conteneur $c, Portee $portee, array $offre, \DateTimeImmutable $quand): bool
+    {
+        self::sortir($c, $portee, $offre, DepotVersions::ACCEPTATION, $quand);
+        $v = $c->versions($portee)->derniere($offre['id']);
+        return $c->suiviOffres($portee)->accepter($offre['id'], $quand,
+            $v === null ? null : ['reference' => self::reference($offre['numero'], $v['rang']), 'total' => $v['total_ttc']]);
     }
 
     /** La référence d'une version, pour « Options avancées » et le nom du fichier : 12, 12-B, 12-C. */

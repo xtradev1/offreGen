@@ -47,6 +47,8 @@ final class IsolationRoutesTest extends TestCase
             // Un PDF sorti et gardé, pour les routes des versions (chantier 2026-12-05_audit-ux).
             (new DepotVersions($this->jeu->base, new Portee($nom === 'a' ? $this->jeu->a : $this->jeu->b)))->ajouter($this->jeu->offre[$nom], DepotVersions::PARTAGE,
                 str_repeat($nom, 16), [], 100, 0, true, "%PDF-version-$nom", $this->jeu->maintenant);
+            (new DepotVersions($this->jeu->base, new Portee($nom === 'a' ? $this->jeu->a : $this->jeu->b)))->ajouter($this->jeu->offre[$nom], DepotVersions::PARTAGE,
+                str_repeat($nom === 'a' ? 'c' : 'd', 16), [], 200, 0, true, "%PDF-version-2-$nom", $this->jeu->maintenant);
             // Un rabais, pour les routes qui le désignent par sa place (chantier 2026-11-21_lignes-conditions).
             BaseDeTest::pdo()->exec("UPDATE offre SET rabais = '[{\"libelle\":\"Rabais\",\"pour_dix_mille\":500,\"centimes\":null}]' WHERE id = {$this->jeu->offre[$nom]}");
             // Un brouillon de facture par artisan, avec la ligne de son offre (sous-chantier 18).
@@ -106,8 +108,10 @@ final class IsolationRoutesTest extends TestCase
             'offre_piece' => ['/offres/' . $this->jeu->offre['a'] . '/pieces?nom=Salon', '/offres/' . $this->jeu->offre['b'] . '/pieces?nom=Salon'],
             'offre_document' => ['/offres/' . $this->jeu->offre['a'] . '/document', '/offres/' . $this->jeu->offre['b'] . '/document'],
             'offre_pdf' => ['/offres/' . $this->jeu->offre['a'] . '/pdf', '/offres/' . $this->jeu->offre['b'] . '/pdf'],
-            'version_pdf' => ['/offres/' . $this->jeu->offre['a'] . '/versions/1/pdf', '/offres/' . $this->jeu->offre['b'] . '/versions/1/pdf'],
-            'version_pdf_de_b_sous_l_offre_de_a' => ['/offres/' . $this->jeu->offre['a'] . '/versions/1/pdf', '/offres/' . $this->jeu->offre['a'] . '/versions/2/pdf'],
+            'suivi_version_pdf' => ['/offres/' . $this->jeu->offre['a'] . '/versions/1/pdf', '/offres/' . $this->jeu->offre['b'] . '/versions/1/pdf'],
+            'suivi_version_pdf_d_un_rang_sans_version' => ['/offres/' . $this->jeu->offre['a'] . '/versions/1/pdf', '/offres/' . $this->jeu->offre['a'] . '/versions/9/pdf'],
+            'suivi_version_apercu' => ['/offres/' . $this->jeu->offre['a'] . '/versions/1/apercu', '/offres/' . $this->jeu->offre['b'] . '/versions/1/apercu'],
+            'suivi_version_ecarts' => ['/offres/' . $this->jeu->offre['a'] . '/versions/2/ecarts', '/offres/' . $this->jeu->offre['b'] . '/versions/2/ecarts'],
             'offre_ajout' => ['/offres/' . $this->jeu->offre['a'] . '/ajouter', '/offres/' . $this->jeu->offre['b'] . '/ajouter'],
             'offre_apercu' => ['/offres/' . $this->jeu->offre['a'] . '/apercu', '/offres/' . $this->jeu->offre['b'] . '/apercu'],
             'facture_apercu' => ['/factures/' . $this->factureEmise['a'] . '/apercu', '/factures/' . $this->factureEmise['b'] . '/apercu'],
@@ -176,6 +180,7 @@ final class IsolationRoutesTest extends TestCase
             'ligne_nom_catalogue' => [$this->cheminLigne('b', '/nom/catalogue'), ['choix' => 'oui']],
             'offre_envoyee' => ['/offres/' . $this->jeu->offre['b'] . '/envoyee', []],
             'offre_sortir' => ['/offres/' . $this->jeu->offre['b'] . '/versions', []],
+            'offre_version_reprendre' => ['/offres/' . $this->jeu->offre['b'] . '/versions/1/reprendre', []],
             'offre_relire_valider' => ['/offres/' . $this->jeu->offre['b'] . '/relire/' . $this->ligne['b'], ['quantite' => '99', 'prix' => '1']],
             'offre_relire_valider_ligne_de_b' => ['/offres/' . $this->jeu->offre['a'] . '/relire/' . $this->ligne['b'], ['quantite' => '99', 'prix' => '1']],
             'ligne_supprimer' => [$this->cheminLigne('b', '/supprimer'), []],

@@ -185,7 +185,12 @@ return static function (Conteneur $c): array {
         // Le partage du téléphone a réussi : l'offre est notée envoyée (décision D8, 2026-11-15).
         // Le PDF sorti sans partage (un PC) : gardé comme version, pas encore noté envoyé (chantier 2026-12-05_audit-ux).
         new Route('offre_sortir', '/offres/{id}/versions', ['POST'], static fn (Request $r, array $p): Response => (new OffreControleur($c))->sortir($r, $p), Route::ARTISAN),
-        new Route('version_pdf', '/offres/{id}/versions/{rang}/pdf', ['GET'], static fn (Request $r, array $p): Response => (new VersionControleur($c))->pdf($r, $p), Route::ARTISAN),
+        // Les versions gardées, sous « Options avancées » du suivi : en lecture, ouvertes sur une offre acceptée (préfixe
+        // « suivi_ ») ; « Reprendre » écrit dans l'offre et se verrouille avec elle.
+        new Route('suivi_version_pdf', '/offres/{id}/versions/{rang}/pdf', ['GET'], static fn (Request $r, array $p): Response => (new VersionControleur($c))->pdf($r, $p), Route::ARTISAN),
+        new Route('suivi_version_apercu', '/offres/{id}/versions/{rang}/apercu', ['GET'], static fn (Request $r, array $p): Response => (new VersionControleur($c))->apercu($r, $p), Route::ARTISAN),
+        new Route('suivi_version_ecarts', '/offres/{id}/versions/{rang}/ecarts', ['GET'], static fn (Request $r, array $p): Response => (new VersionControleur($c))->ecarts($r, $p), Route::ARTISAN),
+        new Route('offre_version_reprendre', '/offres/{id}/versions/{rang}/reprendre', ['POST'], static fn (Request $r, array $p): Response => (new VersionControleur($c))->reprendre($r, $p), Route::ARTISAN),
         new Route('offre_envoyee', '/offres/{id}/envoyee', ['POST'], static fn (Request $r, array $p): Response => (new OffreControleur($c))->envoyee($r, $p), Route::ARTISAN),
         // Une facture émise : son PDF dans l'application, et « Envoyer » (D7 A, D8).
         new Route('facture_apercu', '/factures/{id}/apercu', ['GET'], static fn (Request $r, array $p): Response => $facture()->apercu($r, $p), Route::ARTISAN),

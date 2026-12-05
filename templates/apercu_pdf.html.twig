@@ -75,6 +75,16 @@
      l'analyse des parcours, Xavier, 2026-11-26) ; pour modifier, le retour « Offre » de la barre du haut. Au téléphone, le
      bouton principal prend sa ligne (classe apres-envoi) : ses trois mots ne tiennent pas à côté de deux boutons. #}
   {% set icone_envoi %}<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>{% endset %}
+  {% if version ?? false %}
+  {# Une ancienne version, ouverte depuis les options avancées du suivi : le PDF tel qu'il est sorti, rien à envoyer. #}
+  <div class="actionbar avec-phrase" id="actions-apercu">
+    <p class="phrase">{{ version.nom }}, {{ version.etat }}. Ce PDF reste tel qu'il est sorti.</p>
+    <a class="btn grand" href="{{ version.telecharger }}">Télécharger</a>
+    {% if version.reprendre %}<form method="post" action="{{ version.reprendre }}"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <button class="btn grand" type="submit">Reprendre cette version</button></form>{% endif %}
+    <a class="btn primary grand" href="{{ version.retour }}">Retour à l'offre</a>
+  </div>
+  {% else %}
   {# Chantier 2026-12-05_audit-ux : le PDF sorti sans être noté envoyé propose « Marquer comme envoyée » ; le bouton
      principal dit ce qu'il fait, « Partager le PDF », ou « Télécharger le PDF » là où le navigateur ne partage pas de
      fichier (apercu-pdf.js change le libellé). #}
@@ -102,6 +112,7 @@
         {{ icone_envoi }}{% if facture ?? null %}Envoyer{% else %}<span data-libelle-partage>Partager le PDF</span>{% endif %}</a>
     {% endif %}
   </div>
+  {% endif %}
   {# Hors de la barre : remplacée en morceau, elle emporterait la fenêtre et ce qu'app.js y a branché. #}
   {% if facturer %}{% include '_feuille.html.twig' %}{% endif %}
   {% endif %}

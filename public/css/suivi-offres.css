@@ -90,3 +90,26 @@ details.trier > summary::-webkit-details-marker { display: none; }
 .chiffres dd span { font-size: 12px; color: var(--muted); }
 .chiffres .gain { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ok); padding: 11px 13px; }
 .chiffres .gain dd span { color: var(--ok); }
+
+/* Options avancées du suivi (chantier 2026-12-05_audit-ux) : les versions gardées d'une offre, fermées par défaut. */
+.suivi-avance { border-top: 1px solid var(--line); margin-top: 6px; }
+.suivi-avance summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; padding: 6px 2px; font-size: 15px; font-weight: 600; }
+.suivi-avance summary::-webkit-details-marker { display: none; }
+.suivi-avance summary::after { content: "›"; font-size: 20px; color: var(--muted); transition: transform .2s; }
+.suivi-avance[open] summary::after { transform: rotate(90deg); }
+.suivi-avance summary small, .version small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.suivi-avance summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.version { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.version > span { flex: 1 1 220px; min-width: 0; }
+.version .btn { flex: none; min-height: 48px; }
+/* « Ce qui a changé » : une carte par produit, l'ancienne valeur barrée, la nouvelle en gras, puis le total. */
+.ecarts-entre { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.ecart { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 4px 8px; align-items: center; margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: var(--chip); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ecart-nom { grid-column: 1 / -1; font-weight: 600; overflow-wrap: anywhere; }
+.ecart-quoi { color: var(--muted); font-size: 14px; }
+.ecart-avant { color: var(--muted); text-decoration: line-through; }
+.ecart > b:not(.ecart-nom) { font-size: 16px; text-align: right; overflow-wrap: anywhere; }
+.ecart-total { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 12px; padding: 12px; border-radius: 12px; background: var(--accent-soft); font-size: 15px; font-weight: 600; }
+.ecart-total small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.ecart-total > span:last-child { text-align: right; }
+.ecart-total b { font: 700 22px var(--titre); font-variant-numeric: tabular-nums; }

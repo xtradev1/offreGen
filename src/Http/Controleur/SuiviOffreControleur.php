@@ -6,11 +6,13 @@ namespace OffreGen\Http\Controleur;
 
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\DepotSuiviOffres;
+use OffreGen\Donnees\DepotVersions;
 use OffreGen\Donnees\Portee;
 use OffreGen\Http\VersionsOffre;
 use OffreGen\Http\Conflit;
 use OffreGen\Http\Conteneur;
 use OffreGen\Http\Flash;
+use OffreGen\Http\Formats;
 use OffreGen\Http\PageIntrouvable;
 use OffreGen\Http\Parametres;
 use OffreGen\Http\Route;
@@ -32,7 +34,7 @@ final class SuiviOffreControleur
     public const VERROU = "Offre acceptée, verrouillée\u{00A0}: remettez-la en attente pour la modifier.";
 
     /** Ce qu'un artisan peut faire d'une offre acceptée : la lire, l'envoyer, la facturer, la ranger, la suivre. */
-    private const PERMISES = ['offre', 'offre_document', 'offre_pdf', 'offre_apercu', 'offre_envoyee', 'offre_facturer', 'offre_facturer_apercu',
+    private const PERMISES = ['offre', 'offre_document', 'offre_pdf', 'offre_apercu', 'offre_envoyee', 'offre_sortir', 'offre_facturer', 'offre_facturer_apercu',
         'offre_facturer_creer', 'offre_archiver', 'offre_supprimer', 'offre_restaurer'];
 
     /** Les gestes que « Annuler » ou « Pas envoyée » défont, par leur adresse /offres/{id}/annuler/{genre}. */
@@ -109,7 +111,7 @@ final class SuiviOffreControleur
      * Et ce que Dicta garde de ses PDF sortis (chantier 2026-12-05_audit-ux) : la version que le client a en main, et le
      * PDF téléchargé qui attend d'être noté envoyé.
      *
-     * @return array{historique: list<array{texte: string, date: string}>, pas_envoyee: bool, envoi_bloque: bool, version_envoyee: array{date: string, total: int, rang: int}|null, a_marquer: string|null}
+     * @return array{historique: list<array{texte: string, date: string}>, pas_envoyee: bool, envoi_bloque: bool, version_envoyee: array{date: string, total: int, rang: int}|null, a_marquer: string|null, versions: list<array{rang: int, reference: string|null, nom: string, etat: string, total: int|null, ecart: int|null, compare: bool, pdf: string|null}>}
      */
     public static function panneau(Conteneur $c, Portee $portee, int $offreId): array
     {
@@ -119,13 +121,17 @@ final class SuiviOffreControleur
         $derniere = $versions->derniere($offreId);
         $offre = $c->offres($portee)->parId($offreId);
         // Téléchargé, pas noté envoyé, et inchangé depuis : il reste à le marquer.
-        $aMarquer = $derniere !== null && $derniere['envoyee_le'] === null && $offre !== null && $offre['acceptee_le'] === null
-            && VersionsOffre::differe($c, $portee, $offre, $c->offres($portee)->lignes($offreId)) === false;
+        $lignes = $c->offres($portee)->lignes($offreId);
+        $differe = $offre === null ? null : VersionsOffre::differe($c, $portee, $offre, $lignes);
+        $aMarquer = $derniere !== null && $derniere['envoyee_le'] === null && $derniere['sortie'] !== DepotVersions::ACCEPTATION && $offre !== null && $offre['acceptee_le'] === null
+            && $differe === false;
         return [
+            'versions' => $offre === null ? [] : VersionControleur::liste($c, $portee, $offre, $lignes, $differe),
             'version_envoyee' => $envoyee === null || $envoyee['envoyee_le'] === null ? null
                 : ['date' => SuiviOffre::date($envoyee['envoyee_le']), 'total' => $envoyee['total_ttc'], 'rang' => $envoyee['rang']],
             'a_marquer' => $aMarquer ? SuiviOffre::date($derniere['sortie_le']) : null,
-            'historique' => array_map(self::ligneHistorique(...), $suivi->historique($offreId)),
+            // Sous « Options avancées », l'historique n'a plus à tenir en cinq lignes.
+            'historique' => array_map(self::ligneHistorique(...), $suivi->historique($offreId, 30)),
             'pas_envoyee' => $suivi->dernierGesteEst($offreId, DepotSuiviOffres::ENVOI),
             'envoi_bloque' => OffreControleur::envoiBloquePour($c, $portee),
         ];
@@ -244,7 +250,7 @@ final class SuiviOffreControleur
         $quand = $this->maintenant();
         $reponse = $requete->request->getString('reponse');
         $fait = match ($reponse) {
-            'acceptee' => $suivi->accepter($offre['id'], $quand),
+            'acceptee' => VersionsOffre::accepter($this->c, $this->portee($requete), $offre, $quand),
             'refusee' => $suivi->refuser($offre['id'], $requete->request->getString('motif') ?: null, $quand),
             'classee' => $suivi->classer($offre['id'], $quand),
             'attente' => $suivi->remettreEnAttente($offre['id'], $quand),
@@ -353,7 +359,8 @@ final class SuiviOffreControleur
             DepotSuiviOffres::RELANCE_TELEPHONE => 'Relancée par téléphone',
             DepotSuiviOffres::APPEL_SANS_REPONSE => 'Appel sans réponse',
             DepotSuiviOffres::RAPPEL_REPORTE => 'Rappel reporté',
-            DepotSuiviOffres::ACCEPTEE => 'Acceptée',
+            DepotSuiviOffres::ACCEPTEE => 'Acceptée' . (is_array($e['detail']['version'] ?? null)
+                ? ', réf. ' . $e['detail']['version']['reference'] . ', ' . Formats::chf((int) $e['detail']['version']['total']) : ''),
             DepotSuiviOffres::REFUSEE => 'Refusée' . ($motif === null ? '' : ', ' . mb_strtolower($motif)),
             DepotSuiviOffres::CLASSEE => 'Classée sans réponse',
             DepotSuiviOffres::CLASSEE_SEULE => 'Classée sans réponse, 14 jours après la fin de validité',

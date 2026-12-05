@@ -11,10 +11,10 @@ namespace OffreGen\Offre;
  * N'en font pas partie : le modèle, le logo, les coordonnées de l'entreprise, la date du document, la catégorie que le
  * catalogue donne à une ligne. Changer de logo ne passe aucune offre « Modifications à envoyer ».
  *
- * Les clés « _ » portent ce qu'il faut pour reprendre une version (fiches, produit, rang) : elles n'entrent pas dans
- * l'empreinte.
+ * Les clés « _ » portent ce qu'il faut pour reprendre une version et retrouver une ligne (fiches, produit, rang,
+ * identifiant) : elles n'entrent pas dans l'empreinte.
  *
- * @phpstan-type LigneGardee array{id: int, designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, offerte: int, piece: string|null, nature: string, remplace_id: int|null, retenue: int, tva: int|null, _: array<string, mixed>}
+ * @phpstan-type LigneGardee array{designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, offerte: int, piece: string|null, nature: string, remplace: int|null, retenue: int, tva: int|null, _: array<string, mixed>}
  * @phpstan-type Garde array{titre: string, client: array{nom: string|null, adresse: string|null}, representant: array{nom: string|null, adresse: string|null, adressee: string}, chantier: array<string, string|null>, rabais: list<mixed>, conditions: mixed, texte_avant: string|null, texte_apres: string|null, tva: int, arrondi: bool, lignes: list<LigneGardee>, _: array<string, mixed>}
  */
 final class Contenu
@@ -32,10 +32,12 @@ final class Contenu
         foreach (self::CHANTIER as $c) {
             $chantier[$c] = self::texte($offre[$c] ?? null);
         }
+        // Une variante désigne la ligne qu'elle remplace par sa place dans l'offre : l'identifiant change quand une
+        // ancienne version est reprise, la place non.
+        $places = array_flip(array_map(static fn (array $l): int => (int) $l['id'], $lignes));
         $gardees = [];
         foreach ($lignes as $l) {
             $gardees[] = [
-                'id' => (int) $l['id'],
                 'designation' => (string) $l['designation'],
                 'quantite_milliemes' => (int) $l['quantite_milliemes'],
                 'unite' => (string) $l['unite'],
@@ -43,10 +45,11 @@ final class Contenu
                 'offerte' => (int) $l['offerte'],
                 'piece' => self::texte($l['piece'] ?? null),
                 'nature' => (string) ($l['nature'] ?? 'normale'),
-                'remplace_id' => isset($l['remplace_id']) ? (int) $l['remplace_id'] : null,
+                'remplace' => isset($l['remplace_id']) ? ($places[(int) $l['remplace_id']] ?? null) : null,
                 'retenue' => (int) ($l['retenue'] ?? 1),
                 'tva' => isset($l['tva_pour_dix_mille']) ? (int) $l['tva_pour_dix_mille'] : null,
                 '_' => [
+                    'id' => (int) $l['id'],
                     'rang' => (int) ($l['rang'] ?? 0),
                     'produit_id' => isset($l['produit_id']) ? (int) $l['produit_id'] : null,
                     'tva_ligne' => isset($l['tva_ligne']) ? (int) $l['tva_ligne'] : null,
