@@ -64,7 +64,7 @@ final class ApercuPdfTest extends TestCase
         self::assertSame(1, preg_match('#<div class="actionbar apres-envoi" id="actions-apercu">(.*?)</div>#s', $page, $m));
         $barre = $m[1] ?? '';
         self::assertStringContainsString('<a class="btn primary grand" href="/">Retour aux offres</a>', $barre);
-        self::assertMatchesRegularExpression("#<a class=\"btn grand\" href=\"{$this->offre}/pdf\" download=\"Offre-\d+\.pdf\" data-partager data-titre=\"[^\"]+\">.*Renvoyer</a>#s", $barre);
+        self::assertMatchesRegularExpression("#<a class=\"btn grand\" href=\"{$this->offre}/pdf\" download=\"Offre-\d+\.pdf\" data-partager data-titre=\"[^\"]+\">.*<span data-libelle-partage data-sans-partage=\"Télécharger\">Renvoyer</span></a>#s", $barre);
         self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}/facturer/accepter\" data-en-feuille>Facturer</a>", $barre);
         self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}\">Modifier</a>", $barre);
 

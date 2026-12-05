@@ -70,8 +70,13 @@ if (zone) {
     }
     sortie.submit();
   };
-  // Le bouton dit ce qu'il fait : ce navigateur partage-t-il un fichier PDF ? Sinon, il télécharge.
+  // Le bouton dit ce qu'il fait : ce navigateur partage-t-il un fichier PDF ? Sinon, il télécharge. Sur un PC, l'offre se
+  // télécharge toujours, même si le navigateur sait partager (Chrome et Edge sous Windows) : au bureau, l'artisan joint
+  // le PDF à son courriel (Xavier, 2026-12-05, prototype validé : « Télécharger le PDF », puis « Marquer comme envoyée »).
+  const pc = () => window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches;
+  const estUneOffre = () => !!document.querySelector('form[data-apres-telechargement]');
   const partageFichier = () => {
+    if (pc()) return false;
     try {
       return !!navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(1)], 'offre.pdf', { type: 'application/pdf' })] });
     } catch (erreur) {
@@ -81,7 +86,10 @@ if (zone) {
   const libeller = () => {
     if (partageFichier()) return;
     // Écrit une seule fois par bouton : l'observateur plus bas ne se réveille pas lui-même.
-    document.querySelectorAll('[data-libelle-partage]').forEach((l) => { if (l.textContent !== 'Télécharger le PDF') l.textContent = 'Télécharger le PDF'; });
+    document.querySelectorAll('[data-libelle-partage]').forEach((l) => {
+      const texte = l.dataset.sansPartage || 'Télécharger le PDF';
+      if (l.textContent !== texte) l.textContent = texte;
+    });
   };
   libeller();
   // La barre du bas revient en morceau après un geste : son libellé se refait.
@@ -123,7 +131,7 @@ if (zone) {
       window.fluide.messages.dire(nommer(attendent), true);
       return;
     }
-    if (!navigator.canShare) {
+    if (estUneOffre() ? !partageFichier() : !navigator.canShare) {
       // Le lien garde son effet (le PDF se télécharge) ; la version est gardée juste après.
       setTimeout(noterSortie, 0);
       return;

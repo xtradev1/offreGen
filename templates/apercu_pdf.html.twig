@@ -100,7 +100,7 @@
       {% if modifier %}<a class="btn grand" href="{{ modifier }}">Modifier</a>{% endif %}
       {% if facturer %}<a class="btn grand" href="{{ facturer }}" data-en-feuille>Facturer</a>{% endif %}
       <a class="btn grand" href="{{ pdf }}" download="{{ fichier }}" data-partager data-titre="{{ partage }}">
-        {{ icone_envoi }}Renvoyer</a>
+        {{ icone_envoi }}{% if facture ?? null %}Renvoyer{% else %}<span data-libelle-partage data-sans-partage="Télécharger">Renvoyer</span>{% endif %}</a>
       <a class="btn primary grand" href="/">Retour aux offres</a>
     {% else %}
       {% if facture ?? null %}<a class="btn grand pc-seul" href="{{ pdf }}" download="{{ fichier }}">Télécharger</a>{% endif %}

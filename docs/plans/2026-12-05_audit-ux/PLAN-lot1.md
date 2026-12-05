@@ -4,6 +4,8 @@
 
 Le mot « version » désigne ici un PDF d'offre sorti de Dicta et gardé. Il ne paraît à l'écran que dans « Options avancées ».
 
+> Écart au plan, décidé au lot 0 (05.12) : les PDF gardés vivent en base (`offre_version_pdf`), comme `facture_pdf`, et pas dans un dossier. `StockageVersions` et `VERSIONS_DOSSIER` n'existent pas ; `Versions` s'appelle `Http\VersionsOffre`. Détail : `ETAT.md`, « Décisions prises en codant ».
+
 ## Contrat technique
 
 ### Existant réutilisé (chemins vérifiés le 05.12, commit `1330a7a`)

@@ -76,7 +76,7 @@ final class VersionsSuiviTest extends TestCase
         self::assertMatchesRegularExpression('#<a class="ocard jaune" href="' . $this->offre . '">.*?<span class="p-bloc">Modifiée</span><span class="p-plat">Modifications à envoyer</span>#s', $this->page('/'));
         // Le suivi dit ce que le client a en main.
         $suivi = $this->page($this->offre . '/suivi');
-        self::assertMatchesRegularExpression('#Votre client a la version du \d\d\.\d\d\.\d{4}, CHF[^<]*250\.00\. Vos modifications ne partent pas toutes seules#u', $suivi);
+        self::assertMatchesRegularExpression('#Votre client a l(?:\'|&\#039;)offre du \d\d\.\d\d\.\d{4}.*?Montant de cette offre&nbsp;: CHF[^<]*250\.00\. Vos modifications ne partent pas toutes seules#su', $suivi);
 
         // Le prix remis : la date de modification a avancé, le contenu est le même, l'offre redevient « Envoyée ».
         $this->prix(1850);

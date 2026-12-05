@@ -4,10 +4,11 @@ Chantier ouvert le 2026-12-05. Branche `audit-ux`, copie de travail `~/offreGen-
 
 ## Où on en est
 
-- `SPEC.md` écrite le 05.12, en trois lots ; les sept points à trancher ont reçu « oui » le même jour (point 1 : sans fenêtre). `PLAN-lot1.md` écrit le 05.12 : onze lots, 54 heures (estimation de Claude), à valider par Xavier.
-- Référence visuelle : `PROTOTYPE-cliquable.html` et `PROTOTYPE-cliquable-app/` de ce dossier, copiés de la copie SynologyDrive (`docs/audits/2026-12-05-easy-offres/`, non suivie par git). Dans chaque parcours, la variante « Proposé » fait foi ; « Révision à la main » (parcours 1) est une version écartée, gardée pour comparer.
-- L'audit lui-même (`rapport.html`, 42 captures) et la planche `MAQUETTE-avant-apres.html` restent dans la copie SynologyDrive. La planche est périmée : elle montre encore des textes que Xavier a retirés.
-- Prochain pas : accord de Xavier sur le plan du lot 1, puis le lot 0 (quatre lectures) et le code dans cette copie.
+- Lot 1 codé en entier (lots 0 à J du plan) sur la branche `audit-ux`, le 05.12 : suite complète verte, analyse propre, recette locale jouée dans un navigateur. Aucun déploiement : accord de Xavier attendu pour le test.
+- Lots 2 et 3 de la SPEC : ni plan ni code.
+- `RECETTE.md` : cinq parcours pour Xavier, à jouer sur le test. Le compte de recette se crée au déploiement.
+- Recette locale : base `offregen_auditux_vue`, compte `recette-audit@exemple.ch` (mot de passe dans `~/.offregen-auditux-compte`, WSL), serveur `DB_NOM=offregen_auditux_vue PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8111 -t public public/index.php`. Suite : base `offregen_auditux_test` (`.env.test.local`). Les deux bases se suppriment à la clôture du chantier.
+- Non vérifié : un vrai iPhone (partage réel), Safari.
 
 ## Suivi Origin
 
@@ -29,6 +30,27 @@ Collés tels quels (dictée et réponses copiées du prototype, 2026-12-05).
 - Cinquième tour : « Envoi sur PC : versions automatiques : Valider » ; « Vérifier dans l'offre, sans écran de relecture : Valider » ; « Mise en route : entreprise, modèle, première offre : Valider (il faut que sur mobile ont puisse swipe sinon tip top) » ; « Premier client et « Partager le PDF » : Valider » ; « Mes offres vides sur PC : Sans doublon » ; « Réglages : états, groupes, courriels : Valider » ; « c'est tip top avec une remarques ».
 - Puis : « oui écris la spécification ».
 - Sur les sept points de la SPEC : « oui pour les sept points, écris le plan du lot 1 ». Point 1 : « pas besoin, on par du principe que c'est la dernière version qui est accepté meme si elle a pas été considéré comme envoyé car les gens peuvent discuter et valier au téléphone. et si maintenant on facture, le client peut changer l'offre l'augementer et facturer plus cher si y'a eu un imprévu. Ce n'est pas le job de l'application de fliquer les utilisateurs juste de mettre a disposition, ça doit rester simple. » Point 2 : « pas sur d'avoir comrpis explique mieux. » Points 3, 4 : « ok ». Point 5 : « ça veut dire quoi ». Point 6 : « oui ». Point 7 : « c'est revenir a une ancienne version ? »
+- Sur le plan : « Si c'est dans le PDF, ça va. Ouais, tu peux garder ça. Pour le point 5, tu peux garder prêt. […] aujourd'hui, Informaniac, ça couvre la base, mais aussi les fichiers. […] tu peux faire tous les lots de 0 à J. Une fois que tu as tout fini, tu peux tester en local, du coup sur le VSL. Et puis ensuite, si les tests passent, tu peux me proposer de pousser au test. » Sa question restée ouverte : « est-ce que c'est possible de mettre offre numéro 1, point, ou variante A […] plutôt que juste un numéro mise à jour ? »
+
+## Décisions prises en codant (05.12)
+
+- **Les PDF gardés vivent en base** (`offre_version_pdf`), sur le modèle de `facture_pdf`, et pas dans un dossier comme le disait le plan. Raison : le PDF d'une facture émise est déjà gardé ainsi ; la base est sauvegardée (les fichiers aussi, d'après Xavier, 05.12) ; une clé étrangère en cascade efface les versions avec l'offre et avec le compte ; aucun réglage à ouvrir en production. Le lot H du plan se réduit à une ligne dans `docs/SECURITE.md`.
+- **Sur un PC, l'offre se télécharge toujours**, même si le navigateur sait partager un fichier (Chrome et Edge sous Windows le savent : constaté dans la recette locale). Raison : le prototype validé par Xavier montre « Télécharger le PDF » puis « Marquer comme envoyée » sur PC. Le PC se reconnaît comme dans le reste de l'application (largeur de 1024 px, souris). Les factures gardent leur comportement.
+- **L'empreinte du contenu ne tient pas aux identifiants des lignes** : une version reprise recrée les lignes, et retrouve quand même l'empreinte de son original.
+- **Le contenu exclut** le modèle, le logo, les coordonnées de l'entreprise, la date du document et la catégorie que le catalogue donne à une ligne : les changer ne passe aucune offre « Modifications à envoyer ».
+- **Une offre inchangée depuis sa sortie montre le PDF gardé**, même si le modèle ou le logo ont changé depuis : c'est ce que le client a en main.
+- **La facture d'une offre déjà sortie prend la TVA et l'arrondi de l'offre**, plus ceux du compte s'ils ont changé depuis (`FactureControleur`, création). Le brouillon de facture, lui, relit encore les réglages du compte (`Facture\Montants`) : écart possible si la TVA du compte change entre la sortie de l'offre et l'émission de la facture. Non traité, à trancher.
+- **Le panneau du suivi** dit « Votre client a l'offre du … », puis « Montant de cette offre : CHF … » : la phrase de la SPEC (point 16) répétait la date deux fois à l'écran.
+- **La mention du PDF** est portée par le bloc commun aux douze modèles (`document/_blocs.html.twig`, macro `annulee`), sous le titre.
+- **« Renvoyer l'offre » du panneau « Suivi »** (existant) n'est pas changé : sur un PC dont le navigateur sait partager, il ouvre peut-être la fenêtre de partage du système.
+
+## Preuves (05.12)
+
+- Référence avant le lot : `php vendor/bin/phpunit` : `OK (2092 tests, 17914 assertions)` ; `php vendor/bin/phpstan analyse` : `[OK] No errors`.
+- Après le lot : `php vendor/bin/phpunit --no-progress` : `OK (2150 tests, 18447 assertions)`, 5 min 23 ; `php vendor/bin/phpstan analyse --no-progress` : `[OK] No errors`.
+- Tests ajoutés : `tests/Offre/ContenuTest`, `tests/Offre/EcartsTest`, `tests/Donnees/DepotVersionsTest`, `tests/Http/VersionsSortieTest`, `tests/Http/VersionsSuiviTest`, `tests/Http/VersionsAvanceesTest` ; cas ajoutés à `IsolationRoutesTest`, `VerrouOffreTest`, `SuiviOffreTest`.
+- Recette locale par Playwright, en cliquant, téléphone (390 px, tactile, partage simulé) puis PC (1440 px) : 41 contrôles verts, aucune erreur JavaScript, aucune réponse 500, aucun débordement ; captures regardées (écarts, versions, ancienne version, téléchargement sur PC avec la mention sur le PDF).
+- Mesuré : le PDF gardé au partage est, à l'octet près, celui que l'aperçu venait de servir (`VersionsSortieTest::testLePartageAboutiGardeLePdfEtNoteLEnvoi`).
 
 ## Constats du code (05.12, `origin/chantier-voix-offre` à `1330a7a`)
 
@@ -50,3 +72,5 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-05 : note de Xavier sur les versions ; parcours 1 refait en versions automatiques ; les six parcours validés.
 - 2026-12-05 : `SPEC.md` écrite après lecture du code du suivi, du PDF et de la relecture. Branche `audit-ux` créée.
 - 2026-12-05 : réponses de Xavier aux sept points ; point 18 de la SPEC réécrit (acceptation sans fenêtre). `PLAN-lot1.md` écrit.
+- 2026-12-05 : accord de Xavier sur le plan, lots 0 à J. Lot 0 : les factures émises gardent leur PDF en base, les versions suivent ce modèle.
+- 2026-12-05 : lots A à D commités (`78b1b1f`), lots E à I (`1502485`), puis recette locale, `RECETTE.md` et relecture indépendante.

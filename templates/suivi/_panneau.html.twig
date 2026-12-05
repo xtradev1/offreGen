@@ -17,7 +17,7 @@
     {% endif %}
   {% elseif etat.cle == 'a_renvoyer' %}
     {# Ce que le client a en main, et ce qu'il reste à faire (chantier 2026-12-05_audit-ux, SPEC, point 16). #}
-    <p class="suivi-aide">{% if version_envoyee %}Votre client a la version du {{ version_envoyee.date }}, {{ version_envoyee.total|chf }}. {% endif %}Vos modifications ne partent pas toutes seules&nbsp;: «&nbsp;Renvoyer l'offre&nbsp;» envoie le nouveau PDF.</p>
+    <p class="suivi-aide">{% if version_envoyee %}Montant de cette offre&nbsp;: {{ version_envoyee.total|chf }}. {% endif %}Vos modifications ne partent pas toutes seules&nbsp;: «&nbsp;Renvoyer l'offre&nbsp;» envoie le nouveau PDF.</p>
   {% endif %}
 
   {% if a_marquer and not etat.close %}

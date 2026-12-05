@@ -13,6 +13,8 @@
 .onglets-offre .etat-onglet { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 /* Onglet « Suivi » ouvert : « + Ligne » n'a rien à y faire. */
 main.en-suivi ~ .bas #actions-offre .ajout { display: none; }
+/* Le panneau « Suivi » dit déjà que des modifications attendent : le bandeau du bas ne le répète pas. */
+main.en-suivi ~ .bas #renvoi { display: none; }
 .suivi-aide { color: var(--muted); margin: 0 0 12px; }
 .point { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .point.rouge { background: var(--bad); }
