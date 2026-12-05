@@ -6,7 +6,7 @@
    à l'ouverture et pendant la frappe, sans JavaScript elle part au serveur (?q=). mode « repris » : nom et IDE du
    registre, figés (CO art. 954a), l'adresse modifiable (le siège est parfois chez une fiduciaire). mode « main » : hors
    registre, nom et adresse tapés, IDE facultatif (LIDE art. 3). Variables : mode, champs, erreurs, q, resultats (null :
-   pas cherché), panne, numero, total. #}
+   pas cherché), panne, numero, total, suivante (l'étape où mène « Passer »). #}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/mise-en-route.css') }}">{% if mode == 'cherche' %}<script src="{{ fichier('/js/registre.js') }}" defer></script>{% endif %}{% endblock %}
 {% block titre %}Votre entreprise · {{ nom_application }}{% endblock %}
 {% block entete %}Bienvenue{% endblock %}
@@ -61,7 +61,7 @@
 
 {% block actions %}
   <div class="actionbar">
-    <button class="btn" type="submit" form="plus-tard">{{ texte('e.plus_tard') }}</button>
+    <a class="btn" href="/bienvenue/{{ suivante }}">{{ texte('e.passer') }}</a>
     {% if mode != 'cherche' %}<button class="btn primary" type="submit" form="reglages">Continuer</button>{% endif %}
   </div>
 {% endblock %}

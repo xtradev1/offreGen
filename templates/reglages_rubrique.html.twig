@@ -1,7 +1,8 @@
 {% extends 'base.html.twig' %}
 
 {# Une rubrique des réglages, seule à l'écran ; ou une étape de l'assistant du premier lancement
-   (assistant défini). Dans les réglages, chaque changement s'enregistre seul (app.js, data-auto) ;
+   (assistant défini). Dans les réglages, chaque changement s'enregistre seul et l'écran dit « Modification sauvegardée » (app.js, data-auto,
+   data-auto-confirme) ;
    sans JavaScript, le bouton Enregistrer envoie le formulaire. #}
 {# Ma marque : le document et sa couleur, pour les vignettes vivantes (2a). #}
 {% block entete_html %}{% if assistant or (registre and 'entreprise' in sections) %}<link rel="stylesheet" href="{{ fichier('/css/mise-en-route.css') }}">{% endif %}{% if 'marque' in sections %}<link rel="stylesheet" href="{{ fichier('/css/document.css') }}"><link rel="stylesheet" href="{{ fichier('/css/document-ecran.css') }}"><link rel="stylesheet" href="/reglages/marque.css?v={{ marque.version }}" data-marque-css>{% endif %}{% endblock %}
@@ -12,12 +13,13 @@
 
 {% block contenu %}
   {% if assistant %}
-    {# « Plus tard » à chaque étape, dans la barre du bas (lot 15, R22) ; « Passer le guide » n'existe plus. #}
+    {# « Passer » à chaque étape sauf la dernière, dans la barre du bas : un lien vers l'étape suivante, rien n'est
+       enregistré (Xavier, 2026-12-04 ; « Plus tard », qui quittait toute la mise en route, n'existe plus). #}
     {% include '_etape_tete.html.twig' with {numero: assistant.numero, total: assistant.total, titre: titre,
       sous: {joindre: 'e.joindre.sous', logo: 'e.logo.sous', marque: 'e.mc.sous', catalogue: 'e.cat.sous'}[sections|first]} %}
   {% endif %}
   {% if erreurs is not empty %}<p class="alerte bad" role="alert">Pas enregistré&nbsp;: corrigez les champs signalés.</p>{% endif %}
-  <form id="reglages"{% if assistant %} class="etape-{{ sections|first }}"{% endif %} method="post" action="{{ assistant ? '/bienvenue/' ~ sections|first : '/reglages' }}"{% if not assistant %} data-auto{% endif %}>
+  <form id="reglages"{% if assistant %} class="etape-{{ sections|first }}"{% endif %} method="post" action="{{ assistant ? '/bienvenue/' ~ sections|first : '/reglages' }}"{% if not assistant %} data-auto data-auto-confirme{% endif %}>
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
     <input type="hidden" name="retour" value="{{ retour }}">
     {% if not assistant %}<p class="auto-etat" data-auto-etat aria-live="polite"></p>{% endif %}
@@ -39,7 +41,7 @@
       {% if sections|first == 'catalogue' %}
         <button class="btn primary" type="submit" form="reglages">Terminer</button>
       {% else %}
-        <button class="btn" type="submit" form="plus-tard">{{ texte('e.plus_tard') }}</button>
+        <a class="btn" href="/bienvenue/{{ assistant.suivante }}">{{ texte('e.passer') }}</a>
         <button class="btn primary" type="submit" form="reglages">{{ sections|first == 'joindre' ? 'Continuer' : 'Suivant' }}</button>
       {% endif %}
     {% else %}

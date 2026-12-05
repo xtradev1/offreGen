@@ -13,12 +13,25 @@
   var jeton = (d.querySelector('meta[name="csrf"]') || {}).content || '';
 
   // Envoi d'un formulaire de la page : le jeton CSRF vient de la balise meta, la réponse est du JSON.
-  function poster(chemin, champs) {
+  // Un 403 : la session a changé depuis l'ouverture de la page (compte créé par le lien du courriel dans un autre
+  // onglet, constaté le 2026-12-04). La page redemande un jeton et renvoie, une seule fois.
+  function poster(chemin, champs, repris) {
     var corps = new FormData();
     corps.append('_csrf', jeton);
     Object.keys(champs).forEach(function (k) { corps.append(k, champs[k]); });
     return fetch(chemin, { method: 'POST', body: corps, credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { return { code: r.status, donnees: j }; });
+      if (r.status === 403 && !repris) {
+        return fetch('/jeton', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
+          .then(function (n) { return n.ok ? n.json() : {}; })
+          .then(function (n) {
+            if (!n.jeton) { return { code: 403, donnees: { erreur: 'Rechargez la page, puis réessayez.' } }; }
+            jeton = n.jeton;
+            return poster(chemin, champs, true);
+          });
+      }
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        return { code: r.status, donnees: r.status === 403 ? { erreur: 'Rechargez la page, puis réessayez.' } : j };
+      });
     });
   }
   window.dictaPoster = poster;

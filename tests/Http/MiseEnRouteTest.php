@@ -50,7 +50,7 @@ final class MiseEnRouteTest extends TestCase
         self::assertSame('/bienvenue/entreprise', $this->a->get('/')->headers->get('Location'));
         $un = $this->page('/bienvenue/entreprise');
         foreach (['Étape 1 sur 5', 'Votre entreprise', "Nom de l'entreprise", "Source\u{00A0}: registre du commerce (Zefix)",
-                  'href="/bienvenue/entreprise?saisie=main">Elle n\'est pas au registre</a>', 'data-registre="/registre/recherche"', 'Plus tard'] as $attendu) {
+                  'href="/bienvenue/entreprise?saisie=main">Elle n\'est pas au registre</a>', 'data-registre="/registre/recherche"', '<a class="btn" href="/bienvenue/joindre">Passer</a>'] as $attendu) {
             self::assertStringContainsString($attendu, $un, $attendu);
         }
         // Le nom tapé au rendez-vous, prêt pour la recherche ; ni voix, ni « Passer le guide », ni IBAN, ni activité.
@@ -156,18 +156,56 @@ final class MiseEnRouteTest extends TestCase
         self::assertStringContainsString('<input type="hidden" name="saisie" value="main">', $page);
     }
 
-    public function testPlusTardEtTerminerRamenentDOuLArtisanVient(): void
+    /**
+     * « Passer » (Xavier, 2026-12-04 : « il ne faut pas que ce soit plus tard, il faut que ce soit passer ») : à chaque
+     * étape, un lien vers la suivante ; rien n'est enregistré, et aucun bouton ne quitte la mise en route d'un coup. La
+     * cinquième n'a que « Terminer », qui la termine.
+     */
+    public function testPasserMeneALEtapeSuivanteSansRienEnregistrer(): void
+    {
+        $compte = fn (): array => BaseDeTest::ligne("SELECT entreprise, ide, registre_le, adresse_rue, adresse_npa, adresse_localite, tva_pour_dix_mille,
+            telephone, courriel_contact, contact_nom, modele, couleur, logo_fichier, reglages_faits_le FROM artisan WHERE id = {$this->jeu->a}");
+        $avant = $compte();
+        $suite = ['/bienvenue/entreprise' => 'joindre', '/bienvenue/entreprise?saisie=main' => 'joindre', '/bienvenue/joindre' => 'logo',
+                  '/bienvenue/logo' => 'marque', '/bienvenue/marque' => 'catalogue'];
+        foreach ($suite as $chemin => $suivante) {
+            $page = $this->page($chemin);
+            self::assertStringContainsString('<a class="btn" href="/bienvenue/' . $suivante . '">Passer</a>', $page, $chemin);
+            foreach (['Plus tard', '/bienvenue/passer', 'form="plus-tard"'] as $absent) {
+                self::assertStringNotContainsString($absent, $page, "$chemin : $absent");
+            }
+            // Le lien mène à l'étape suivante, qui s'ouvre sans rien demander.
+            $this->page('/bienvenue/' . $suivante);
+        }
+        $cinq = $this->page('/bienvenue/catalogue');
+        self::assertStringNotContainsString('>Passer</a>', $cinq);
+        self::assertStringContainsString('>Terminer</button>', $cinq);
+        self::assertSame($avant, $compte(), "Passer n'enregistre rien");
+        self::assertNull($compte()['reglages_faits_le']);
+        // L'ancienne adresse qui quittait tout n'existe plus ; tant que « Terminer » n'est pas touché, l'accueil y ramène.
+        self::assertSame(404, $this->a->post('/bienvenue/passer', [])->getStatusCode());
+        self::assertSame('/bienvenue/entreprise', $this->a->get('/')->headers->get('Location'));
+        $this->page('/bienvenue/catalogue');
+        self::assertSame('/', $this->a->post('/bienvenue/catalogue', [])->headers->get('Location'));
+        self::assertNotNull($compte()['reglages_faits_le']);
+    }
+
+    public function testTerminerRameneDOuLArtisanVient(): void
     {
         BaseDeTest::pdo()->exec("UPDATE artisan SET reglages_faits_le = '2026-11-01 08:00:00' WHERE id = {$this->jeu->a}");
         $o = '/offres/' . $this->jeu->offre['a'];
+        // Entré par la carte de l'offre, passé d'étape en étape : « Terminer » ramène à l'offre.
         $this->page('/bienvenue/entreprise?retour=' . rawurlencode($o));
-        self::assertSame($o, $this->a->post('/bienvenue/passer', [])->headers->get('Location'));
+        foreach (['joindre', 'logo', 'marque', 'catalogue'] as $etape) {
+            $this->page('/bienvenue/' . $etape);
+        }
+        self::assertSame($o, $this->a->post('/bienvenue/catalogue', [])->headers->get('Location'));
         $this->page('/bienvenue/joindre?retour=' . rawurlencode("$o/apercu"));
         self::assertSame("$o/apercu", $this->a->post('/bienvenue/catalogue', [])->headers->get('Location'));
         // Une adresse d'ailleurs ne sert pas de retour.
         foreach (['https://ailleurs.example', '//ailleurs.example', '/offres/1?x=<b>'] as $faux) {
             $this->page('/bienvenue/entreprise?retour=' . rawurlencode($faux));
-            self::assertSame('/', $this->a->post('/bienvenue/passer', [])->headers->get('Location'), $faux);
+            self::assertSame('/', $this->a->post('/bienvenue/catalogue', [])->headers->get('Location'), $faux);
         }
     }
 

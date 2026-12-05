@@ -95,9 +95,9 @@ final class ActiviteDemoTest extends TestCase
 
         self::assertStringContainsString('dictez votre première offre.', $entree);
         self::assertStringNotContainsString('visite', $entree);
-        // L'assistant du premier lancement s'ouvre : « Plus tard », puis l'accueil.
-        $prospect->get('/bienvenue/entreprise');
-        self::assertSame(303, $prospect->post('/bienvenue/passer', [])->getStatusCode());
+        // L'assistant du premier lancement s'ouvre : « Terminer » à sa dernière étape, puis l'accueil.
+        $prospect->get('/bienvenue/catalogue');
+        self::assertSame(303, $prospect->post('/bienvenue/catalogue', [])->getStatusCode());
         $accueil = (string) $prospect->get('/')->getContent();
         self::assertStringContainsString('Puis prestation par prestation', $accueil);
         self::assertStringContainsString('Site vitrine de la boutique', $accueil);

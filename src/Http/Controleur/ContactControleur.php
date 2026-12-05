@@ -55,6 +55,16 @@ final class ContactControleur
         return self::json(['ok' => true]);
     }
 
+    /**
+     * Le jeton de la session du moment, pour une page restée ouverte pendant que la session changeait (compte créé
+     * par le lien du courriel dans un autre onglet, constaté le 2026-12-04). Seul un script de la même origine lit
+     * cette réponse.
+     */
+    public function jeton(): JsonResponse
+    {
+        return self::json(['jeton' => $this->c->garde()->jeton()]);
+    }
+
     private function ip(Request $requete): string
     {
         return EssaisSite::empreinteIp($requete->getClientIp() ?? '0.0.0.0', $this->c->horloge()->now(), $this->c->cleEmpreintes());

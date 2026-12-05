@@ -55,7 +55,7 @@ final class ReglagesControleur
      */
     public const ETAPES = ['entreprise' => 'Votre entreprise', 'joindre' => 'Pour vous joindre', 'logo' => 'Votre logo', 'marque' => 'Modèle et couleur', 'catalogue' => 'Votre catalogue'];
 
-    /** La page d'où l'artisan est entré dans la mise en route (?retour=) : « Plus tard » et « Terminer » y ramènent. */
+    /** La page d'où l'artisan est entré dans la mise en route (?retour=) : « Terminer » y ramène. */
     private const RETOUR = 'mise_en_route_retour';
     /** L'adresse d'une entreprise du registre qui n'a pas passé le contrôle : proposée à l'étape 1, à corriger. */
     private const ADRESSE_REGISTRE = 'registre_adresse';
@@ -208,7 +208,7 @@ final class ReglagesControleur
         return [$offre, $lignes];
     }
 
-    /** Une étape de la mise en route. ?retour= : la page où « Plus tard » et « Terminer » ramènent. */
+    /** Une étape de la mise en route. ?retour= : la page où « Terminer » ramène. */
     public function etape(Request $requete, string $nom): Response
     {
         $portee = $this->portee($requete);
@@ -275,6 +275,7 @@ final class ReglagesControleur
             'panne' => $panne,
             'numero' => 1,
             'total' => count(self::ETAPES),
+            'suivante' => self::suivante('entreprise'),
         ]), $code);
     }
 
@@ -307,7 +308,7 @@ final class ReglagesControleur
     {
         $portee = $this->portee($requete);
         if ($nom === 'catalogue') {
-            return $this->terminer($requete, $portee, $requete->request->getString('suite') === 'importer' ? '/import-catalogue' : null, true);
+            return $this->terminer($requete, $portee, $requete->request->getString('suite') === 'importer' ? '/import-catalogue' : null);
         }
         // À l'étape 1, l'entreprise tapée à la main (R21) quitte le registre ; le nom et l'adresse y sont exigés.
         $main = $nom === 'entreprise' && $requete->request->getString('saisie') === 'main';
@@ -320,24 +321,28 @@ final class ReglagesControleur
         if ($main) {
             $this->c->reglages($portee)->oublierRegistre();
         }
-        $etapes = array_keys(self::ETAPES);
-        $suivante = $etapes[(int) array_search($nom, $etapes, true) + 1] ?? null;
-        return $suivante === null ? $this->terminer($requete, $portee, null, true) : new RedirectResponse('/bienvenue/' . $suivante, 303);
-    }
-
-    /** « Plus tard », à chaque étape : la mise en route ne revient plus d'elle-même ; tout reste dans Réglages. */
-    public function passer(Request $requete): RedirectResponse
-    {
-        return $this->terminer($requete, $this->portee($requete), null, false);
+        $suivante = self::suivante($nom);
+        return $suivante === null ? $this->terminer($requete, $portee, null) : new RedirectResponse('/bienvenue/' . $suivante, 303);
     }
 
     /**
-     * La mise en route est faite (ou remise) : retour à la page d'où l'artisan est venu, sinon aux offres, où « Terminer »
-     * dit que le compte est prêt (le message renvoie au micro : relecture du 2026-11-22).
+     * L'étape qui suit, où mènent « Continuer », « Suivant » et « Passer » ; null après la dernière. « Passer » est un
+     * lien vers elle : il n'enregistre rien et ne quitte jamais la mise en route d'un coup (Xavier, 2026-12-04 : « il
+     * faut que ce soit passer »). Seul « Terminer », à la cinquième étape, la termine.
+     */
+    private static function suivante(string $nom): ?string
+    {
+        $etapes = array_keys(self::ETAPES);
+        return $etapes[(int) array_search($nom, $etapes, true) + 1] ?? null;
+    }
+
+    /**
+     * La mise en route est faite : retour à la page d'où l'artisan est venu, sinon aux offres, où « Terminer » dit que
+     * le compte est prêt (le message renvoie au micro : relecture du 2026-11-22).
      *
      * @param string|null $vers une page imposée (l'import des anciennes offres)
      */
-    private function terminer(Request $requete, Portee $portee, ?string $vers, bool $fini): RedirectResponse
+    private function terminer(Request $requete, Portee $portee, ?string $vers): RedirectResponse
     {
         $this->c->reglages($portee)->marquerAssistantFait($this->c->horloge()->now());
         $retour = $requete->getSession()->remove(self::RETOUR);
@@ -347,10 +352,8 @@ final class ReglagesControleur
         if (is_string($retour) && self::retourPermis($retour)) {
             return new RedirectResponse($retour, 303);
         }
-        if ($fini) {
-            $textes = $this->c->textes();
-            Flash::dire($requete, 'info', html_entity_decode(strip_tags($textes->texte('e.fin.titre') . '. ' . $textes->texte('e.fin.texte')), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-        }
+        $textes = $this->c->textes();
+        Flash::dire($requete, 'info', html_entity_decode(strip_tags($textes->texte('e.fin.titre') . '. ' . $textes->texte('e.fin.texte')), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         return new RedirectResponse('/', 303);
     }
 
@@ -611,7 +614,7 @@ final class ReglagesControleur
         $assistant = null;
         if ($etape !== null) {
             $etapes = array_keys(self::ETAPES);
-            $assistant = ['etapes' => $etapes, 'numero' => (int) array_search($etape, $etapes, true) + 1, 'total' => count($etapes)];
+            $assistant = ['etapes' => $etapes, 'numero' => (int) array_search($etape, $etapes, true) + 1, 'total' => count($etapes), 'suivante' => self::suivante($etape)];
         }
         return new Response($this->c->twig()->render('reglages_rubrique.html.twig', [
             'sections' => $sections,

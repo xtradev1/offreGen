@@ -210,6 +210,8 @@ dialog.essai::backdrop{background:rgba(35,39,45,.74)}
 .rec.on .rec-onde i:nth-child(3n+1){height:52px;animation-delay:-.55s}
 .rec.on .rec-onde i:nth-child(4n){height:16px;animation-delay:-.15s}
 .rec.on .rec-onde i:nth-child(5n){height:34px;animation-delay:-.7s}
+/* L'essai réel : le micro n'entend rien depuis 5 s (public/js/essai.js). L'onde s'aplatit avec l'alerte. */
+.rec.on.muet .rec-onde i:nth-child(n){height:8px;background:var(--doux);animation:none}
 .rec-bas{display:grid;justify-items:center;gap:4px;width:100%}
 .rec-limite{width:100%;display:grid;gap:7px}
 .rec-jauge{position:relative;height:6px;border-radius:3px;background:var(--nuit-2)}
@@ -336,6 +338,26 @@ dialog.essai::backdrop{background:rgba(35,39,45,.74)}
 .suite-compte h3{margin-top:6px}
 .suite-compte a{font-weight:600;text-underline-offset:3px}
 .offre-carte .ligne:focus,.suite-compte:focus{outline:none}
+/* L'essai réel, offre partie (dessin de Xavier, 2026-12-05) : la coche et le titre centrés, l'adresse, un trait, puis
+   « Et si on continuait ? », trois points et la consigne du compte dans une carte claire, sans filet. Posé par
+   _controle/integrer.py, absent de la maquette. */
+.envoi-fait{display:grid;justify-items:center;text-align:center;gap:6px;padding-bottom:20px;border-bottom:1px solid var(--trait)}
+.envoi-coche{width:56px;height:56px;border-radius:50%;background:#e1ede5;color:#1f5a3a;display:grid;place-items:center;margin-bottom:8px}
+.envoi-coche svg{width:28px;height:28px}
+/* « Corriger l'adresse » est centré sous l'adresse, comme sur le dessin. */
+.envoi-fait .lien-refaire{justify-self:center}
+.envoi-fait h3{margin:0;font-size:20px;text-wrap:balance}
+.envoi-adresse{color:#5b6068}
+.envoi-adresse b{display:block;margin-top:8px;color:var(--anth);font-weight:600;overflow-wrap:anywhere}
+.envoi-suite{display:grid;gap:14px;padding-top:8px}
+.envoi-suite h3{margin:0;font-size:19px}
+.envoi-liste{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.envoi-liste li{position:relative;padding-left:28px}
+.envoi-liste li::before{content:"\2713";position:absolute;left:2px;top:0;color:#1f5a3a;font-weight:700}
+.consigne-compte{display:grid;gap:8px;padding:14px 16px;border-radius:12px;background:#f1eee6;color:var(--anth)}
+.consigne-compte p{margin:0}
+.consigne-titre{display:flex;align-items:center;gap:10px;font-weight:700}
+.consigne-titre svg{width:20px;height:20px;flex:none}
 [hidden]{display:none!important}
 
 @media (prefers-reduced-motion:reduce){.rythme button,.pouce{transition:none!important}.resultat b.saute,.prix :is(b,s).saute,.rec *,.rec *::before,.rec *::after,.mini-anneau,.essai .anneau .tour,.total b.bouge,.ecart.montre,.offre-carte.arrive .ligne,.offre-carte.arrive .total b{animation:none!important}.essai[data-s="attente"] .anneau .tour{stroke-dashoffset:0}.ecart.montre{opacity:1}}
@@ -494,10 +516,14 @@ dialog.essai::backdrop{background:rgba(35,39,45,.74)}
 .limite h3{font:700 27px/1.15 "Archivo",system-ui,sans-serif;letter-spacing:-.3px;margin:0;text-wrap:balance}
 .limite p{margin:0;font-size:17px}
 .limite .btn{margin-top:4px}
+/* L'essai réel : les deux sorties de la limite, posées par _controle/integrer.py. */
+.limite-choix{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.limite .limite-choix .btn{margin-top:0}
 @media (max-width:860px){
   .temoignage{padding:18px 20px}
   .temoignage blockquote p{font-size:20px}
   .limite h3{font-size:24px}
+  .limite-choix,.limite-choix .btn{width:100%}
   .ecr[data-s="limite"]{place-items:start}
 }
 

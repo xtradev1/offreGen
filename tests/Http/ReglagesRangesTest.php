@@ -184,11 +184,13 @@ final class ReglagesRangesTest extends TestCase
         self::assertSame(200, $this->a->get('/')->getStatusCode());
     }
 
-    public function testLAssistantSePasse(): void
+    /** Les réglages s'enregistrent au fil de la saisie et le disent en haut de l'écran ; la mise en route, non. */
+    public function testLesReglagesDisentModificationSauvegardee(): void
     {
+        foreach (array_keys(\OffreGen\Http\Controleur\ReglagesControleur::RUBRIQUES) as $rubrique) {
+            self::assertStringContainsString('data-auto data-auto-confirme>', $this->page('/reglages/' . $rubrique), $rubrique);
+        }
         BaseDeTest::pdo()->exec("UPDATE artisan SET reglages_faits_le = NULL WHERE id = {$this->jeu->a}");
-        $this->page('/bienvenue/entreprise');
-        self::assertSame('/', $this->a->post('/bienvenue/passer', [])->headers->get('Location'));
-        self::assertSame(200, $this->a->get('/')->getStatusCode());
+        self::assertStringNotContainsString('data-auto-confirme', $this->page('/bienvenue/joindre'));
     }
 }

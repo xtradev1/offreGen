@@ -61,7 +61,7 @@
   </section>
 
   <section class="panneau-catalogue" data-onglet="existant" aria-label="Produit déjà au catalogue">
-    <p class="muted petit">Touchez le produit que cette ligne désigne&nbsp;: elle prend son nom et son unité, et garde sa quantité. «&nbsp;{{ l.designation }}&nbsp;» devient un mot reconnu du produit.</p>
+    <p class="muted petit">Touchez le produit que cette ligne désigne&nbsp;: elle prend son nom et son unité, et garde sa quantité.{% if l.produit_id is null %} «&nbsp;{{ l.designation }}&nbsp;» devient un mot reconnu du produit.{% endif %}</p>
     <form class="search" method="get" action="{{ lien }}/catalogue" role="search">
       <input type="hidden" name="onglet" value="existant">
       <div class="box">

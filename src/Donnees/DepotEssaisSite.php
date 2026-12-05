@@ -18,6 +18,12 @@ namespace OffreGen\Donnees;
 final class DepotEssaisSite
 {
     private const COLONNES = 'id, artisan_id, uuid, cree_le, metier_le, courriel, courriel_le, compte_le';
+    /**
+     * L'offre de l'enregistrement « e » est rédigée et n'a aucune ligne, pas même une ligne retirée par le visiteur :
+     * l'IA n'a rien trouvé à chiffrer (micro muet, bruit). Les lignes retirées comptent : vider son offre à la main ne
+     * rend pas un essai.
+     */
+    private const SANS_LIGNE = "e.statut = 'pret' AND NOT EXISTS (SELECT 1 FROM offre o JOIN ligne l ON l.offre_id = o.id WHERE o.enregistrement_id = e.id AND o.artisan_id = e.artisan_id)";
 
     public function __construct(private readonly Base $base)
     {
@@ -84,8 +90,17 @@ final class DepotEssaisSite
      */
     public function essais(string $navigateur, string $ip, \DateTimeImmutable $depuis): array
     {
-        // Une dictée finie en échec ne compte pas : le visiteur n'a rien reçu (revue du 2026-12-03).
-        return $this->compter("metier_le > :d AND NOT EXISTS (SELECT 1 FROM enregistrement e WHERE e.uuid = essai_site.uuid AND e.statut = 'echec')", $navigateur, $ip, $depuis);
+        // Une dictée finie en échec ne compte pas : le visiteur n'a rien reçu (revue du 2026-12-03). Une offre rédigée
+        // sans ligne non plus (Xavier, 2026-12-04) ; une offre encore en rédaction compte, pour que la garde tienne
+        // pendant le traitement.
+        return $this->compter("metier_le > :d AND NOT EXISTS (SELECT 1 FROM enregistrement e WHERE e.uuid = essai_site.uuid AND (e.statut = 'echec' OR ("
+            . self::SANS_LIGNE . ')))', $navigateur, $ip, $depuis);
+    }
+
+    /** L'offre de cet enregistrement est rédigée sans aucune ligne (SANS_LIGNE). */
+    public function redigeeSansLigne(string $uuid): bool
+    {
+        return $this->base->valeur('SELECT 1 FROM enregistrement e WHERE e.uuid = :u AND ' . self::SANS_LIGNE, ['u' => $uuid]) !== false;
     }
 
     /**

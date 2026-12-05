@@ -191,16 +191,24 @@ def gabarit():
         ('<button type="button" class="lien-refaire" id="o-annuler">Annuler</button></p>', '<p class="reponse" id="offre-refus" role="alert" hidden></p>', 'refus des corrections'),
     ):
         fenetre = une(fenetre, ancre, ancre + ajout, quoi)
+    # Xavier, 2026-12-04 au soir (variante A) : à la limite du jour, la dernière offre se reçoit par courriel, et ce
+    # courriel porte le bouton du compte. Les deux boutons mènent donc à la même étape, celle du courriel. Cachés tant
+    # que public/js/essai.js n'a pas d'offre à recevoir ; le lien des questions reste.
+    fenetre = une(fenetre, '<button type="button" class="btn p g" data-aller="offre">Reprendre mon offre</button>',
+                  '<div class="limite-choix" id="limite-choix" hidden><button type="button" class="btn p g" data-aller="pdf">Recevoir mon offre</button>'
+                  '<button type="button" class="btn s g" data-aller="pdf">Créer mon compte gratuit</button></div>', 'boutons de la limite')
     fenetre = une(fenetre, '<ol class="etapes-ia" id="etapes-ia">', '<p class="note" id="attente-note" role="status" hidden></p><ol class="etapes-ia" id="etapes-ia">', 'attente longue')
     fenetre = une(fenetre, '<div class="vis-img">', '<div class="vis-img"><p class="note" id="pdf-attente" role="status" hidden></p>', 'aperçu en préparation')
     # Xavier, 2026-12-03 : le compte gratuit ne se crée que par le bouton du courriel, qui prouve l'adresse. Le bouton de
     # la fenêtre et ses deux notes laissent la place à la consigne ; l'état « compte créé » de la fenêtre n'existe plus.
     # Textes relus par l'agent XtraDev le 2026-12-03.
-    fenetre, n = re.subn(r'<button type="button" class="btn p" id="creer-compte">.*?</div>',
-                         '<p id="compte-suite">Pour créer votre compte, ouvrez le courriel reçu et touchez «&nbsp;Créer mon compte gratuit&nbsp;».</p>'
-                         '<p class="note">Rien reçu&nbsp;? Regardez dans vos indésirables, ou corrigez l\'adresse.</p></div>', fenetre, flags=re.S)
+    # Xavier, 2026-12-05, d'après son dessin : le bloc de l'offre partie dit d'abord que l'offre est prête et où elle est
+    # partie, puis « Et si on continuait ? », trois points, et la consigne du compte dans une carte claire. Ses textes,
+    # mot pour mot. Le bloc d'origine (statut, « Corriger l'adresse », titre, texte, bouton, notes) est remplacé entier.
+    fenetre, n = re.subn(r'<p class="reponse ok" role="status">Votre offre arrive à.*?<button type="button" class="btn p" id="creer-compte">.*?</div>',
+                         '<div class="envoi-fait"><span class="envoi-coche" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h3 id="envoi-titre">Votre première offre est prête&nbsp;!</h3><p class="envoi-adresse" role="status">Elle a été envoyée à <b id="envoye-courriel"></b></p><button type="button" class="lien-refaire" id="corriger">Corriger l\'adresse</button></div><div class="envoi-suite"><h3>Et si on continuait&nbsp;?</h3><ul class="envoi-liste"><li>Retrouvez votre première offre</li><li>Créez 5&nbsp;offres gratuites de plus</li><li>Sans carte bancaire</li></ul><div class="consigne-compte" id="consigne-compte"><p class="consigne-titre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>À vous de jouer&nbsp;!</p><p id="compte-suite">Ouvrez votre courriel et cliquez sur «&nbsp;Créer mon compte gratuit&nbsp;».</p></div><p class="note">Courriel introuvable&nbsp;? Vérifiez vos indésirables.</p></div></div>', fenetre, flags=re.S)
     if n != 1:
-        refus('bouton « Créer mon compte gratuit » de la fenêtre trouvé %d fois (attendu 1).' % n)
+        refus('bloc de l\'offre partie trouvé %d fois (attendu 1).' % n)
     fenetre, n = re.subn(r'\s*<div class="carte-form suite-compte" id="etat-compte".*?</div>', '', fenetre, flags=re.S)
     if n != 1:
         refus('état « compte créé » de la fenêtre trouvé %d fois (attendu 1).' % n)

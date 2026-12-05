@@ -52,7 +52,58 @@ final class PageVenteTest extends TestCase
         foreach (['id="creer-compte"', 'id="etat-compte"', 'Un clic suffit'] as $parti) {
             self::assertStringNotContainsString($parti, $page, $parti);
         }
-        self::assertStringContainsString('ouvrez le courriel reçu', $page);
+        self::assertStringContainsString('Ouvrez votre courriel et cliquez sur', $page);
+    }
+
+    public function testLEssaiRetientUneDicteeMuetteEtMontreLaConsigneDuCompteEnPremier(): void
+    {
+        $page = str_replace("\u{a0}", '&nbsp;', $this->page());
+        $racine = dirname(__DIR__, 2);
+        // Xavier, 2026-12-05, d'après son dessin : l'offre partie, le bloc dit que l'offre est prête, où elle est partie,
+        // puis « Et si on continuait ? », trois points, la consigne du compte dans sa carte, et la note dessous.
+        self::assertMatchesRegularExpression('#<h3 id="envoi-titre">Votre première offre est prête&nbsp;!</h3>'
+            . '<p class="envoi-adresse" role="status">Elle a été envoyée à <b id="envoye-courriel"></b></p>'
+            . '<button type="button" class="lien-refaire" id="corriger">Corriger l\'adresse</button></div>'
+            . '<div class="envoi-suite"><h3>Et si on continuait&nbsp;\?</h3>'
+            . '<ul class="envoi-liste"><li>Retrouvez votre première offre</li><li>Créez 5&nbsp;offres gratuites de plus</li><li>Sans carte bancaire</li></ul>'
+            . '<div class="consigne-compte" id="consigne-compte"><p class="consigne-titre"><svg[^>]*>.*?</svg>À vous de jouer&nbsp;!</p>'
+            . '<p id="compte-suite">Ouvrez votre courriel et cliquez sur «&nbsp;Créer mon compte gratuit&nbsp;»\.</p></div>'
+            . '<p class="note">Courriel introuvable&nbsp;\? Vérifiez vos indésirables\.</p></div></div>#u', $page);
+        self::assertSame(1, substr_count($page, 'id="consigne-compte"'));
+        foreach (['compte-titre', 'compte-texte', 'Mettez vos prix et votre logo', 'Gardez vos prix', 'Votre offre arrive à'] as $parti) {
+            self::assertStringNotContainsString($parti, $page, $parti);
+        }
+        $essai = (string) file_get_contents($racine . '/public/js/essai.js');
+        self::assertStringNotContainsString('compte-titre', $essai);
+        self::assertStringNotContainsString('compte-texte', $essai);
+        self::assertStringContainsString("\$('consigne-compte').scrollIntoView({ block: 'center' });", $essai);
+        // Le micro muet : l'alerte de l'essai reprend la mesure et les textes de l'écran de dictée de l'application.
+        self::assertStringContainsString('<p class="reponse" id="rec-refus" role="alert" hidden></p>', $page);
+        preg_match_all('/data-silence="([^"]+)"/', (string) file_get_contents($racine . '/templates/_nouvelle_offre.html.twig'), $textes);
+        self::assertCount(2, $textes[1]);
+        self::assertStringContainsString('var MUET_TITRE = "' . $textes[1][0] . '", MUET_TEXTE = "' . $textes[1][1] . '";', $essai);
+        $app = (string) file_get_contents($racine . '/public/js/app.js');
+        foreach (['SILENCE_MS', 'SEUIL_VOIX'] as $reglage) {
+            self::assertSame(1, preg_match('/const ' . $reglage . ' = ([0-9.]+);/', $app, $valeur), $reglage);
+            self::assertStringContainsString('var ' . $reglage . ' = ' . ($valeur[1] ?? '') . ';', $essai, $reglage);
+        }
+        self::assertStringContainsString('if (sansVoix()) { liberer(); refusMicro(MUET_TITRE, MUET_TEXTE); return; }', $essai, 'Une dictée sans voix ne part pas.');
+    }
+
+    public function testLaLimiteDuJourMeneAuCourrielDeLaDerniereOffre(): void
+    {
+        $page = str_replace("\u{a0}", '&nbsp;', $this->page());
+        // Xavier, 2026-12-04 au soir, variante A : deux boutons vers l'étape du courriel, le lien des questions gardé,
+        // aucun compteur d'essais.
+        self::assertMatchesRegularExpression('#<div class="ecr" data-s="limite"><div class="limite"><h3>Vous avez dicté vos deux offres d\'essai du jour\.</h3>'
+            . '<p>[^<]*</p><div class="limite-choix" id="limite-choix" hidden><button type="button" class="btn p g" data-aller="pdf">Recevoir mon offre</button>'
+            . '<button type="button" class="btn s g" data-aller="pdf">Créer mon compte gratuit</button></div>'
+            . '<p>Ou <a href="\#appel" data-vers-appel>posez-nous votre question</a>\.</p></div></div>#u', $page);
+        self::assertStringNotContainsString('Reprendre mon offre</button>', $page);
+        self::assertDoesNotMatchRegularExpression('/Essai\s*(&nbsp;)?\d\s*(&nbsp;)?sur/u', $page);
+        $essai = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/essai.js');
+        self::assertStringContainsString("if (s === 'limite') { limite(); }", $essai);
+        self::assertStringContainsString("choix.hidden = !(e.essai && e.essai.etat === 'pret' && e.lignes.length);", $essai);
     }
 
     public function testCeQuiNeDoitPasPartirEnLigneNEstPasDansLaPage(): void

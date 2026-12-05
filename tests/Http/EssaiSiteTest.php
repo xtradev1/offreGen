@@ -535,6 +535,63 @@ final class EssaiSiteTest extends TestCase
         self::assertSame("Dicta n'a pas pu rédiger cette offre. Refaites la dictée.", $etat['erreur']);
     }
 
+    /** Ce que rend l'IA d'une dictée muette : l'offre du dernier essai, rédigée, sans aucune ligne. */
+    private static function viderDerniereOffre(): void
+    {
+        BaseDeTest::pdo()->exec('DELETE FROM ligne WHERE offre_id IN (SELECT id FROM offre WHERE artisan_id = (SELECT artisan_id FROM essai_site ORDER BY id DESC LIMIT 1))');
+    }
+
+    public function testUneOffreSansLigneNeCoutePasUnEssaiEtSeRedicte(): void
+    {
+        // Xavier, 2026-12-04 : un testeur a envoyé deux dictées muettes, qui ont pris ses deux offres du jour.
+        $n = $this->visiteur();
+        for ($i = 0; $i < 2; $i++) {
+            $this->offre($n);
+            self::viderDerniereOffre();
+            $etat = $this->etat($n);
+            self::assertSame(['echec', EssaisSite::OFFRE_VIDE, null, 2], [$etat['etat'], $etat['erreur'], $etat['offre'], $etat['restants']], "offre vide $i");
+            self::assertNotSame(200, $this->poster($n, '/essai/courriel', ['courriel' => 'vide@exemple.ch'])->getStatusCode(), 'Une offre vide ne part pas.');
+        }
+        // Deux offres avec des lignes, elles, prennent les deux essais du jour.
+        self::assertSame(1, $this->offre($n)['restants']);
+        self::assertSame(0, $this->offre($n)['restants']);
+        $refus = $this->dicter($n);
+        self::assertSame([429, 'essais'], [$refus->getStatusCode(), self::json($refus)['limite']]);
+        // À la limite, la dernière offre a des lignes : l'écran de la limite mène à son courriel.
+        $etat = $this->etat($n);
+        self::assertSame(['pret', 0], [$etat['etat'], $etat['restants']]);
+        self::assertNotEmpty(self::lignes($etat));
+        // Sauf limite de l'adresse IP, partagée : un autre navigateur n'a alors aucune offre à recevoir, la fenêtre ne
+        // lui laisse que le lien des questions (essai.js, limite()).
+        // Le voisin reste nommé : un navigateur détruit rendrait son numéro d'objet, et son jeton, au suivant.
+        $voisin = $this->visiteur();
+        $this->offre($voisin);
+        $tiers = $this->visiteur();
+        self::assertSame(429, $this->dicter($tiers)->getStatusCode());
+        self::assertSame('aucun', $this->etat($tiers)['etat']);
+    }
+
+    public function testDesOffresVidesRestentDansLaLimiteDesEnvois(): void
+    {
+        $n = $this->visiteur();
+        for ($i = 0; $i < EssaisSite::ENVOIS_PAR_NAVIGATEUR; $i++) {
+            $this->offre($n);
+            self::viderDerniereOffre();
+            self::assertSame(2, $this->etat($n)['restants'], "envoi $i");
+        }
+        $refus = $this->dicter($n);
+        self::assertSame([429, 'envois'], [$refus->getStatusCode(), self::json($refus)['limite']]);
+    }
+
+    public function testUneOffreVideeParLeVisiteurCompteToujours(): void
+    {
+        $n = $this->visiteur();
+        $saisies = array_map(static fn (array $l): array => ['id' => $l['id'], 'quantite' => 0, 'prix' => null, 'choix' => null, 'retiree' => true], self::lignes($this->offre($n)));
+        self::assertSame(200, $this->corriger($n, $saisies)->getStatusCode());
+        $etat = $this->etat($n);
+        self::assertSame(['pret', 1, []], [$etat['etat'], $etat['restants'], $etat['offre']['lignes'] ?? null], 'Vider son offre à la main ne rend pas un essai.');
+    }
+
     public function testLesEssaisSansCompteSontPurgesAvecLeurAdresse(): void
     {
         $n = $this->visiteur();

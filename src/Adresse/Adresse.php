@@ -94,16 +94,29 @@ final readonly class Adresse
         if ($parts === [] || count($parts) > 2) {
             return null;
         }
-        $derniere = (string) preg_replace('/\s+/u', ' ', $parts[count($parts) - 1]);
-        if (preg_match('/^(?:CH\s*-?\s*)?(\d{4})\s+(.+)$/iu', $derniere, $m) === 1) {
-            [$npa, $localite] = [$m[1], $m[2]];
-        } elseif (($npa = Localites::npaDe($derniere)) !== null) {
-            $localite = $derniere;
-        } else {
+        // La localité est d'habitude le dernier morceau (« Route du Test 18, 2000 Neuchâtel »). Une dictée la dit souvent
+        // en premier (« Delémont, rue de la Fenaison 37 », offre de production du 2026-12-04, dont la fiche du client est
+        // restée sans rue ni localité) : à défaut, on la cherche dans le premier.
+        $trouvee = null;
+        foreach (count($parts) === 2 ? [1, 0] : [0] as $i) {
+            $morceau = (string) preg_replace('/\s+/u', ' ', $parts[$i]);
+            if (preg_match('/^(?:CH\s*-?\s*)?(\d{4})\s+(.+)$/iu', $morceau, $m) === 1) {
+                $trouvee = [$i, $m[1], $m[2]];
+            } elseif (($npaConnu = Localites::npaDe($morceau)) !== null) {
+                $trouvee = [$i, $npaConnu, $morceau];
+            }
+            if ($trouvee !== null) {
+                break;
+            }
+        }
+        if ($trouvee === null) {
             return null;
         }
-        // La rue garde son numéro : SaisieAdresse le sépare (SaisieAdresse::NUMERO_AU_BOUT).
-        $rue = count($parts) === 2 ? $parts[0] : '';
+        [$i, $npa, $localite] = $trouvee;
+        // La rue garde son numéro : SaisieAdresse le sépare (SaisieAdresse::NUMERO_AU_BOUT). Une rue dictée arrive sans
+        // majuscule (« rue de la Fenaison ») : la première lettre la prend.
+        $rue = count($parts) === 2 ? $parts[1 - $i] : '';
+        $rue = mb_strtoupper(mb_substr($rue, 0, 1)) . mb_substr($rue, 1);
         [$adresse, $erreurs] = SaisieAdresse::lire(['rue' => $rue, 'numero' => '', 'npa' => $npa, 'localite' => $localite, 'pays' => 'CH'], '');
         return $erreurs === [] ? $adresse : null;
     }

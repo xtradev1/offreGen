@@ -87,7 +87,8 @@ function bandeauDansLeTotal() {
 }
 
 function bandeaux() {
-  document.querySelectorAll('.snack').forEach((s) => {
+  // « Modification sauvegardée » reste posé, vide, pour les lecteurs d'écran : il s'efface seul (modificationSauvegardee).
+  document.querySelectorAll('.snack:not(.en-haut)').forEach((s) => {
     // « Annuler » reste quelques secondes (CODING_RULES), les autres messages moins longtemps.
     setTimeout(() => s.remove(), s.hasAttribute('data-disparait') ? 8000 : 4000);
   });
@@ -1937,6 +1938,50 @@ function envoisAutomatiques() {
   });
 }
 
+// « Modification sauvegardée » (Xavier, 2026-12-04 : « un petit mini pop-up dans le haut ») : un réglage enregistré
+// se dit en haut de l'écran, sous la barre du titre, ou tout en haut quand il s'enregistre dans une fenêtre ouverte, et
+// s'efface seul. Un seul message : l'enregistrement suivant le relance au lieu d'en poser un second. Hors de .app, il
+// échappe aux bandeaux du bas (empilés, retirés à l'ouverture d'une fenêtre). Posé vide dès que le formulaire est
+// branché, pour que les lecteurs d'écran annoncent son texte (role="status") ; il ne prend aucun toucher (app.css).
+const modificationSauvegardee = (() => {
+  const DUREE = 2500;
+  let el = null;
+  let minuterie = null;
+  const preparer = () => {
+    if (el && el.isConnected) return el;
+    el = document.createElement('div');
+    el.className = 'snack en-haut';
+    el.setAttribute('role', 'status');
+    el.append(document.createElement('span'));
+    document.body.append(el);
+    return el;
+  };
+  const montrer = (form) => {
+    const m = preparer();
+    const feuille = form.closest('.feuille');
+    const barre = document.querySelector('.app > header.bar');
+    const cadre = (feuille || barre || document.body).getBoundingClientRect();
+    const haut = feuille || !barre ? 0 : Math.max(0, barre.getBoundingClientRect().bottom);
+    m.style.setProperty('--haut', Math.round(haut + 8) + 'px');
+    m.style.setProperty('--centre', Math.round(cadre.left + cadre.width / 2) + 'px');
+    m.firstChild.textContent = 'Modification sauvegardée';
+    m.classList.add('vu');
+    clearTimeout(minuterie);
+    minuterie = setTimeout(() => {
+      m.classList.remove('vu');
+      minuterie = setTimeout(() => { m.firstChild.textContent = ''; }, 250);
+    }, DUREE);
+  };
+  // Un échec juste après un succès : le message du succès précédent part, seule l'erreur reste.
+  const cacher = () => {
+    if (!el) return;
+    clearTimeout(minuterie);
+    el.classList.remove('vu');
+    el.firstChild.textContent = '';
+  };
+  return { preparer, montrer, cacher };
+})();
+
 // Réglages et fiche client : chaque changement s'enregistre seul (choix de Xavier du 2026-11-12). Le bouton
 // Enregistrer reste pour qui n'a pas JavaScript, et revient si un envoi automatique échoue.
 function enregistrementsAutomatiques() {
@@ -1958,6 +2003,9 @@ function brancherAuto(form) {
     });
   };
   montrerBoutons(false);
+  // Les réglages (data-auto-confirme) disent chaque enregistrement en haut de l'écran ; la fiche client garde sa ligne.
+  const confirme = form.hasAttribute('data-auto-confirme');
+  if (confirme) modificationSauvegardee.preparer();
   const dire = (texte, classe) => {
     if (!etat) return;
     etat.textContent = texte;
@@ -2013,11 +2061,17 @@ function brancherAuto(form) {
       if (r.ok && json && json.ok) {
         afficherErreurs({});
         rafraichirBadges();
-        dire('Enregistré', 'ok');
+        if (confirme) {
+          dire('');
+          modificationSauvegardee.montrer(form);
+        } else {
+          dire('Enregistré', 'ok');
+        }
         // La fenêtre qui monte rafraîchit la liste derrière elle à sa fermeture.
         form.dispatchEvent(new CustomEvent('enregistre', { bubbles: true }));
       } else if (r.status === 422 && json) {
         afficherErreurs(json.erreurs || {});
+        if (confirme) modificationSauvegardee.cacher();
         dire('Pas enregistré : corrigez le champ signalé.', 'bad');
       } else {
         throw new Error('réponse ' + r.status);
@@ -2026,6 +2080,7 @@ function brancherAuto(form) {
       // Session expirée, réseau coupé : on rend la main au bouton, qui recharge la page.
       // Au PC, on clique (7c, 2026-11-19).
       const pc = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches;
+      if (confirme) modificationSauvegardee.cacher();
       dire(pc ? 'Pas enregistré. Cliquez sur Enregistrer.' : 'Pas enregistré. Touchez Enregistrer.', 'bad');
       montrerBoutons(true);
     } finally {
