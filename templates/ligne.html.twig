@@ -103,6 +103,9 @@
       {% include '_tva_exception.html.twig' with {actuel: champs.tva ?? '', habituel: 'Taux ' ~ tva_habituelle.de ~ ' (' ~ tva_habituelle.taux|taux ~ ')'} %}
     {% endif %}
     {% if l.produit_id is null %}
+      {# Xavier, 2026-12-05 : une ligne hors catalogue se range aussi depuis sa fiche, sur un produit qui existe déjà
+         (la liste « Déjà au catalogue », la même que sous la ligne). #}
+      {% if cible.base starts with '/offres' %}<a class="lien" href="{{ cible.base }}/lignes/{{ l.id }}/catalogue?onglet=existant" data-en-feuille>Choisir un produit du catalogue</a>{% endif %}
       <div class="card">
         <label class="check"><input type="checkbox" name="garder" value="1"{% if erreurs.categorie is defined %} checked{% endif %}>
           <span>Garder aussi dans le catalogue<small>L'IA la reconnaîtra dans les prochaines dictées.</small></span></label>

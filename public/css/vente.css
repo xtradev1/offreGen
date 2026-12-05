@@ -344,6 +344,8 @@ dialog.essai::backdrop{background:rgba(35,39,45,.74)}
 .envoi-fait{display:grid;justify-items:center;text-align:center;gap:6px;padding-bottom:20px;border-bottom:1px solid var(--trait)}
 .envoi-coche{width:56px;height:56px;border-radius:50%;background:#e1ede5;color:#1f5a3a;display:grid;place-items:center;margin-bottom:8px}
 .envoi-coche svg{width:28px;height:28px}
+/* « Corriger l'adresse » est centré sous l'adresse, comme sur le dessin. */
+.envoi-fait .lien-refaire{justify-self:center}
 .envoi-fait h3{margin:0;font-size:20px;text-wrap:balance}
 .envoi-adresse{color:#5b6068}
 .envoi-adresse b{display:block;margin-top:8px;color:var(--anth);font-weight:600;overflow-wrap:anywhere}

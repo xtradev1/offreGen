@@ -193,7 +193,9 @@ final class LigneCatalogueTest extends TestCase
         $fiche = $this->page("{$this->offre}/lignes/$ligne");
         self::assertStringContainsString("href=\"{$this->offre}/lignes/$ligne/catalogue?onglet=existant\" data-en-feuille>Changer de produit</a>", $fiche);
         // Une ligne hors catalogue n'a pas ce lien : elle a « Mettre au catalogue ».
-        self::assertStringNotContainsString('Changer de produit', $this->page("{$this->offre}/lignes/{$this->libre}"));
+        $libre = $this->page("{$this->offre}/lignes/{$this->libre}");
+        self::assertStringNotContainsString('Changer de produit', $libre);
+        self::assertStringContainsString("href=\"{$this->offre}/lignes/{$this->libre}/catalogue?onglet=existant\" data-en-feuille>Choisir un produit du catalogue</a>", $libre);
         $liste = $this->page("{$this->offre}/lignes/$ligne/catalogue?onglet=existant");
         self::assertMatchesRegularExpression('#name="onglet_catalogue" value="existant" checked#', $liste);
         self::assertStringNotContainsString('devient un mot reconnu', $liste);
