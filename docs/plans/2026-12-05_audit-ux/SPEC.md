@@ -56,7 +56,7 @@ Le parcours tient en trois gestes : modifier, vérifier, envoyer. Le mot « r�
 
 16. Tant que des modifications attendent, l'onglet « Suivi » dit ce que le client a en main : « Votre client a la version du 05.12.2026, CHF 1'060.00. », puis « Vos modifications ne partent pas toutes seules : générez l'offre, puis envoyez le nouveau PDF. »
 17. Le message de relance joint le PDF de la dernière version envoyée, jamais le brouillon.
-18. « Acceptée » porte sur la dernière version envoyée : l'historique note sa référence et son montant, et l'offre se verrouille (règle 22 du suivi, inchangée). Si des modifications attendent à cet instant, une fenêtre demande laquelle le client a acceptée : « La version envoyée le … » (l'offre reprend ce contenu) ou « Avec mes modifications » (une version naît et c'est elle qui est acceptée).
+18. « Acceptée » porte sur l'offre telle qu'elle est à cet instant, envoyée ou pas : le client a pu dire oui au téléphone (Xavier, 05.12). Aucune fenêtre. Si le contenu diffère de la dernière version, ou s'il n'y a aucune version, Dicta en garde une sans rien demander : c'est la copie de ce qui est accepté. L'historique note sa référence et son montant, et l'offre se verrouille (règle 22 du suivi, inchangée).
 19. Sous les gestes du suivi, « Options avancées », fermées par défaut, avec le nombre de versions. Ouvertes, elles montrent, de la plus récente à la plus ancienne : le nom (« Brouillon en cours », « Version envoyée », « Version téléchargée », « Ancienne version »), la référence, le montant et l'écart avec la précédente, les dates de sortie et d'envoi, « Voir le PDF », « Télécharger », et « Ce qui a changé ». L'historique des gestes y descend aussi.
 20. « Ce qui a changé » ouvre une fenêtre à la demande : une carte par produit, une ligne par changement (ancienne valeur barrée, flèche, nouvelle valeur), puis le total avant et après. Croix en haut à droite.
 21. « Reprendre cette version », sur l'aperçu d'une ancienne version, recopie son contenu dans l'offre. Aucun PDF gardé n'est touché ; l'offre passe « Modifications à envoyer » si le contenu repris diffère de la dernière version.
@@ -139,9 +139,9 @@ Le parcours tient en trois gestes : modifier, vérifier, envoyer. Le mot « r�
 
 ## Risques
 
-À trancher par Xavier :
+Tranchés par Xavier le 05.12 (« oui pour les sept points ») ; les points 2, 5 et 7, qu'il a demandé d'expliquer, gardent le choix écrit ici :
 
-1. **Accepter une offre dont les modifications ne sont pas envoyées** (point 18). Le prototype accepte la version envoyée sans rien demander, mais l'offre verrouillée garderait alors des lignes que le client n'a jamais vues, et la facture en partirait. La fenêtre à deux choix est mon ajout : elle contredit « éviter les fenêtres de confirmation », je la tiens pour indispensable.
+1. **Accepter une offre dont les modifications ne sont pas envoyées** (point 18). Tranché : pas de fenêtre, c'est l'offre du moment qui est acceptée. Xavier : « Ce n'est pas le job de l'application de fliquer les utilisateurs juste de mettre a disposition, ça doit rester simple. »
 2. **La ligne « Mise à jour du … Remplace la version précédente. »** sur le PDF (point 6). Validée de fait avec le parcours, jamais commentée.
 3. **TVA et arrondi figés à la sortie** (point 11). L'audit disait « vaut pour vos prochaines offres » ; ma lecture : une offre jamais sortie est encore un brouillon et suit les réglages.
 4. **Un PDF téléchargé et jamais marqué envoyé compte comme version** (points 1 et 14). La note de Xavier ne parle que de l'offre « envoyée » ; un fichier sorti a pu partir.
