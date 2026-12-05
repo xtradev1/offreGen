@@ -500,11 +500,6 @@
     $('form-recevoir').hidden = !!e.envoye;
     $('etat-envoye').hidden = !e.envoye;
     $('envoye-courriel').textContent = e.envoye;
-    // Réponse C2 de Xavier (29 novembre) : s'il a mis un prix à lui, le compte promet de le garder. Le titre
-    // (« Gardez vos prix. ») a laissé sa place à la consigne du compte (Xavier, 2026-12-04).
-    $('compte-texte').textContent = miens()
-      ? 'Votre compte gratuit reprend vos prix dans vos prochaines offres et vous donne 5' + NB + 'offres de plus. Sans carte bancaire.'
-      : 'Votre compte gratuit reprend cette offre et vous en donne 5 de plus. Sans carte bancaire.';
   }
 
   // La limite du jour atteinte : la dernière offre se reçoit par courriel, qui porte aussi le bouton du compte

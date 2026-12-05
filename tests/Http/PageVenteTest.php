@@ -52,26 +52,30 @@ final class PageVenteTest extends TestCase
         foreach (['id="creer-compte"', 'id="etat-compte"', 'Un clic suffit'] as $parti) {
             self::assertStringNotContainsString($parti, $page, $parti);
         }
-        self::assertStringContainsString('ouvrez le courriel reçu', $page);
+        self::assertStringContainsString('Ouvrez votre courriel et cliquez sur', $page);
     }
 
     public function testLEssaiRetientUneDicteeMuetteEtMontreLaConsigneDuCompteEnPremier(): void
     {
         $page = str_replace("\u{a0}", '&nbsp;', $this->page());
         $racine = dirname(__DIR__, 2);
-        // Xavier, 2026-12-04 : l'offre partie, la consigne du compte est une carte en grand, à la place du titre « Gardez
-        // vos prix. » du bloc de l'offre partie ; « Rien reçu ? » reste dessous, hors de la carte.
-        self::assertMatchesRegularExpression('#id="corriger">Corriger l\'adresse</button>'
-            . '<div class="consigne-compte" id="consigne-compte"><p id="compte-suite">Pour créer votre compte, ouvrez le courriel reçu et touchez «&nbsp;Créer mon compte gratuit&nbsp;»\.</p></div>'
-            . '<p id="compte-texte">[^<]+</p>'
-            . '<p class="note">Rien reçu&nbsp;\? Regardez dans vos indésirables, ou corrigez l\'adresse\.</p></div>#u', $page);
+        // Xavier, 2026-12-05, d'après son dessin : l'offre partie, le bloc dit que l'offre est prête, où elle est partie,
+        // puis « Et si on continuait ? », trois points, la consigne du compte dans sa carte, et la note dessous.
+        self::assertMatchesRegularExpression('#<h3 id="envoi-titre">Votre première offre est prête&nbsp;!</h3>'
+            . '<p class="envoi-adresse" role="status">Elle a été envoyée à <b id="envoye-courriel"></b></p>'
+            . '<button type="button" class="lien-refaire" id="corriger">Corriger l\'adresse</button></div>'
+            . '<div class="envoi-suite"><h3>Et si on continuait&nbsp;\?</h3>'
+            . '<ul class="envoi-liste"><li>Retrouvez votre première offre</li><li>Créez 5&nbsp;offres gratuites de plus</li><li>Sans carte bancaire</li></ul>'
+            . '<div class="consigne-compte" id="consigne-compte"><p class="consigne-titre"><svg[^>]*>.*?</svg>À vous de jouer&nbsp;!</p>'
+            . '<p id="compte-suite">Ouvrez votre courriel et cliquez sur «&nbsp;Créer mon compte gratuit&nbsp;»\.</p></div>'
+            . '<p class="note">Courriel introuvable&nbsp;\? Vérifiez vos indésirables\.</p></div></div>#u', $page);
         self::assertSame(1, substr_count($page, 'id="consigne-compte"'));
-        self::assertStringNotContainsString('<div class="ecr" data-s="pdf"><div class="consigne-compte"', $page, 'La consigne a quitté le haut de l\'écran.');
-        foreach (['compte-titre', 'Mettez vos prix et votre logo', 'Gardez vos prix'] as $parti) {
+        foreach (['compte-titre', 'compte-texte', 'Mettez vos prix et votre logo', 'Gardez vos prix', 'Votre offre arrive à'] as $parti) {
             self::assertStringNotContainsString($parti, $page, $parti);
         }
         $essai = (string) file_get_contents($racine . '/public/js/essai.js');
         self::assertStringNotContainsString('compte-titre', $essai);
+        self::assertStringNotContainsString('compte-texte', $essai);
         self::assertStringContainsString("\$('consigne-compte').scrollIntoView({ block: 'center' });", $essai);
         // Le micro muet : l'alerte de l'essai reprend la mesure et les textes de l'écran de dictée de l'application.
         self::assertStringContainsString('<p class="reponse" id="rec-refus" role="alert" hidden></p>', $page);
