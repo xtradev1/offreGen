@@ -88,6 +88,39 @@ else
   echo "contrôles GitHub : attestés verts par la personne qui lance (CONTROLES_VERTS_SUR)"
 fi
 
+etape "Ce que cette mise en production emporte"
+# Constaté le 2026-12-05 : un correctif accordé « test seulement » est parti en production dans le commit d'une
+# autre session, parce que tout le monde pousse sur la même branche. Deux gardes (Xavier, 2026-12-05) : une
+# recette encore attendue bloque, et la liste de tout ce qui part est lue avant d'être confirmée.
+attente="$(git show "$commit:outils/attente-recette.txt" 2>/dev/null | sed -e 's/#.*//' -e 's/[[:space:]]*$//' | grep -v '^$' || true)"
+if [ -n "$attente" ]; then
+  echo "REFUS : ce commit porte du travail dont Xavier n'a pas rendu la recette (outils/attente-recette.txt) :"
+  printf '%s\n' "$attente" | sed 's/^/  /'
+  exit 1
+fi
+echo "recette attendue : aucune"
+en_service="$("${SSH[@]}" "cat $APP/current/REVISION 2>/dev/null" || true)"
+if [[ "$en_service" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$en_service^{commit}" 2>/dev/null; then
+  echo "en service : $en_service"
+  nombre="$(git rev-list --no-merges --count "$en_service..$commit")"
+  git log --no-merges --date=format:'%d.%m %H:%M' --format='  %h  %ad  %s' "$en_service..$commit"
+  retires="$(git rev-list --no-merges --count "$commit..$en_service")"
+  [ "$retires" = "0" ] || echo "RETOUR ARRIÈRE : $retires commits en service ne sont pas dans cette version, ils quittent la production."
+else
+  echo "en service : aucune version connue du dépôt. Toute l'application part, les 20 derniers commits :"
+  nombre="$(git rev-list --no-merges --count "$commit")"
+  git log --no-merges -20 --date=format:'%d.%m %H:%M' --format='  %h  %ad  %s' "$commit"
+fi
+echo "Commits qui partent en production : $nombre."
+if [ -t 0 ]; then
+  read -r -p "Taper oui pour les mettre en production : " reponse
+  [ "$reponse" = "oui" ] || { echo "REFUS : pas de « oui », rien n'est envoyé."; exit 1; }
+else
+  [ "${COMMITS_VUS:-}" = "$nombre" ] \
+    || { echo "REFUS : montrer cette liste à Xavier, puis relancer avec COMMITS_VUS=$nombre."; exit 1; }
+  echo "liste attestée vue (COMMITS_VUS=$nombre)"
+fi
+
 etape "Verrou"
 exec 9> "$VERROU"
 flock -n 9 || { echo "REFUS : une autre mise en production est en cours."; exit 1; }
