@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+{% set sans_menu = true %}
+
+{# Créer son compte gratuit sans passer par l'essai (Xavier, 2026-12-05 ; MAQUETTE-compte-direct.html, variante M1).
+   Le formulaire, puis l'écran « Votre lien est prêt ! », dessiné comme l'écran « Recevoir » de l'essai. Le même écran
+   pour toute adresse : la page ne dit pas si un compte existe déjà (CompteDirectControleur). #}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/connexion.css') }}">{% endblock %}
+{% block titre %}{{ texte('cg.a.bouton') }} · {{ nom_application }}{% endblock %}
+{% block entete %}{{ texte('cg.a.bouton') }}{% endblock %}
+
+{% block contenu %}
+  <a class="vers-accueil" href="/" aria-label="{{ nom_application }}, page d'accueil"><picture><source srcset="{{ fichier('/img/dicta-logo-sombre.svg') }}" media="(prefers-color-scheme: dark)"><img class="accueil-marque" src="{{ fichier('/img/dicta-logo-clair.svg') }}" alt="" width="177" height="64"></picture></a>
+  {% if envoye %}
+    <div class="envoi-fait" id="envoi-fait">
+      <span class="envoi-coche" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      <h2>Votre lien est prêt&nbsp;!</h2>
+      <p class="envoi-adresse" role="status">Il a été envoyé à <b id="envoye-courriel">{{ envoye }}</b></p>
+      <form method="post" action="/compte-gratuit">
+        <input type="hidden" name="_csrf" value="{{ csrf() }}">
+        <input type="hidden" name="courriel" value="{{ envoye }}">
+        <input type="hidden" name="metier" value="{{ metier }}">
+        <button type="submit" class="lien-refaire" name="corriger" value="1" id="corriger">Corriger l'adresse</button>
+      </form>
+    </div>
+    <div class="consigne-compte" id="consigne-compte">
+      <p class="consigne-titre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>À vous de jouer&nbsp;!</p>
+      <p>Ouvrez votre courriel et cliquez sur «&nbsp;Créer mon compte gratuit&nbsp;».</p>
+    </div>
+    <p class="muted note-indesirables">Courriel introuvable&nbsp;? Vérifiez vos indésirables.</p>
+  {% else %}
+    <p class="compte-offres">Vous avez {{ offres }}&nbsp;offres gratuites à dicter, sans carte bancaire.</p>
+    {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
+    <form id="compte-direct" method="post" action="/compte-gratuit">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <div class="champ">
+        <label for="courriel">{{ texte('cg.a.champ') }}</label>
+        <input id="courriel" name="courriel" type="email" inputmode="email" autocomplete="email" maxlength="190" value="{{ courriel }}" required aria-describedby="courriel-note">
+        <small class="muted" id="courriel-note">{{ texte('cg.a.adresse') }} {{ texte('cg.a.lien') }}</small>
+      </div>
+      <div class="champ">
+        <label for="metier">Votre métier</label>
+        <select id="metier" name="metier" required aria-describedby="metier-note">
+          <option value="" disabled{% if metier == '' %} selected{% endif %}>Choisissez votre métier</option>
+          {% for activite, metiers in groupes %}
+            <optgroup label="{{ activite }}">
+              {% for cle, libelle in metiers %}<option value="{{ cle }}"{% if cle == metier %} selected{% endif %}>{{ libelle }}</option>{% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select>
+        <small class="muted" id="metier-note">Dicta commence avec des prix d'exemple de votre métier.</small>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}
+
+{% block actions %}
+  {% if not envoye %}<div class="actionbar"><button class="btn primary" type="submit" form="compte-direct">Recevoir le lien</button></div>{% endif %}
+{% endblock %}

@@ -191,6 +191,11 @@ def gabarit():
         ('<button type="button" class="lien-refaire" id="o-annuler">Annuler</button></p>', '<p class="reponse" id="offre-refus" role="alert" hidden></p>', 'refus des corrections'),
     ):
         fenetre = une(fenetre, ancre, ancre + ajout, quoi)
+    # Xavier, 2026-12-05 (MAQUETTE-passer-dictee.html, variante B) : un bouton au contour sous « Recommencer ». Au toucher,
+    # public/js/essai.js arrête l'enregistrement sans rien envoyer, puis ouvre la page du compte gratuit.
+    fenetre = une(fenetre, '<p class="reponse" id="rec-refus" role="alert" hidden></p>',
+                  '<p class="reponse" id="rec-refus" role="alert" hidden></p><a class="rec-passer" id="rec-passer" href="/compte-gratuit">Passer la dictée et créer mon compte</a>',
+                  'passer la dictée')
     # Xavier, 2026-12-04 au soir (variante A) : à la limite du jour, la dernière offre se reçoit par courriel, et ce
     # courriel porte le bouton du compte. Les deux boutons mènent donc à la même étape, celle du courriel. Cachés tant
     # que public/js/essai.js n'a pas d'offre à recevoir ; le lien des questions reste.

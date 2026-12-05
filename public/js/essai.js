@@ -659,6 +659,13 @@
   fen.addEventListener('close', quitter);
   $('rec-fin').addEventListener('click', finir);
   $('rec-encore').addEventListener('click', demander);
+  // « Passer la dictée et créer mon compte » (Xavier, 2026-12-05) : l'enregistrement s'arrête sans que rien parte (liberer
+  // retire l'envoi de l'arrêt), puis la page du compte gratuit s'ouvre.
+  $('rec-passer').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    liberer();
+    location.assign(this.getAttribute('href'));
+  });
   $('refaire').addEventListener('click', function () { e.envoi = null; e.dictee += 1; e.echec = ''; aller('dicter'); });
   $('o-annuler').addEventListener('click', remettre);
   $('o-lignes').addEventListener('input', function (ev) {

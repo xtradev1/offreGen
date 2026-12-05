@@ -23,6 +23,7 @@ use OffreGen\Http\Controleur\RegistreControleur;
 use OffreGen\Http\Controleur\ReglagesCourrielsControleur;
 use OffreGen\Http\Arrivee;
 use OffreGen\Http\Controleur\ConnexionControleur;
+use OffreGen\Http\Controleur\CompteDirectControleur;
 use OffreGen\Http\Controleur\ContactControleur;
 use OffreGen\Http\Controleur\DemoControleur;
 use OffreGen\Http\Controleur\EnregistrementControleur;
@@ -383,6 +384,10 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('essai_offre', '/essai/offre', ['POST'], static fn (Request $r): Response => $essai()->offre($r), Route::PUBLIC);
     $routes[] = new Route('essai_apercu', '/essai/apercu.pdf', ['GET'], static fn (Request $r): Response => $essai()->apercu($r), Route::PUBLIC);
     $routes[] = new Route('essai_courriel', '/essai/courriel', ['POST'], static fn (Request $r): Response => $essai()->courriel($r), Route::PUBLIC);
+    // Le compte gratuit sans passer par l'essai (Xavier, 2026-12-05) : le courriel et le métier, puis un lien par courriel.
+    $compteDirect = static fn (): CompteDirectControleur => new CompteDirectControleur($c);
+    $routes[] = new Route('compte_direct', '/compte-gratuit', ['GET'], static fn (Request $r): Response => $compteDirect()->formulaire($r), Route::PUBLIC);
+    $routes[] = new Route('compte_direct_envoi', '/compte-gratuit', ['POST'], static fn (Request $r): Response => $compteDirect()->envoyer($r), Route::PUBLIC);
     // Le contact de la page de vente : une question par écrit, une démonstration sur un créneau libre.
     $contact = static fn (): ContactControleur => new ContactControleur($c);
     $routes[] = new Route('site_question', '/question', ['POST'], static fn (Request $r): Response => $contact()->question($r), Route::PUBLIC);
