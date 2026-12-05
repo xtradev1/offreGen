@@ -254,6 +254,45 @@ final readonly class Courriel
     }
 
     /**
+     * Le courriel de la page « Créer mon compte gratuit », sans offre ni PDF (Xavier, 2026-12-05 ; textes de la maquette
+     * MAQUETTE-compte-direct.html, mot pour mot). Son bouton ouvre la page où le compte se crée avec son mot de passe.
+     */
+    public static function compteDuSite(string $lienCompte, int $offres, string $signataire, string $repondreA): self
+    {
+        return new self(
+            'Créez votre compte Dicta',
+            'Votre compte gratuit vous attend.',
+            "Le bouton ouvre la page où vous choisissez votre mot de passe. Vous avez $offres\u{00A0}offres gratuites à dicter, sans carte bancaire.",
+            'Créer mon compte gratuit',
+            $lienCompte,
+            ["Une question\u{00A0}? Répondez simplement à ce courriel."],
+            "Vous recevez ce courriel parce que cette adresse a été donnée sur le site de Dicta. Ce n'était pas vous\u{00A0}? Ignorez-le\u{00A0}: le compte s'ouvre seulement par ce bouton.",
+            $signataire,
+            $repondreA,
+        );
+    }
+
+    /**
+     * La même demande, pour une adresse qui a déjà un compte : la page ne le dit pas (aucune énumération des comptes), ce
+     * courriel le dit à qui tient la boîte, et le mène à la connexion. Rien ne change sur le compte.
+     */
+    public static function compteDejaOuvert(string $lienConnexion, string $signataire, string $repondreA): self
+    {
+        return new self(
+            'Vous avez déjà un compte Dicta',
+            'Vous avez déjà un compte Dicta.',
+            'Le bouton ouvre la page de connexion.',
+            'Se connecter',
+            $lienConnexion,
+            ["Mot de passe oublié\u{00A0}? Sur la page de connexion, cliquez sur «\u{00A0}Mot de passe oublié\u{00A0}»\u{00A0}: vous recevez un lien pour en choisir un nouveau.",
+                "Une question\u{00A0}? Répondez simplement à ce courriel."],
+            "Vous recevez ce courriel parce que cette adresse a été donnée sur le site de Dicta. Ce n'était pas vous\u{00A0}? Ignorez-le\u{00A0}: votre compte ne change pas.",
+            $signataire,
+            $repondreA,
+        );
+    }
+
+    /**
      * Le même courriel, avec un PDF joint. Une messagerie qui ne sait pas joindre refuse : ce courriel annonce sa pièce.
      *
      * @throws \RuntimeException la messagerie ne joint pas de fichier

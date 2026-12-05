@@ -36,6 +36,23 @@ final class DepotEssaisSite
         return $this->base->dernierId();
     }
 
+    /**
+     * Une demande de compte gratuit sans dictée (CompteDirect) : elle compte dans les limites de courriels, pas dans les
+     * envois d'audio. Son navigateur est tiré au sort : aucun témoin ne la désigne, la fenêtre de l'essai ne la lit pas.
+     */
+    public function reserverSansDictee(string $ip, \DateTimeImmutable $quand): int
+    {
+        $this->base->ecrire('INSERT INTO essai_site (navigateur, ip, cree_le, sans_dictee) VALUES (:n, :i, :q, 1)',
+            ['n' => bin2hex(random_bytes(32)), 'i' => $ip, 'q' => Dates::versBase($quand)]);
+        return $this->base->dernierId();
+    }
+
+    /** La demande sans dictée reçoit son compte de visiteur. */
+    public function attacherCompte(int $id, int $artisanId): void
+    {
+        $this->base->ecrire('UPDATE essai_site SET artisan_id = :a WHERE id = :id AND artisan_id IS NULL AND sans_dictee = 1', ['a' => $artisanId, 'id' => $id]);
+    }
+
     /** La place devient un essai : son compte de visiteur et sa dictée. */
     public function attacher(int $id, int $artisanId, string $uuid): void
     {
@@ -64,12 +81,13 @@ final class DepotEssaisSite
 
     /**
      * Les envois d'audio depuis une date, places réservées comprises : par ce navigateur, par cette adresse IP, en tout.
+     * Une demande de compte sans dictée n'en est pas un.
      *
      * @return array{navigateur: int, ip: int, tous: int}
      */
     public function envois(string $navigateur, string $ip, \DateTimeImmutable $depuis): array
     {
-        return $this->compter('cree_le > :d', $navigateur, $ip, $depuis);
+        return $this->compter('cree_le > :d AND sans_dictee = 0', $navigateur, $ip, $depuis);
     }
 
     /**
@@ -190,13 +208,14 @@ final class DepotEssaisSite
      * Le compte de visiteur : une démonstration sans créateur, que personne n'ouvre et dont le mot de passe ne vaut
      * rien (aucun hachage : rien à vérifier, rien à calculer à chaque dictée). Sa date de fin est celle de sa création :
      * SuppressionDemos compte ses 30 jours à partir d'elle. Une offre offerte : celle que le visiteur dicte sur la page
-     * (Xavier, 2026-11-28 : les 5 offres gratuites viennent « en plus »).
+     * (Xavier, 2026-11-28 : les 5 offres gratuites viennent « en plus ») ; aucune pour un compte demandé sans dictée
+     * (CompteDirect).
      */
-    public function creerCompte(string $adresse, string $entreprise, \DateTimeImmutable $quand): int
+    public function creerCompte(string $adresse, string $entreprise, \DateTimeImmutable $quand, int $offertes = 1): int
     {
         $this->base->ecrire(
-            "INSERT INTO artisan (courriel, mot_de_passe, entreprise, demo, demo_fin, offres_max, offres_offertes, cree_le) VALUES (:c, '*', :e, 1, :f, 1, 1, :q)",
-            ['c' => $adresse, 'e' => $entreprise, 'f' => Dates::versBase($quand), 'q' => Dates::versBase($quand)],
+            "INSERT INTO artisan (courriel, mot_de_passe, entreprise, demo, demo_fin, offres_max, offres_offertes, cree_le) VALUES (:c, '*', :e, 1, :f, :m, :o, :q)",
+            ['c' => $adresse, 'e' => $entreprise, 'f' => Dates::versBase($quand), 'm' => $offertes, 'o' => $offertes, 'q' => Dates::versBase($quand)],
         );
         return $this->base->dernierId();
     }

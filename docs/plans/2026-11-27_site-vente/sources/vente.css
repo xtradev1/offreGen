@@ -151,7 +151,7 @@ button{font-family:inherit}
 :is(.jours,.heures,.pastilles) button[aria-pressed="true"]{background:var(--anth);border-color:var(--anth);color:#fff}
 .jours button[aria-pressed="true"] small{color:var(--bande-doux)}
 .heures button:disabled{border-color:transparent;background:none;color:var(--doux);font-weight:400;text-decoration:line-through;cursor:default}
-:is(.btn,.pastilles button,.okbtn,.fermer,.rythme button,.rec-fin,.rec-encore,.lien-refaire,.pas-c,.metiers button,.pas-q,.jours button,.heures button,.voies button,.essai-pas button,.qte,.prix-u,.champ input):focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+:is(.btn,.pastilles button,.okbtn,.fermer,.rythme button,.rec-fin,.rec-encore,.rec-passer,.lien-refaire,.pas-c,.metiers button,.pas-q,.jours button,.heures button,.voies button,.essai-pas button,.qte,.prix-u,.champ input):focus-visible{outline:3px solid var(--terra);outline-offset:2px}
 
 /* La fenêtre de l'essai sans inscription. */
 dialog.essai{border:0;padding:0;margin:auto;width:min(1060px,calc(100vw - 32px));max-width:none;height:fit-content;min-height:min(560px,calc(100vh - 32px));max-height:min(760px,calc(100vh - 32px));border-radius:22px;background:var(--sable);color:var(--anth);box-shadow:0 40px 90px -30px rgba(0,0,0,.65);overflow:hidden}
@@ -221,6 +221,10 @@ dialog.essai::backdrop{background:rgba(35,39,45,.74)}
 .rec-fin{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:0 40px;margin-top:18px;border:0;border-radius:999px;background:#fff;color:var(--anth);font:700 19px "Archivo",system-ui,sans-serif;cursor:pointer}
 .rec-fin .carre{width:18px;height:18px;border-radius:4px;background:var(--terra)}
 .rec-encore{min-height:44px;padding:0 12px;border:0;background:none;color:var(--bande-doux);font:600 15px "Archivo",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* « Passer la dictée et créer mon compte » (Xavier, 2026-12-05, variante B) : au contour clair, second derrière « J'ai
+   fini ». 48 px de haut, la cible minimale de CODING_RULES (la maquette disait 44). Posé par _controle/integrer.py. */
+.rec-passer{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 28px;margin-top:22px;border:1.5px solid var(--filet);border-radius:999px;color:#fff;font:600 16px "Archivo",system-ui,sans-serif;text-align:center;text-decoration:none}
+.rec-passer:hover{background:var(--survol)}
 .rec .note-maquette{color:var(--bande-doux)}
 
 /* Écran 2 : l'entreprise et le métier, pendant la transcription. */

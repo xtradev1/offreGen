@@ -905,6 +905,24 @@ final class Conteneur
         ));
     }
 
+    /** Le compte gratuit demandé sans passer par l'essai (page « /compte-gratuit »). */
+    public function compteDirect(): \OffreGen\Compte\CompteDirect
+    {
+        return $this->une(\OffreGen\Compte\CompteDirect::class, fn (): \OffreGen\Compte\CompteDirect => new \OffreGen\Compte\CompteDirect(
+            $this->base(),
+            new DepotEssaisSite($this->base()),
+            $this->comptes(),
+            $this->artisans(),
+            $this->liensAcces(),
+            $this->messagerie(),
+            $this->textes(),
+            $this->horloge(),
+            $this->nomApplication(),
+            rtrim($this->parametre('APP_URL', 'http://localhost:8000'), '/'),
+            $this->adresseDeContact(),
+        ));
+    }
+
     public function depotAppels(): DepotAppels
     {
         return $this->une(DepotAppels::class, fn (): DepotAppels => new DepotAppels($this->base()));
