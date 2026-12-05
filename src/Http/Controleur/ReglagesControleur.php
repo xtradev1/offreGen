@@ -8,6 +8,7 @@ use OffreGen\Adresse\SaisieAdresse;
 use OffreGen\Compte\Activite;
 use OffreGen\Compte\Demos;
 use OffreGen\Compte\LogoRefuse;
+use OffreGen\Compte\TraitementLogo;
 use OffreGen\Compte\Iban;
 use OffreGen\Compte\Marque;
 use OffreGen\Compte\PhrasesLettre;
@@ -519,6 +520,14 @@ final class ReglagesControleur
     {
         $portee = new Portee($requete->attributes->getInt('_artisan'));
         $fichier = $requete->files->get('logo');
+        // Un fichier plus lourd que la limite d'envoi de PHP n'arrive pas jusqu'ici : il se dit trop lourd, comme un
+        // fichier de plus de 5 Mo (Xavier, 2026-12-05). Si cette limite est sous 5 Mo, c'est le site qui est mal réglé :
+        // le journal le dit (docs/DEPLOIEMENT.md, réglages du site).
+        if ($fichier instanceof UploadedFile && in_array($fichier->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+            $this->c->journal()->error('Logo refusé par la limite d\'envoi de PHP (upload_max_filesize = ' . ini_get('upload_max_filesize') . ') : elle doit dépasser 5 Mo.');
+            Flash::dire($requete, 'erreur', TraitementLogo::TROP_LOURD);
+            return new RedirectResponse(self::retourDuLogo($requete), 303);
+        }
         if (!$fichier instanceof UploadedFile || !$fichier->isValid()) {
             Flash::dire($requete, 'erreur', 'Choisissez une image PNG ou JPEG.');
             return new RedirectResponse(self::retourDuLogo($requete), 303);
@@ -532,6 +541,11 @@ final class ReglagesControleur
         try {
             $logos->preparer($fichier->getPathname(), "$dossier/$nom");
         } catch (LogoRefuse $e) {
+            // Le serveur web ne peut pas lancer ffmpeg : aucun logo ne passera tant que le site n'est pas réglé. Au
+            // journal, donc en alerte (logos refusés en production sans trace, 2026-12-05).
+            if ($e->getMessage() === TraitementLogo::SERVEUR) {
+                $this->c->journal()->error('Logo : le site web ne peut pas lancer ffmpeg (proc_open fermée ?). Aucun logo ne peut être enregistré.');
+            }
             Flash::dire($requete, 'erreur', $e->getMessage());
             return new RedirectResponse(self::retourDuLogo($requete), 303);
         }

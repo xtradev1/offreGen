@@ -279,4 +279,14 @@ final class MarqueEcranTest extends TestCase
         self::assertSame(303, $this->a->post('/reglages', self::REGLAGES)->getStatusCode());
         self::assertSame(['atelier', '#8A5A2B'], [$this->marqueDeA()['modele'], $this->marqueDeA()['couleur']]);
     }
+
+    public function testUnLogoPlusLourdQueLaLimiteDEnvoiSeDitTropLourd(): void
+    {
+        // Xavier, 2026-12-05 : au-delà de la limite, « le logo est trop gros », même quand PHP refuse le fichier avant nous.
+        $this->page('/reglages');
+        $fichier = new \Symfony\Component\HttpFoundation\File\UploadedFile(__FILE__, 'logo.png', 'image/png', UPLOAD_ERR_INI_SIZE, true);
+        self::assertSame(303, $this->a->post('/reglages/logo', [], ['logo' => $fichier])->getStatusCode());
+        self::assertStringContainsString('Le logo pèse plus de 5 Mo.', $this->page('/reglages/marque'));
+        self::assertNull($this->marqueDeA()['logo_fichier']);
+    }
 }

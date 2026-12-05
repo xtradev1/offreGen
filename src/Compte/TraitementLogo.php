@@ -15,6 +15,9 @@ final class TraitementLogo
 {
     public const TAILLE_MAX = 5 * 1024 * 1024;
     private const COTE_MAX = 6000;
+    /** Le serveur web ne peut pas lancer ffmpeg (proc_open fermée pour ce site) : un réglage de l'hébergeur, pas une faute de l'artisan. */
+    public const SERVEUR = 'Le logo ne peut pas être traité sur ce serveur pour l\'instant.';
+    public const TROP_LOURD = 'Le logo pèse plus de 5 Mo.';
     private const TYPES = [IMAGETYPE_PNG => 'image/png', IMAGETYPE_JPEG => 'image/jpeg'];
 
     private readonly Commande $commande;
@@ -29,7 +32,7 @@ final class TraitementLogo
     {
         $taille = is_file($source) ? (int) filesize($source) : 0;
         if ($taille > $this->tailleMax) {
-            throw new LogoRefuse('Le logo pèse plus de ' . intdiv(self::TAILLE_MAX, 1024 * 1024) . ' Mo.');
+            throw new LogoRefuse(self::TROP_LOURD);
         }
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($source);
         $image = @getimagesize($source);
@@ -50,7 +53,7 @@ final class TraitementLogo
                 unlink($destination);
             }
             throw new LogoRefuse($code === Commande::IMPOSSIBLE
-                ? 'Le logo ne peut pas être traité sur ce serveur pour l\'instant.'
+                ? self::SERVEUR
                 : 'Le logo n\'a pas pu être lu. Essayez une autre image PNG ou JPEG.');
         }
     }
