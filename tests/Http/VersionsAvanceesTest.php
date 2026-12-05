@@ -168,10 +168,12 @@ final class VersionsAvanceesTest extends TestCase
         self::assertCount(2, $versions);
         self::assertSame(['acceptation', '40540'], [$versions[1]['sortie'], (string) $versions[1]['total_ttc']]);
         self::assertMatchesRegularExpression('#<li><span>Acceptée, réf\. 1-B, CHF[^<]*405\.40</span>#u', $this->page($this->offre . '/suivi'));
-        // L'acceptation retirée, la copie reste et l'offre redevient « Modifications à envoyer » : le client n'a pas ce PDF.
+        // L'acceptation retirée, la copie reste et l'offre redevient « Modifications à envoyer » : le client n'a pas ce PDF
+        // (revue du 05.12, J3).
         $this->a->get($this->offre . '/suivi');
         self::assertSame(303, $this->a->post($this->offre . '/annuler/acceptee', [])->getStatusCode());
         self::assertCount(2, $this->versions());
+        self::assertStringContainsString('class="status a-verifier">Modifications à envoyer</span>', $this->page($this->offre));
         self::assertStringNotContainsString('Marquer comme envoyée', $this->page($this->offre . '/apercu'));
     }
 
@@ -197,7 +199,11 @@ final class VersionsAvanceesTest extends TestCase
         $lignes = OffreDEssai::lignes($modele === 'lettre' ? 6 : 8);
         $premier = OffreDEssai::html($c, $this->jeu->a, OffreDEssai::offre(), $lignes, new Marque($modele, '#B8470F'));
         self::assertStringNotContainsString('Mise à jour du', $premier);
-        $suivant = OffreDEssai::html($c, $this->jeu->a, OffreDEssai::offre(['version_empreinte' => 'aaaaaaaaaaaaaaaa']), $lignes, new Marque($modele, '#B8470F'));
+        // Téléchargée sur un PC et jamais envoyée : le client n'a rien reçu, ce PDF ne remplace rien.
+        $jamaisEnvoyee = OffreDEssai::html($c, $this->jeu->a, OffreDEssai::offre(['version_empreinte' => 'aaaaaaaaaaaaaaaa']), $lignes, new Marque($modele, '#B8470F'));
+        self::assertStringNotContainsString('Mise à jour du', $jamaisEnvoyee);
+        $suivant = OffreDEssai::html($c, $this->jeu->a, OffreDEssai::offre(['envoyee_le' => '2026-11-06 10:00:00', 'version_empreinte' => 'aaaaaaaaaaaaaaaa',
+            'envoyee_empreinte' => 'aaaaaaaaaaaaaaaa']), $lignes, new Marque($modele, '#B8470F'));
         self::assertMatchesRegularExpression('#<div class="doc-maj">Mise à jour du \d\d\.\d\d\.\d{4}\. Remplace la version précédente\.</div>#', $suivant);
         self::assertSame(1, $c->documentPdf()->pages($suivant), 'la mention ne pousse pas l\'offre courante sur une deuxième page');
     }

@@ -119,6 +119,53 @@ final class VersionsSuiviTest extends TestCase
         self::assertSame(1, (int) BaseDeTest::ligne('SELECT COUNT(*) AS n FROM offre_version')['n']);
     }
 
+    /**
+     * Revue du 05.12, J3 : l'état se lit contre ce que le client a reçu. Un PDF téléchargé sur un PC et jamais marqué
+     * envoyé ne remet pas l'offre « Envoyée ».
+     */
+    public function testEnvoyeeModifieePuisTelechargeeSansMarquerResteModificationsAEnvoyer(): void
+    {
+        $this->poster($this->offre . '/envoyee');
+        $this->prix(3000);
+        $this->poster($this->offre . '/versions');
+        $page = $this->page($this->offre);
+        self::assertStringContainsString('class="status a-verifier">Modifications à envoyer</span>', $page);
+        self::assertMatchesRegularExpression('#<a class="ocard jaune" href="' . $this->offre . '">#', $this->page('/'));
+        // L'aperçu propose de la marquer, et le PDF gardé dit qu'il remplace le précédent.
+        self::assertStringContainsString('Marquer comme envoyée', $this->page($this->offre . '/apercu'));
+        $this->poster($this->offre . '/envoyee');
+        self::assertStringContainsString('class="status pret">Envoyée le', $this->page($this->offre));
+        self::assertSame(2, (int) BaseDeTest::ligne('SELECT COUNT(*) AS n FROM offre_version')['n']);
+    }
+
+    /** Revue du 05.12, J3 et J4 : « Pas envoyée » après un renvoi rend à l'offre ce que le client a vraiment en main. */
+    public function testPasEnvoyeeApresUnRenvoiRedonneModificationsAEnvoyer(): void
+    {
+        $this->poster($this->offre . '/envoyee');
+        $this->prix(3000);
+        $this->poster($this->offre . '/envoyee');
+        self::assertStringContainsString('class="status pret">Envoyée le', $this->page($this->offre));
+        $this->a->get($this->offre . '/suivi');
+        self::assertSame(303, $this->a->post($this->offre . '/annuler/envoi', ['retour' => 'suivi'])->getStatusCode());
+        self::assertStringContainsString('class="status a-verifier">Modifications à envoyer</span>', $this->page($this->offre));
+        $versions = BaseDeTest::pdo()->query("SELECT rang, envoyee_le IS NOT NULL AS envoyee FROM offre_version WHERE offre_id = {$this->id} ORDER BY rang");
+        self::assertNotFalse($versions);
+        self::assertSame([[1, 1], [2, 0]], array_map(static fn (array $v): array => [(int) $v['rang'], (int) $v['envoyee']], $versions->fetchAll(\PDO::FETCH_ASSOC)));
+    }
+
+    /** Revue du 05.12, J4 : envoyée, modifiée, téléchargée, puis « Je ne l'ai pas envoyée » : plus aucune version envoyée. */
+    public function testPasEnvoyeeRetireLEnvoiDeToutesLesVersions(): void
+    {
+        $this->poster($this->offre . '/envoyee');
+        $this->prix(3000);
+        $this->poster($this->offre . '/versions');
+        $this->a->get($this->offre . '/suivi');
+        self::assertSame(303, $this->a->post($this->offre . '/annuler/envoi', ['retour' => 'suivi'])->getStatusCode());
+        self::assertSame(0, (int) BaseDeTest::ligne('SELECT COUNT(*) AS n FROM offre_version WHERE envoyee_le IS NOT NULL')['n']);
+        self::assertNull(BaseDeTest::ligne("SELECT envoyee_empreinte FROM offre WHERE id = {$this->id}")['envoyee_empreinte']);
+        self::assertStringNotContainsString('Version envoyée', $this->page($this->offre . '/suivi'));
+    }
+
     public function testModifieeApresUnTelechargementLeSuiviNeProposePlusDeMarquer(): void
     {
         $this->poster($this->offre . '/versions');

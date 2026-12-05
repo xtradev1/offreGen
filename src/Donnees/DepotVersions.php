@@ -28,8 +28,9 @@ final class DepotVersions
      * même contenu n'en font qu'une, même rejouées en même temps : l'offre est verrouillée le temps de l'écriture).
      *
      * @param array<string, mixed> $contenu
+     * @param int|null $tvaPourDixMille null tant que l'artisan n'a pas choisi sa TVA : rien ne se fige à 0 (revue du 05.12, J2)
      */
-    public function ajouter(int $offreId, string $sortie, string $empreinte, array $contenu, int $totalTtc, int $tvaPourDixMille, bool $arrondiCinq, string $pdf, \DateTimeImmutable $quand): ?int
+    public function ajouter(int $offreId, string $sortie, string $empreinte, array $contenu, int $totalTtc, ?int $tvaPourDixMille, bool $arrondiCinq, string $pdf, \DateTimeImmutable $quand): ?int
     {
         return $this->base->transaction(function () use ($offreId, $sortie, $empreinte, $contenu, $totalTtc, $tvaPourDixMille, $arrondiCinq, $pdf, $quand): ?int {
             $offre = $this->base->un(
@@ -115,25 +116,38 @@ final class DepotVersions
         return $c === false || $c === null ? null : (string) $c;
     }
 
-    /** L'envoi est noté : il vaut pour la dernière version sortie. */
+    /** L'envoi est noté : il vaut pour la dernière version sortie, qui devient ce que le client a en main. */
     public function noterEnvoi(int $offreId, \DateTimeImmutable $quand): void
     {
         $this->base->ecrire(
             'UPDATE offre_version SET envoyee_le = :q WHERE artisan_id = :a AND offre_id = :o ORDER BY rang DESC LIMIT 1',
             ['q' => Dates::versBase($quand), 'a' => $this->portee->artisanId, 'o' => $offreId],
         );
+        $this->retenirLEnvoyee($offreId);
+    }
+
+    /** L'offre retient l'empreinte de sa dernière version envoyée : « Modifications à envoyer » se lit contre elle. */
+    private function retenirLEnvoyee(int $offreId): void
+    {
+        $this->base->ecrire(
+            'UPDATE offre SET envoyee_empreinte = (SELECT v.empreinte FROM offre_version v WHERE v.artisan_id = :a AND v.offre_id = :o
+                AND v.envoyee_le IS NOT NULL ORDER BY v.rang DESC LIMIT 1) WHERE id = :o2 AND artisan_id = :a2',
+            ['a' => $this->portee->artisanId, 'o' => $offreId, 'o2' => $offreId, 'a2' => $this->portee->artisanId],
+        );
     }
 
     /**
-     * « Pas envoyée » : la version reste (le PDF est sorti), son envoi revient à celui que l'offre a retrouvé. Null, ou
-     * un envoi d'avant la sortie de cette version : elle n'a pas été envoyée.
+     * « Pas envoyée » : la version reste (le PDF est sorti), son envoi revient à ce qu'il était avant l'envoi retiré (null,
+     * ou la date d'un envoi plus ancien du même contenu). L'envoi retiré désigne sa version par son rang
+     * (DepotSuiviOffres::noterEnvoi) : aucune règle sur les heures (revue du 05.12, J4).
      */
-    public function recalerEnvoi(int $offreId, ?string $envoyeeLe): void
+    public function remettreEnvoi(int $offreId, int $rang, ?string $avant): void
     {
         $this->base->ecrire(
-            'UPDATE offre_version SET envoyee_le = IF(:e IS NOT NULL AND sortie_le <= :e2, :e3, NULL) WHERE artisan_id = :a AND offre_id = :o ORDER BY rang DESC LIMIT 1',
-            ['e' => $envoyeeLe, 'e2' => $envoyeeLe, 'e3' => $envoyeeLe, 'a' => $this->portee->artisanId, 'o' => $offreId],
+            'UPDATE offre_version SET envoyee_le = :e WHERE artisan_id = :a AND offre_id = :o AND rang = :r',
+            ['e' => $avant, 'a' => $this->portee->artisanId, 'o' => $offreId, 'r' => $rang],
         );
+        $this->retenirLEnvoyee($offreId);
     }
 
     /** Le PDF de la dernière version : ce que le client a en main quand l'offre n'a pas changé depuis. */

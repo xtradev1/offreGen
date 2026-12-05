@@ -87,11 +87,11 @@ final class SuiviOffreControleur
         $reglages = $c->reglages($portee)->lire();
         $maintenant = \DateTimeImmutable::createFromInterface($c->horloge()->now());
         // Les offres dont Dicta garde un PDF : leur contenu dit si elles ont changé depuis (chantier 2026-12-05_audit-ux).
-        $sorties = array_values(array_filter($offres, static fn (array $o): bool => $o['version_empreinte'] !== null && $o['envoyee_le'] !== null));
+        $sorties = array_values(array_filter($offres, static fn (array $o): bool => $o['envoyee_empreinte'] !== null && $o['envoyee_le'] !== null));
         $lignes = $sorties === [] ? [] : $c->offres($portee)->lignesDe(array_column($sorties, 'id'));
         $etats = [];
         foreach ($offres as $o) {
-            $differe = isset($lignes[$o['id']]) ? VersionsOffre::differe($c, $portee, $o, $lignes[$o['id']], $reglages) : null;
+            $differe = isset($lignes[$o['id']]) ? VersionsOffre::differeDeLEnvoyee($c, $portee, $o, $lignes[$o['id']], $reglages) : null;
             $etats[$o['id']] = SuiviOffre::etat($o, $aRelire[$o['id']] ?? 0, $reglages->pourOffre($o['conditions'])->validiteJours, $maintenant, $differe);
         }
         return $etats;
@@ -279,14 +279,16 @@ final class SuiviOffreControleur
     {
         $offre = $this->offre($requete, $parametres);
         $genre = self::ANNULABLES[$parametres['genre'] ?? ''] ?? throw new PageIntrouvable();
+        // La version que l'envoi à retirer avait envoyée, lue avant qu'il ne soit défait.
+        $version = $genre === DepotSuiviOffres::ENVOI ? $this->suiviDe($requete)->versionDuDernierEnvoi($offre['id']) : null;
         if (!$this->suiviDe($requete)->annuler($offre['id'], $genre, $this->maintenant())) {
             throw new Conflit("Trop tard pour annuler\u{00A0}: un autre geste a suivi.");
         }
         Flash::dire($requete, 'info', $genre === DepotSuiviOffres::ENVOI ? 'Envoi retiré.' : 'Annulé.');
         $offre = $this->offre($requete, $parametres);
-        if ($genre === DepotSuiviOffres::ENVOI) {
-            // Le PDF est sorti : sa version reste, son envoi revient à celui que l'offre a retrouvé.
-            $this->c->versions($this->portee($requete))->recalerEnvoi($offre['id'], $offre['envoyee_le']);
+        if ($version !== null) {
+            // Le PDF est sorti : sa version reste, son envoi revient à ce qu'il était avant.
+            $this->c->versions($this->portee($requete))->remettreEnvoi($offre['id'], $version['rang'], $version['avant']);
         }
         // Depuis le panneau « Suivi » (retour=suivi), on y reste ; « Pas envoyée » du message mène à l'offre.
         return $offre['envoyee_le'] === null && $requete->request->getString('retour') !== 'suivi'

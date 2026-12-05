@@ -37,11 +37,14 @@ final class DepotSuiviOffres
 
     /**
      * L'offre est partie (partage du téléphone abouti) : elle repart en attente, ses relances et son rappel s'effacent.
-     * Refusée ou classée, elle se rouvre ; acceptée, elle le reste (SPEC, point 18).
+     * Refusée ou classée, elle se rouvre ; acceptée, elle le reste (SPEC, point 18). L'historique garde la version
+     * envoyée et la date d'envoi qu'elle avait avant (chantier 2026-12-05_audit-ux) : « Pas envoyée » la lui rend.
+     *
+     * @param array{rang: int, avant: string|null}|null $version
      */
-    public function noterEnvoi(int $offreId, \DateTimeImmutable $quand): bool
+    public function noterEnvoi(int $offreId, \DateTimeImmutable $quand, ?array $version = null): bool
     {
-        return $this->geste($offreId, self::ENVOI, $quand, null,
+        return $this->geste($offreId, self::ENVOI, $quand, $version === null ? null : ['version' => $version],
             'envoyee_le = :q, premier_envoi_le = COALESCE(premier_envoi_le, :q2), relances_depuis_envoi = 0, derniere_relance_le = NULL,
              rappel_reporte_au = NULL, refusee_le = NULL, refus_motif = NULL, classee_le = NULL, rouverte_le = NULL',
             ['q' => Dates::versBase($quand), 'q2' => Dates::versBase($quand)]);
@@ -162,6 +165,26 @@ final class DepotSuiviOffres
              . ($depuis === null ? '' : ' AND e.quand > :d'),
             ['a' => $this->portee->artisanId, 'g' => self::CLASSEE_SEULE] + ($depuis === null ? [] : ['d' => $depuis]),
         ), 'offre_id'));
+    }
+
+    /**
+     * La version que désigne le dernier geste de l'offre, si c'est un envoi : celle dont « Pas envoyée » retire l'envoi.
+     *
+     * @return array{rang: int, avant: string|null}|null
+     */
+    public function versionDuDernierEnvoi(int $offreId): ?array
+    {
+        $dernier = $this->base->un(
+            'SELECT genre, detail FROM offre_evenement WHERE artisan_id = :a AND offre_id = :o AND annule_le IS NULL ORDER BY id DESC LIMIT 1',
+            ['a' => $this->portee->artisanId, 'o' => $offreId],
+        );
+        if ($dernier === null || $dernier['genre'] !== self::ENVOI) {
+            return null;
+        }
+        $detail = json_decode((string) $dernier['detail'], true);
+        $version = is_array($detail) && is_array($detail['version'] ?? null) ? $detail['version'] : null;
+        return $version === null || !isset($version['rang']) ? null
+            : ['rang' => (int) $version['rang'], 'avant' => isset($version['avant']) ? (string) $version['avant'] : null];
     }
 
     /** Vrai si le dernier geste de l'offre est de ce genre : « Pas envoyée » n'a de sens que juste après l'envoi. */

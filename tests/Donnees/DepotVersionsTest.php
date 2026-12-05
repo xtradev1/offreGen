@@ -82,18 +82,16 @@ final class DepotVersionsTest extends TestCase
         $premiere = $this->a->parRang($offre, 1);
         self::assertNotNull($premiere);
         self::assertNull($premiere['envoyee_le']);
-        // « Pas envoyée » : l'offre retrouve un envoi d'avant cette version, ou aucun ; la version n'est plus envoyée.
-        $this->a->recalerEnvoi($offre, '2026-12-01 08:00:00');
-        self::assertNull($this->a->derniereEnvoyee($offre));
-        $this->a->noterEnvoi($offre, $this->quand->modify('+1 day'));
-        $this->a->recalerEnvoi($offre, null);
+        // « Pas envoyée » : la version envoyée retrouve ce qu'elle était avant, ici jamais envoyée.
+        $this->a->remettreEnvoi($offre, 2, null);
         self::assertNull($this->a->derniereEnvoyee($offre));
         // Un renvoi du même contenu retiré : la version garde son premier envoi.
         $this->a->noterEnvoi($offre, $this->quand->modify('+3 days'));
-        $this->a->recalerEnvoi($offre, '2026-12-06 13:00:00');
+        $this->a->remettreEnvoi($offre, 2, '2026-12-06 13:00:00');
         $envoyee = $this->a->derniereEnvoyee($offre);
         self::assertNotNull($envoyee);
         self::assertSame('2026-12-06 13:00:00', $envoyee['envoyee_le']);
+        self::assertSame('bbbbbbbbbbbbbbbb', BaseDeTest::ligne("SELECT envoyee_empreinte FROM offre WHERE id = $offre")['envoyee_empreinte']);
         self::assertCount(2, $this->a->deOffre($offre));
         self::assertSame('%PDF-deux', $this->a->dernierPdf($offre));
     }
@@ -108,7 +106,8 @@ final class DepotVersionsTest extends TestCase
         self::assertNull($this->a->derniere($this->jeu->offre['b']));
         self::assertNull($this->a->pdf($this->jeu->offre['b'], 1));
         self::assertNull($this->a->dernierPdf($this->jeu->offre['b']));
-        $this->a->recalerEnvoi($this->jeu->offre['b'], '2026-12-06 13:00:00');
+        $this->a->remettreEnvoi($this->jeu->offre['b'], 1, '2026-12-06 13:00:00');
+        self::assertNull($b->derniereEnvoyee($this->jeu->offre['b']));
         $this->a->noterEnvoi($this->jeu->offre['b'], $this->quand);
         self::assertNull($b->derniereEnvoyee($this->jeu->offre['b']));
     }

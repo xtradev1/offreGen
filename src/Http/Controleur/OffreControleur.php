@@ -138,9 +138,14 @@ final class OffreControleur
         $base = '/offres/' . $offre['id'];
         // Où en est le PDF (chantier 2026-12-05_audit-ux) : changé depuis sa dernière sortie, ou sorti sans être noté envoyé.
         $portee = new Portee($requete->attributes->getInt('_artisan'));
-        $differe = VersionsOffre::differe($this->c, $portee, $offre, $this->c->offres($portee)->lignes($offre['id']));
+        $lignes = $this->c->offres($portee)->lignes($offre['id']);
+        $differe = VersionsOffre::differe($this->c, $portee, $offre, $lignes);
         $derniere = $this->c->versions($portee)->derniere($offre['id']);
-        $modifiee = $differe ?? ($offre['envoyee_le'] !== null && $offre['modifiee_le'] !== null && $offre['modifiee_le'] > $offre['envoyee_le']);
+        // Changée depuis ce que le client a reçu : contre la dernière version envoyée ; sans elle, les dates (offre d'avant).
+        $modifiee = VersionsOffre::differeDeLEnvoyee($this->c, $portee, $offre, $lignes)
+            ?? ($offre['envoyee_le'] !== null && $offre['modifiee_le'] !== null && $offre['modifiee_le'] > $offre['envoyee_le']);
+        // Le fichier qui part porte la référence de sa version (SPEC, point 5) : Offre-12.pdf, puis Offre-12-B.pdf.
+        $rang = $derniere === null ? 1 : $derniere['rang'] + ($differe === true ? 1 : 0);
         $aMarquer = $derniere !== null && $differe === false && $derniere['envoyee_le'] === null && $derniere['sortie'] !== DepotVersions::ACCEPTATION
             && $offre['acceptee_le'] === null;
         return new Response($this->c->twig()->render('apercu_pdf.html.twig', [
@@ -149,7 +154,7 @@ final class OffreControleur
             // « Voir l'offre » du panneau « Suivi » (Xavier, 2026-12-01, S2) : la flèche y ramène.
             'retour' => $requete->query->getString('depuis') === 'suivi' ? ['href' => $base . '/suivi', 'texte' => 'Suivi'] : ['href' => $base, 'texte' => 'Offre'],
             'pdf' => $base . '/pdf',
-            'fichier' => 'Offre-' . $offre['numero'] . '.pdf',
+            'fichier' => VersionControleur::fichier($offre, $rang),
             'partage' => 'Offre n° ' . $offre['numero'] . ' · ' . $offre['titre'],
             'marquer' => $base . '/envoyee',
             'modifier' => $base,
@@ -199,7 +204,9 @@ final class OffreControleur
         $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
         // Le PDF qui part est gardé (chantier 2026-12-05_audit-ux) ; déjà sorti tel quel, il ne fait pas une version de plus.
         VersionsOffre::sortir($this->c, $portee, $offre, DepotVersions::PARTAGE, $maintenant);
-        $this->c->suiviOffres($portee)->noterEnvoi($offre['id'], $maintenant);
+        // L'envoi désigne la version qu'il envoie et la date d'envoi qu'elle avait : « Pas envoyée » la lui rendra.
+        $version = $this->c->versions($portee)->derniere($offre['id']);
+        $this->c->suiviOffres($portee)->noterEnvoi($offre['id'], $maintenant, $version === null ? null : ['rang' => $version['rang'], 'avant' => $version['envoyee_le']]);
         $this->c->versions($portee)->noterEnvoi($offre['id'], $maintenant);
         // « Pas envoyée » dans le message (W4) : l'envoi noté à tort se retire, l'offre retrouve son état d'avant. Une offre
         // acceptée qu'on renvoie le reste (DepotSuiviOffres::noterEnvoi) : aucun rappel à annoncer.
@@ -276,10 +283,13 @@ final class OffreControleur
         // ont changé depuis (chantier 2026-12-05_audit-ux). Un PDF sorti ne se refait jamais.
         $offre = $this->offre($requete, $parametres);
         $portee = new Portee($requete->attributes->getInt('_artisan'));
-        if (VersionsOffre::differe($this->c, $portee, $offre, $this->c->offres($portee)->lignes($offre['id'])) === false
-            && ($garde = $this->c->versions($portee)->dernierPdf($offre['id'])) !== null) {
+        $differe = VersionsOffre::differe($this->c, $portee, $offre, $this->c->offres($portee)->lignes($offre['id']));
+        // Le nom du fichier porte la référence de la version (SPEC, point 5) : le navigateur le préfère à celui du lien.
+        $derniere = $this->c->versions($portee)->derniere($offre['id']);
+        $rang = $derniere === null ? 1 : $derniere['rang'] + ($differe === true ? 1 : 0);
+        if ($differe === false && ($garde = $this->c->versions($portee)->dernierPdf($offre['id'])) !== null) {
             $etag = '"' . substr(hash('xxh3', $garde), 0, 16) . '"';
-            $entetes = ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="Offre-' . $offre['numero'] . '.pdf"',
+            $entetes = ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="' . VersionControleur::fichier($offre, $rang) . '"',
                 'Cache-Control' => 'private, no-store', 'ETag' => $etag];
             return Etag::connu($requete, $etag) ? new Response('', 304, $entetes) : new Response($garde, 200, $entetes);
         }
@@ -291,7 +301,7 @@ final class OffreControleur
         // no-store : le navigateur ne le garde pas sans session ; le service worker le garde pour le compte et le revalide.
         $entetes = [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="Offre-' . $d['offre']['numero'] . '.pdf"',
+            'Content-Disposition' => 'inline; filename="' . VersionControleur::fichier($offre, $rang) . '"',
             'Cache-Control' => 'private, no-store',
             'ETag' => '"' . $empreinte . '"',
         ];
@@ -402,12 +412,30 @@ final class OffreControleur
             'valable_jusqu_au' => $valable,
             // Le PDF d'une offre déjà sortie et changée depuis dit qu'il remplace le précédent (chantier 2026-12-05_audit-ux,
             // SPEC, point 6) : le client qui a deux PDF du même numéro sait lequel vaut.
-            'mise_a_jour' => ($offre['version_empreinte'] ?? null) !== null
-                && Contenu::empreinte(Contenu::de($offre, $lignes, $r->tvaPourDixMille, $r->arrondiCinqCentimes)) !== $offre['version_empreinte']
+            'mise_a_jour' => self::changeeDepuisLEnvoi($offre, $lignes, $r)
                 ? \DateTimeImmutable::createFromInterface($this->c->horloge()->now())->setTimezone(new \DateTimeZone('Europe/Zurich'))->format('d.m.Y') : null,
             'manque' => count(array_filter($lignes, static fn (array $l): bool => Offerte::prixManquant($l))),
             'doute' => count(array_filter($lignes, static fn (array $l): bool => !Offerte::prixManquant($l) && $l['a_verifier'] === 1)),
         ];
+    }
+
+    /**
+     * Vrai si le client a déjà reçu cette offre et qu'elle a changé depuis : contre la dernière version envoyée quand Dicta
+     * la garde, sinon par la date de modification (offre envoyée avant que Dicta ne garde les versions). Un PDF téléchargé
+     * et jamais envoyé ne « remplace » rien (revue du 05.12, J8).
+     *
+     * @param array<string, mixed> $offre
+     * @param list<Ligne> $lignes
+     */
+    private static function changeeDepuisLEnvoi(array $offre, array $lignes, \OffreGen\Compte\Reglages $r): bool
+    {
+        if (($offre['envoyee_le'] ?? null) === null) {
+            return false;
+        }
+        if (($offre['envoyee_empreinte'] ?? null) !== null) {
+            return Contenu::empreinte(Contenu::de($offre, $lignes, $r->tvaPourDixMille, $r->arrondiCinqCentimes)) !== $offre['envoyee_empreinte'];
+        }
+        return ($offre['modifiee_le'] ?? null) !== null && $offre['modifiee_le'] > $offre['envoyee_le'];
     }
 
     /**

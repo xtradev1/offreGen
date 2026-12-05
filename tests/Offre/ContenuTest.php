@@ -60,7 +60,8 @@ final class ContenuTest extends TestCase
         yield 'une ligne offerte' => [$o, [0 => ['offerte' => 1]], 810, true];
         yield 'une pièce' => [$o, [0 => ['piece' => 'Cuisine']], 810, true];
         yield 'le titre' => [['titre' => 'Salon et couloir'] + $o, [], 810, true];
-        yield 'le client' => [['client_nom' => 'Monsieur Chapuis'] + $o, [], 810, true];
+        yield 'un autre client du carnet' => [['client_id' => 5, 'client_nom' => 'Monsieur Chapuis'] + $o, [], 810, true];
+        yield 'le nom d\'un client seulement dicté' => [['client_id' => null, 'client_nom' => 'Monsieur Chapuis'] + $o, [], 810, true];
         yield 'un rabais' => [['rabais' => '[{"libelle":"Rabais","pour_dix_mille":500,"centimes":null}]'] + $o, [], 810, true];
         yield 'un texte' => [['texte_avant' => 'Suite à notre visite.'] + $o, [], 810, true];
         yield 'la TVA' => [$o, [], 0, true];
@@ -95,7 +96,8 @@ final class ContenuTest extends TestCase
         // Le catalogue range le produit ailleurs, la ligne change de place en base, la fiche du client change de numéro.
         $lignes[0]['categorie'] = 'Finitions';
         $lignes[0]['produit_id'] = 77;
-        $offre = ['client_id' => 5, 'factures_adressees' => 'client', 'texte_apres' => null] + self::offre();
+        // La fiche du client est corrigée dans le carnet : la même fiche, une autre adresse (revue du 05.12, J5).
+        $offre = ['client_adresse' => 'Rue du Lac 5, 2800 Delémont', 'factures_adressees' => 'client', 'texte_apres' => null, 'conditions' => '[]'] + self::offre();
         self::assertSame($depart, Contenu::empreinte(Contenu::de($offre, $lignes, 810, true)));
     }
 

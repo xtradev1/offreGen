@@ -34,11 +34,15 @@ final class VersionsSortieTest extends TestCase
         BaseDeTest::pdo()->exec("UPDATE artisan SET tva_pour_dix_mille = 810 WHERE id IN ({$this->jeu->a}, {$this->jeu->b})");
     }
 
-    /** Un geste de l'aperçu : le jeton du formulaire vient de la page, comme dans le navigateur. */
-    private function poster(string $chemin): \Symfony\Component\HttpFoundation\Response
+    /**
+     * Un geste de l'aperçu : le jeton du formulaire vient de la page, comme dans le navigateur.
+     *
+     * @param array<string, string> $champs
+     */
+    private function poster(string $chemin, array $champs = []): \Symfony\Component\HttpFoundation\Response
     {
         $this->a->get($this->offre . '/apercu');
-        return $this->a->post($chemin, []);
+        return $this->a->post($chemin, $champs);
     }
 
     private function versions(): int
@@ -180,6 +184,27 @@ final class VersionsSortieTest extends TestCase
         $b = new Navigateur(Monde::conteneur());
         $b->connecter('b@exemple.ch');
         self::assertNotSame($avant, $total((string) $b->get('/offres/' . $this->jeu->offre['b'])->getContent()));
+    }
+
+    /**
+     * Revue du 05.12, J2 : une offre acceptée avant que l'artisan ait choisi sa TVA ne fige pas un taux de 0 pour toujours.
+     */
+    public function testSansTvaChoisieLAcceptationNeFigeAucunTaux(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE artisan SET tva_pour_dix_mille = NULL WHERE id = {$this->jeu->a}");
+        self::assertSame(303, $this->poster($this->offre . '/reponse', ['reponse' => 'acceptee'])->getStatusCode());
+        self::assertSame(1, $this->versions());
+        self::assertNull(BaseDeTest::ligne("SELECT tva_figee FROM offre WHERE id = {$this->id}")['tva_figee']);
+    }
+
+    /** SPEC, point 5 (revue du 05.12, J8) : Offre-1.pdf, puis Offre-1-B.pdf. */
+    public function testLeFichierQuiPartPorteLaReferenceDeSaVersion(): void
+    {
+        self::assertStringContainsString('download="Offre-1.pdf"', (string) $this->a->get($this->offre . '/apercu')->getContent());
+        $this->poster($this->offre . '/envoyee');
+        self::assertStringContainsString('download="Offre-1.pdf"', (string) $this->a->get($this->offre . '/apercu')->getContent());
+        $this->prix(3000);
+        self::assertStringContainsString('download="Offre-1-B.pdf"', (string) $this->a->get($this->offre . '/apercu')->getContent());
     }
 
     public function testSansLesDonneesDeLEntrepriseRienNeSort(): void

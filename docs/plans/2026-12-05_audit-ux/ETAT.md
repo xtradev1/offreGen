@@ -39,15 +39,20 @@ Collés tels quels (dictée et réponses copiées du prototype, 2026-12-05).
 - **L'empreinte du contenu ne tient pas aux identifiants des lignes** : une version reprise recrée les lignes, et retrouve quand même l'empreinte de son original.
 - **Le contenu exclut** le modèle, le logo, les coordonnées de l'entreprise, la date du document et la catégorie que le catalogue donne à une ligne : les changer ne passe aucune offre « Modifications à envoyer ».
 - **Une offre inchangée depuis sa sortie montre le PDF gardé**, même si le modèle ou le logo ont changé depuis : c'est ce que le client a en main.
-- **La facture d'une offre déjà sortie prend la TVA et l'arrondi de l'offre**, plus ceux du compte s'ils ont changé depuis (`FactureControleur`, création). Le brouillon de facture, lui, relit encore les réglages du compte (`Facture\Montants`) : écart possible si la TVA du compte change entre la sortie de l'offre et l'émission de la facture. Non traité, à trancher.
+- **La facture suit la TVA et l'arrondi du compte au jour où elle se fait**, de bout en bout, comme avant le lot (relecture, J1). L'offre déjà sortie garde les siens pour son total et son PDF. Écart possible entre le total de l'offre et celui de la facture si le réglage change entre les deux : à trancher par Xavier.
 - **Le panneau du suivi** dit « Votre client a l'offre du … », puis « Montant de cette offre : CHF … » : la phrase de la SPEC (point 16) répétait la date deux fois à l'écran.
 - **La mention du PDF** est portée par le bloc commun aux douze modèles (`document/_blocs.html.twig`, macro `annulee`), sous le titre.
 - **« Renvoyer l'offre » du panneau « Suivi »** (existant) n'est pas changé : sur un PC dont le navigateur sait partager, il ouvre peut-être la fenêtre de partage du système.
+- **L'état « Modifications à envoyer » se lit contre la dernière version envoyée** (`offre.envoyee_empreinte`), pas contre la dernière sortie (relecture, J3) : un PDF téléchargé jamais marqué, un envoi retiré, une acceptation annulée ne changent pas ce que le client a en main.
+- **Chaque envoi note la version qu'il envoie** dans l'historique ; « Pas envoyée » défait exactement celle-là (relecture, J4).
+- **Une fiche du carnet compte par son identité** dans le contenu : corriger l'adresse d'un client ne passe aucune offre « Modifications à envoyer » (relecture, J5).
+- **La mention « Mise à jour du … » ne paraît que si le client a déjà reçu l'offre** ; le fichier qui part porte la référence de sa version (relecture, J8).
 
 ## Preuves (05.12)
 
 - Référence avant le lot : `php vendor/bin/phpunit` : `OK (2092 tests, 17914 assertions)` ; `php vendor/bin/phpstan analyse` : `[OK] No errors`.
 - Après le lot : `php vendor/bin/phpunit --no-progress` : `OK (2150 tests, 18447 assertions)`, 5 min 23 ; `php vendor/bin/phpstan analyse --no-progress` : `[OK] No errors`.
+- Après les corrections de la relecture : `php vendor/bin/phpunit --no-progress` : `OK (2156 tests, 18494 assertions)` ; `php vendor/bin/phpstan analyse --no-progress` : `[OK] No errors` ; recette locale rejouée : 41 contrôles verts, aucun manque, aucune erreur JavaScript.
 - Tests ajoutés : `tests/Offre/ContenuTest`, `tests/Offre/EcartsTest`, `tests/Donnees/DepotVersionsTest`, `tests/Http/VersionsSortieTest`, `tests/Http/VersionsSuiviTest`, `tests/Http/VersionsAvanceesTest` ; cas ajoutés à `IsolationRoutesTest`, `VerrouOffreTest`, `SuiviOffreTest`.
 - Recette locale par Playwright, en cliquant, téléphone (390 px, tactile, partage simulé) puis PC (1440 px) : 41 contrôles verts, aucune erreur JavaScript, aucune réponse 500, aucun débordement ; captures regardées (écarts, versions, ancienne version, téléchargement sur PC avec la mention sur le PDF).
 - Mesuré : le PDF gardé au partage est, à l'octet près, celui que l'aperçu venait de servir (`VersionsSortieTest::testLePartageAboutiGardeLePdfEtNoteLEnvoi`).
@@ -74,3 +79,4 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-05 : réponses de Xavier aux sept points ; point 18 de la SPEC réécrit (acceptation sans fenêtre). `PLAN-lot1.md` écrit.
 - 2026-12-05 : accord de Xavier sur le plan, lots 0 à J. Lot 0 : les factures émises gardent leur PDF en base, les versions suivent ce modèle.
 - 2026-12-05 : lots A à D commités (`78b1b1f`), lots E à I (`1502485`), puis recette locale, `RECETTE.md` et relecture indépendante.
+- 2026-12-05 : relecture indépendante (un agent Opus) : rien en sécurité, cinq défauts de justesse, tous vérifiés ; quatre corrigés, le cinquième en partie (`REVUE.md`). Phase 7 : une lentille au lieu des trois du profil, revue lourde non faite.

@@ -48,6 +48,20 @@ final class VersionsOffre
     }
 
     /**
+     * Vrai si l'offre a changé depuis la dernière version ENVOYÉE, celle que le client a en main (revue du 05.12, J3 : un
+     * PDF téléchargé et jamais marqué, un envoi retiré, une acceptation annulée ne changent pas ce que le client a reçu).
+     * Null si Dicta ne garde aucune version envoyée de cette offre : la date de modification reste alors la mesure.
+     *
+     * @param Offre $offre
+     * @param list<Ligne> $lignes
+     */
+    public static function differeDeLEnvoyee(Conteneur $c, Portee $portee, array $offre, array $lignes, ?Reglages $compte = null): ?bool
+    {
+        $envoyee = $offre['envoyee_empreinte'] ?? null;
+        return $envoyee === null ? null : Contenu::empreinte(self::contenu($c, $portee, $offre, $lignes, $compte)) !== $envoyee;
+    }
+
+    /**
      * Garde la version si le contenu diffère de la dernière sortie. Rend son rang, ou null si rien n'a changé.
      *
      * @param Offre $offre
@@ -64,7 +78,7 @@ final class VersionsOffre
         // Les octets que l'aperçu vient de servir, s'ils sont encore gardés : le fichier qui part est celui qu'on garde.
         $pdf = $c->pdfGarde()->obtenir($portee->artisanId, $offre['id'], $c->pdfGarde()->empreinte(OffreControleur::htmlPdf($c, $d)),
             static fn (): string => OffreControleur::rendrePdf($c, $d));
-        return $c->versions($portee)->ajouter($offre['id'], $sortie, $empreinte, $contenu, $d['totaux']['ttc'], $d['r']->tvaPourDixMille,
+        return $c->versions($portee)->ajouter($offre['id'], $sortie, $empreinte, $contenu, $d['totaux']['ttc'], $d['r']->tvaDefinie ? $d['r']->tvaPourDixMille : null,
             $d['r']->arrondiCinqCentimes, $pdf, $quand);
     }
 

@@ -9,7 +9,7 @@ namespace OffreGen\Offre;
  * version le garde tel qu'il était quand le PDF est sorti ; son empreinte dit si l'offre a changé depuis.
  *
  * N'en font pas partie : le modèle, le logo, les coordonnées de l'entreprise, la date du document, la catégorie que le
- * catalogue donne à une ligne. Changer de logo ne passe aucune offre « Modifications à envoyer ».
+ * catalogue donne à une ligne, le nom et l'adresse d'une fiche du carnet (la fiche compte par son identité). Changer de logo ne passe aucune offre « Modifications à envoyer ».
  *
  * Les clés « _ » portent ce qu'il faut pour reprendre une version et retrouver une ligne (fiches, produit, rang,
  * identifiant) : elles n'entrent pas dans l'empreinte.
@@ -67,7 +67,7 @@ final class Contenu
             ],
             'chantier' => $chantier,
             'rabais' => array_values(self::json($offre['rabais'] ?? null) ?? []),
-            'conditions' => self::json($offre['conditions'] ?? null),
+            'conditions' => self::json($offre['conditions'] ?? null) ?: null,
             'texte_avant' => self::texte($offre['texte_avant'] ?? null),
             'texte_apres' => self::texte($offre['texte_apres'] ?? null),
             'tva' => $tvaPourDixMille,
@@ -88,6 +88,16 @@ final class Contenu
      */
     public static function empreinte(array $contenu): string
     {
+        // Une fiche du carnet (client, représentant) compte par son identité : corriger l'adresse d'un client ne passe pas
+        // toutes ses offres envoyées « Modifications à envoyer » (revue du 05.12, J5). Un client seulement dicté compte
+        // par son nom et son lieu.
+        $reprise = is_array($contenu['_'] ?? null) ? $contenu['_'] : [];
+        if (($reprise['client_id'] ?? null) !== null) {
+            $contenu['client'] = ['fiche' => $reprise['client_id']];
+        }
+        if (($reprise['representant_id'] ?? null) !== null && is_array($contenu['representant'] ?? null)) {
+            $contenu['representant'] = ['fiche' => $reprise['representant_id'], 'adressee' => $contenu['representant']['adressee'] ?? null];
+        }
         return substr(hash('xxh3', json_encode(self::sansReprise($contenu), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)), 0, 16);
     }
 

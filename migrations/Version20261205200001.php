@@ -12,10 +12,10 @@ use Doctrine\Migrations\AbstractMigration;
  * téléchargement, acceptation) est gardé avec le contenu de l'offre à cet instant. Le PDF vit en base, comme celui d'une
  * facture émise (facture_pdf) : il part avec l'offre et entre dans la sauvegarde de la base.
  *
- * L'offre retient l'empreinte de sa dernière version (pour dire « Modifications à envoyer » sans relire les versions),
- * et la TVA et l'arrondi qu'elle avait à sa sortie : un changement de réglage ne la change plus.
+ * L'offre retient l'empreinte de sa dernière version sortie (un PDF déjà sorti ne se refait pas) et celle de sa dernière
+ * version envoyée (ce que le client a en main : « Modifications à envoyer » se lit contre elle), et la TVA et l'arrondi qu'elle avait à sa sortie : un changement de réglage ne la change plus.
  *
- * Additive (docs/DEPLOIEMENT.md, Migrations) : deux tables neuves, trois colonnes NULL que l'ancienne version ignore.
+ * Additive (docs/DEPLOIEMENT.md, Migrations) : deux tables neuves, quatre colonnes NULL que l'ancienne version ignore.
  */
 final class Version20261205200001 extends AbstractMigration
 {
@@ -53,13 +53,14 @@ final class Version20261205200001 extends AbstractMigration
         ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ENGINE = InnoDB');
         $this->addSql('ALTER TABLE offre
             ADD version_empreinte CHAR(16) NULL DEFAULT NULL,
+            ADD envoyee_empreinte CHAR(16) NULL DEFAULT NULL,
             ADD tva_figee SMALLINT UNSIGNED NULL DEFAULT NULL,
             ADD arrondi_fige TINYINT(1) NULL DEFAULT NULL');
     }
 
     public function down(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE offre DROP COLUMN arrondi_fige, DROP COLUMN tva_figee, DROP COLUMN version_empreinte');
+        $this->addSql('ALTER TABLE offre DROP COLUMN arrondi_fige, DROP COLUMN tva_figee, DROP COLUMN envoyee_empreinte, DROP COLUMN version_empreinte');
         $this->addSql('DROP TABLE offre_version_pdf');
         $this->addSql('DROP TABLE offre_version');
     }

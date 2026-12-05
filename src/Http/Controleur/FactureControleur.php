@@ -267,9 +267,9 @@ final class FactureControleur
             $erreurs['genre'] = 'Choisissez la facture à faire.';
             return [null, $erreurs];
         }
-        // La TVA et l'arrondi sont ceux de l'offre si elle est déjà sortie de Dicta (Reglages::figesPour) : la facture suit
-        // l'offre que le client a reçue, pas un réglage changé depuis.
-        $r = $this->c->reglages($portee)->lire()->figesPour($offre);
+        // La facture suit la TVA et l'arrondi du compte au jour où elle se fait, de bout en bout (reste à facturer, brouillon,
+        // émission) : l'offre déjà sortie garde les siens pour son total et son PDF (Reglages::figesPour), pas pour la facture.
+        $r = $this->c->reglages($portee)->lire();
         // L'escompte des conditions de l'offre, sur chaque facture, acomptes compris (D14 A) ; copié, il ne bouge plus.
         $escompte = $r->pourOffre($offre['conditions'])->conditions();
         $escompte = $escompte->aEscompte() ? $escompte : new Conditions();
