@@ -7,6 +7,7 @@ namespace OffreGen\Tests\Http;
 use OffreGen\Adresse\Adresse;
 use OffreGen\Donnees\DepotFactures;
 use OffreGen\Donnees\DepotImports;
+use OffreGen\Donnees\DepotVersions;
 use OffreGen\Donnees\Portee;
 use OffreGen\Http\Route;
 use OffreGen\Tests\Outils\BaseDeTest;
@@ -43,6 +44,9 @@ final class IsolationRoutesTest extends TestCase
             BaseDeTest::pdo()->exec("UPDATE ligne SET piece = 'Salon' WHERE id = {$this->ligne[$nom]}");
             // Envoyée, pour les routes du suivi (chantier 2026-11-28_relance-offres).
             BaseDeTest::pdo()->exec("UPDATE offre SET envoyee_le = '2026-10-20 08:00:00', premier_envoi_le = '2026-10-20 08:00:00' WHERE id = {$this->jeu->offre[$nom]}");
+            // Un PDF sorti et gardé, pour les routes des versions (chantier 2026-12-05_audit-ux).
+            (new DepotVersions($this->jeu->base, new Portee($nom === 'a' ? $this->jeu->a : $this->jeu->b)))->ajouter($this->jeu->offre[$nom], DepotVersions::PARTAGE,
+                str_repeat($nom, 16), [], 100, 0, true, "%PDF-version-$nom", $this->jeu->maintenant);
             // Un rabais, pour les routes qui le désignent par sa place (chantier 2026-11-21_lignes-conditions).
             BaseDeTest::pdo()->exec("UPDATE offre SET rabais = '[{\"libelle\":\"Rabais\",\"pour_dix_mille\":500,\"centimes\":null}]' WHERE id = {$this->jeu->offre[$nom]}");
             // Un brouillon de facture par artisan, avec la ligne de son offre (sous-chantier 18).
@@ -102,6 +106,8 @@ final class IsolationRoutesTest extends TestCase
             'offre_piece' => ['/offres/' . $this->jeu->offre['a'] . '/pieces?nom=Salon', '/offres/' . $this->jeu->offre['b'] . '/pieces?nom=Salon'],
             'offre_document' => ['/offres/' . $this->jeu->offre['a'] . '/document', '/offres/' . $this->jeu->offre['b'] . '/document'],
             'offre_pdf' => ['/offres/' . $this->jeu->offre['a'] . '/pdf', '/offres/' . $this->jeu->offre['b'] . '/pdf'],
+            'version_pdf' => ['/offres/' . $this->jeu->offre['a'] . '/versions/1/pdf', '/offres/' . $this->jeu->offre['b'] . '/versions/1/pdf'],
+            'version_pdf_de_b_sous_l_offre_de_a' => ['/offres/' . $this->jeu->offre['a'] . '/versions/1/pdf', '/offres/' . $this->jeu->offre['a'] . '/versions/2/pdf'],
             'offre_ajout' => ['/offres/' . $this->jeu->offre['a'] . '/ajouter', '/offres/' . $this->jeu->offre['b'] . '/ajouter'],
             'offre_apercu' => ['/offres/' . $this->jeu->offre['a'] . '/apercu', '/offres/' . $this->jeu->offre['b'] . '/apercu'],
             'facture_apercu' => ['/factures/' . $this->factureEmise['a'] . '/apercu', '/factures/' . $this->factureEmise['b'] . '/apercu'],
@@ -169,6 +175,7 @@ final class IsolationRoutesTest extends TestCase
             'ligne_prix_dicte_catalogue' => [$this->cheminLigne('b', '/prix-dicte/catalogue'), ['choix' => 'oui']],
             'ligne_nom_catalogue' => [$this->cheminLigne('b', '/nom/catalogue'), ['choix' => 'oui']],
             'offre_envoyee' => ['/offres/' . $this->jeu->offre['b'] . '/envoyee', []],
+            'offre_sortir' => ['/offres/' . $this->jeu->offre['b'] . '/versions', []],
             'offre_relire_valider' => ['/offres/' . $this->jeu->offre['b'] . '/relire/' . $this->ligne['b'], ['quantite' => '99', 'prix' => '1']],
             'offre_relire_valider_ligne_de_b' => ['/offres/' . $this->jeu->offre['a'] . '/relire/' . $this->ligne['b'], ['quantite' => '99', 'prix' => '1']],
             'ligne_supprimer' => [$this->cheminLigne('b', '/supprimer'), []],
@@ -213,7 +220,8 @@ final class IsolationRoutesTest extends TestCase
         $tout = [];
         foreach (['artisan' => "id = $b", 'offre' => "artisan_id = $b", 'ligne' => "artisan_id = $b", 'produit' => "artisan_id = $b",
                   'enregistrement' => "artisan_id = $b", 'client' => "artisan_id = $b", 'facture' => "artisan_id = $b",
-                  'facture_ligne' => "artisan_id = $b", 'facture_pdf' => "artisan_id = $b", 'offre_evenement' => "artisan_id = $b"] as $table => $condition) {
+                  'facture_ligne' => "artisan_id = $b", 'facture_pdf' => "artisan_id = $b", 'offre_evenement' => "artisan_id = $b",
+                  'offre_version' => "artisan_id = $b", 'offre_version_pdf' => "artisan_id = $b"] as $table => $condition) {
             $requete = BaseDeTest::pdo()->query("SELECT * FROM $table WHERE $condition ORDER BY 1");
             self::assertNotFalse($requete);
             $tout[$table] = $requete->fetchAll(\PDO::FETCH_ASSOC);

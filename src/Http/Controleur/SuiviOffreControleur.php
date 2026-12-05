@@ -7,6 +7,7 @@ namespace OffreGen\Http\Controleur;
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\DepotSuiviOffres;
 use OffreGen\Donnees\Portee;
+use OffreGen\Http\VersionsOffre;
 use OffreGen\Http\Conflit;
 use OffreGen\Http\Conteneur;
 use OffreGen\Http\Flash;
@@ -83,9 +84,13 @@ final class SuiviOffreControleur
     {
         $reglages = $c->reglages($portee)->lire();
         $maintenant = \DateTimeImmutable::createFromInterface($c->horloge()->now());
+        // Les offres dont Dicta garde un PDF : leur contenu dit si elles ont changé depuis (chantier 2026-12-05_audit-ux).
+        $sorties = array_values(array_filter($offres, static fn (array $o): bool => $o['version_empreinte'] !== null && $o['envoyee_le'] !== null));
+        $lignes = $sorties === [] ? [] : $c->offres($portee)->lignesDe(array_column($sorties, 'id'));
         $etats = [];
         foreach ($offres as $o) {
-            $etats[$o['id']] = SuiviOffre::etat($o, $aRelire[$o['id']] ?? 0, $reglages->pourOffre($o['conditions'])->validiteJours, $maintenant);
+            $differe = isset($lignes[$o['id']]) ? VersionsOffre::differe($c, $portee, $o, $lignes[$o['id']], $reglages) : null;
+            $etats[$o['id']] = SuiviOffre::etat($o, $aRelire[$o['id']] ?? 0, $reglages->pourOffre($o['conditions'])->validiteJours, $maintenant, $differe);
         }
         return $etats;
     }
@@ -101,12 +106,25 @@ final class SuiviOffreControleur
      * Ce que le panneau « Suivi » montre en plus de l'offre : l'historique, « Je ne l'ai pas envoyée » tant que l'envoi
      * est le dernier geste, et si « Renvoyer l'offre » doit passer par le PDF (données de l'entreprise manquantes, R25).
      *
-     * @return array{historique: list<array{texte: string, date: string}>, pas_envoyee: bool, envoi_bloque: bool}
+     * Et ce que Dicta garde de ses PDF sortis (chantier 2026-12-05_audit-ux) : la version que le client a en main, et le
+     * PDF téléchargé qui attend d'être noté envoyé.
+     *
+     * @return array{historique: list<array{texte: string, date: string}>, pas_envoyee: bool, envoi_bloque: bool, version_envoyee: array{date: string, total: int, rang: int}|null, a_marquer: string|null}
      */
     public static function panneau(Conteneur $c, Portee $portee, int $offreId): array
     {
         $suivi = $c->suiviOffres($portee);
+        $versions = $c->versions($portee);
+        $envoyee = $versions->derniereEnvoyee($offreId);
+        $derniere = $versions->derniere($offreId);
+        $offre = $c->offres($portee)->parId($offreId);
+        // Téléchargé, pas noté envoyé, et inchangé depuis : il reste à le marquer.
+        $aMarquer = $derniere !== null && $derniere['envoyee_le'] === null && $offre !== null && $offre['acceptee_le'] === null
+            && VersionsOffre::differe($c, $portee, $offre, $c->offres($portee)->lignes($offreId)) === false;
         return [
+            'version_envoyee' => $envoyee === null || $envoyee['envoyee_le'] === null ? null
+                : ['date' => SuiviOffre::date($envoyee['envoyee_le']), 'total' => $envoyee['total_ttc'], 'rang' => $envoyee['rang']],
+            'a_marquer' => $aMarquer ? SuiviOffre::date($derniere['sortie_le']) : null,
             'historique' => array_map(self::ligneHistorique(...), $suivi->historique($offreId)),
             'pas_envoyee' => $suivi->dernierGesteEst($offreId, DepotSuiviOffres::ENVOI),
             'envoi_bloque' => OffreControleur::envoiBloquePour($c, $portee),
@@ -129,6 +147,9 @@ final class SuiviOffreControleur
         return new Response($this->c->twig()->render('suivi/relancer.html.twig', [
             'offre' => $offre,
             'message' => SuiviOffre::message($genre, $offre, $r->contactNom !== '' ? $r->contactNom : $r->entreprise),
+            // La relance joint ce que le client a reçu : la dernière version envoyée, jamais des modifications en cours.
+            'pdf' => ($envoyee = $this->c->versions($portee)->derniereEnvoyee($offre['id'])) === null
+                ? '/offres/' . $offre['id'] . '/pdf' : '/offres/' . $offre['id'] . '/versions/' . $envoyee['rang'] . '/pdf',
             'telephone' => $this->telephone($portee, $offre),
         ]));
     }
@@ -257,6 +278,10 @@ final class SuiviOffreControleur
         }
         Flash::dire($requete, 'info', $genre === DepotSuiviOffres::ENVOI ? 'Envoi retiré.' : 'Annulé.');
         $offre = $this->offre($requete, $parametres);
+        if ($genre === DepotSuiviOffres::ENVOI) {
+            // Le PDF est sorti : sa version reste, son envoi revient à celui que l'offre a retrouvé.
+            $this->c->versions($this->portee($requete))->recalerEnvoi($offre['id'], $offre['envoyee_le']);
+        }
         // Depuis le panneau « Suivi » (retour=suivi), on y reste ; « Pas envoyée » du message mène à l'offre.
         return $offre['envoyee_le'] === null && $requete->request->getString('retour') !== 'suivi'
             ? new RedirectResponse('/offres/' . $offre['id'], 303) : $this->versSuivi($offre);

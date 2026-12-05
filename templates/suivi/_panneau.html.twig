@@ -12,7 +12,16 @@
   {% if not offre.envoyee_le and not etat.close %}
     {# Pas encore envoyée : le suivi commence à l'envoi (Xavier, 2026-12-01 : « à quel moment c'est envoyé ? »). Le
        bouton du bas y mène déjà (« Générer l'offre », « Relire ») : pas de second bouton principal ici. #}
-    <p class="suivi-aide">Le suivi commence quand vous envoyez l'offre depuis son PDF («&nbsp;Générer l'offre&nbsp;», puis «&nbsp;Envoyer&nbsp;»). Dicta vous rappelle ensuite de la relancer.</p>
+    {% if not a_marquer %}
+      <p class="suivi-aide">Le suivi commence quand le PDF sort de Dicta&nbsp;: «&nbsp;Générer l'offre&nbsp;», puis partagez-le ou téléchargez-le. Dicta vous rappelle ensuite de la relancer.</p>
+    {% endif %}
+  {% elseif etat.cle == 'a_renvoyer' %}
+    {# Ce que le client a en main, et ce qu'il reste à faire (chantier 2026-12-05_audit-ux, SPEC, point 16). #}
+    <p class="suivi-aide">{% if version_envoyee %}Votre client a la version du {{ version_envoyee.date }}, {{ version_envoyee.total|chf }}. {% endif %}Vos modifications ne partent pas toutes seules&nbsp;: «&nbsp;Renvoyer l'offre&nbsp;» envoie le nouveau PDF.</p>
+  {% endif %}
+
+  {% if a_marquer and not etat.close %}
+    <p class="suivi-aide">PDF téléchargé le {{ a_marquer }}, pas encore marquée envoyée. Vous l'avez envoyée à votre client&nbsp;? Marquez-la&nbsp;: Dicta date l'envoi et vous rappelle de relancer.</p>
   {% endif %}
 
   {# Tous les gestes en boutons de même taille, l'un sous l'autre (Xavier, 2026-12-01, S1 A et S3 B). « Voir l'offre » ouvre
@@ -29,6 +38,10 @@
   {% endset %}
   {% set voir %}<a class="btn grand" href="/offres/{{ id }}/apercu?depuis=suivi">Voir l'offre</a>{% endset %}
   <div class="suivi-gestes">
+    {% if a_marquer and not etat.close %}
+      <form method="post" action="/offres/{{ id }}/envoyee"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="retour" value="suivi">
+        <button class="btn grand primary" type="submit">Marquer comme envoyée</button></form>
+    {% endif %}
     {% if etat.enAttente %}
       <a class="btn grand{{ etat.cle == 'a_relancer' ? ' primary' }}" href="/offres/{{ id }}/relancer" data-en-feuille>Relancer</a>
       <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="acceptee">

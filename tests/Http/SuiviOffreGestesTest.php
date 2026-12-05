@@ -83,7 +83,7 @@ final class SuiviOffreGestesTest extends TestCase
         $page = $this->page($this->offre);
         self::assertStringContainsString('<nav class="onglets-offre"', $page);
         $suivi = $this->page($this->offre . '/suivi');
-        self::assertStringContainsString('Le suivi commence quand vous envoyez l', $suivi);
+        self::assertStringContainsString('Le suivi commence quand le PDF sort de Dicta', $suivi);
         // Le bouton du bas mène à l'envoi ; le panneau n'en ajoute pas un second.
         self::assertSame(1, substr_count($suivi, 'class="btn primary grand"'));
         self::assertStringNotContainsString('Renvoyer l\'offre', $suivi);

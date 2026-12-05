@@ -52,6 +52,7 @@ use OffreGen\Donnees\DepotEnregistrements;
 use OffreGen\Donnees\DepotEnvois;
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\DepotSuiviOffres;
+use OffreGen\Donnees\DepotVersions;
 use OffreGen\Donnees\DepotProduits;
 use OffreGen\Donnees\DepotReglages;
 use OffreGen\Donnees\FabriqueConnexion;
@@ -453,6 +454,12 @@ final class Conteneur
     public function offres(Portee $p): DepotOffres
     {
         return new DepotOffres($this->base(), $p);
+    }
+
+    /** Les PDF sortis de Dicta, gardés avec le contenu de leur offre (chantier 2026-12-05_audit-ux). */
+    public function versions(Portee $p): DepotVersions
+    {
+        return new DepotVersions($this->base(), $p);
     }
 
     public function suiviOffres(Portee $p): DepotSuiviOffres

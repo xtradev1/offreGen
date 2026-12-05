@@ -209,7 +209,9 @@ final class AccueilControleur
         $aRelire = [];
         foreach ($offres as $o) {
             $lesLignes = $lignes[$o['id']] ?? [];
-            $totaux[$o['id']] = Totaux::calculer($lesLignes, $r->tvaPourDixMille, $r->arrondiCinqCentimes, Rabais::liste($o['rabais']))['ttc'];
+            // Une offre déjà sortie garde sa TVA et son arrondi (Reglages::figesPour) : le total de la liste est celui de son écran.
+            $ro = $r->figesPour($o);
+            $totaux[$o['id']] = Totaux::calculer($lesLignes, $ro->tvaPourDixMille, $ro->arrondiCinqCentimes, Rabais::liste($o['rabais']))['ttc'];
             $aRelire[$o['id']] = Arrivee::compter($lesLignes);
         }
         return [$totaux, $aRelire];

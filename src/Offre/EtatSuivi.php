@@ -49,6 +49,12 @@ final readonly class EtatSuivi
         };
     }
 
+    /** La pastille de l'onglet « Suivi », où la place manque. */
+    public function pastilleCourte(): string
+    {
+        return $this->cle === 'a_renvoyer' ? 'À envoyer' : $this->pastille;
+    }
+
     /** Jaune ou rouge : l'offre attend un geste de l'artisan. */
     public function aFaire(): bool
     {

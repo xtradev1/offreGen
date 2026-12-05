@@ -9,7 +9,9 @@ use OffreGen\Compte\Activite;
 use OffreGen\Compte\Marque;
 use OffreGen\Compte\Reglages;
 use OffreGen\Donnees\DepotOffres;
+use OffreGen\Donnees\DepotVersions;
 use OffreGen\Donnees\Portee;
+use OffreGen\Http\VersionsOffre;
 use OffreGen\Http\Conflit;
 use OffreGen\Http\Conteneur;
 use OffreGen\Http\Etag;
@@ -133,6 +135,12 @@ final class OffreControleur
     {
         $offre = $this->offre($requete, $parametres);
         $base = '/offres/' . $offre['id'];
+        // Où en est le PDF (chantier 2026-12-05_audit-ux) : changé depuis sa dernière sortie, ou sorti sans être noté envoyé.
+        $portee = new Portee($requete->attributes->getInt('_artisan'));
+        $differe = VersionsOffre::differe($this->c, $portee, $offre, $this->c->offres($portee)->lignes($offre['id']));
+        $derniere = $this->c->versions($portee)->derniere($offre['id']);
+        $modifiee = $differe ?? ($offre['envoyee_le'] !== null && $offre['modifiee_le'] !== null && $offre['modifiee_le'] > $offre['envoyee_le']);
+        $aMarquer = $derniere !== null && $differe === false && $derniere['envoyee_le'] === null && $offre['acceptee_le'] === null;
         return new Response($this->c->twig()->render('apercu_pdf.html.twig', [
             'pdfjs' => self::PDFJS,
             'titre' => 'Offre ' . $offre['numero'],
@@ -146,7 +154,12 @@ final class OffreControleur
             // Pas encore acceptée : la fenêtre le dit avant la facture (W6), depuis l'aperçu aussi (recette du 2026-12-01).
             'facturer' => $base . '/facturer' . ($offre['acceptee_le'] === null ? '/accepter' : ''),
             // Envoyée et inchangée depuis : le geste suivant est de revenir aux offres (analyse des parcours, 2026-11-26).
-            'envoyee' => $offre['envoyee_le'] !== null && !($offre['modifiee_le'] !== null && $offre['modifiee_le'] > $offre['envoyee_le']),
+            'envoyee' => !$aMarquer && $offre['envoyee_le'] !== null && !$modifiee,
+            // Le PDF est sorti (téléchargé sur un PC) sans que l'envoi soit noté : « Marquer comme envoyée ».
+            'a_marquer' => $aMarquer,
+            // L'offre a changé depuis son dernier PDF sorti : celui-ci porte les modifications, l'ancien est gardé.
+            'modifications' => $differe === true,
+            'sortir' => $base . '/versions',
             // Sans nom, adresse et TVA, « Envoyer » ouvre la feuille « Votre entreprise d'abord » (lot 15, R25).
             'envoi_bloque' => self::envoiBloque($this->c, $requete),
             'retour_apercu' => $base . '/apercu',
@@ -180,7 +193,12 @@ final class OffreControleur
         if (self::envoiBloque($this->c, $requete)) {
             throw new Conflit(self::ENVOI_BLOQUE);
         }
-        $this->c->suiviOffres(new Portee($requete->attributes->getInt('_artisan')))->noterEnvoi($offre['id'], \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
+        $portee = new Portee($requete->attributes->getInt('_artisan'));
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
+        // Le PDF qui part est gardé (chantier 2026-12-05_audit-ux) ; déjà sorti tel quel, il ne fait pas une version de plus.
+        VersionsOffre::sortir($this->c, $portee, $offre, DepotVersions::PARTAGE, $maintenant);
+        $this->c->suiviOffres($portee)->noterEnvoi($offre['id'], $maintenant);
+        $this->c->versions($portee)->noterEnvoi($offre['id'], $maintenant);
         // « Pas envoyée » dans le message (W4) : l'envoi noté à tort se retire, l'offre retrouve son état d'avant. Une offre
         // acceptée qu'on renvoie le reste (DepotSuiviOffres::noterEnvoi) : aucun rappel à annoncer.
         $texte = match (true) {
@@ -191,6 +209,23 @@ final class OffreControleur
         Flash::dire($requete, 'annuler', ['action' => '/offres/' . $offre['id'] . '/annuler/envoi', 'bouton' => 'Pas envoyée', 'texte' => $texte]);
         // « Renvoyer l'offre » du panneau « Suivi » : on y reste.
         return new RedirectResponse('/offres/' . $offre['id'] . ($requete->request->getString('retour') === 'suivi' ? '/suivi' : ''), 303);
+    }
+
+    /**
+     * « Télécharger le PDF », là où le navigateur ne sait pas partager un fichier (un PC) : le PDF sort de Dicta, il est
+     * gardé comme version, et rien n'est noté envoyé. « Marquer comme envoyée » le fera (docs/plans/2026-12-05_audit-ux).
+     *
+     * @param array<string, string> $parametres
+     */
+    public function sortir(Request $requete, array $parametres): Response
+    {
+        $offre = $this->offre($requete, $parametres);
+        if (self::envoiBloque($this->c, $requete)) {
+            throw new Conflit(self::ENVOI_BLOQUE);
+        }
+        VersionsOffre::sortir($this->c, new Portee($requete->attributes->getInt('_artisan')), $offre, DepotVersions::TELECHARGEMENT,
+            \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
+        return new RedirectResponse('/offres/' . $offre['id'] . '/apercu', 303);
     }
 
     /**
@@ -235,6 +270,17 @@ final class OffreControleur
      */
     public function pdf(Request $requete, array $parametres): Response
     {
+        // Inchangée depuis sa dernière sortie : le PDF gardé, celui que le client a en main, même si le modèle ou le logo
+        // ont changé depuis (chantier 2026-12-05_audit-ux). Un PDF sorti ne se refait jamais.
+        $offre = $this->offre($requete, $parametres);
+        $portee = new Portee($requete->attributes->getInt('_artisan'));
+        if (VersionsOffre::differe($this->c, $portee, $offre, $this->c->offres($portee)->lignes($offre['id'])) === false
+            && ($garde = $this->c->versions($portee)->dernierPdf($offre['id'])) !== null) {
+            $etag = '"' . substr(hash('xxh3', $garde), 0, 16) . '"';
+            $entetes = ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="Offre-' . $offre['numero'] . '.pdf"',
+                'Cache-Control' => 'private, no-store', 'ETag' => $etag];
+            return Etag::connu($requete, $etag) ? new Response('', 304, $entetes) : new Response($garde, 200, $entetes);
+        }
         $d = $this->donnees($requete, $parametres);
         // Lot 5 du chantier sans rechargement : le PDF d'une offre qui n'a pas changé n'est ni refait ni retéléchargé
         // (gardé au serveur, 304 pour le navigateur qui l'a déjà).
@@ -331,7 +377,7 @@ final class OffreControleur
      */
     public function vueDocument(Portee $portee, array $offre, array $lignes, Marque $m): array
     {
-        $r = $this->c->reglages($portee)->lire()->pourOffre($offre['conditions']);
+        $r = $this->c->reglages($portee)->lire()->pourOffre($offre['conditions'])->figesPour($offre);
         $totaux = Totaux::calculer($lignes, $r->tvaPourDixMille, $r->arrondiCinqCentimes, Rabais::liste($offre['rabais']));
         $date = new \DateTimeImmutable($offre['modifiee_le'] ?? $offre['cree_le'], new \DateTimeZone('UTC'));
         $valable = $date->setTimezone(new \DateTimeZone('Europe/Zurich'))->modify('+' . $r->validiteJours . ' days')->format('d.m.Y');
