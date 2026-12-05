@@ -7,7 +7,7 @@
 - Goal : application d'offres vocales pour artisans. L'artisan décrit les travaux à voix haute pendant la visite, l'application produit une offre à partir de son catalogue, il la corrige à la voix ou à l'écran.
 - Owner : Xavier Frelechoz (XtraDev)
 - Created : 2026-11-05
-- Last updated : 2026-12-04
+- Last updated : 2026-12-05
 
 ## Executive summary
 - L'application tourne de bout en bout sur le site de test (`easy-offres.xtradev.ch`, commit `df041df` ou plus récent) : dictée ou import, Whisper et Qwen 27B chez Infomaniak, offre rangée par pièce, options et variantes, lignes offertes et rabais, douze modèles, clients, PDF, facture avec QR-facture, administration, démo et compte gratuit, mise en route par le registre du commerce, prospects des commerciaux, suivi et relance des offres. Suite de 1807 tests verte au dernier déploiement.
@@ -198,24 +198,16 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - 2026-12-03, tarifs de la page A : la note « Abonnements mensuels sans engagement » se lit sous un prix annuel affiché par défaut (39, payé d'avance) ; le réabonnement après résiliation (garantie, prix de lancement) n'est pas tranché ; les études de la bande (ArcSite, HomeServe) ne sont ni suisses ni sur les services, gardées comme ordre de grandeur (Xavier).
 - 2026-12-04, page d'avis sur les modèles : publiée le 03.12 en artefact claude.ai (privée, à partager par Xavier) ; la règle écrite le 04.12 dans `CLAUDE.md` refuse les artefacts sans demande en toutes lettres. À trancher par Xavier : la garder, la retirer, ou la servir depuis le test. Un lecteur sans compte claude.ai ne peut rien enregistrer : il copie ses réponses et les renvoie par message.
 - 2026-12-04, mesure du tunnel : les seuils de la maquette sont des propositions de Claude, appuyées sur des repères de logiciels en ligne (Unbounce, First Page Sage, ChartMogul) dont aucun ne mesure un essai au micro ; aucun taux public d'acceptation du micro. `essai_site` n'a pas de colonne d'origine ; l'étape « lien du courriel ouvert » n'est pas vérifiée dans le code. Umami 3 exige PostgreSQL, absent des listes lues du serveur Cloud (liste du Manager non lue) : il lui faudrait un VPS. Relecture de session : la fenêtre d'essai affiche ce que le visiteur a dicté, à masquer, avis du juriste d'abord (Origin 463).
+- 2026-12-05, HTTPS et attaque quantique : `dicta.ch` choisit l'échange de clés X25519 seul, alors que Firefox 161 propose l'hybride post-quantique (constat de Xavier) ; certificat RSA 4096. Un trafic enregistré aujourd'hui serait déchiffrable plus tard ; risque jugé faible (lecture de Claude). La terminaison TLS est tenue par Infomaniak (serveur Cloud managé) : question à leur poser, Origin 674 (2027-01-11). Le code n'a aucune cryptographie asymétrique. Note : `docs/strategie/quantique-2026-12-05.md`.
 
 ## Archives
 - Décisions anciennes → `docs/roadmap-archive-decisions.md`
 - Livré archivé → `docs/roadmap-archive-done.md`
 - Journal de session ancien → `docs/roadmap-archive-2026-11.md`
+- Journal de session de décembre → `docs/roadmap-archive-2026-12.md`
 
 ## Session log
-- Entrées du 05.11 au 26.11 → `docs/roadmap-archive-2026-11.md`.
-- [2026-11-27] **Site de vente : maquette, quatre tours de jugement, trois passages de 200 avis simulés, rien de codé**
-  - Page d'accueil proposée : essai sans inscription (dicter, métier, vérifier, recevoir), tarifs au mois et à l'année, rendez-vous ; PDF de l'essai produits par le code de l'application.
-  - Avis simulés (28 et 29.11, Haiku et Sonnet, à l'aveugle aux deux derniers) : aucun compte créé sur le moment ; raisons dites : témoignage inventé, prix à retaper, prix de l'abonnement. Ces agents ne valent pas des artisans.
-  - 30.11 et 01.12 : A retenue, vidéo calme filmée sur le test, en attente de la voix de Xavier. Dossier non commité dans `~/offreGen-site-vente`. Détail : `docs/plans/2026-11-27_site-vente/ETAT.md`.
-- [2026-12-01] **Onboarding, lot 15 : la mise en route par le registre, en service sur le test**
-  - Recherche au registre du commerce en direct, nom et IDE figés, cinq étapes ; compte gratuit neuf sans TVA ; rien ne part ni ne s'émet sans nom, adresse et TVA ; « hors TVA » sur la ligne.
-  - 1799 tests, phpstan, parcours au navigateur avec le vrai registre ; `8dff411` déployé, sonde verte, `REGISTRE_COMMERCE=lindas` sur le test. Détail : `docs/plans/2026-11-21_onboarding/ETAT.md`.
-- [2026-12-01] **Relance des offres en service sur le test**
-  - Suivi après « Envoyer », relance par message ou appel, verrou de l'offre acceptée, liste jaune et rouge, « Mes chiffres », courriel du lundi et du mercredi (`ecafa6d`, 30.11). Onglets collés en haut, bascule sans rechargement (`9ee1b66`).
-  - « Mes offres » par blocs, boutons du suivi de même taille, colonne du PC par blocs (`df041df`, `638f6f8`), 1807 tests. Non vérifié sur iPhone. Détail : `docs/plans/2026-11-28_relance-offres/ETAT.md`.
+- Entrées du 05.11 au 27.11 → `docs/roadmap-archive-2026-11.md` ; du 01.12 → `docs/roadmap-archive-2026-12.md`.
 - [2026-12-01] **Fusion des deux roadmaps, point de situation**
   - Le roadmap de la branche, celui de `~/offreGen` (non commité depuis le 19.11) et les ajouts des copies `onboarding`, `site-vente` et `lignes` réunis en un seul fichier ; décisions d'avant le 21.11 et journal d'avant le 26.11 passés aux archives, par union des deux versions.
   - Vérifié : les commits de chaque chantier en recette sont contenus dans `df041df`. Point de Xavier noté en décision (production le 02.12, Payrexx, hors TVA, dictées des testeurs, recette par vidéos).
@@ -249,3 +241,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - [2026-12-04] **Mesure du tunnel de vente : deux maquettes, rien de codé**
   - Question de Xavier sur Umami : écarté pour le lancement (PostgreSQL absent du serveur Cloud) ; événements du navigateur et origine écrits dans la base, Search Console pour le référencement.
   - Écran « Tunnel » maquetté (silhouette, un écran par étape, seuils, liens étiquetés) ; V1 et V2 répondues, six décisions ouvertes. Détail : `docs/plans/2026-12-04_mesure-tunnel/` (copie `~/offreGen-mesure-tunnel`, non commité).
+- [2026-12-05] **Attaque quantique sur RSA et les courbes elliptiques : rien dans le code, HTTPS tenu par Infomaniak**
+  - Code de la branche : Argon2id, secretbox, HMAC-SHA256, jetons aléatoires ; aucune primitive asymétrique.
+  - `dicta.ch` dans Firefox 161 : échange X25519 seul. Message au support rédigé, à envoyer le 11.01.2027 (Origin 674).
+  - Compte gratuit `gratuit-xavier@exemple.ch` créé sur le test par `bin/creer-compte` (5 offres, peintre, prix à 0), non vérifié par l'interface. Détail : `docs/strategie/quantique-2026-12-05.md`.
