@@ -103,10 +103,6 @@ final class DepotEnregistrements
         ) > 0;
     }
 
-    /**
-     * Les imports du compte qui comptent dans son plafond : tous, sauf ceux en échec (Xavier, 2026-11-30 : « Toute offre
-     * qui n'est pas allée jusqu'au bout de la démarche, on la rend »). Un échec relancé redevient reçu et compte à nouveau.
-     */
     /** L'écran d'attente vient d'interroger le serveur : l'artisan suit son offre, le courriel « offre prête » est inutile. */
     public function noterSuivi(string $uuid, \DateTimeImmutable $quand): void
     {
@@ -116,11 +112,19 @@ final class DepotEnregistrements
         );
     }
 
-    public function recus(): int
+    /**
+     * Les imports du compte qui comptent dans son plafond : tous, sauf ceux en échec (Xavier, 2026-11-30 : « Toute offre
+     * qui n'est pas allée jusqu'au bout de la démarche, on la rend »). Un échec relancé redevient reçu et compte à nouveau.
+     * Bornés par $depuis et $avant quand ils sont donnés : le quota d'un mois d'abonnement (parcours d'achat, SPEC A5)
+     * se compte ainsi, sur la fenêtre du mois.
+     */
+    public function recus(?\DateTimeImmutable $depuis = null, ?\DateTimeImmutable $avant = null): int
     {
         return (int) $this->base->valeur(
-            'SELECT COUNT(*) FROM enregistrement WHERE artisan_id = :a AND statut <> :echec',
-            ['a' => $this->portee->artisanId, 'echec' => Statut::ECHEC],
+            'SELECT COUNT(*) FROM enregistrement WHERE artisan_id = :a AND statut <> :echec AND recu_le >= :d AND recu_le < :f',
+            ['a' => $this->portee->artisanId, 'echec' => Statut::ECHEC,
+             'd' => $depuis === null ? '1000-01-01 00:00:00' : Dates::versBase($depuis),
+             'f' => $avant === null ? '9999-12-31 23:59:59' : Dates::versBase($avant)],
         );
     }
 

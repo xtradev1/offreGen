@@ -186,7 +186,8 @@ final class ImportControleur
 
     /**
      * Ce qui empêche le compte de dicter, avant tout fichier : démo finie (chantier onboarding, lot 2 : 410, le message
-     * que la feuille de dictée affiche), plafond du jour d'une démo, essai épuisé.
+     * que la feuille de dictée affiche), plafond du jour d'une démo, puis le droit de dicter (essai épuisé, compte
+     * gratuit sans abonnement actif, quota du mois).
      *
      * @return array{string, int}|null le message et le code HTTP
      */
@@ -200,11 +201,9 @@ final class ImportControleur
             && $this->c->enregistrements($portee)->recusDepuis($this->debutDuJour()) >= $artisan['plafond_jour']) {
             return ["Ce compte de démonstration a atteint ses {$artisan['plafond_jour']} imports du jour. Réessayez demain.", 429];
         }
-        $essai = $this->c->plafondEssai($portee->artisanId);
-        if ($essai !== null && $essai->epuise()) {
-            return [$essai->refus(), 429];
-        }
-        return null;
+        // Plafond gratuit, abonnement en retard ou terminé, quota du mois (parcours d'achat, Compte\DroitDeDicter).
+        $droit = $this->c->droitDeDicter()->pour($portee->artisanId);
+        return $droit['ouvert'] ? null : [(string) $droit['refus'], 429];
     }
 
     /**

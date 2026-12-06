@@ -12,7 +12,9 @@ use OffreGen\Adresse\RegistreAdresses;
 use OffreGen\Adresse\RegistreFactice;
 use OffreGen\Adresse\RegistreSwisstopo;
 use OffreGen\Audio\DureeAudio;
+use OffreGen\Compte\DroitDeDicter;
 use OffreGen\Compte\PlafondEssai;
+use OffreGen\Donnees\DepotAbonnements;
 use OffreGen\Compte\TraitementLogo;
 use OffreGen\Audio\PreparationAudio;
 use OffreGen\Audio\Purge;
@@ -447,7 +449,28 @@ final class Conteneur
     {
         $compte = $this->artisans()->parId($artisanId);
         $plafond = $compte === null || !CompteGratuit::est($compte) ? null : $this->plafondEssai($artisanId);
+        // Abonné (parcours d'achat, SPEC C9) : plus de ruban ni de micro vers les formules, le micro dicte.
+        if ($plafond !== null && ($this->droitDeDicter()->pour($artisanId)['abonnement']['etat'] ?? null) === 'actif') {
+            return null;
+        }
         return $plafond === null ? null : ['offres' => $plafond->offresMax, 'restantes' => $plafond->restantes, 'epuise' => $plafond->epuise()];
+    }
+
+    /** Ce que consulte tout point d'entrée d'une dictée (parcours d'achat, lot 2) : plafond gratuit, abonnement, quota. */
+    public function droitDeDicter(): DroitDeDicter
+    {
+        return $this->une(DroitDeDicter::class, fn (): DroitDeDicter => new DroitDeDicter(
+            $this->base(),
+            $this->artisans(),
+            fn (int $id): ?PlafondEssai => $this->plafondEssai($id),
+            $this->textes(),
+            $this->horloge(),
+        ));
+    }
+
+    public function abonnements(Portee $p): DepotAbonnements
+    {
+        return new DepotAbonnements($this->base(), $p);
     }
 
     public function offres(Portee $p): DepotOffres
@@ -627,6 +650,17 @@ final class Conteneur
             $twig->addFunction(new TwigFunction('compte_gratuit', function (): ?array {
                 $id = $this->garde()->artisanCourant();
                 return $id === null ? null : $this->etatCompteGratuit($id);
+            }));
+            // Le droit de dicter du compte connecté (parcours d'achat, lot 2) : la feuille de dictée montre son refus.
+            $twig->addFunction(new TwigFunction('droit_de_dicter', function (): ?array {
+                $id = $this->garde()->artisanCourant();
+                return $id === null ? null : $this->droitDeDicter()->pour($id);
+            }));
+            // L'abonnement du compte connecté, avec son « etat » (Compte\Abonnement::etat) ; null sans abonnement non annulé
+            // et pour tout compte qui n'est pas un compte gratuit.
+            $twig->addFunction(new TwigFunction('abonnement', function (): ?array {
+                $id = $this->garde()->artisanCourant();
+                return $id === null ? null : $this->droitDeDicter()->pour($id)['abonnement'];
             }));
             // Les mots des écrans selon l'activité du compte connecté (Compte\Activite) ; sans session, le Bâtiment.
             $twig->addFunction(new TwigFunction('activite', fn (): Activite => $this->activiteCourante()));

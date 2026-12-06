@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OffreGen\Compte;
+
+/**
+ * Les règles de l'abonnement d'un compte gratuit (docs/plans/2026-12-06_parcours-achat/SPEC.md, section A), sans
+ * base : formule et montant, période de date à date, échéance de paiement, état, fenêtre mensuelle du quota.
+ *
+ * Les jours sont ceux du calendrier de Zurich, à minuit. La fin d'une période compte en entier, comme celle du mois
+ * gratuit (MoisGratuit::fin) : commencé le 6 décembre, un mois court jusqu'au 6 janvier inclus. Un jour qui n'existe
+ * pas le mois visé (le 31 janvier) devient le dernier jour de ce mois (le 28 février).
+ *
+ * @phpstan-type Periode array{debut: \DateTimeImmutable, fin: \DateTimeImmutable}
+ * @phpstan-type Fenetre array{debut: \DateTimeImmutable, suivante: \DateTimeImmutable}
+ */
+final class Abonnement
+{
+    /** Montants en centimes et offres dictées par mois d'abonnement (SPEC A, prix de lancement). */
+    public const FORMULES = ['solo' => ['mois' => 4400, 'an' => 46800, 'offres' => 20]];
+    public const JOURS_POUR_PAYER = 10;
+
+    public const ATTENTE = 'attente';
+    public const PAYE = 'paye';
+    public const ANNULE = 'annule';
+
+    /** Les mois d'une période, par rythme. */
+    public const MOIS = ['mois' => 1, 'an' => 12];
+
+    private const ZONE = 'Europe/Zurich';
+
+    /** @return Periode le premier et le dernier jour de la période, à minuit de Zurich */
+    public static function periode(string $rythme, \DateTimeImmutable $debut): array
+    {
+        $mois = self::MOIS[$rythme] ?? throw new \InvalidArgumentException("Rythme inconnu\u{00A0}: $rythme");
+        $jour = self::jour($debut);
+        return ['debut' => $jour, 'fin' => self::plusMois($jour, $mois)];
+    }
+
+    /** Le dernier jour pour payer : le jour de la demande plus 10 jours, à minuit de Zurich. */
+    public static function echeance(\DateTimeImmutable $demande): \DateTimeImmutable
+    {
+        return self::jour($demande)->modify('+' . self::JOURS_POUR_PAYER . ' days');
+    }
+
+    public static function montant(string $formule, string $rythme): int
+    {
+        $montant = self::FORMULES[$formule][$rythme] ?? null;
+        if ($montant === null || !isset(self::MOIS[$rythme])) {
+            throw new \InvalidArgumentException("Formule inconnue\u{00A0}: $formule, $rythme");
+        }
+        return $montant;
+    }
+
+    /** Les offres d'un mois d'abonnement de cette formule. */
+    public static function offres(string $formule): int
+    {
+        return self::FORMULES[$formule]['offres'] ?? throw new \InvalidArgumentException("Formule inconnue\u{00A0}: $formule");
+    }
+
+    /**
+     * actif : payé, ou en attente avec l'échéance pas dépassée, et la période pas finie ; retard : en attente, échéance
+     * dépassée ; termine : la période est finie (payé ou non) ; annule.
+     *
+     * @param array{statut: string, fin: string, echeance: string} $abonnement jours en AAAA-MM-JJ
+     * @return 'actif'|'retard'|'termine'|'annule'
+     */
+    public static function etat(array $abonnement, \DateTimeImmutable $maintenant): string
+    {
+        $aujourdhui = self::jour($maintenant)->format('Y-m-d');
+        return match (true) {
+            $abonnement['statut'] === self::ANNULE => 'annule',
+            $aujourdhui > $abonnement['fin'] => 'termine',
+            $abonnement['statut'] === self::PAYE, $aujourdhui <= $abonnement['echeance'] => 'actif',
+            default => 'retard',
+        };
+    }
+
+    /**
+     * Début de la fenêtre mensuelle qui contient $maintenant, et début de la suivante. Les fenêtres partent du jour du
+     * début, mois après mois ; la dernière va jusqu'à la fin de la période incluse : au mois, la fenêtre est la période
+     * entière, et son dernier jour ne rouvre pas un quota.
+     *
+     * @param array{rythme: string, debut: string, fin: string} $abonnement
+     * @return Fenetre
+     */
+    public static function fenetreDuMois(array $abonnement, \DateTimeImmutable $maintenant): array
+    {
+        $zone = new \DateTimeZone(self::ZONE);
+        $debut = new \DateTimeImmutable($abonnement['debut'], $zone);
+        $mois = self::MOIS[$abonnement['rythme']] ?? throw new \InvalidArgumentException("Rythme inconnu\u{00A0}: {$abonnement['rythme']}");
+        $aujourdhui = self::jour($maintenant);
+        $k = 0;
+        while ($k + 1 < $mois && self::plusMois($debut, $k + 1) <= $aujourdhui) {
+            $k++;
+        }
+        $suivante = $k + 1 < $mois ? self::plusMois($debut, $k + 1) : (new \DateTimeImmutable($abonnement['fin'], $zone))->modify('+1 day');
+        return ['debut' => self::plusMois($debut, $k), 'suivante' => $suivante];
+    }
+
+    /** « 16 décembre », « 1er janvier » : le jour en clair, sans l'année. */
+    public static function dateEnClair(string|\DateTimeInterface $jour): string
+    {
+        $date = is_string($jour) ? new \DateTimeImmutable($jour, new \DateTimeZone(self::ZONE)) : $jour;
+        $texte = (string) (new \IntlDateFormatter('fr_CH', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, self::ZONE, null, 'd MMMM'))->format($date);
+        return str_starts_with($texte, '1 ') ? '1er' . substr($texte, 1) : $texte;
+    }
+
+    /** « CHF 44 », « CHF 468 » : un prix d'abonnement, en francs entiers. */
+    public static function prix(int $centimes): string
+    {
+        return "CHF\u{00A0}" . number_format(intdiv($centimes, 100), 0, '.', '’');
+    }
+
+    /** Minuit de Zurich, le jour où tombe cet instant. */
+    public static function jour(\DateTimeInterface $instant): \DateTimeImmutable
+    {
+        return \DateTimeImmutable::createFromInterface($instant)->setTimezone(new \DateTimeZone(self::ZONE))->setTime(0, 0);
+    }
+
+    /** Le même jour $n mois plus tard, ramené au dernier jour du mois s'il n'y existe pas. */
+    private static function plusMois(\DateTimeImmutable $jour, int $n): \DateTimeImmutable
+    {
+        $rang = (int) $jour->format('Y') * 12 + (int) $jour->format('n') - 1 + $n;
+        $annee = intdiv($rang, 12);
+        $mois = $rang % 12 + 1;
+        $dernier = (int) $jour->setDate($annee, $mois, 1)->format('t');
+        return $jour->setDate($annee, $mois, min((int) $jour->format('j'), $dernier));
+    }
+}

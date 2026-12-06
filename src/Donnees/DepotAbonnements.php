@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OffreGen\Donnees;
+
+use OffreGen\Compte\Abonnement as Regles;
+use OffreGen\Facture\QrFacture;
+
+/**
+ * Les abonnements d'un compte (docs/plans/2026-12-06_parcours-achat, lot 2) : la demande, la facture et son paiement.
+ * Porté par compte : l'abonnement d'un autre compte n'existe pas ici.
+ *
+ * @phpstan-type LigneAbonnement array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null}
+ */
+final class DepotAbonnements
+{
+    public const COLONNES = 'id, artisan_id, formule, rythme, montant_centimes, numero, reference, demande_le, debut, fin, echeance, statut, paye_le, marque_par, annule_le';
+
+    /** Les numéros de facture : « DICTA-2026-0001 », une suite continue par année, tous comptes confondus. */
+    public const PREFIXE = 'DICTA-';
+
+    public function __construct(private readonly Base $base, private readonly Portee $portee)
+    {
+    }
+
+    /**
+     * Ouvre un abonnement, dans une transaction : la ligne du compte est verrouillée (deux demandes du même compte ne
+     * passent pas ensemble), le numéro suivant est pris, la référence de paiement se fige (QrFacture::reference, qui
+     * demande l'identifiant pour un QR-IBAN).
+     *
+     * @param string $iban le compte du créancier (VENTE_IBAN) ; vide : pas de référence
+     * @return LigneAbonnement
+     * @throws \DomainException un abonnement court déjà (actif ou en retard de paiement)
+     */
+    public function ouvrir(string $formule, string $rythme, \DateTimeImmutable $maintenant, string $iban): array
+    {
+        $montant = Regles::montant($formule, $rythme);
+        $periode = Regles::periode($rythme, $maintenant);
+        $echeance = Regles::echeance($maintenant);
+        $annee = Regles::jour($maintenant)->format('Y');
+        // Deux comptes qui demandent au même instant prennent le même numéro : l'index unique en refuse un, qui réessaie.
+        for ($essai = 1; ; $essai++) {
+            try {
+                return $this->base->transaction(function () use ($formule, $rythme, $montant, $periode, $echeance, $annee, $maintenant, $iban): array {
+                    $this->base->valeur('SELECT id FROM artisan WHERE id = :a FOR UPDATE', ['a' => $this->portee->artisanId]);
+                    $courant = $this->courant();
+                    if ($courant !== null && in_array(Regles::etat($courant, $maintenant), ['actif', 'retard'], true)) {
+                        throw new \DomainException('Un abonnement court déjà.');
+                    }
+                    $numero = $this->numeroSuivant($annee);
+                    $this->base->ecrire(
+                        'INSERT INTO abonnement (artisan_id, formule, rythme, montant_centimes, numero, demande_le, debut, fin, echeance, statut)
+                         VALUES (:a, :f, :r, :m, :n, :d, :de, :fi, :e, :s)',
+                        ['a' => $this->portee->artisanId, 'f' => $formule, 'r' => $rythme, 'm' => $montant, 'n' => $numero,
+                         'd' => Dates::versBase($maintenant), 'de' => $periode['debut']->format('Y-m-d'), 'fi' => $periode['fin']->format('Y-m-d'),
+                         'e' => $echeance->format('Y-m-d'), 's' => Regles::ATTENTE],
+                    );
+                    $id = $this->base->dernierId();
+                    $reference = $iban === '' ? null : QrFacture::reference($iban, $id, $numero);
+                    $this->base->ecrire('UPDATE abonnement SET reference = :ref WHERE id = :id AND artisan_id = :a',
+                        ['ref' => $reference, 'id' => $id, 'a' => $this->portee->artisanId]);
+                    return $this->parId($id) ?? throw new \LogicException('Abonnement créé introuvable.');
+                });
+            } catch (\PDOException $e) {
+                if (($e->errorInfo[1] ?? null) !== 1062 || $essai >= 3) {
+                    throw $e;
+                }
+            }
+        }
+    }
+
+    /** Le numéro qui suit le dernier de l'année, « DICTA-2026-0001 » au premier. Verrouille la fin de la suite. */
+    private function numeroSuivant(string $annee): string
+    {
+        $prefixe = self::PREFIXE . $annee . '-';
+        $dernier = $this->base->valeur(
+            'SELECT numero FROM abonnement WHERE numero LIKE :p ORDER BY LENGTH(numero) DESC, numero DESC LIMIT 1 FOR UPDATE',
+            ['p' => $prefixe . '%'],
+        );
+        $rang = is_string($dernier) ? (int) substr($dernier, strlen($prefixe)) + 1 : 1;
+        return $prefixe . str_pad((string) $rang, 4, '0', STR_PAD_LEFT);
+    }
+
+    /** @return LigneAbonnement|null le dernier abonnement non annulé du compte */
+    public function courant(): ?array
+    {
+        /** @var LigneAbonnement|null */
+        return $this->base->un(
+            'SELECT ' . self::COLONNES . ' FROM abonnement WHERE artisan_id = :a AND statut <> :annule ORDER BY id DESC LIMIT 1',
+            ['a' => $this->portee->artisanId, 'annule' => Regles::ANNULE],
+        );
+    }
+
+    /** @return LigneAbonnement|null null si l'abonnement est à un autre compte */
+    public function parId(int $id): ?array
+    {
+        /** @var LigneAbonnement|null */
+        return $this->base->un(
+            'SELECT ' . self::COLONNES . ' FROM abonnement WHERE id = :id AND artisan_id = :a',
+            ['id' => $id, 'a' => $this->portee->artisanId],
+        );
+    }
+
+    /** L'artisan annule une facture pas encore payée. Faux si elle n'est pas (ou plus) en attente. */
+    public function annuler(int $id, \DateTimeImmutable $maintenant): bool
+    {
+        return $this->base->ecrire(
+            'UPDATE abonnement SET statut = :annule, annule_le = :q WHERE id = :id AND artisan_id = :a AND statut = :attente',
+            ['annule' => Regles::ANNULE, 'q' => Dates::versBase($maintenant), 'id' => $id, 'a' => $this->portee->artisanId, 'attente' => Regles::ATTENTE],
+        ) === 1;
+    }
+
+    /** La date du premier paiement du compte (garantie de 30 jours, SPEC A7) ; null s'il n'a jamais payé. */
+    public function premierPaiement(): ?\DateTimeImmutable
+    {
+        $paye = $this->base->valeur(
+            // Un abonnement payé puis annulé (remboursé) garde sa date de paiement : elle compte encore.
+            'SELECT MIN(paye_le) FROM abonnement WHERE artisan_id = :a AND paye_le IS NOT NULL',
+            ['a' => $this->portee->artisanId],
+        );
+        return is_string($paye) ? Dates::depuisBase($paye) : null;
+    }
+}

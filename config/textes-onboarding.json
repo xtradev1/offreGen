@@ -1654,5 +1654,23 @@
   "ecran": "Commercial · suivi",
   "lecteur": "commercial",
   "texte": "Aucun compte gratuit."
+ },
+ {
+  "id": "ab.refus.retard",
+  "ecran": "Artisan · dictée refusée",
+  "lecteur": "artisan",
+  "texte": "Le paiement de votre facture du {demande} n'est pas encore arrivé. La dictée reprend dès sa réception."
+ },
+ {
+  "id": "ab.refus.quota.mois",
+  "ecran": "Artisan · dictée refusée",
+  "lecteur": "artisan",
+  "texte": "Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le {fin}."
+ },
+ {
+  "id": "ab.refus.quota.an",
+  "ecran": "Artisan · dictée refusée",
+  "lecteur": "artisan",
+  "texte": "Vous avez dicté vos 20 offres de ce mois. Le compteur repart le {date}."
  }
 ]
