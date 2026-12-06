@@ -112,6 +112,21 @@ final class SuiviOffreGestesTest extends TestCase
         self::assertStringContainsString('>Voir l\'offre</a>', $suivi);
     }
 
+    /**
+     * Retour de Xavier (2026-12-06) : arrivé par le suivi, l'onglet Offre, + Ligne, puis Terminé ouvrait l'offre entière
+     * dans la fenêtre. L'onglet change l'adresse sans recharger ; la fenêtre la lisait une fois, au chargement. Elle la
+     * lit au moment du geste. Le parcours cliqué : docs/plans/2026-12-05_audit-ux/banc/termine.js.
+     */
+    public function testLaFenetreLitLAdresseAuMomentDuGeste(): void
+    {
+        $app = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/app.js');
+        $fenetre = substr($app, (int) strpos($app, 'function fichesEnFenetre()'));
+        $fenetre = substr($fenetre, 0, (int) strpos($fenetre, "\n}\n"));
+        self::assertStringContainsString('const ici = () => window.location.pathname;', $fenetre);
+        self::assertStringContainsString('if (u.pathname === ici()) fermer();', $fenetre);
+        self::assertDoesNotMatchRegularExpression('/\bici\b(?!\(\))(?! =)/', preg_replace('#//[^\n]*#', '', $fenetre) ?? '');
+    }
+
     /** « Je ne l'ai pas envoyée » depuis le panneau « Suivi » y reste ; « Pas envoyée » du message mène à l'offre. */
     public function testPasEnvoyeeDepuisLeSuiviResteDansLeSuivi(): void
     {
