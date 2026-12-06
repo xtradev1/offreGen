@@ -12,7 +12,14 @@ use OffreGen\Adresse\RegistreAdresses;
 use OffreGen\Adresse\RegistreFactice;
 use OffreGen\Adresse\RegistreSwisstopo;
 use OffreGen\Audio\DureeAudio;
+use OffreGen\Compte\Abonnement;
+use OffreGen\Compte\AvisPlafond;
+use OffreGen\Compte\CourrielsAbonnement;
+use OffreGen\Donnees\DepotAbonnementsEquipe;
+use OffreGen\Compte\DroitDeDicter;
+use OffreGen\Compte\FactureAbonnement;
 use OffreGen\Compte\PlafondEssai;
+use OffreGen\Donnees\DepotAbonnements;
 use OffreGen\Compte\TraitementLogo;
 use OffreGen\Audio\PreparationAudio;
 use OffreGen\Audio\Purge;
@@ -85,6 +92,7 @@ use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Storage\Handler\NativeFileSessionHandler;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -407,6 +415,14 @@ final class Conteneur
         return new \OffreGen\Compte\RappelsOffres($this, new \OffreGen\Donnees\DepotRappelsOffres($this->base()));
     }
 
+    /** Les rappels de fin d'offres gratuites (parcours d'achat, SPEC D), envoyés par bin/rappeler-gratuits. */
+    public function rappelsGratuits(): \OffreGen\Compte\RappelsGratuits
+    {
+        return new \OffreGen\Compte\RappelsGratuits($this->base(), new \OffreGen\Donnees\DepotRappelsGratuits($this->base()), $this->messagerie(),
+            $this->horloge(), $this->journal(), $this->textes()->enClair('cg.b.signature'), $this->adresseDeContact(), $this->nomApplication(),
+            rtrim($this->parametre('APP_URL', 'http://localhost:8000'), '/'), $this->factureAbonnement()->venteOuverte());
+    }
+
     /** Les courriels des comptes gratuits (onboarding, lot 13 b, R12) : à la création, puis à la première offre. */
     public function bienvenueGratuite(): \OffreGen\Compte\BienvenueGratuite
     {
@@ -448,7 +464,66 @@ final class Conteneur
     {
         $compte = $this->artisans()->parId($artisanId);
         $plafond = $compte === null || !CompteGratuit::est($compte) ? null : $this->plafondEssai($artisanId);
+        // Abonné (parcours d'achat, SPEC C9) : plus de ruban ni de micro vers les formules, le micro dicte.
+        if ($plafond !== null && ($this->droitDeDicter()->pour($artisanId)['abonnement']['etat'] ?? null) === 'actif') {
+            return null;
+        }
         return $plafond === null ? null : ['offres' => $plafond->offresMax, 'restantes' => $plafond->restantes, 'epuise' => $plafond->epuise()];
+    }
+
+    /** Ce que consulte tout point d'entrée d'une dictée (parcours d'achat, lot 2) : plafond gratuit, abonnement, quota. */
+    public function droitDeDicter(): DroitDeDicter
+    {
+        return $this->une(DroitDeDicter::class, fn (): DroitDeDicter => new DroitDeDicter(
+            $this->base(),
+            $this->artisans(),
+            fn (int $id): ?PlafondEssai => $this->plafondEssai($id),
+            $this->textes(),
+            $this->horloge(),
+            fn (): ?Request => $this->garde()->requeteCourante(),
+        ));
+    }
+
+    public function abonnements(Portee $p): DepotAbonnements
+    {
+        return new DepotAbonnements($this->base(), $p);
+    }
+
+    /** La QR-facture d'un abonnement : le créancier vient des réglages VENTE_* du .env, vides par défaut (vente fermée). */
+    public function factureAbonnement(): FactureAbonnement
+    {
+        return $this->une(FactureAbonnement::class, fn (): FactureAbonnement => new FactureAbonnement(
+            ['iban' => $this->parametre('VENTE_IBAN'), 'creancier' => $this->parametre('VENTE_CREANCIER'), 'rue' => $this->parametre('VENTE_RUE'),
+             'npa' => $this->parametre('VENTE_NPA'), 'localite' => $this->parametre('VENTE_LOCALITE')],
+            $this->documentPdf(),
+            $this->twig(),
+            $this->racine . '/public/css/document.css',
+        ));
+    }
+
+    /** Les abonnements vus par l'équipe (administration, parcours d'achat lot 4), toujours sous une PorteeEquipe. */
+    public function abonnementsEquipe(): DepotAbonnementsEquipe
+    {
+        return $this->une(DepotAbonnementsEquipe::class, fn (): DepotAbonnementsEquipe => new DepotAbonnementsEquipe($this->base()));
+    }
+
+    /** L'avis à Xavier le jour de la dernière offre gratuite d'un compte (parcours d'achat, SPEC E2). */
+    public function avisPlafond(): AvisPlafond
+    {
+        return $this->une(AvisPlafond::class, fn (): AvisPlafond => new AvisPlafond($this->artisans(), $this->depotEquipe(), $this->droitDeDicter(), $this->horloge()));
+    }
+
+    /** Les courriels de l'abonnement : la facture à l'artisan, l'avis à l'adresse de contact, « Paiement reçu ». */
+    public function courrielsAbonnement(): CourrielsAbonnement
+    {
+        return $this->une(CourrielsAbonnement::class, fn (): CourrielsAbonnement => new CourrielsAbonnement(
+            $this->messagerie(),
+            $this->horloge(),
+            $this->textes()->enClair('cg.b.signature'),
+            $this->adresseDeContact(),
+            $this->nomApplication(),
+            rtrim($this->parametre('APP_URL', 'http://localhost:8000'), '/'),
+        ));
     }
 
     public function offres(Portee $p): DepotOffres
@@ -623,6 +698,8 @@ final class Conteneur
                 return $id !== null && $this->reglages(new Portee($id))->guideAMontrer();
             }));
             $twig->addExtension(new Formats());
+            // « 16 décembre », « 6 décembre 2027 » : l'année se dit quand elle n'est pas celle d'aujourd'hui (parcours d'achat).
+            $twig->addFilter(new TwigFilter('jour_en_clair', fn (string|\DateTimeInterface $jour): string => Abonnement::dateEnClair($jour, $this->horloge()->now())));
             $twig->addGlobal('pays_adresse', Adresse::PAYS);
             $twig->addGlobal('nom_application', $this->nomApplication());
             $twig->addGlobal('duree_max_secondes', $this->dureeMaxSecondes());
@@ -635,6 +712,19 @@ final class Conteneur
                 $id = $this->garde()->artisanCourant();
                 return $id === null ? null : $this->etatCompteGratuit($id);
             }));
+            // Le droit de dicter du compte connecté (parcours d'achat, lot 2) : la feuille de dictée montre son refus.
+            $twig->addFunction(new TwigFunction('droit_de_dicter', function (): ?array {
+                $id = $this->garde()->artisanCourant();
+                return $id === null ? null : $this->droitDeDicter()->pour($id);
+            }));
+            // L'abonnement du compte connecté, avec son « etat » (Compte\Abonnement::etat) ; null sans abonnement non annulé
+            // et pour tout compte qui n'est pas un compte gratuit.
+            $twig->addFunction(new TwigFunction('abonnement', function (): ?array {
+                $id = $this->garde()->artisanCourant();
+                return $id === null ? null : $this->droitDeDicter()->pour($id)['abonnement'];
+            }));
+            // Les réglages VENTE_* sont posés : « S'abonner » crée un abonnement (sinon, la fenêtre propose un appel).
+            $twig->addFunction(new TwigFunction('vente_ouverte', fn (): bool => $this->factureAbonnement()->venteOuverte()));
             // Les mots des écrans selon l'activité du compte connecté (Compte\Activite) ; sans session, le Bâtiment.
             $twig->addFunction(new TwigFunction('activite', fn (): Activite => $this->activiteCourante()));
             $twig->addFunction(new TwigFunction('mots', fn (): array => $this->activiteCourante()->mots()));

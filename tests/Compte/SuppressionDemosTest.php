@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OffreGen\Tests\Compte;
 
+use OffreGen\Donnees\DepotAbonnements;
+use OffreGen\Donnees\Portee;
 use OffreGen\Tests\Outils\BaseDeTest;
 use OffreGen\Tests\Outils\Dossiers;
 use OffreGen\Tests\Outils\Jeu;
@@ -142,6 +144,22 @@ final class SuppressionDemosTest extends TestCase
         self::assertSame([], $this->restes($a));
         self::assertFileDoesNotExist($this->dossiers->racine . "/audio/$a/{$this->jeu->uuid['a']}.m4a");
         self::assertNotSame([], $this->restes($this->jeu->b));
+    }
+
+    /**
+     * Revue du 6 décembre, correction 5 : un compte gratuit sans mot de passe qui a un abonnement, même annulé, reste.
+     * Sa facture se garde ; la clé étrangère de l'abonnement faisait échouer sa suppression chaque nuit.
+     */
+    public function testUnCompteGratuitSansMotDePasseQuiAUnAbonnementReste(): void
+    {
+        $a = $this->jeu->a;
+        BaseDeTest::pdo()->exec("UPDATE artisan SET demo = 0, demo_fin = NULL, offres_max = 5, essai_fin = NULL, compte_gratuit_le = '2026-09-01 00:00:00', acces_en_attente = 1 WHERE id = $a");
+        $depot = new DepotAbonnements($this->jeu->base, new Portee($a));
+        $abonnement = $depot->ouvrir('solo', 'mois', new \DateTimeImmutable('2026-09-02 10:00:00', new \DateTimeZone('UTC')), 'CH9300762011623852957');
+        self::assertTrue($depot->annuler($abonnement['id'], new \DateTimeImmutable('2026-09-02 11:00:00', new \DateTimeZone('UTC'))));
+        self::assertSame(['supprimees' => 0, 'gratuits' => 0, 'erreurs' => 0], $this->supprimer());
+        self::assertSame(1, (int) self::valeur("SELECT COUNT(*) FROM artisan WHERE id = $a"));
+        self::assertSame(1, (int) self::valeur("SELECT COUNT(*) FROM abonnement WHERE artisan_id = $a"));
     }
 
     /** R2 du lot 13 : un compte préparé que le client n'a jamais ouvert reste une démo, supprimée comme elles. */

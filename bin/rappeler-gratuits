@@ -1,0 +1,21 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Lancé par cron toutes les dix minutes : rappels de fin d'offres gratuites (parcours d'achat, SPEC D), à la 4e offre,
+// à la 5e, puis 2 et 7 jours après la dernière dictée gratuite. Chaque compte reçoit chacun une fois au plus.
+// Usage : bin/rappeler-gratuits
+
+use OffreGen\Http\Conteneur;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$envoyes = Conteneur::depuisEnvironnement(dirname(__DIR__))->rappelsGratuits()->envoyer();
+if ($envoyes > 0) {
+    echo "$envoyes rappel(s) de fin d'offres gratuites envoyé(s).\n";
+}
+exit(0);

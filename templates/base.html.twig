@@ -10,6 +10,8 @@
   <link rel="icon" type="image/svg+xml" href="{{ fichier('/img/dicta-icone.svg') }}">
   <link rel="apple-touch-icon" href="{{ fichier('/img/dicta-icone-180.png') }}">
   <link rel="stylesheet" href="{{ fichier('/css/app.css') }}">
+  {# Le parcours d'achat (ruban, carte, fenêtres, micro au cadenas, formules) : à part, app.css change avec d'autres chantiers. #}
+  <link rel="stylesheet" href="{{ fichier('/css/achat.css') }}">
   {# Les gestes sans rechargement (chantier 2026-11-23_sans-rechargement) prêts dès que la page paraît (recette du
      2026-11-24, SR-1). fluide.js sans defer : gardé dans le téléphone, il s'exécute aussitôt et n'écoute que le
      document. Il demande ensuite app.js (data-app) : téléchargés ensemble, après un déploiement qui les change, ils se
@@ -47,6 +49,10 @@
          erreur. Les écrans à onglets remplacent ce bloc. #}
       {% block onglets %}{% if not (sans_menu ?? false) %}{% include '_onglets.html.twig' with {actif: onglet ?? 'offres', pc_seul: true} %}{% endif %}{% endblock %}
     </div>
+    {# Les boutons « S'abonner » d'un compte gratuit ouvrent la fenêtre d'abonnement en feuille (parcours d'achat, lot 5) :
+       la fenêtre du bas de l'écran, ou celle-ci s'il n'en a pas (feuille_propre : offre, facture, clients, catalogue,
+       aperçu à facturer). Une seule par écran : app.js ne branche que la première. #}
+    {% if not (feuille_propre ?? false) and compte_gratuit() %}{% include '_feuille.html.twig' %}{% endif %}
   </div>
 </body>
 </html>

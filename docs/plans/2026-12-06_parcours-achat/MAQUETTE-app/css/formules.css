@@ -1,0 +1,12 @@
+/* La page des formules (chantier onboarding, lot 13, R7 ; lot 13 b, R14). Les cartes gardent la bordure entière de
+   .card (app.css) : aucun filet de couleur sur un seul côté. */
+.formules-titre { margin: 4px 0 8px; font: 700 22px/1.25 var(--titre); }
+.formules { display: grid; gap: 10px; margin: 12px 0; }
+.formule h3 { margin: 0 0 4px; font: 700 19px var(--titre); }
+.formule p { margin: 0 0 4px; font-size: 16px; }
+.formule-prix b { font-size: 18px; }
+.formule-quota { font-weight: 600; }
+.formule-inclus { margin: 8px 0 12px; padding-left: 20px; font-size: 15px; line-height: 1.5; }
+.formule .btn { width: 100%; }
+@media (min-width: 720px) { .formules { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1080px) { .formules { grid-template-columns: 1fr 1fr 1fr; } }

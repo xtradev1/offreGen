@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OffreGen\Compte;
+
+use OffreGen\Systeme\Courriel;
+use OffreGen\Systeme\Messagerie;
+use Psr\Clock\ClockInterface;
+
+/**
+ * Les courriels de l'abonnement (docs/plans/2026-12-06_parcours-achat/SPEC.md, B5 et E) : la facture à l'artisan,
+ * PDF joint ; l'avis à Xavier à chaque demande ; « Paiement reçu, merci » quand l'administration marque payé. Textes de
+ * l'artisan relus (SPEC, lot du 6 décembre), signés comme BienvenueGratuite ; l'avis à Xavier est interne.
+ *
+ * L'avis part à l'adresse de contact de XtraDev (Conteneur::adresseDeContact), celle du formulaire de contact du site.
+ */
+final class CourrielsAbonnement
+{
+    private const NB = "\u{00A0}";
+
+    /**
+     * Le texte du courriel de la facture quand l'abonnement attend son paiement pour ouvrir la dictée : le compte a déjà
+     * eu un abonnement resté sans paiement (revue du 6 décembre, correction 1 ; texte relu, à changer ici seulement).
+     */
+    private const FACTURE_SANS_DICTEE = "Vous pourrez dicter une fois votre paiement reçu. La QR-facture de {montant} est jointe, à payer d'ici le {echeance}.";
+
+    public function __construct(
+        private readonly Messagerie $messagerie,
+        private readonly ClockInterface $horloge,
+        private readonly string $signataire,
+        private readonly string $contact,
+        private readonly string $nomApplication,
+        private readonly string $adresseApplication,
+    ) {
+    }
+
+    /**
+     * @param array{numero: string, formule: string, montant_centimes: int, echeance: string, dictee_avant_paiement: int|bool} $abonnement
+     * @param bool $premier le compte n'a encore jamais payé : la garantie de 30 jours est rappelée
+     */
+    public function envoyerFacture(array $abonnement, string $courriel, string $pdf, bool $premier): void
+    {
+        $nom = 'Dicta ' . ucfirst($abonnement['formule']);
+        $montant = Abonnement::prix($abonnement['montant_centimes']);
+        $echeance = Abonnement::dateEnClair($abonnement['echeance'], $this->horloge->now());
+        (new Courriel(
+            "Votre facture $nom",
+            (bool) $abonnement['dictee_avant_paiement'] ? "Votre abonnement $nom est ouvert." : "Votre facture $nom",
+            (bool) $abonnement['dictee_avant_paiement']
+                ? 'Vous pouvez dicter dès maintenant' . self::NB . ': ' . Abonnement::offres($abonnement['formule']) . " offres par mois. La QR-facture de $montant est jointe, à payer d'ici le $echeance."
+                : strtr(self::FACTURE_SANS_DICTEE, ['{montant}' => $montant, '{echeance}' => $echeance]),
+            'Ouvrir Dicta',
+            $this->adresseApplication . '/abonnement',
+            $premier ? ['Si Dicta ne vous convient pas dans les 30 jours, je vous rembourse.'] : [],
+            null,
+            $this->signataire,
+            $this->contact,
+        ))->envoyerAvecPiece($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication, 'Facture-' . $abonnement['numero'] . '.pdf', $pdf);
+    }
+
+    /**
+     * À Xavier : un compte vient de demander un abonnement. Interne : le compte, la facture, l'échéance.
+     *
+     * @param array{numero: string, formule: string, rythme: string, montant_centimes: int, echeance: string} $abonnement
+     */
+    public function avertirDemande(array $abonnement, int $artisanId, string $entreprise, string $courriel): void
+    {
+        (new Courriel(
+            'Abonnement demandé' . self::NB . ": $entreprise",
+            'Abonnement demandé' . self::NB . ": $entreprise",
+            "$entreprise ($courriel) a demandé Dicta " . ucfirst($abonnement['formule']) . ($abonnement['rythme'] === 'an' ? ", à l'année" : ', au mois')
+                . '. Facture ' . $abonnement['numero'] . ', ' . Abonnement::prix($abonnement['montant_centimes']) . ", à payer d'ici le "
+                . Abonnement::dateEnClair($abonnement['echeance'], $this->horloge->now()) . '.',
+            'Voir sa fiche',
+            $this->adresseApplication . '/admin/artisans/' . $artisanId,
+        ))->envoyer($this->messagerie, $this->contact, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /**
+     * À Xavier, le jour de la dernière offre gratuite d'un compte (SPEC E2) : le compte et son métier, jamais son
+     * téléphone (il se lit dans l'administration, réservé à l'administrateur).
+     */
+    public function avertirPlafond(int $artisanId, string $entreprise, string $courriel, ?string $metier, int $offres): void
+    {
+        (new Courriel(
+            'Offres gratuites faites' . self::NB . ": $entreprise",
+            'Offres gratuites faites' . self::NB . ": $entreprise",
+            "$entreprise ($courriel" . ($metier === null ? '' : ", $metier") . ') a dicté sa ' . ($offres === 1 ? '1re' : "{$offres}e") . ' offre gratuite, la dernière.',
+            'Voir sa fiche',
+            $this->adresseApplication . '/admin/artisans/' . $artisanId,
+        ))->envoyer($this->messagerie, $this->contact, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /** @param array{formule: string, montant_centimes: int, fin: string} $abonnement */
+    public function envoyerPaiementRecu(array $abonnement, string $courriel): void
+    {
+        (new Courriel(
+            'Paiement reçu, merci',
+            'Paiement reçu, merci',
+            'Votre paiement de ' . Abonnement::prix($abonnement['montant_centimes']) . ' est arrivé. Votre abonnement Dicta ' . ucfirst($abonnement['formule'])
+                . " court jusqu'au " . Abonnement::dateEnClair($abonnement['fin'], $this->horloge->now()) . '.',
+            '',
+            '',
+            [],
+            null,
+            $this->signataire,
+            $this->contact,
+        ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
+    }
+}

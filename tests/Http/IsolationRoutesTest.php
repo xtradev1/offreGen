@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OffreGen\Tests\Http;
 
 use OffreGen\Adresse\Adresse;
+use OffreGen\Donnees\DepotAbonnements;
 use OffreGen\Donnees\DepotFactures;
 use OffreGen\Donnees\DepotImports;
 use OffreGen\Donnees\DepotVersions;
@@ -34,6 +35,8 @@ final class IsolationRoutesTest extends TestCase
     private array $factureEmise = [];
     /** @var array<string, int> */
     private array $import = [];
+    /** @var array<string, int> */
+    private array $abonnement = [];
 
     protected function setUp(): void
     {
@@ -68,6 +71,9 @@ final class IsolationRoutesTest extends TestCase
             $imports = new DepotImports($this->jeu->base, new Portee($artisan));
             $this->import[$nom] = $imports->creer($this->jeu->maintenant);
             $imports->enregistrerPropositions($this->import[$nom], '[]');
+            // Un abonnement en attente de paiement (parcours d'achat) : sa facture en PDF et son annulation.
+            $this->abonnement[$nom] = (new DepotAbonnements($this->jeu->base, new Portee($artisan)))
+                ->ouvrir('solo', 'mois', $this->jeu->maintenant, 'CH9300762011623852957')['id'];
         }
         $this->a = new Navigateur(Monde::conteneur());
         self::assertSame(303, $this->a->connecter('a@exemple.ch')->getStatusCode());
@@ -139,6 +145,7 @@ final class IsolationRoutesTest extends TestCase
             'suivi_refus' => ['/offres/' . $this->jeu->offre['a'] . '/refus', '/offres/' . $this->jeu->offre['b'] . '/refus'],
             'suivi_verrou' => ['/offres/' . $this->jeu->offre['a'] . '/verrou', '/offres/' . $this->jeu->offre['b'] . '/verrou'],
             'suivi_facturer_accepter' => ['/offres/' . $this->jeu->offre['a'] . '/facturer/accepter', '/offres/' . $this->jeu->offre['b'] . '/facturer/accepter'],
+            'abonnement_facture' => ['/abonnement/' . $this->abonnement['a'] . '/facture.pdf', '/abonnement/' . $this->abonnement['b'] . '/facture.pdf'],
         ];
     }
 
@@ -215,6 +222,7 @@ final class IsolationRoutesTest extends TestCase
             'suivi_rappel' => ['/offres/' . $this->jeu->offre['b'] . '/rappel', ['appel' => '1']],
             'suivi_reponse' => ['/offres/' . $this->jeu->offre['b'] . '/reponse', ['reponse' => 'acceptee']],
             'suivi_annuler' => ['/offres/' . $this->jeu->offre['b'] . '/annuler/envoi', []],
+            'abonnement_annuler' => ['/abonnement/' . $this->abonnement['b'] . '/annuler', []],
         ];
     }
 
@@ -226,7 +234,8 @@ final class IsolationRoutesTest extends TestCase
         foreach (['artisan' => "id = $b", 'offre' => "artisan_id = $b", 'ligne' => "artisan_id = $b", 'produit' => "artisan_id = $b",
                   'enregistrement' => "artisan_id = $b", 'client' => "artisan_id = $b", 'facture' => "artisan_id = $b",
                   'facture_ligne' => "artisan_id = $b", 'facture_pdf' => "artisan_id = $b", 'offre_evenement' => "artisan_id = $b",
-                  'offre_version' => "artisan_id = $b", 'offre_version_pdf' => "artisan_id = $b"] as $table => $condition) {
+                  'offre_version' => "artisan_id = $b", 'offre_version_pdf' => "artisan_id = $b",
+                  'abonnement' => "artisan_id = $b"] as $table => $condition) {
             $requete = BaseDeTest::pdo()->query("SELECT * FROM $table WHERE $condition ORDER BY 1");
             self::assertNotFalse($requete);
             $tout[$table] = $requete->fetchAll(\PDO::FETCH_ASSOC);

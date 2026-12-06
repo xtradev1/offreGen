@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Http;
 
+use OffreGen\Compte\Abonnement;
 use OffreGen\Compte\Iban;
 use OffreGen\Offre\Offerte;
 use Twig\Extension\AbstractExtension;
@@ -34,7 +35,14 @@ final class Formats extends AbstractExtension
             new TwigFilter('phrase', [self::class, 'phrase'], ['is_safe' => ['html']]),
             new TwigFilter('duree_ms', [self::class, 'dureeMs']),
             new TwigFilter('heure_ms', [self::class, 'heureMs']),
+            new TwigFilter('chf_rond', [self::class, 'chfRond']),
         ];
+    }
+
+    /** Un montant arrondi au franc : « CHF 4’310 » (carte du compte gratuit, parcours d'achat, SPEC C2). */
+    public static function chfRond(int $centimes): string
+    {
+        return Abonnement::prix((int) round($centimes / 100) * 100);
     }
 
     /** Chronomètre des dictées : 40 donne « 40 ms », 3800 « 3,8 s », 788000 « 13 min 08 s » ; null : « - ». */
