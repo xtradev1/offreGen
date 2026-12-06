@@ -78,6 +78,9 @@ section.suivi svg.i { width: 24px; height: 24px; flex: none; }
 .suivi-carte { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 12px; align-items: start; padding: 14px 16px; border-radius: 14px; background: var(--bg); }
 .suivi-carte > b { font-size: 16px; line-height: 24px; }
 .suivi-carte > span { grid-column: 2; font-size: 14px; line-height: 20px; color: var(--muted); }
+/* L'icône de la carte se centre sur ses deux lignes, le titre et la phrase du dessous (Xavier, 2026-12-06 : la cloche
+   « au milieu », « un peu plus basse »). */
+.suivi-carte > svg { grid-row: 1 / span 2; align-self: center; }
 .suivi-carte.ok > svg { color: var(--ok); }
 .suivi-principale { display: grid; margin: 0; }
 .suivi-principale form { display: grid; margin: 0; }
