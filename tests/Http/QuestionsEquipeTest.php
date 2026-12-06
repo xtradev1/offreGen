@@ -73,10 +73,11 @@ final class QuestionsEquipeTest extends TestCase
         }
 
         $prix = self::lisible((string) $n->get('/admin/bienvenue?ecran=4')->getContent());
-        foreach (['Le prix à annoncer', 'CHF 44', '20 offres par mois', 'CHF 88', '100 offres par mois', 'CHF 44 au lieu de CHF 55', 'CHF 88 au lieu de CHF 110', "moins qu'une heure de régie"] as $attendu) {
+        foreach (['Le prix à annoncer', 'CHF 44', '20 offres par mois', 'CHF 88', '100 offres par mois', 'Réservé aux 50 premiers abonnés.', "moins qu'une heure de régie"] as $attendu) {
             self::assertStringContainsString($attendu, $prix, $attendu);
         }
         self::assertStringNotContainsString('44.90', $prix);
+        self::assertStringNotContainsString('au lieu de', $prix, 'Aucun prix plein tant que le prix de lancement court.');
 
         $fin = self::lisible((string) $n->get('/admin/bienvenue?ecran=5')->getContent());
         self::assertStringContainsString('Faire ma démo d\'entraînement', $fin);

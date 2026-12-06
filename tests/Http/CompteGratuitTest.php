@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OffreGen\Tests\Http;
 
 use OffreGen\Compte\CompteGratuit;
+use OffreGen\Compte\ConditionsGenerales;
 use OffreGen\Compte\Demos;
 use OffreGen\Tests\Outils\BaseDeTest;
 use OffreGen\Tests\Outils\Dossiers;
@@ -325,6 +326,25 @@ final class CompteGratuitTest extends TestCase
         self::assertStringContainsString('Compte gratuit créé', $fiche);
     }
 
+    // L'écran fait accepter les conditions : le compte en garde la version et le moment (Xavier, 2026-12-04).
+
+    public function testLaCreationGardeLaVersionDesConditionsAcceptees(): void
+    {
+        [$id, $lien] = $this->preparer($this->navigateur());
+        $acceptation = static fn (int $compte): array => array_values(BaseDeTest::ligne("SELECT conditions_version, conditions_acceptees_le FROM artisan WHERE id = $compte"));
+        // Préparé par Nina, le compte n'a rien accepté : le client n'a pas encore vu l'écran.
+        self::assertSame([null, null], $acceptation($id));
+        $client = $this->navigateur(null, '198.51.100.20');
+        self::assertStringContainsString('vous acceptez les <a href="/conditions">conditions générales</a>', self::lisible((string) $client->get($lien)->getContent()));
+        // Un courriel refusé ne vaut pas acceptation.
+        self::assertSame(422, $client->post($lien, ['courriel' => 'pas une adresse'])->getStatusCode());
+        self::assertSame([null, null], $acceptation($id));
+        self::assertSame(303, $client->post($lien, ['courriel' => 'info@peinture-morand.ch'])->getStatusCode());
+        self::assertSame([ConditionsGenerales::VERSION, '2026-11-07 10:00:00'], $acceptation($id));
+        // Un compte qui n'est pas passé par cet écran n'a rien accepté.
+        self::assertSame([null, null], $acceptation($this->jeu->b));
+    }
+
     public function testLeCourrielTapeParLeCommercialSuffitSaufSIlEstDejaPris(): void
     {
         $nina = $this->navigateur();
@@ -561,8 +581,8 @@ final class CompteGratuitTest extends TestCase
         $page = self::lisible((string) $reponse->getContent());
         foreach ([
             '<h1>Les formules</h1>',
-            'Dicta Solo', "Pour un artisan seul. Moins qu'une heure de régie.", '20 offres par mois', 'CHF 44 par mois', 'au lieu de CHF 55', '<li>Un compte</li>',
-            'Dicta Équipe', 'Pour une entreprise où plusieurs personnes dictent.', '100 offres par mois', 'CHF 88 par mois', 'au lieu de CHF 110', '<li>3 comptes</li>',
+            'Dicta Solo', "Pour un artisan seul. Moins qu'une heure de régie.", '20 offres par mois', 'CHF 44 par mois', '<li>Un compte</li>',
+            'Dicta Équipe', 'Pour une entreprise où plusieurs personnes dictent.', '100 offres par mois', 'CHF 88 par mois', '<li>3 comptes</li>',
             'Sur mesure', 'Plus de 100 offres par mois, ou plusieurs équipes.', 'Parlons-en', "<li>Le nombre de comptes qu'il vous faut</li>",
             "<li>Le nombre d'offres qu'il vous faut</li>", 'Réserver un appel',
             'Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné.', "Au mois, sans engagement. En francs suisses. TVA en sus dès l'assujettissement.",
@@ -644,7 +664,7 @@ final class CompteGratuitTest extends TestCase
         foreach ([
             "C'était votre dernière offre gratuite",
             'Vos 5 offres restent dans votre compte : vous pouvez les corriger et les envoyer. Pour dicter la suivante, choisissez votre formule.',
-            'Solo, CHF 44 par mois au lieu de CHF 55.', 'Prix de lancement, réservé aux 50 premiers abonnés.',
+            'Solo, CHF 44 par mois.', 'Prix de lancement, réservé aux 50 premiers abonnés.',
             'href="/formules"', 'Voir les formules', "href=\"/offres/$offre\"", 'Plus tard',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);

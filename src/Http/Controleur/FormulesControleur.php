@@ -17,7 +17,8 @@ final class FormulesControleur
 {
     /**
      * Le prix de lancement, réservé aux 50 premiers abonnés (V-5 et W-1 de Xavier) : à éteindre au 50e abonné, avec le
-     * paiement. Éteint, chaque formule montre son prix plein, sans « au lieu de » ni la phrase des 50 premiers.
+     * paiement. Éteint, chaque formule montre son prix plein, sans la phrase des 50 premiers. Tant qu'il court, aucun
+     * écran ne montre le prix plein (Xavier, 2026-12-04) : les montants 55 et 110 sont à confirmer avant d'éteindre.
      */
     public const PRIX_DE_LANCEMENT = true;
 

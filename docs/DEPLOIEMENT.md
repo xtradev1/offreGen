@@ -145,6 +145,13 @@ Coupé ou rallumé par SQL, l'effet vaut à la connexion suivante, sans déploie
 - Le compte gratuit d'un visiteur ne se crée que par le lien du courriel de son offre (`/d/{jeton}`, motif `demo_site`) : sur le test, ce courriel est redirigé vers Xavier, c'est donc lui qui tient le lien de tout essai.
 - À prouver sur le test : la dictée depuis Safari sur iPhone (`audio/mp4`), l'aperçu du PDF (`pdfjs`) dans la fenêtre, le délai d'une vraie transcription.
 
+## Acceptation des conditions générales (chantier du 2026-11-20)
+
+- Migration `Version20261206120001` : additive, deux colonnes de `artisan` (`conditions_version`, `conditions_acceptees_le`), NULL par défaut, que l'ancienne version ignore. Retour arrière : `down()` les retire (joué puis rejoué en local le 2026-12-04).
+- Un compte créé avant cette migration garde les deux colonnes vides.
+- **Réglage à ouvrir par Xavier** : `PAGES_JURIDIQUES=publiees` dans le `.env` du site. Sans lui, les trois adresses ne montrent que leur titre et « En cours de rédaction. », et la phrase de l'écran de création du compte renvoie à des pages vides.
+- Tout changement de `templates/juridique/conditions.html.twig` demande une nouvelle `ConditionsGenerales::VERSION`, la même date dans le bloc `version` du gabarit, et son empreinte dans `ConditionsGeneralesTest` : le test est rouge sinon.
+
 ## IA d'Infomaniak (relevé du 2026-11-14)
 
 - Le numéro de produit des deux réglages (`TRANSCRIPTION_PRODUIT` et le milieu de `EXTRACTION_URL`) est le `product_id` rendu par `GET https://api.infomaniak.com/1/ai` avec le jeton. Le numéro à six chiffres affiché dans le Manager est un autre identifiant : l'API le refuse (403).

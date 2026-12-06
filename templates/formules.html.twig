@@ -31,7 +31,7 @@
       <section class="card formule" aria-labelledby="formule-{{ f.cle }}">
         <h3 id="formule-{{ f.cle }}">{{ texte('cg.d.' ~ f.cle ~ '.nom') }}</h3>
         <p class="muted">{{ texte('cg.d.' ~ f.cle ~ '.pour') }}</p>
-        <p class="formule-prix"><b>{{ texte('cg.d.prix', {prix: lancement ? f.lancement : f.plein}) }}</b>{% if lancement %} <span class="muted">{{ texte('cg.d.avant', {plein: f.plein}) }}</span>{% endif %}</p>
+        <p class="formule-prix"><b>{{ texte('cg.d.prix', {prix: lancement ? f.lancement : f.plein}) }}</b></p>
         <p class="formule-quota">{{ texte('cg.d.' ~ f.cle ~ '.offres') }}</p>
         <ul class="formule-inclus">
           <li>{{ texte('cg.d.' ~ f.cle ~ '.comptes') }}</li>
