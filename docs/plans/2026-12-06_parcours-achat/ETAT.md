@@ -1,9 +1,9 @@
 ---
 chantier: Parcours d'achat, du compte gratuit à l'abonnement
 slug: 2026-12-06_parcours-achat
-phase: 5
-statut: en_cours
-gate_attendu: null
+phase: 8
+statut: gate_ouvert
+gate_attendu: prod
 profil: .claude/atoz-profile.md
 ---
 
@@ -15,13 +15,14 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-Lire les rapports des lots 5 (`RAPPORT-lot-5.md`, branche `parcours-achat-ecrans`) et 6 (`RAPPORT-lot-6.md`, branche
-`parcours-achat-rappels`), relire leurs diffs, les fusionner dans `parcours-achat`, rejouer la suite et l'analyse, puis la revue.
-Avant de déployer le test : réponse de Xavier sur le lot 1 de l'audit UX que le test sert (9f8a4ac).
+Attendre la recette de Xavier sur le site de test (`RECETTE.md`), puis traiter ses retours sur la branche `parcours-achat`.
+Rien ne part en production sans son accord ; la branche du test (`test-assemblage`) ne va jamais vers la branche commune.
 
 ## En attente de toi
 
-Rien pour l'instant. À la fin : faire le parcours sur le site de test (`RECETTE.md`, à écrire en phase 8).
+- Faire les scénarios 1 à 6 de `RECETTE.md` sur `https://easy-offres.xtradev.ch` (comptes `achat-2`, `achat-4`, `achat-5@exemple.ch`, mots de passe dans `~/.offregen-test-achat-comptes`).
+- Confirmer ou changer les décisions prises par défaut (tableau « Décisions »).
+- Dire si le nom du titulaire du compte postal est bien « XtraDev, Xavier Freléchoz ».
 
 ## Journal
 
@@ -41,6 +42,11 @@ Rien pour l'instant. À la fin : faire le parcours sur le site de test (`RECETT
 - 2026-12-06 : lots 0 à 4 livrés par un agent (commits e357553, 58003a5, 96cdc91, ccf951e, 3e63ac6 ; détail dans `RAPPORT-lots-0-4.md`). Erreur de la session principale : la base de test avait été créée avec tous les droits pour l'utilisateur d'application, l'agent a dû écarter deux tests de `SchemaTest`. Droits alignés sur ceux d'une base de test saine, suite complète rejouée sans rien écarter : verte (preuve plus bas).
 - 2026-12-06 : `BilanGratuit` écrit par la session principale (e918876), commun à la carte (lot 5) et au rappel de deux jours (lot 6). Lots 5 et 6 lancés en parallèle : copies `~/offreGen-parcours-ecrans` (branche `parcours-achat-ecrans`) et `~/offreGen-parcours-rappels` (branche `parcours-achat-rappels`).
 - 2026-12-06 : relecture du contrôleur, du dépôt et du droit de dicter par la session principale. Défaut probable signalé à l'agent des écrans : « Compte d'essai : 0 offre restante » sur la liste d'un abonné (`essai()` prend le relais de `compte_gratuit()`).
+
+- 2026-12-06 : lot 6 (rappels) livré par un agent (`154f1b2`), relu, fusionné (`d11e1d4`). Lot 5 (écrans) livré par un agent, huit captures regardées, fusionné en un commit sans ses captures (`c574dd3`) ; elles sont dans la copie SynologyDrive, `docs/plans/2026-11-17_mise-en-production/CAPTURES-parcours-achat-lot-5/`.
+- 2026-12-06 : phase 6, suite complète verte sur la branche assemblée (2183 tests). Phase 7, trois relectures indépendantes (`REVUE.md`) : un bloquant (la dictée avant paiement rejouable sans fin), corrigé avec treize autres points par un agent (`abd8c6b`, `781ef6a`, `c3b61a2`), puis deux retouches de la session principale (`a0f18d0`).
+- 2026-12-06 : Xavier recette en même temps le lot 1 de l'audit UX sur le test et demande les deux au même endroit. Branche `test-assemblage` (`68191ee`) : `audit-ux-retours` plus `parcours-achat`, deux conflits résolus (`public/js/app.js`, `tests/Http/IsolationRoutesTest.php`). Déployée sur le test, sonde verte ; réglages `VENTE_*` posés dans le `.env` du test ; cinq comptes inventés semés (trois pour Xavier, deux pour la recette de la session).
+- 2026-12-06 : phase 8, recette au navigateur sur le test par la session principale (15 constats verts, téléphone et ordinateur), captures et PDF de la facture regardés. `RECETTE.md` écrit. Gate « prod » ouvert.
 
 ## Décisions
 
@@ -63,6 +69,9 @@ Rien pour l'instant. À la fin : faire le parcours sur le site de test (`RECETT
 | `SPEC.md` | 1 | écrit |
 | `MAQUETTE.html`, `MAQUETTE-app/` | 3 | validée par Xavier les 5 et 6 décembre (hors écran de la facture) |
 | `PLAN.md` | 4 | écrit |
+| `RAPPORT-lots-0-4.md`, `RAPPORT-lot-5.md`, `RAPPORT-lot-6.md`, `RAPPORT-corrections-revue.md` | 5 et 7 | rapports des agents |
+| `REVUE.md` | 7 | écrit |
+| `RECETTE.md` | 8 | écrit, recette de Xavier attendue |
 
 ## Preuves
 
@@ -77,3 +86,52 @@ $ APP_ENV=test vendor/bin/phpunit
 Time: 05:58.928, Memory: 200.50 MB
 OK (2145 tests, 18405 assertions)
 ```
+
+### Branche `parcours-achat` après les corrections de la revue (agent, tête c3b61a2)
+
+```
+ [OK] No errors
+OK (2202 tests, 19072 assertions)
+```
+
+### Assemblage `test-assemblage`, rejoué par la session principale (tête 68191ee, base `offregen_auditretours_test`)
+
+```
+$ vendor/bin/phpstan analyse --no-progress
+ [OK] No errors
+$ APP_ENV=test vendor/bin/phpunit
+Time: 05:51.428, Memory: 208.50 MB
+OK (2271 tests, 19725 assertions)
+```
+
+### Déploiement du test
+
+```
+[notice] finished in 57.4ms, used 10M memory, 2 migrations executed, 3 sql queries
+en service : releases/68191eeeef529c0456a9c2540acbf2b2e5498b06 ; précédente : releases/32c33240e147976afa5383c00a9838baeef1b4c6
+LU     /sante : {"commit":"68191eeeef529c0456a9c2540acbf2b2e5498b06","base":"ok","migrations":"ok"}
+SONDE VERTE
+```
+
+### Recette au navigateur sur le test (Chromium, 390 × 844 puis 1440 × 900, comptes `achat-claude-2` et `achat-claude-5`)
+
+```
+OK     tél : ruban, jauge et carte
+OK     tél : rien ne dépasse à 390 px
+OK     tél : fenêtre d'abonnement, mois présélectionné, phrase du paiement, garantie
+OK     tél : écran de la facture
+OK     tél : code QR, montant 44.00, numéro, IBAN du .env : {"qr":true,"montant":true,"numero":"DICTA-2026-0001"}
+OK     tél : la facture ne dépasse pas à 390 px
+OK     tél : le PDF de la facture se télécharge : 200 application/pdf 25125 octets
+OK     tél : abonné, plus de ruban ni de carte, le micro dicte
+OK     tél : rubrique « Abonnement » dans les réglages
+OK     tél : aucune erreur de script
+OK     pc : ruban des offres faites, cadenas, carte
+OK     pc : le cadenas ouvre la fenêtre d'abonnement
+OK     pc : à l'année, le bouton dit CHF 468
+OK     pc : page des formules (Choisir Solo, garantie, Équipe sur appel)
+OK     pc : aucune erreur de script
+RECETTE VERTE
+```
+
+Non vérifié : l'administration au navigateur (aucun compte administrateur pour la session sur le test), les courriels dans une vraie messagerie, un vrai iPhone, les rappels de 2 et 7 jours, le quota mensuel et la fin de période (tests seulement).
