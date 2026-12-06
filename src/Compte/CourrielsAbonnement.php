@@ -66,6 +66,21 @@ final class CourrielsAbonnement
         ))->envoyer($this->messagerie, $this->contact, $this->nomApplication, $this->adresseApplication);
     }
 
+    /**
+     * À Xavier, le jour de la dernière offre gratuite d'un compte (SPEC E2) : le compte et son métier, jamais son
+     * téléphone (il se lit dans l'administration, réservé à l'administrateur).
+     */
+    public function avertirPlafond(int $artisanId, string $entreprise, string $courriel, ?string $metier, int $offres): void
+    {
+        (new Courriel(
+            'Offres gratuites faites' . self::NB . ": $entreprise",
+            'Offres gratuites faites' . self::NB . ": $entreprise",
+            "$entreprise ($courriel" . ($metier === null ? '' : ", $metier") . ') a dicté sa ' . ($offres === 1 ? '1re' : "{$offres}e") . ' offre gratuite, la dernière.',
+            'Voir sa fiche',
+            $this->adresseApplication . '/admin/artisans/' . $artisanId,
+        ))->envoyer($this->messagerie, $this->contact, $this->nomApplication, $this->adresseApplication);
+    }
+
     /** @param array{formule: string, montant_centimes: int, fin: string} $abonnement */
     public function envoyerPaiementRecu(array $abonnement, string $courriel): void
     {

@@ -153,6 +153,7 @@ final class ImportControleur
 
         $this->c->programmerTraitement($uuid);
         $this->noterReception($requete, $id);
+        $this->avertirAuPlafond($portee->artisanId);
         return new RedirectResponse('/enregistrements/' . $uuid, 303);
     }
 
@@ -204,6 +205,27 @@ final class ImportControleur
         // Plafond gratuit, abonnement en retard ou terminé, quota du mois (parcours d'achat, Compte\DroitDeDicter).
         $droit = $this->c->droitDeDicter()->pour($portee->artisanId);
         return $droit['ouvert'] ? null : [(string) $droit['refus'], 429];
+    }
+
+    /**
+     * La dictée qui épuise les offres d'un compte gratuit non abonné : un avis part à Xavier, une seule fois, après la
+     * réponse (parcours d'achat, SPEC E2). Jamais bloquant pour la dictée, déjà rangée.
+     */
+    private function avertirAuPlafond(int $artisanId): void
+    {
+        try {
+            $compte = $this->c->avisPlafond()->noter($artisanId);
+        } catch (\Throwable $e) {
+            $this->c->journal()->warning('offreGen, avis du plafond gratuit : ' . $e::class);
+            return;
+        }
+        if ($compte === null) {
+            return;
+        }
+        $metier = AdminControleur::metier($compte);
+        $courriels = $this->c->courrielsAbonnement();
+        $offres = (int) $compte['offres_max'];
+        $this->c->apresReponse()->ajouter(static fn () => $courriels->avertirPlafond($compte['id'], $compte['entreprise'], $compte['courriel'], $metier, $offres));
     }
 
     /**

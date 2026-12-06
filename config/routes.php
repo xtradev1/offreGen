@@ -272,6 +272,11 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('admin_artisans', '/admin/artisans', ['GET'], static fn (Request $r): Response => $admin()->artisans($r), Route::EQUIPE);
     $routes[] = new Route('admin_artisan', '/admin/artisans/{id}', ['GET'], static fn (Request $r, array $p): Response => $admin()->artisan($p), Route::EQUIPE);
     $routes[] = new Route('admin_artisan_offres', '/admin/artisans/{id}/offres', ['POST'], static fn (Request $r, array $p): Response => $admin()->artisanOffres($r, $p), Route::EQUIPE);
+    // Parcours d'achat (docs/plans/2026-12-06_parcours-achat, SPEC E) : l'argent, à l'administrateur seul.
+    $routes[] = new Route('admin_artisan_vu', '/admin/artisans/{id}/vu', ['POST'], static fn (Request $r, array $p): Response => $admin()->artisanVu($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_abonnement_paye', '/admin/abonnements/{id}/paye', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementPaye($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_abonnement_annuler', '/admin/abonnements/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementAnnuler($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_abonnement_facture', '/admin/abonnements/{id}/facture.pdf', ['GET'], static fn (Request $r, array $p): Response => $admin()->abonnementFacture($p), Route::ADMIN);
     // L'équipe : « nouveau » avant {id}.
     $routes[] = new Route('admin_equipe', '/admin/equipe', ['GET'], static fn (): Response => $admin()->equipe(), Route::ADMIN);
     $routes[] = new Route('admin_membre_creer', '/admin/equipe', ['POST'], static fn (Request $r): Response => $admin()->membreCreer($r), Route::ADMIN);

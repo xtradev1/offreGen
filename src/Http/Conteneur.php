@@ -12,7 +12,9 @@ use OffreGen\Adresse\RegistreAdresses;
 use OffreGen\Adresse\RegistreFactice;
 use OffreGen\Adresse\RegistreSwisstopo;
 use OffreGen\Audio\DureeAudio;
+use OffreGen\Compte\AvisPlafond;
 use OffreGen\Compte\CourrielsAbonnement;
+use OffreGen\Donnees\DepotAbonnementsEquipe;
 use OffreGen\Compte\DroitDeDicter;
 use OffreGen\Compte\FactureAbonnement;
 use OffreGen\Compte\PlafondEssai;
@@ -485,6 +487,18 @@ final class Conteneur
             $this->twig(),
             $this->racine . '/public/css/document.css',
         ));
+    }
+
+    /** Les abonnements vus par l'équipe (administration, parcours d'achat lot 4), toujours sous une PorteeEquipe. */
+    public function abonnementsEquipe(): DepotAbonnementsEquipe
+    {
+        return $this->une(DepotAbonnementsEquipe::class, fn (): DepotAbonnementsEquipe => new DepotAbonnementsEquipe($this->base()));
+    }
+
+    /** L'avis à Xavier le jour de la dernière offre gratuite d'un compte (parcours d'achat, SPEC E2). */
+    public function avisPlafond(): AvisPlafond
+    {
+        return $this->une(AvisPlafond::class, fn (): AvisPlafond => new AvisPlafond($this->artisans(), $this->depotEquipe(), $this->droitDeDicter(), $this->horloge()));
     }
 
     /** Les courriels de l'abonnement : la facture à l'artisan, l'avis à l'adresse de contact, « Paiement reçu ». */

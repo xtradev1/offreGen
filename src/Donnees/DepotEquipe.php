@@ -162,6 +162,52 @@ final class DepotEquipe
     }
 
     /**
+     * « Offres gratuites faites » (parcours d'achat, SPEC E1) : les comptes gratuits de la portée au bout de leurs offres
+     * (imports reçus hors échecs, comme PlafondEssai), sans abonnement qui court (en attente ou payé, période pas finie)
+     * et pas encore marqués « Vu ». La dernière dictée la plus récente d'abord.
+     *
+     * @param string $aujourdhui le jour de Zurich, AAAA-MM-JJ
+     * @return list<array{id: int, entreprise: string, courriel: string, metier: string|null, metier_saisi: string|null, telephone: string|null, offres_max: int, dictees: int, derniere: string|null}>
+     */
+    public function offresGratuitesFaites(PorteeEquipe $p, string $aujourdhui): array
+    {
+        /** @var list<array{id: int, entreprise: string, courriel: string, metier: string|null, metier_saisi: string|null, telephone: string|null, offres_max: int, dictees: int, derniere: string|null}> */
+        return $this->base->lire(
+            "SELECT a.id, a.entreprise, a.courriel, a.metier, a.metier_saisi, a.telephone, a.offres_max,
+                    (SELECT COUNT(*) FROM enregistrement e WHERE e.artisan_id = a.id AND e.statut <> :echec1) AS dictees,
+                    (SELECT MAX(e.recu_le) FROM enregistrement e WHERE e.artisan_id = a.id AND e.statut <> :echec2) AS derniere
+             FROM artisan a
+             WHERE a.administrateur = 0 AND a.role IS NULL AND (:tout = 1 OR a.cree_par = :acteur)
+               AND a.demo = 0 AND a.offres_max IS NOT NULL AND a.essai_fin IS NULL AND a.entrainement = 0 AND a.plafond_vu_le IS NULL
+               AND NOT EXISTS (SELECT 1 FROM abonnement b WHERE b.artisan_id = a.id AND b.statut IN ('attente', 'paye') AND b.fin >= :jour)
+             HAVING dictees >= a.offres_max
+             ORDER BY derniere DESC, a.id DESC LIMIT 200",
+            self::portee($p) + ['echec1' => Statut::ECHEC, 'echec2' => Statut::ECHEC, 'jour' => $aujourdhui],
+        );
+    }
+
+    /** « Vu » dans « Offres gratuites faites » : le compte sort du filtre. Faux hors de la portée. */
+    public function marquerPlafondVu(PorteeEquipe $p, int $id, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire(
+            'UPDATE artisan SET plafond_vu_le = :q WHERE id = :id AND administrateur = 0 AND role IS NULL AND (:tout = 1 OR cree_par = :acteur)',
+            self::portee($p) + ['q' => Dates::versBase($quand), 'id' => $id],
+        ) === 1;
+    }
+
+    /**
+     * L'avis à Xavier au plafond d'un compte gratuit (SPEC E2) se note avant de partir, en une requête : vrai pour le
+     * premier passage seulement.
+     */
+    public function noterAvisPlafond(int $id, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire(
+            'UPDATE artisan SET avis_plafond_le = :q WHERE id = :id AND avis_plafond_le IS NULL',
+            ['q' => Dates::versBase($quand), 'id' => $id],
+        ) === 1;
+    }
+
+    /**
      * Le compte préparé devient le compte gratuit du client (lot 13, R4), en une requête : son courriel, plus de date de
      * fin de démo, ses offres (plus celles que l'équipe lui a déjà offertes), et la marque « aucun mot de passe choisi »
      * que lève le premier mot de passe (DepotArtisans::remplacerMotDePasse). Celui qui l'a préparé et amené reste noté.
