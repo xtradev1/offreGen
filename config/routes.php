@@ -5,6 +5,7 @@ declare(strict_types=1);
 use OffreGen\Compte\Marque;
 use OffreGen\Donnees\EtatBase;
 use OffreGen\Http\Conteneur;
+use OffreGen\Http\Controleur\AbonnementControleur;
 use OffreGen\Http\Controleur\DicteesControleur;
 use OffreGen\Http\Controleur\AccueilControleur;
 use OffreGen\Http\Controleur\AdminControleur;
@@ -322,6 +323,12 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('admin_appel_fait', '/admin/appels/{id}/fait', ['POST'], static fn (Request $r, array $p): Response => $admin()->appelFait($r, $p), Route::EQUIPE);
     // Les formules (chantier onboarding, lot 13, R7) : depuis le ruban d'un compte gratuit, et son micro au plafond.
     $routes[] = new Route('formules', '/formules', ['GET'], static fn (Request $r): Response => (new FormulesControleur($c))->afficher($r), Route::ARTISAN);
+    // L'abonnement d'un compte gratuit (docs/plans/2026-12-06_parcours-achat) : la fenêtre, la demande, l'écran de la
+    // facture. « nouveau » avant tout chemin à paramètre.
+    $abonnement = static fn (): AbonnementControleur => new AbonnementControleur($c);
+    $routes[] = new Route('abonnement_nouveau', '/abonnement/nouveau', ['GET'], static fn (Request $r): Response => $abonnement()->nouveau($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_creer', '/abonnement', ['POST'], static fn (Request $r): Response => $abonnement()->creer($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement', '/abonnement', ['GET'], static fn (Request $r): Response => $abonnement()->afficher($r), Route::ARTISAN);
     // Prospects (docs/plans/2026-11-24_prospects) : le catalogue que l'équipe se partage. Qui lit quoi et qui écrit
     // se décide dans Compte\Prospects ; seule la fusion est réservée à l'administrateur par sa route.
     $prospect = static fn (): ProspectControleur => new ProspectControleur($c);

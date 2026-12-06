@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+{% set sans_ruban = true %}
+
+{# L'écran de la facture d'un abonnement (chantier 2026-12-06_parcours-achat, SPEC B4 et C8). #}
+{% block titre %}Abonnement · {{ nom_application }}{% endblock %}
+{% block entete %}Abonnement{% endblock %}
+
+{% block contenu %}
+  <h2>Votre abonnement est ouvert</h2>
+{% endblock %}
