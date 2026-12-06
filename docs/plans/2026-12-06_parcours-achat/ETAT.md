@@ -22,6 +22,7 @@ Rien ne part en production sans son accord ; la branche du test (`test-assembla
 
 - Faire les scénarios 1 à 6 de `RECETTE.md` sur `https://easy-offres.xtradev.ch` (comptes `achat-2`, `achat-4`, `achat-5@exemple.ch`, mots de passe dans `~/.offregen-test-achat-comptes`).
 - Confirmer ou changer les décisions prises par défaut (tableau « Décisions »).
+- Page des formules (06.12 au soir) : dire si le retrait de « à vie » et de « Catalogue adapté à votre métier » convient, et trancher les quatre lignes laissées à ton choix (l'accroche, « davantage de collaborateurs », la note sur la TVA, « arrive très prochainement »).
 - Dire si le nom du titulaire du compte postal est bien « XtraDev, Xavier Freléchoz ».
 
 ## Journal
@@ -49,6 +50,7 @@ Rien ne part en production sans son accord ; la branche du test (`test-assembla
 - 2026-12-06 : phase 8, recette au navigateur sur le test par la session principale (15 constats verts, téléphone et ordinateur), captures et PDF de la facture regardés. `RECETTE.md` écrit. Gate « prod » ouvert.
 - 2026-12-06 (soir) : retours de Xavier pendant sa recette sur le test. (1) « Est-ce qu'on peut réduire à 5 pour qu'il paye directement? » : l'échéance passe de 10 à 5 jours (`Abonnement::JOURS_POUR_PAYER`), la dictée s'ouvre toujours dès la demande ; les factures déjà émises gardent leur échéance. (2) Une image de la page des formules « que tu peux reprendre, bien sûr en gardant aussi ce qui fait l'unicité du site » : page refaite (`templates/formules.html.twig`, `public/css/formules.css`), captures regardées à 390 px clair et sombre et à 1440 px. (3) « on ne peut pas prendre l'abonnement équipe, est-ce normal? » : oui, décision du tableau, expliquée. (4) Les courriels « Abonnement demandé » : voir le tableau.
 - 2026-12-06 (soir) : textes de la page relus par `relecteur-xtradev`, « Pas prêt » puis « Prêt » au second tour. Corrigés : « à vie » retiré de la pastille, « Catalogue adapté à votre métier » redevenu « Lignes et prix d'exemple pour votre métier », garantie « Sur votre premier abonnement. », « Prix de lancement » dans la pastille et la note. Laissés au choix de Xavier, signalés : l'accroche, « davantage de collaborateurs », « Prix en CHF. TVA en sus dès l'assujettissement. », « arrive très prochainement ».
+- 2026-12-06 (soir) : commit `95d58f6` poussé sur `parcours-achat`, assemblage `00a9972` déployé sur le test (suite 2271 verts, sonde verte), recette au navigateur sur le test verte (11 constats, captures regardées). Non vérifié sur le test : la variante « Choisissez votre formule » (compte avec des offres restantes), vue en local seulement.
 
 ## Décisions
 
@@ -152,4 +154,30 @@ base de test : offregen_parcoursachat_test
 Time: 05:52.175, Memory: 204.50 MB
 OK (2203 tests, 19141 assertions)
 duree de la suite : 352 s
+```
+
+### Assemblage `test-assemblage` redéployé après les retours du 2026-12-06 (soir), recette au navigateur sur le test
+
+```
+parcours-achat : 95d58f6 Parcours d'achat : 5 jours pour payer, page des formules refaite ; non commité : 0
+test-assemblage : 00a9972 ; conflits : 0 ; marqueurs : 0
+OK (2271 tests, 19786 assertions)
+analyse statique : sans erreur
+en service : releases/00a9972c10acd8c3fcca5d935fd01a3ab3a16087 ; précédente : releases/c3eee90592117ffb9f8b6bc1cec412438e15251f
+SONDE VERTE
+DÉPLOYÉ : 00a9972c10acd8c3fcca5d935fd01a3ab3a16087 sur https://easy-offres.xtradev.ch
+santé du test : {"commit":"00a9972c10acd8c3fcca5d935fd01a3ab3a16087","base":"ok","migrations":"ok"} ; attendu : 00a9972c10acd8c3fcca5d935fd01a3ab3a16087
+recette au navigateur sur le test (compte achat-claude-5, 390 px tactile et 1440 px) :
+OK    tel formules au mois : Vous avez utilisé vos 5 offres gratuites Elles restent dans votre compte : vous 
+OK    tel sans défilement de côté : 390/390
+OK    tel formules à l'année : Dicta Solo Pour les artisans indépendants. au lieu de CHF 55 CHF 39 / mois C
+OK    tel fenêtre d'abonnement : 5 jours : 20 offres par mois, 1 utilisateur. Au mois CHF 44 par mois au lieu
+OK    tel sans erreur JavaScript
+OK    pc formules au mois : Vous avez utilisé vos 5 offres gratuites Elles restent dans votre compte : vous p
+OK    pc sans défilement de côté : 1440/1440
+OK    pc boutons des deux cartes alignés : 577 / 577
+OK    pc formules à l'année : Dicta Solo Pour les artisans indépendants. au lieu de CHF 55 CHF 39 / mois CH
+OK    pc fenêtre d'abonnement : 5 jours : 20 offres par mois, 1 utilisateur. Au mois CHF 44 par mois au lieu 
+OK    pc sans erreur JavaScript
+RECETTE VERTE : 11 constats
 ```
