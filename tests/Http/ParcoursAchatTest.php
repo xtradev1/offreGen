@@ -396,17 +396,22 @@ final class ParcoursAchatTest extends TestCase
     {
         $n = $this->connecte();
         $page = $this->page($n, '/formules');
-        self::assertStringContainsString('<nav class="bascule" aria-label="Rythme de paiement"><a href="/formules?rythme=mois" aria-current="true">Au mois</a><a href="/formules?rythme=an">À l\'année</a></nav>', $page);
+        self::assertStringContainsString('<nav class="bascule" aria-label="Rythme de paiement"><a href="/formules?rythme=mois" aria-current="true"><b>Au mois</b><small>Sans engagement</small></a><a href="/formules?rythme=an"><b>À l\'année</b><small>Facturation annuelle</small></a></nav>', $page);
+        self::assertStringContainsString('<h2 class="formules-titre">Choisissez votre formule</h2>', $page);
         self::assertStringContainsString('<a class="btn primary" href="/abonnement/nouveau?rythme=mois" data-en-feuille>Choisir Solo</a>', $page);
         self::assertStringNotContainsString('Choisir Équipe', $page);
-        self::assertStringContainsString('<p class="muted">30 jours satisfait ou remboursé après votre premier abonnement.</p>', $page);
-        // Équipe et Sur mesure : sur appel.
-        self::assertSame(2, substr_count($page, '<a class="btn" href="/demander-un-appel">Réserver un appel</a>'));
+        self::assertStringContainsString('<b>30 jours satisfait ou remboursé</b>', $page);
+        self::assertStringContainsString('<span>Sur votre premier abonnement.</span>', $page);
+        // Équipe et « Besoin de plus ? » : sur appel. La carte qui se choisit est encadrée.
+        self::assertSame(1, substr_count($page, '<a class="btn" href="/demander-un-appel">Réserver un appel</a>'));
+        self::assertStringContainsString('<a class="btn" href="/demander-un-appel">Parlons-en<svg', $page);
+        self::assertSame(1, substr_count($page, '<section class="card formule en-avant" aria-labelledby="formule-solo">'));
         $texte = self::texte($page);
-        self::assertStringContainsString('CHF 44 par mois au lieu de CHF 55', $texte);
+        self::assertStringContainsString('au lieu de CHF 55 CHF 44 / mois CHF 132 économisés par an', $texte);
+        self::assertStringContainsString('au lieu de CHF 110 CHF 88 / mois CHF 264 économisés par an', $texte);
         $an = self::texte($this->page($n, '/formules?rythme=an'));
-        self::assertStringContainsString('CHF 39 par mois CHF 468 facturés annuellement.', $an);
-        self::assertStringContainsString('CHF 79 par mois CHF 948 facturés annuellement.', $an);
+        self::assertStringContainsString('au lieu de CHF 55 CHF 39 / mois CHF 468 facturés annuellement CHF 192 économisés par an', $an);
+        self::assertStringContainsString('au lieu de CHF 110 CHF 79 / mois CHF 948 facturés annuellement CHF 372 économisés par an', $an);
         self::assertStringContainsString('href="/abonnement/nouveau?rythme=an" data-en-feuille>Choisir Solo</a>', $this->page($n, '/formules?rythme=an'));
     }
 
@@ -417,6 +422,11 @@ final class ParcoursAchatTest extends TestCase
         self::assertStringNotContainsString('Choisir Solo', $page);
         self::assertStringNotContainsString('class="bascule"', $page);
         self::assertStringNotContainsString('30 jours satisfait', $page);
+        // Il lit les prix, sans titre de choix ni bouton sur les cartes ; « Besoin de plus ? » reste.
+        self::assertStringNotContainsString('Choisissez votre formule', $page);
+        self::assertStringNotContainsString('Réserver un appel', $page);
+        self::assertStringContainsString('<b>CHF 44</b> <span>/ mois</span>', self::lisible($page));
+        self::assertStringContainsString('<a class="btn" href="/demander-un-appel">Parlons-en<svg', $page);
     }
 
     // C8 : la rubrique « Abonnement » des réglages et l'écran de la facture.
@@ -457,7 +467,7 @@ final class ParcoursAchatTest extends TestCase
         $page = $this->page($this->connecte(), '/abonnement');
         $texte = self::texte($page);
         foreach (['Votre abonnement est ouvert', 'Vous pouvez dicter dès maintenant : 20 offres par mois.', 'Dicta Solo, à l\'année, jusqu\'au 6 décembre 2027',
-                     '0 offre dictée sur 20 jusqu\'au 5 janvier 2027', 'Facture du 6 décembre : à payer d\'ici le 16 décembre', 'Votre QR-facture, à payer d\'ici le 16 décembre',
+                     '0 offre dictée sur 20 jusqu\'au 5 janvier 2027', 'Facture du 6 décembre : à payer d\'ici le 11 décembre', 'Votre QR-facture, à payer d\'ici le 11 décembre',
                      'Télécharger la facture (PDF)', 'Annuler cet abonnement'] as $attendu) {
             self::assertStringContainsString($attendu, $texte, $attendu);
         }

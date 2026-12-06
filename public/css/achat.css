@@ -51,8 +51,6 @@ body:has([data-feuille-page].ouvert .achat) :is(.guide-anneau, .guide-bulle, .gu
 .bascule a { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 9px; color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none; }
 .bascule a[aria-current="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 15%, transparent); }
 .bascule a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.formule .btn.primary { margin: 6px 0 4px; min-height: 56px; font-weight: 600; }
-.formule .btn { min-height: 56px; }
 
 /* Le micro au cadenas, sa bulle au-dessus (téléphone et tablette ; sur PC, le libellé du bouton dit la même chose). */
 @media not all and (min-width: 1024px) and (hover: hover) and (pointer: fine) {

@@ -1,9 +1,9 @@
 ---
 chantier: Parcours d'achat, du compte gratuit à l'abonnement
 slug: 2026-12-06_parcours-achat
-phase: 5
-statut: en_cours
-gate_attendu: null
+phase: 8
+statut: gate_ouvert
+gate_attendu: prod
 profil: .claude/atoz-profile.md
 ---
 
@@ -15,13 +15,14 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-Lire les rapports des lots 5 (`RAPPORT-lot-5.md`, branche `parcours-achat-ecrans`) et 6 (`RAPPORT-lot-6.md`, branche
-`parcours-achat-rappels`), relire leurs diffs, les fusionner dans `parcours-achat`, rejouer la suite et l'analyse, puis la revue.
-Avant de déployer le test : réponse de Xavier sur le lot 1 de l'audit UX que le test sert (9f8a4ac).
+Attendre la recette de Xavier sur le site de test (`RECETTE.md`), puis traiter ses retours sur la branche `parcours-achat`.
+Rien ne part en production sans son accord ; la branche du test (`test-assemblage`) ne va jamais vers la branche commune.
 
 ## En attente de toi
 
-Rien pour l'instant. À la fin : faire le parcours sur le site de test (`RECETTE.md`, à écrire en phase 8).
+- Faire les scénarios 1 à 6 de `RECETTE.md` sur `https://easy-offres.xtradev.ch` (comptes `achat-2`, `achat-4`, `achat-5@exemple.ch`, mots de passe dans `~/.offregen-test-achat-comptes`).
+- Confirmer ou changer les décisions prises par défaut (tableau « Décisions »).
+- Dire si le nom du titulaire du compte postal est bien « XtraDev, Xavier Freléchoz ».
 
 ## Journal
 
@@ -42,6 +43,13 @@ Rien pour l'instant. À la fin : faire le parcours sur le site de test (`RECETT
 - 2026-12-06 : `BilanGratuit` écrit par la session principale (e918876), commun à la carte (lot 5) et au rappel de deux jours (lot 6). Lots 5 et 6 lancés en parallèle : copies `~/offreGen-parcours-ecrans` (branche `parcours-achat-ecrans`) et `~/offreGen-parcours-rappels` (branche `parcours-achat-rappels`).
 - 2026-12-06 : relecture du contrôleur, du dépôt et du droit de dicter par la session principale. Défaut probable signalé à l'agent des écrans : « Compte d'essai : 0 offre restante » sur la liste d'un abonné (`essai()` prend le relais de `compte_gratuit()`).
 
+- 2026-12-06 : lot 6 (rappels) livré par un agent (`154f1b2`), relu, fusionné (`d11e1d4`). Lot 5 (écrans) livré par un agent, huit captures regardées, fusionné en un commit sans ses captures (`c574dd3`) ; elles sont dans la copie SynologyDrive, `docs/plans/2026-11-17_mise-en-production/CAPTURES-parcours-achat-lot-5/`.
+- 2026-12-06 : phase 6, suite complète verte sur la branche assemblée (2183 tests). Phase 7, trois relectures indépendantes (`REVUE.md`) : un bloquant (la dictée avant paiement rejouable sans fin), corrigé avec treize autres points par un agent (`abd8c6b`, `781ef6a`, `c3b61a2`), puis deux retouches de la session principale (`a0f18d0`).
+- 2026-12-06 : Xavier recette en même temps le lot 1 de l'audit UX sur le test et demande les deux au même endroit. Branche `test-assemblage` (`68191ee`) : `audit-ux-retours` plus `parcours-achat`, deux conflits résolus (`public/js/app.js`, `tests/Http/IsolationRoutesTest.php`). Déployée sur le test, sonde verte ; réglages `VENTE_*` posés dans le `.env` du test ; cinq comptes inventés semés (trois pour Xavier, deux pour la recette de la session).
+- 2026-12-06 : phase 8, recette au navigateur sur le test par la session principale (15 constats verts, téléphone et ordinateur), captures et PDF de la facture regardés. `RECETTE.md` écrit. Gate « prod » ouvert.
+- 2026-12-06 (soir) : retours de Xavier pendant sa recette sur le test. (1) « Est-ce qu'on peut réduire à 5 pour qu'il paye directement? » : l'échéance passe de 10 à 5 jours (`Abonnement::JOURS_POUR_PAYER`), la dictée s'ouvre toujours dès la demande ; les factures déjà émises gardent leur échéance. (2) Une image de la page des formules « que tu peux reprendre, bien sûr en gardant aussi ce qui fait l'unicité du site » : page refaite (`templates/formules.html.twig`, `public/css/formules.css`), captures regardées à 390 px clair et sombre et à 1440 px. (3) « on ne peut pas prendre l'abonnement équipe, est-ce normal? » : oui, décision du tableau, expliquée. (4) Les courriels « Abonnement demandé » : voir le tableau.
+- 2026-12-06 (soir) : textes de la page relus par `relecteur-xtradev`, « Pas prêt » puis « Prêt » au second tour. Corrigés : « à vie » retiré de la pastille, « Catalogue adapté à votre métier » redevenu « Lignes et prix d'exemple pour votre métier », garantie « Sur votre premier abonnement. », « Prix de lancement » dans la pastille et la note. Laissés au choix de Xavier, signalés : l'accroche, « davantage de collaborateurs », « Prix en CHF. TVA en sus dès l'assujettissement. », « arrive très prochainement ».
+
 ## Décisions
 
 | Date | Décision | Raison |
@@ -54,6 +62,10 @@ Rien pour l'instant. À la fin : faire le parcours sur le site de test (`RECETT
 | 2026-12-06 | L'IBAN et l'adresse du créancier vivent dans le `.env` (`VENTE_*`). Sans eux, la vente reste fermée. | Aucun IBAN dans le dépôt ; la production ne vend rien tant que Xavier ne l'a pas réglée. |
 | 2026-12-06 | La phrase « Vous êtes abonné à Dicta Solo » en haut de la liste n'est pas reprise. | L'écran de la facture (« Votre abonnement est ouvert ») la remplace. |
 | 2026-12-06 | Les deux filtres neufs de l'administration sont réservés à l'administrateur. | C'est l'outil de Xavier pour ses appels et ses encaissements. |
+| 2026-12-06 | 5 jours pour payer, au lieu de 10. | Xavier, pendant sa recette. Remplace le délai de la première ligne du tableau ; le reste de cette ligne tient. Limite dite à Xavier : le délai court jusqu'à ce qu'il marque « payé », pas jusqu'au virement. |
+| 2026-12-06 | La page des formules suit l'image de Xavier : ce qui est inclus se dit une fois sous les cartes, « Sur mesure » devient « Besoin de plus ? ». | Son image. Remplace Q-4 du 2026-11-30 (les points répétés sur chaque carte). |
+| 2026-12-06 | « à vie » et « Catalogue adapté à votre métier » de l'image ne sont pas repris. | Relecture : la note borne déjà le prix de lancement ; le produit pose des lignes et des prix d'exemple. Signalé à Xavier, qui tranche. |
+| 2026-12-06 | L'avis « Abonnement demandé » à Xavier reste tant que le paiement est une QR-facture ; avec Payrexx, plus de courriel par abonnement. | Xavier : « j'ai pas besoin de recevoir à chaque fois un mail de quelqu'un qui s'abonne ». Tant qu'il marque « payé » à la main, cet avis est son seul signal. À reprendre dans le chantier Payrexx (Origin 469). |
 | 2026-12-06 | Les lots sont délégués à des agents sous Opus, chacun dans sa copie, diff relu par la session principale. | Règle du `CLAUDE.md` global (délégation), qui prime sur le skill ; accord de Xavier du 04.12 pour les sous-agents. |
 
 ## Artefacts
@@ -63,6 +75,9 @@ Rien pour l'instant. À la fin : faire le parcours sur le site de test (`RECETT
 | `SPEC.md` | 1 | écrit |
 | `MAQUETTE.html`, `MAQUETTE-app/` | 3 | validée par Xavier les 5 et 6 décembre (hors écran de la facture) |
 | `PLAN.md` | 4 | écrit |
+| `RAPPORT-lots-0-4.md`, `RAPPORT-lot-5.md`, `RAPPORT-lot-6.md`, `RAPPORT-corrections-revue.md` | 5 et 7 | rapports des agents |
+| `REVUE.md` | 7 | écrit |
+| `RECETTE.md` | 8 | écrit, recette de Xavier attendue |
 
 ## Preuves
 
@@ -76,4 +91,65 @@ $ vendor/bin/phpstan analyse --no-progress
 $ APP_ENV=test vendor/bin/phpunit
 Time: 05:58.928, Memory: 200.50 MB
 OK (2145 tests, 18405 assertions)
+```
+
+### Branche `parcours-achat` après les corrections de la revue (agent, tête c3b61a2)
+
+```
+ [OK] No errors
+OK (2202 tests, 19072 assertions)
+```
+
+### Assemblage `test-assemblage`, rejoué par la session principale (tête 68191ee, base `offregen_auditretours_test`)
+
+```
+$ vendor/bin/phpstan analyse --no-progress
+ [OK] No errors
+$ APP_ENV=test vendor/bin/phpunit
+Time: 05:51.428, Memory: 208.50 MB
+OK (2271 tests, 19725 assertions)
+```
+
+### Déploiement du test
+
+```
+[notice] finished in 57.4ms, used 10M memory, 2 migrations executed, 3 sql queries
+en service : releases/68191eeeef529c0456a9c2540acbf2b2e5498b06 ; précédente : releases/32c33240e147976afa5383c00a9838baeef1b4c6
+LU     /sante : {"commit":"68191eeeef529c0456a9c2540acbf2b2e5498b06","base":"ok","migrations":"ok"}
+SONDE VERTE
+```
+
+### Recette au navigateur sur le test (Chromium, 390 × 844 puis 1440 × 900, comptes `achat-claude-2` et `achat-claude-5`)
+
+```
+OK     tél : ruban, jauge et carte
+OK     tél : rien ne dépasse à 390 px
+OK     tél : fenêtre d'abonnement, mois présélectionné, phrase du paiement, garantie
+OK     tél : écran de la facture
+OK     tél : code QR, montant 44.00, numéro, IBAN du .env : {"qr":true,"montant":true,"numero":"DICTA-2026-0001"}
+OK     tél : la facture ne dépasse pas à 390 px
+OK     tél : le PDF de la facture se télécharge : 200 application/pdf 25125 octets
+OK     tél : abonné, plus de ruban ni de carte, le micro dicte
+OK     tél : rubrique « Abonnement » dans les réglages
+OK     tél : aucune erreur de script
+OK     pc : ruban des offres faites, cadenas, carte
+OK     pc : le cadenas ouvre la fenêtre d'abonnement
+OK     pc : à l'année, le bouton dit CHF 468
+OK     pc : page des formules (Choisir Solo, garantie, Équipe sur appel)
+OK     pc : aucune erreur de script
+RECETTE VERTE
+```
+
+Non vérifié : l'administration au navigateur (aucun compte administrateur pour la session sur le test), les courriels dans une vraie messagerie, un vrai iPhone, les rappels de 2 et 7 jours, le quota mensuel et la fin de période (tests seulement).
+
+### Retours du 2026-12-06 (soir), copie `~/offreGen-parcours-achat`, base `offregen_parcoursachat_test`
+
+```
+copie /home/xavie/offreGen-parcours-achat ; branche parcours-achat ; tete d764cdb ; modifs non commitees : 15
+base de test : offregen_parcoursachat_test
+[OK] Up-to-date! No migrations to execute.
+[OK] No errors
+Time: 05:52.175, Memory: 204.50 MB
+OK (2203 tests, 19141 assertions)
+duree de la suite : 352 s
 ```

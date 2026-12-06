@@ -26,7 +26,7 @@
       <input type="hidden" name="rythme" value="{{ rythme }}">
       <button class="btn primary large principal" type="submit">S'abonner · {{ prix }}</button>
     </form>
-    <p class="muted centre">Vous recevez une QR-facture, à payer dans les 10&nbsp;jours. Le paiement par carte et par TWINT arrive très prochainement.</p>
+    <p class="muted centre">Vous recevez une QR-facture, à payer dans les {{ jours_pour_payer }}&nbsp;jours. Le paiement par carte et par TWINT arrive très prochainement.</p>
     <p class="garantie">30 jours satisfait ou remboursé.{% if rythme == 'mois' %} Au mois, sans engagement.{% endif %}</p>
   {% else %}
     <p>Le paiement en ligne arrive très prochainement. Pour vous abonner dès aujourd'hui, réservez un appel.</p>

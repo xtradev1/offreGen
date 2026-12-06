@@ -133,7 +133,7 @@ final class AdminAbonnementsTest extends TestCase
         $abonnement = $this->abonner($this->jeu->a);
         $n = $this->navigateur('administrateur');
         $page = self::lisible((string) $n->get('/admin/artisans?type=paiements')->getContent());
-        foreach (['Entreprise A', 'DICTA-2026-0001', 'CHF 44', "à payer d'ici le 16 décembre", "href=\"/admin/artisans/{$this->jeu->a}\""] as $attendu) {
+        foreach (['Entreprise A', 'DICTA-2026-0001', 'CHF 44', "à payer d'ici le 11 décembre", "href=\"/admin/artisans/{$this->jeu->a}\""] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
         }
         $fiche = self::lisible((string) $n->get("/admin/artisans/{$this->jeu->a}")->getContent());

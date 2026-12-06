@@ -24,18 +24,26 @@ final class FormulesControleur
 
     /**
      * Les formules de la page, en francs : le prix du mois au lancement, le prix plein ; à l'année, le prix par mois et le
-     * total facturé. Lues dans Compte\Abonnement::FORMULES (revue du 6 décembre, correction 7).
+     * total facturé ; ce que chaque prix économise sur douze mois au prix plein (la ligne verte de la carte). Lues dans
+     * Compte\Abonnement::FORMULES (revue du 6 décembre, correction 7).
      *
-     * @return list<array{cle: string, lancement: int, plein: int, an: int, total: int}>
+     * @return list<array{cle: string, lancement: int, plein: int, an: int, total: int, economie_mois: int, economie_an: int}>
      */
     public static function formules(): array
     {
         $liste = [];
         foreach (Abonnement::FORMULES as $cle => $f) {
             $liste[] = ['cle' => $cle, 'lancement' => intdiv($f['mois'], 100), 'plein' => intdiv($f['plein'], 100),
-                'an' => intdiv(Abonnement::parMois($cle, 'an'), 100), 'total' => intdiv($f['an'], 100)];
+                'an' => intdiv(Abonnement::parMois($cle, 'an'), 100), 'total' => intdiv($f['an'], 100),
+                'economie_mois' => intdiv(($f['plein'] - $f['mois']) * 12, 100), 'economie_an' => intdiv($f['plein'] * 12 - $f['an'], 100)];
         }
         return $liste;
+    }
+
+    /** La remise du prix de lancement sur le prix plein du mois, en pour cent (la pastille) : la plus petite des formules. */
+    public static function remise(): int
+    {
+        return min(array_map(static fn (array $f): int => intdiv(100 * ($f['plein'] - $f['mois']), $f['plein']), array_values(Abonnement::FORMULES)));
     }
 
     public function __construct(private readonly Conteneur $c)
@@ -55,6 +63,7 @@ final class FormulesControleur
             'offres' => $gratuit['offres'] ?? 0,
             'formules' => self::formules(),
             'lancement' => self::PRIX_DE_LANCEMENT,
+            'remise' => self::remise(),
             'achat' => $gratuit !== null,
             'rythme' => $gratuit !== null ? $rythme : 'mois',
         ]));

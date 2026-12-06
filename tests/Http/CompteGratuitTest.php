@@ -561,20 +561,23 @@ final class CompteGratuitTest extends TestCase
         self::assertSame(200, $reponse->getStatusCode());
         $page = self::lisible((string) $reponse->getContent());
         foreach ([
-            '<h1>Les formules</h1>',
-            'Dicta Solo', "Pour un artisan seul. Moins qu'une heure de régie.", '20 offres par mois', 'CHF 44 par mois', 'au lieu de CHF 55', '<li>Un compte</li>',
-            'Dicta Équipe', 'Pour une entreprise où plusieurs personnes dictent.', '100 offres par mois', 'CHF 88 par mois', 'au lieu de CHF 110', '<li>3 comptes</li>',
-            'Sur mesure', 'Plus de 100 offres par mois, ou plusieurs équipes.', 'Parlons-en', "<li>Le nombre de comptes qu'il vous faut</li>",
-            "<li>Le nombre d'offres qu'il vous faut</li>", 'Réserver un appel',
-            'Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné.', "Au mois, sans engagement. En francs suisses. TVA en sus dès l'assujettissement.",
+            '<h1>Les formules</h1>', '<h2 class="formules-titre">Choisissez votre formule</h2>', 'Moins de temps sur vos offres. Plus de temps pour votre métier.',
+            'Prix de lancement · -20 %*', '<b>Au mois</b><small>Sans engagement</small>', "<b>À l'année</b><small>Facturation annuelle</small>",
+            'Dicta Solo', 'Pour les artisans indépendants.', '<s>CHF 55</s>', '<b>CHF 44</b> <span>/ mois</span>', 'CHF 132 économisés par an', '20 offres / mois', '1 utilisateur',
+            "Moins d'une heure de régie par mois.",
+            'Dicta Équipe', 'Pour les entreprises et leurs collaborateurs.', '<s>CHF 110</s>', '<b>CHF 88</b> <span>/ mois</span>', 'CHF 264 économisés par an', '100 offres / mois', '3 utilisateurs',
+            'Réserver un appel', 'Échangeons sur les besoins de votre équipe.', 'Inclus dans toutes les formules',
+            'Besoin de plus ?', 'Plus de 100 offres par mois ou davantage de collaborateurs ?', 'Parlons-en',
+            '* Prix de lancement réservé aux 50 premiers abonnés, conservé tant que votre abonnement reste actif.', "Prix en CHF. TVA en sus dès l'assujettissement.",
             'href="/demander-un-appel"', 'Voir mes offres',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
         }
-        // Les cinq points communs, sur chacune des trois cartes (Q-4 de Xavier, 2026-11-30).
-        foreach (['Vos données en Suisse', "Dictée jusqu'à 30 minutes", 'Offre en PDF à votre en-tête', 'Facture avec QR-facture', "Lignes et prix d'exemple pour votre métier"] as $point) {
-            self::assertSame(3, substr_count($page, "<li>$point</li>"), $point);
+        // Ce qui est inclus se dit une fois, sous les cartes (image de Xavier du 2026-12-06 ; avant, sur chaque carte).
+        foreach (['Données hébergées en Suisse', "Dictées jusqu'à 30 minutes", 'Offres PDF à votre en-tête', 'Factures avec QR-facture', "Lignes et prix d'exemple pour votre métier", 'Rappels de suivi des offres'] as $point) {
+            self::assertSame(1, substr_count($page, "<span>$point</span></li>"), $point);
         }
+        self::assertStringNotContainsString('Sur mesure', $page);
         self::assertStringNotContainsString('pour 3 personnes', $page);
         // Le parcours d'achat (lot 5) : « Choisir Solo » ouvre la fenêtre d'abonnement ; Équipe reste sur appel.
         self::assertStringContainsString('Choisir Solo', $page);

@@ -124,16 +124,16 @@ final class DroitDeDicterTest extends TestCase
     {
         $this->abonner();
         $n = $this->connecte();
-        $this->horloge->modify('2026-12-16 22:59:00');
+        $this->horloge->modify('2026-12-11 22:59:00');
         $this->assertOuvert($n);
-        $this->horloge->modify('2026-12-16 23:00:00');
+        $this->horloge->modify('2026-12-11 23:00:00');
         $refus = "Le paiement de votre facture du 6 décembre n'est pas encore arrivé. La dictée reprend dès sa réception.";
         $this->assertRefuse($n, $refus);
         self::assertSame('retard', $n->c->droitDeDicter()->pour($this->jeu->a)['motif']);
         $page = self::lisible((string) $n->get('/')->getContent());
         self::assertStringContainsString('data-epuise="' . $refus . '"', $page);
         // Le paiement marqué rouvre la dictée.
-        BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'paye', paye_le = '2026-12-17 08:00:00' WHERE artisan_id = {$this->jeu->a}");
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'paye', paye_le = '2026-12-12 08:00:00' WHERE artisan_id = {$this->jeu->a}");
         $this->assertOuvert($n);
     }
 
@@ -164,13 +164,13 @@ final class DroitDeDicterTest extends TestCase
         $this->abonner();
         $n = $this->connecte();
         // Dictées avant la demande : elles ne comptent pas dans le mois d'abonnement.
-        $this->dicter(19, '2026-12-10 08:00:00');
-        $this->dicter(1, '2026-12-10 09:00:00');
-        BaseDeTest::pdo()->exec("UPDATE enregistrement SET statut = '" . Statut::ECHEC . "' WHERE artisan_id = {$this->jeu->a} AND recu_le = '2026-12-10 09:00:00'");
-        $this->horloge->modify('2026-12-12 10:00:00');
+        $this->dicter(19, '2026-12-08 08:00:00');
+        $this->dicter(1, '2026-12-08 09:00:00');
+        BaseDeTest::pdo()->exec("UPDATE enregistrement SET statut = '" . Statut::ECHEC . "' WHERE artisan_id = {$this->jeu->a} AND recu_le = '2026-12-08 09:00:00'");
+        $this->horloge->modify('2026-12-10 10:00:00');
         self::assertSame(1, $n->c->droitDeDicter()->pour($this->jeu->a)['restantes'], 'Un échec ne compte pas.');
         $this->assertOuvert($n);
-        $this->dicter(1, '2026-12-12 09:00:00');
+        $this->dicter(1, '2026-12-10 09:00:00');
         $this->assertRefuse($n, 'Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le 6 janvier 2027.');
         self::assertSame('quota', $n->c->droitDeDicter()->pour($this->jeu->a)['motif']);
     }
