@@ -146,6 +146,12 @@ Coupé ou rallumé par SQL, l'effet vaut à la connexion suivante, sans déploie
 - Le compte gratuit d'un visiteur ne se crée que par le lien du courriel de son offre (`/d/{jeton}`, motif `demo_site`) : sur le test, ce courriel est redirigé vers Xavier, c'est donc lui qui tient le lien de tout essai.
 - À prouver sur le test : la dictée depuis Safari sur iPhone (`audio/mp4`), l'aperçu du PDF (`pdfjs`) dans la fenêtre, le délai d'une vraie transcription.
 
+## Parcours d'achat (chantier du 2026-12-06)
+
+- Migrations `Version20261206100001` (table `abonnement` ; sur `artisan`, les dates des rappels, de l'avis et de la fenêtre après l'offre) et `Version20261206170001` (case « Rappels de fin d'offres gratuites », cochée par défaut) : additives, l'ancienne version les ignore. **Retour arrière** : l'ancien code ne lit pas la table `abonnement` ; un abonné au plafond de ses offres gratuites voit sa dictée refusée, ses offres restent corrigeables et envoyables.
+- Réglages `VENTE_IBAN`, `VENTE_CREANCIER`, `VENTE_RUE`, `VENTE_NPA`, `VENTE_LOCALITE` dans `partage/.env` : sans eux, la vente reste fermée, la fenêtre d'abonnement propose un appel et aucun rappel de fin d'offres gratuites ne part ni n'est noté. Les remplir ouvre la vente : seulement sur l'accord de Xavier.
+- Sixième ligne de cron : `bin/rappeler-gratuits` toutes les dix minutes, posée par `outils/deployer-test.sh` et `outils/deployer-production.sh` (garde `test -f`) ; détail dans la section du site de test.
+
 ## IA d'Infomaniak (relevé du 2026-11-14)
 
 - Le numéro de produit des deux réglages (`TRANSCRIPTION_PRODUIT` et le milieu de `EXTRACTION_URL`) est le `product_id` rendu par `GET https://api.infomaniak.com/1/ai` avec le jeton. Le numéro à six chiffres affiché dans le Manager est un autre identifiant : l'API le refuse (403).

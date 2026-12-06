@@ -33,8 +33,8 @@ body:has([data-feuille-page].ouvert .achat) :is(.guide-anneau, .guide-bulle, .gu
 .feuille-achat p { margin: 0 0 10px; font-size: 16px; }
 .achat .sous { margin: 0 0 4px; color: var(--muted); font-size: 14px; }
 .liens { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 6px; margin: 0; }
-.garantie { margin: 0 0 4px; font-size: 14px; color: var(--muted); text-align: center; }
-.fin-gratuite .garantie { margin: 0 0 4px; font-size: 14px; }
+/* .fin-gratuite p (app.css) l'emporterait sur .garantie seule : les deux sélecteurs, une seule règle. */
+.garantie, .fin-gratuite .garantie { margin: 0 0 4px; font-size: 14px; color: var(--muted); text-align: center; }
 
 /* Au mois ou à l'année : deux cartes (liens), la choisie encadrée. */
 .achat .rythme { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
