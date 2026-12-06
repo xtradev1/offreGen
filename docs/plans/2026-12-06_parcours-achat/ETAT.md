@@ -15,8 +15,9 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-Lire le rapport de l'agent des lots 0 à 4 (socle, QR-facture, administration), relire son diff, rejouer la suite et
-l'analyse, puis lancer les lots 5 (parcours) et 6 (rappels) sur ce résultat.
+Lire les rapports des lots 5 (`RAPPORT-lot-5.md`, branche `parcours-achat-ecrans`) et 6 (`RAPPORT-lot-6.md`, branche
+`parcours-achat-rappels`), relire leurs diffs, les fusionner dans `parcours-achat`, rejouer la suite et l'analyse, puis la revue.
+Avant de déployer le test : réponse de Xavier sur le lot 1 de l'audit UX que le test sert (9f8a4ac).
 
 ## En attente de toi
 
@@ -37,6 +38,9 @@ Rien pour l'instant. À la fin : faire le parcours sur le site de test (`RECETT
   Xavier en mots, n'a pas de maquette et se juge à la recette. Phase 4, `PLAN.md` écrit.
 - 2026-12-06 : textes neufs de la QR-facture relus par `relecteur-xtradev`, « Prêt » au second tour.
 - 2026-12-06 : base de test `offregen_parcoursachat_test` créée.
+- 2026-12-06 : lots 0 à 4 livrés par un agent (commits e357553, 58003a5, 96cdc91, ccf951e, 3e63ac6 ; détail dans `RAPPORT-lots-0-4.md`). Erreur de la session principale : la base de test avait été créée avec tous les droits pour l'utilisateur d'application, l'agent a dû écarter deux tests de `SchemaTest`. Droits alignés sur ceux d'une base de test saine, suite complète rejouée sans rien écarter : verte (preuve plus bas).
+- 2026-12-06 : `BilanGratuit` écrit par la session principale (e918876), commun à la carte (lot 5) et au rappel de deux jours (lot 6). Lots 5 et 6 lancés en parallèle : copies `~/offreGen-parcours-ecrans` (branche `parcours-achat-ecrans`) et `~/offreGen-parcours-rappels` (branche `parcours-achat-rappels`).
+- 2026-12-06 : relecture du contrôleur, du dépôt et du droit de dicter par la session principale. Défaut probable signalé à l'agent des écrans : « Compte d'essai : 0 offre restante » sur la liste d'un abonné (`essai()` prend le relais de `compte_gratuit()`).
 
 ## Décisions
 
@@ -62,4 +66,14 @@ Rien pour l'instant. À la fin : faire le parcours sur le site de test (`RECETT
 
 ## Preuves
 
-À coller au fil des lots.
+### Lots 0 à 4, rejoués par la session principale (tête 3e63ac6, base `offregen_parcoursachat_test`)
+
+```
+$ APP_ENV=test vendor/bin/doctrine-migrations migrations:up-to-date
+ [OK] Up-to-date! No migrations to execute.
+$ vendor/bin/phpstan analyse --no-progress
+ [OK] No errors
+$ APP_ENV=test vendor/bin/phpunit
+Time: 05:58.928, Memory: 200.50 MB
+OK (2145 tests, 18405 assertions)
+```
