@@ -27,9 +27,14 @@ final class Navigateur
         $this->session = new Session(new MockArraySessionStorage());
     }
 
-    public function get(string $chemin): Response
+    /** @param array<string, string> $entetes ceux d'une requête du service worker (X-Version-Garde : préchargement) */
+    public function get(string $chemin, array $entetes = []): Response
     {
-        return $this->envoyer(Request::create($chemin, 'GET', server: ['REMOTE_ADDR' => $this->ip]));
+        $serveur = ['REMOTE_ADDR' => $this->ip];
+        foreach ($entetes as $nom => $valeur) {
+            $serveur['HTTP_' . strtoupper(str_replace('-', '_', $nom))] = $valeur;
+        }
+        return $this->envoyer(Request::create($chemin, 'GET', server: $serveur));
     }
 
     /**

@@ -60,10 +60,15 @@ final class Abonnement
     }
 
     /**
-     * actif : payé, ou en attente avec l'échéance pas dépassée, et la période pas finie ; retard : en attente, échéance
-     * dépassée ; termine : la période est finie (payé ou non) ; annule.
+     * actif : payé, ou en attente avec l'échéance pas dépassée et la dictée avant paiement accordée, la période pas
+     * finie ; retard : en attente, échéance dépassée ou dictée avant paiement refusée ; termine : la période est finie
+     * (payé ou non) ; annule.
      *
-     * @param array{statut: string, fin: string, echeance: string} $abonnement jours en AAAA-MM-JJ
+     * La dictée avant paiement (SPEC A3) ne s'accorde qu'une fois par compte (revue du 6 décembre, correction 1) :
+     * dictee_avant_paiement vaut 0 quand le compte a un abonnement antérieur resté sans paiement
+     * (DepotAbonnements::dicteeAvantPaiement). Sans quoi annuler et redemander rouvrait 10 jours et 20 offres, sans fin.
+     *
+     * @param array{statut: string, fin: string, echeance: string, dictee_avant_paiement: int|bool} $abonnement jours en AAAA-MM-JJ
      * @return 'actif'|'retard'|'termine'|'annule'
      */
     public static function etat(array $abonnement, \DateTimeImmutable $maintenant): string
@@ -72,7 +77,8 @@ final class Abonnement
         return match (true) {
             $abonnement['statut'] === self::ANNULE => 'annule',
             $aujourdhui > $abonnement['fin'] => 'termine',
-            $abonnement['statut'] === self::PAYE, $aujourdhui <= $abonnement['echeance'] => 'actif',
+            $abonnement['statut'] === self::PAYE => 'actif',
+            (bool) $abonnement['dictee_avant_paiement'] && $aujourdhui <= $abonnement['echeance'] => 'actif',
             default => 'retard',
         };
     }

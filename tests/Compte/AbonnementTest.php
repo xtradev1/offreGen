@@ -19,13 +19,13 @@ final class AbonnementTest extends TestCase
         return new \DateTimeImmutable($quand, new \DateTimeZone('UTC'));
     }
 
-    /** @return array{statut: string, rythme: string, debut: string, fin: string, echeance: string, demande_le: string} */
+    /** @return array{statut: string, rythme: string, debut: string, fin: string, echeance: string, demande_le: string, dictee_avant_paiement: int} */
     private static function abonnement(string $rythme, string $debut, string $statut = Abonnement::ATTENTE): array
     {
         $periode = Abonnement::periode($rythme, new \DateTimeImmutable($debut . ' 12:00', new \DateTimeZone('Europe/Zurich')));
         return ['statut' => $statut, 'rythme' => $rythme, 'debut' => $periode['debut']->format('Y-m-d'), 'fin' => $periode['fin']->format('Y-m-d'),
             'echeance' => Abonnement::echeance(new \DateTimeImmutable($debut . ' 12:00', new \DateTimeZone('Europe/Zurich')))->format('Y-m-d'),
-            'demande_le' => $debut . ' 11:00:00'];
+            'demande_le' => $debut . ' 11:00:00', 'dictee_avant_paiement' => 1];
     }
 
     public function testLaPeriodeVaDeDateADateAuMoisCommeLeMoisGratuit(): void
@@ -76,6 +76,20 @@ final class AbonnementTest extends TestCase
         self::assertSame('actif', Abonnement::etat($a, self::utc('2026-12-06 10:00:00')));
         self::assertSame('actif', Abonnement::etat($a, self::utc('2026-12-16 22:59:00')), 'Le 16 à 23 h 59 à Zurich.');
         self::assertSame('retard', Abonnement::etat($a, self::utc('2026-12-16 23:00:00')), 'Le 17 à minuit à Zurich.');
+    }
+
+    /**
+     * Revue du 6 décembre, correction 1 : la dictée avant paiement ne s'accorde qu'une fois par compte. Un abonnement
+     * demandé après un autre resté sans paiement attend son paiement : en retard dès la demande, actif une fois payé.
+     */
+    public function testSansDicteeAvantPaiementLAttenteEstEnRetardDesLaDemande(): void
+    {
+        $a = ['dictee_avant_paiement' => 0] + self::abonnement('mois', '2026-12-06');
+        self::assertSame('retard', Abonnement::etat($a, self::utc('2026-12-06 10:00:00')));
+        self::assertSame('retard', Abonnement::etat($a, self::utc('2026-12-16 10:00:00')), 'Avant l\'échéance aussi.');
+        self::assertSame('actif', Abonnement::etat(['statut' => Abonnement::PAYE] + $a, self::utc('2026-12-06 10:00:00')), 'Payé : la dictée s\'ouvre.');
+        self::assertSame('termine', Abonnement::etat($a, self::utc('2027-01-07 10:00:00')));
+        self::assertSame('annule', Abonnement::etat(['statut' => Abonnement::ANNULE] + $a, self::utc('2026-12-07 10:00:00')));
     }
 
     public function testPayeIlCourtJusquALaFinIncluseDeLaPeriode(): void

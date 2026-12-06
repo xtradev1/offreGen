@@ -87,7 +87,7 @@ final class ParcoursAchatTest extends TestCase
     {
         $offres = [];
         for ($i = 0; $i < $nombre; $i++) {
-            $offres[] = $this->dictee(quand: sprintf('2026-12-05 09:%02d:00', $i));
+            $offres[] = $this->dictee(quand: sprintf('2026-12-06 09:%02d:00', $i));
         }
         return $offres;
     }
@@ -247,6 +247,39 @@ final class ParcoursAchatTest extends TestCase
         self::assertSame(4, (int) BaseDeTest::ligne("SELECT rappel_offre_vu AS r FROM artisan WHERE id = {$this->jeu->a}")['r']);
         // La 3e rouverte après la 4e : le rang déjà montré est dépassé.
         self::assertStringNotContainsString('data-rappel-achat', $this->page($n, "/offres/$troisieme"));
+    }
+
+    /**
+     * Revue du 6 décembre, correction 3 : le service worker précharge les offres (public/sw.js, en-tête X-Version-Garde).
+     * Cette lecture ne montre ni ne note aucune fenêtre : l'artisan n'a rien vu.
+     */
+    public function testLePrechargementNeConsommeNiLaFenetreNiLaFinGratuite(): void
+    {
+        [, $troisieme] = $this->dicter(3);
+        $n = $this->connecte();
+        $prechargee = $n->get("/offres/$troisieme", ['X-Version-Garde' => '2026-12-06 09:01:00']);
+        self::assertSame(200, $prechargee->getStatusCode());
+        self::assertStringNotContainsString('data-rappel-achat', (string) $prechargee->getContent());
+        self::assertSame(0, (int) BaseDeTest::ligne("SELECT rappel_offre_vu AS r FROM artisan WHERE id = {$this->jeu->a}")['r']);
+        self::assertStringContainsString('data-rappel-achat', $this->page($n, "/offres/$troisieme"), 'Ouverte ensuite par l\'artisan : elle paraît.');
+
+        [$derniere] = $this->dicter(1);
+        $prechargee = (string) $n->get("/offres/$derniere", ['X-Version-Garde' => '2026-12-06 09:00:00'])->getContent();
+        self::assertStringNotContainsString('data-fin-gratuite', $prechargee);
+        self::assertNull(BaseDeTest::ligne("SELECT fin_gratuite_vue_le AS v FROM artisan WHERE id = {$this->jeu->a}")['v']);
+        self::assertStringContainsString('data-fin-gratuite', $this->page($n, "/offres/$derniere"));
+    }
+
+    /** Correction 3 : la fenêtre « Offre prête » ne surgit pas sur une offre de plus de 24 heures (comptes existants). */
+    public function testFenetreApresLOffreSeulementPourUneOffreDeMoinsDeVingtQuatreHeures(): void
+    {
+        [, $troisieme] = $this->dicter(2);
+        BaseDeTest::pdo()->exec("UPDATE offre SET cree_le = '2026-12-05 09:59:59' WHERE id = $troisieme");
+        $n = $this->connecte();
+        self::assertStringNotContainsString('data-rappel-achat', $this->page($n, "/offres/$troisieme"));
+        self::assertSame(0, (int) BaseDeTest::ligne("SELECT rappel_offre_vu AS r FROM artisan WHERE id = {$this->jeu->a}")['r'], 'Rien de noté.');
+        BaseDeTest::pdo()->exec("UPDATE offre SET cree_le = '2026-12-05 10:00:01' WHERE id = $troisieme");
+        self::assertStringContainsString('data-rappel-achat', $this->page($n, "/offres/$troisieme"));
     }
 
     public function testFenetreApresLOffreDitLesOffresRestantesEtSeTaitPourUnAbonne(): void

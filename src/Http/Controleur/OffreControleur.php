@@ -8,6 +8,7 @@ use OffreGen\Compte\DonneesDeBase;
 use OffreGen\Compte\Activite;
 use OffreGen\Compte\Marque;
 use OffreGen\Compte\Reglages;
+use OffreGen\Donnees\Dates;
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\Portee;
 use OffreGen\Http\Conflit;
@@ -52,6 +53,9 @@ final class OffreControleur
         $offre = $d['offre'];
         // La colonne sur PC suit les blocs de « Mes offres » (Xavier, 2026-12-01 : « aligne aussi la colonne »).
         $etats = SuiviOffreControleur::etats($this->c, $portee, $offres, $aRelire);
+        // Le service worker précharge les offres (public/sw.js, X-Version-Garde) : l'artisan n'a rien vu, aucune fenêtre
+        // n'est rendue ni notée (revue du 6 décembre, correction 3).
+        $vue = !$requete->headers->has('X-Version-Garde');
         return new Response($this->c->twig()->render('offre.html.twig', $this->avecFactures($requete, $d) + [
             // L'onglet ouvert et le panneau « Suivi », dans la même page (Xavier, 2026-12-01 : « ça doit vraiment être switch »).
             'onglet' => $onglet,
@@ -61,8 +65,8 @@ final class OffreControleur
                 'totaux' => $totaux, 'textes' => AccueilControleur::textes($offres)],
             // La ligne de recherche au bas du tableau, sur PC (maquette 25, E7).
             'catalogue' => LigneControleur::catalogue($this->c, $portee),
-            'fin_gratuite' => $this->finGratuite($portee->artisanId),
-            'rappel_achat' => $this->rappelAchat($portee, $offre['enregistrement_id']),
+            'fin_gratuite' => $vue ? $this->finGratuite($portee->artisanId) : null,
+            'rappel_achat' => $vue ? $this->rappelAchat($portee, $offre['enregistrement_id'], $offre['cree_le']) : null,
             // La carte « Votre entreprise n'est pas sur vos offres » (lot 15, R23) ; rien au rendez-vous, dans une démo.
             'carte_entreprise' => ($this->c->artisans()->parId($portee->artisanId)['demo'] ?? 1) === 0 && self::envoiBloque($this->c, $requete),
         ]));
@@ -88,16 +92,21 @@ final class OffreControleur
     /** Les offres gratuites après lesquelles la fenêtre « Offre prête » se montre (parcours d'achat, SPEC C3). */
     private const RANGS_RAPPEL = [3, 4];
 
+    /** Une offre plus ancienne ne fait plus surgir « Offre prête » : un compte existant la rouvre, elle n'est pas prête (revue, correction 3). */
+    private const HEURES_RAPPEL = 24;
+
     /**
      * La fenêtre après la 3e et la 4e offre d'un compte gratuit (parcours d'achat, SPEC C3 ; maquette, écran « rappel ») :
      * à la première ouverture de l'offre de ce rang, une fois (artisan.rappel_offre_vu), tant qu'il reste des offres
-     * gratuites. Les minutes sont la durée de la dictée ; sans durée connue, le temps de sa préparation.
+     * gratuites, pour une offre créée depuis moins de 24 heures. Les minutes sont la durée de la dictée ; sans durée
+     * connue, le temps de sa préparation.
      *
      * @return array{minutes: int, restantes: int}|null
      */
-    private function rappelAchat(Portee $portee, ?int $enregistrementId): ?array
+    private function rappelAchat(Portee $portee, ?int $enregistrementId, string $creeLe): ?array
     {
-        if ($enregistrementId === null) {
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
+        if ($enregistrementId === null || Dates::depuisBase($creeLe) <= $maintenant->modify('-' . self::HEURES_RAPPEL . ' hours')) {
             return null;
         }
         $etat = $this->c->etatCompteGratuit($portee->artisanId);

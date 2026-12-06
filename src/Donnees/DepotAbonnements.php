@@ -11,11 +11,27 @@ use OffreGen\Facture\QrFacture;
  * Les abonnements d'un compte (docs/plans/2026-12-06_parcours-achat, lot 2) : la demande, la facture et son paiement.
  * Porté par compte : l'abonnement d'un autre compte n'existe pas ici.
  *
- * @phpstan-type LigneAbonnement array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null}
+ * @phpstan-type LigneAbonnement array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, dictee_avant_paiement: int}
  */
 final class DepotAbonnements
 {
-    public const COLONNES = 'id, artisan_id, formule, rythme, montant_centimes, numero, reference, demande_le, debut, fin, echeance, statut, paye_le, marque_par, annule_le';
+    private const COLONNES = 'id, artisan_id, formule, rythme, montant_centimes, numero, reference, demande_le, debut, fin, echeance, statut, paye_le, marque_par, annule_le';
+
+    /**
+     * 1 si l'abonnement de cette table (son alias dans la requête) peut ouvrir la dictée avant son paiement, 0 sinon
+     * (Compte\Abonnement::etat) : le compte n'a aucun abonnement antérieur resté sans paiement. Un abonnement antérieur
+     * sans paye_le est annulé ou arrivé à son terme : un seul abonnement court à la fois (ouvrir). Un abonnement payé puis
+     * annulé (remboursé) garde sa date de paiement, il ne compte pas.
+     */
+    public static function dicteeAvantPaiement(string $alias): string
+    {
+        return "NOT EXISTS (SELECT 1 FROM abonnement anterieur WHERE anterieur.artisan_id = $alias.artisan_id AND anterieur.id < $alias.id AND anterieur.paye_le IS NULL)";
+    }
+
+    private static function colonnes(): string
+    {
+        return self::COLONNES . ', ' . self::dicteeAvantPaiement('abonnement') . ' AS dictee_avant_paiement';
+    }
 
     /** Les numéros de facture : « DICTA-2026-0001 », une suite continue par année, tous comptes confondus. */
     public const PREFIXE = 'DICTA-';
@@ -87,7 +103,7 @@ final class DepotAbonnements
     {
         /** @var LigneAbonnement|null */
         return $this->base->un(
-            'SELECT ' . self::COLONNES . ' FROM abonnement WHERE artisan_id = :a AND statut <> :annule ORDER BY id DESC LIMIT 1',
+            'SELECT ' . self::colonnes() . ' FROM abonnement WHERE artisan_id = :a AND statut <> :annule ORDER BY id DESC LIMIT 1',
             ['a' => $this->portee->artisanId, 'annule' => Regles::ANNULE],
         );
     }
@@ -97,7 +113,7 @@ final class DepotAbonnements
     {
         /** @var LigneAbonnement|null */
         return $this->base->un(
-            'SELECT ' . self::COLONNES . ' FROM abonnement WHERE id = :id AND artisan_id = :a',
+            'SELECT ' . self::colonnes() . ' FROM abonnement WHERE id = :id AND artisan_id = :a',
             ['id' => $id, 'a' => $this->portee->artisanId],
         );
     }
@@ -109,6 +125,15 @@ final class DepotAbonnements
             'UPDATE abonnement SET statut = :annule, annule_le = :q WHERE id = :id AND artisan_id = :a AND statut = :attente',
             ['annule' => Regles::ANNULE, 'q' => Dates::versBase($maintenant), 'id' => $id, 'a' => $this->portee->artisanId, 'attente' => Regles::ATTENTE],
         ) === 1;
+    }
+
+    /** Les demandes d'abonnement du compte depuis cet instant, annulées comprises (limite de AbonnementControleur::creer). */
+    public function demandesDepuis(\DateTimeImmutable $depuis): int
+    {
+        return (int) $this->base->valeur(
+            'SELECT COUNT(*) FROM abonnement WHERE artisan_id = :a AND demande_le > :d',
+            ['a' => $this->portee->artisanId, 'd' => Dates::versBase($depuis)],
+        );
     }
 
     /** La date du premier paiement du compte (garantie de 30 jours, SPEC A7) ; null s'il n'a jamais payé. */

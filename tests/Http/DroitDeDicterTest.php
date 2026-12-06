@@ -187,6 +187,33 @@ final class DroitDeDicterTest extends TestCase
         self::assertSame(20, $n->c->droitDeDicter()->pour($this->jeu->a)['restantes']);
     }
 
+    /**
+     * Revue du 6 décembre, correction 1 : un abonnement arrivé à son terme sans paiement a déjà donné sa dictée avant
+     * paiement ; le suivant attend le sien, et le paiement ouvre ses 20 offres.
+     */
+    public function testApresUnAbonnementTermineSansPaiementLeSuivantAttendSonPaiement(): void
+    {
+        $this->abonner();
+        $this->abonner(quand: '2027-01-08 10:00:00');
+        $this->horloge->modify('2027-01-08 10:00:00');
+        $n = $this->connecte();
+        $this->assertRefuse($n, "Le paiement de votre facture du 8 janvier n'est pas encore arrivé. La dictée reprend dès sa réception.");
+        self::assertSame('retard', $n->c->droitDeDicter()->pour($this->jeu->a)['motif']);
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'paye', paye_le = '2027-01-08 11:00:00' WHERE artisan_id = {$this->jeu->a} AND debut = '2027-01-08'");
+        $this->assertOuvert($n);
+        self::assertSame(20, $n->c->droitDeDicter()->pour($this->jeu->a)['restantes']);
+    }
+
+    /** Un abonnement payé puis annulé par l'administration (remboursé) a été payé : il ne retire pas la dictée avant paiement. */
+    public function testUnAbonnementPayePuisRembourseLaisseLaDicteeAvantPaiement(): void
+    {
+        $premier = $this->abonner();
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'annule', paye_le = '2026-12-07 08:00:00', annule_le = '2026-12-08 08:00:00' WHERE id = {$premier['id']}");
+        $this->abonner(quand: '2026-12-09 10:00:00');
+        $this->horloge->modify('2026-12-09 10:00:00');
+        $this->assertOuvert($this->connecte());
+    }
+
     /** Les tranches envoyées pendant qu'on parle passent par le même droit. */
     public function testLesTranchesSontRefuseesQuandLaDicteeEstFermee(): void
     {

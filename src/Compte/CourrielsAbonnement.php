@@ -18,6 +18,12 @@ final class CourrielsAbonnement
 {
     private const NB = "\u{00A0}";
 
+    /**
+     * Le texte du courriel de la facture quand l'abonnement attend son paiement pour ouvrir la dictée : le compte a déjà
+     * eu un abonnement resté sans paiement (revue du 6 décembre, correction 1 ; texte relu, à changer ici seulement).
+     */
+    private const FACTURE_SANS_DICTEE = "Vous pourrez dicter une fois votre paiement reçu. La QR-facture de {montant} est jointe, à payer d'ici le {echeance}.";
+
     public function __construct(
         private readonly Messagerie $messagerie,
         private readonly string $signataire,
@@ -28,17 +34,20 @@ final class CourrielsAbonnement
     }
 
     /**
-     * @param array{numero: string, formule: string, montant_centimes: int, echeance: string} $abonnement
+     * @param array{numero: string, formule: string, montant_centimes: int, echeance: string, dictee_avant_paiement: int|bool} $abonnement
      * @param bool $premier le compte n'a encore jamais payé : la garantie de 30 jours est rappelée
      */
     public function envoyerFacture(array $abonnement, string $courriel, string $pdf, bool $premier): void
     {
         $nom = 'Dicta ' . ucfirst($abonnement['formule']);
+        $montant = Abonnement::prix($abonnement['montant_centimes']);
+        $echeance = Abonnement::dateEnClair($abonnement['echeance']);
         (new Courriel(
             "Votre facture $nom",
             "Votre abonnement $nom est ouvert.",
-            'Vous pouvez dicter dès maintenant' . self::NB . ': ' . Abonnement::offres($abonnement['formule']) . ' offres par mois. La QR-facture de '
-                . Abonnement::prix($abonnement['montant_centimes']) . " est jointe, à payer d'ici le " . Abonnement::dateEnClair($abonnement['echeance']) . '.',
+            (bool) $abonnement['dictee_avant_paiement']
+                ? 'Vous pouvez dicter dès maintenant' . self::NB . ': ' . Abonnement::offres($abonnement['formule']) . " offres par mois. La QR-facture de $montant est jointe, à payer d'ici le $echeance."
+                : strtr(self::FACTURE_SANS_DICTEE, ['{montant}' => $montant, '{echeance}' => $echeance]),
             'Ouvrir Dicta',
             $this->adresseApplication . '/abonnement',
             $premier ? ['Si Dicta ne vous convient pas dans les 30 jours, je vous rembourse.'] : [],

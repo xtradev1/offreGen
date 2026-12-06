@@ -27,6 +27,15 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class AbonnementControleur
 {
+    /**
+     * Limites par compte (revue du 6 décembre, correction 2) : chaque demande envoie deux courriels et un PDF, chaque
+     * téléchargement rend le PDF. Les demandes se comptent dans la table (une nouvelle session n'y change rien) ; les PDF
+     * dans la session, comme les appels au registre d'AdresseControleur. symfony/rate-limiter n'est pas installé : il
+     * demanderait aussi un stockage partagé (symfony/cache), deux dépendances pour deux compteurs.
+     */
+    public const DEMANDES_PAR_JOUR = 3;
+    public const PDF_PAR_HEURE = 30;
+
     public function __construct(private readonly Conteneur $c)
     {
     }
@@ -59,12 +68,19 @@ final class AbonnementControleur
         if (!$facture->venteOuverte()) {
             return new RedirectResponse('/abonnement/nouveau', 303);
         }
+        if ($this->enCours($id) !== null) {
+            return new RedirectResponse('/abonnement', 303);
+        }
         $portee = new Portee($id);
         $depot = $this->c->abonnements($portee);
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
+        if ($depot->demandesDepuis($maintenant->modify('-24 hours')) >= self::DEMANDES_PAR_JOUR) {
+            return $this->fenetre($rythme, "Trois demandes d'abonnement en un jour\u{00A0}: réessayez demain.", 429);
+        }
         // La garantie de 30 jours se rappelle tant que le compte n'a jamais payé (SPEC A7, B5).
         $premier = $depot->premierPaiement() === null;
         try {
-            $abonnement = $depot->ouvrir('solo', $rythme, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()), $facture->iban());
+            $abonnement = $depot->ouvrir('solo', $rythme, $maintenant, $facture->iban());
         } catch (\DomainException) {
             return new RedirectResponse('/abonnement', 303);
         }
@@ -122,6 +138,10 @@ final class AbonnementControleur
     {
         $portee = new Portee($requete->attributes->getInt('_artisan'));
         $abonnement = $this->c->abonnements($portee)->parId(Parametres::id($parametres, 'id')) ?? throw new PageIntrouvable();
+        if (!$this->noterPdf($requete)) {
+            return new Response("Trop de téléchargements de la facture\u{00A0}: réessayez dans une heure.", 429,
+                ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store']);
+        }
         return self::reponsePdf($abonnement['numero'], $this->c->factureAbonnement()->pdf($abonnement, $this->c->reglages($portee)->lire()));
     }
 
@@ -151,6 +171,20 @@ final class AbonnementControleur
         ]);
     }
 
+    /** Un PDF de plus dans l'heure glissante de la session ; faux au-delà de PDF_PAR_HEURE (rien n'est noté). */
+    private function noterPdf(Request $requete): bool
+    {
+        $maintenant = $this->c->horloge()->now()->getTimestamp();
+        $session = $requete->getSession();
+        $rendus = array_values(array_filter((array) $session->get('abonnement_pdf', []), static fn (mixed $t): bool => is_int($t) && $t > $maintenant - 3600));
+        if (count($rendus) >= self::PDF_PAR_HEURE) {
+            return false;
+        }
+        $rendus[] = $maintenant;
+        $session->set('abonnement_pdf', $rendus);
+        return true;
+    }
+
     private function gratuit(int $id): bool
     {
         $compte = $this->c->artisans()->parId($id);
@@ -160,7 +194,7 @@ final class AbonnementControleur
     /**
      * L'abonnement qui court encore : en attente, en retard de paiement ou payé, période pas finie.
      *
-     * @return array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null}|null
+     * @return array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, dictee_avant_paiement: int}|null
      */
     private function enCours(int $id): ?array
     {

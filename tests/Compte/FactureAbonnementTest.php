@@ -42,7 +42,8 @@ final class FactureAbonnementTest extends TestCase
     {
         return ['id' => 12, 'artisan_id' => 3, 'formule' => 'solo', 'rythme' => 'an', 'montant_centimes' => 46800, 'numero' => 'DICTA-2026-0001',
             'reference' => QrFacture::reference('CH9300762011623852957', 12, 'DICTA-2026-0001'), 'demande_le' => '2026-12-06 10:00:00',
-            'debut' => '2026-12-06', 'fin' => '2027-12-06', 'echeance' => '2026-12-16', 'statut' => $statut, 'paye_le' => null, 'marque_par' => null, 'annule_le' => null];
+            'debut' => '2026-12-06', 'fin' => '2027-12-06', 'echeance' => '2026-12-16', 'statut' => $statut, 'paye_le' => null, 'marque_par' => null, 'annule_le' => null,
+            'dictee_avant_paiement' => 1];
     }
 
     private static function debiteur(string $nom = 'Peinture Morel Sàrl', ?Adresse $adresse = null): Reglages

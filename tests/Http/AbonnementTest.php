@@ -170,6 +170,96 @@ final class AbonnementTest extends TestCase
         self::assertSame(404, $n->get('/abonnement/999999/facture.pdf')->getStatusCode());
     }
 
+    /**
+     * Revue du 6 décembre, correction 1 : la dictée avant paiement ne s'accorde qu'une fois. S'abonner, dicter ses 20
+     * offres, annuler, redemander : la dictée reste fermée jusqu'au paiement ; l'écran de la facture et le ruban le
+     * disent comme pour un retard ; le courriel de la facture ne promet plus la dictée. Payé, il dicte ses 20 offres.
+     */
+    public function testUnAbonnementRedemandeApresUneAnnulationNOuvreLaDicteeQuAuPaiement(): void
+    {
+        $n = $this->connecte();
+        $this->demander($n);
+        $n->c->apresReponse()->executer();
+        self::assertStringContainsString('Vous pouvez dicter dès maintenant : 20 offres par mois.', $this->courriels()['a@exemple.ch'], 'Le premier abonnement ne change pas.');
+        self::assertTrue($n->c->droitDeDicter()->pour($this->jeu->a)['ouvert']);
+        $depot = new DepotEnregistrements($this->jeu->base, new Portee($this->jeu->a));
+        for ($i = 0; $i < 20; $i++) {
+            $depot->creer(Uuid::v4(), 'dictee.m4a', 'audio/mp4', 1000, 'x.m4a', new \DateTimeImmutable('2026-12-06 11:00:00', new \DateTimeZone('UTC')));
+        }
+        self::assertSame('quota', $n->c->droitDeDicter()->pour($this->jeu->a)['motif']);
+        $premier = (int) $this->abonnementDe($this->jeu->a)['id'];
+        $this->horloge->modify('2026-12-07 10:00:00');
+        $n->get('/abonnement');
+        self::assertSame(303, $n->post("/abonnement/$premier/annuler", [])->getStatusCode());
+        foreach ($this->dossiers->courriels() as $f) {
+            unlink($f);
+        }
+
+        $this->demander($n);
+        $droit = $n->c->droitDeDicter()->pour($this->jeu->a);
+        self::assertSame([false, 'retard', 'retard'], [$droit['ouvert'], $droit['motif'], $droit['abonnement']['etat'] ?? null]);
+        $refus = "Le paiement de votre facture du 7 décembre n'est pas encore arrivé. La dictée reprend dès sa réception.";
+        $facture = self::lisible((string) $n->get('/abonnement')->getContent());
+        self::assertStringContainsString($refus, $facture);
+        self::assertStringNotContainsString('Votre abonnement est ouvert', $facture);
+        self::assertStringNotContainsString('data-enregistrer', $facture, 'Pas de « Dicter une offre ».');
+        self::assertStringContainsString("Votre QR-facture, à payer d'ici le 17 décembre", $facture);
+        self::assertStringContainsString('<span><b>Paiement en attente</b> · dictée fermée</span>', self::lisible((string) $n->get('/')->getContent()));
+        $n->get('/import');
+        self::assertSame(429, $n->post('/import', [])->getStatusCode());
+        $n->c->apresReponse()->executer();
+        $courriel = $this->courriels()['a@exemple.ch'];
+        self::assertStringContainsString("Vous pourrez dicter une fois votre paiement reçu. La QR-facture de CHF 44 est jointe, à payer d'ici le 17 décembre.", $courriel);
+        self::assertStringNotContainsString('dès maintenant', $courriel);
+        self::assertStringStartsWith("Votre facture Dicta Solo\n", $courriel);
+
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'paye', paye_le = '2026-12-08 08:00:00' WHERE id = " . (int) $this->abonnementDe($this->jeu->a)['id']);
+        $droit = $n->c->droitDeDicter()->pour($this->jeu->a);
+        self::assertSame([true, 20], [$droit['ouvert'], $droit['restantes']]);
+        self::assertStringContainsString('data-enregistrer', (string) $n->get('/abonnement')->getContent());
+    }
+
+    /** Revue du 6 décembre, correction 2 : trois demandes d'abonnement par 24 heures et par compte, puis 429. */
+    public function testLesDemandesDAbonnementSontLimiteesATroisParJour(): void
+    {
+        $n = $this->connecte();
+        for ($i = 1; $i <= 3; $i++) {
+            $this->demander($n);
+            $id = (int) $this->abonnementDe($this->jeu->a)['id'];
+            $n->get('/abonnement');
+            self::assertSame(303, $n->post("/abonnement/$id/annuler", [])->getStatusCode());
+        }
+        $n->get('/abonnement/nouveau');
+        $r = $n->post('/abonnement', ['rythme' => 'mois']);
+        self::assertSame(429, $r->getStatusCode());
+        self::assertStringContainsString("Trois demandes d'abonnement en un jour : réessayez demain.", self::lisible((string) $r->getContent()));
+        self::assertSame(3, BaseDeTest::compter('abonnement', "artisan_id = {$this->jeu->a}"));
+        // Une nouvelle session ne remet pas le compte à zéro : la limite vient des demandes du compte.
+        $autre = $this->connecte();
+        $autre->get('/abonnement/nouveau');
+        self::assertSame(429, $autre->post('/abonnement', ['rythme' => 'mois'])->getStatusCode());
+        // 24 heures après la première demande, une demande passe.
+        $this->horloge->modify('2026-12-07 10:00:00');
+        self::assertSame('/abonnement', $this->demander($n));
+        self::assertSame(4, BaseDeTest::compter('abonnement', "artisan_id = {$this->jeu->a}"));
+    }
+
+    /** Revue du 6 décembre, correction 2 : 30 PDF de facture par heure, puis 429. */
+    public function testLesPdfDeLaFactureSontLimitesATrenteParHeure(): void
+    {
+        $n = $this->connecte();
+        $this->demander($n);
+        $id = (int) $this->abonnementDe($this->jeu->a)['id'];
+        for ($i = 1; $i <= 30; $i++) {
+            self::assertSame(200, $n->get("/abonnement/$id/facture.pdf")->getStatusCode(), "PDF n° $i");
+        }
+        $r = $n->get("/abonnement/$id/facture.pdf");
+        self::assertSame(429, $r->getStatusCode());
+        self::assertStringContainsString('Trop de téléchargements de la facture : réessayez dans une heure.', self::lisible((string) $r->getContent()));
+        $this->horloge->modify('2026-12-06 11:00:01');
+        self::assertSame(200, $n->get("/abonnement/$id/facture.pdf")->getStatusCode());
+    }
+
     public function testUneSecondeDemandeRameneALaFacture(): void
     {
         $n = $this->connecte();

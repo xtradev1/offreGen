@@ -356,7 +356,7 @@ final class AdminControleur
     /**
      * Ce que l'équipe lit d'un abonnement : son état, sa période et son échéance en clair.
      *
-     * @param array{rythme: string, statut: string, debut: string, fin: string, echeance: string, montant_centimes: int} $a
+     * @param array{rythme: string, statut: string, debut: string, fin: string, echeance: string, montant_centimes: int, dictee_avant_paiement: int} $a
      * @return array{etat: string, du: string, au: string, echeance_clair: string, prix: string}
      */
     private static function vueAbonnement(array $a, \DateTimeImmutable $maintenant): array
