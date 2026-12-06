@@ -79,7 +79,7 @@ final class BaseDeTest
         // Un compte peut en désigner un autre comme créateur : on détache avant d'effacer.
         $pdo->exec('UPDATE artisan SET cree_par = NULL, apporte_par = NULL');
         // Les essais de la page de vente survivent à leur compte (artisan_id remis à NULL) : ils partent en premier.
-        foreach (['essai_site', 'contact_site', 'prospect_note', 'prospect', 'import_ligne', 'import_catalogue', 'facture_pdf', 'facture_ligne', 'facture', 'ligne', 'offre_evenement', 'offre', 'client', 'produit', 'dictee_etape', 'dictee_rejeu', 'enregistrement', 'journal_connexion', 'jeton_acces', 'demande_appel', 'journal_admin', 'artisan'] as $table) {
+        foreach (['essai_site', 'contact_site', 'prospect_note', 'prospect', 'import_ligne', 'import_catalogue', 'facture_pdf', 'facture_ligne', 'facture', 'ligne', 'offre_evenement', 'offre', 'client', 'produit', 'dictee_etape', 'dictee_rejeu', 'enregistrement', 'journal_connexion', 'jeton_acces', 'demande_appel', 'journal_admin', 'abonnement', 'artisan'] as $table) {
             $pdo->exec("DELETE FROM $table");
         }
         // Les codes de secours et les appareils retenus partent avec les comptes (ON DELETE CASCADE). L'interrupteur du
