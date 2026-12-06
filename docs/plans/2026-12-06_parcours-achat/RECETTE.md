@@ -60,6 +60,8 @@ Compte `achat-5@exemple.ch`.
 Attendu : le ruban dit « Vos 5 offres gratuites sont faites » ; le micro porte un cadenas et la bulle « S'abonner pour
 dicter » ; il ouvre la fenêtre d'abonnement ; les réglages disent « Vous avez utilisé vos 5 offres gratuites. » ; la
 page des formules a sa bascule « Au mois / À l'année », « Choisir Solo », la garantie, et Équipe sur « Réserver un appel ».
+Depuis le 6 décembre au soir, la page suit l'image de Xavier (pastille « Prix de lancement », deux cartes, « Inclus
+dans toutes les formules », « Besoin de plus ? ») et la fenêtre d'abonnement dit « à payer dans les 5 jours ».
 
 ## Scénario 4 : annuler, reprendre
 

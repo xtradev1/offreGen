@@ -47,6 +47,8 @@ Rien ne part en production sans son accord ; la branche du test (`test-assembla
 - 2026-12-06 : phase 6, suite complète verte sur la branche assemblée (2183 tests). Phase 7, trois relectures indépendantes (`REVUE.md`) : un bloquant (la dictée avant paiement rejouable sans fin), corrigé avec treize autres points par un agent (`abd8c6b`, `781ef6a`, `c3b61a2`), puis deux retouches de la session principale (`a0f18d0`).
 - 2026-12-06 : Xavier recette en même temps le lot 1 de l'audit UX sur le test et demande les deux au même endroit. Branche `test-assemblage` (`68191ee`) : `audit-ux-retours` plus `parcours-achat`, deux conflits résolus (`public/js/app.js`, `tests/Http/IsolationRoutesTest.php`). Déployée sur le test, sonde verte ; réglages `VENTE_*` posés dans le `.env` du test ; cinq comptes inventés semés (trois pour Xavier, deux pour la recette de la session).
 - 2026-12-06 : phase 8, recette au navigateur sur le test par la session principale (15 constats verts, téléphone et ordinateur), captures et PDF de la facture regardés. `RECETTE.md` écrit. Gate « prod » ouvert.
+- 2026-12-06 (soir) : retours de Xavier pendant sa recette sur le test. (1) « Est-ce qu'on peut réduire à 5 pour qu'il paye directement? » : l'échéance passe de 10 à 5 jours (`Abonnement::JOURS_POUR_PAYER`), la dictée s'ouvre toujours dès la demande ; les factures déjà émises gardent leur échéance. (2) Une image de la page des formules « que tu peux reprendre, bien sûr en gardant aussi ce qui fait l'unicité du site » : page refaite (`templates/formules.html.twig`, `public/css/formules.css`), captures regardées à 390 px clair et sombre et à 1440 px. (3) « on ne peut pas prendre l'abonnement équipe, est-ce normal? » : oui, décision du tableau, expliquée. (4) Les courriels « Abonnement demandé » : voir le tableau.
+- 2026-12-06 (soir) : textes de la page relus par `relecteur-xtradev`, « Pas prêt » puis « Prêt » au second tour. Corrigés : « à vie » retiré de la pastille, « Catalogue adapté à votre métier » redevenu « Lignes et prix d'exemple pour votre métier », garantie « Sur votre premier abonnement. », « Prix de lancement » dans la pastille et la note. Laissés au choix de Xavier, signalés : l'accroche, « davantage de collaborateurs », « Prix en CHF. TVA en sus dès l'assujettissement. », « arrive très prochainement ».
 
 ## Décisions
 
@@ -60,6 +62,10 @@ Rien ne part en production sans son accord ; la branche du test (`test-assembla
 | 2026-12-06 | L'IBAN et l'adresse du créancier vivent dans le `.env` (`VENTE_*`). Sans eux, la vente reste fermée. | Aucun IBAN dans le dépôt ; la production ne vend rien tant que Xavier ne l'a pas réglée. |
 | 2026-12-06 | La phrase « Vous êtes abonné à Dicta Solo » en haut de la liste n'est pas reprise. | L'écran de la facture (« Votre abonnement est ouvert ») la remplace. |
 | 2026-12-06 | Les deux filtres neufs de l'administration sont réservés à l'administrateur. | C'est l'outil de Xavier pour ses appels et ses encaissements. |
+| 2026-12-06 | 5 jours pour payer, au lieu de 10. | Xavier, pendant sa recette. Remplace le délai de la première ligne du tableau ; le reste de cette ligne tient. Limite dite à Xavier : le délai court jusqu'à ce qu'il marque « payé », pas jusqu'au virement. |
+| 2026-12-06 | La page des formules suit l'image de Xavier : ce qui est inclus se dit une fois sous les cartes, « Sur mesure » devient « Besoin de plus ? ». | Son image. Remplace Q-4 du 2026-11-30 (les points répétés sur chaque carte). |
+| 2026-12-06 | « à vie » et « Catalogue adapté à votre métier » de l'image ne sont pas repris. | Relecture : la note borne déjà le prix de lancement ; le produit pose des lignes et des prix d'exemple. Signalé à Xavier, qui tranche. |
+| 2026-12-06 | L'avis « Abonnement demandé » à Xavier reste tant que le paiement est une QR-facture ; avec Payrexx, plus de courriel par abonnement. | Xavier : « j'ai pas besoin de recevoir à chaque fois un mail de quelqu'un qui s'abonne ». Tant qu'il marque « payé » à la main, cet avis est son seul signal. À reprendre dans le chantier Payrexx (Origin 469). |
 | 2026-12-06 | Les lots sont délégués à des agents sous Opus, chacun dans sa copie, diff relu par la session principale. | Règle du `CLAUDE.md` global (délégation), qui prime sur le skill ; accord de Xavier du 04.12 pour les sous-agents. |
 
 ## Artefacts
@@ -135,3 +141,15 @@ RECETTE VERTE
 ```
 
 Non vérifié : l'administration au navigateur (aucun compte administrateur pour la session sur le test), les courriels dans une vraie messagerie, un vrai iPhone, les rappels de 2 et 7 jours, le quota mensuel et la fin de période (tests seulement).
+
+### Retours du 2026-12-06 (soir), copie `~/offreGen-parcours-achat`, base `offregen_parcoursachat_test`
+
+```
+copie /home/xavie/offreGen-parcours-achat ; branche parcours-achat ; tete d764cdb ; modifs non commitees : 15
+base de test : offregen_parcoursachat_test
+[OK] Up-to-date! No migrations to execute.
+[OK] No errors
+Time: 05:52.175, Memory: 204.50 MB
+OK (2203 tests, 19141 assertions)
+duree de la suite : 352 s
+```

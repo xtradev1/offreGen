@@ -33,7 +33,7 @@ facture avec mon IBAN […] le système de paiement est en cours de développeme
    facture, référence de paiement, date de la demande, début et fin de la période, échéance de paiement, statut
    (`attente`, `paye`, `annule`), date du paiement, qui l'a marqué. Migration additive.
 2. Un compte est **abonné** s'il a un abonnement dont la période couvre aujourd'hui et qui est `paye`, ou `attente`
-   avec l'échéance de paiement non dépassée. L'échéance est la demande plus 10 jours.
+   avec l'échéance de paiement non dépassée. L'échéance est la demande plus 5 jours (10 jusqu'au retour de Xavier du 2026-12-06).
 3. Dès la demande, l'artisan peut dicter. Passé l'échéance sans paiement marqué, la dictée se referme (même refus
    qu'au plafond gratuit, autre phrase) ; ses offres restent corrigeables et envoyables, comme aujourd'hui.
 4. La période va de date à date : un mois (même règle de fin de mois que `MoisGratuit`), ou un an.
@@ -145,7 +145,7 @@ Balisage et styles : ceux de la maquette (`achat.js`, version `retm`).
 
 ## Risques
 
-- Activation avant paiement : un artisan peut dicter 10 jours sans payer. Accepté, borné par l'échéance et l'avis à Xavier.
+- Activation avant paiement : un artisan peut dicter 5 jours sans payer. Accepté, borné par l'échéance et l'avis à Xavier.
 - Rapprochement à la main : Xavier lit son compte postal et marque « payé ».
 - Un abonnement au mois se reprend à la main chaque mois tant que Payrexx n'est pas là.
 - Le nom du titulaire du compte (`VENTE_CREANCIER`) doit être celui que la banque attend : à confirmer par Xavier.
@@ -187,12 +187,12 @@ Les boutons des rappels mènent à la fenêtre d'abonnement, après la connexion
 ### Lot du 6 décembre : QR-facture
 
 Montants et dates suivent la formule : `{montant}` vaut CHF 44 au mois et CHF 468 à l'année ; `{echeance}` est la
-demande plus 10 jours ; `{fin}` la fin de la période. Dates en clair (« 16 décembre »).
+demande plus 5 jours ; `{fin}` la fin de la période. Dates en clair (« 16 décembre »).
 
 | Où | Texte |
 |---|---|
 | Fenêtre d'abonnement, bouton | S'abonner · CHF 44 (au mois) · S'abonner · CHF 468 (à l'année) |
-| Fenêtre d'abonnement, sous le bouton | Vous recevez une QR-facture, à payer dans les 10 jours. Le paiement par carte et par TWINT arrive très prochainement. |
+| Fenêtre d'abonnement, sous le bouton | Vous recevez une QR-facture, à payer dans les 5 jours. Le paiement par carte et par TWINT arrive très prochainement. |
 | Fenêtre d'abonnement sans `VENTE_IBAN` (non relu, à relire avant la production) | Le paiement en ligne arrive très prochainement. Pour vous abonner dès aujourd'hui, réservez un appel. · bouton : Réserver un appel |
 | Écran de la facture, titre | Votre abonnement est ouvert |
 | Sous le titre | Vous pouvez dicter dès maintenant : 20 offres par mois. |

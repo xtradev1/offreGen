@@ -2,69 +2,98 @@
 {% set sans_ruban = true %}
 
 {# Les formules (chantier onboarding, lot 13, R7 ; G-5 et H-1 de Xavier, 2026-11-28). Ouverte par le ruban d'un compte
-   gratuit, et par le micro quand ses offres sont utilisées : le titre dit alors ce qui s'est passé. « Choisir Solo »
-   ouvre la fenêtre d'abonnement (parcours d'achat, lot 5) ; Équipe reste sur appel (cg.d.equipe.bouton n'est pas
-   rendu). La phrase des 50 premiers et les « au lieu de » s'éteignent avec le prix de lancement
-   (FormulesControleur::PRIX_DE_LANCEMENT).
-   Lot 13 b, R14 (Q-4 de Xavier, 2026-11-30 : « ils ont l'impression d'acheter quelque chose ») : chaque carte liste ce
-   qu'elle contient, les cinq points communs compris, et Sur mesure s'ajoute aux deux formules. #}
+   gratuit, et par le micro quand ses offres sont utilisées : le titre dit alors ce qui s'est passé.
+   Mise en page du 2026-12-06, d'après l'image donnée par Xavier pendant sa recette du parcours d'achat : l'accroche et
+   la pastille du prix de lancement, la bascule à deux lignes, deux cartes (prix plein barré, prix, économie par an,
+   deux points, bouton, phrase), ce qui est inclus dit une fois sous les cartes (il se répétait sur chacune : Q-4 du
+   2026-11-30, remplacé par cette image), « Sur mesure » devenu la bande « Besoin de plus ? », la garantie, la note.
+   « Choisir Solo » ouvre la fenêtre d'abonnement (parcours d'achat, lot 5) ; Équipe reste sur appel : un compte n'a
+   qu'un utilisateur (cg.d.equipe.bouton n'est pas rendu). Le prix barré du mois, la pastille et la phrase des 50
+   premiers s'éteignent avec le prix de lancement (FormulesControleur::PRIX_DE_LANCEMENT).
+   Prix et économies : FormulesControleur::formules, lus dans Compte\Abonnement. Les icônes sont décoratives. #}
 {% block titre %}{{ texte('cg.d.titre') }} · {{ nom_application }}{% endblock %}
 {% block entete %}{{ texte('cg.d.titre') }}{% endblock %}
 {% block ecran_classe %} gris{% endblock %}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/formules.css') }}">{% endblock %}
 
-{% macro inclus() %}
-  <li>{{ texte('cg.d.inclus.suisse') }}</li>
-  <li>{{ texte('cg.d.inclus.dictee', {minutes: duree_max_secondes // 60}) }}</li>
-  <li>{{ texte('cg.d.inclus.pdf') }}</li>
-  <li>{{ texte('cg.d.inclus.qr') }}</li>
-  <li>{{ texte('cg.d.inclus.exemples') }}</li>
-{% endmacro %}
+{% macro coche() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{% endmacro %}
 
 {% block contenu %}
+  <div class="formules-page">
   {% if epuise %}
     <h2 class="formules-titre">{{ offres == 1 ? texte('cg.d.titre.fin.un') : texte('cg.d.titre.fin', {offres: offres}) }}</h2>
     <p>{{ offres == 1 ? texte('cg.d.texte.fin.un') : texte('cg.d.texte.fin') }}</p>
+  {% elseif achat %}
+    <div class="formules-tete">
+      <h2 class="formules-titre">{{ texte('cg.d.choisir') }}</h2>
+      <p class="muted">{{ texte('cg.d.accroche') }}</p>
+    </div>
   {% endif %}
-  {# Le parcours d'achat (SPEC C7 ; maquette, écran des formules de la version retm) : un compte gratuit choisit le
-     rythme (liens ?rythme=, sans JavaScript), puis « Choisir Solo » ouvre la fenêtre d'abonnement à ce rythme. Équipe et
-     Sur mesure restent sur appel. #}
+  {% if lancement %}<p class="formules-pastille"><span>{{ texte('cg.d.pastille', {remise: remise}) }}</span></p>{% endif %}
+  {# Le parcours d'achat (SPEC C7) : un compte gratuit choisit le rythme (liens ?rythme=, sans JavaScript), puis
+     « Choisir Solo » ouvre la fenêtre d'abonnement à ce rythme. #}
   {% if achat %}
-    <nav class="bascule" aria-label="Rythme de paiement"><a href="/formules?rythme=mois"{% if rythme == 'mois' %} aria-current="true"{% endif %}>{{ texte('ab.formules.mois') }}</a><a href="/formules?rythme=an"{% if rythme == 'an' %} aria-current="true"{% endif %}>{{ texte('ab.formules.an') }}</a></nav>
+    <nav class="bascule" aria-label="Rythme de paiement"><a href="/formules?rythme=mois"{% if rythme == 'mois' %} aria-current="true"{% endif %}><b>{{ texte('ab.formules.mois') }}</b><small>{{ texte('ab.formules.mois.sous') }}</small></a><a href="/formules?rythme=an"{% if rythme == 'an' %} aria-current="true"{% endif %}><b>{{ texte('ab.formules.an') }}</b><small>{{ texte('ab.formules.an.sous') }}</small></a></nav>
   {% endif %}
   <div class="formules">
     {% for f in formules %}
-      <section class="card formule" aria-labelledby="formule-{{ f.cle }}">
+      {% set an = rythme == 'an' %}
+      {% set prix = an ? f.an : (lancement ? f.lancement : f.plein) %}
+      {% set economie = an ? f.economie_an : (lancement ? f.economie_mois : 0) %}
+      <section class="card formule{% if achat and f.cle == 'solo' %} en-avant{% endif %}" aria-labelledby="formule-{{ f.cle }}">
+        {% if f.cle == 'solo' %}
+          <svg class="formule-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c0-4 3.3-6 7.5-6s7.5 2 7.5 6"/></svg>
+        {% else %}
+          <svg class="formule-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c0-3.7 2.9-5.5 6.5-5.5s6.5 1.8 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6"/><path d="M18.2 15.2c2 .8 3.3 2.5 3.3 5.3"/></svg>
+        {% endif %}
         <h3 id="formule-{{ f.cle }}">{{ texte('cg.d.' ~ f.cle ~ '.nom') }}</h3>
         <p class="muted">{{ texte('cg.d.' ~ f.cle ~ '.pour') }}</p>
-        {% if rythme == 'an' %}
-          <p class="formule-prix"><b>{{ texte('cg.d.prix', {prix: f.an}) }}</b> <span class="muted">{{ texte('ab.formules.annuel', {total: f.total}) }}</span></p>
-        {% else %}
-          <p class="formule-prix"><b>{{ texte('cg.d.prix', {prix: lancement ? f.lancement : f.plein}) }}</b>{% if lancement %} <span class="muted">{{ texte('cg.d.avant', {plein: f.plein}) }}</span>{% endif %}</p>
-        {% endif %}
-        <p class="formule-quota">{{ texte('cg.d.' ~ f.cle ~ '.offres') }}</p>
-        {% if achat and f.cle == 'solo' %}<a class="btn primary" href="/abonnement/nouveau?rythme={{ rythme }}" data-en-feuille>{{ texte('cg.d.solo.bouton') }}</a>{% endif %}
-        <ul class="formule-inclus">
-          <li>{{ texte('cg.d.' ~ f.cle ~ '.comptes') }}</li>
-          {{ _self.inclus() }}
+        {% if prix < f.plein %}<p class="formule-avant"><span class="sr">{{ texte('cg.d.avant') }} </span><s>{{ texte('cg.d.montant', {prix: f.plein}) }}</s></p>{% endif %}
+        <p class="formule-prix"><b>{{ texte('cg.d.montant', {prix: prix}) }}</b> <span>{{ texte('cg.d.par.mois') }}</span></p>
+        {% if an %}<p class="formule-annuel">{{ texte('ab.formules.annuel', {total: f.total}) }}</p>{% endif %}
+        {% if economie > 0 %}<p class="formule-economie">{{ texte('cg.d.economie', {montant: economie}) }}</p>{% endif %}
+        <ul class="formule-points">
+          <li>{{ _self.coche() }}<span>{{ texte('cg.d.' ~ f.cle ~ '.offres') }}</span></li>
+          <li>{{ _self.coche() }}<span>{{ texte('cg.d.' ~ f.cle ~ '.comptes') }}</span></li>
         </ul>
-        {% if achat and f.cle != 'solo' %}<a class="btn" href="/demander-un-appel">{{ texte('cg.d.mesure.bouton') }}</a>{% endif %}
+        {% if achat %}
+          {% if f.cle == 'solo' %}
+            <a class="btn primary" href="/abonnement/nouveau?rythme={{ rythme }}" data-en-feuille>{{ texte('cg.d.solo.bouton') }}</a>
+          {% else %}
+            <a class="btn" href="/demander-un-appel">{{ texte('cg.d.mesure.bouton') }}</a>
+          {% endif %}
+          <p class="formule-note">{{ texte('cg.d.' ~ f.cle ~ '.note') }}</p>
+        {% endif %}
       </section>
     {% endfor %}
-    <section class="card formule" aria-labelledby="formule-mesure">
-      <h3 id="formule-mesure">{{ texte('cg.d.mesure.nom') }}</h3>
-      <p class="muted">{{ texte('cg.d.mesure.pour') }}</p>
-      <p class="formule-prix"><b>{{ texte('cg.d.mesure.prix') }}</b></p>
-      <ul class="formule-inclus">
-        <li>{{ texte('cg.d.mesure.comptes') }}</li>
-        <li>{{ texte('cg.d.mesure.offres') }}</li>
-        {{ _self.inclus() }}
-      </ul>
-      <a class="btn" href="/demander-un-appel">{{ texte('cg.d.mesure.bouton') }}</a>
-    </section>
   </div>
-  {% if achat %}<p class="muted">{{ texte('ab.formules.garantie') }}</p>{% endif %}
-  <p class="muted">{% if lancement %}{{ texte('cg.d.lancement') }} {% endif %}{{ texte('cg.d.engagement') }}</p>
+  <section class="card inclus" aria-labelledby="inclus-titre">
+    <h3 id="inclus-titre">{{ texte('cg.d.inclus.titre') }}</h3>
+    <ul>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg><span>{{ texte('cg.d.inclus.suisse') }}</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg><span>{{ texte('cg.d.inclus.dictee', {minutes: duree_max_secondes // 60}) }}</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/></svg><span>{{ texte('cg.d.inclus.pdf') }}</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5"/><path d="M20 14v2.5"/><path d="M14 20h2.5"/><path d="M20 20h.01"/></svg><span>{{ texte('cg.d.inclus.qr') }}</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5L5.5 8 8 5.5"/><path d="M4 12.5L5.5 14 8 11.5"/><path d="M4 18.5L5.5 20 8 17.5"/><path d="M11.5 7H20"/><path d="M11.5 13H20"/><path d="M11.5 19H20"/></svg><span>{{ texte('cg.d.inclus.exemples') }}</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span>{{ texte('cg.d.inclus.rappels') }}</span></li>
+    </ul>
+  </section>
+  <section class="card plus" aria-labelledby="plus-titre">
+    <div>
+      <h3 id="plus-titre">{{ texte('cg.d.plus.titre') }}</h3>
+      <p class="muted">{{ texte('cg.d.plus.texte') }}</p>
+    </div>
+    <a class="btn" href="/demander-un-appel">{{ texte('cg.d.plus.bouton') }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></a>
+  </section>
+  {% if achat %}
+    <div class="formules-garantie">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>
+      <b>{{ texte('ab.formules.garantie') }}</b>
+      <span>{{ texte('ab.formules.garantie.sous') }}</span>
+    </div>
+  {% endif %}
+  <p class="formules-note">{% if lancement %}{{ texte('cg.d.lancement') }} {% endif %}{{ texte('cg.d.engagement') }}</p>
+  </div>
 {% endblock %}
 
 {# Un compte gratuit choisit dans la page ; sa barre ne garde que le retour (maquette). #}

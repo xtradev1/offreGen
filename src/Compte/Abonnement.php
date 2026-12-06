@@ -29,7 +29,8 @@ final class Abonnement
 
     /** Les formules qui se prennent dans l'application ; Équipe reste sur appel (SPEC, hors périmètre). */
     public const EN_LIGNE = ['solo'];
-    public const JOURS_POUR_PAYER = 10;
+    /** Xavier, 2026-12-06 : 5 jours au lieu de 10, la dictée s'ouvrant dès la demande. */
+    public const JOURS_POUR_PAYER = 5;
 
     public const ATTENTE = 'attente';
     public const PAYE = 'paye';
@@ -48,7 +49,7 @@ final class Abonnement
         return ['debut' => $jour, 'fin' => self::plusMois($jour, $mois)];
     }
 
-    /** Le dernier jour pour payer : le jour de la demande plus 10 jours, à minuit de Zurich. */
+    /** Le dernier jour pour payer : le jour de la demande plus JOURS_POUR_PAYER jours, à minuit de Zurich. */
     public static function echeance(\DateTimeImmutable $demande): \DateTimeImmutable
     {
         return self::jour($demande)->modify('+' . self::JOURS_POUR_PAYER . ' days');
@@ -87,7 +88,7 @@ final class Abonnement
      *
      * La dictée avant paiement (SPEC A3) ne s'accorde qu'une fois par compte (revue du 6 décembre, correction 1) :
      * dictee_avant_paiement vaut 0 quand le compte a un abonnement antérieur resté sans paiement
-     * (DepotAbonnements::dicteeAvantPaiement). Sans quoi annuler et redemander rouvrait 10 jours et 20 offres, sans fin.
+     * (DepotAbonnements::dicteeAvantPaiement). Sans quoi annuler et redemander rouvrait le délai de paiement et 20 offres, sans fin.
      *
      * @param array{statut: string, fin: string, echeance: string, dictee_avant_paiement: int|bool} $abonnement jours en AAAA-MM-JJ
      * @return 'actif'|'retard'|'termine'|'annule'

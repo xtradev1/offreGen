@@ -51,8 +51,8 @@ final class AbonnementTest extends TestCase
     {
         $tard = self::utc('2026-12-06 22:30:00');
         self::assertSame('2026-12-06', Abonnement::periode('mois', $tard)['debut']->format('Y-m-d'));
-        self::assertSame('2026-12-16', Abonnement::echeance($tard)->format('Y-m-d'));
-        self::assertSame('2026-12-17', Abonnement::echeance(self::utc('2026-12-06 23:30:00'))->format('Y-m-d'), 'Minuit passé à Zurich : le 7, échéance le 17.');
+        self::assertSame('2026-12-11', Abonnement::echeance($tard)->format('Y-m-d'));
+        self::assertSame('2026-12-12', Abonnement::echeance(self::utc('2026-12-06 23:30:00'))->format('Y-m-d'), 'Minuit passé à Zurich : le 7, échéance le 12.');
     }
 
     public function testUnRythmeInconnuEstRefuse(): void
@@ -72,10 +72,10 @@ final class AbonnementTest extends TestCase
     public function testEnAttenteLeCompteEstAbonneJusquALEcheanceIncluse(): void
     {
         $a = self::abonnement('mois', '2026-12-06');
-        self::assertSame('2026-12-16', $a['echeance']);
+        self::assertSame('2026-12-11', $a['echeance']);
         self::assertSame('actif', Abonnement::etat($a, self::utc('2026-12-06 10:00:00')));
-        self::assertSame('actif', Abonnement::etat($a, self::utc('2026-12-16 22:59:00')), 'Le 16 à 23 h 59 à Zurich.');
-        self::assertSame('retard', Abonnement::etat($a, self::utc('2026-12-16 23:00:00')), 'Le 17 à minuit à Zurich.');
+        self::assertSame('actif', Abonnement::etat($a, self::utc('2026-12-11 22:59:00')), 'Le 11 à 23 h 59 à Zurich.');
+        self::assertSame('retard', Abonnement::etat($a, self::utc('2026-12-11 23:00:00')), 'Le 12 à minuit à Zurich.');
     }
 
     /**
@@ -86,7 +86,7 @@ final class AbonnementTest extends TestCase
     {
         $a = ['dictee_avant_paiement' => 0] + self::abonnement('mois', '2026-12-06');
         self::assertSame('retard', Abonnement::etat($a, self::utc('2026-12-06 10:00:00')));
-        self::assertSame('retard', Abonnement::etat($a, self::utc('2026-12-16 10:00:00')), 'Avant l\'échéance aussi.');
+        self::assertSame('retard', Abonnement::etat($a, self::utc('2026-12-10 10:00:00')), 'Avant l\'échéance aussi.');
         self::assertSame('actif', Abonnement::etat(['statut' => Abonnement::PAYE] + $a, self::utc('2026-12-06 10:00:00')), 'Payé : la dictée s\'ouvre.');
         self::assertSame('termine', Abonnement::etat($a, self::utc('2027-01-07 10:00:00')));
         self::assertSame('annule', Abonnement::etat(['statut' => Abonnement::ANNULE] + $a, self::utc('2026-12-07 10:00:00')));
