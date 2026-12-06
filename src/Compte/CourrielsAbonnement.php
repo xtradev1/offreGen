@@ -46,7 +46,7 @@ final class CourrielsAbonnement
         $echeance = Abonnement::dateEnClair($abonnement['echeance'], $this->horloge->now());
         (new Courriel(
             "Votre facture $nom",
-            "Votre abonnement $nom est ouvert.",
+            (bool) $abonnement['dictee_avant_paiement'] ? "Votre abonnement $nom est ouvert." : "Votre facture $nom",
             (bool) $abonnement['dictee_avant_paiement']
                 ? 'Vous pouvez dicter dès maintenant' . self::NB . ': ' . Abonnement::offres($abonnement['formule']) . " offres par mois. La QR-facture de $montant est jointe, à payer d'ici le $echeance."
                 : strtr(self::FACTURE_SANS_DICTEE, ['{montant}' => $montant, '{echeance}' => $echeance]),

@@ -171,6 +171,30 @@ final class AbonnementTest extends TestCase
     }
 
     /**
+     * Annuler sans avoir rien dicté (changer d'avis entre le mois et l'année) ne retire pas la dictée avant paiement :
+     * seul un abonnement resté sans paiement après avoir servi, ou arrivé à son terme, la retire.
+     */
+    public function testAnnulerSansAvoirDicteGardeLaDicteeAvantPaiement(): void
+    {
+        $n = $this->connecte();
+        $this->demander($n);
+        $premier = (int) $this->abonnementDe($this->jeu->a)['id'];
+        $n->get('/abonnement');
+        self::assertSame(303, $n->post("/abonnement/$premier/annuler", [])->getStatusCode());
+        foreach ($this->dossiers->courriels() as $f) {
+            unlink($f);
+        }
+
+        $this->demander($n, 'an');
+        $n->c->apresReponse()->executer();
+        $droit = $n->c->droitDeDicter()->pour($this->jeu->a);
+        self::assertSame([true, 'actif'], [$droit['ouvert'], $droit['abonnement']['etat'] ?? null]);
+        $courriel = $this->courriels()['a@exemple.ch'];
+        self::assertStringContainsString('Votre abonnement Dicta Solo est ouvert.', $courriel);
+        self::assertStringContainsString('Vous pouvez dicter dès maintenant', $courriel);
+    }
+
+    /**
      * Revue du 6 décembre, correction 1 : la dictée avant paiement ne s'accorde qu'une fois. S'abonner, dicter ses 20
      * offres, annuler, redemander : la dictée reste fermée jusqu'au paiement ; l'écran de la facture et le ruban le
      * disent comme pour un retard ; le courriel de la facture ne promet plus la dictée. Payé, il dicte ses 20 offres.
@@ -212,6 +236,7 @@ final class AbonnementTest extends TestCase
         self::assertStringContainsString("Vous pourrez dicter une fois votre paiement reçu. La QR-facture de CHF 44 est jointe, à payer d'ici le 17 décembre.", $courriel);
         self::assertStringNotContainsString('dès maintenant', $courriel);
         self::assertStringStartsWith("Votre facture Dicta Solo\n", $courriel);
+        self::assertStringNotContainsString('est ouvert', $courriel, 'Un abonnement qui attend son paiement ne se dit pas ouvert.');
 
         BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'paye', paye_le = '2026-12-08 08:00:00' WHERE id = " . (int) $this->abonnementDe($this->jeu->a)['id']);
         $droit = $n->c->droitDeDicter()->pour($this->jeu->a);

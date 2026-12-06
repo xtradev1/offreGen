@@ -19,13 +19,17 @@ final class DepotAbonnements
 
     /**
      * 1 si l'abonnement de cette table (son alias dans la requête) peut ouvrir la dictée avant son paiement, 0 sinon
-     * (Compte\Abonnement::etat) : le compte n'a aucun abonnement antérieur resté sans paiement. Un abonnement antérieur
-     * sans paye_le est annulé ou arrivé à son terme : un seul abonnement court à la fois (ouvrir). Un abonnement payé puis
-     * annulé (remboursé) garde sa date de paiement, il ne compte pas.
+     * (Compte\Abonnement::etat) : le compte n'a aucun abonnement antérieur resté sans paiement après avoir servi. Un
+     * abonnement antérieur sans paye_le est annulé ou arrivé à son terme (un seul court à la fois, ouvrir) ; il compte
+     * s'il est allé à son terme, ou si une dictée a été reçue entre sa demande et son annulation. Annuler sans avoir
+     * rien dicté (changer d'avis entre le mois et l'année) ne retire donc rien. Un abonnement payé puis annulé
+     * (remboursé) garde sa date de paiement, il ne compte pas.
      */
     public static function dicteeAvantPaiement(string $alias): string
     {
-        return "NOT EXISTS (SELECT 1 FROM abonnement anterieur WHERE anterieur.artisan_id = $alias.artisan_id AND anterieur.id < $alias.id AND anterieur.paye_le IS NULL)";
+        return "NOT EXISTS (SELECT 1 FROM abonnement anterieur WHERE anterieur.artisan_id = $alias.artisan_id AND anterieur.id < $alias.id AND anterieur.paye_le IS NULL"
+            . " AND (anterieur.annule_le IS NULL OR EXISTS (SELECT 1 FROM enregistrement e WHERE e.artisan_id = anterieur.artisan_id"
+            . " AND e.statut <> '" . Statut::ECHEC . "' AND e.recu_le >= anterieur.demande_le AND e.recu_le <= anterieur.annule_le)))";
     }
 
     private static function colonnes(): string
