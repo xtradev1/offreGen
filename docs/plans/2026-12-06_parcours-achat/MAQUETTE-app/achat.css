@@ -1,0 +1,122 @@
+/* Ajouts du prototype du parcours d'achat (maquette du 5 décembre 2026) : ce que app.css n'a pas. Préfixe « mq- ». */
+a, [data-go] { cursor: pointer; }
+html { scrollbar-width: none; }
+body::-webkit-scrollbar { display: none; }
+.app > .snack { bottom: 96px; }
+
+/* Le ruban : jauge (version 2), alerte aux deux dernières offres, échéance (version 3) */
+.ruban-demo.mq-alerte { background: var(--warn-soft); color: var(--warn); }
+.ruban-demo.mq-urgent { background: var(--bad-soft); color: var(--bad); }
+.ruban-demo.mq-alerte .btn, .ruban-demo.mq-urgent .btn { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ruban-demo .btn.primary { border-color: var(--accent); }
+.mq-jauge { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: 1px; }
+.mq-jauge i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
+.mq-jauge i.on { background: currentColor; }
+
+/* Ce que le compte a chiffré (version 2), l'abonnement confirmé */
+.mq-valeur { display: grid; gap: 2px; margin: 6px 0 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.mq-valeur b { font: 700 20px/1.2 var(--titre); }
+.mq-valeur span { color: var(--muted); font-size: 15px; }
+.mq-valeur .btn { margin-top: 10px; min-height: 52px; font-weight: 600; }
+.mq-abonne { display: flex; gap: 10px; align-items: center; margin: 6px 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--ok-soft); color: var(--ok); font-size: 15px; }
+.mq-abonne svg { width: 22px; height: 22px; flex: none; }
+.mq-mention { margin: 10px 0 0; }
+
+/* Fenêtres du bas */
+.mq-feuille h2 { margin: 10px 0 6px; font: 700 20px/1.25 var(--titre); }
+.mq-feuille p { margin: 0 0 10px; font-size: 16px; }
+.mq-feuille .mq-sous { color: var(--muted); font-size: 14px; }
+.mq-liens { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 6px; margin: 0; }
+.fin-gratuite .mq-garantie, .mq-garantie { margin: 0 0 4px; font-size: 14px; color: var(--muted); text-align: center; }
+
+/* Mois ou année */
+.mq-rythme { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.mq-choix { font: inherit; text-align: left; display: grid; gap: 2px; align-content: start; padding: 10px 12px; min-height: 84px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.mq-choix.on { border-color: var(--accent); background: var(--accent-soft); }
+.mq-choix b { font-size: 14px; }
+.mq-choix span { font-size: 16px; font-weight: 650; }
+.mq-choix small { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.mq-bascule { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 4px 0 2px; border-radius: 12px; background: var(--chip); }
+.mq-bascule button { font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
+.mq-bascule button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+.formule .btn.primary { margin: 6px 0 4px; min-height: 52px; font-weight: 600; }
+
+/* Écrans pleins : avant la dictée (version 3), dernière offre (version 2), mur (version 3) */
+.mq-plein { min-height: 100%; box-sizing: border-box; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; padding: 18px 16px 16px; background: var(--surface); }
+.mq-plein .logo { display: block; height: 30px; width: auto; margin: 0 0 22px; }
+.mq-plein h2 { margin: 0 0 8px; font: 700 24px/1.2 var(--titre); }
+.mq-plein p { margin: 0 0 10px; font-size: 16px; }
+.mq-plein .mq-chiffre { padding: 12px; border-radius: 12px; background: var(--accent-soft); font-weight: 600; }
+.mq-plein .alerte { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.mq-plein .mq-bas { margin-top: auto; padding-top: 12px; }
+.mq-formule { display: grid; gap: 2px; margin: 0 0 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.mq-formule b { font: 700 18px var(--titre); }
+.mq-formule span { font-size: 16px; font-weight: 600; }
+.mq-formule small { font-size: 14px; font-weight: 400; color: var(--muted); }
+
+/* Le micro fermé (versions 2 et 3) */
+.tabs .micro-central.mq-verrou > span { background: var(--muted); }
+.mq-bulle { box-shadow: 0 4px 12px rgba(0, 0, 0, .25); position: absolute; left: 50%; top: -62px; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 12.5px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--ink); color: var(--surface); }
+
+/* La page de paiement, hors de Dicta (simulée) */
+.mq-px { min-height: 100%; box-sizing: border-box; padding: 0 0 24px; background: #F3F4F6; color: #111827; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.mq-px-tete { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #E5E7EB; font-size: 14px; font-weight: 600; }
+.mq-px-tete small { font-weight: 500; color: #6B7280; }
+.mq-px-carte { margin: 16px; padding: 18px 16px; background: #fff; border: 1px solid #E5E7EB; border-radius: 10px; }
+.mq-px-carte h2 { margin: 2px 0; font-size: 20px; }
+.mq-px-carte p { margin: 0 0 8px; font-size: 15px; color: #4B5563; }
+.mq-px-prix { display: flex; align-items: baseline; gap: 8px; margin: 12px 0 16px; padding: 12px 0; border-top: 1px solid #E5E7EB; border-bottom: 1px solid #E5E7EB; font-size: 26px; font-weight: 700; color: #111827; }
+.mq-px-prix small { font-size: 14px; font-weight: 500; color: #6B7280; }
+.mq-px button { display: block; width: 100%; min-height: 52px; margin: 8px 0; border-radius: 8px; border: 1px solid #D1D5DB; background: #fff; color: #111827; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.mq-px button.mq-px-payer { background: #111827; border-color: #111827; color: #fff; }
+.mq-px-champ { height: 48px; margin: 8px 0; padding: 0 12px; display: flex; align-items: center; border: 1px solid #D1D5DB; border-radius: 8px; background: #F9FAFB; color: #9CA3AF; font-size: 15px; }
+.mq-px-twint { margin: 4px 0 12px; padding: 14px; border-radius: 8px; background: #F3F4F6; font-size: 15px; color: #111827; }
+.mq-px-twint b { display: block; font-size: 17px; }
+.mq-px-retour { display: block; margin: 14px 0 0; text-align: center; font-size: 14px; color: #4B5563; text-decoration: underline; }
+
+/* L'administration : la liste « Offres gratuites faites » */
+.plus-ligne.mq-appel { flex-wrap: wrap; align-items: flex-start; }
+.plus-ligne.mq-appel > svg { margin-top: 4px; flex: none; }
+.plus-ligne.mq-appel > span { flex: 1; min-width: 0; }
+.mq-appel-gestes { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mq-appel-gestes .btn { min-height: 48px; }
+.mq-appel-gestes .btn.primary { flex: 1; font-variant-numeric: tabular-nums; }
+.mq-appel-gestes .btn.primary svg { width: 18px; height: 18px; }
+.mq-appel-gestes .mq-sans-tel { flex: 1 1 100%; overflow-wrap: anywhere; }
+
+/* Ce qui n'existe pas aujourd'hui */
+.mq-absent { min-height: 100%; box-sizing: border-box; display: grid; align-content: center; gap: 12px; padding: 28px 22px; text-align: center; background: repeating-linear-gradient(45deg, #ECECEC 0 12px, #F6F6F6 12px 24px); color: #2B2B2B; }
+.mq-absent b { font: 700 21px/1.25 var(--titre); }
+.mq-absent p { margin: 0; font-size: 15px; }
+.mq-absent .btn { justify-self: center; }
+
+/* Le pied du PDF, agrandi (version 3) */
+.mq-loupe { margin: 0 auto 12px; max-width: 984px; padding: 10px 12px; border-radius: 10px; background: #fff; color: #111; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.mq-loupe small { display: block; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #555; }
+.mq-loupe p { margin: 2px 0 0; font-size: 14px; }
+.mq-papier .mq-filigrane { margin-top: 2cqw; padding: .8cqw; text-align: center; font-size: 1.5cqw; color: #333; outline: .5cqw solid #C4552D; outline-offset: .3cqw; }
+
+/* Le document, dessiné en HTML (le vrai est un PDF) : repris du prototype de l audit du 5 décembre. */
+.mq-papier { container-type: inline-size; background: #fff; color: #111; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); margin: 0 auto 12px; max-width: 984px; font-family: "Inter", sans-serif; }
+.mq-papier > div { padding: 7cqw 8cqw 6cqw; font-size: 1.45cqw; line-height: 1.5; min-height: 120cqw; display: flex; flex-direction: column; }
+.mq-papier .tete { display: flex; justify-content: space-between; border-bottom: .3cqw solid #1D4E89; padding-bottom: 3.5cqw; }
+.mq-papier .tete b { font: 700 2.4cqw "Archivo", sans-serif; }
+.mq-papier .tete span { text-align: right; font-size: 1.25cqw; color: #333; }
+.mq-papier .tete span b { font: 700 1.4cqw "Inter", sans-serif; display: block; color: #111; }
+.mq-papier .dest { margin: 5cqw 0 2cqw 57%; font-size: 1.6cqw; }
+.mq-papier h3 { margin: 0; color: #1D4E89; font: 600 2.7cqw "Inter", sans-serif; }
+.mq-papier .objet { font-weight: 700; margin: .6cqw 0 1.6cqw; font-size: 1.6cqw; }
+.mq-papier .rev { color: #1D4E89; font-weight: 600; margin: 0 0 1.4cqw; }
+.mq-papier .infos { display: grid; grid-template-columns: 1fr 1.5fr 1.3fr; border-top: .1cqw solid #ccc; border-bottom: .1cqw solid #ccc; padding: 1.2cqw 0; }
+.mq-papier .infos small { display: block; font-size: 1.05cqw; letter-spacing: .08em; text-transform: uppercase; color: #444; }
+.mq-papier table { width: 100%; border-collapse: collapse; margin-top: 2.4cqw; font-variant-numeric: tabular-nums; }
+.mq-papier th { font-size: 1.1cqw; letter-spacing: .06em; text-transform: uppercase; color: #1D4E89; text-align: right; padding: .8cqw; border-bottom: .2cqw solid #1D4E89; }
+.mq-papier th:first-child, .mq-papier td:first-child { text-align: left; }
+.mq-papier td { text-align: right; padding: .8cqw; border-bottom: .1cqw solid #ddd; }
+.mq-papier tr.cat td { font-weight: 700; border-bottom: 0; padding-top: 1.6cqw; }
+.mq-papier .tot { margin: 1.6cqw 0 0 55%; }
+.mq-papier .tot div { display: flex; justify-content: space-between; padding: .5cqw .8cqw; }
+.mq-papier .tot .grand { font-weight: 700; font-size: 1.7cqw; border-top: .2cqw solid #1D4E89; margin-top: .4cqw; padding-top: 1cqw; }
+.mq-papier .cond { margin-top: 3cqw; font-size: 1.25cqw; color: #333; }
+.mq-papier .cond small { display: block; font-size: 1.05cqw; letter-spacing: .08em; text-transform: uppercase; color: #444; }
+.mq-papier .pied { margin-top: auto; padding-top: 3cqw; font-size: 1.1cqw; color: #555; display: flex; justify-content: space-between; border-top: .1cqw solid #ddd; }
