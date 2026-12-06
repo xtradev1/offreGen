@@ -1794,14 +1794,15 @@ function fichesEnFenetre() {
     fetch(form.action, { method: 'POST', body: donnees, credentials: 'same-origin' })
       .then((r) => r.text().then((html) => {
         if (r.ok && r.redirected) aChange = true;
-        if (r.ok && r.redirected && new URL(r.url).pathname === ici) {
-          fermer();
-          return rafraichir(html, avant, modifie);
-        }
-        // Une fiche qui mène ailleurs une fois envoyée (la facture créée, son PDF) : on y va.
+        // Une fiche qui mène ailleurs une fois envoyée (la facture créée, son PDF) : on y va. Avant la liste derrière : la
+        // demande d'abonnement faite depuis l'écran « Abonnement » y revient, et cet écran entier change (parcours d'achat).
         if (r.ok && r.redirected && form.hasAttribute('data-sortir')) {
           window.location.assign(r.url);
           return null;
+        }
+        if (r.ok && r.redirected && new URL(r.url).pathname === ici) {
+          fermer();
+          return rafraichir(html, avant, modifie);
         }
         // Champ refusé (422) ou page de confirmation : elle remplace la fiche.
         if (!afficher(html)) throw new Error('réponse sans contenu');
@@ -1822,6 +1823,16 @@ function fichesEnFenetre() {
         }
       });
   });
+}
+
+// Les fenêtres que le serveur ouvre sur une offre (dernière offre gratuite, rappel après la 3e et la 4e : parcours
+// d'achat, lot 5) : « S'abonner » ouvre la fenêtre d'abonnement dans la feuille de l'écran (fichesEnFenetre). Celle du
+// serveur s'efface d'abord, sinon elle resterait par-dessus. Écouté avant fichesEnFenetre, à la capture.
+function fenetresDuServeurVersLAbonnement() {
+  document.addEventListener('click', (e) => {
+    const lien = e.target.closest && e.target.closest('[data-fin-gratuite] a[data-en-feuille], [data-rappel-achat] a[data-en-feuille]');
+    if (lien && document.querySelector('[data-feuille-page]')) lien.closest('.feuille-fond').hidden = true;
+  }, true);
 }
 
 // Liste des offres : balayer une offre vers la gauche montre Archiver et Supprimer (choix de Xavier du
@@ -3150,6 +3161,7 @@ const brancher = () => {
   nouvelleOffre();
   preparation();
   balayage();
+  fenetresDuServeurVersLAbonnement();
   fichesEnFenetre();
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();

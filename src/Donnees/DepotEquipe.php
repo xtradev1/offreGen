@@ -450,6 +450,18 @@ final class DepotEquipe
     }
 
     /**
+     * La fenêtre « Offre prête » après la 3e et la 4e offre gratuite (parcours d'achat, SPEC C3) se montre une fois par
+     * offre : vrai si ce rang n'a pas encore été montré (ni un rang plus loin), deux onglets ouverts en même temps compris.
+     */
+    public function noterRappelOffreVu(int $id, int $rang): bool
+    {
+        return $this->base->ecrire(
+            'UPDATE artisan SET rappel_offre_vu = :r WHERE id = :id AND rappel_offre_vu < :r2',
+            ['r' => $rang, 'id' => $id, 'r2' => $rang],
+        ) === 1;
+    }
+
+    /**
      * Qui signe les courriels d'une démo (c : le membre qui l'a créée). Le prénom qu'il a choisi ; à défaut, le premier
      * mot du nom de son compte (V3 de Xavier, 2026-11-24 : « écrit juste le prénom »).
      */

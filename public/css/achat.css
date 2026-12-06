@@ -1,0 +1,73 @@
+/* Le parcours d'achat d'un compte gratuit (chantier 2026-12-06_parcours-achat, lot 5). Balisage et aspect de la
+   maquette validée (MAQUETTE-app/achat.css, version retm), sans le préfixe « mq- ». Quelques noms changent parce que
+   app.css les porte déjà (.alerte, .feuille, .choix) : ruban-alerte, feuille-achat, choix-rythme ; la jauge devient
+   jauge-offres (admin.css a sa .jauge). Couleurs : les variables de app.css, thème clair et sombre. Tailles de toucher
+   (CODING_RULES) : 64 px l'action principale, 56 px les autres boutons, 48 px toute autre cible. */
+
+/* Le ruban : jauge, alerte aux deux dernières offres. Sans le filet de couleur à gauche du ruban d'une démo : une
+   bordure de couleur est entière ou n'est pas (règle de Xavier). */
+.ruban-demo.ruban-gratuit { box-shadow: none; }
+.ruban-demo.ruban-gratuit .btn { min-height: 56px; }
+.ruban-demo.ruban-alerte { background: var(--warn-soft); color: var(--warn); }
+.ruban-demo.ruban-alerte .btn { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ruban-demo .btn.primary { border-color: var(--accent); }
+.jauge-offres { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: 1px; }
+.jauge-offres i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
+.jauge-offres i.on { background: currentColor; }
+
+/* Ce que le compte a chiffré, en haut de « Mes offres ». */
+.valeur { display: grid; gap: 2px; margin: 6px 0 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.valeur b { font: 700 20px/1.2 var(--titre); }
+.valeur span { color: var(--muted); font-size: 15px; }
+.valeur .btn { margin-top: 10px; min-height: 56px; font-weight: 600; }
+
+/* Le guide de l'artisan (guide.css, au-dessus de tout) laisse la place à la fenêtre d'abonnement ouverte en feuille : sa
+   bulle couvrait « S'abonner » et prenait le toucher (vu au navigateur, 390 px). Il revient quand la feuille se ferme. */
+body:has([data-feuille-page].ouvert .achat) :is(.guide-anneau, .guide-bulle, .guide-pastille) { display: none; }
+
+/* L'action principale d'une fenêtre ou d'un écran du parcours. */
+.btn.principal { min-height: 64px; font-size: 17px; font-weight: 600; }
+
+/* Fenêtres du bas : après l'offre, dernière offre gratuite, fenêtre d'abonnement. */
+.feuille-achat h2 { margin: 10px 0 6px; font: 700 20px/1.25 var(--titre); }
+.feuille-achat p { margin: 0 0 10px; font-size: 16px; }
+.achat .sous { margin: 0 0 4px; color: var(--muted); font-size: 14px; }
+.liens { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 6px; margin: 0; }
+.garantie { margin: 0 0 4px; font-size: 14px; color: var(--muted); text-align: center; }
+.fin-gratuite .garantie { margin: 0 0 4px; font-size: 14px; }
+
+/* Au mois ou à l'année : deux cartes (liens), la choisie encadrée. */
+.achat .rythme { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.choix-rythme { display: grid; gap: 2px; align-content: start; padding: 10px 12px; min-height: 84px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.choix-rythme[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.choix-rythme b { font-size: 14px; }
+.choix-rythme span { font-size: 16px; font-weight: 650; }
+.choix-rythme small { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.choix-rythme:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.achat .muted.centre { margin: 4px 0 8px; }
+
+/* La bascule de la page des formules. */
+.bascule { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 4px 0 2px; border-radius: 12px; background: var(--chip); }
+.bascule a { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 9px; color: var(--muted); font-size: 15px; font-weight: 600; text-decoration: none; }
+.bascule a[aria-current="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 15%, transparent); }
+.bascule a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.formule .btn.primary { margin: 6px 0 4px; min-height: 56px; font-weight: 600; }
+.formule .btn { min-height: 56px; }
+
+/* Le micro au cadenas, sa bulle au-dessus (téléphone et tablette ; sur PC, le libellé du bouton dit la même chose). */
+@media not all and (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .tabs .micro-central.verrou > span { background: var(--muted); color: var(--surface); }
+}
+.bulle { position: absolute; left: 50%; top: -62px; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 12.5px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--ink); color: var(--surface); box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 25%, transparent); pointer-events: none; }
+
+/* L'écran de la facture et la rubrique « Abonnement ». */
+.abonne { display: flex; gap: 10px; align-items: center; margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--ok-soft); color: var(--ok); font-size: 15px; }
+.abonne svg { width: 22px; height: 22px; flex: none; }
+.achat h2 { margin: 0 0 6px; font: 700 20px/1.25 var(--titre); }
+.etat-abonnement { display: grid; gap: 4px; margin: 12px 0; }
+.etat-abonnement span { color: var(--muted); font-size: 15px; }
+.titre-qr { margin: 18px 0 8px; font-size: 16px; }
+.qr-ecran { overflow-x: auto; margin: 0 0 8px; }
+.annuler-abonnement { margin: 4px 0 8px; }
+.annuler-abonnement summary { list-style: none; }
+.annuler-abonnement summary::-webkit-details-marker { display: none; }

@@ -2,10 +2,10 @@
 {% set sans_ruban = true %}
 
 {# Les formules (chantier onboarding, lot 13, R7 ; G-5 et H-1 de Xavier, 2026-11-28). Ouverte par le ruban d'un compte
-   gratuit, et par le micro quand ses offres sont utilisées : le titre dit alors ce qui s'est passé. Les boutons
-   « Choisir Solo » et « Choisir Équipe » (textes cg.d.solo.bouton, cg.d.equipe.bouton) attendent le paiement (tâche
-   Origin 469) : aucune route de paiement n'existe, ils ne sont pas rendus. La phrase des 50 premiers et les « au lieu
-   de » s'éteignent avec le prix de lancement (FormulesControleur::PRIX_DE_LANCEMENT).
+   gratuit, et par le micro quand ses offres sont utilisées : le titre dit alors ce qui s'est passé. « Choisir Solo »
+   ouvre la fenêtre d'abonnement (parcours d'achat, lot 5) ; Équipe reste sur appel (cg.d.equipe.bouton n'est pas
+   rendu). La phrase des 50 premiers et les « au lieu de » s'éteignent avec le prix de lancement
+   (FormulesControleur::PRIX_DE_LANCEMENT).
    Lot 13 b, R14 (Q-4 de Xavier, 2026-11-30 : « ils ont l'impression d'acheter quelque chose ») : chaque carte liste ce
    qu'elle contient, les cinq points communs compris, et Sur mesure s'ajoute aux deux formules. #}
 {% block titre %}{{ texte('cg.d.titre') }} · {{ nom_application }}{% endblock %}
@@ -26,17 +26,29 @@
     <h2 class="formules-titre">{{ offres == 1 ? texte('cg.d.titre.fin.un') : texte('cg.d.titre.fin', {offres: offres}) }}</h2>
     <p>{{ offres == 1 ? texte('cg.d.texte.fin.un') : texte('cg.d.texte.fin') }}</p>
   {% endif %}
+  {# Le parcours d'achat (SPEC C7 ; maquette, écran des formules de la version retm) : un compte gratuit choisit le
+     rythme (liens ?rythme=, sans JavaScript), puis « Choisir Solo » ouvre la fenêtre d'abonnement à ce rythme. Équipe et
+     Sur mesure restent sur appel. #}
+  {% if achat %}
+    <nav class="bascule" aria-label="Rythme de paiement"><a href="/formules?rythme=mois"{% if rythme == 'mois' %} aria-current="true"{% endif %}>{{ texte('ab.formules.mois') }}</a><a href="/formules?rythme=an"{% if rythme == 'an' %} aria-current="true"{% endif %}>{{ texte('ab.formules.an') }}</a></nav>
+  {% endif %}
   <div class="formules">
     {% for f in formules %}
       <section class="card formule" aria-labelledby="formule-{{ f.cle }}">
         <h3 id="formule-{{ f.cle }}">{{ texte('cg.d.' ~ f.cle ~ '.nom') }}</h3>
         <p class="muted">{{ texte('cg.d.' ~ f.cle ~ '.pour') }}</p>
-        <p class="formule-prix"><b>{{ texte('cg.d.prix', {prix: lancement ? f.lancement : f.plein}) }}</b>{% if lancement %} <span class="muted">{{ texte('cg.d.avant', {plein: f.plein}) }}</span>{% endif %}</p>
+        {% if rythme == 'an' %}
+          <p class="formule-prix"><b>{{ texte('cg.d.prix', {prix: f.an}) }}</b> <span class="muted">{{ texte('ab.formules.annuel', {total: f.total}) }}</span></p>
+        {% else %}
+          <p class="formule-prix"><b>{{ texte('cg.d.prix', {prix: lancement ? f.lancement : f.plein}) }}</b>{% if lancement %} <span class="muted">{{ texte('cg.d.avant', {plein: f.plein}) }}</span>{% endif %}</p>
+        {% endif %}
         <p class="formule-quota">{{ texte('cg.d.' ~ f.cle ~ '.offres') }}</p>
+        {% if achat and f.cle == 'solo' %}<a class="btn primary" href="/abonnement/nouveau?rythme={{ rythme }}" data-en-feuille>{{ texte('cg.d.solo.bouton') }}</a>{% endif %}
         <ul class="formule-inclus">
           <li>{{ texte('cg.d.' ~ f.cle ~ '.comptes') }}</li>
           {{ _self.inclus() }}
         </ul>
+        {% if achat and f.cle != 'solo' %}<a class="btn" href="/demander-un-appel">{{ texte('cg.d.mesure.bouton') }}</a>{% endif %}
       </section>
     {% endfor %}
     <section class="card formule" aria-labelledby="formule-mesure">
@@ -51,12 +63,18 @@
       <a class="btn" href="/demander-un-appel">{{ texte('cg.d.mesure.bouton') }}</a>
     </section>
   </div>
+  {% if achat %}<p class="muted">{{ texte('ab.formules.garantie') }}</p>{% endif %}
   <p class="muted">{% if lancement %}{{ texte('cg.d.lancement') }} {% endif %}{{ texte('cg.d.engagement') }}</p>
 {% endblock %}
 
+{# Un compte gratuit choisit dans la page ; sa barre ne garde que le retour (maquette). #}
 {% block actions %}
   <div class="actionbar">
-    <a class="btn" href="/demander-un-appel">{{ texte('cg.d.appel') }}</a>
-    <a class="btn primary" href="/">{{ texte('cg.d.mesoffres') }}</a>
+    {% if achat %}
+      <a class="btn" href="/">{{ texte('cg.d.mesoffres') }}</a>
+    {% else %}
+      <a class="btn" href="/demander-un-appel">{{ texte('cg.d.appel') }}</a>
+      <a class="btn primary" href="/">{{ texte('cg.d.mesoffres') }}</a>
+    {% endif %}
   </div>
 {% endblock %}

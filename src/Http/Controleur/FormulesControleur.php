@@ -21,24 +21,34 @@ final class FormulesControleur
      */
     public const PRIX_DE_LANCEMENT = true;
 
-    /** Les formules, prix en francs par mois : celui du lancement, puis le prix plein. */
+    /**
+     * Les formules, prix en francs par mois : celui du lancement, puis le prix plein ; à l'année, le prix par mois et le
+     * total facturé (maquette du parcours d'achat, version retm ; Solo : Compte\Abonnement::FORMULES).
+     */
     public const FORMULES = [
-        ['cle' => 'solo', 'lancement' => 44, 'plein' => 55],
-        ['cle' => 'equipe', 'lancement' => 88, 'plein' => 110],
+        ['cle' => 'solo', 'lancement' => 44, 'plein' => 55, 'an' => 39, 'total' => 468],
+        ['cle' => 'equipe', 'lancement' => 88, 'plein' => 110, 'an' => 79, 'total' => 948],
     ];
 
     public function __construct(private readonly Conteneur $c)
     {
     }
 
+    /**
+     * Un compte gratuit pas abonné y choisit Solo (parcours d'achat, SPEC C7) : la bascule au mois ou à l'année
+     * (?rythme=), « Choisir Solo » qui ouvre la fenêtre d'abonnement, la garantie. Tout autre compte lit les prix.
+     */
     public function afficher(Request $requete): Response
     {
         $gratuit = $this->c->etatCompteGratuit($requete->attributes->getInt('_artisan'));
+        $rythme = $requete->query->getString('rythme') === 'an' ? 'an' : 'mois';
         $reponse = new Response($this->c->twig()->render('formules.html.twig', [
             'epuise' => $gratuit !== null && $gratuit['epuise'],
             'offres' => $gratuit['offres'] ?? 0,
             'formules' => self::FORMULES,
             'lancement' => self::PRIX_DE_LANCEMENT,
+            'achat' => $gratuit !== null,
+            'rythme' => $gratuit !== null ? $rythme : 'mois',
         ]));
         $reponse->headers->set('Cache-Control', 'no-store');
         return $reponse;

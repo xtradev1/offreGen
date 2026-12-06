@@ -128,6 +128,29 @@ final class DepotEnregistrements
         );
     }
 
+    /**
+     * Le rang d'une dictée parmi celles qui comptent dans le plafond (recus() : 3 pour la troisième), sa durée et le temps
+     * de sa préparation. Null pour un échec ou une dictée d'un autre compte.
+     *
+     * @return array{rang: int, duree_ms: int|null, recu_le: string, pret_le: string|null}|null
+     */
+    public function rangDe(int $id): ?array
+    {
+        $e = $this->base->un(
+            'SELECT id, duree_ms, recu_le, pret_le FROM enregistrement WHERE id = :id AND artisan_id = :a AND statut <> :echec',
+            ['id' => $id, 'a' => $this->portee->artisanId, 'echec' => Statut::ECHEC],
+        );
+        if ($e === null) {
+            return null;
+        }
+        $rang = (int) $this->base->valeur(
+            'SELECT COUNT(*) FROM enregistrement WHERE artisan_id = :a AND statut <> :echec AND (recu_le < :r1 OR (recu_le = :r2 AND id <= :id))',
+            ['a' => $this->portee->artisanId, 'echec' => Statut::ECHEC, 'r1' => $e['recu_le'], 'r2' => $e['recu_le'], 'id' => $id],
+        );
+        /** @var array{duree_ms: int|null, recu_le: string, pret_le: string|null} $e */
+        return ['rang' => $rang, 'duree_ms' => $e['duree_ms'], 'recu_le' => $e['recu_le'], 'pret_le' => $e['pret_le']];
+    }
+
     /** La durée des dictées reçues du compte, en millisecondes. Un échec ne compte pas, comme dans recus(). */
     public function dureeTotaleMs(): int
     {

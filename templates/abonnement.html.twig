@@ -1,53 +1,67 @@
 {% extends 'base.html.twig' %}
 {% set sans_ruban = true %}
 
-{# L'écran de la facture d'un abonnement (chantier 2026-12-06_parcours-achat, SPEC B4, B6, C8 ; textes relus du
-   6 décembre). abonnement : celui qui court (en attente, en retard ou payé), null sinon. qr : la SectionPaiement, ou null
-   avec sans_section, la raison de son absence. refus : la phrase du droit de dicter quand la dictée est fermée (retard, quota).
-   La section de paiement reprend _paiement.html.twig, à l'échelle de l'écran (.paper de document.css). L'habillage
-   de la maquette vient au lot 5. #}
+{# L'écran de la facture d'un abonnement et la rubrique « Abonnement » des réglages (chantier 2026-12-06_parcours-achat,
+   SPEC B4, B6, C8 ; textes relus du 6 décembre). abonnement : celui qui court (en attente, en retard ou payé), null
+   sinon. qr : la SectionPaiement, ou null avec sans_section, la raison de son absence. refus : la phrase du droit de
+   dicter quand la dictée est fermée (retard, quota). compteur : les offres de ce mois d'abonnement, quand il court.
+   La section de paiement reprend _paiement.html.twig, à l'échelle de l'écran (.paper de document.css). #}
+{% set onglet = 'reglages' %}
 {% block titre %}Abonnement · {{ nom_application }}{% endblock %}
+{# La rubrique « Abonnement » des réglages : au téléphone, cet écran n'a pas la barre d'onglets, la flèche y ramène. #}
+{% block retour %}<a class="back" href="/reglages">Réglages</a>{% endblock %}
 {% block entete %}Abonnement{% endblock %}
+{% block ecran_classe %} gris{% endblock %}
 {% block entete_html %}{% if abonnement %}<link rel="stylesheet" href="{{ fichier('/css/document.css') }}">{% endif %}{% endblock %}
 
 {% block contenu %}
+  <div class="achat">
   {% if abonnement is null %}
-    {% if epuise %}<p>Vous avez utilisé vos 5 offres gratuites.</p>{% endif %}
-    <a class="btn primary large" href="/abonnement/nouveau" data-en-feuille>S'abonner</a>
-  {% elseif abonnement.statut == 'paye' %}
-    <p>Vous êtes abonné à Dicta Solo. 20 offres par mois.</p>
-    {% if refus %}<p class="alerte warn" role="status">{{ refus }}</p>{% endif %}
-    <a class="btn" href="/abonnement/{{ abonnement.id }}/facture.pdf">Télécharger la facture (PDF)</a>
+    {% if epuise %}<p>Vous avez utilisé vos {{ offres }} offres gratuites.</p>{% endif %}
+    <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S'abonner</a>
   {% else %}
-    {% if etat == 'actif' %}
+    {% if abonnement.statut == 'paye' %}
+      <p class="abonne" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Vous êtes abonné à Dicta Solo. 20 offres par mois.</span></p>
+    {% elseif etat == 'actif' %}
       <h2>Votre abonnement est ouvert</h2>
       <p>Vous pouvez dicter dès maintenant&nbsp;: 20 offres par mois.</p>
     {% endif %}
     {% if refus %}<p class="alerte warn" role="status">{{ refus }}</p>{% endif %}
-    <p><b>Votre QR-facture, à payer d'ici le {{ echeance }}</b></p>
-    {% if qr %}
-      <div class="paper">{% include '_paiement.html.twig' with {qr: qr, pdf: false, qr_place: null} %}</div>
-    {% else %}
-      <p class="alerte bad" role="alert">{{ sans_section }}</p>
+    <div class="card etat-abonnement">
+      <b>Dicta Solo, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}, jusqu'au {{ abonnement.fin|jour_en_clair }}</b>
+      {% if compteur %}<span>{{ compteur.dictees }} offre{{ compteur.dictees > 1 ? 's' : '' }} dictée{{ compteur.dictees > 1 ? 's' : '' }} sur {{ compteur.quota }} jusqu'au {{ compteur.jusqu }}</span>{% endif %}
+      <span>Facture du {{ demande }}&nbsp;: {% if abonnement.statut == 'paye' %}payée{% else %}à payer d'ici le {{ echeance }}{% endif %}</span>
+    </div>
+    {% if abonnement.statut != 'paye' %}
+      <h3 class="titre-qr">Votre QR-facture, à payer d'ici le {{ echeance }}</h3>
+      {% if qr %}
+        <div class="qr-ecran"><div class="paper">{% include '_paiement.html.twig' with {qr: qr, pdf: false, qr_place: null} %}</div></div>
+      {% else %}
+        <p class="alerte bad" role="alert">{{ sans_section }}</p>
+      {% endif %}
+      <p class="muted">Le paiement par carte et par TWINT arrive très prochainement. En attendant, réglez cette facture depuis votre banque en ligne.</p>
     {% endif %}
-    <p class="muted">Le paiement par carte et par TWINT arrive très prochainement. En attendant, réglez cette facture depuis votre banque en ligne.</p>
-    <a class="btn" href="/abonnement/{{ abonnement.id }}/facture.pdf">Télécharger la facture (PDF)</a>
-    <p class="muted">La facture est aussi partie à votre adresse, {{ courriel }}.</p>
-    <details>
-      <summary class="lien">Annuler cet abonnement</summary>
-      <p><b>Annuler votre abonnement&nbsp;?</b></p>
-      <p>La facture est annulée et la dictée se referme. Vos offres restent dans votre compte.</p>
-      <form method="post" action="/abonnement/{{ abonnement.id }}/annuler">
-        <input type="hidden" name="_csrf" value="{{ csrf() }}">
-        <button class="btn" type="submit">Annuler l'abonnement</button>
-      </form>
-      <a class="btn primary" href="/abonnement">Le garder</a>
-    </details>
+    <a class="btn large" href="/abonnement/{{ abonnement.id }}/facture.pdf">Télécharger la facture (PDF)</a>
+    {% if abonnement.statut != 'paye' %}
+      <p class="muted">La facture est aussi partie à votre adresse, {{ courriel }}.</p>
+      <details class="annuler-abonnement">
+        <summary class="lien">Annuler cet abonnement</summary>
+        <p><b>Annuler votre abonnement&nbsp;?</b></p>
+        <p>La facture est annulée et la dictée se referme. Vos offres restent dans votre compte.</p>
+        <form method="post" action="/abonnement/{{ abonnement.id }}/annuler">
+          <input type="hidden" name="_csrf" value="{{ csrf() }}">
+          <button class="btn large" type="submit">Annuler l'abonnement</button>
+        </form>
+        <a class="btn primary large" href="/abonnement">Le garder</a>
+      </details>
+    {% endif %}
+    <p class="muted">Pour demander un remboursement, écrivez-moi&nbsp;: <a href="mailto:{{ adresse }}">{{ adresse }}</a>.</p>
   {% endif %}
+  </div>
 {% endblock %}
 
 {% block actions %}
   {% if abonnement and not refus %}
-    <div class="actionbar"><button class="btn primary" type="button" data-enregistrer>Dicter une offre</button></div>
+    <div class="actionbar"><button class="btn primary grand" type="button" data-enregistrer>Dicter une offre</button></div>
   {% endif %}
 {% endblock %}

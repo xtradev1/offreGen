@@ -6,6 +6,7 @@ namespace OffreGen\Http\Controleur;
 
 use OffreGen\Compte\Abonnement;
 use OffreGen\Compte\CompteGratuit;
+use OffreGen\Donnees\Dates;
 use OffreGen\Donnees\Portee;
 use OffreGen\Facture\SectionPaiement;
 use OffreGen\Http\Conflit;
@@ -88,13 +89,26 @@ final class AbonnementControleur
         $abonnement = $this->enCours($id);
         if ($abonnement === null) {
             $gratuit = $this->c->etatCompteGratuit($id);
-            return $this->page('abonnement.html.twig', ['abonnement' => null, 'epuise' => $gratuit !== null && $gratuit['epuise']]);
+            return $this->page('abonnement.html.twig', ['abonnement' => null, 'epuise' => $gratuit !== null && $gratuit['epuise'], 'offres' => $gratuit['offres'] ?? 0]);
         }
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
         $droit = $this->c->droitDeDicter()->pour($id);
+        $etat = Abonnement::etat($abonnement, $maintenant);
         $section = $this->c->factureAbonnement()->sectionPaiement($abonnement, $this->c->reglages($portee)->lire());
+        // Le compteur de la rubrique (SPEC, lot du 6 décembre) : les offres dictées de ce mois d'abonnement, jusqu'à la
+        // veille du jour où il repart. Seulement quand l'abonnement court : en retard, la dictée est fermée.
+        $compteur = null;
+        if ($etat === 'actif') {
+            $quota = Abonnement::offres($abonnement['formule']);
+            $compteur = ['dictees' => $quota - ($droit['restantes'] ?? $quota), 'quota' => $quota,
+                'jusqu' => Abonnement::dateEnClair(Abonnement::fenetreDuMois($abonnement, $maintenant)['suivante']->modify('-1 day'))];
+        }
         return $this->page('abonnement.html.twig', [
             'abonnement' => $abonnement,
-            'etat' => Abonnement::etat($abonnement, \DateTimeImmutable::createFromInterface($this->c->horloge()->now())),
+            'etat' => $etat,
+            'compteur' => $compteur,
+            'demande' => Abonnement::dateEnClair(Dates::depuisBase($abonnement['demande_le'])),
+            'adresse' => $this->c->adresseDeContact(),
             'echeance' => Abonnement::dateEnClair($abonnement['echeance']),
             'qr' => $section instanceof SectionPaiement ? $section : null,
             'sans_section' => $section instanceof SectionPaiement ? null : $section,

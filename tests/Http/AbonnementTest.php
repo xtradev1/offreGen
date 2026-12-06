@@ -95,7 +95,9 @@ final class AbonnementTest extends TestCase
     {
         $n = $this->connecte();
         $page = self::lisible((string) $n->get('/abonnement/nouveau')->getContent());
-        foreach (['Dicta Solo', '20 offres par mois, 1 utilisateur.', 'CHF 44 par mois, au lieu de CHF 55, sans engagement', 'CHF 39 par mois, CHF 468 facturés annuellement',
+        // Les cartes de la maquette (lot 5) : le prix, puis sa ligne d'explication.
+        foreach (['Dicta Solo', '20 offres par mois, 1 utilisateur.', '<span>CHF 44 par mois</span><small>au lieu de CHF 55, sans engagement</small>',
+                     '<span>CHF 39 par mois</span><small>CHF 468 facturés annuellement</small>',
                      "S'abonner · CHF 44", "Vous recevez une QR-facture, à payer dans les 10 jours. Le paiement par carte et par TWINT arrive très prochainement.",
                      '30 jours satisfait ou remboursé. Au mois, sans engagement.', 'Équipe ou sur mesure', 'action="/abonnement"', 'name="rythme" value="mois"'] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);

@@ -62,6 +62,7 @@ final class OffreControleur
             // La ligne de recherche au bas du tableau, sur PC (maquette 25, E7).
             'catalogue' => LigneControleur::catalogue($this->c, $portee),
             'fin_gratuite' => $this->finGratuite($portee->artisanId),
+            'rappel_achat' => $this->rappelAchat($portee, $offre['enregistrement_id']),
             // La carte « Votre entreprise n'est pas sur vos offres » (lot 15, R23) ; rien au rendez-vous, dans une démo.
             'carte_entreprise' => ($this->c->artisans()->parId($portee->artisanId)['demo'] ?? 1) === 0 && self::envoiBloque($this->c, $requete),
         ]));
@@ -82,6 +83,34 @@ final class OffreControleur
         }
         $solo = FormulesControleur::FORMULES[0];
         return ['offres' => $etat['offres'], 'lancement' => FormulesControleur::PRIX_DE_LANCEMENT, 'prix' => $solo['lancement'], 'plein' => $solo['plein']];
+    }
+
+    /** Les offres gratuites après lesquelles la fenêtre « Offre prête » se montre (parcours d'achat, SPEC C3). */
+    private const RANGS_RAPPEL = [3, 4];
+
+    /**
+     * La fenêtre après la 3e et la 4e offre d'un compte gratuit (parcours d'achat, SPEC C3 ; maquette, écran « rappel ») :
+     * à la première ouverture de l'offre de ce rang, une fois (artisan.rappel_offre_vu), tant qu'il reste des offres
+     * gratuites. Les minutes sont la durée de la dictée ; sans durée connue, le temps de sa préparation.
+     *
+     * @return array{minutes: int, restantes: int}|null
+     */
+    private function rappelAchat(Portee $portee, ?int $enregistrementId): ?array
+    {
+        if ($enregistrementId === null) {
+            return null;
+        }
+        $etat = $this->c->etatCompteGratuit($portee->artisanId);
+        if ($etat === null || $etat['restantes'] === 0) {
+            return null;
+        }
+        $dictee = $this->c->enregistrements($portee)->rangDe($enregistrementId);
+        if ($dictee === null || !in_array($dictee['rang'], self::RANGS_RAPPEL, true) || !$this->c->depotEquipe()->noterRappelOffreVu($portee->artisanId, $dictee['rang'])) {
+            return null;
+        }
+        $ms = $dictee['duree_ms'] ?? ($dictee['pret_le'] === null ? 0
+            : max(0, (new \DateTimeImmutable($dictee['pret_le']))->getTimestamp() - (new \DateTimeImmutable($dictee['recu_le']))->getTimestamp()) * 1000);
+        return ['minutes' => max(1, (int) round($ms / 60000)), 'restantes' => $etat['restantes']];
     }
 
     /**

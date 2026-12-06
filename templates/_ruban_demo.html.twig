@@ -23,13 +23,25 @@
     <span><b>Mois gratuit</b> · {% if mois_compte.termine %}terminé{% elseif mois_compte.avant_fin > 1 %}{{ mois_compte.avant_fin }} jours restants{% elseif mois_compte.avant_fin == 1 %}se termine demain{% else %}dernier jour{% endif %}</span>
   </div>
 {% endif %}
-{# Le ruban du compte gratuit (chantier onboarding, lot 13, R6 ; G-4) : les offres restantes, puis utilisées, et les
-   formules. compte_gratuit() est null pour une démo, un mois gratuit, un compte sans plafond et l'équipe. #}
+{# Le ruban du compte gratuit (parcours d'achat, SPEC C1 ; maquette achat.js, version retm, styles de achat.css) : les
+   offres restantes et leur jauge, la couleur d'alerte à 2 et moins, « S'abonner » dans la fenêtre du bas. Facture en
+   retard ou abonnement terminé, la dictée fermée : le ruban le dit (motif de droit_de_dicter()). compte_gratuit() est
+   null pour une démo, un mois gratuit, un compte sans plafond, l'équipe, et un compte abonné. #}
 {% set gratuit_compte = compte_gratuit() %}
 {% if gratuit_compte and not (sans_ruban ?? false) %}
   <link rel="stylesheet" href="{{ fichier('/css/demo.css') }}">
-  <div class="ruban-demo" role="note">
-    <span>{% if gratuit_compte.epuise %}{{ gratuit_compte.offres == 1 ? texte('cg.c.utilisees.un') : texte('cg.c.utilisees', {offres: gratuit_compte.offres}) }}{% elseif gratuit_compte.restantes == 1 %}{{ texte('cg.c.reste1') }}{% else %}{{ texte('cg.c.reste', {n: gratuit_compte.restantes}) }}{% endif %}</span>
-    <a class="btn" href="/formules">{{ texte('cg.c.bouton') }}</a>
+  {% set droit_ruban = droit_de_dicter() %}
+  {% set alerte_ruban = gratuit_compte.restantes <= 2 %}
+  <div class="ruban-demo ruban-gratuit{% if alerte_ruban %} ruban-alerte{% endif %}" role="note">
+    {% if droit_ruban.motif == 'retard' %}
+      <span>{{ texte('ab.ruban.retard') }}</span>
+      <a class="btn" href="/abonnement">{{ texte('ab.ruban.retard.bouton') }}</a>
+    {% elseif droit_ruban.motif == 'termine' %}
+      <span>{{ texte('ab.ruban.termine', {fin: droit_ruban.abonnement.fin|jour_en_clair}) }}</span>
+      <a class="btn" href="/abonnement/nouveau" data-en-feuille>{{ texte('ab.ruban.termine.bouton') }}</a>
+    {% else %}
+      <span>{% if gratuit_compte.epuise %}{{ gratuit_compte.offres == 1 ? texte('ab.ruban.faites.un') : texte('ab.ruban.faites', {offres: gratuit_compte.offres}) }}{% else %}{{ gratuit_compte.restantes == 1 ? texte('ab.ruban.derniere') : texte('ab.ruban.reste', {n: gratuit_compte.restantes}) }}<span class="jauge-offres" aria-hidden="true">{% for i in 1..gratuit_compte.offres %}<i{% if i <= gratuit_compte.restantes %} class="on"{% endif %}></i>{% endfor %}</span>{% endif %}</span>
+      <a class="btn{% if not alerte_ruban %} primary{% endif %}" href="/abonnement/nouveau" data-en-feuille>{{ texte('ab.ruban.abonner') }}</a>
+    {% endif %}
   </div>
 {% endif %}

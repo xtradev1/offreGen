@@ -115,7 +115,7 @@ final class DroitDeDicterTest extends TestCase
         // Le micro de la barre dicte au lieu de mener aux formules, la feuille de dictée ne refuse plus.
         $page = (string) $n->get('/')->getContent();
         self::assertStringContainsString('<button class="micro-central"', $page);
-        self::assertStringNotContainsString('<a class="micro-central" href="/formules"', $page);
+        self::assertStringNotContainsString('micro-central verrou', $page);
         self::assertStringNotContainsString('data-epuise', $page);
     }
 
