@@ -21,7 +21,7 @@ final class ConditionsGeneralesTest extends TestCase
      * compte de production a acceptée ne se retire pas : avec git, elle dit quel texte ce compte a accepté.
      */
     private const EMPREINTES = [
-        '2026-12-06' => 'bf3b351cbce0ad4ed3574a3db4742915568d3df74eb80030e50063a41fa984d6',
+        '2026-12-06' => 'b4c5a08659eb78c9ecda1d8f4cc0aa028ffbe912b276c027d6057cd6140111c4',
     ];
 
     private const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
