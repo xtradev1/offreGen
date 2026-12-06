@@ -77,6 +77,10 @@ final class VersionsSuiviTest extends TestCase
         // Le suivi dit ce que le client a en main.
         $suivi = $this->page($this->offre . '/suivi');
         self::assertMatchesRegularExpression('#Votre client a l(?:\'|&\#039;)offre du \d\d\.\d\d\.\d{4}.*?Montant de cette offre&nbsp;: CHF[^<]*250\.00\. Vos modifications ne partent pas toutes seules#su', $suivi);
+        // Des modifications attendent : « Renvoyer l'offre » devient l'action principale, « Relancer le client » une rangée.
+        self::assertMatchesRegularExpression('#<div class="suivi-principale">\s*<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi[^>]*>.*?<button class="btn primary principal" type="submit"><svg[^>]*>.*?</svg><span>Renvoyer l(?:\'|&\#039;)offre</span></button>#s', $suivi);
+        self::assertStringContainsString('<a class="rangee" href="' . $this->offre . '/relancer" data-en-feuille>', $suivi);
+        self::assertStringContainsString('<span class="status jaune">Modifications à envoyer</span>', $suivi);
 
         // Le prix remis : la date de modification a avancé, le contenu est le même, l'offre redevient « Envoyée ».
         $this->prix(1850);
@@ -108,14 +112,14 @@ final class VersionsSuiviTest extends TestCase
         $suivi = $this->page($this->offre . '/suivi');
         self::assertMatchesRegularExpression('#PDF téléchargé le \d\d\.\d\d\.\d{4}, pas encore marquée envoyée\.#', $suivi);
         self::assertStringNotContainsString('Le suivi commence quand le PDF sort de Dicta', $suivi);
-        self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee">.*?<button class="btn grand primary" type="submit">Marquer comme envoyée</button></form>#s', $suivi);
+        self::assertMatchesRegularExpression('#<form class="suivi-principale" method="post" action="' . $this->offre . '/envoyee">.*?<button class="btn primary principal" type="submit"><svg[^>]*>.*?</svg><span>Marquer comme envoyée</span></button></form>#s', $suivi);
 
         $r = $this->a->post($this->offre . '/envoyee', ['retour' => 'suivi']);
         self::assertSame(303, $r->getStatusCode());
         self::assertSame($this->offre . '/suivi', $r->headers->get('Location'));
         $suivi = $this->page($this->offre . '/suivi');
         self::assertStringNotContainsString('Marquer comme envoyée', $suivi);
-        self::assertStringContainsString('class="status pret">Envoyée</span>', $suivi);
+        self::assertStringContainsString('class="status info">En attente de réponse</span>', $suivi);
         self::assertSame(1, (int) BaseDeTest::ligne('SELECT COUNT(*) AS n FROM offre_version')['n']);
     }
 

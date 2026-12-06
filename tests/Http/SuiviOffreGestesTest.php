@@ -109,7 +109,7 @@ final class SuiviOffreGestesTest extends TestCase
         self::assertStringContainsString('<main class="screen en-suivi"', $suivi);
         // Les lignes de l'offre y sont aussi : le changement d'onglet ne demande rien au serveur.
         self::assertStringContainsString('id="lignes"', $suivi);
-        self::assertStringContainsString('>Voir l\'offre</a>', $suivi);
+        self::assertStringContainsString('<span>Voir l\'offre envoyée</span>', $suivi);
     }
 
     /**
@@ -165,7 +165,10 @@ final class SuiviOffreGestesTest extends TestCase
     public function testLeCalendrierEtLesDeuxRelances(): void
     {
         $this->envoyer();
-        self::assertStringContainsString('Envoyée le 07.11.2026. Dicta vous la rappelle le 14.11.2026.', $this->page($this->offre . '/suivi'));
+        // Le suivi le dit avec les mots de Xavier (image du 2026-12-06).
+        $suivi = $this->page($this->offre . '/suivi');
+        self::assertStringContainsString('Offre envoyée le 7 nov. 2026', $suivi);
+        self::assertStringContainsString('<b>Prochain rappel le 14 novembre</b>', $suivi);
         $this->horloge->modify('+7 days');
         $suivi = $this->page($this->offre . '/suivi');
         self::assertStringContainsString('À relancer', $suivi);
@@ -249,7 +252,7 @@ final class SuiviOffreGestesTest extends TestCase
         self::assertStringContainsString('10.12.2026', $this->page($this->offre . '/document'));
         $this->envoyer();
         self::assertNull($this->enBase()['classee_le']);
-        self::assertStringContainsString('Envoyée le 10.11.2026.', $this->page($this->offre . '/suivi'));
+        self::assertStringContainsString('Offre envoyée le 10 nov. 2026', $this->page($this->offre . '/suivi'));
         self::assertSame(404, $this->a->post($this->offre . '/reactualiser', [])->getStatusCode());
     }
 
@@ -262,32 +265,123 @@ final class SuiviOffreGestesTest extends TestCase
         return substr($page, $debut, (int) strpos($page, '</section>', $debut) - $debut);
     }
 
-    /** @return list<string> le texte des boutons du panneau, dans l'ordre */
-    private static function boutons(string $panneau): array
+    /**
+     * Les gestes du panneau, dans l'ordre : boutons, liens et rangées, leur texte sans les icônes ; la ligne grise d'une
+     * rangée suit un « · ». Sans le contenu d'« Autres options » quand $fermees.
+     *
+     * @return list<string>
+     */
+    private static function gestes(string $panneau, bool $fermees = true): array
     {
-        preg_match_all('#class="btn grand[^"]*"[^>]*>([^<]+)</#', $panneau, $m);
-        return $m[1];
+        if ($fermees) {
+            $panneau = (string) preg_replace('#(<details[^>]*>\s*<summary.*?</summary>).*?</details>#s', '$1</details>', $panneau);
+        }
+        preg_match_all('#<(a|button|summary) class="(?:btn[^"]*|rangee)"[^>]*>(.*?)</\1>#s', $panneau, $m);
+        return array_map(static fn (string $h): string => trim((string) preg_replace('/\s+/', ' ', strip_tags(str_replace('<small>', ' · ', $h)))), $m[2]);
+    }
+
+    /** Le texte du panneau, balises ôtées, espaces réduits : pour lire l'ordre de l'écran. */
+    private static function texte(string $panneau): string
+    {
+        return trim((string) preg_replace('/[ \t\n]+/', ' ', strip_tags(str_replace('<', ' <', $panneau))));
+    }
+
+    /** @param list<string> $morceaux dans l'ordre où l'écran doit les montrer */
+    private static function assertDansLOrdre(array $morceaux, string $texte): void
+    {
+        $depuis = 0;
+        foreach ($morceaux as $m) {
+            $ou = mb_strpos($texte, $m, $depuis);
+            self::assertNotFalse($ou, "absent ou mal placé : $m\ndans : $texte");
+            $depuis = $ou + mb_strlen($m);
+        }
     }
 
     /**
-     * Des boutons de même taille, l'un sous l'autre (Xavier, 2026-12-01, S1 A et S3 B) : les liens « Classer sans
-     * réponse » et « Je ne l'ai pas envoyée » deviennent des boutons ; « Voir l'offre » ouvre le PDF (S2 B).
+     * L'image de Xavier (2026-12-06), offre envoyée qui attend sa réponse : l'étiquette, l'objet, le client et la date
+     * d'envoi, le montant ; la carte du rappel ; « Relancer le client » ; « Votre client a répondu ? » et ses deux
+     * boutons ; trois rangées, la dernière « Autres options ».
      */
-    public function testLesGestesDuSuiviSontTousDesBoutonsDeMemeTaille(): void
+    public function testLOffreQuiAttendSaReponseSuitLImageDeXavier(): void
+    {
+        $this->envoyer();
+        $o = BaseDeTest::ligne("SELECT o.titre, c.nom FROM offre o JOIN client c ON c.id = o.client_id WHERE o.id = {$this->id}");
+        $panneau = $this->panneau();
+        self::assertDansLOrdre([
+            'En attente de réponse', (string) $o['titre'], $o['nom'] . ' · Offre envoyée le 7 nov. 2026', 'CHF',
+            'Prochain rappel le 14 novembre', 'Dicta vous rappellera de relancer votre client.',
+            'Relancer le client',
+            "Votre client a répondu\u{00A0}?", 'Offre acceptée', 'Offre refusée',
+            'Voir l\'offre envoyée', 'Renvoyer l\'offre', 'Autres options', 'Versions, historique, classement',
+        ], self::texte($panneau));
+        self::assertStringContainsString('<span class="status info">En attente de réponse</span>', $panneau);
+        self::assertMatchesRegularExpression('#<h2 class="suivi-objet">[^<]+</h2>#', $panneau);
+        self::assertMatchesRegularExpression('#<p class="suivi-montant">CHF.[\d’]+\.\d\d</p>#u', $panneau);
+        self::assertStringContainsString('<a class="btn primary principal" href="' . $this->offre . '/relancer" data-en-feuille>', $panneau);
+        self::assertStringContainsString('<button class="btn accepter" type="submit">', $panneau);
+        self::assertStringContainsString('<a class="btn refuser" href="' . $this->offre . '/refus" data-en-feuille>', $panneau);
+        // Une icône par carte, bouton et rangée ; les rangées portent leur chevron.
+        self::assertSame(1, preg_match_all('#<div class="suivi-carte[^"]*">\s*<svg class="i"#', $panneau));
+        self::assertSame(3, preg_match_all('#class="btn (?:primary principal|accepter|refuser)"[^>]*>\s*<svg class="i"#', $panneau));
+        self::assertSame(3, preg_match_all('#class="rangee"[^>]*>\s*<svg class="i".*?<path d="m9 6 6 6-6 6"/></svg>\s*</(?:a|button|summary)>#s', $panneau));
+        // « Options avancées » devient « Autres options », fermées par défaut.
+        self::assertStringContainsString('<details class="suivi-avance" id="options-avancees">', $panneau);
+        self::assertStringNotContainsString('Options avancées', $panneau);
+    }
+
+    /**
+     * Aucun geste du lot ne disparaît (Xavier, 2026-12-06) : « Classer sans réponse » et « Je ne l'ai pas envoyée »
+     * passent dans « Autres options » ; « Voir l'offre » ouvre le PDF (S2 B).
+     */
+    public function testChaqueGesteDuSuiviResteAtteignable(): void
     {
         $this->envoyer();
         $panneau = $this->panneau();
-        self::assertSame(['Relancer', 'Acceptée', 'Refusée', 'Renvoyer l\'offre', 'Voir l\'offre', 'Classer sans réponse', 'Je ne l\'ai pas envoyée'], self::boutons($panneau));
+        self::assertSame(['Relancer le client', 'Offre acceptée', 'Offre refusée', 'Voir l\'offre envoyée', 'Renvoyer l\'offre', 'Autres options · Versions, historique, classement'], self::gestes($panneau));
+        self::assertSame(['Classer sans réponse', 'Je ne l\'ai pas envoyée'], array_slice(self::gestes($panneau, false), 6, 2));
         self::assertStringNotContainsString('class="lien"', $panneau);
         self::assertStringNotContainsString('Réactualiser', $panneau);
-        self::assertStringContainsString('<a class="btn grand" href="' . $this->offre . '/apercu?depuis=suivi">Voir l\'offre</a>', $panneau);
+        self::assertStringContainsString('<a class="rangee" href="' . $this->offre . '/apercu?depuis=suivi">', $panneau);
         // « Renvoyer l'offre » confie le PDF au partage du téléphone (suivi-offres.js), puis note le renvoi.
-        self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi data-pdf="' . $this->offre . '/pdf" data-fichier="Offre-\d+\.pdf" data-titre="[^"]+" data-apercu="' . $this->offre . '/apercu\?depuis=suivi">#', $panneau);
-        // Relancée : « Je ne l'ai pas envoyée » s'en va.
+        self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi data-pdf="' . $this->offre . '/pdf" data-fichier="Offre-\d+\.pdf" data-titre="[^"]+" data-apercu="' . $this->offre . '/apercu\?depuis=suivi">.*?<button class="rangee" type="submit">#s', $panneau);
+        // Relancée : « Je ne l'ai pas envoyée » s'en va ; le rappel suivant se dit dans la carte.
         $this->geste('/relances', ['canal' => 'message']);
-        self::assertNotContains('Je ne l\'ai pas envoyée', self::boutons($this->panneau()));
+        $panneau = $this->panneau();
+        self::assertNotContains('Je ne l\'ai pas envoyée', self::gestes($panneau, false));
+        self::assertContains('Classer sans réponse', self::gestes($panneau, false));
+        self::assertStringContainsString('<span class="status info">Relancée</span>', $panneau);
+        self::assertStringContainsString('<b>Prochain rappel le 14 novembre</b>', $panneau);
+        // Acceptée : ni relance ni réponse ; « Remettre en attente » en rangée.
         $this->geste('/reponse', ['reponse' => 'acceptee']);
-        self::assertSame(['Voir l\'offre', 'Renvoyer l\'offre', 'Remettre en attente'], self::boutons($this->panneau()));
+        $panneau = $this->panneau();
+        self::assertSame(['Voir l\'offre', 'Renvoyer l\'offre', 'Remettre en attente'], array_slice(self::gestes($panneau), 0, 3));
+        self::assertStringNotContainsString('Votre client a répondu', $panneau);
+        self::assertStringNotContainsString('btn primary principal', $panneau);
+        self::assertStringContainsString('<span class="status relue">Acceptée</span>', $panneau);
+        self::assertMatchesRegularExpression('#<div class="suivi-carte ok">\s*<svg[^>]*>.*?</svg><b>Acceptée le 07\.11\.2026\.</b>#s', $panneau);
+    }
+
+    /** À relancer : l'étiquette rouge, la carte dit depuis quand, « Relancer le client » reste l'action principale. */
+    public function testUneOffreARelancer(): void
+    {
+        $this->envoyer();
+        $this->horloge->modify('+8 days');
+        $panneau = $this->panneau();
+        self::assertStringContainsString('<span class="status rouge">À relancer</span>', $panneau);
+        self::assertStringContainsString('<b>Envoyée le 07.11.2026, sans réponse depuis 8 jours.</b>', $panneau);
+        self::assertSame(['Relancer le client', 'Offre acceptée', 'Offre refusée', 'Voir l\'offre envoyée', 'Renvoyer l\'offre', 'Autres options · Versions, historique, classement'], self::gestes($panneau));
+    }
+
+    /** Refusée : la carte dit le motif ; « Remettre en attente » en rangée, aucune action principale. */
+    public function testUneOffreRefusee(): void
+    {
+        $this->envoyer();
+        $this->geste('/reponse', ['reponse' => 'refusee', 'motif' => 'prix']);
+        $panneau = $this->panneau();
+        self::assertStringContainsString('<span class="status annulee">Refusée</span>', $panneau);
+        self::assertStringContainsString("<b>Refusée le 07.11.2026\u{00A0}: trop cher.</b>", $panneau);
+        self::assertSame(['Voir l\'offre', 'Renvoyer l\'offre', 'Remettre en attente'], array_slice(self::gestes($panneau), 0, 3));
+        self::assertStringNotContainsString('btn primary principal', $panneau);
     }
 
     /** « Voir l'offre » depuis le suivi : la flèche du PDF ramène au suivi ; depuis l'offre, à l'offre. */

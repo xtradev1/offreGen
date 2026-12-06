@@ -76,7 +76,7 @@ final class VersionsAvanceesTest extends TestCase
         $this->poster($this->offre . '/envoyee');
         $suivi = $this->page($this->offre . '/suivi');
         self::assertStringContainsString('<details class="suivi-avance" id="options-avancees">', $suivi);
-        self::assertStringContainsString('<small>1 version, anciens PDF, historique</small>', $suivi);
+        self::assertStringContainsString('<span>Autres options<small>Versions, historique, classement</small></span>', $suivi);
         self::assertMatchesRegularExpression('#<b>Version envoyée</b><small>Réf\. 1 · CHF[^<]*250\.00 · envoyée le \d\d\.\d\d\.\d{4}</small>#u', $suivi);
         self::assertStringNotContainsString('Ce qui a changé', $suivi);
 
@@ -90,7 +90,7 @@ final class VersionsAvanceesTest extends TestCase
 
         $this->poster($this->offre . '/envoyee');
         $suivi = $this->page($this->offre . '/suivi');
-        self::assertStringContainsString('<small>2 versions, anciens PDF, historique</small>', $suivi);
+        self::assertSame(2, substr_count($suivi, '<div class="version">'));
         self::assertMatchesRegularExpression('#<b>Version envoyée</b><small>Réf\. 1-B · CHF[^<]*405\.40 \(\+ CHF[^<]*155\.40\) · envoyée le#u', $suivi);
         self::assertMatchesRegularExpression('#<b>Ancienne version</b><small>Réf\. 1 · CHF[^<]*250\.00 · envoyée le#u', $suivi);
         self::assertStringContainsString('<a class="btn" href="' . $this->offre . '/versions/1/apercu">Voir le PDF</a>', $suivi);
