@@ -128,6 +128,15 @@ final class DepotEnregistrements
         );
     }
 
+    /** La durée des dictées reçues du compte, en millisecondes. Un échec ne compte pas, comme dans recus(). */
+    public function dureeTotaleMs(): int
+    {
+        return (int) $this->base->valeur(
+            'SELECT COALESCE(SUM(duree_ms), 0) FROM enregistrement WHERE artisan_id = :a AND statut <> :echec',
+            ['a' => $this->portee->artisanId, 'echec' => Statut::ECHEC],
+        );
+    }
+
     /** Imports reçus depuis $depuis : c'est ce qui coûte (transcription, modèle), donc ce que le plafond démo compte. */
     public function recusDepuis(\DateTimeImmutable $depuis): int
     {
