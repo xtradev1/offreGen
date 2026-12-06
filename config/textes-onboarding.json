@@ -1804,5 +1804,17 @@
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
   "texte": "30 jours satisfait ou remboursé après votre premier abonnement."
+ },
+ {
+  "id": "ab.sans",
+  "ecran": "Artisan · abonnement et réglages, sans abonnement",
+  "lecteur": "artisan",
+  "texte": "Vous avez utilisé vos {offres} offres gratuites."
+ },
+ {
+  "id": "ab.sans.un",
+  "ecran": "Artisan · abonnement et réglages, sans abonnement",
+  "lecteur": "artisan",
+  "texte": "Vous avez utilisé votre offre gratuite."
  }
 ]

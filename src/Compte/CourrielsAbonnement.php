@@ -6,6 +6,7 @@ namespace OffreGen\Compte;
 
 use OffreGen\Systeme\Courriel;
 use OffreGen\Systeme\Messagerie;
+use Psr\Clock\ClockInterface;
 
 /**
  * Les courriels de l'abonnement (docs/plans/2026-12-06_parcours-achat/SPEC.md, B5 et E) : la facture à l'artisan,
@@ -26,6 +27,7 @@ final class CourrielsAbonnement
 
     public function __construct(
         private readonly Messagerie $messagerie,
+        private readonly ClockInterface $horloge,
         private readonly string $signataire,
         private readonly string $contact,
         private readonly string $nomApplication,
@@ -41,7 +43,7 @@ final class CourrielsAbonnement
     {
         $nom = 'Dicta ' . ucfirst($abonnement['formule']);
         $montant = Abonnement::prix($abonnement['montant_centimes']);
-        $echeance = Abonnement::dateEnClair($abonnement['echeance']);
+        $echeance = Abonnement::dateEnClair($abonnement['echeance'], $this->horloge->now());
         (new Courriel(
             "Votre facture $nom",
             "Votre abonnement $nom est ouvert.",
@@ -69,7 +71,7 @@ final class CourrielsAbonnement
             'Abonnement demandé' . self::NB . ": $entreprise",
             "$entreprise ($courriel) a demandé Dicta " . ucfirst($abonnement['formule']) . ($abonnement['rythme'] === 'an' ? ", à l'année" : ', au mois')
                 . '. Facture ' . $abonnement['numero'] . ', ' . Abonnement::prix($abonnement['montant_centimes']) . ", à payer d'ici le "
-                . Abonnement::dateEnClair($abonnement['echeance']) . '.',
+                . Abonnement::dateEnClair($abonnement['echeance'], $this->horloge->now()) . '.',
             'Voir sa fiche',
             $this->adresseApplication . '/admin/artisans/' . $artisanId,
         ))->envoyer($this->messagerie, $this->contact, $this->nomApplication, $this->adresseApplication);
@@ -97,7 +99,7 @@ final class CourrielsAbonnement
             'Paiement reçu, merci',
             'Paiement reçu, merci',
             'Votre paiement de ' . Abonnement::prix($abonnement['montant_centimes']) . ' est arrivé. Votre abonnement Dicta ' . ucfirst($abonnement['formule'])
-                . " court jusqu'au " . Abonnement::dateEnClair($abonnement['fin']) . '.',
+                . " court jusqu'au " . Abonnement::dateEnClair($abonnement['fin'], $this->horloge->now()) . '.',
             '',
             '',
             [],

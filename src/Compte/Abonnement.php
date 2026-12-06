@@ -17,8 +17,18 @@ namespace OffreGen\Compte;
  */
 final class Abonnement
 {
-    /** Montants en centimes et offres dictées par mois d'abonnement (SPEC A, prix de lancement). */
-    public const FORMULES = ['solo' => ['mois' => 4400, 'an' => 46800, 'offres' => 20]];
+    /**
+     * Les formules, montants en centimes (SPEC A, prix de lancement ; maquette du parcours, version retm) : au mois, à
+     * l'année (le total facturé), le prix plein au mois (« au lieu de »). Solo porte aussi ses offres dictées par mois.
+     * Seule source des prix et du quota, écrans et courriels compris (revue du 6 décembre, correction 7).
+     */
+    public const FORMULES = [
+        'solo' => ['mois' => 4400, 'an' => 46800, 'plein' => 5500, 'offres' => 20],
+        'equipe' => ['mois' => 8800, 'an' => 94800, 'plein' => 11000],
+    ];
+
+    /** Les formules qui se prennent dans l'application ; Équipe reste sur appel (SPEC, hors périmètre). */
+    public const EN_LIGNE = ['solo'];
     public const JOURS_POUR_PAYER = 10;
 
     public const ATTENTE = 'attente';
@@ -44,13 +54,24 @@ final class Abonnement
         return self::jour($demande)->modify('+' . self::JOURS_POUR_PAYER . ' days');
     }
 
+    /** Le montant facturé d'une formule qui se prend dans l'application (EN_LIGNE), pour ce rythme. */
     public static function montant(string $formule, string $rythme): int
     {
-        $montant = self::FORMULES[$formule][$rythme] ?? null;
-        if ($montant === null || !isset(self::MOIS[$rythme])) {
+        if (!in_array($formule, self::EN_LIGNE, true) || !isset(self::MOIS[$rythme])) {
             throw new \InvalidArgumentException("Formule inconnue\u{00A0}: $formule, $rythme");
         }
-        return $montant;
+        return self::FORMULES[$formule][$rythme];
+    }
+
+    /** Le prix par mois, en centimes : au mois, le prix du mois ; à l'année, le total réparti sur douze mois. */
+    public static function parMois(string $formule, string $rythme): int
+    {
+        $f = self::FORMULES[$formule] ?? throw new \InvalidArgumentException("Formule inconnue\u{00A0}: $formule");
+        return match ($rythme) {
+            'mois' => $f['mois'],
+            'an' => intdiv($f['an'], 12),
+            default => throw new \InvalidArgumentException("Rythme inconnu\u{00A0}: $rythme"),
+        };
     }
 
     /** Les offres d'un mois d'abonnement de cette formule. */
@@ -105,11 +126,16 @@ final class Abonnement
         return ['debut' => self::plusMois($debut, $k), 'suivante' => $suivante];
     }
 
-    /** « 16 décembre », « 1er janvier » : le jour en clair, sans l'année. */
-    public static function dateEnClair(string|\DateTimeInterface $jour): string
+    /**
+     * « 16 décembre », « 1er janvier » : le jour en clair, au calendrier de Zurich ; avec l'année quand elle n'est pas
+     * celle de $maintenant (« 6 décembre 2027 » : revue du 6 décembre, correction 8).
+     */
+    public static function dateEnClair(string|\DateTimeInterface $jour, \DateTimeInterface $maintenant): string
     {
-        $date = is_string($jour) ? new \DateTimeImmutable($jour, new \DateTimeZone(self::ZONE)) : $jour;
-        $texte = (string) (new \IntlDateFormatter('fr_CH', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, self::ZONE, null, 'd MMMM'))->format($date);
+        $zone = new \DateTimeZone(self::ZONE);
+        $date = is_string($jour) ? new \DateTimeImmutable($jour, $zone) : \DateTimeImmutable::createFromInterface($jour)->setTimezone($zone);
+        $motif = $date->format('Y') === self::jour($maintenant)->format('Y') ? 'd MMMM' : 'd MMMM y';
+        $texte = (string) (new \IntlDateFormatter('fr_CH', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, self::ZONE, null, $motif))->format($date);
         return str_starts_with($texte, '1 ') ? '1er' . substr($texte, 1) : $texte;
     }
 

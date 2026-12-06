@@ -131,11 +131,19 @@ final class AbonnementTest extends TestCase
         self::assertSame(['Europe/Zurich', '00:00'], [$debut->getTimezone()->getName(), $debut->format('H:i')], 'Minuit de Zurich.');
     }
 
-    /** Dates en clair, comme Formats::dateLongue, sans l'année (SPEC, textes du lot QR-facture : « 16 décembre »). */
+    /**
+     * Dates en clair, comme Formats::dateLongue (SPEC, textes du lot QR-facture : « 16 décembre ») ; avec l'année quand
+     * elle n'est pas l'année en cours à Zurich (revue du 6 décembre, correction 8 : « jusqu'au 6 décembre 2027 »).
+     */
     public function testLesDatesEtLesPrixEnClair(): void
     {
-        self::assertSame('16 décembre', Abonnement::dateEnClair('2026-12-16'));
-        self::assertSame('1er janvier', Abonnement::dateEnClair('2027-01-01'));
+        $decembre = self::utc('2026-12-06 10:00:00');
+        self::assertSame('16 décembre', Abonnement::dateEnClair('2026-12-16', $decembre));
+        self::assertSame('1er janvier 2027', Abonnement::dateEnClair('2027-01-01', $decembre));
+        self::assertSame('6 décembre 2027', Abonnement::dateEnClair('2027-12-06', $decembre));
+        self::assertSame('1er janvier', Abonnement::dateEnClair('2027-01-01', self::utc('2027-01-01 10:00:00')));
+        self::assertSame('31 décembre 2026', Abonnement::dateEnClair('2026-12-31', self::utc('2026-12-31 23:30:00')), 'Déjà le 1er janvier 2027 à Zurich.');
+        self::assertSame('6 décembre', Abonnement::dateEnClair(new \DateTimeImmutable('2026-12-05 23:30:00', new \DateTimeZone('UTC')), $decembre), 'Le jour de Zurich.');
         self::assertSame("CHF\u{00A0}44", Abonnement::prix(4400));
         self::assertSame("CHF\u{00A0}468", Abonnement::prix(46800));
     }

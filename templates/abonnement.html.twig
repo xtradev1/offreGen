@@ -4,7 +4,8 @@
 {# L'écran de la facture d'un abonnement et la rubrique « Abonnement » des réglages (chantier 2026-12-06_parcours-achat,
    SPEC B4, B6, C8 ; textes relus du 6 décembre). abonnement : celui qui court (en attente, en retard ou payé), null
    sinon. qr : la SectionPaiement, ou null avec sans_section, la raison de son absence. refus : la phrase du droit de
-   dicter quand la dictée est fermée (retard, quota). compteur : les offres de ce mois d'abonnement, quand il court.
+   dicter quand la dictée est fermée (retard, quota). quota_mois : les offres d'un mois (Compte\Abonnement). compteur :
+   les offres de ce mois d'abonnement, quand il court.
    La section de paiement reprend _paiement.html.twig, à l'échelle de l'écran (.paper de document.css). #}
 {% set onglet = 'reglages' %}
 {% block titre %}Abonnement · {{ nom_application }}{% endblock %}
@@ -17,14 +18,14 @@
 {% block contenu %}
   <div class="achat">
   {% if abonnement is null %}
-    {% if epuise %}<p>Vous avez utilisé vos {{ offres }} offres gratuites.</p>{% endif %}
+    {% if epuise %}<p>{{ offres == 1 ? texte('ab.sans.un') : texte('ab.sans', {offres: offres}) }}</p>{% endif %}
     <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S'abonner</a>
   {% else %}
     {% if abonnement.statut == 'paye' %}
-      <p class="abonne" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Vous êtes abonné à Dicta Solo. 20 offres par mois.</span></p>
+      <p class="abonne" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Vous êtes abonné à Dicta Solo. {{ quota_mois }} offres par mois.</span></p>
     {% elseif etat == 'actif' %}
       <h2>Votre abonnement est ouvert</h2>
-      <p>Vous pouvez dicter dès maintenant&nbsp;: 20 offres par mois.</p>
+      <p>Vous pouvez dicter dès maintenant&nbsp;: {{ quota_mois }} offres par mois.</p>
     {% endif %}
     {% if refus %}<p class="alerte warn" role="status">{{ refus }}</p>{% endif %}
     <div class="card etat-abonnement">

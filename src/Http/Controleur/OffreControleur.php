@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Http\Controleur;
 
+use OffreGen\Compte\Abonnement;
 use OffreGen\Compte\DonneesDeBase;
 use OffreGen\Compte\Activite;
 use OffreGen\Compte\Marque;
@@ -85,8 +86,8 @@ final class OffreControleur
         if ($etat === null || !$etat['epuise'] || !$this->c->depotEquipe()->noterFinGratuiteVue($artisanId, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()))) {
             return null;
         }
-        $solo = FormulesControleur::FORMULES[0];
-        return ['offres' => $etat['offres'], 'lancement' => FormulesControleur::PRIX_DE_LANCEMENT, 'prix' => $solo['lancement'], 'plein' => $solo['plein']];
+        $solo = Abonnement::FORMULES['solo'];
+        return ['offres' => $etat['offres'], 'lancement' => FormulesControleur::PRIX_DE_LANCEMENT, 'prix' => intdiv($solo['mois'], 100), 'plein' => intdiv($solo['plein'], 100)];
     }
 
     /** Les offres gratuites après lesquelles la fenêtre « Offre prête » se montre (parcours d'achat, SPEC C3). */

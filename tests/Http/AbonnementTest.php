@@ -260,6 +260,63 @@ final class AbonnementTest extends TestCase
         self::assertSame(200, $n->get("/abonnement/$id/facture.pdf")->getStatusCode());
     }
 
+    /** Revue du 6 décembre, correction 8 : une date d'une autre année se dit avec son année. */
+    public function testUneDateDUneAutreAnneeDitSonAnnee(): void
+    {
+        $n = $this->connecte();
+        $this->demander($n, 'an');
+        foreach (['/abonnement', '/reglages'] as $ecran) {
+            self::assertStringContainsString("Dicta Solo, à l'année, jusqu'au 6 décembre 2027", self::lisible((string) $n->get($ecran)->getContent()), $ecran);
+        }
+    }
+
+    /** Revue du 6 décembre, correction 9 : un compte à une seule offre gratuite lit le singulier. */
+    public function testUneSeuleOffreGratuiteSeDitAuSingulier(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE artisan SET offres_max = 1 WHERE id = {$this->jeu->a}");
+        $n = $this->connecte();
+        foreach (['/abonnement', '/reglages'] as $ecran) {
+            $page = self::lisible((string) $n->get($ecran)->getContent());
+            self::assertStringContainsString('Vous avez utilisé votre offre gratuite.', $page, $ecran);
+            self::assertStringNotContainsString('vos 1 offres', $page, $ecran);
+        }
+        BaseDeTest::pdo()->exec("UPDATE artisan SET offres_max = 5 WHERE id = {$this->jeu->a}");
+        foreach (['/abonnement', '/reglages'] as $ecran) {
+            self::assertStringContainsString('Vous avez utilisé vos 5 offres gratuites.', self::lisible((string) $n->get($ecran)->getContent()), $ecran);
+        }
+    }
+
+    /**
+     * Revue du 6 décembre, correction 7 : les prix et le quota se lisent dans Compte\Abonnement ; ni la fenêtre
+     * d'abonnement, ni l'écran de la facture, ni la page des formules ne les écrivent.
+     */
+    public function testLesPrixEtLeQuotaNeSontEcritsQuDansAbonnement(): void
+    {
+        $racine = dirname(__DIR__, 2);
+        foreach (['templates/abonnement_nouveau.html.twig', 'templates/abonnement.html.twig', 'src/Http/Controleur/FormulesControleur.php',
+                     'src/Http/Controleur/OffreControleur.php'] as $fichier) {
+            $source = (string) file_get_contents("$racine/$fichier");
+            // Sans les commentaires (Twig, PHP) : ils citent la SPEC.
+            $code = (string) preg_replace(['/\{#.*?#\}/s', '#/\*.*?\*/#s', '#^\s*//.*$#m'], '', $source);
+            self::assertDoesNotMatchRegularExpression('/(CHF(&nbsp;|\s)*\d|\b(44|55|39|468|88|110|79|948)\b|\b20 offres)/u', $code, $fichier);
+        }
+        // Les écrans rendent toujours les montants de la formule.
+        $n = $this->connecte();
+        $an = self::lisible((string) $n->get('/abonnement/nouveau?rythme=an')->getContent());
+        foreach (['20 offres par mois, 1 utilisateur.', '<span>CHF 44 par mois</span><small>au lieu de CHF 55, sans engagement</small>',
+                     '<span>CHF 39 par mois</span><small>CHF 468 facturés annuellement</small>', "S'abonner · CHF 468"] as $attendu) {
+            self::assertStringContainsString($attendu, $an, $attendu);
+        }
+        $formules = self::lisible((string) $n->get('/formules?rythme=an')->getContent());
+        foreach (['CHF 39 par mois', 'CHF 468 facturés annuellement.', 'CHF 79 par mois', 'CHF 948 facturés annuellement.'] as $attendu) {
+            self::assertStringContainsString($attendu, $formules, $attendu);
+        }
+        $mois = self::lisible((string) $n->get('/formules')->getContent());
+        foreach (['CHF 44 par mois', 'au lieu de CHF 55', 'CHF 88 par mois', 'au lieu de CHF 110'] as $attendu) {
+            self::assertStringContainsString($attendu, $mois, $attendu);
+        }
+    }
+
     public function testUneSecondeDemandeRameneALaFacture(): void
     {
         $n = $this->connecte();

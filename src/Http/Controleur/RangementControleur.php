@@ -76,6 +76,7 @@ final class RangementControleur
             return new RedirectResponse('/', 303);
         }
         $this->c->programmerTraitement($uuid);
+        ImportControleur::avertirAuPlafond($this->c, $requete->attributes->getInt('_artisan'));
         return new RedirectResponse('/enregistrements/' . $uuid, 303);
     }
 

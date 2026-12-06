@@ -36,7 +36,6 @@ final class Formats extends AbstractExtension
             new TwigFilter('duree_ms', [self::class, 'dureeMs']),
             new TwigFilter('heure_ms', [self::class, 'heureMs']),
             new TwigFilter('chf_rond', [self::class, 'chfRond']),
-            new TwigFilter('jour_en_clair', [Abonnement::class, 'dateEnClair']),
         ];
     }
 

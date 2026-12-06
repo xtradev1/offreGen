@@ -61,9 +61,13 @@ final class DepotDemosFinies
         );
     }
 
-    /** Un compte gratuit jamais confirmé, créé avant la limite :l. */
+    /**
+     * Un compte gratuit jamais confirmé, créé avant la limite :l, sans abonnement : une facture se garde, et sa clé
+     * étrangère faisait échouer la suppression chaque nuit (revue du 6 décembre, correction 5).
+     */
     private const GRATUIT_SANS_MOT_DE_PASSE = 'demo = 0 AND compte_gratuit_le IS NOT NULL AND compte_gratuit_le <= :l AND acces_en_attente = 1
-        AND offres_max IS NOT NULL AND essai_fin IS NULL AND administrateur = 0 AND role IS NULL';
+        AND offres_max IS NOT NULL AND essai_fin IS NULL AND administrateur = 0 AND role IS NULL
+        AND NOT EXISTS (SELECT 1 FROM abonnement WHERE abonnement.artisan_id = artisan.id)';
 
     /**
      * Efface le compte et tout ce qui lui appartient, en une transaction. Relu dans la transaction : une démo passée à

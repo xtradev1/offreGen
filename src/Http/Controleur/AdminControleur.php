@@ -9,6 +9,7 @@ use OffreGen\Compte\Abonnement;
 use OffreGen\Compte\Activite;
 use OffreGen\Compte\AlertesSecondFacteur;
 use OffreGen\Compte\ArtisansEquipe;
+use OffreGen\Compte\BilanGratuit;
 use OffreGen\Compte\DemandesAppel;
 use OffreGen\Compte\Demos;
 use OffreGen\Compte\Equipe;
@@ -328,7 +329,7 @@ final class AdminControleur
 
     /**
      * « Offres gratuites faites » (SPEC E1) : par compte, son métier, ses offres, depuis quand il ne dicte plus et ce que
-     * ses offres ont chiffré (totaux tels que la liste de ses offres les montre), son téléphone ou son courriel.
+     * ses offres ont chiffré (BilanGratuit, comme la carte de « Mes offres »), son téléphone ou son courriel.
      *
      * @return list<array<string, mixed>>
      */
@@ -340,13 +341,14 @@ final class AdminControleur
         $comptes = [];
         foreach ($this->c->depotEquipe()->offresGratuitesFaites($this->portee(), $aujourdhui->format('Y-m-d')) as $g) {
             $portee = new Portee($g['id']);
-            $offres = $this->c->offres($portee);
-            [$totaux] = AccueilControleur::totauxEtARelire($this->c, $portee, [...$offres->liste(), ...$offres->archives()]);
+            // Le même calcul que la carte de « Mes offres » et le rappel des deux jours : archivées et supprimées exclues
+            // (revue du 6 décembre, correction 12).
+            $bilan = BilanGratuit::calculer($this->c->offres($portee), $this->c->reglages($portee), $this->c->enregistrements($portee));
             $jour = $g['derniere'] === null ? null : Dates::depuisBase($g['derniere'])->setTimezone($zone)->setTime(0, 0);
             $comptes[] = $g + [
                 'metier_nom' => self::metier($g),
                 'jours' => $jour === null ? null : (int) $jour->diff($aujourdhui)->days,
-                'chiffre' => (int) array_sum($totaux),
+                'chiffre' => $bilan['centimes'],
                 'tel' => $g['telephone'] === null ? '' : (string) preg_replace('/[^0-9+]/', '', $g['telephone']),
             ];
         }
@@ -362,7 +364,7 @@ final class AdminControleur
     private static function vueAbonnement(array $a, \DateTimeImmutable $maintenant): array
     {
         return ['etat' => Abonnement::etat($a, $maintenant), 'du' => Formats::dateLongue($a['debut']), 'au' => Formats::dateLongue($a['fin']),
-            'echeance_clair' => Abonnement::dateEnClair($a['echeance']), 'prix' => Abonnement::prix($a['montant_centimes'])];
+            'echeance_clair' => Abonnement::dateEnClair($a['echeance'], $maintenant), 'prix' => Abonnement::prix($a['montant_centimes'])];
     }
 
     /**
@@ -392,6 +394,7 @@ final class AdminControleur
         if (!$this->c->abonnementsEquipe()->marquerPaye($this->portee(), $abonnement['id'], $this->acteur(), $this->maintenant())) {
             throw new Conflit("Cette facture n'est pas en attente de paiement.");
         }
+        $this->c->droitDeDicter()->oublier();
         $this->c->journalAdmin()->noter($this->acteur(), $abonnement['artisan_id'], 'abonnement_paye', $abonnement['numero'], $this->maintenant());
         $courriels = $this->c->courrielsAbonnement();
         $this->c->apresReponse()->ajouter(static fn () => $courriels->envoyerPaiementRecu($abonnement, $abonnement['courriel']));
@@ -410,6 +413,7 @@ final class AdminControleur
         if (!$this->c->abonnementsEquipe()->annuler($this->portee(), $abonnement['id'], $this->acteur(), $this->maintenant())) {
             throw new Conflit('Cet abonnement est déjà annulé.');
         }
+        $this->c->droitDeDicter()->oublier();
         $this->c->journalAdmin()->noter($this->acteur(), $abonnement['artisan_id'], 'abonnement_annule', $abonnement['numero'], $this->maintenant());
         Flash::dire($requete, 'info', "Abonnement {$abonnement['numero']} annulé.");
         return new RedirectResponse("/admin/artisans/{$abonnement['artisan_id']}", 303);

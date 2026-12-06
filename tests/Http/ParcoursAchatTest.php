@@ -342,7 +342,7 @@ final class ParcoursAchatTest extends TestCase
         }
         $page = $this->page($this->connecte(), '/');
         self::assertStringContainsString('<button class="micro-central verrou" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer>', $page);
-        self::assertStringContainsString('data-epuise="Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le 6 janvier."', $page);
+        self::assertStringContainsString('data-epuise="Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le 6 janvier 2027."', $page);
         self::assertStringNotContainsString('class="bulle', $page, 'Abonné : rien à acheter, pas de bulle.');
         self::assertStringNotContainsString('ruban-gratuit', $page);
     }
@@ -442,9 +442,9 @@ final class ParcoursAchatTest extends TestCase
         $this->dictee(quand: '2026-12-09 08:30:00');
         $n = $this->connecte();
         $reglages = $this->page($n, '/reglages');
-        self::assertStringContainsString('<b>Abonnement</b><small>Dicta Solo, au mois, jusqu\'au 6 janvier</small>', $reglages);
+        self::assertStringContainsString('<b>Abonnement</b><small>Dicta Solo, au mois, jusqu\'au 6 janvier 2027</small>', $reglages);
         $page = $this->page($n, '/abonnement');
-        foreach (['Vous êtes abonné à Dicta Solo. 20 offres par mois.', 'Dicta Solo, au mois, jusqu\'au 6 janvier', '2 offres dictées sur 20 jusqu\'au 6 janvier',
+        foreach (['Vous êtes abonné à Dicta Solo. 20 offres par mois.', 'Dicta Solo, au mois, jusqu\'au 6 janvier 2027', '2 offres dictées sur 20 jusqu\'au 6 janvier 2027',
                      'Facture du 6 décembre : payée', 'Pour demander un remboursement, écrivez-moi : contact@exemple.ch.'] as $attendu) {
             self::assertStringContainsString($attendu, self::texte($page), $attendu);
         }
@@ -456,8 +456,8 @@ final class ParcoursAchatTest extends TestCase
         $this->abonner('an');
         $page = $this->page($this->connecte(), '/abonnement');
         $texte = self::texte($page);
-        foreach (['Votre abonnement est ouvert', 'Vous pouvez dicter dès maintenant : 20 offres par mois.', 'Dicta Solo, à l\'année, jusqu\'au 6 décembre',
-                     '0 offre dictée sur 20 jusqu\'au 5 janvier', 'Facture du 6 décembre : à payer d\'ici le 16 décembre', 'Votre QR-facture, à payer d\'ici le 16 décembre',
+        foreach (['Votre abonnement est ouvert', 'Vous pouvez dicter dès maintenant : 20 offres par mois.', 'Dicta Solo, à l\'année, jusqu\'au 6 décembre 2027',
+                     '0 offre dictée sur 20 jusqu\'au 5 janvier 2027', 'Facture du 6 décembre : à payer d\'ici le 16 décembre', 'Votre QR-facture, à payer d\'ici le 16 décembre',
                      'Télécharger la facture (PDF)', 'Annuler cet abonnement'] as $attendu) {
             self::assertStringContainsString($attendu, $texte, $attendu);
         }

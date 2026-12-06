@@ -160,7 +160,7 @@ final class AdminAbonnementsTest extends TestCase
         $courriel = str_replace("\u{00A0}", ' ', (string) file_get_contents($courriels[0]));
         self::assertStringContainsString('To: a@exemple.ch', $courriel);
         self::assertStringContainsString('Subject: =?UTF-8?B?' . base64_encode('Paiement reçu, merci') . '?=', $courriel);
-        self::assertStringContainsString("Votre paiement de CHF 44 est arrivé. Votre abonnement Dicta Solo court jusqu'au 6 janvier.", $courriel);
+        self::assertStringContainsString("Votre paiement de CHF 44 est arrivé. Votre abonnement Dicta Solo court jusqu'au 6 janvier 2027.", $courriel);
         // Une seconde fois : déjà payé, rien ne change, aucun courriel.
         $n->get("/admin/artisans/{$this->jeu->a}");
         self::assertSame(409, $n->post("/admin/abonnements/{$abonnement['id']}/paye", [])->getStatusCode());
@@ -245,6 +245,38 @@ final class AdminAbonnementsTest extends TestCase
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
         $n->c->apresReponse()->executer();
         self::assertCount(1, $this->dossiers->courriels());
+    }
+
+    /** Revue du 6 décembre, correction 11 : relancer une dictée en échec qui atteint le plafond avertit Xavier aussi. */
+    public function testLaRelanceDUnEchecQuiAtteintLePlafondAvertitXavier(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE enregistrement SET statut = 'echec' WHERE uuid = '{$this->jeu->uuid['a']}'");
+        $n = new Navigateur(Monde::conteneur($this->horloge, $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0',
+            'COURRIELS_REPONSE_A' => 'contact@exemple.ch', 'APP_URL' => 'https://dicta.exemple.ch']));
+        $n->connecter('a@exemple.ch');
+        $n->get('/');
+        $r = $n->post('/enregistrements/' . $this->jeu->uuid['a'] . '/reessayer', []);
+        self::assertSame('/enregistrements/' . $this->jeu->uuid['a'], $r->headers->get('Location'));
+        $n->c->apresReponse()->executer();
+        $courriels = $this->dossiers->courriels();
+        self::assertCount(1, $courriels);
+        $courriel = str_replace("\u{00A0}", ' ', (string) file_get_contents($courriels[0]));
+        self::assertStringContainsString('To: contact@exemple.ch', $courriel);
+        self::assertStringContainsString('Entreprise A (a@exemple.ch, Peintre) a dicté sa 5e offre gratuite, la dernière.', $courriel);
+        self::assertSame('2026-12-06 10:00:00', BaseDeTest::ligne("SELECT avis_plafond_le FROM artisan WHERE id = {$this->jeu->a}")['avis_plafond_le']);
+    }
+
+    /**
+     * Revue du 6 décembre, correction 12 : le montant « chiffrés » du filtre suit la règle de la carte et des rappels
+     * (BilanGratuit) : les offres archivées ou supprimées ne comptent pas.
+     */
+    public function testLeMontantChiffreDuFiltreExclutLesOffresArchivees(): void
+    {
+        $n = $this->navigateur('administrateur');
+        // L'offre du jeu : 231.25 HT, TTC arrondi aux 5 centimes.
+        self::assertStringContainsString('CHF 250.00 chiffrés', self::lisible((string) $n->get('/admin/artisans?type=offres_faites')->getContent()));
+        BaseDeTest::pdo()->exec("UPDATE offre SET archivee_le = '2026-12-05 08:00:00' WHERE id = {$this->jeu->offre['a']}");
+        self::assertStringContainsString('CHF 0.00 chiffrés', self::lisible((string) $n->get('/admin/artisans?type=offres_faites')->getContent()));
     }
 
     /** Une dictée qui n'atteint pas le plafond, ou celle d'un compte qui n'est pas gratuit, n'avertit personne. */

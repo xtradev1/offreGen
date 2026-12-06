@@ -6,6 +6,7 @@
    cartes sont des liens (?rythme=) : le bouton dit toujours le montant de la carte choisie, sans JavaScript ; dans la
    feuille, le lien s'y recharge. data-sortir : la demande faite, la feuille cède la place à l'écran de la facture
    (app.js, fichesEnFenetre) ; « Équipe ou sur mesure » quitte la feuille pour la page des formules.
+   Prix et quota : Compte\Abonnement, par AbonnementControleur::fenetre (revue du 6 décembre, correction 7).
    vente : FactureAbonnement::venteOuverte ; sans VENTE_IBAN, aucun abonnement ne se crée, un appel est proposé (texte
    non relu, à relire avant la production). #}
 {% block titre %}Dicta Solo · {{ nom_application }}{% endblock %}
@@ -14,11 +15,11 @@
 {% block contenu %}
   <div class="achat">
   {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
-  <p class="sous">20 offres par mois, 1 utilisateur.</p>
+  <p class="sous">{{ quota_mois }} offres par mois, 1 utilisateur.</p>
   {% if vente %}
     <nav class="rythme" aria-label="Rythme de paiement">
-      <a class="choix-rythme" href="/abonnement/nouveau?rythme=mois"{% if rythme == 'mois' %} aria-current="true"{% endif %}><b>Au mois</b><span>CHF&nbsp;44 par mois</span><small>au lieu de CHF&nbsp;55, sans engagement</small></a>
-      <a class="choix-rythme" href="/abonnement/nouveau?rythme=an"{% if rythme == 'an' %} aria-current="true"{% endif %}><b>À l'année</b><span>CHF&nbsp;39 par mois</span><small>CHF&nbsp;468 facturés annuellement</small></a>
+      <a class="choix-rythme" href="/abonnement/nouveau?rythme=mois"{% if rythme == 'mois' %} aria-current="true"{% endif %}><b>Au mois</b><span>{{ mois }} par mois</span><small>au lieu de {{ plein }}, sans engagement</small></a>
+      <a class="choix-rythme" href="/abonnement/nouveau?rythme=an"{% if rythme == 'an' %} aria-current="true"{% endif %}><b>À l'année</b><span>{{ an_par_mois }} par mois</span><small>{{ an }} facturés annuellement</small></a>
     </nav>
     <form id="abonnement" method="post" action="/abonnement" data-sortir>
       <input type="hidden" name="_csrf" value="{{ csrf() }}">

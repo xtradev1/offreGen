@@ -55,7 +55,8 @@ final class DepotAbonnements
         $periode = Regles::periode($rythme, $maintenant);
         $echeance = Regles::echeance($maintenant);
         $annee = Regles::jour($maintenant)->format('Y');
-        // Deux comptes qui demandent au même instant prennent le même numéro : l'index unique en refuse un, qui réessaie.
+        // Deux comptes qui demandent au même instant prennent le même numéro : l'index unique en refuse un, ou MariaDB
+        // tranche un interblocage ; le perdant réessaie (aReessayer).
         for ($essai = 1; ; $essai++) {
             try {
                 return $this->base->transaction(function () use ($formule, $rythme, $montant, $periode, $echeance, $annee, $maintenant, $iban): array {
@@ -79,11 +80,21 @@ final class DepotAbonnements
                     return $this->parId($id) ?? throw new \LogicException('Abonnement créé introuvable.');
                 });
             } catch (\PDOException $e) {
-                if (($e->errorInfo[1] ?? null) !== 1062 || $essai >= 3) {
+                if (!self::aReessayer($e) || $essai >= 3) {
                     throw $e;
                 }
             }
         }
+    }
+
+    /**
+     * Deux demandes qui se croisent : le même numéro, refusé par l'index unique (1062), ou l'interblocage que MariaDB
+     * tranche en annulant l'une des deux transactions (1213 ; revue du 6 décembre, correction 10). La transaction est
+     * annulée en entier : elle se rejoue.
+     */
+    public static function aReessayer(\PDOException $e): bool
+    {
+        return in_array($e->errorInfo[1] ?? null, [1062, 1213], true);
     }
 
     /** Le numéro qui suit le dernier de l'année, « DICTA-2026-0001 » au premier. Verrouille la fin de la suite. */

@@ -14,6 +14,7 @@ use OffreGen\Tests\Outils\BaseDeTest;
 use OffreGen\Tests\Outils\Jeu;
 use OffreGen\Tests\Outils\Monde;
 use OffreGen\Tests\Outils\Navigateur;
+use OffreGen\Tests\Outils\RequetesComptees;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 
@@ -170,7 +171,7 @@ final class DroitDeDicterTest extends TestCase
         self::assertSame(1, $n->c->droitDeDicter()->pour($this->jeu->a)['restantes'], 'Un échec ne compte pas.');
         $this->assertOuvert($n);
         $this->dicter(1, '2026-12-12 09:00:00');
-        $this->assertRefuse($n, 'Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le 6 janvier.');
+        $this->assertRefuse($n, 'Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le 6 janvier 2027.');
         self::assertSame('quota', $n->c->droitDeDicter()->pour($this->jeu->a)['motif']);
     }
 
@@ -212,6 +213,39 @@ final class DroitDeDicterTest extends TestCase
         $this->abonner(quand: '2026-12-09 10:00:00');
         $this->horloge->modify('2026-12-09 10:00:00');
         $this->assertOuvert($this->connecte());
+    }
+
+    /**
+     * Revue du 6 décembre, correction 6 : le droit de dicter se calcule une fois par requête (« Mes offres » le
+     * calculait neuf fois : ruban, onglets, feuille de dictée, carte...). Une autre requête le recalcule.
+     */
+    public function testLeDroitSeCalculeUneFoisParRequete(): void
+    {
+        $this->abonner();
+        $n = $this->connecte();
+        $courant = 'FROM abonnement WHERE artisan_id = :a AND statut <> :annule';
+        self::assertSame(1, RequetesComptees::compter(BaseDeTest::pdo(), $courant, static fn () => self::assertSame(200, $n->get('/')->getStatusCode())));
+        self::assertSame(1, RequetesComptees::compter(BaseDeTest::pdo(), $courant, static fn () => $n->get('/')));
+        // Entre deux requêtes, rien n'est gardé : le paiement marqué se voit tout de suite.
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'paye', paye_le = '2026-12-06 11:00:00' WHERE artisan_id = {$this->jeu->a}");
+        self::assertSame('paye', $n->c->droitDeDicter()->pour($this->jeu->a)['abonnement']['statut'] ?? null);
+    }
+
+    /**
+     * Revue du 6 décembre, correction 8 : à l'année, la dernière fenêtre va jusqu'à la fin de l'abonnement ; le compteur
+     * ne repart pas, le refus dit la fin.
+     */
+    public function testALAnneeLaDerniereFenetreDitLaFinDeLAbonnement(): void
+    {
+        $this->abonner('an');
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'paye', paye_le = '2026-12-08 08:00:00' WHERE artisan_id = {$this->jeu->a}");
+        $n = $this->connecte();
+        $this->dicter(20, '2027-11-10 08:00:00');
+        $this->horloge->modify('2027-11-20 10:00:00');
+        $this->assertRefuse($n, 'Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le 6 décembre.');
+        $this->horloge->modify('2027-10-20 10:00:00');
+        $this->dicter(20, '2027-10-10 08:00:00');
+        $this->assertRefuse($n, 'Vous avez dicté vos 20 offres de ce mois. Le compteur repart le 6 novembre.');
     }
 
     /** Les tranches envoyées pendant qu'on parle passent par le même droit. */

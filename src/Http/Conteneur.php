@@ -12,6 +12,7 @@ use OffreGen\Adresse\RegistreAdresses;
 use OffreGen\Adresse\RegistreFactice;
 use OffreGen\Adresse\RegistreSwisstopo;
 use OffreGen\Audio\DureeAudio;
+use OffreGen\Compte\Abonnement;
 use OffreGen\Compte\AvisPlafond;
 use OffreGen\Compte\CourrielsAbonnement;
 use OffreGen\Donnees\DepotAbonnementsEquipe;
@@ -90,6 +91,7 @@ use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Storage\Handler\NativeFileSessionHandler;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
@@ -417,7 +419,7 @@ final class Conteneur
     {
         return new \OffreGen\Compte\RappelsGratuits($this->base(), new \OffreGen\Donnees\DepotRappelsGratuits($this->base()), $this->messagerie(),
             $this->horloge(), $this->journal(), $this->textes()->enClair('cg.b.signature'), $this->adresseDeContact(), $this->nomApplication(),
-            rtrim($this->parametre('APP_URL', 'http://localhost:8000'), '/'));
+            rtrim($this->parametre('APP_URL', 'http://localhost:8000'), '/'), $this->factureAbonnement()->venteOuverte());
     }
 
     /** Les courriels des comptes gratuits (onboarding, lot 13 b, R12) : à la création, puis à la première offre. */
@@ -477,6 +479,7 @@ final class Conteneur
             fn (int $id): ?PlafondEssai => $this->plafondEssai($id),
             $this->textes(),
             $this->horloge(),
+            fn (): ?Request => $this->garde()->requeteCourante(),
         ));
     }
 
@@ -514,6 +517,7 @@ final class Conteneur
     {
         return $this->une(CourrielsAbonnement::class, fn (): CourrielsAbonnement => new CourrielsAbonnement(
             $this->messagerie(),
+            $this->horloge(),
             $this->textes()->enClair('cg.b.signature'),
             $this->adresseDeContact(),
             $this->nomApplication(),
@@ -687,6 +691,8 @@ final class Conteneur
                 return $id !== null && $this->reglages(new Portee($id))->guideAMontrer();
             }));
             $twig->addExtension(new Formats());
+            // « 16 décembre », « 6 décembre 2027 » : l'année se dit quand elle n'est pas celle d'aujourd'hui (parcours d'achat).
+            $twig->addFilter(new TwigFilter('jour_en_clair', fn (string|\DateTimeInterface $jour): string => Abonnement::dateEnClair($jour, $this->horloge()->now())));
             $twig->addGlobal('pays_adresse', Adresse::PAYS);
             $twig->addGlobal('nom_application', $this->nomApplication());
             $twig->addGlobal('duree_max_secondes', $this->dureeMaxSecondes());

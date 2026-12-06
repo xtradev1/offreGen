@@ -83,11 +83,15 @@ final class RappelsGratuitsTest extends TestCase
         }
     }
 
-    /** Un passage du cron à cette heure-là : le nombre de courriels envoyés. */
-    private function passage(string $quand): int
+    /**
+     * Un passage du cron à cette heure-là : le nombre de courriels envoyés.
+     *
+     * @param array<string, string> $vente les réglages VENTE_* ; [] : vente fermée
+     */
+    private function passage(string $quand, array $vente = FactureAbonnementTest::VENTE): int
     {
         $this->horloge->modify($quand);
-        return Monde::conteneur($this->horloge, $this->dossiers->env() + ['APP_URL' => 'https://exemple.test'])->rappelsGratuits()->envoyer();
+        return Monde::conteneur($this->horloge, $this->dossiers->env() + ['APP_URL' => 'https://exemple.test'] + $vente)->rappelsGratuits()->envoyer();
     }
 
     /** @return list<array{a: string, objet: string, texte: string, html: string}> les courriels écrits, dans l'ordre */
@@ -177,6 +181,22 @@ final class RappelsGratuitsTest extends TestCase
             self::assertStringContainsString('>' . htmlspecialchars($bouton, ENT_QUOTES) . '</a>', $courriels[$i]['html']);
         }
         self::assertNotContains(null, $this->notes($a));
+    }
+
+    /**
+     * Revue du 6 décembre, correction 4 : sans les réglages VENTE_*, les boutons mèneraient à une fenêtre qui propose un
+     * appel. Aucun rappel ne part ni n'est noté ; la vente ouverte, le dernier rappel dû part.
+     */
+    public function testVenteFermeeAucunRappelNeParNiNEstNote(): void
+    {
+        $this->auPlafond($this->jeu->a, '2026-12-01 10:00:00');
+        self::assertSame(0, $this->passage('2026-12-01 10:10:00', []));
+        self::assertSame(0, $this->passage('2026-12-03 10:10:00', []));
+        self::assertSame([], $this->courriels());
+        $notes = BaseDeTest::ligne("SELECT rappel_gratuit_4_le, rappel_gratuit_5_le, rappel_gratuit_j2_le, rappel_gratuit_j7_le FROM artisan WHERE id = {$this->jeu->a}");
+        self::assertSame([null, null, null, null], array_values($notes));
+        self::assertSame(1, $this->passage('2026-12-03 10:20:00'));
+        self::assertSame(['CHF' . self::NB . '13’400 chiffrés en 42 minutes'], array_column($this->courriels(), 'objet'));
     }
 
     public function testUnAbonnementArreteLesRappelsUneAnnulationSansPaiementLesRend(): void

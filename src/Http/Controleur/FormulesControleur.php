@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Http\Controleur;
 
+use OffreGen\Compte\Abonnement;
 use OffreGen\Http\Conteneur;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,13 +23,20 @@ final class FormulesControleur
     public const PRIX_DE_LANCEMENT = true;
 
     /**
-     * Les formules, prix en francs par mois : celui du lancement, puis le prix plein ; à l'année, le prix par mois et le
-     * total facturé (maquette du parcours d'achat, version retm ; Solo : Compte\Abonnement::FORMULES).
+     * Les formules de la page, en francs : le prix du mois au lancement, le prix plein ; à l'année, le prix par mois et le
+     * total facturé. Lues dans Compte\Abonnement::FORMULES (revue du 6 décembre, correction 7).
+     *
+     * @return list<array{cle: string, lancement: int, plein: int, an: int, total: int}>
      */
-    public const FORMULES = [
-        ['cle' => 'solo', 'lancement' => 44, 'plein' => 55, 'an' => 39, 'total' => 468],
-        ['cle' => 'equipe', 'lancement' => 88, 'plein' => 110, 'an' => 79, 'total' => 948],
-    ];
+    public static function formules(): array
+    {
+        $liste = [];
+        foreach (Abonnement::FORMULES as $cle => $f) {
+            $liste[] = ['cle' => $cle, 'lancement' => intdiv($f['mois'], 100), 'plein' => intdiv($f['plein'], 100),
+                'an' => intdiv(Abonnement::parMois($cle, 'an'), 100), 'total' => intdiv($f['an'], 100)];
+        }
+        return $liste;
+    }
 
     public function __construct(private readonly Conteneur $c)
     {
@@ -45,7 +53,7 @@ final class FormulesControleur
         $reponse = new Response($this->c->twig()->render('formules.html.twig', [
             'epuise' => $gratuit !== null && $gratuit['epuise'],
             'offres' => $gratuit['offres'] ?? 0,
-            'formules' => self::FORMULES,
+            'formules' => self::formules(),
             'lancement' => self::PRIX_DE_LANCEMENT,
             'achat' => $gratuit !== null,
             'rythme' => $gratuit !== null ? $rythme : 'mois',

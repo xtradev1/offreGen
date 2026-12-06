@@ -32,7 +32,17 @@ use Psr\Clock\ClockInterface;
 final class DroitDeDicter
 {
     /**
+     * Le droit déjà calculé, par requête puis par compte (revue du 6 décembre, correction 6 : « Mes offres » le calculait
+     * neuf fois). La requête finie, sa mémoire part avec elle.
+     *
+     * @var \WeakMap<object, array<int, Droit>>
+     */
+    private \WeakMap $memoire;
+
+    /**
      * @param \Closure(int): ?PlafondEssai $plafond le plafond total d'un compte (Conteneur::plafondEssai)
+     * @param (\Closure(): ?object)|null $requete la requête en cours (Garde::requeteCourante) ; sans requête (ligne de
+     *                                           commande, entre deux requêtes), rien n'est gardé
      */
     public function __construct(
         private readonly Base $base,
@@ -40,7 +50,9 @@ final class DroitDeDicter
         private readonly \Closure $plafond,
         private readonly Textes $textes,
         private readonly ClockInterface $horloge,
+        private readonly ?\Closure $requete = null,
     ) {
+        $this->memoire = new \WeakMap();
     }
 
     /**
@@ -51,6 +63,30 @@ final class DroitDeDicter
      * @return Droit
      */
     public function pour(int $artisanId): array
+    {
+        $requete = $this->requete === null ? null : ($this->requete)();
+        if ($requete === null) {
+            return $this->calculer($artisanId);
+        }
+        $gardes = $this->memoire[$requete] ?? [];
+        if (!isset($gardes[$artisanId])) {
+            $gardes[$artisanId] = $this->calculer($artisanId);
+            $this->memoire[$requete] = $gardes;
+        }
+        return $gardes[$artisanId];
+    }
+
+    /**
+     * Après une écriture qui change le droit (demande, annulation, paiement, dictée reçue ou relancée) : la suite de la
+     * requête le recalcule.
+     */
+    public function oublier(): void
+    {
+        $this->memoire = new \WeakMap();
+    }
+
+    /** @return Droit */
+    private function calculer(int $artisanId): array
     {
         $compte = $this->artisans->parId($artisanId);
         $plafond = ($this->plafond)($artisanId);
@@ -73,16 +109,18 @@ final class DroitDeDicter
             if ($restantes > 0) {
                 return self::droit(true, null, null, $vu, $restantes);
             }
-            $refus = $abonnement['rythme'] === 'mois'
-                ? $this->textes->enClair('ab.refus.quota.mois', ['fin' => Abonnement::dateEnClair($abonnement['fin'])])
-                : $this->textes->enClair('ab.refus.quota.an', ['date' => Abonnement::dateEnClair($fenetre['suivante'])]);
+            // Au mois, et à l'année dans la dernière fenêtre (elle va jusqu'à la fin de la période) : rien ne repart, la
+            // phrase dit la fin de l'abonnement (revue du 6 décembre, correction 8).
+            $refus = $abonnement['rythme'] === 'mois' || $fenetre['suivante']->format('Y-m-d') > $abonnement['fin']
+                ? $this->textes->enClair('ab.refus.quota.mois', ['fin' => Abonnement::dateEnClair($abonnement['fin'], $maintenant)])
+                : $this->textes->enClair('ab.refus.quota.an', ['date' => Abonnement::dateEnClair($fenetre['suivante'], $maintenant)]);
             return self::droit(false, 'quota', $refus, $vu, 0);
         }
         if ($plafond === null || !$plafond->epuise()) {
             return self::droit(true, null, null, $vu, $plafond?->restantes);
         }
         if ($abonnement !== null && $etat === 'retard') {
-            $demandeLe = Abonnement::dateEnClair(Dates::depuisBase($abonnement['demande_le']));
+            $demandeLe = Abonnement::dateEnClair(Dates::depuisBase($abonnement['demande_le']), $maintenant);
             return self::droit(false, 'retard', $this->textes->enClair('ab.refus.retard', ['demande' => $demandeLe]), $vu, 0);
         }
         // À son terme, le compte retrouve l'état « offres gratuites faites » (SPEC A4) : même phrase.

@@ -84,6 +84,7 @@ final class AbonnementControleur
         } catch (\DomainException) {
             return new RedirectResponse('/abonnement', 303);
         }
+        $this->c->droitDeDicter()->oublier();
         $compte = $this->c->artisans()->parId($id) ?? throw new PageIntrouvable();
         $reglages = $this->c->reglages($portee)->lire();
         $courriels = $this->c->courrielsAbonnement();
@@ -117,15 +118,16 @@ final class AbonnementControleur
         if ($etat === 'actif') {
             $quota = Abonnement::offres($abonnement['formule']);
             $compteur = ['dictees' => $quota - ($droit['restantes'] ?? $quota), 'quota' => $quota,
-                'jusqu' => Abonnement::dateEnClair(Abonnement::fenetreDuMois($abonnement, $maintenant)['suivante']->modify('-1 day'))];
+                'jusqu' => Abonnement::dateEnClair(Abonnement::fenetreDuMois($abonnement, $maintenant)['suivante']->modify('-1 day'), $maintenant)];
         }
         return $this->page('abonnement.html.twig', [
             'abonnement' => $abonnement,
             'etat' => $etat,
             'compteur' => $compteur,
-            'demande' => Abonnement::dateEnClair(Dates::depuisBase($abonnement['demande_le'])),
+            'demande' => Abonnement::dateEnClair(Dates::depuisBase($abonnement['demande_le']), $maintenant),
+            'quota_mois' => Abonnement::offres($abonnement['formule']),
             'adresse' => $this->c->adresseDeContact(),
-            'echeance' => Abonnement::dateEnClair($abonnement['echeance']),
+            'echeance' => Abonnement::dateEnClair($abonnement['echeance'], $maintenant),
             'qr' => $section instanceof SectionPaiement ? $section : null,
             'sans_section' => $section instanceof SectionPaiement ? null : $section,
             'courriel' => $this->c->artisans()->parId($id)['courriel'] ?? '',
@@ -157,6 +159,7 @@ final class AbonnementControleur
         if (!$depot->annuler($abonnement['id'], \DateTimeImmutable::createFromInterface($this->c->horloge()->now()))) {
             throw new Conflit("Cette facture est déjà payée ou annulée\u{00A0}: elle ne s'annule plus ici.");
         }
+        $this->c->droitDeDicter()->oublier();
         Flash::dire($requete, 'info', 'Abonnement annulé');
         return new RedirectResponse('/abonnement', 303);
     }
@@ -208,6 +211,12 @@ final class AbonnementControleur
         return $this->page('abonnement_nouveau.html.twig', [
             'rythme' => $rythme,
             'prix' => Abonnement::prix(Abonnement::montant('solo', $rythme)),
+            // Les deux cartes : les montants de Compte\Abonnement (revue du 6 décembre, correction 7).
+            'quota_mois' => Abonnement::offres('solo'),
+            'mois' => Abonnement::prix(Abonnement::parMois('solo', 'mois')),
+            'plein' => Abonnement::prix(Abonnement::FORMULES['solo']['plein']),
+            'an_par_mois' => Abonnement::prix(Abonnement::parMois('solo', 'an')),
+            'an' => Abonnement::prix(Abonnement::montant('solo', 'an')),
             'vente' => $this->c->factureAbonnement()->venteOuverte(),
             'erreur' => $erreur,
         ], $code);

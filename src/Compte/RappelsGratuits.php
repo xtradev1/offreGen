@@ -49,12 +49,18 @@ final class RappelsGratuits
         private readonly string $repondreA,
         private readonly string $nomApplication,
         private readonly string $adresseApplication,
+        private readonly bool $venteOuverte,
     ) {
     }
 
     /** @return int le nombre de courriels envoyés */
     public function envoyer(): int
     {
+        // Vente fermée (FactureAbonnement::venteOuverte) : les boutons mèneraient à une fenêtre qui propose un appel. Rien
+        // n'est envoyé ni noté : à l'ouverture de la vente, le dernier rappel dû part (revue du 6 décembre, correction 4).
+        if (!$this->venteOuverte) {
+            return 0;
+        }
         $maintenant = \DateTimeImmutable::createFromInterface($this->horloge->now());
         $envoyes = 0;
         foreach ($this->depot->comptes() as $compte) {
