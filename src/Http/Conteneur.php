@@ -412,6 +412,14 @@ final class Conteneur
         return new \OffreGen\Compte\RappelsOffres($this, new \OffreGen\Donnees\DepotRappelsOffres($this->base()));
     }
 
+    /** Les rappels de fin d'offres gratuites (parcours d'achat, SPEC D), envoyés par bin/rappeler-gratuits. */
+    public function rappelsGratuits(): \OffreGen\Compte\RappelsGratuits
+    {
+        return new \OffreGen\Compte\RappelsGratuits($this->base(), new \OffreGen\Donnees\DepotRappelsGratuits($this->base()), $this->messagerie(),
+            $this->horloge(), $this->journal(), $this->textes()->enClair('cg.b.signature'), $this->adresseDeContact(), $this->nomApplication(),
+            rtrim($this->parametre('APP_URL', 'http://localhost:8000'), '/'));
+    }
+
     /** Les courriels des comptes gratuits (onboarding, lot 13 b, R12) : à la création, puis à la première offre. */
     public function bienvenueGratuite(): \OffreGen\Compte\BienvenueGratuite
     {

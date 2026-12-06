@@ -1,7 +1,8 @@
 {% extends 'base.html.twig' %}
 
 {# Rubrique « Courriels » des réglages : « offre prête » (M2 de Xavier, 2026-11-23) et « dictée en échec » (Xavier,
-   2026-11-24) se reçoivent ou non. Ni l'un ni l'autre ne part si l'artisan attend à l'écran. #}
+   2026-11-24) se reçoivent ou non. Ni l'un ni l'autre ne part si l'artisan attend à l'écran. Le suivi des offres et
+   les rappels de fin d'offres gratuites ont aussi leur case. #}
 {% block titre %}Courriels · {{ nom_application }}{% endblock %}
 {% block retour %}<a class="back" href="/reglages">Réglages</a>{% endblock %}
 {% block entete %}Courriels{% endblock %}
@@ -18,6 +19,12 @@
     {# Le suivi des offres (chantier 2026-11-28_relance-offres, SPEC point 27) : coché par défaut. #}
     <label class="check"><input type="checkbox" name="suivi" value="1"{% if suivi %} checked{% endif %}>
       <span>Le lundi et le mercredi, mes offres à relancer</span></label>
+    {# Les rappels de fin d'offres gratuites (parcours d'achat, SPEC D3) : cochés par défaut, pour un compte gratuit
+       sans abonnement en attente ou payé (null sinon : pas de case). #}
+    {% if rappels_gratuits is not null %}
+    <label class="check"><input type="checkbox" name="rappels_gratuits" value="1"{% if rappels_gratuits %} checked{% endif %}>
+      <span>Rappels de fin d'offres gratuites</span></label>
+    {% endif %}
   </form>
 {% endblock %}
 
