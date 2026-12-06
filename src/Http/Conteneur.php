@@ -12,7 +12,9 @@ use OffreGen\Adresse\RegistreAdresses;
 use OffreGen\Adresse\RegistreFactice;
 use OffreGen\Adresse\RegistreSwisstopo;
 use OffreGen\Audio\DureeAudio;
+use OffreGen\Compte\CourrielsAbonnement;
 use OffreGen\Compte\DroitDeDicter;
+use OffreGen\Compte\FactureAbonnement;
 use OffreGen\Compte\PlafondEssai;
 use OffreGen\Donnees\DepotAbonnements;
 use OffreGen\Compte\TraitementLogo;
@@ -473,6 +475,30 @@ final class Conteneur
         return new DepotAbonnements($this->base(), $p);
     }
 
+    /** La QR-facture d'un abonnement : le créancier vient des réglages VENTE_* du .env, vides par défaut (vente fermée). */
+    public function factureAbonnement(): FactureAbonnement
+    {
+        return $this->une(FactureAbonnement::class, fn (): FactureAbonnement => new FactureAbonnement(
+            ['iban' => $this->parametre('VENTE_IBAN'), 'creancier' => $this->parametre('VENTE_CREANCIER'), 'rue' => $this->parametre('VENTE_RUE'),
+             'npa' => $this->parametre('VENTE_NPA'), 'localite' => $this->parametre('VENTE_LOCALITE')],
+            $this->documentPdf(),
+            $this->twig(),
+            $this->racine . '/public/css/document.css',
+        ));
+    }
+
+    /** Les courriels de l'abonnement : la facture à l'artisan, l'avis à l'adresse de contact, « Paiement reçu ». */
+    public function courrielsAbonnement(): CourrielsAbonnement
+    {
+        return $this->une(CourrielsAbonnement::class, fn (): CourrielsAbonnement => new CourrielsAbonnement(
+            $this->messagerie(),
+            $this->textes()->enClair('cg.b.signature'),
+            $this->adresseDeContact(),
+            $this->nomApplication(),
+            rtrim($this->parametre('APP_URL', 'http://localhost:8000'), '/'),
+        ));
+    }
+
     public function offres(Portee $p): DepotOffres
     {
         return new DepotOffres($this->base(), $p);
@@ -662,6 +688,8 @@ final class Conteneur
                 $id = $this->garde()->artisanCourant();
                 return $id === null ? null : $this->droitDeDicter()->pour($id)['abonnement'];
             }));
+            // Les réglages VENTE_* sont posés : « S'abonner » crée un abonnement (sinon, la fenêtre propose un appel).
+            $twig->addFunction(new TwigFunction('vente_ouverte', fn (): bool => $this->factureAbonnement()->venteOuverte()));
             // Les mots des écrans selon l'activité du compte connecté (Compte\Activite) ; sans session, le Bâtiment.
             $twig->addFunction(new TwigFunction('activite', fn (): Activite => $this->activiteCourante()));
             $twig->addFunction(new TwigFunction('mots', fn (): array => $this->activiteCourante()->mots()));

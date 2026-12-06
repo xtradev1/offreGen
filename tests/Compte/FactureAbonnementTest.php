@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OffreGen\Tests\Compte;
+
+use OffreGen\Adresse\Adresse;
+use OffreGen\Compte\FactureAbonnement;
+use OffreGen\Compte\Reglages;
+use OffreGen\Facture\QrFacture;
+use OffreGen\Facture\SectionPaiement;
+use OffreGen\Tests\Outils\Monde;
+use OffreGen\Tests\Outils\TextePdf;
+use PHPUnit\Framework\TestCase;
+use Sprain\SwissQrBill\DataGroup\Element\AdditionalInformation;
+use Sprain\SwissQrBill\DataGroup\Element\CreditorInformation;
+use Sprain\SwissQrBill\DataGroup\Element\PaymentAmountInformation;
+use Sprain\SwissQrBill\DataGroup\Element\PaymentReference;
+use Sprain\SwissQrBill\DataGroup\Element\StructuredAddress;
+use Sprain\SwissQrBill\QrBill;
+
+/**
+ * La QR-facture d'un abonnement (docs/plans/2026-12-06_parcours-achat/SPEC.md, section B) : le créancier vient du
+ * .env (VENTE_*), le débiteur est l'entreprise du compte, la charge utile passe le validateur de sprain/swiss-qr-bill.
+ * IBAN d'exemple de la norme (QrFactureTest), aucune adresse réelle.
+ *
+ * @phpstan-import-type LigneAbonnement from \OffreGen\Donnees\DepotAbonnements
+ */
+final class FactureAbonnementTest extends TestCase
+{
+    public const VENTE = ['VENTE_IBAN' => 'CH93 0076 2011 6238 5295 7', 'VENTE_CREANCIER' => 'Créancier Exemple', 'VENTE_RUE' => "Rue de l'Essai 4",
+        'VENTE_NPA' => '2800', 'VENTE_LOCALITE' => 'Delémont'];
+
+    /** @param array<string, string> $env */
+    private static function facture(array $env = self::VENTE): FactureAbonnement
+    {
+        return Monde::conteneur(env: $env + ['VENTE_IBAN' => '', 'VENTE_CREANCIER' => '', 'VENTE_RUE' => '', 'VENTE_NPA' => '', 'VENTE_LOCALITE' => ''])->factureAbonnement();
+    }
+
+    /** @return LigneAbonnement */
+    private static function abonnement(string $statut = 'attente'): array
+    {
+        return ['id' => 12, 'artisan_id' => 3, 'formule' => 'solo', 'rythme' => 'an', 'montant_centimes' => 46800, 'numero' => 'DICTA-2026-0001',
+            'reference' => QrFacture::reference('CH9300762011623852957', 12, 'DICTA-2026-0001'), 'demande_le' => '2026-12-06 10:00:00',
+            'debut' => '2026-12-06', 'fin' => '2027-12-06', 'echeance' => '2026-12-16', 'statut' => $statut, 'paye_le' => null, 'marque_par' => null, 'annule_le' => null];
+    }
+
+    private static function debiteur(string $nom = 'Peinture Morel Sàrl', ?Adresse $adresse = null): Reglages
+    {
+        return new Reglages($nom, 810, true, $adresse ?? new Adresse('Chemin des Essais', '4', '1700', 'Fribourg'));
+    }
+
+    public function testLaVenteNeSOuvreQuAvecUnIbanValideEtLAdresseDuCreancier(): void
+    {
+        self::assertTrue(self::facture()->venteOuverte());
+        self::assertFalse(self::facture([])->venteOuverte(), 'Sans réglage : la vente reste fermée (production).');
+        self::assertFalse(self::facture(['VENTE_IBAN' => ''] + self::VENTE)->venteOuverte());
+        self::assertFalse(self::facture(['VENTE_IBAN' => 'CH93 0076 2011 6238 5295 8'] + self::VENTE)->venteOuverte(), 'Clé fausse.');
+        self::assertFalse(self::facture(['VENTE_CREANCIER' => ' '] + self::VENTE)->venteOuverte());
+        self::assertFalse(self::facture(['VENTE_NPA' => ''] + self::VENTE)->venteOuverte());
+        self::assertFalse(self::facture(['VENTE_LOCALITE' => ''] + self::VENTE)->venteOuverte());
+        self::assertTrue(self::facture(['VENTE_RUE' => ''] + self::VENTE)->venteOuverte(), 'Une adresse sans rue passe la norme.');
+    }
+
+    public function testLaSectionPorteLeCreancierDuEnvEtLEntrepriseDuCompte(): void
+    {
+        $s = self::facture()->sectionPaiement(self::abonnement(), self::debiteur());
+        self::assertInstanceOf(SectionPaiement::class, $s, is_string($s) ? $s : '');
+        $l = explode("\n", $s->texte);
+        self::assertSame(['SPC', '0200', '1', 'CH9300762011623852957', 'S', 'Créancier Exemple', "Rue de l'Essai 4", '', '2800', 'Delémont', 'CH'], array_slice($l, 0, 11));
+        self::assertSame(['468.00', 'CHF', 'S', 'Peinture Morel Sàrl', 'Chemin des Essais', '4', '1700', 'Fribourg', 'CH', 'SCOR', self::abonnement()['reference'], 'Facture n° DICTA-2026-0001', 'EPD'], array_slice($l, 18));
+        self::assertSame('CH93 0076 2011 6238 5295 7', $s->compte);
+    }
+
+    /** Critère de succès 2 de la SPEC : la charge utile, relue ligne à ligne, passe le validateur de la bibliothèque. */
+    public function testLaChargeUtilePasseLeValidateurDeLaBibliotheque(): void
+    {
+        $s = self::facture()->sectionPaiement(self::abonnement(), self::debiteur());
+        self::assertInstanceOf(SectionPaiement::class, $s);
+        $l = explode("\n", $s->texte);
+        self::assertCount(31, $l);
+        $adresse = static fn (int $i): StructuredAddress => $l[$i + 2] === ''
+            ? StructuredAddress::createWithoutStreet($l[$i + 1], $l[$i + 4], $l[$i + 5], $l[$i + 6])
+            : StructuredAddress::createWithStreet($l[$i + 1], $l[$i + 2], $l[$i + 3] === '' ? null : $l[$i + 3], $l[$i + 4], $l[$i + 5], $l[$i + 6]);
+        $bill = QrBill::create()
+            ->setCreditor($adresse(4))
+            ->setCreditorInformation(CreditorInformation::create($l[3]))
+            ->setPaymentAmountInformation(PaymentAmountInformation::create($l[19], (float) $l[18]))
+            ->setUltimateDebtor($adresse(20))
+            ->setPaymentReference(PaymentReference::create($l[27], $l[28]))
+            ->setAdditionalInformation(AdditionalInformation::create($l[29]));
+        self::assertSame(0, $bill->getViolations()->count(), (string) $bill->getViolations());
+        self::assertSame($s->texte, $bill->getQrCode()->getText(), 'La bibliothèque redonne la même charge utile.');
+    }
+
+    public function testUnCompteSansAdresseLaissePayableParVide(): void
+    {
+        $s = self::facture()->sectionPaiement(self::abonnement(), self::debiteur('Démo Peintre', new Adresse()));
+        self::assertInstanceOf(SectionPaiement::class, $s);
+        self::assertNull($s->debiteur);
+    }
+
+    public function testVenteFermeeLaSectionDitPourquoi(): void
+    {
+        self::assertSame(QrFacture::SANS_IBAN, self::facture([])->sectionPaiement(self::abonnement(), self::debiteur()));
+    }
+
+    public function testLePdfPorteLaLigneLeTotalLaMentionDeLaTvaEtLaSection(): void
+    {
+        $pdf = self::facture()->pdf(self::abonnement(), self::debiteur());
+        self::assertStringStartsWith('%PDF-', $pdf);
+        $pages = TextePdf::pages($pdf);
+        self::assertCount(1, $pages, 'Une page A4, section de paiement en bas.');
+        $texte = str_replace("\u{00A0}", ' ', $pages[0]);
+        foreach (['Créancier Exemple', 'DICTA-2026-0001', 'Peinture Morel Sàrl', 'Dicta Solo, du 6 décembre 2026 au 6 décembre 2027', '468.00',
+                     'TVA : non assujettie', '16 décembre 2026'] as $attendu) {
+            self::assertStringContainsString($attendu, $texte, $attendu);
+        }
+        // La section est en Helvetica, police du PDF à un octet par caractère, que TextePdf ne lit pas : elle se cherche
+        // dans les flux décompressés.
+        foreach (['Section paiement', 'Point de d', 'CH93 0076 2011 6238 5295 7', 'DICTA-2026-0001'] as $attendu) {
+            self::assertStringContainsString($attendu, self::flux($pdf), $attendu);
+        }
+        self::assertDoesNotMatchRegularExpression('/[\x{2014}\x{2013}]/u', $texte);
+    }
+
+    public function testUneFactureAnnuleeNAPlusDeSection(): void
+    {
+        $texte = str_replace("\u{00A0}", ' ', implode('', TextePdf::pages(self::facture()->pdf(['annule_le' => '2026-12-08 09:00:00'] + self::abonnement('annule'), self::debiteur()))));
+        self::assertStringContainsString('Facture annulée', $texte);
+        self::assertStringNotContainsString('Section paiement', $texte);
+        self::assertStringNotContainsString('Section paiement', self::flux(self::facture()->pdf(['annule_le' => '2026-12-08 09:00:00'] + self::abonnement('annule'), self::debiteur())));
+    }
+
+    /** Les flux décompressés du PDF, bruts. */
+    private static function flux(string $pdf): string
+    {
+        preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $pdf, $flux);
+        return implode("\n", array_map(static fn (string $brut): string => (string) @gzuncompress($brut), $flux[1]));
+    }
+}

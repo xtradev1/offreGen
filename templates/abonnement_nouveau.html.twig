@@ -1,19 +1,35 @@
 {% extends 'base.html.twig' %}
 {% set sans_ruban = true %}
 
-{# La fenêtre d'abonnement (chantier 2026-12-06_parcours-achat, SPEC C6 et B) : en feuille ou en page. #}
+{# La fenêtre d'abonnement (chantier 2026-12-06_parcours-achat, SPEC C6 et B1 ; textes relus du 5 et du 6 décembre).
+   S'ouvre en feuille (data-en-feuille) ou en page. Les deux cartes sont des liens (?rythme=) : le bouton dit toujours
+   le montant de la carte choisie, sans JavaScript. L'habillage de la maquette (achat.js, version retm) vient au lot 5.
+   vente : FactureAbonnement::venteOuverte ; sans VENTE_IBAN, aucun abonnement ne se crée, un appel est proposé (texte
+   non relu, à relire avant la production). #}
 {% block titre %}Dicta Solo · {{ nom_application }}{% endblock %}
 {% block entete %}Dicta Solo{% endblock %}
 
 {% block contenu %}
-  <form id="abonnement" method="post" action="/abonnement">
-    <input type="hidden" name="_csrf" value="{{ csrf() }}">
-    <input type="hidden" name="rythme" value="mois">
-  </form>
-{% endblock %}
-
-{% block actions %}
-  <div class="actionbar">
-    <button class="btn primary large" type="submit" form="abonnement">S'abonner</button>
-  </div>
+  {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
+  <h2>Dicta Solo</h2>
+  <p class="muted">20 offres par mois, 1 utilisateur.</p>
+  {% if vente %}
+    <nav class="choix-client" aria-label="Rythme de paiement">
+      <a class="card" href="/abonnement/nouveau?rythme=mois"{% if rythme == 'mois' %} aria-current="true"{% endif %}>
+        <b>Au mois</b><br><span>CHF&nbsp;44 par mois, au lieu de CHF&nbsp;55, sans engagement</span></a>
+      <a class="card" href="/abonnement/nouveau?rythme=an"{% if rythme == 'an' %} aria-current="true"{% endif %}>
+        <b>À l'année</b><br><span>CHF&nbsp;39 par mois, CHF&nbsp;468 facturés annuellement</span></a>
+    </nav>
+    <form id="abonnement" method="post" action="/abonnement">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <input type="hidden" name="rythme" value="{{ rythme }}">
+      <button class="btn primary large" type="submit">S'abonner · {{ prix }}</button>
+    </form>
+    <p class="muted">Vous recevez une QR-facture, à payer dans les 10&nbsp;jours. Le paiement par carte et par TWINT arrive très prochainement.</p>
+    <p class="muted">30 jours satisfait ou remboursé. Au mois, sans engagement.</p>
+  {% else %}
+    <p>Le paiement en ligne arrive très prochainement. Pour vous abonner dès aujourd'hui, réservez un appel.</p>
+    <a class="btn primary large" href="/demander-un-appel">Réserver un appel</a>
+  {% endif %}
+  <p class="centre"><a class="lien" href="/formules">Équipe ou sur mesure</a></p>
 {% endblock %}
