@@ -32,6 +32,10 @@ gestion des utilisateurs).
 - 2026-12-07 : phase 0, le profil existe. Phase 1 : inventaire de l'existant par un agent `Explore` (Sonnet), points
   clés vérifiés dans le code (`Authentification.php:21`, `Equipe::inviter`, `LiensAcces`, `Abonnement::EN_LIGNE`,
   `DroitDeDicter`). `SPEC.md` écrit. Phase 2 sautée : un chantier, découpé en lots au plan. Gate intention ouvert.
+- 2026-12-07 : Xavier tranche les cinq points (arrondi aux 5 centimes au lieu du franc) et ajoute : aucune limite de
+  personnes, 3 places par défaut réglables en quelques clics, formules sur mesure créées par lui. `SPEC.md` : point 9
+  (formules en base), hors périmètre et critères réécrits. Charge en hausse : environ 8 h de plus que les 30 h
+  estimées (table des formules, écran d'administration, attribution sur mesure). Gate intention rouvert sur ces ajouts.
 
 ## Décisions
 
