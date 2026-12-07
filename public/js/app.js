@@ -1438,7 +1438,9 @@ function fichesEnFenetre() {
   const titre = fond.querySelector('[data-feuille-titre]');
   const corps = fond.querySelector('[data-feuille-corps]');
   const pied = fond.querySelector('[data-feuille-pied]');
-  const ici = window.location.pathname;
+  // L'adresse se lit au moment du geste : les onglets Offre et Suivi la changent sans recharger (suivi-offres.js). Lue une
+  // fois au chargement, elle restait /offres/N/suivi, et Terminé chargeait l'offre entière dans la fenêtre (Xavier, 06.12).
+  const ici = () => window.location.pathname;
   // Ce que la fermeture recharge, la ligne qui s'éclaire, le champ qui refiltre (défaut : le catalogue).
   const aRafraichir = (fond.dataset.rafraichir || '#clist,.fchips').split(',');
   const lignes = fond.dataset.lignes || '#clist .crow';
@@ -1645,7 +1647,7 @@ function fichesEnFenetre() {
     const ajout = !!form.querySelector('input[name="reste"][value="1"]');
     const liste = !surMorceaux();
     const avant = new Set([...document.querySelectorAll(lignes)].map((r) => r.id));
-    const modifie = (form.getAttribute('action').match(new RegExp('^' + ici + '/(\\d+)$')) || [])[1] || null;
+    const modifie = (form.getAttribute('action').match(new RegExp('^' + ici() + '/(\\d+)$')) || [])[1] || null;
     const boutons = ajout ? [] : [...fond.querySelectorAll('button[type=submit]')];
     const libelle = touche ? touche.textContent : '';
     boutons.forEach((b) => { b.disabled = true; });
@@ -1674,7 +1676,7 @@ function fichesEnFenetre() {
     const horsTotal = !!form.querySelector('input[name="nature"][value="option"], input[name="nature"][value="variante"]');
     const extra = ajout ? { libelle: '«' + fluide.NB + nomAjout + fluide.NB + '» ajoutée', provisoire: { designation: nomAjout, unite: uniteAjout, prix: prixAjout, quantite: quantiteAjout, horsTotal } } : {};
     if (ajout) annoncerAjout(form, touche);
-    fluide.fenetre(form, touche, ajout ? ici : null, liste ? idsListe(modifie) : null, extra).then((r) => {
+    fluide.fenetre(form, touche, ajout ? ici() : null, liste ? idsListe(modifie) : null, extra).then((r) => {
       rendre();
       if (r.etat === 'pose') {
         const adresse = r.reponse.adresse || '';
@@ -1749,7 +1751,7 @@ function fichesEnFenetre() {
       // Dans la fiche : un lien vers la liste ferme la fenêtre, un autre (Supprimer, Garder) s'y charge.
       e.preventDefault();
       const u = new URL(a.href, window.location.href);
-      if (u.pathname === ici) fermer(); else charger(u.href);
+      if (u.pathname === ici()) fermer(); else charger(u.href);
       return;
     }
     // data-en-feuille-pc : une fenêtre au milieu sur PC seulement (la ligne, l'objet, E8) ; au téléphone, la page.
@@ -1787,14 +1789,14 @@ function fichesEnFenetre() {
       if (touche.dataset.attente) touche.textContent = touche.dataset.attente;
     }
     const avant = new Set([...document.querySelectorAll(lignes)].map((r) => r.id));
-    const modifie = (form.getAttribute('action').match(new RegExp('^' + ici + '/(\\d+)$')) || [])[1] || null;
+    const modifie = (form.getAttribute('action').match(new RegExp('^' + ici() + '/(\\d+)$')) || [])[1] || null;
     // Le bouton touché compte (« Corriger des lignes » contre « Créer la facture ») : FormData seul l'oublie.
     const donnees = new FormData(form);
     if (e.submitter && e.submitter.name) donnees.set(e.submitter.name, e.submitter.value);
     fetch(form.action, { method: 'POST', body: donnees, credentials: 'same-origin' })
       .then((r) => r.text().then((html) => {
         if (r.ok && r.redirected) aChange = true;
-        if (r.ok && r.redirected && new URL(r.url).pathname === ici) {
+        if (r.ok && r.redirected && new URL(r.url).pathname === ici()) {
           fermer();
           return rafraichir(html, avant, modifie);
         }

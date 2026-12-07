@@ -81,6 +81,26 @@ final readonly class Reglages
         return $conditions === null ? $this : $this->avecConditions(Conditions::depuisJson($conditions, $this->conditions()));
     }
 
+    /**
+     * Les réglages qui valent pour les totaux d'une offre déjà sortie de Dicta (chantier 2026-12-05_audit-ux, lot B) : la
+     * TVA et l'arrondi qu'elle avait à sa dernière sortie. Un changement dans les réglages ne change plus son total ; une
+     * offre jamais sortie suit les réglages du compte.
+     *
+     * @param array{tva_figee?: int|null, arrondi_fige?: int|null} $offre
+     */
+    public function figesPour(array $offre): self
+    {
+        $tva = $offre['tva_figee'] ?? null;
+        $arrondi = $offre['arrondi_fige'] ?? null;
+        if ($tva === null && $arrondi === null) {
+            return $this;
+        }
+        return new self($this->entreprise, $tva ?? $this->tvaPourDixMille, $arrondi === null ? $this->arrondiCinqCentimes : $arrondi === 1,
+            $this->adresse, $this->telephone, $this->courrielContact, $this->ide, $this->validiteJours, $this->paiementType, $this->paiementJours,
+            $this->paiementAcomptes, $this->iban, $this->contactNom, $this->lettre, $this->escomptePourDixMille, $this->escompteJours,
+            $tva === null ? $this->tvaDefinie : true);
+    }
+
     /** La phrase « Paiement : … » du document, fabriquée ici seulement. */
     public function conditionsPaiement(): string
     {

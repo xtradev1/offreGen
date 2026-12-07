@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{# « Ce qui a changé » entre deux versions d'une offre, à la demande, depuis les options avancées du suivi
+   (docs/plans/2026-12-05_audit-ux/SPEC.md, point 20 ; Xavier, 2026-12-05 : « une version avec regroupement par
+   produit »). Une carte par produit, une ligne par changement, puis le total avant et après. #}
+{% block titre %}Ce qui a changé · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/offres/{{ offre.id }}/suivi">Suivi</a>{% endblock %}
+{% block entete %}Ce qui a changé{% endblock %}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}">{% endblock %}
+
+{% block contenu %}
+  <p class="ecarts-entre">{{ avant.nom }}, {{ avant.etat }}<br>puis {{ apres.nom|lower }}, {{ apres.etat }}</p>
+  {% for g in groupes %}
+    <div class="ecart">
+      <b class="ecart-nom">{{ g.nom }}</b>
+      {% for c in g.changements %}
+        <span class="ecart-quoi">{{ c.quoi }}</span>
+        {% if c.avant != '' %}<span class="ecart-avant">{{ c.avant }}</span><span aria-hidden="true">→</span>{% else %}<span></span><span></span>{% endif %}
+        <b>{{ c.apres }}</b>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">Aucune différence dans les lignes, les prix ni les textes.</p>
+  {% endfor %}
+  <div class="ecart-total"><span>Total<small>avant&nbsp;: {{ avant.total|chf }}</small></span><span><b>{{ apres.total|chf }}</b><small>{{ apres.total >= avant.total ? '+' : '−' }} {{ (apres.total - avant.total)|abs|chf }}</small></span></div>
+  <button class="lien" type="button" data-fermer>Fermer</button>
+{% endblock %}

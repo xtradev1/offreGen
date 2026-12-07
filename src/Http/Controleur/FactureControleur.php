@@ -18,6 +18,7 @@ use OffreGen\Facture\Numerotation;
 use OffreGen\Facture\PlanAcomptes;
 use OffreGen\Facture\QrFacture;
 use OffreGen\Facture\SectionPaiement;
+use OffreGen\Http\VersionsOffre;
 use OffreGen\Http\Conflit;
 use OffreGen\Http\Conteneur;
 use OffreGen\Http\Etag;
@@ -191,7 +192,7 @@ final class FactureControleur
                 // Facturer note l'offre acceptée, dans la même transaction (W6, Xavier, 2026-11-30) : une émission refusée
                 // n'accepte rien.
                 if ($offre['acceptee_le'] === null) {
-                    $this->c->suiviOffres($portee)->accepter($offre['id'], $this->c->horloge()->now());
+                    VersionsOffre::accepter($this->c, $portee, $offre, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
                 }
                 if (!$corriger) {
                     $f = $this->c->factures($portee)->parId($id) ?? throw new PageIntrouvable();
@@ -266,6 +267,8 @@ final class FactureControleur
             $erreurs['genre'] = 'Choisissez la facture à faire.';
             return [null, $erreurs];
         }
+        // La facture suit la TVA et l'arrondi du compte au jour où elle se fait, de bout en bout (reste à facturer, brouillon,
+        // émission) : l'offre déjà sortie garde les siens pour son total et son PDF (Reglages::figesPour), pas pour la facture.
         $r = $this->c->reglages($portee)->lire();
         // L'escompte des conditions de l'offre, sur chaque facture, acomptes compris (D14 A) ; copié, il ne bouge plus.
         $escompte = $r->pourOffre($offre['conditions'])->conditions();

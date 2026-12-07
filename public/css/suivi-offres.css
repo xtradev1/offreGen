@@ -13,6 +13,8 @@
 .onglets-offre .etat-onglet { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
 /* Onglet « Suivi » ouvert : « + Ligne » n'a rien à y faire. */
 main.en-suivi ~ .bas #actions-offre .ajout { display: none; }
+/* Le panneau « Suivi » dit déjà que des modifications attendent : le bandeau du bas ne le répète pas. */
+main.en-suivi ~ .bas #renvoi { display: none; }
 .suivi-aide { color: var(--muted); margin: 0 0 12px; }
 .point { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 .point.rouge { background: var(--bad); }
@@ -58,17 +60,43 @@ details.trier { margin: 0 0 4px; }
 details.trier > summary { list-style: none; display: inline-flex; align-items: center; min-height: 48px; font-size: 14px; color: var(--muted); text-decoration: underline; cursor: pointer; }
 details.trier > summary::-webkit-details-marker { display: none; }
 
-/* L'onglet « Suivi ». */
-.suivi-tete { display: grid; gap: 2px; padding: 6px 0 4px; }
-.suivi-tete b { font-size: 20px; overflow-wrap: anywhere; }
-.suivi-tete span { font-size: 14px; color: var(--muted); }
+/* L'onglet « Suivi » (image de Xavier, 2026-12-06) : l'étiquette, l'objet, le client et la date, le montant ; la carte
+   de l'état ; l'action principale ; la réponse du client ; des rangées. Une icône tient une colonne de 24 px, à la
+   hauteur de la première ligne de son texte (24 px) : leurs centres coïncident. Carte et rangées ont le même retrait
+   (16 px) : leurs icônes, puis leurs textes, tombent sur un même axe. section.suivi : la fenêtre de dictée a aussi un
+   .suivi. */
 .suivi { display: grid; gap: 10px; padding-bottom: 12px; }
-.suivi-etat { display: grid; gap: 8px; justify-items: start; margin: 4px 0 2px; font-size: 16px; }
-/* Les gestes : des boutons de même taille, l'un sous l'autre (Xavier, 2026-12-01, S1 A). */
-.suivi-gestes { display: grid; gap: 8px; }
-.suivi-gestes form { display: grid; margin: 0; }
 .suivi .btn.grand { min-height: 56px; width: 100%; }
-.suivi-gestes .accepter { border-color: var(--ok); color: var(--ok); }
+section.suivi { display: grid; gap: 16px; padding: 4px 0 16px; }
+.suivi-tete { display: grid; gap: 4px; justify-items: start; padding-top: 4px; }
+.suivi-tete .status { font-size: 13px; padding: 4px 10px; margin-bottom: 6px; }
+.status.info { background: var(--info-soft); color: var(--info); }
+.suivi-objet { margin: 0; font: 700 20px/1.3 var(--titre); overflow-wrap: anywhere; }
+.suivi-qui { margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+.suivi-montant { margin: 6px 0 0; font: 700 28px/1.2 var(--titre); font-variant-numeric: tabular-nums; }
+section.suivi svg.i { width: 24px; height: 24px; flex: none; }
+.suivi-carte { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 12px; align-items: start; padding: 14px 16px; border-radius: 14px; background: var(--bg); }
+.suivi-carte > b { font-size: 16px; line-height: 24px; }
+.suivi-carte > span { grid-column: 2; font-size: 14px; line-height: 20px; color: var(--muted); }
+/* L'icône de la carte se centre sur ses deux lignes, le titre et la phrase du dessous (Xavier, 2026-12-06 : la cloche
+   « au milieu », « un peu plus basse »). */
+.suivi-carte > svg { grid-row: 1 / span 2; align-self: center; }
+.suivi-carte.ok > svg { color: var(--ok); }
+.suivi-principale { display: grid; margin: 0; }
+.suivi-principale form { display: grid; margin: 0; }
+section.suivi .btn.principal { width: 100%; min-height: 64px; gap: 10px; font-size: 17px; }
+.suivi-reponse { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.suivi-reponse > p { grid-column: 1 / -1; margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+.suivi-reponse form { display: grid; margin: 0; }
+.suivi-reponse .btn { min-height: 56px; gap: 8px; padding: 8px 10px; line-height: 24px; white-space: nowrap; }
+.suivi-reponse .accepter { border-color: var(--ok); color: var(--ok); }
+.suivi-rangees { display: grid; border-top: 1px solid var(--line); }
+.suivi-rangees form { display: grid; margin: 0; }
+.rangee { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; gap: 0 12px; align-items: start; width: 100%; min-height: 56px; padding: 16px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 550; line-height: 24px; text-align: left; text-decoration: none; cursor: pointer; }
+.rangee > svg:last-child { color: var(--muted); transition: transform .2s; }
+.rangee small { display: block; font-size: 14px; font-weight: 400; line-height: 20px; color: var(--muted); }
+.rangee:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 8px; }
+@media (hover: hover) { .rangee:hover { background: var(--bg); } }
 .suivi-h { font-size: 14px; font-weight: 600; color: var(--muted); margin: 8px 0 0; }
 .historique { list-style: none; margin: 0; padding: 0; }
 .historique li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -90,3 +118,28 @@ details.trier > summary::-webkit-details-marker { display: none; }
 .chiffres dd span { font-size: 12px; color: var(--muted); }
 .chiffres .gain { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ok); padding: 11px 13px; }
 .chiffres .gain dd span { color: var(--ok); }
+
+/* « Autres options » du suivi (chantier 2026-12-05_audit-ux ; « Options avancées » jusqu'au 06.12) : les gestes
+   rares, les versions gardées d'une offre et l'historique, fermés par défaut. Ouvertes, le chevron tourne. */
+.suivi-avance summary { list-style: none; }
+.suivi-avance summary::-webkit-details-marker { display: none; }
+.suivi-avance[open] > summary > svg:last-child { transform: rotate(90deg); }
+.suivi-avance > :not(summary) { margin-left: 52px; margin-right: 16px; }
+.suivi-gestes { display: grid; gap: 8px; padding: 12px 0 4px; }
+.suivi-gestes form { display: grid; margin: 0; }
+.suivi-gestes .btn { min-height: 56px; width: 100%; }
+.version small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.version { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.version > span { flex: 1 1 220px; min-width: 0; }
+.version .btn { flex: none; min-height: 56px; }
+/* « Ce qui a changé » : une carte par produit, l'ancienne valeur barrée, la nouvelle en gras, puis le total. */
+.ecarts-entre { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.ecart { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 4px 8px; align-items: center; margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: var(--chip); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ecart-nom { grid-column: 1 / -1; font-weight: 600; overflow-wrap: anywhere; }
+.ecart-quoi { color: var(--muted); font-size: 14px; }
+.ecart-avant { color: var(--muted); text-decoration: line-through; }
+.ecart > b:not(.ecart-nom) { font-size: 16px; text-align: right; overflow-wrap: anywhere; }
+.ecart-total { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 12px; padding: 12px; border-radius: 12px; background: var(--accent-soft); font-size: 15px; font-weight: 600; }
+.ecart-total small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.ecart-total > span:last-child { text-align: right; }
+.ecart-total b { font: 700 22px var(--titre); font-variant-numeric: tabular-nums; }

@@ -52,6 +52,8 @@
   {# etat-envoi : le morceau que demande l'envoi noté (apercu-pdf.js), pour en recevoir le message « envoyée ». #}
   <span id="etat-envoi" hidden></span>
   {% if marquer %}<form method="post" action="{{ marquer }}" data-apres-partage><input type="hidden" name="_csrf" value="{{ csrf() }}"></form>{% endif %}
+  {# Sans partage de fichier (un PC), le PDF se télécharge : la version est gardée, l'envoi reste à noter (apercu-pdf.js). #}
+  {% if sortir ?? false %}<form method="post" action="{{ sortir }}" data-apres-telechargement><input type="hidden" name="_csrf" value="{{ csrf() }}"></form>{% endif %}
 {% endblock %}
 
 {% block actions %}
@@ -73,23 +75,44 @@
      l'analyse des parcours, Xavier, 2026-11-26) ; pour modifier, le retour « Offre » de la barre du haut. Au téléphone, le
      bouton principal prend sa ligne (classe apres-envoi) : ses trois mots ne tiennent pas à côté de deux boutons. #}
   {% set icone_envoi %}<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>{% endset %}
-  <div class="actionbar{{ (envoyee ?? false) ? ' apres-envoi' }}" id="actions-apercu">
-    {% if envoyee ?? false %}
+  {% if version ?? false %}
+  {# Une ancienne version, ouverte depuis les options avancées du suivi : le PDF tel qu'il est sorti, rien à envoyer. #}
+  <div class="actionbar avec-phrase" id="actions-apercu">
+    <p class="phrase">{{ version.nom }}, {{ version.etat }}. Ce PDF reste tel qu'il est sorti.</p>
+    <a class="btn grand" href="{{ version.telecharger }}">Télécharger</a>
+    {% if version.reprendre %}<form method="post" action="{{ version.reprendre }}"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <button class="btn grand" type="submit">Reprendre cette version</button></form>{% endif %}
+    <a class="btn primary grand" href="{{ version.retour }}">Retour à l'offre</a>
+  </div>
+  {% else %}
+  {# Chantier 2026-12-05_audit-ux : le PDF sorti sans être noté envoyé propose « Marquer comme envoyée » ; le bouton
+     principal dit ce qu'il fait, « Partager le PDF », ou « Télécharger le PDF » là où le navigateur ne partage pas de
+     fichier (apercu-pdf.js change le libellé). #}
+  <div class="actionbar{{ (envoyee ?? false) ? ' apres-envoi' }}{{ ((a_marquer ?? false) or (modifications ?? false)) ? ' avec-phrase' }}" id="actions-apercu">
+    {% if a_marquer ?? false %}
+      <p class="phrase"><b>PDF téléchargé.</b> Une fois l'offre envoyée à votre client, marquez-la&nbsp;: Dicta date l'envoi et vous rappelle de relancer.</p>
+      {% if modifier %}<a class="btn grand" href="{{ modifier }}">Modifier</a>{% endif %}
+      <a class="btn grand" href="{{ pdf }}" download="{{ fichier }}">Télécharger</a>
+      <form method="post" action="{{ marquer }}" data-marquer-envoyee><input type="hidden" name="_csrf" value="{{ csrf() }}">
+        <button class="btn primary grand" type="submit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Marquer comme envoyée</button></form>
+    {% elseif envoyee ?? false %}
       {# « Modifier » revient à l'offre (Xavier, 2026-12-01 : « comment je fais pour revoir mon offre ? »). #}
       {% if modifier %}<a class="btn grand" href="{{ modifier }}">Modifier</a>{% endif %}
       {% if facturer %}<a class="btn grand" href="{{ facturer }}" data-en-feuille>Facturer</a>{% endif %}
       <a class="btn grand" href="{{ pdf }}" download="{{ fichier }}" data-partager data-titre="{{ partage }}">
-        {{ icone_envoi }}Renvoyer</a>
+        {{ icone_envoi }}{% if facture ?? null %}Renvoyer{% else %}<span data-libelle-partage data-sans-partage="Télécharger">Renvoyer</span>{% endif %}</a>
       <a class="btn primary grand" href="/">Retour aux offres</a>
     {% else %}
       {% if facture ?? null %}<a class="btn grand pc-seul" href="{{ pdf }}" download="{{ fichier }}">Télécharger</a>{% endif %}
       {% if modifier %}<a class="btn grand" href="{{ modifier }}">Modifier</a>{% endif %}
       {# « Facturer » s'ouvre dans une feuille par-dessus le PDF de l'offre (maquette 25, E1). #}
       {% if facturer %}<a class="btn grand" href="{{ facturer }}" data-en-feuille>Facturer</a>{% endif %}
+      {% if modifications ?? false %}<p class="phrase">Ce PDF contient vos modifications. Votre offre précédente est conservée automatiquement.</p>{% endif %}
       <a class="btn primary grand" href="{{ pdf }}" download="{{ fichier }}" data-partager data-titre="{{ partage }}">
-        {{ icone_envoi }}Envoyer</a>
+        {{ icone_envoi }}{% if facture ?? null %}Envoyer{% else %}<span data-libelle-partage>Partager le PDF</span>{% endif %}</a>
     {% endif %}
   </div>
+  {% endif %}
   {# Hors de la barre : remplacée en morceau, elle emporterait la fenêtre et ce qu'app.js y a branché. #}
   {% if facturer %}{% include '_feuille.html.twig' %}{% endif %}
   {% endif %}

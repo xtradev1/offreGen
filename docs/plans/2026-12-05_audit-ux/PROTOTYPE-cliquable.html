@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicta · Audit du 5 décembre 2026, prototype cliquable</title>
+<style>
+:root { --mk-ink: #23272D; --mk-bg: #F4F1EA; --mk-surface: #FFFFFF; --mk-line: #DDD8CC; --mk-accent: #C4552D; --doux: #454B55; --cadre: #EBE7DE; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE8DF; --mk-bg: #17191D; --mk-surface: #23272D; --mk-line: #3A4048; --mk-accent: #F0A07F; --doux: #B9BDC3; --cadre: #2E333A; } }
+:root[data-theme="dark"] { --mk-ink: #ECE8DF; --mk-bg: #17191D; --mk-surface: #23272D; --mk-line: #3A4048; --mk-accent: #F0A07F; --doux: #B9BDC3; --cadre: #2E333A; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--mk-bg); color: var(--mk-ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1320px; margin: 0 auto; padding: 16px 20px 80px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 12px 0 8px; }
+h2 { font-size: 24px; line-height: 1.2; margin: 44px 0 6px; scroll-margin-top: 64px; }
+h3 { font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--doux); margin: 0 0 6px; }
+p { margin: 0 0 10px; }
+.intro, .chapeau { max-width: 80ch; }
+.chapeau, .petit { color: var(--doux); }
+.petit { font-size: 14px; }
+.parcours { background: var(--mk-surface); border: 1px solid var(--mk-line); border-radius: 14px; padding: 16px; margin: 12px 0; }
+.guide { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 0 0 16px; }
+.guide ol, .guide ul { margin: 0; padding-left: 20px; }
+.guide li { margin: 0 0 4px; }
+.cadres { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; background: var(--cadre); border-radius: 12px; padding: 16px; }
+.cadre { display: grid; gap: 8px; }
+.cadre-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cadre-tete b { font-size: 15px; }
+.cadre.tel iframe { width: 390px; height: 760px; }
+.cadre.pc { width: 100%; }
+.cadre.pc iframe { width: 100%; height: 780px; }
+iframe { border: 1px solid var(--mk-line); border-radius: 10px; background: #fff; display: block; max-width: 100%; }
+.bouton, .variantes button { font: inherit; font-size: 14px; font-weight: 600; min-height: 40px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--doux); background: var(--mk-surface); color: var(--mk-ink); cursor: pointer; }
+.variantes { display: flex; flex-wrap: wrap; gap: 8px; }
+.variantes button[aria-pressed="true"], .rep-boutons button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); border-color: var(--mk-ink); }
+.rep { display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; align-items: start; margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid var(--mk-line); }
+.rep-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+.rep-boutons button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--doux); background: var(--mk-surface); color: var(--mk-ink); cursor: pointer; }
+.rep-com { display: grid; gap: 4px; font-size: 13px; color: var(--doux); }
+.rep-com textarea { font: inherit; font-size: 15px; color: var(--mk-ink); background: var(--mk-surface); border: 1px solid var(--doux); border-radius: 10px; padding: 8px 10px; width: 100%; resize: vertical; }
+button:focus-visible, textarea:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+.recap pre { white-space: pre-wrap; font: 14px/1.5 ui-monospace, Consolas, monospace; background: var(--cadre); border-radius: 10px; padding: 12px; margin: 12px 0; min-height: 80px; }
+.copier { font: inherit; font-weight: 700; min-height: 48px; padding: 10px 20px; border-radius: 10px; border: 1px solid var(--mk-ink); background: var(--mk-ink); color: var(--mk-bg); cursor: pointer; }
+@media (max-width: 860px) { .guide, .rep { grid-template-columns: 1fr; } main { padding: 12px 12px 80px; } .cadres { padding: 8px; } }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Audit du 5 décembre 2026 : prototype cliquable</h1>
+<p class="intro">Six parcours à essayer à la souris. Chaque cadre est un écran de Dicta rendu avec la feuille de style de l'application : à gauche comme aujourd'hui, à droite comme proposé après tes retours. Tout est simulé, rien n'est enregistré ; « Recommencer » remet un cadre à zéro.</p>
+<p class="intro petit">Ce que le prototype ne joue pas : la dictée, la facturation, la fiche d'une ligne, le changement de couleur des modèles. Le document est dessiné en HTML pour suivre tes changements ; dans l'application c'est un PDF. Un bandeau gris foncé en haut à droite ou une feuille grise en bas représentent le navigateur ou le téléphone, hors de Dicta.</p>
+<nav id="mk-toc"></nav>
+
+<section>
+<h2 id="envoi" data-toc="1 · Envoi et versions">1 · Envoyer depuis un PC, suivre, modifier</h2>
+<p class="chapeau">Le parcours le plus important, refait selon ta note « Gestion des versions » : modifier, vérifier, envoyer. Dicta garde chaque PDF sorti, sans lettre de révision ni fenêtre. « Révision à la main » est la version que tu avais validée, gardée pour comparer.</p>
+<div class="parcours" data-parcours="envoi">
+  <div class="guide">
+    <div><h3>À essayer, sur « Proposé »</h3><ol>
+      <li>« Télécharger le PDF », puis « Marquer comme envoyée ».</li>
+      <li>« Modifier » : change le prix de la peinture (28 devient 30). L'état passe à « Modifications à envoyer », sans rien te demander. Remets 28 : il redevient « Envoyée ».</li>
+      <li>Onglet « Suivi » : ton client a toujours l'ancienne version, c'est écrit. « Acceptée » porte sur la version qu'il a reçue.</li>
+      <li>« Générer l'offre », « Télécharger le PDF », « Marquer comme envoyée » : le même numéro d'offre, l'ancien PDF est rangé.</li>
+      <li>Onglet « Suivi », « Options avancées » : les versions, leurs montants, « Ce qui a changé », les anciens PDF, « Reprendre cette version ».</li>
+      <li>Menu « Réglages » : passe à 8,1 % et reviens sur l'offre.</li>
+    </ol></div>
+    <div><h3>À comparer, sur « Aujourd'hui »</h3><ul>
+      <li>« Envoyer » télécharge le PDF et rien ne change à l'écran ni dans le suivi.</li>
+      <li>Change un prix ou la TVA, puis « Générer l'offre » : le PDF a changé sans rien demander.</li>
+    </ul></div>
+  </div>
+  <div class="cadres"><div class="cadre pc">
+    <div class="cadre-tete"><div class="variantes" role="group" aria-label="Version"><button type="button" data-var="auj" aria-pressed="false">Aujourd'hui</button><button type="button" data-var="rev" aria-pressed="false">Révision à la main</button><button type="button" data-var="pro" aria-pressed="true">Proposé</button></div><button class="bouton" type="button" data-recommencer>Recommencer</button></div>
+    <iframe title="Envoi et versions" data-src="PROTOTYPE-cliquable-app/ecran.html#envoi/pro" src="PROTOTYPE-cliquable-app/ecran.html#envoi/pro"></iframe>
+  </div></div>
+  <div class="rep" data-rep="envoi-auto" data-titre="Envoi sur PC : versions automatiques"></div>
+</div>
+</section>
+
+<section>
+<h2 id="relecture" data-toc="2 · Relecture">2 · Vérifier les lignes : dans l'offre, sans l'écran de relecture</h2>
+<p class="chapeau">Ta proposition : plus de cartes une à une. Tout se vérifie dans l'offre. Sous chaque ligne, une question à la fois, sur une seule ligne, avec deux réponses : le produit, l'unité, le prix, puis le catalogue.</p>
+<div class="parcours" data-parcours="relecture">
+  <div class="guide">
+    <div><h3>À essayer, à droite</h3><ol>
+      <li>Une seule question par ligne, toujours deux réponses.</li>
+      <li>Nettoyage : « C'est juste ».</li>
+      <li>Protection des sols : « Autre » ouvre le catalogue ; « Oui » relie le nom dicté au produit. Puis l'unité (m² ou forfait), puis le prix (« Juste » ou « Changer »), puis le catalogue (Oui ou Non).</li>
+      <li>Peinture : « Changer » met le curseur dans le prix.</li>
+      <li>Le bouton du bas compte les lignes à voir, puis devient « Générer l'offre ».</li>
+    </ol></div>
+    <div><h3>À comparer, à gauche</h3><ul>
+      <li>« Relire 3 lignes » : les cartes d'aujourd'hui. Les prix dictés (5 et 28) sont à retaper.</li>
+      <li>« Corriger » renvoie à l'offre entière.</li>
+      <li>Dans l'offre, « Prendre 28.00 » existe déjà : la relecture ne le propose pas.</li>
+    </ul></div>
+  </div>
+  <div class="cadres">
+    <div class="cadre tel"><div class="cadre-tete"><b>Aujourd'hui</b><button class="bouton" type="button" data-recommencer>Recommencer</button></div><iframe title="Relecture, aujourd'hui" src="PROTOTYPE-cliquable-app/ecran.html#relecture/auj"></iframe></div>
+    <div class="cadre tel"><div class="cadre-tete"><b>Proposé</b><button class="bouton" type="button" data-recommencer>Recommencer</button></div><iframe title="Relecture, proposé" src="PROTOTYPE-cliquable-app/ecran.html#relecture/pro"></iframe></div>
+  </div>
+  <div class="rep" data-rep="relecture" data-titre="Vérifier dans l'offre, sans écran de relecture"></div>
+</div>
+</section>
+
+<section>
+<h2 id="debut" data-toc="3 · Mise en route">3 · Mise en route : entreprise, modèle, première offre</h2>
+<p class="chapeau">Les étapes 2, 3 et 5 ne changent pas : le prototype les saute.</p>
+<div class="parcours" data-parcours="debut">
+  <div class="guide">
+    <div><h3>À essayer, à droite</h3><ol>
+      <li>« Saisir mon entreprise », puis « Continuer ».</li>
+      <li>« Voir les 11 autres modèles » : touche un modèle, il s'ouvre en grand. Flèches ou glissement pour passer au suivant, « Je prends celui-là » pour choisir.</li>
+      <li>« Suivant » : Mes offres. Le bouton orange « Dicter une offre » fait battre le micro.</li>
+      <li>Le lien en pointillé simule l'arrivée par l'essai du site : une offre existe déjà.</li>
+    </ol></div>
+    <div><h3>À comparer, à gauche</h3><ul>
+      <li>Le seul bouton de l'étape 1 est « Passer ».</li>
+      <li>Douze modèles ; le modèle proposé est sous le premier écran.</li>
+      <li>Mes offres : le bandeau des douze prix avant la première offre.</li>
+    </ul></div>
+  </div>
+  <div class="cadres">
+    <div class="cadre tel"><div class="cadre-tete"><b>Aujourd'hui</b><button class="bouton" type="button" data-recommencer>Recommencer</button></div><iframe title="Mise en route, aujourd'hui" src="PROTOTYPE-cliquable-app/ecran.html#debut/auj"></iframe></div>
+    <div class="cadre tel"><div class="cadre-tete"><b>Proposé</b><button class="bouton" type="button" data-recommencer>Recommencer</button></div><iframe title="Mise en route, proposé" src="PROTOTYPE-cliquable-app/ecran.html#debut/pro"></iframe></div>
+  </div>
+  <div class="rep" data-rep="debut" data-titre="Mise en route : entreprise, modèle, première offre"></div>
+</div>
+</section>
+
+<section>
+<h2 id="client" data-toc="4 · Client et partage">4 · Premier client, puis le partage au téléphone</h2>
+<div class="parcours" data-parcours="client">
+  <div class="guide">
+    <div><h3>À essayer, à droite</h3><ol>
+      <li>Touche la carte « Choisir le client » : la fiche, « Enregistrer », et retour à l'offre.</li>
+      <li>« Recommencer », puis « Générer l'offre » : la fiche, « Enregistrer et voir le PDF ».</li>
+      <li>« Partager le PDF » : choisis une application, ou « Annuler ».</li>
+    </ol></div>
+    <div><h3>À comparer, à gauche</h3><ul>
+      <li>Un écran blanc et « Nouveau client » en bas avant la fiche.</li>
+      <li>« Envoyer » fait déjà le partage et note l'envoi : seul le libellé change.</li>
+    </ul></div>
+  </div>
+  <div class="cadres">
+    <div class="cadre tel"><div class="cadre-tete"><b>Aujourd'hui</b><button class="bouton" type="button" data-recommencer>Recommencer</button></div><iframe title="Premier client, aujourd'hui" src="PROTOTYPE-cliquable-app/ecran.html#client/auj"></iframe></div>
+    <div class="cadre tel"><div class="cadre-tete"><b>Proposé</b><button class="bouton" type="button" data-recommencer>Recommencer</button></div><iframe title="Premier client, proposé" src="PROTOTYPE-cliquable-app/ecran.html#client/pro"></iframe></div>
+  </div>
+  <div class="rep" data-rep="client" data-titre="Premier client et « Partager le PDF »"></div>
+</div>
+</section>
+
+<section>
+<h2 id="vide" data-toc="5 · Mes offres sur PC">5 · Mes offres vides sur PC : sans doublon</h2>
+<p class="chapeau">Ton objection : sur PC, « Dicter une offre » et « Importer » seraient deux fois à l'écran, dans le menu et dans la zone vide. Trois versions à comparer.</p>
+<div class="parcours" data-parcours="vide">
+  <div class="cadres"><div class="cadre pc">
+    <div class="cadre-tete"><div class="variantes" role="group" aria-label="Version"><button type="button" data-var="auj" aria-pressed="false">Aujourd'hui</button><button type="button" data-var="audit" aria-pressed="false">Audit : deux boutons au centre</button><button type="button" data-var="pro" aria-pressed="true">Sans doublon : une phrase qui montre le menu</button></div><button class="bouton" type="button" data-recommencer>Recommencer</button></div>
+    <iframe title="Mes offres vides sur PC" data-src="PROTOTYPE-cliquable-app/ecran.html#vide/pro" src="PROTOTYPE-cliquable-app/ecran.html#vide/pro"></iframe>
+  </div></div>
+  <div class="rep" data-rep="vide" data-titre="Mes offres vides sur PC" data-choix="Sans doublon|Deux boutons au centre|Comme aujourd'hui"></div>
+</div>
+</section>
+
+<section>
+<h2 id="reglages" data-toc="6 · Réglages">6 · Réglages : deux états, trois groupes, courriels enregistrés seuls</h2>
+<p class="chapeau">J'ai repris l'écran que tu as vu dans la maquette (les deux états et les trois groupes). La ligne « Chaque changement est enregistré aussitôt » est retirée partout : le message « Modification sauvegardée » suffit.</p>
+<div class="parcours" data-parcours="reglages">
+  <div class="guide">
+    <div><h3>À essayer, à droite</h3><ol>
+      <li>« Pour facturer, ajoutez votre IBAN » : « Mon entreprise » s'ouvre, le curseur dans l'IBAN. Tape-le, reviens : « Prêt à facturer ».</li>
+      <li>« Courriels » : coche une case, le message confirme, sans bouton.</li>
+      <li>« TVA et arrondi » : la phrase du bas dit que les PDF créés ne changent plus.</li>
+    </ol></div>
+    <div><h3>À comparer, à gauche</h3><ul>
+      <li>« 4 rubriques sur 5 complètes » pour sept lignes.</li>
+      <li>« Courriels » attend « Enregistrer » ; la TVA s'enregistre seule.</li>
+    </ul></div>
+  </div>
+  <div class="cadres">
+    <div class="cadre tel"><div class="cadre-tete"><b>Aujourd'hui</b><button class="bouton" type="button" data-recommencer>Recommencer</button></div><iframe title="Réglages, aujourd'hui" src="PROTOTYPE-cliquable-app/ecran.html#reglages/auj"></iframe></div>
+    <div class="cadre tel"><div class="cadre-tete"><b>Proposé</b><button class="bouton" type="button" data-recommencer>Recommencer</button></div><iframe title="Réglages, proposé" src="PROTOTYPE-cliquable-app/ecran.html#reglages/pro"></iframe></div>
+  </div>
+  <div class="rep" data-rep="reglages" data-titre="Réglages : états, groupes, courriels"></div>
+</div>
+</section>
+
+<section><h2 id="reponses" data-toc="Tes réponses">Tes réponses</h2>
+<div class="parcours recap"><p>Tes choix sont gardés dans ce navigateur. Ce bloc sert à les copier dans la conversation.</p>
+<pre id="recap-texte" aria-live="polite"></pre>
+<button class="copier" type="button" id="copier">Copier le texte</button> <span class="petit" id="copie-etat" role="status"></span></div></section>
+</main>
+<script>
+(function () {
+  var CLE = 'dicta-audit-2026-12-05-prototype', etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { etat = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} }
+  function tous(sel, racine) { return Array.prototype.slice.call((racine || document).querySelectorAll(sel)); }
+  function recap() {
+    var lignes = [];
+    tous('[data-rep]').forEach(function (r) { var e = etat[r.dataset.rep] || {}; if (e.v || e.c) { lignes.push(r.dataset.titre + ' : ' + (e.v || 'sans réponse') + (e.c ? ' (' + e.c + ')' : '')); } });
+    document.getElementById('recap-texte').textContent = lignes.length ? lignes.join('\n') : 'Aucune réponse pour l’instant.';
+  }
+  tous('[data-rep]').forEach(function (r) {
+    var cle = r.dataset.rep, choix = (r.dataset.choix || 'Valider|Pas valider|À discuter').split('|');
+    r.innerHTML = '<div class="rep-boutons" role="group" aria-label="Ta réponse"></div><label class="rep-com"><span>Commentaire</span><textarea rows="2" placeholder="Facultatif"></textarea></label>';
+    var zone = r.querySelector('textarea'), groupe = r.querySelector('.rep-boutons'), e = etat[cle] || {};
+    zone.value = e.c || '';
+    choix.forEach(function (c) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.setAttribute('aria-pressed', e.v === c ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        var o = etat[cle] || (etat[cle] = {}); o.v = o.v === c ? '' : c;
+        tous('button', groupe).forEach(function (x) { x.setAttribute('aria-pressed', o.v === x.textContent ? 'true' : 'false'); });
+        garder(); recap();
+      });
+      groupe.appendChild(b);
+    });
+    zone.addEventListener('input', function () { (etat[cle] || (etat[cle] = {})).c = zone.value.trim(); garder(); recap(); });
+  });
+  /* Un cadre : « Recommencer » le recharge ; les boutons de version changent son adresse. */
+  function charger(cadre, adresse) { cadre.src = 'about:blank'; setTimeout(function () { cadre.src = adresse; }, 30); }
+  tous('.cadre').forEach(function (c) {
+    var cadre = c.querySelector('iframe'), adresse = cadre.getAttribute('src');
+    c.querySelector('[data-recommencer]').addEventListener('click', function () { charger(cadre, adresse); });
+    tous('[data-var]', c).forEach(function (b) {
+      b.addEventListener('click', function () {
+        adresse = adresse.replace(/\/[a-z]+$/, '/' + b.dataset.var);
+        tous('[data-var]', c).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        charger(cadre, adresse);
+      });
+    });
+  });
+  document.getElementById('copier').addEventListener('click', function () {
+    var texte = document.getElementById('recap-texte').textContent, dit = document.getElementById('copie-etat');
+    function fini(ok) { dit.textContent = ok ? 'Copié.' : 'Copie refusée par le navigateur : sélectionne le texte.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(texte).then(function () { fini(true); }, function () { fini(false); }); } else { fini(false); }
+  });
+  recap();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

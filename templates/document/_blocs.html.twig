@@ -33,7 +33,9 @@
 {% macro adresse(d) %}<div class="doc-adresse">{% if d.client_nom %}{{ d.client_nom }}{% for l in d.client_adresse %}<br>{{ l }}{% endfor %}{% else %}&nbsp;{% endif %}</div>{% if d.mention_representant %}<div class="doc-representant">{{ d.mention_representant }}</div>{% endif %}{% endmacro %}
 
 {# Le tampon d'une facture annulée (1 C, 2026-11-19), dans le flux : rien ne chevauche. #}
-{% macro annulee(d) %}{% if d.annulee %}<div><span class="doc-annulee">Annulée le {{ d.f.annulee_le|jour }}</span></div>{% endif %}{% endmacro %}
+{# Sous le titre de chaque modèle : la facture annulée le dit ; l'offre déjà sortie et changée depuis dit qu'elle remplace
+   la précédente (chantier 2026-12-05_audit-ux, SPEC, point 6). Les douze modèles appellent ce bloc au même endroit. #}
+{% macro annulee(d) %}{% if d.annulee %}<div><span class="doc-annulee">Annulée le {{ d.f.annulee_le|jour }}</span></div>{% endif %}{% if not d.facture and (d.mise_a_jour ?? null) %}<div class="doc-maj">Mise à jour du {{ d.mise_a_jour }}. Remplace la version précédente.</div>{% endif %}{% endmacro %}
 
 {# Les références du document sur une ligne, pour les modèles sans cases : date, validité ou échéance, chantier.
    o : lieu (« Delémont, le … »), contact (« votre contact : … »). #}
