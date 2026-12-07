@@ -566,7 +566,7 @@ final class CompteGratuitTest extends TestCase
             'Dicta Solo', 'Pour les artisans indépendants.', '<s>CHF 55</s>', '<b>CHF 44</b> <span>/ mois</span>', 'CHF 132 économisés par an', '20 offres / mois', '1 utilisateur',
             "Moins d'une heure de régie par mois.",
             'Dicta Équipe', 'Pour les entreprises et leurs collaborateurs.', '<s>CHF 110</s>', '<b>CHF 88</b> <span>/ mois</span>', 'CHF 264 économisés par an', '100 offres / mois', '3 utilisateurs',
-            'Réserver un appel', 'Échangeons sur les besoins de votre équipe.', 'Inclus dans toutes les formules',
+            'Réserver un appel', "Bientôt disponible.", 'Inclus dans toutes les formules',
             'Besoin de plus ?', 'Plus de 100 offres par mois ou davantage de collaborateurs ?', 'Parlons-en',
             '* Prix de lancement réservé aux 50 premiers abonnés, conservé tant que votre abonnement reste actif.', "Prix en CHF. TVA en sus dès l'assujettissement.",
             'href="/demander-un-appel"', 'Voir mes offres',

@@ -415,7 +415,7 @@ final class AbonnementTest extends TestCase
     {
         $n = $this->connecte([]);
         $page = self::lisible((string) $n->get('/abonnement/nouveau')->getContent());
-        self::assertStringContainsString("Le paiement en ligne arrive très prochainement. Pour vous abonner dès aujourd'hui, réservez un appel.", $page);
+        self::assertStringContainsString("Le paiement en ligne arrive très prochainement. D'ici là, réservez un appel pour vous abonner.", $page);
         self::assertStringContainsString('href="/demander-un-appel"', $page);
         self::assertStringContainsString('Réserver un appel', $page);
         self::assertStringNotContainsString('action="/abonnement"', $page);

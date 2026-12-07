@@ -384,7 +384,7 @@ final class ParcoursAchatTest extends TestCase
         $accueil = $this->page($n, '/');
         self::assertStringContainsString('href="/abonnement/nouveau" data-en-feuille>S\'abonner</a>', $accueil, 'Le ruban reste : la fenêtre dit pourquoi.');
         $page = $this->page($n, '/abonnement/nouveau');
-        self::assertStringContainsString("Le paiement en ligne arrive très prochainement. Pour vous abonner dès aujourd'hui, réservez un appel.", $page);
+        self::assertStringContainsString("Le paiement en ligne arrive très prochainement. D'ici là, réservez un appel pour vous abonner.", $page);
         self::assertStringContainsString('<a class="btn primary large principal" href="/demander-un-appel" data-sortir>Réserver un appel</a>', $page);
         self::assertStringNotContainsString('choix-rythme', $page);
         self::assertStringNotContainsString('action="/abonnement"', $page);

@@ -8,7 +8,7 @@
    (app.js, fichesEnFenetre) ; « Équipe ou sur mesure » quitte la feuille pour la page des formules.
    Prix et quota : Compte\Abonnement, par AbonnementControleur::fenetre (revue du 6 décembre, correction 7).
    vente : FactureAbonnement::venteOuverte ; sans VENTE_IBAN, aucun abonnement ne se crée, un appel est proposé (texte
-   non relu, à relire avant la production). #}
+   relu le 2026-12-07). #}
 {% block titre %}Dicta Solo · {{ nom_application }}{% endblock %}
 {% block entete %}Dicta Solo{% endblock %}
 
@@ -29,7 +29,7 @@
     <p class="muted centre">Vous recevez une QR-facture, à payer dans les {{ jours_pour_payer }}&nbsp;jours. Le paiement par carte et par TWINT arrive très prochainement.</p>
     <p class="garantie">30 jours satisfait ou remboursé.{% if rythme == 'mois' %} Au mois, sans engagement.{% endif %}</p>
   {% else %}
-    <p>Le paiement en ligne arrive très prochainement. Pour vous abonner dès aujourd'hui, réservez un appel.</p>
+    <p>Le paiement en ligne arrive très prochainement. D'ici là, réservez un appel pour vous abonner.</p>
     <a class="btn primary large principal" href="/demander-un-appel" data-sortir>Réserver un appel</a>
   {% endif %}
   <p class="liens"><a class="lien" href="/formules" data-sortir>Équipe ou sur mesure</a></p>
