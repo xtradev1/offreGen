@@ -36,11 +36,17 @@ final class ContactControleur
 
     public function creneaux(): JsonResponse
     {
+        if (!$this->c->demosReservables()) {
+            return self::fermees();
+        }
         return self::json(['jours' => $this->c->contactSite()->creneaux()]);
     }
 
     public function reserver(Request $requete): JsonResponse
     {
+        if (!$this->c->demosReservables()) {
+            return self::fermees();
+        }
         try {
             $r = $this->c->contactSite()->reserver($this->ip($requete), $requete->request->getString('jour'), $requete->request->getString('heure'),
                 $requete->request->getString('nom'), $requete->request->getString('telephone'));
@@ -68,6 +74,12 @@ final class ContactControleur
     private function ip(Request $requete): string
     {
         return EssaisSite::empreinteIp($requete->getClientIp() ?? '0.0.0.0', $this->c->horloge()->now(), $this->c->cleEmpreintes());
+    }
+
+    /** Réservation coupée (Xavier, 2026-12-07) : rien ne se lit ni ne s'écrit, la page ne montre plus la voie. */
+    private static function fermees(): JsonResponse
+    {
+        return self::json(['erreur' => 'Les démonstrations ne se réservent pas en ce moment. Posez votre question par écrit.'], 404);
     }
 
     /** @param array<string, mixed> $donnees */

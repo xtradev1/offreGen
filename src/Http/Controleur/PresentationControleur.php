@@ -91,6 +91,7 @@ final class PresentationControleur
         $m = $adresse === null ? null : ($metiers[$adresse] ?? null);
         return new Response($this->c->twig()->render('presentation.html.twig', [
             'connecte' => $connecte,
+            'demos_reservables' => $this->c->demosReservables(),
             // L'adresse du métier : le script de la page y lit son réglage de départ.
             'metier' => $m === null ? '' : $adresse,
             'titre' => $m['titre'] ?? self::TITRE,

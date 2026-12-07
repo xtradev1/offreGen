@@ -196,4 +196,34 @@ final class ContactSiteTest extends TestCase
         self::assertSame(200, $n->post('/question', $question + ['_csrf' => $neuf], json: true)->getStatusCode());
         self::assertSame(1, BaseDeTest::compter('contact_site'));
     }
+
+    /**
+     * Xavier, 2026-12-07 : « la démo aujourd'hui, elle doit être désactivée ». Sans DEMOS_RESERVABLES=1, la page ne
+     * propose plus de démo, les créneaux ne se lisent pas, une réservation n'entre pas ; la question passe toujours.
+     */
+    public function testSansLInterrupteurLaDemoNeSeReservePasEtLaQuestionPasse(): void
+    {
+        $n = new Navigateur(Monde::conteneur($this->horloge, ['DEMOS_RESERVABLES' => ''] + $this->dossiers->env()), '203.0.113.7');
+        $page = (string) $n->get('/')->getContent();
+        self::assertStringNotContainsString('Réserver une démo', $page);
+        self::assertStringNotContainsString('data-onglet-vers="moment"', $page);
+        self::assertStringNotContainsString('form-moment', $page);
+        self::assertStringContainsString('id="form-question"', $page);
+        self::assertStringContainsString('data-onglet-vers="question"', $page);
+
+        self::assertSame(404, $n->get('/demo-creneaux')->getStatusCode());
+        $r = $this->poster($n, '/demo-reserver', ['jour' => '2026-12-07', 'heure' => '10:00', 'nom' => 'Paul Morand', 'telephone' => '079 123 45 67']);
+        self::assertSame(404, $r->getStatusCode());
+        self::assertSame(0, BaseDeTest::compter('contact_site'));
+
+        self::assertSame(200, $this->poster($n, '/question', ['courriel' => 'a@exemple.ch', 'question' => 'Combien ?'])->getStatusCode());
+        self::assertSame(1, BaseDeTest::compter('contact_site'));
+    }
+
+    public function testAvecLInterrupteurLaPageProposeLaDemo(): void
+    {
+        $page = (string) $this->visiteur()->get('/')->getContent();
+        self::assertStringContainsString('Réserver une démo', $page);
+        self::assertStringContainsString('id="form-moment"', $page);
+    }
 }
