@@ -20,6 +20,15 @@ Arrêté le 2026-11-24 à la demande de Xavier.
 - Objectif : CHF 2 000 à 3 000 par mois fin 2027, soit 50 à 100 abonnés.
 - Sàrl : motif de protection et de structure propre, sans lien avec la TVA. Xavier consulte une fiduciaire qu'il connaît.
 
+## Décision de Xavier (2026-12-02) : la garantie « satisfait ou remboursé »
+
+- Page de vente : « Satisfait ou remboursé pendant 30 jours après la souscription, au mois comme à l'année. »
+- Xavier : « j'aimerais être sûr que c'est les 30 premiers jours de tout abonnement confondu, par exemple quelqu'un qui passe d'un mensuel à un annuel n'a pas de nouveau la garantie ».
+- Règle pour le code : une seule garantie par compte d'entreprise. Le délai court 30 jours à partir du premier paiement d'abonnement du compte, quelle que soit la formule. Il est enregistré une fois et jamais remis à zéro : ni par un changement de rythme (mois vers année), ni par un changement de formule (Solo vers Équipe), ni par un réabonnement après résiliation (ce dernier cas est l'interprétation de Claude, à confirmer par Xavier).
+- Remboursement : le montant payé ; les frais de Payrexx ne sont pas rendus (environ 7.90 sur 468 et 15.82 sur 948 par carte). Les cinq offres gratuites ne sont pas un abonnement et ne lancent pas le délai.
+- À écrire aussi dans les conditions générales, qui n'existent pas encore.
+- Prix de lancement (même jour) : « Prix de lancement garanti tant que vous restez abonné, pour les 50 premiers clients. » Règle pour le code : les 50 premiers comptes qui paient un abonnement gardent leur prix tant que l'abonnement court ; il faut donc compter les abonnés et dater le premier paiement de chaque compte. Une résiliation fait-elle perdre le prix au retour ? Pas tranché, à demander à Xavier.
+
 ## Constats (lus à travers le moteur de recherche, grilles officielles non ouvertes)
 
 - Payrexx : la formule Free n'a pas d'API. Standard CHF 19 par mois, réservée pour 1, 2 ou 3 ans, carte 1,65 % + 0.18, TWINT 1,25 % + 0.18. Premium CHF 49, carte 1,35 % + 0.18. Essai de 30 jours avec toutes les fonctions.
@@ -49,11 +58,33 @@ Arrêté le 2026-11-24 à la demande de Xavier.
 
 ## Reste à faire
 
-- Appel à Payrexx avec `QUESTIONS-payrexx.md` (30 questions), puis rendez-vous avec `QUESTIONS-fiduciaire.md` (21 questions). Noter les réponses dans ces fichiers.
+- Appel à Payrexx avec `QUESTIONS-payrexx.md` (34 questions), puis rendez-vous avec `QUESTIONS-fiduciaire.md` (21 questions). Noter les réponses dans ces fichiers.
 - Reporter le choix du prestataire dans le roadmap et dans le découpage du lot B, une fois confirmé.
 - Essai en mode test, 2 à 3 h : un abonnement payé par carte et par TWINT de test, chaque webhook imprimé.
 - Développement de la voie A : 10 à 14 h, estimation de Claude sans compte de test.
 
+## Lecture de la doc de Payrexx (2026-11-25)
+
+Réponses de la doc notées sous chaque question de `QUESTIONS-payrexx.md` ([doc], [partiel], [appel]), plus quatre questions nouvelles (31 à 34). Ce qui complète ou corrige les constats ci-dessus :
+
+- API en version 1.19 ; bibliothèque `payrexx/payrexx-php` v2.0.18 (2026-11-16), PHP 8.0 au minimum. Pages d'abonnement marquées « documentation expérimentale ».
+- Formules payées à l'année seulement. Remise de 30 % pour les entreprises de moins de 5 ans.
+- Compte de versement professionnel obligatoire ; titulaire inscrit comme propriétaire du domaine.
+- Résiliation par l'API présente dans la bibliothèque, absente de la référence ; ni pause, ni date de début, ni remise par l'API.
+- Relances : 7 tentatives selon la doc marchand, 2 selon la doc des webhooks. Versements : hebdomadaires ou quotidiens par défaut selon la page. Contradictions à lever pendant l'appel.
+- Un litige suspend tous les versements jusqu'à la décision de la banque (60 à 75 jours après les preuves).
+
 ## Erreur de la session
 
 Jusqu'au dernier échange, Claude a lu la copie SynologyDrive du dépôt, périmée selon la mémoire du projet. Le cadrage à 49 CHF et l'hypothèse de 3 % de frais qu'il a critiqués étaient dépassés : le lot B portait déjà CHF 44.90 et 3,6 % + 0.30.
+
+## Essai préparé (2026-12-07)
+
+Demande de Xavier : « tout préparer pour que je puisse tester Payrexx dès que j'ai la clé API ».
+
+- Branche `payrexx-essai` (copie `~/offreGen-payrexx-essai`, base `offregen_payrexx_test`), sur `chantier-voix-offre` `560e97e`. Non poussée, pas sur le test.
+- Code : `bin/payrexx`, `src/Paiement/Payrexx.php`, `src/Paiement/WebhookPayrexx.php`, route `/payrexx/webhook` (droit `Route::SERVICE`, sans CSRF, signature exigée, 404 sans clé). La vente reste la QR-facture.
+- Guide et liste des tests : `ESSAI.md` (A1 à C10).
+- Doc relue le 2026-12-07 (developers.payrexx.com, docs.payrexx.com) : version 1.19 de l'API ; webhook signé par HMAC SHA-256 hexadécimal du corps, clé non précisée par la doc ; compte vérifié exigé pour le mode test ; cartes d'essai listées dans `ESSAI.md`.
+- Non vérifié : l'appel `SignatureCheck` en 1.19, l'intervalle `P1D`, le préavis `P0D`, la présence de `link` dans la réponse du Gateway. Le test A1 et le premier `page` le diront.
+- Suivant : Xavier obtient la clé (après la vérification du compte), crée `~/.offregen-test-payrexx`, donne son accord pour déployer `payrexx-essai` sur le test.

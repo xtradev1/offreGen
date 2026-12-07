@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OffreGen\Tests\Http;
+
+use OffreGen\Http\Route;
+use OffreGen\Paiement\WebhookPayrexx;
+use OffreGen\Tests\Outils\Monde;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+final class PayrexxWebhookTest extends TestCase
+{
+    private const CORPS = '{"subscription":{"id":55,"status":"active","referenceId":"essai-mois-2"}}';
+
+    private string $dossier;
+
+    protected function setUp(): void
+    {
+        $this->dossier = sys_get_temp_dir() . '/payrexx-webhook-' . bin2hex(random_bytes(4));
+    }
+
+    protected function tearDown(): void
+    {
+        @unlink($this->dossier . '/' . WebhookPayrexx::FICHIER);
+        @rmdir($this->dossier);
+    }
+
+    /** @param array<string, string> $env */
+    private function envoyer(array $env, string $corps, ?string $signature): Response
+    {
+        $serveur = ['CONTENT_TYPE' => 'application/json'];
+        if ($signature !== null) {
+            $serveur['HTTP_X_WEBHOOK_SIGNATURE'] = $signature;
+        }
+        $c = Monde::conteneur(null, $env + ['PAYREXX_DOSSIER' => $this->dossier]);
+        return $c->noyau()->traiter(Request::create('/payrexx/webhook', 'POST', [], [], [], $serveur, $corps));
+    }
+
+    /** @return list<array<mixed>> */
+    private function journal(): array
+    {
+        $fichier = $this->dossier . '/' . WebhookPayrexx::FICHIER;
+        if (!is_file($fichier)) {
+            return [];
+        }
+        return array_map(static fn (string $l): array => (array) json_decode($l, true), file($fichier, FILE_IGNORE_NEW_LINES) ?: []);
+    }
+
+    public function testSansCleLaRouteNExistePas(): void
+    {
+        $reponse = $this->envoyer([], self::CORPS, hash_hmac('sha256', self::CORPS, 'x'));
+        self::assertSame(404, $reponse->getStatusCode());
+        self::assertSame([], $this->journal());
+    }
+
+    public function testUnCorpsSigneEstNoteSansJetonCsrf(): void
+    {
+        $reponse = $this->envoyer(['PAYREXX_CLE' => 'cle-api'], self::CORPS, hash_hmac('sha256', self::CORPS, 'cle-api'));
+        self::assertSame(200, $reponse->getStatusCode());
+        $lignes = $this->journal();
+        self::assertCount(1, $lignes);
+        self::assertSame('cle api', $lignes[0]['signature']);
+        self::assertSame('subscription', $lignes[0]['objet']);
+        self::assertSame(55, $lignes[0]['id']);
+        self::assertSame('active', $lignes[0]['statut']);
+        self::assertSame('essai-mois-2', $lignes[0]['reference']);
+    }
+
+    public function testLaCleDuWebhookPasseAvantCelleDeLApi(): void
+    {
+        $env = ['PAYREXX_CLE' => 'cle-api', 'PAYREXX_WEBHOOK_CLE' => 'cle-webhook'];
+        self::assertSame(200, $this->envoyer($env, self::CORPS, hash_hmac('sha256', self::CORPS, 'cle-webhook'))->getStatusCode());
+        self::assertSame('cle webhook', $this->journal()[0]['signature']);
+    }
+
+    public function testUneSignatureFausseEstRefuseeEtLeCorpsNEstPasGarde(): void
+    {
+        $reponse = $this->envoyer(['PAYREXX_CLE' => 'cle-api'], self::CORPS, hash_hmac('sha256', self::CORPS, 'autre-cle'));
+        self::assertSame(401, $reponse->getStatusCode());
+        $lignes = $this->journal();
+        self::assertSame('fausse', $lignes[0]['signature']);
+        self::assertArrayNotHasKey('corps', $lignes[0]);
+        self::assertStringNotContainsString('essai-mois-2', (string) file_get_contents($this->dossier . '/' . WebhookPayrexx::FICHIER));
+    }
+
+    public function testSansSignatureLEnvoiEstRefuse(): void
+    {
+        self::assertSame(401, $this->envoyer(['PAYREXX_CLE' => 'cle-api'], self::CORPS, null)->getStatusCode());
+        self::assertSame('absente', $this->journal()[0]['signature']);
+    }
+
+    public function testUnCorpsTropGrosEstRefuseSansEtreLu(): void
+    {
+        $corps = str_repeat('a', WebhookPayrexx::TAILLE_MAX + 1);
+        self::assertSame(413, $this->envoyer(['PAYREXX_CLE' => 'cle-api'], $corps, hash_hmac('sha256', $corps, 'cle-api'))->getStatusCode());
+        self::assertSame([], $this->journal());
+    }
+
+    public function testLeWebhookEstLaSeuleRouteSansJeton(): void
+    {
+        $service = array_values(array_map(
+            static fn (Route $r): string => $r->nom,
+            array_filter(Monde::conteneur()->noyau()->routes(), static fn (Route $r): bool => $r->droit === Route::SERVICE),
+        ));
+        self::assertSame(['payrexx_webhook'], $service);
+    }
+
+    public function testUnePagePubliqueEnPostExigeToujoursLeJeton(): void
+    {
+        $reponse = Monde::conteneur()->noyau()->traiter(Request::create('/compte-gratuit', 'POST', ['courriel' => 'x@exemple.ch']));
+        self::assertSame(403, $reponse->getStatusCode());
+    }
+}

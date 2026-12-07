@@ -38,6 +38,7 @@ use OffreGen\Http\Controleur\ImportControleur;
 use OffreGen\Http\Controleur\MotDePasseControleur;
 use OffreGen\Http\Controleur\OffreControleur;
 use OffreGen\Http\Controleur\PieceControleur;
+use OffreGen\Http\Controleur\PayrexxControleur;
 use OffreGen\Http\Controleur\RabaisControleur;
 use OffreGen\Http\Controleur\RangementControleur;
 use OffreGen\Http\Controleur\ReferencementControleur;
@@ -52,8 +53,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 // Chaque route déclare son droit : Route::PUBLIC, Route::ARTISAN, ou pour l'administration Route::EQUIPE,
-// Route::MODERATION, Route::ADMIN. Sans droit, 403.
-// Tout POST passe par le contrôle CSRF du noyau. Une route artisan exige une session.
+// Route::MODERATION, Route::ADMIN ; Route::SERVICE pour un service tiers qui signe ce qu'il envoie. Sans droit, 403.
+// Tout POST passe par le contrôle CSRF du noyau, sauf Route::SERVICE (signature vérifiée par le contrôleur). Une
+// route artisan exige une session.
 // Les tests parcourent cette liste (tests/Http/NoyauTest.php, tests/Http/IsolationRoutesTest.php).
 return static function (Conteneur $c): array {
     $connexion = static fn (): ConnexionControleur => new ConnexionControleur($c->authentification(), $c->twig(), static fn (int $id): string => Arrivee::page($c, $id));
@@ -422,5 +424,7 @@ return static function (Conteneur $c): array {
     // robots.txt ferme tout et le plan du site répond 404.
     $routes[] = new Route('robots', '/robots.txt', ['GET'], static fn (): Response => (new ReferencementControleur($c))->robots(), Route::PUBLIC);
     $routes[] = new Route('plan_du_site', '/sitemap.xml', ['GET'], static fn (): Response => (new ReferencementControleur($c))->plan(), Route::PUBLIC);
+    // Les webhooks de Payrexx pendant l'essai en mode test : 404 sans PAYREXX_CLE, signature exigée sinon.
+    $routes[] = new Route('payrexx_webhook', '/payrexx/webhook', ['POST'], static fn (Request $r): Response => (new PayrexxControleur($c))->webhook($r), Route::SERVICE);
     return SuiviOffreControleur::verrouiller($routes, $c);
 };

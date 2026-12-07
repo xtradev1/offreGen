@@ -111,7 +111,7 @@ final class Noyau
         }
 
         $route = $this->routes[(string) $parametres['_route']];
-        if (!in_array($route->droit, [Route::PUBLIC, Route::ARTISAN, ...Route::RESERVES], true)) {
+        if (!in_array($route->droit, [Route::PUBLIC, Route::ARTISAN, Route::SERVICE, ...Route::RESERVES], true)) {
             return $this->erreur(403, 'Accès refusé');
         }
 
@@ -145,7 +145,8 @@ final class Noyau
                 if ($this->corpsPerdu($requete)) {
                     return $this->erreur(413, 'Fichier trop gros');
                 }
-                if (!$this->garde->jetonValide($requete)) {
+                // Route::SERVICE : un service tiers n'a pas de jeton ; son contrôleur vérifie la signature du corps.
+                if ($route->droit !== Route::SERVICE && !$this->garde->jetonValide($requete)) {
                     return $morceaux !== null
                         ? self::refusMorceaux(403, Morceaux::JETON, 'refuse', 'Formulaire expiré, rechargez la page.')
                         : $this->erreur(403, 'Formulaire expiré, rechargez la page');
