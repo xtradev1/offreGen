@@ -15,5 +15,5 @@ final class ConditionsGenerales
      * La date du texte, celle que la page affiche. Un texte modifié en prend une nouvelle : ConditionsGeneralesTest
      * tient l'empreinte de chaque version et refuse un texte qui garde l'ancienne.
      */
-    public const VERSION = '2026-12-06';
+    public const VERSION = '2026-12-07';
 }
