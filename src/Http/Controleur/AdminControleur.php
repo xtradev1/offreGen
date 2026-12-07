@@ -46,10 +46,11 @@ final class AdminControleur
     public const ECRANS_BIENVENUE = 5;
 
     /**
-     * La calculette de l'aide à la vente : les chiffres de départ, donnés comme un exemple (aucun temps gagné par
-     * offre n'est mesuré ; mêmes chiffres que la calculette du site de vente), et le plafond de la formule Solo.
+     * Le calculateur du gain (bienvenue, écran 4, et aide à la vente) : les chiffres de départ, donnés comme un exemple
+     * (aucun temps gagné par offre n'est mesuré ; ceux de la maquette de Xavier du 2026-12-06, plus ceux du site de
+     * vente), le plafond de la formule Solo et les prix de lancement des deux formules.
      */
-    public const CALCULETTE = ['offres' => 20, 'minutes' => 30, 'tarif' => 90, 'solo_max' => 20];
+    public const CALCULETTE = ['offres' => 10, 'minutes' => 30, 'tarif' => 80, 'solo_max' => 20, 'prix_solo' => 44, 'prix_equipe' => 88];
 
     public function __construct(private readonly Conteneur $c)
     {
@@ -83,6 +84,7 @@ final class AdminControleur
             'mois' => self::mois($maintenant),
             'jour' => $maintenant->setTimezone(new \DateTimeZone('Europe/Zurich'))->format('d.m.Y'),
             'jour_long' => self::enMots($maintenant, 'EEEE d MMMM'),
+            'calculette' => self::CALCULETTE,
         ]);
     }
 

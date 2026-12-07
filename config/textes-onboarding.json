@@ -951,7 +951,7 @@
   "id": "c.p.dire.x",
   "ecran": "Commercial · prix à annoncer",
   "lecteur": "commercial",
-  "texte": "« 44 francs par mois, c'est moins qu'une heure de régie. »"
+  "texte": "« Voyons si l'abonnement coûte moins que le temps qu'il vous ferait gagner. »"
  },
  {
   "id": "k.r6",
@@ -1071,7 +1071,7 @@
   "id": "k.o6.r",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Comptons ensemble : vos offres par mois, le temps gagné sur chacune, votre tarif horaire. Une heure de régie suffit à payer le mois."
+  "texte": "Comptons ensemble : vos offres par mois, le temps gagné sur chacune, votre tarif horaire."
  },
  {
   "id": "k.o7.q",
@@ -1515,7 +1515,7 @@
   "id": "cg.d.solo.pour",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Pour un artisan seul. Moins qu'une heure de régie."
+  "texte": "Une personne pour gérer vos offres."
  },
  {
   "id": "cg.d.solo.comptes",
@@ -1527,7 +1527,7 @@
   "id": "cg.d.equipe.pour",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Pour une entreprise où plusieurs personnes dictent."
+  "texte": "Gérez vos offres à plusieurs."
  },
  {
   "id": "cg.d.equipe.comptes",
@@ -1545,7 +1545,7 @@
   "id": "cg.d.mesure.pour",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Plus de 100 offres par mois, ou plusieurs équipes."
+  "texte": "Dicta s'adapte à vos besoins."
  },
  {
   "id": "cg.d.mesure.prix",
@@ -1654,5 +1654,425 @@
   "ecran": "Commercial · suivi",
   "lecteur": "commercial",
   "texte": "Aucun compte gratuit."
+ },
+ {
+  "id": "c.v1.etiquette",
+  "ecran": "Commercial · bienvenue 1",
+  "lecteur": "commercial",
+  "texte": "Votre prise en main"
+ },
+ {
+  "id": "c.v1.titre",
+  "ecran": "Commercial · bienvenue 1",
+  "lecteur": "commercial",
+  "texte": "Bienvenue dans l'équipe, {prenom} !"
+ },
+ {
+  "id": "c.v1.texte",
+  "ecran": "Commercial · bienvenue 1",
+  "lecteur": "commercial",
+  "texte": "Aidez les artisans à gagner du temps et à envoyer davantage d'offres."
+ },
+ {
+  "id": "c.v1.a.t",
+  "ecran": "Commercial · bienvenue 1",
+  "lecteur": "commercial",
+  "texte": "Préparez leur compte"
+ },
+ {
+  "id": "c.v1.a.x",
+  "ecran": "Commercial · bienvenue 1",
+  "lecteur": "commercial",
+  "texte": "Créez leur compte gratuit pendant le rendez-vous."
+ },
+ {
+  "id": "c.v1.b.t",
+  "ecran": "Commercial · bienvenue 1",
+  "lecteur": "commercial",
+  "texte": "Faites-leur découvrir Dicta"
+ },
+ {
+  "id": "c.v1.b.x",
+  "ecran": "Commercial · bienvenue 1",
+  "lecteur": "commercial",
+  "texte": "Laissez-les dicter leur première offre."
+ },
+ {
+  "id": "c.v1.c.t",
+  "ecran": "Commercial · bienvenue 1",
+  "lecteur": "commercial",
+  "texte": "Suivez vos clients"
+ },
+ {
+  "id": "c.v1.c.x",
+  "ecran": "Commercial · bienvenue 1",
+  "lecteur": "commercial",
+  "texte": "Accompagnez-les dans leur prise en main."
+ },
+ {
+  "id": "c.v1.secret",
+  "ecran": "Commercial · bienvenue 1",
+  "lecteur": "commercial",
+  "texte": "Le contenu des offres de vos clients reste confidentiel."
+ },
+ {
+  "id": "c.v1.bouton",
+  "ecran": "Commercial · bienvenue 1",
+  "lecteur": "commercial",
+  "texte": "Découvrir mon rôle"
+ },
+ {
+  "id": "c.v2.etiquette",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Votre rôle"
+ },
+ {
+  "id": "c.v2.bouton",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Voir les arguments"
+ },
+ {
+  "id": "c.v3.etiquette",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Les arguments de vente"
+ },
+ {
+  "id": "c.v3.texte",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Trois bonnes raisons d'utiliser Dicta."
+ },
+ {
+  "id": "c.v3.a.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Moins de temps au bureau"
+ },
+ {
+  "id": "c.v3.a.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Il dicte son offre. Dicta la rédige en quelques minutes."
+ },
+ {
+  "id": "c.v3.b.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Plus d'offres envoyées"
+ },
+ {
+  "id": "c.v3.b.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Il peut envoyer son offre le jour même et saisir davantage d'opportunités."
+ },
+ {
+  "id": "c.v3.c.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Plus de temps facturable"
+ },
+ {
+  "id": "c.v3.c.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Il consacre moins de temps à l'administratif et davantage à son métier."
+ },
+ {
+  "id": "c.v3.rassurer",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Deux arguments pour le rassurer"
+ },
+ {
+  "id": "c.v3.d.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Des prix contrôlés"
+ },
+ {
+  "id": "c.v3.d.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Comparaison avec son catalogue."
+ },
+ {
+  "id": "c.v3.e.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Des données en Suisse"
+ },
+ {
+  "id": "c.v3.e.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Des offres professionnelles à son image."
+ },
+ {
+  "id": "c.v3.conseil.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Conseil terrain"
+ },
+ {
+  "id": "c.v3.conseil.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Demandez-lui combien de temps il passe chaque semaine à rédiger ses offres."
+ },
+ {
+  "id": "c.v3.bouton",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Découvrir les tarifs"
+ },
+ {
+  "id": "c.v4.etiquette",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "Les tarifs"
+ },
+ {
+  "id": "c.v4.texte",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "Deux formules simples, selon les besoins du client."
+ },
+ {
+  "id": "c.v4.lancement",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "Tarif de lancement · −20 %"
+ },
+ {
+  "id": "c.v4.solo.x",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "1 utilisateur · 20 offres / mois"
+ },
+ {
+  "id": "c.v4.equipe.x",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "3 utilisateurs · 100 offres / mois"
+ },
+ {
+  "id": "c.v4.mois",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "/ mois"
+ },
+ {
+  "id": "c.v4.mesure.p",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "Sur rendez-vous"
+ },
+ {
+  "id": "c.v4.mesure.x",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "Pour les besoins plus importants."
+ },
+ {
+  "id": "c.v4.reserve",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "Réservé aux 50 premiers abonnés. Le client conserve son tarif tant qu'il reste abonné."
+ },
+ {
+  "id": "c.v4.dire.t",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "À dire au client"
+ },
+ {
+  "id": "c.v4.garantie",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "30 jours satisfait ou remboursé."
+ },
+ {
+  "id": "c.v4.bouton",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "Passer à la pratique"
+ },
+ {
+  "id": "c.v5.etiquette",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "Votre première démo"
+ },
+ {
+  "id": "c.v5.titre",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "À vous de jouer, {prenom} !"
+ },
+ {
+  "id": "c.v5.texte",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "Vivez l'expérience Dicta comme si vous étiez votre propre client."
+ },
+ {
+  "id": "c.v5.etapes",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "Votre démo, étape par étape"
+ },
+ {
+  "id": "c.v5.e1",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "Préparer un compte client"
+ },
+ {
+  "id": "c.v5.e2",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "Ouvrir son espace"
+ },
+ {
+  "id": "c.v5.e3",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "Dicter une première offre"
+ },
+ {
+  "id": "c.v5.e4",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "Relire et vérifier le résultat"
+ },
+ {
+  "id": "c.v5.libre.t",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "Entraînez-vous librement"
+ },
+ {
+  "id": "c.v5.libre.x",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "Cette démo n'affecte pas vos vrais clients."
+ },
+ {
+  "id": "c.v5.aide",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "Une question ? Consultez l'aide."
+ },
+ {
+  "id": "c.v5.bouton",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "Commencer ma démo"
+ },
+ {
+  "id": "c.v5.plustard",
+  "ecran": "Commercial · bienvenue 3",
+  "lecteur": "commercial",
+  "texte": "Je le ferai plus tard"
+ },
+ {
+  "id": "k.v.demander.t",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "À demander au client"
+ },
+ {
+  "id": "k.v.demander.x",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "« Combien de temps passez-vous chaque semaine à rédiger vos offres ? »"
+ },
+ {
+  "id": "k.v.lien.t",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Puis, faites le lien"
+ },
+ {
+  "id": "k.v.lien.x",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "« Pour 44 francs par mois, combien de temps faudrait-il que Dicta vous fasse gagner pour être rentable ? »"
+ },
+ {
+  "id": "k.v.retenir.t",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Argument à retenir"
+ },
+ {
+  "id": "k.v.retenir.x",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Une seule offre supplémentaire acceptée peut rentabiliser plusieurs mois d'abonnement."
+ },
+ {
+  "id": "k.calc.titre",
+  "ecran": "Commercial · calculateur du gain",
+  "lecteur": "commercial",
+  "texte": "Combien Dicta peut-il vous faire gagner ?"
+ },
+ {
+  "id": "k.calc.offres",
+  "ecran": "Commercial · calculateur du gain",
+  "lecteur": "commercial",
+  "texte": "Offres par mois"
+ },
+ {
+  "id": "k.calc.minutes",
+  "ecran": "Commercial · calculateur du gain",
+  "lecteur": "commercial",
+  "texte": "Temps économisé par offre"
+ },
+ {
+  "id": "k.calc.tarif",
+  "ecran": "Commercial · calculateur du gain",
+  "lecteur": "commercial",
+  "texte": "Valeur de votre heure de travail"
+ },
+ {
+  "id": "k.calc.temps",
+  "ecran": "Commercial · calculateur du gain",
+  "lecteur": "commercial",
+  "texte": "Temps récupéré par mois"
+ },
+ {
+  "id": "k.calc.valeur",
+  "ecran": "Commercial · calculateur du gain",
+  "lecteur": "commercial",
+  "texte": "Valeur du temps récupéré"
+ },
+ {
+  "id": "k.calc.solo",
+  "ecran": "Commercial · calculateur du gain",
+  "lecteur": "commercial",
+  "texte": "Abonnement Dicta Solo"
+ },
+ {
+  "id": "k.calc.equipe",
+  "ecran": "Commercial · calculateur du gain",
+  "lecteur": "commercial",
+  "texte": "Abonnement Dicta Équipe"
+ },
+ {
+  "id": "k.calc.nette",
+  "ecran": "Commercial · calculateur du gain",
+  "lecteur": "commercial",
+  "texte": "Valeur nette potentielle / mois"
+ },
+ {
+  "id": "k.calc.note",
+  "ecran": "Commercial · calculateur du gain",
+  "lecteur": "commercial",
+  "texte": "Simulation indicative. Le temps récupéré ne constitue pas nécessairement un revenu supplémentaire."
  }
 ]

@@ -76,7 +76,7 @@ final class ArriveeCommercialTest extends TestCase
         $un = (string) $nina->get('/admin/bienvenue')->getContent();
         self::assertStringContainsString("Bienvenue dans l'équipe, Nina", $un);
         self::assertStringContainsString('Ce que votre client y gagne', (string) $nina->get('/admin/bienvenue?ecran=3')->getContent());
-        self::assertStringContainsString('Faire ma démo d\'entraînement', (string) $nina->get('/admin/bienvenue?ecran=5')->getContent());
+        self::assertStringContainsString('Commencer ma démo', (string) $nina->get('/admin/bienvenue?ecran=5')->getContent());
         self::assertSame('/admin/suivi?guide=depart', $nina->post('/admin/bienvenue/vue', ['suite' => 'guide'])->headers->get('Location'));
         self::assertNotNull(BaseDeTest::ligne("SELECT guide_equipe_le FROM artisan WHERE id = {$this->jeu->a}")['guide_equipe_le']);
         self::assertSame('/admin/suivi', $nina->get('/admin')->headers->get('Location'));

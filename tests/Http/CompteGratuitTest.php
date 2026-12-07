@@ -561,9 +561,9 @@ final class CompteGratuitTest extends TestCase
         $page = self::lisible((string) $reponse->getContent());
         foreach ([
             '<h1>Les formules</h1>',
-            'Dicta Solo', "Pour un artisan seul. Moins qu'une heure de régie.", '20 offres par mois', 'CHF 44 par mois', 'au lieu de CHF 55', '<li>Un compte</li>',
-            'Dicta Équipe', 'Pour une entreprise où plusieurs personnes dictent.', '100 offres par mois', 'CHF 88 par mois', 'au lieu de CHF 110', '<li>3 comptes</li>',
-            'Sur mesure', 'Plus de 100 offres par mois, ou plusieurs équipes.', 'Parlons-en', "<li>Le nombre de comptes qu'il vous faut</li>",
+            'Dicta Solo', 'Une personne pour gérer vos offres.', '20 offres par mois', 'CHF 44 par mois', 'au lieu de CHF 55', '<li>Un compte</li>',
+            'Dicta Équipe', 'Gérez vos offres à plusieurs.', '100 offres par mois', 'CHF 88 par mois', 'au lieu de CHF 110', '<li>3 comptes</li>',
+            'Sur mesure', "Dicta s'adapte à vos besoins.", 'Parlons-en', "<li>Le nombre de comptes qu'il vous faut</li>",
             "<li>Le nombre d'offres qu'il vous faut</li>", 'Réserver un appel',
             'Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné.', "Au mois, sans engagement. En francs suisses. TVA en sus dès l'assujettissement.",
             'href="/demander-un-appel"', 'Demander un appel', 'Voir mes offres',

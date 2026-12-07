@@ -34,7 +34,7 @@
     {% for texte in msg.erreur ?? [] %}<div class="snack bad" role="alert"><span>{{ texte }}</span></div>{% endfor %}
     <div class="bas">
       {% block actions %}{% endblock %}
-      {% include 'admin/_menu.html.twig' %}
+      {% block menu %}{% include 'admin/_menu.html.twig' %}{% endblock %}
     </div>
   </div>
 </body>

@@ -66,20 +66,21 @@ final class QuestionsEquipeTest extends TestCase
         $gains = self::lisible((string) $n->get('/admin/bienvenue?ecran=3')->getContent());
         self::assertStringContainsString('3 sur 5', $gains);
         self::assertStringContainsString('Ce que votre client y gagne', $gains);
-        self::assertSame(1, preg_match('#<ol class="arguments-bienvenue">(.*?)</ol>#s', $gains, $m));
-        self::assertSame(5, substr_count($m[1] ?? '', '<li>'));
-        foreach (['Du temps', 'Des offres en plus', "De l'argent", 'Des prix contrôlés', 'De la confiance'] as $titre) {
+        // Maquette de Xavier du 2026-12-06 : trois raisons en cartes, deux arguments pour rassurer, un conseil terrain.
+        self::assertSame(1, preg_match('#<ul class="bv-cartes">(.*?)</ul>#s', $gains, $m));
+        self::assertSame(3, substr_count($m[1] ?? '', '<li>'));
+        foreach (['Moins de temps au bureau', "Plus d'offres envoyées", 'Plus de temps facturable', 'Des prix contrôlés', 'Des données en Suisse', 'Conseil terrain'] as $titre) {
             self::assertStringContainsString("<b>$titre</b>", $gains, $titre);
         }
 
         $prix = self::lisible((string) $n->get('/admin/bienvenue?ecran=4')->getContent());
-        foreach (['Le prix à annoncer', 'CHF 44', '20 offres par mois', 'CHF 88', '100 offres par mois', 'CHF 44 au lieu de CHF 55', 'CHF 88 au lieu de CHF 110', "moins qu'une heure de régie"] as $attendu) {
+        foreach (['Le prix à annoncer', 'CHF 44', '20 offres / mois', 'CHF 88', '100 offres / mois', '<s>CHF 55</s>', '<s>CHF 110</s>', 'Réservé aux 50 premiers abonnés', "Voyons si l'abonnement coûte moins que le temps qu'il vous ferait gagner.", 'data-calculette'] as $attendu) {
             self::assertStringContainsString($attendu, $prix, $attendu);
         }
         self::assertStringNotContainsString('44.90', $prix);
 
         $fin = self::lisible((string) $n->get('/admin/bienvenue?ecran=5')->getContent());
-        self::assertStringContainsString('Faire ma démo d\'entraînement', $fin);
+        self::assertStringContainsString('Commencer ma démo', $fin);
         self::assertStringContainsString('href="/admin/questions"', $fin);
     }
 
@@ -90,10 +91,11 @@ final class QuestionsEquipeTest extends TestCase
         // La calculette : les chiffres de départ et leur résultat, posés par le serveur ; le script recompte ensuite.
         foreach ([
             'data-calculette', 'data-solo-max="20"', '/js/calculette-gain.js',
-            'value="20" data-champ="offres"', 'value="30" data-champ="minutes"', 'value="90" data-champ="tarif"',
-            'data-sortie="temps">10 heures<', 'data-sortie="valeur">CHF 900<', 'data-sortie="formule">Dicta Solo : CHF 44 par mois<',
+            'value="10" data-champ="offres"', 'value="30" data-champ="minutes"', 'value="80" data-champ="tarif"',
+            'data-sortie="temps">5 h<', 'data-sortie="valeur">CHF 400<', 'data-sortie="formule">Abonnement Dicta Solo<',
+            'data-sortie="prix">CHF 44<', 'data-sortie="nette">CHF 356<', 'Combien Dicta peut-il vous faire gagner',
             'Conclure', 'CHF 44 par mois pour 20 offres', 'Passer à l\'essai', 'reste ouverte 7 jours',
-            '« C\'est cher. »', '« Je vais réfléchir. »', 'Une heure de régie suffit à payer le mois.',
+            '« C\'est cher. »', '« Je vais réfléchir. »', 'le temps gagné sur chacune, votre tarif horaire.',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $aide, $attendu);
         }

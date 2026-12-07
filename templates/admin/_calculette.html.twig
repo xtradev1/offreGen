@@ -1,0 +1,23 @@
+{# Le calculateur du gain, que le commercial règle avec son client (maquette de Xavier du 2026-12-06) : trois curseurs,
+   le temps récupéré, ce qu'il vaut, l'abonnement qui couvre ce volume et la valeur nette. Rien n'est mesuré : ce sont
+   les chiffres du client. Partagé par la bienvenue (écran 4) et l'aide à la vente ; public/js/calculette-gain.js
+   recompte. Attendu : calculette (AdminControleur::CALCULETTE). #}
+{% set total = calculette.offres * calculette.minutes %}
+{% set h = total // 60 %}
+{% set mn = total % 60 %}
+{% set equipe = calculette.offres > calculette.solo_max %}
+{% set prix = equipe ? calculette.prix_equipe : calculette.prix_solo %}
+{% set valeur = (total / 60 * calculette.tarif)|round %}
+<div class="calculette-v" data-calculette data-solo-max="{{ calculette.solo_max }}" data-prix-solo="{{ calculette.prix_solo }}" data-prix-equipe="{{ calculette.prix_equipe }}" data-solo="{{ texte('k.calc.solo') }}" data-equipe="{{ texte('k.calc.equipe') }}">
+  <h3>{{ texte('k.calc.titre') }}</h3>
+  <label><span>{{ texte('k.calc.offres') }}</span><b data-sortie="offres">{{ calculette.offres }}</b><input type="range" min="1" max="100" step="1" value="{{ calculette.offres }}" data-champ="offres"></label>
+  <label><span>{{ texte('k.calc.minutes') }}</span><b data-sortie="minutes">{{ calculette.minutes }} min</b><input type="range" min="5" max="120" step="5" value="{{ calculette.minutes }}" data-champ="minutes"></label>
+  <label><span>{{ texte('k.calc.tarif') }}</span><b data-sortie="tarif">CHF {{ calculette.tarif }}</b><input type="range" min="40" max="200" step="5" value="{{ calculette.tarif }}" data-champ="tarif"></label>
+  <div class="calculette-v-resultat" aria-live="polite">
+    <div><span>{{ texte('k.calc.temps') }}</span><strong data-sortie="temps">{{ h }} h{% if mn > 0 %} {{ mn }}{% endif %}</strong></div>
+    <div><span>{{ texte('k.calc.valeur') }}</span><strong class="gain" data-sortie="valeur">CHF {{ valeur }}</strong></div>
+    <div><span data-sortie="formule">{{ texte(equipe ? 'k.calc.equipe' : 'k.calc.solo') }}</span><strong class="moyen" data-sortie="prix">CHF {{ prix }}</strong></div>
+    <div><span>{{ texte('k.calc.nette') }}</span><strong class="gain moyen" data-sortie="nette">CHF {{ valeur - prix }}</strong></div>
+  </div>
+  <p class="calculette-v-note">{{ texte('k.calc.note') }}</p>
+</div>

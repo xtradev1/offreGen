@@ -6,7 +6,7 @@
    gagne », avec une calculette aux chiffres du client (public/js/calculette-gain.js), « Conclure », et le prix de
    lancement dans les objections. Pas encore ici : « Les questions à poser » (contenu jamais montré à Xavier) et « Ce
    qu'on ne dit pas » (O31, toujours en attente le 2026-11-28). #}
-{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/aide-vente.css') }}"><script src="{{ fichier('/js/aide-vente.js') }}" defer></script><script src="{{ fichier('/js/calculette-gain.js') }}" defer></script>{% endblock %}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/aide-vente.css') }}"><link rel="stylesheet" href="{{ fichier('/css/bienvenue-equipe.css') }}"><script src="{{ fichier('/js/aide-vente.js') }}" defer></script><script src="{{ fichier('/js/calculette-gain.js') }}" defer></script>{% endblock %}
 {% block retour %}<a class="back" href="/admin/plus">Plus</a>{% endblock %}
 {% block sous %}<p>{{ texte('k.sous') }}</p>{% endblock %}
 
@@ -20,23 +20,13 @@
     </details>
     <details class="rubrique">
       <summary>{{ texte('k.r6') }}</summary>
-      {# Les chiffres de départ et leur résultat sont posés ici ; le script recompte quand un curseur bouge. #}
-      {% set total = calculette.offres * calculette.minutes %}
-      {% set heures = total // 60 %}
-      {% set minutes = total % 60 %}
-      <div class="calculette" data-calculette data-solo-max="{{ calculette.solo_max }}" data-solo="{{ texte('k.c.solo') }}" data-equipe="{{ texte('k.c.equipe') }}" data-heure="{{ texte('k.c.heure') }}" data-heures="{{ texte('k.c.heures') }}" data-minutes="{{ texte('k.c.min') }}">
-        <label><span>{{ texte('k.c.offres') }}</span><b data-sortie="offres">{{ calculette.offres }}</b><input type="range" min="1" max="100" step="1" value="{{ calculette.offres }}" data-champ="offres"></label>
-        <label><span>{{ texte('k.c.minutes') }}</span><b data-sortie="minutes">{{ calculette.minutes }}</b><input type="range" min="5" max="120" step="5" value="{{ calculette.minutes }}" data-champ="minutes"></label>
-        <label><span>{{ texte('k.c.tarif') }}</span><b data-sortie="tarif">CHF {{ calculette.tarif }}</b><input type="range" min="40" max="200" step="5" value="{{ calculette.tarif }}" data-champ="tarif"></label>
-        <div class="calculette-resultat" aria-live="polite">
-          <span>{{ texte('k.c.temps') }}</span>
-          <strong data-sortie="temps">{% if heures > 0 %}{{ heures }} {{ texte(heures > 1 ? 'k.c.heures' : 'k.c.heure') }}{% endif %}{% if heures > 0 and minutes > 0 %} {% endif %}{% if minutes > 0 or heures == 0 %}{{ minutes }} {{ texte('k.c.min') }}{% endif %}</strong>
-          <span>{{ texte('k.c.valeur') }}</span>
-          <strong data-sortie="valeur">CHF {{ (total / 60 * calculette.tarif)|round }}</strong>
-          <span class="formule" data-sortie="formule">{{ texte(calculette.offres <= calculette.solo_max ? 'k.c.solo' : 'k.c.equipe') }}</span>
-        </div>
-        <p class="muted">{{ texte('k.c.note') }}</p>
+      {# Avant le calcul, la question et le lien (maquette de Xavier du 2026-12-06), puis le calculateur partagé. #}
+      <div class="bv-encart bv-dire aide-question">
+        <span class="bv-etiquette">{{ texte('k.v.demander.t') }}</span><b>{{ texte('k.v.demander.x') }}</b>
+        <span class="bv-etiquette">{{ texte('k.v.lien.t') }}</span><b>{{ texte('k.v.lien.x') }}</b>
       </div>
+      <p class="aide-retenir"><small>{{ texte('k.v.retenir.t') }}</small>{{ texte('k.v.retenir.x') }}</p>
+      {% include 'admin/_calculette.html.twig' %}
       <dl class="objections">
         {% for i in 1..5 %}<dt>{{ texte('c.g' ~ i ~ '.t') }}</dt><dd>{{ texte('c.g' ~ i ~ '.x') }}<span class="a-montrer"><b>{{ texte('c.g.montrer') }}</b> {{ texte('c.g' ~ i ~ '.p') }}</span></dd>{% endfor %}
       </dl>
