@@ -155,3 +155,7 @@ Entrées déplacées telles quelles de `PROJECT_ROADMAP.md` le 2026-11-19 (les d
   - France : facture électronique par plateforme agréée, rétractation sans paiement pendant 7 jours ; Allemagne : facture plus légère, langue et support lourds. Aucun code, aucune décision. Détail : `docs/strategie/france-allemagne-2026-11-26.md`.
 - [2026-11-27] **Application iOS : coût, effet sur les ventes, installation par « Partager », question générale**
   - Pas d'application native pour l'instant ; manifeste web et notification poussée absents. Aucun code, aucune tâche Origin. Détail : `docs/strategie/app-ios-2026-11-27.md`.
+- [2026-11-27] **Site de vente : maquette, quatre tours de jugement, trois passages de 200 avis simulés, rien de codé**
+  - Page d'accueil proposée : essai sans inscription (dicter, métier, vérifier, recevoir), tarifs au mois et à l'année, rendez-vous ; PDF de l'essai produits par le code de l'application.
+  - Avis simulés (28 et 29.11, Haiku et Sonnet, à l'aveugle aux deux derniers) : aucun compte créé sur le moment ; raisons dites : témoignage inventé, prix à retaper, prix de l'abonnement. Ces agents ne valent pas des artisans.
+  - 30.11 et 01.12 : A retenue, vidéo calme filmée sur le test, en attente de la voix de Xavier. Dossier non commité dans `~/offreGen-site-vente`. Détail : `docs/plans/2026-11-27_site-vente/ETAT.md`.

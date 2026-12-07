@@ -1296,36 +1296,6 @@
   "texte": "Lien expiré ? Sur la page de connexion, touchez « Mot de passe oublié » : vous recevez un nouveau lien pour créer le vôtre."
  },
  {
-  "id": "cg.c.reste",
-  "ecran": "Artisan · ruban du compte gratuit",
-  "lecteur": "artisan",
-  "texte": "<b>Compte gratuit</b> · {n} offres restantes"
- },
- {
-  "id": "cg.c.reste1",
-  "ecran": "Artisan · ruban du compte gratuit",
-  "lecteur": "artisan",
-  "texte": "<b>Compte gratuit</b> · 1 offre restante"
- },
- {
-  "id": "cg.c.utilisees",
-  "ecran": "Artisan · ruban du compte gratuit",
-  "lecteur": "artisan",
-  "texte": "<b>Compte gratuit</b> · {offres} offres utilisées"
- },
- {
-  "id": "cg.c.utilisees.un",
-  "ecran": "Artisan · ruban du compte gratuit",
-  "lecteur": "artisan",
-  "texte": "<b>Compte gratuit</b> · 1 offre utilisée"
- },
- {
-  "id": "cg.c.bouton",
-  "ecran": "Artisan · ruban du compte gratuit",
-  "lecteur": "artisan",
-  "texte": "Voir les formules"
- },
- {
   "id": "cg.m.titre",
   "ecran": "Artisan · création du mot de passe",
   "lecteur": "artisan",
@@ -1404,6 +1374,24 @@
   "texte": "Les formules"
  },
  {
+  "id": "cg.d.choisir",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Choisissez votre formule"
+ },
+ {
+  "id": "cg.d.accroche",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Moins de temps sur vos offres. Plus de temps pour votre métier."
+ },
+ {
+  "id": "cg.d.pastille",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Prix de lancement · -{remise} %*"
+ },
+ {
   "id": "cg.d.titre.fin",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
@@ -1437,13 +1425,19 @@
   "id": "cg.d.solo.offres",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "20 offres par mois"
+  "texte": "20 offres / mois"
  },
  {
   "id": "cg.d.solo.bouton",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
   "texte": "Choisir Solo"
+ },
+ {
+  "id": "cg.d.solo.note",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Moins d'une heure de régie par mois."
  },
  {
   "id": "cg.d.equipe.nom",
@@ -1455,7 +1449,7 @@
   "id": "cg.d.equipe.offres",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "100 offres par mois"
+  "texte": "100 offres / mois"
  },
  {
   "id": "cg.d.equipe.bouton",
@@ -1464,28 +1458,46 @@
   "texte": "Choisir Équipe"
  },
  {
-  "id": "cg.d.prix",
+  "id": "cg.d.equipe.note",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "CHF {prix} par mois"
+  "texte": "Bientôt disponible."
  },
  {
   "id": "cg.d.avant",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "au lieu de CHF {plein}"
+  "texte": "au lieu de"
+ },
+ {
+  "id": "cg.d.montant",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "CHF {prix}"
+ },
+ {
+  "id": "cg.d.par.mois",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "/ mois"
+ },
+ {
+  "id": "cg.d.economie",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "CHF {montant} économisés par an"
  },
  {
   "id": "cg.d.lancement",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné."
+  "texte": "* Prix de lancement réservé aux 50 premiers abonnés, conservé tant que votre abonnement reste actif."
  },
  {
   "id": "cg.d.engagement",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Au mois, sans engagement. En francs suisses. TVA en sus dès l'assujettissement."
+  "texte": "Prix en CHF. TVA en sus dès l'assujettissement."
  },
  {
   "id": "cg.d.appel",
@@ -1515,55 +1527,25 @@
   "id": "cg.d.solo.pour",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Pour un artisan seul. Moins qu'une heure de régie."
+  "texte": "Pour les artisans indépendants."
  },
  {
   "id": "cg.d.solo.comptes",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Un compte"
+  "texte": "1 utilisateur"
  },
  {
   "id": "cg.d.equipe.pour",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Pour une entreprise où plusieurs personnes dictent."
+  "texte": "Pour les entreprises et leurs collaborateurs."
  },
  {
   "id": "cg.d.equipe.comptes",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "3 comptes"
- },
- {
-  "id": "cg.d.mesure.nom",
-  "ecran": "Artisan · formules",
-  "lecteur": "artisan",
-  "texte": "Sur mesure"
- },
- {
-  "id": "cg.d.mesure.pour",
-  "ecran": "Artisan · formules",
-  "lecteur": "artisan",
-  "texte": "Plus de 100 offres par mois, ou plusieurs équipes."
- },
- {
-  "id": "cg.d.mesure.prix",
-  "ecran": "Artisan · formules",
-  "lecteur": "artisan",
-  "texte": "Parlons-en"
- },
- {
-  "id": "cg.d.mesure.comptes",
-  "ecran": "Artisan · formules",
-  "lecteur": "artisan",
-  "texte": "Le nombre de comptes qu'il vous faut"
- },
- {
-  "id": "cg.d.mesure.offres",
-  "ecran": "Artisan · formules",
-  "lecteur": "artisan",
-  "texte": "Le nombre d'offres qu'il vous faut"
+  "texte": "3 utilisateurs"
  },
  {
   "id": "cg.d.mesure.bouton",
@@ -1575,31 +1557,61 @@
   "id": "cg.d.inclus.suisse",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Vos données en Suisse"
+  "texte": "Données hébergées en Suisse"
  },
  {
   "id": "cg.d.inclus.dictee",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Dictée jusqu'à {minutes} minutes"
+  "texte": "Dictées jusqu'à {minutes} minutes"
  },
  {
   "id": "cg.d.inclus.pdf",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Offre en PDF à votre en-tête"
+  "texte": "Offres PDF à votre en-tête"
  },
  {
   "id": "cg.d.inclus.qr",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Facture avec QR-facture"
+  "texte": "Factures avec QR-facture"
  },
  {
   "id": "cg.d.inclus.exemples",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
   "texte": "Lignes et prix d'exemple pour votre métier"
+ },
+ {
+  "id": "cg.d.inclus.rappels",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Rappels de suivi des offres"
+ },
+ {
+  "id": "cg.d.inclus.titre",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Inclus dans toutes les formules"
+ },
+ {
+  "id": "cg.d.plus.titre",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Besoin de plus ?"
+ },
+ {
+  "id": "cg.d.plus.texte",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Plus de 100 offres par mois ou davantage de collaborateurs ?"
+ },
+ {
+  "id": "cg.d.plus.bouton",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Parlons-en"
  },
  {
   "id": "cg.e.titre",
@@ -1654,5 +1666,215 @@
   "ecran": "Commercial · suivi",
   "lecteur": "commercial",
   "texte": "Aucun compte gratuit."
+ },
+ {
+  "id": "ab.refus.retard",
+  "ecran": "Artisan · dictée refusée",
+  "lecteur": "artisan",
+  "texte": "Le paiement de votre facture du {demande} n'est pas encore arrivé. La dictée reprend dès sa réception."
+ },
+ {
+  "id": "ab.refus.quota.mois",
+  "ecran": "Artisan · dictée refusée",
+  "lecteur": "artisan",
+  "texte": "Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le {fin}."
+ },
+ {
+  "id": "ab.refus.quota.an",
+  "ecran": "Artisan · dictée refusée",
+  "lecteur": "artisan",
+  "texte": "Vous avez dicté vos 20 offres de ce mois. Le compteur repart le {date}."
+ },
+ {
+  "id": "ab.ruban.reste",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "<b>Plus que {n} offres gratuites</b>"
+ },
+ {
+  "id": "ab.ruban.derniere",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "<b>Dernière offre gratuite</b>"
+ },
+ {
+  "id": "ab.ruban.faites",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "<b>Vos {offres} offres gratuites sont faites</b>"
+ },
+ {
+  "id": "ab.ruban.faites.un",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "<b>Votre offre gratuite est faite</b>"
+ },
+ {
+  "id": "ab.ruban.abonner",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "S'abonner"
+ },
+ {
+  "id": "ab.ruban.retard",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "<b>Paiement en attente</b> · dictée fermée"
+ },
+ {
+  "id": "ab.ruban.retard.bouton",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "Voir la facture"
+ },
+ {
+  "id": "ab.ruban.termine",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "<b>Abonnement terminé le {fin}</b>"
+ },
+ {
+  "id": "ab.ruban.termine.bouton",
+  "ecran": "Artisan · ruban du compte gratuit",
+  "lecteur": "artisan",
+  "texte": "Reprendre un abonnement"
+ },
+ {
+  "id": "ab.micro",
+  "ecran": "Artisan · micro fermé",
+  "lecteur": "artisan",
+  "texte": "S'abonner pour dicter"
+ },
+ {
+  "id": "ab.carte.chiffre",
+  "ecran": "Artisan · carte de Mes offres",
+  "lecteur": "artisan",
+  "texte": "{chf} chiffrés en {n} offres"
+ },
+ {
+  "id": "ab.carte.chiffre.un",
+  "ecran": "Artisan · carte de Mes offres",
+  "lecteur": "artisan",
+  "texte": "{chf} chiffrés en 1 offre"
+ },
+ {
+  "id": "ab.carte.minutes",
+  "ecran": "Artisan · carte de Mes offres",
+  "lecteur": "artisan",
+  "texte": "{m} minutes de dictée."
+ },
+ {
+  "id": "ab.carte.minutes.un",
+  "ecran": "Artisan · carte de Mes offres",
+  "lecteur": "artisan",
+  "texte": "1 minute de dictée."
+ },
+ {
+  "id": "ab.carte.bouton",
+  "ecran": "Artisan · carte de Mes offres",
+  "lecteur": "artisan",
+  "texte": "Continuer avec Solo · dès CHF 39 par mois"
+ },
+ {
+  "id": "ab.rappel.titre",
+  "ecran": "Artisan · fenêtre après l'offre",
+  "lecteur": "artisan",
+  "texte": "Offre prête en {m} minutes"
+ },
+ {
+  "id": "ab.rappel.titre.un",
+  "ecran": "Artisan · fenêtre après l'offre",
+  "lecteur": "artisan",
+  "texte": "Offre prête en 1 minute"
+ },
+ {
+  "id": "ab.rappel.reste",
+  "ecran": "Artisan · fenêtre après l'offre",
+  "lecteur": "artisan",
+  "texte": "Il vous reste {n} offres gratuites."
+ },
+ {
+  "id": "ab.rappel.reste.un",
+  "ecran": "Artisan · fenêtre après l'offre",
+  "lecteur": "artisan",
+  "texte": "Il vous reste 1 offre gratuite."
+ },
+ {
+  "id": "ab.rappel.abonner",
+  "ecran": "Artisan · fenêtre après l'offre",
+  "lecteur": "artisan",
+  "texte": "S'abonner · dès CHF 39 par mois"
+ },
+ {
+  "id": "ab.rappel.continuer",
+  "ecran": "Artisan · fenêtre après l'offre",
+  "lecteur": "artisan",
+  "texte": "Continuer"
+ },
+ {
+  "id": "ab.fin.abonner",
+  "ecran": "Artisan · dernière offre gratuite",
+  "lecteur": "artisan",
+  "texte": "S'abonner à Solo"
+ },
+ {
+  "id": "ab.garantie",
+  "ecran": "Artisan · dernière offre gratuite",
+  "lecteur": "artisan",
+  "texte": "30 jours satisfait ou remboursé."
+ },
+ {
+  "id": "ab.formules.mois",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Au mois"
+ },
+ {
+  "id": "ab.formules.mois.sous",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Sans engagement"
+ },
+ {
+  "id": "ab.formules.an",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "À l'année"
+ },
+ {
+  "id": "ab.formules.an.sous",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Facturation annuelle"
+ },
+ {
+  "id": "ab.formules.annuel",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "CHF {total} facturés annuellement"
+ },
+ {
+  "id": "ab.formules.garantie",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "30 jours satisfait ou remboursé"
+ },
+ {
+  "id": "ab.formules.garantie.sous",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Sur votre premier abonnement."
+ },
+ {
+  "id": "ab.sans",
+  "ecran": "Artisan · abonnement et réglages, sans abonnement",
+  "lecteur": "artisan",
+  "texte": "Vous avez utilisé vos {offres} offres gratuites."
+ },
+ {
+  "id": "ab.sans.un",
+  "ecran": "Artisan · abonnement et réglages, sans abonnement",
+  "lecteur": "artisan",
+  "texte": "Vous avez utilisé votre offre gratuite."
  }
 ]

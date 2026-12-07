@@ -22,7 +22,7 @@ use OffreGen\Offre\Rabais;
  * « representant » (D9 C, par défaut) ou « client » ; factures_adressees : « pa » (au client, p.a. le représentant,
  * par défaut) ou « client » (chez lui) (D10 C).
  *
- * @phpstan-type Offre array{id: int, numero: int, enregistrement_id: int|null, titre: string, client_id: int|null, client_nom: string|null, client_adresse: string|null, client_dicte: string|null, lieu_dicte: string|null, cree_le: string, modifiee_le: string|null, envoyee_le: string|null, postes_coupes: int, chantier_adresse: string|null, chantier_contact: string|null, chantier_acces: string|null, debut_travaux: string|null, duree_travaux: string|null, non_compris: string|null, visite_le: string|null, rabais: string|null, conditions: string|null, texte_avant: string|null, texte_apres: string|null, representant_id: int|null, representant_nom: string|null, representant_adresse: string|null, offre_adressee: string, factures_adressees: string, premier_envoi_le: string|null, acceptee_le: string|null, acceptee_apres_relance: int, refusee_le: string|null, refus_motif: string|null, classee_le: string|null, rouverte_le: string|null, rappel_reporte_au: string|null, relances_depuis_envoi: int, derniere_relance_le: string|null}
+ * @phpstan-type Offre array{id: int, numero: int, enregistrement_id: int|null, titre: string, client_id: int|null, client_nom: string|null, client_adresse: string|null, client_dicte: string|null, lieu_dicte: string|null, cree_le: string, modifiee_le: string|null, envoyee_le: string|null, postes_coupes: int, chantier_adresse: string|null, chantier_contact: string|null, chantier_acces: string|null, debut_travaux: string|null, duree_travaux: string|null, non_compris: string|null, visite_le: string|null, rabais: string|null, conditions: string|null, texte_avant: string|null, texte_apres: string|null, representant_id: int|null, representant_nom: string|null, representant_adresse: string|null, offre_adressee: string, factures_adressees: string, premier_envoi_le: string|null, acceptee_le: string|null, acceptee_apres_relance: int, refusee_le: string|null, refus_motif: string|null, classee_le: string|null, rouverte_le: string|null, rappel_reporte_au: string|null, relances_depuis_envoi: int, derniere_relance_le: string|null, version_empreinte: string|null, envoyee_empreinte: string|null, tva_figee: int|null, arrondi_fige: int|null}
  * @phpstan-type Ligne array{id: int, offre_id: int, rang: int, designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, offerte: int, a_verifier: int, entendu: string|null, produit_id: int|null, categorie: string|null, tva_pour_dix_mille: int|null, tva_ligne: int|null, prix_dicte_centimes: int|null, prix_catalogue: int|null, piece: string|null, nature: string, remplace_id: int|null, retenue: int, nom_a_ranger?: int}
  */
 final class DepotOffres implements SupportLignes
@@ -33,7 +33,7 @@ final class DepotOffres implements SupportLignes
             o.chantier_adresse, o.chantier_contact, o.chantier_acces, o.debut_travaux, o.duree_travaux, o.non_compris, o.visite_le, o.rabais, o.conditions, o.texte_avant, o.texte_apres,
             rp.id AS representant_id, rp.nom AS representant_nom, rp.adresse AS representant_adresse, o.offre_adressee, o.factures_adressees,
             o.premier_envoi_le, o.acceptee_le, o.acceptee_apres_relance, o.refusee_le, o.refus_motif, o.classee_le, o.rouverte_le,
-            o.rappel_reporte_au, o.relances_depuis_envoi, o.derniere_relance_le
+            o.rappel_reporte_au, o.relances_depuis_envoi, o.derniere_relance_le, o.version_empreinte, o.envoyee_empreinte, o.tva_figee, o.arrondi_fige
          FROM offre o LEFT JOIN client c ON c.id = o.client_id AND c.artisan_id = o.artisan_id
          LEFT JOIN client rp ON rp.id = o.representant_id AND rp.artisan_id = o.artisan_id';
 
@@ -623,6 +623,73 @@ final class DepotOffres implements SupportLignes
             'UPDATE ligne SET produit_id = :pr WHERE id = :l AND offre_id = :o AND artisan_id = :a',
             ['pr' => $this->produitDeLArtisan($produitId), 'l' => $ligneId, 'o' => $offreId, 'a' => $this->portee->artisanId],
         );
+    }
+
+    /**
+     * « Reprendre cette version » (chantier 2026-12-05_audit-ux, SPEC, point 21) : le contenu gardé d'une version revient
+     * dans l'offre. Les lignes du moment sont retirées, celles de la version recréées ; une fiche de client ou un produit
+     * disparus depuis sont laissés de côté, le nom et le prix restent. Aucun PDF gardé n'est touché. Faux si l'offre
+     * n'est pas à l'artisan.
+     *
+     * @param array<string, mixed> $contenu le contenu d'une version (Offre\Contenu::de)
+     */
+    public function reprendre(int $id, array $contenu, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->transaction(function () use ($id, $contenu, $quand): bool {
+            $a = $this->portee->artisanId;
+            if ($this->base->valeur('SELECT id FROM offre WHERE id = :id AND artisan_id = :a AND supprimee_le IS NULL FOR UPDATE', ['id' => $id, 'a' => $a]) === false) {
+                return false;
+            }
+            $texte = static fn (mixed $v, int $max): ?string => is_string($v) && trim($v) !== '' ? mb_substr($v, 0, $max) : null;
+            $json = static fn (mixed $v): ?string => is_array($v) && $v !== [] ? json_encode($v, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : null;
+            $reprise = is_array($contenu['_'] ?? null) ? $contenu['_'] : [];
+            $client = is_array($contenu['client'] ?? null) ? $contenu['client'] : [];
+            $chantier = is_array($contenu['chantier'] ?? null) ? $contenu['chantier'] : [];
+            $clientId = $this->clientDeLArtisan(isset($reprise['client_id']) ? (int) $reprise['client_id'] : null);
+            $adressee = in_array($contenu['representant']['adressee'] ?? null, self::ADRESSEE, true) ? $contenu['representant']['adressee'] : self::ADRESSEE[0];
+            $factures = in_array($reprise['factures_adressees'] ?? null, self::FACTURES_ADRESSEES, true) ? $reprise['factures_adressees'] : self::FACTURES_ADRESSEES[0];
+            $this->base->ecrire(
+                'UPDATE offre SET titre = :t, client_id = :ci, client_dicte = IF(:ci2 IS NULL, :cn, client_dicte), lieu_dicte = IF(:ci3 IS NULL, :ca, lieu_dicte),
+                    representant_id = :rp, offre_adressee = :oa, factures_adressees = :fa,
+                    chantier_adresse = :ch1, chantier_contact = :ch2, chantier_acces = :ch3, debut_travaux = :ch4, duree_travaux = :ch5, non_compris = :ch6, visite_le = :ch7,
+                    rabais = :r, conditions = :c, texte_avant = :ta, texte_apres = :tp, modifiee_le = :q
+                 WHERE id = :id AND artisan_id = :a',
+                ['t' => mb_substr((string) ($contenu['titre'] ?? ''), 0, 190), 'ci' => $clientId, 'ci2' => $clientId, 'ci3' => $clientId,
+                 'cn' => $texte($client['nom'] ?? null, 190), 'ca' => $texte($client['adresse'] ?? null, 255),
+                 'rp' => $this->clientDeLArtisan(isset($reprise['representant_id']) ? (int) $reprise['representant_id'] : null), 'oa' => $adressee, 'fa' => $factures,
+                 'ch1' => $texte($chantier['chantier_adresse'] ?? null, 255), 'ch2' => $texte($chantier['chantier_contact'] ?? null, 190),
+                 'ch3' => $texte($chantier['chantier_acces'] ?? null, 255), 'ch4' => $texte($chantier['debut_travaux'] ?? null, 80),
+                 'ch5' => $texte($chantier['duree_travaux'] ?? null, 80), 'ch6' => $texte($chantier['non_compris'] ?? null, 1000),
+                 'ch7' => $texte($chantier['visite_le'] ?? null, 10),
+                 'r' => $json($contenu['rabais'] ?? null), 'c' => $json($contenu['conditions'] ?? null),
+                 'ta' => $texte($contenu['texte_avant'] ?? null, 60000), 'tp' => $texte($contenu['texte_apres'] ?? null, 60000),
+                 'q' => Dates::versBase($quand), 'id' => $id, 'a' => $a],
+            );
+            $this->base->ecrire('UPDATE ligne SET supprimee_le = :q WHERE offre_id = :o AND artisan_id = :a AND supprimee_le IS NULL', ['q' => Dates::versBase($quand), 'o' => $id, 'a' => $a]);
+            $lignes = array_values(array_filter(is_array($contenu['lignes'] ?? null) ? $contenu['lignes'] : [], 'is_array'));
+            $ids = [];
+            foreach ($lignes as $place => $l) {
+                $plus = is_array($l['_'] ?? null) ? $l['_'] : [];
+                $this->base->ecrire(
+                    'INSERT INTO ligne (artisan_id, offre_id, rang, designation, quantite_milliemes, unite, prix_centimes, offerte, a_verifier, produit_id, piece, nature, retenue, tva_pour_dix_mille)
+                     VALUES (:a, :o, :r, :d, :q, :u, :p, :of, 0, :pr, :pi, :n, :re, :tva)',
+                    ['a' => $a, 'o' => $id, 'r' => $place + 1, 'd' => mb_substr((string) ($l['designation'] ?? ''), 0, 255),
+                     'q' => (int) ($l['quantite_milliemes'] ?? 0), 'u' => mb_substr((string) ($l['unite'] ?? ''), 0, 20), 'p' => (int) ($l['prix_centimes'] ?? 0),
+                     'of' => (int) ($l['offerte'] ?? 0) === 1 ? 1 : 0,
+                     'pr' => $this->produitDeLArtisan(isset($plus['produit_id']) ? (int) $plus['produit_id'] : null),
+                     'pi' => $texte($l['piece'] ?? null, 80), 'n' => in_array($l['nature'] ?? null, Options::NATURES, true) ? $l['nature'] : Options::LIGNE,
+                     're' => (int) ($l['retenue'] ?? 1) === 1 ? 1 : 0, 'tva' => isset($plus['tva_ligne']) ? (int) $plus['tva_ligne'] : null],
+                );
+                $ids[$place] = $this->base->dernierId();
+            }
+            // Une variante retrouve la ligne qu'elle remplace par sa place, comme à la création d'une offre.
+            foreach ($lignes as $place => $l) {
+                if (isset($l['remplace'], $ids[(int) $l['remplace']]) && (int) $l['remplace'] !== $place) {
+                    $this->base->ecrire('UPDATE ligne SET remplace_id = :b WHERE id = :l AND artisan_id = :a', ['b' => $ids[(int) $l['remplace']], 'l' => $ids[$place], 'a' => $a]);
+                }
+            }
+            return true;
+        });
     }
 
     /** Efface toutes les offres de l'artisan, lignes comprises (réinitialisation d'un compte démo). */

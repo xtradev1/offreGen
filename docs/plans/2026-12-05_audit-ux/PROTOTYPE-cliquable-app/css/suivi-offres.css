@@ -1,0 +1,92 @@
+/* Le suivi des offres (docs/plans/2026-11-28_relance-offres) : onglets « Offre | Suivi », pastilles, bordures jaune et
+   rouge et blocs de « Mes offres », onglet « Suivi », fenêtres, « Mes chiffres ». Une carte a sa bordure de couleur entière ou
+   aucune (règle du projet, « Filet d'une carte »). */
+:root { --jaune: #B98900; --jaune-doux: #FFF0B3; --sur-jaune: #4A3700; }
+@media (prefers-color-scheme: dark) { :root { --jaune: #F0B860; --jaune-doux: #3A2A10; --sur-jaune: #F0B860; } }
+
+/* Onglets en tête de l'offre, collés en haut quand on fait défiler (Xavier, 2026-12-01). */
+.onglets-colles { position: sticky; top: 0; z-index: 4; margin: -16px -16px 10px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.onglets-offre { display: flex; gap: 4px; padding: 4px; margin: 0; background: var(--chip); border-radius: 12px; }
+.onglets-offre a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 9px; color: var(--muted); font-weight: 600; text-decoration: none; }
+.onglets-offre a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(35, 39, 45, .14); }
+.onglets-offre a:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.onglets-offre .etat-onglet { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+/* Onglet « Suivi » ouvert : « + Ligne » n'a rien à y faire. */
+main.en-suivi ~ .bas #actions-offre .ajout { display: none; }
+.suivi-aide { color: var(--muted); margin: 0 0 12px; }
+.point { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+.point.rouge { background: var(--bad); }
+.point.jaune { background: var(--jaune); }
+
+/* Pastilles de l'état. */
+.status.jaune { background: var(--jaune-doux); color: var(--sur-jaune); }
+.status.rouge { background: var(--bad-soft); color: var(--bad); }
+
+/* Cartes de « Mes offres » : bordure entière, deux pixels, sans décaler le contenu. */
+.ocard.jaune { border: 2px solid var(--jaune); padding: 11px 13px; }
+.ocard.rouge { border: 2px solid var(--bad); padding: 11px 13px; }
+
+/* Les blocs de « Mes offres » (Xavier, 2026-12-01, L1 et L3) : le titre dit le geste, la pastille dit depuis quand.
+   Triée par client ou par montant (data-a-plat), la liste perd ses titres et la pastille redit l'état. */
+.bloc-offres { margin: 16px 0 0; }
+.bloc-offres .cat { margin: 0; }
+.bloc-offres.a_envoyer h5 { color: var(--sur-jaune); }
+.bloc-offres.a_relancer h5 { color: var(--bad); }
+.bloc-sous { display: block; margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.status .p-plat { display: none; }
+#liste-offres[data-a-plat] > [data-groupe] { display: none; }
+#liste-offres[data-a-plat] .status .p-bloc { display: none; }
+#liste-offres[data-a-plat] .status .p-plat { display: inline; }
+/* Les mêmes blocs dans la colonne des offres sur PC, plus serrés ; le point jaune ou rouge devant l'état. */
+.colonne-liste .bloc-offres { margin: 12px 0 2px; }
+.colonne-liste .lcard .point { width: 8px; height: 8px; margin-right: 6px; vertical-align: 1px; }
+
+/* L'aperçu des chiffres en tête de « Mes offres ». */
+.apercu-chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 8px; text-decoration: none; color: var(--ink); }
+.apercu-chiffres > span { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.apercu-chiffres small { font-size: 12px; color: var(--muted); }
+.apercu-chiffres b { font-size: 16px; }
+.apercu-chiffres .gain { grid-column: 1 / -1; border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.apercu-chiffres:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 12px; }
+
+/* Filtre de la liste et « Trier ». */
+.filtre-offres { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 4px 0; }
+.filtre-offres a { flex: none; min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
+.filtre-offres a span { font-size: 13px; border: 1px solid var(--bord); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+.filtre-offres a[aria-current="true"] span { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+details.trier { margin: 0 0 4px; }
+details.trier > summary { list-style: none; display: inline-flex; align-items: center; min-height: 48px; font-size: 14px; color: var(--muted); text-decoration: underline; cursor: pointer; }
+details.trier > summary::-webkit-details-marker { display: none; }
+
+/* L'onglet « Suivi ». */
+.suivi-tete { display: grid; gap: 2px; padding: 6px 0 4px; }
+.suivi-tete b { font-size: 20px; overflow-wrap: anywhere; }
+.suivi-tete span { font-size: 14px; color: var(--muted); }
+.suivi { display: grid; gap: 10px; padding-bottom: 12px; }
+.suivi-etat { display: grid; gap: 8px; justify-items: start; margin: 4px 0 2px; font-size: 16px; }
+/* Les gestes : des boutons de même taille, l'un sous l'autre (Xavier, 2026-12-01, S1 A). */
+.suivi-gestes { display: grid; gap: 8px; }
+.suivi-gestes form { display: grid; margin: 0; }
+.suivi .btn.grand { min-height: 56px; width: 100%; }
+.suivi-gestes .accepter { border-color: var(--ok); color: var(--ok); }
+.suivi-h { font-size: 14px; font-weight: 600; color: var(--muted); margin: 8px 0 0; }
+.historique { list-style: none; margin: 0; padding: 0; }
+.historique li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.historique time { color: var(--muted); white-space: nowrap; }
+.suivi-factures { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+
+/* Fenêtres. */
+.message-relance { margin: 0 0 12px; padding: 12px 14px; background: var(--chip); border-radius: 12px; font-size: 15px; white-space: pre-line; }
+.bandeau-verrou { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; margin: 0 0 8px; border: 2px solid var(--ok); border-radius: 12px; background: var(--ok-soft); color: var(--ok); text-decoration: none; font-size: 14px; }
+.bandeau-verrou b { text-decoration: underline; }
+.bandeau-verrou:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* « Mes chiffres ». */
+.chiffres { display: grid; gap: 8px; margin: 8px 0 16px; }
+.chiffres > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.chiffres dt { font-size: 14px; }
+.chiffres dd { margin: 0; display: grid; justify-items: end; }
+.chiffres dd b { font-size: 17px; }
+.chiffres dd span { font-size: 12px; color: var(--muted); }
+.chiffres .gain { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ok); padding: 11px 13px; }
+.chiffres .gain dd span { color: var(--ok); }

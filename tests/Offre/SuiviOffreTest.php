@@ -106,6 +106,24 @@ final class SuiviOffreTest extends TestCase
         self::assertSame('a_relire', self::cle($offre, '2026-11-04', 2));
     }
 
+    /**
+     * Chantier 2026-12-05_audit-ux : quand Dicta garde le PDF sorti, c'est le contenu qui dit si l'offre a changé, plus
+     * la date. Un prix changé puis remis avance la date et laisse l'offre « Envoyée ».
+     */
+    public function testLeContenuPasseAvantLaDateQuandLePdfEstGarde(): void
+    {
+        $datee = self::offre(['modifiee_le' => '2026-11-05 08:00:00']);
+        self::assertSame('envoyee', SuiviOffre::etat($datee, 0, 30, self::le('2026-11-06'), false)->cle);
+        $e = SuiviOffre::etat(self::offre(), 0, 30, self::le('2026-11-06'), true);
+        self::assertSame(['a_renvoyer', 'jaune', 'Modifications à envoyer', 'À envoyer'], [$e->cle, $e->couleur, $e->pastille, $e->pastilleCourte()]);
+        self::assertSame("Votre client a l'offre du 02.11.2026\u{00A0}: vos modifications ne lui sont pas encore parvenues.", $e->phrase);
+        // Sans PDF gardé (offre envoyée avant ce chantier), la date reste la mesure.
+        self::assertSame('a_renvoyer', SuiviOffre::etat($datee, 0, 30, self::le('2026-11-06'), null)->cle);
+        self::assertSame('envoyee', SuiviOffre::etat(self::offre(), 0, 30, self::le('2026-11-06'), null)->cle);
+        // Acceptée, elle le reste, modifiée ou non.
+        self::assertSame('acceptee', SuiviOffre::etat(self::offre(['acceptee_le' => '2026-11-03 08:00:00']), 0, 30, self::le('2026-11-06'), true)->cle);
+    }
+
     public function testModifieeDepuisLEnvoi(): void
     {
         $offre = self::offre(['modifiee_le' => '2026-11-05 08:00:00']);

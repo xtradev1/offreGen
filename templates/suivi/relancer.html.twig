@@ -10,7 +10,7 @@
 
 {% block contenu %}
   <p class="message-relance" id="message-relance">{{ message }}</p>
-  <form method="post" action="/offres/{{ offre.id }}/relances" data-relance-message data-texte="{{ message }}" data-pdf="/offres/{{ offre.id }}/pdf" data-fichier="Offre-{{ offre.numero }}.pdf">
+  <form method="post" action="/offres/{{ offre.id }}/relances" data-relance-message data-texte="{{ message }}" data-pdf="{{ pdf }}" data-fichier="Offre-{{ offre.numero }}.pdf">
     <input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="canal" value="message">
     <button class="btn primary large" type="submit">Envoyer ce message</button>
   </form>

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace OffreGen\Http\Controleur;
 
 use OffreGen\Catalogue\CatalogueFictif;
+use OffreGen\Compte\Abonnement;
 use OffreGen\Compte\Activite;
 use OffreGen\Compte\AlertesSecondFacteur;
 use OffreGen\Compte\ArtisansEquipe;
+use OffreGen\Compte\BilanGratuit;
 use OffreGen\Compte\DemandesAppel;
 use OffreGen\Compte\Demos;
 use OffreGen\Compte\Equipe;
@@ -18,10 +20,14 @@ use OffreGen\Compte\Role;
 use OffreGen\Donnees\Dates;
 use OffreGen\Donnees\DepotAppels;
 use OffreGen\Donnees\DepotEquipe;
+use OffreGen\Donnees\Portee;
 use OffreGen\Donnees\PorteeEquipe;
+use OffreGen\Http\Conflit;
 use OffreGen\Http\Conteneur;
 use OffreGen\Http\Flash;
+use OffreGen\Http\Formats;
 use OffreGen\Http\PageIntrouvable;
+use OffreGen\Http\Parametres;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -290,7 +296,9 @@ final class AdminControleur
     public function artisans(Request $requete): Response
     {
         $type = $requete->query->getString('type');
-        $type = in_array($type, ['demos', 'essais', 'comptes'], true) ? $type : 'tous';
+        // Les deux filtres du parcours d'achat (SPEC E1, E3) parlent d'argent : l'administrateur seul les a.
+        $filtres = ['demos', 'essais', 'comptes', ...($this->role() === Role::Administrateur ? self::FILTRES_ACHAT : [])];
+        $type = in_array($type, $filtres, true) ? $type : 'tous';
         $q = mb_substr(trim($requete->query->getString('q')), 0, 80);
         // « Ses artisans », depuis la fiche d'un membre : ceux qu'il a amenés. Le commercial reste dans les siens.
         $brut = $requete->query->getString('par');
@@ -307,10 +315,127 @@ final class AdminControleur
             'par' => $par,
             'apporteur' => $apporteur,
             'metiers' => CatalogueFictif::libelles(),
-            'comptes' => $this->c->depotEquipe()->artisans($this->portee(), $type, $q, $par),
+            'comptes' => in_array($type, self::FILTRES_ACHAT, true) ? [] : $this->c->depotEquipe()->artisans($this->portee(), $type, $q, $par),
+            'gratuits' => $type === 'offres_faites' ? $this->offresGratuitesFaites() : [],
+            'paiements' => $type === 'paiements' ? array_map(fn (array $a): array => $a + self::vueAbonnement($a, $this->maintenant()),
+                $this->c->abonnementsEquipe()->enAttente($this->portee())) : [],
             // Le guide du commercial passe par ici (E3 de Xavier, 2026-11-23).
             'guide' => $this->entrainementACreer(),
         ]);
+    }
+
+    /** Les filtres de la liste des clients réservés à l'administrateur (parcours d'achat, SPEC E1 et E3). */
+    public const FILTRES_ACHAT = ['offres_faites', 'paiements'];
+
+    /**
+     * « Offres gratuites faites » (SPEC E1) : par compte, son métier, ses offres, depuis quand il ne dicte plus et ce que
+     * ses offres ont chiffré (BilanGratuit, comme la carte de « Mes offres »), son téléphone ou son courriel.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function offresGratuitesFaites(): array
+    {
+        $maintenant = $this->maintenant();
+        $zone = new \DateTimeZone('Europe/Zurich');
+        $aujourdhui = $maintenant->setTimezone($zone)->setTime(0, 0);
+        $comptes = [];
+        foreach ($this->c->depotEquipe()->offresGratuitesFaites($this->portee(), $aujourdhui->format('Y-m-d')) as $g) {
+            $portee = new Portee($g['id']);
+            // Le même calcul que la carte de « Mes offres » et le rappel des deux jours : archivées et supprimées exclues
+            // (revue du 6 décembre, correction 12).
+            $bilan = BilanGratuit::calculer($this->c->offres($portee), $this->c->reglages($portee), $this->c->enregistrements($portee));
+            $jour = $g['derniere'] === null ? null : Dates::depuisBase($g['derniere'])->setTimezone($zone)->setTime(0, 0);
+            $comptes[] = $g + [
+                'metier_nom' => self::metier($g),
+                'jours' => $jour === null ? null : (int) $jour->diff($aujourdhui)->days,
+                'chiffre' => $bilan['centimes'],
+                'tel' => $g['telephone'] === null ? '' : (string) preg_replace('/[^0-9+]/', '', $g['telephone']),
+            ];
+        }
+        return $comptes;
+    }
+
+    /**
+     * Ce que l'équipe lit d'un abonnement : son état, sa période et son échéance en clair.
+     *
+     * @param array{rythme: string, statut: string, debut: string, fin: string, echeance: string, montant_centimes: int, dictee_avant_paiement: int} $a
+     * @return array{etat: string, du: string, au: string, echeance_clair: string, prix: string}
+     */
+    private static function vueAbonnement(array $a, \DateTimeImmutable $maintenant): array
+    {
+        return ['etat' => Abonnement::etat($a, $maintenant), 'du' => Formats::dateLongue($a['debut']), 'au' => Formats::dateLongue($a['fin']),
+            'echeance_clair' => Abonnement::dateEnClair($a['echeance'], $maintenant), 'prix' => Abonnement::prix($a['montant_centimes'])];
+    }
+
+    /**
+     * « Vu » dans « Offres gratuites faites » : le compte sort du filtre (SPEC E1).
+     *
+     * @param array<string, string> $p
+     */
+    public function artisanVu(Request $requete, array $p): RedirectResponse
+    {
+        $id = Parametres::id($p, 'id');
+        $compte = $this->c->depotEquipe()->artisan($this->portee(), $id) ?? throw new PageIntrouvable();
+        $this->c->depotEquipe()->marquerPlafondVu($this->portee(), $id, $this->maintenant());
+        $this->c->journalAdmin()->noter($this->acteur(), $id, 'plafond_vu', null, $this->maintenant());
+        Flash::dire($requete, 'info', "{$compte['entreprise']}{$this->nb()}: vu.");
+        return new RedirectResponse('/admin/artisans?type=offres_faites', 303);
+    }
+
+    /**
+     * « Marquer payé » (SPEC E3) : le paiement est arrivé sur le compte de Xavier ; l'artisan reçoit « Paiement reçu,
+     * merci ». Une facture qui n'est plus en attente : 409, rien ne part.
+     *
+     * @param array<string, string> $p
+     */
+    public function abonnementPaye(Request $requete, array $p): RedirectResponse
+    {
+        $abonnement = $this->c->abonnementsEquipe()->parId($this->portee(), Parametres::id($p, 'id')) ?? throw new PageIntrouvable();
+        if (!$this->c->abonnementsEquipe()->marquerPaye($this->portee(), $abonnement['id'], $this->acteur(), $this->maintenant())) {
+            throw new Conflit("Cette facture n'est pas en attente de paiement.");
+        }
+        $this->c->droitDeDicter()->oublier();
+        $this->c->journalAdmin()->noter($this->acteur(), $abonnement['artisan_id'], 'abonnement_paye', $abonnement['numero'], $this->maintenant());
+        $courriels = $this->c->courrielsAbonnement();
+        $this->c->apresReponse()->ajouter(static fn () => $courriels->envoyerPaiementRecu($abonnement, $abonnement['courriel']));
+        Flash::dire($requete, 'info', "Facture {$abonnement['numero']} marquée payée.");
+        return new RedirectResponse("/admin/artisans/{$abonnement['artisan_id']}", 303);
+    }
+
+    /**
+     * « Annuler » (SPEC E3) : en attente ou payé (un remboursement se règle à la main). Déjà annulé : 409.
+     *
+     * @param array<string, string> $p
+     */
+    public function abonnementAnnuler(Request $requete, array $p): RedirectResponse
+    {
+        $abonnement = $this->c->abonnementsEquipe()->parId($this->portee(), Parametres::id($p, 'id')) ?? throw new PageIntrouvable();
+        if (!$this->c->abonnementsEquipe()->annuler($this->portee(), $abonnement['id'], $this->acteur(), $this->maintenant())) {
+            throw new Conflit('Cet abonnement est déjà annulé.');
+        }
+        $this->c->droitDeDicter()->oublier();
+        $this->c->journalAdmin()->noter($this->acteur(), $abonnement['artisan_id'], 'abonnement_annule', $abonnement['numero'], $this->maintenant());
+        Flash::dire($requete, 'info', "Abonnement {$abonnement['numero']} annulé.");
+        return new RedirectResponse("/admin/artisans/{$abonnement['artisan_id']}", 303);
+    }
+
+    /**
+     * La facture d'un abonnement en PDF, comme l'artisan la reçoit.
+     *
+     * @param array<string, string> $p
+     */
+    public function abonnementFacture(array $p): Response
+    {
+        $abonnement = $this->c->abonnementsEquipe()->parId($this->portee(), Parametres::id($p, 'id')) ?? throw new PageIntrouvable();
+        $reglages = $this->c->reglages(new Portee($abonnement['artisan_id']))->lire();
+        $reponse = AbonnementControleur::reponsePdf($abonnement['numero'], $this->c->factureAbonnement()->pdf($abonnement, $reglages));
+        $reponse->headers->set('Cache-Control', 'no-store');
+        return $reponse;
+    }
+
+    private function maintenant(): \DateTimeImmutable
+    {
+        return \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
     }
 
     /** @param array<string, string> $p */
@@ -322,6 +447,9 @@ final class AdminControleur
             'titre' => $compte['entreprise'],
             'compte' => $compte,
             'evenements' => $this->c->depotEquipe()->evenements($compte['id']),
+            // Le bloc « Abonnement » (parcours d'achat, SPEC E3) : ses gestes et sa facture, à l'administrateur seul.
+            'abonnements' => array_map(fn (array $a): array => $a + self::vueAbonnement($a, $this->maintenant()),
+                $this->c->abonnementsEquipe()->duCompte($this->portee(), $compte['id'])),
             'ajouts' => ArtisansEquipe::ajoutsPossibles($this->role(), $compte),
             'metier' => self::metier($compte),
             'erreur' => $erreur,
@@ -730,7 +858,7 @@ final class AdminControleur
      *
      * @param array{metier: string|null, metier_saisi: string|null} $compte
      */
-    private static function metier(array $compte): ?string
+    public static function metier(array $compte): ?string
     {
         if ($compte['metier_saisi'] !== null) {
             return $compte['metier_saisi'];

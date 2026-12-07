@@ -228,6 +228,17 @@ final class DepotReglages
         $this->base->ecrire('UPDATE artisan SET courriel_dictee_echec = :v WHERE id = :a', ['v' => $oui ? 1 : 0, 'a' => $this->portee->artisanId]);
     }
 
+    /** Vrai si l'artisan veut les rappels de fin d'offres gratuites (parcours d'achat, SPEC D3 ; vrai par défaut). */
+    public function courrielRappelsGratuits(): bool
+    {
+        return (int) $this->base->valeur('SELECT courriel_rappels_gratuits FROM artisan WHERE id = :a', ['a' => $this->portee->artisanId]) === 1;
+    }
+
+    public function changerCourrielRappelsGratuits(bool $oui): void
+    {
+        $this->base->ecrire('UPDATE artisan SET courriel_rappels_gratuits = :v WHERE id = :a', ['v' => $oui ? 1 : 0, 'a' => $this->portee->artisanId]);
+    }
+
     /** @return array<string, string|null> arue, anumero, anpa, alocalite, apays */
     private static function colonnesAdresse(Adresse $a): array
     {

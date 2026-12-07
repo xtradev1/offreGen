@@ -56,6 +56,45 @@ if (zone) {
     }
     marque.submit();
   };
+  // Sans partage de fichier (un PC), le PDF se télécharge : Dicta en garde la version, et la barre revient avec « Marquer
+  // comme envoyée » (chantier 2026-12-05_audit-ux). Une facture n'a pas ce formulaire : rien ne change pour elle.
+  const noterSortie = () => {
+    const sortie = document.querySelector('form[data-apres-telechargement]');
+    if (!sortie) return;
+    if (window.fluide) {
+      window.fluide.envoyer(sortie, {
+        sansResume: true, page: window.location.pathname, morceaux: ['etat-envoi', 'actions-apercu'],
+        attente: () => window.fluide.messages.dire('PDF téléchargé. Il sera gardé au retour du réseau.'),
+      });
+      return;
+    }
+    sortie.submit();
+  };
+  // Le bouton dit ce qu'il fait : ce navigateur partage-t-il un fichier PDF ? Sinon, il télécharge. Sur un PC, l'offre se
+  // télécharge toujours, même si le navigateur sait partager (Chrome et Edge sous Windows) : au bureau, l'artisan joint
+  // le PDF à son courriel (Xavier, 2026-12-05, prototype validé : « Télécharger le PDF », puis « Marquer comme envoyée »).
+  const pc = () => window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches;
+  const estUneOffre = () => !!document.querySelector('form[data-apres-telechargement]');
+  const partageFichier = () => {
+    if (pc()) return false;
+    try {
+      return !!navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(1)], 'offre.pdf', { type: 'application/pdf' })] });
+    } catch (erreur) {
+      return false;
+    }
+  };
+  const libeller = () => {
+    if (partageFichier()) return;
+    // Écrit une seule fois par bouton : l'observateur plus bas ne se réveille pas lui-même.
+    document.querySelectorAll('[data-libelle-partage]').forEach((l) => {
+      const texte = l.dataset.sansPartage || 'Télécharger le PDF';
+      if (l.textContent !== texte) l.textContent = texte;
+    });
+  };
+  libeller();
+  // La barre du bas revient en morceau après un geste : son libellé se refait.
+  new MutationObserver(libeller).observe(document.body, { childList: true, subtree: true });
+
   // Des changements de CETTE offre attendent le réseau : ce PDF ne les contient pas. « Envoyer » le dit, nomme le
   // changement et attend ; ses gestes partis, l'aperçu se refait avec le PDF à jour (revue du 2026-11-23, B-I6). Un
   // changement d'une autre offre ne retient rien (recette du 2026-11-24, SR-6 : il bloquait l'envoi d'un PDF juste).
@@ -92,7 +131,11 @@ if (zone) {
       window.fluide.messages.dire(nommer(attendent), true);
       return;
     }
-    if (!navigator.canShare) return;
+    if (estUneOffre() ? !partageFichier() : !navigator.canShare) {
+      // Le lien garde son effet (le PDF se télécharge) ; la version est gardée juste après.
+      setTimeout(noterSortie, 0);
+      return;
+    }
     e.preventDefault();
     const nom = lien.getAttribute('download') || 'document.pdf';
     let fichier;
@@ -111,6 +154,7 @@ if (zone) {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
+      noterSortie();
       return;
     }
     try {

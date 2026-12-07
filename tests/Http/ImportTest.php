@@ -168,10 +168,10 @@ final class ImportTest extends TestCase
     {
         BaseDeTest::pdo()->exec("UPDATE artisan SET offres_max = 3 WHERE id = {$this->jeu->a}");
         $n = $this->navigateurConnecte();
-        // Un compte gratuit (lot 13, R6) : le ruban compte les offres restantes.
-        self::assertStringContainsString('<b>Compte gratuit</b> · 2 offres restantes', (string) $n->get('/')->getContent());
+        // Un compte gratuit (lot 13, R6 ; ruban du parcours d'achat) : le ruban compte les offres restantes.
+        self::assertStringContainsString('<b>Plus que 2 offres gratuites</b>', (string) $n->get('/')->getContent());
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.mp3')])->getStatusCode());
-        self::assertStringContainsString('<b>Compte gratuit</b> · 1 offre restante', (string) $n->get('/')->getContent());
+        self::assertStringContainsString('<b>Dernière offre gratuite</b>', (string) $n->get('/')->getContent());
     }
 
     public function testCompteSansPlafondNeMontreRien(): void

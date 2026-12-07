@@ -95,7 +95,7 @@ final class ListeSuiviTest extends TestCase
         self::assertStringContainsString('<h5>À envoyer</h5><span data-compte>2</span></div><span class="bloc-sous">Pas encore chez le client</span>', $page);
         self::assertStringContainsString('<h5>À relancer</h5><span data-compte>1</span></div><span class="bloc-sous">Sans réponse depuis 7 jours ou plus</span>', $page);
         self::assertStringContainsString('<h5>Les autres</h5><span data-compte>3</span></div></div>', $page);
-        foreach (['a_envoyer' => ['jaune', 'Depuis 4 jours', 'À envoyer'], 'a_renvoyer' => ['jaune', 'Modifiée', 'À renvoyer'], 'a_relancer' => ['rouge', 'Depuis 17 jours', 'À relancer']] as $nom => [$couleur, $bloc, $plat]) {
+        foreach (['a_envoyer' => ['jaune', 'Depuis 4 jours', 'À envoyer'], 'a_renvoyer' => ['jaune', 'Modifiée', 'Modifications à envoyer'], 'a_relancer' => ['rouge', 'Depuis 17 jours', 'À relancer']] as $nom => [$couleur, $bloc, $plat]) {
             self::assertMatchesRegularExpression('#<a class="ocard ' . $couleur . '" href="/offres/' . $this->o[$nom] . '">\s*<span class="l1"><b class="titre">Offre ' . $nom . '</b>\s*<span class="status ' . $couleur . '"><span class="p-bloc">' . $bloc . '</span><span class="p-plat">' . $plat . '</span></span>#', $page, $nom);
         }
         foreach (['prete' => 'relue">Prête', 'envoyee' => 'pret">Envoyée', 'acceptee' => 'relue">Acceptée', 'refusee' => 'annulee">Refusée'] as $nom => $pastille) {
