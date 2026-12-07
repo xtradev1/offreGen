@@ -35,14 +35,16 @@ par Xavier en quelques clics, et Xavier crée des formules sur mesure après dis
    personne. Chaque compte existant devient une entreprise avec une personne, son titulaire, sans rien perdre.
 2. **Achat d'Équipe.** « Choisir Équipe » sur la page des formules ouvre la fenêtre d'abonnement à CHF 88 par mois ou
    CHF 948 par an, QR-facture à 5 jours, comme Solo. Quota : 100 offres par mois, partagées par l'entreprise ;
-   places : 3, titulaire compris. Prix, quota et places viennent de la formule (point 9), jamais d'une constante.
+   places : 3, titulaire compris. Prix, quota et places viennent de la table des formules (chantier « Formules
+   réglables », tâche 685, branche `formules-reglables`, qui passe avant celui-ci), jamais d'une constante.
 3. **Passage de Solo à Équipe** dès la demande : une facture Équipe pour une période qui commence le jour même ; le reste
    de la période Solo payée est déduit, au jour près, arrondi aux 5 centimes en faveur du client. La période Solo se
    termine ce jour-là.
 4. **Inviter.** Dès la demande d'abonnement Équipe (achat ou passage depuis Solo), le titulaire invite par courriel
    autant de personnes que sa formule a de places, lui compris. L'invité reçoit un lien à usage unique, 7 jours, et
-   choisit son mot de passe (même mécanisme que `jeton_acces`). Un courriel n'appartient qu'à une entreprise : déjà
-   utilisé ailleurs, l'invitation est refusée avec un message, la personne doit d'abord quitter l'autre entreprise.
+   choisit son mot de passe (même mécanisme que `jeton_acces`). Un courriel n'appartient qu'à une entreprise. Si
+   l'adresse invitée sert déjà ailleurs, la page du lien le dit et propose deux voies : entrer une autre adresse,
+   confirmée par un lien envoyé à cette adresse, ou attendre que l'autre compte soit fermé (point 10).
 5. **Retirer.** Le titulaire retire un utilisateur : sa session tombe à la requête suivante, ses offres restent à
    l'entreprise avec son nom.
 6. **Qui a dicté.** Chaque offre garde la personne qui l'a dictée ; la liste et l'offre l'affichent quand l'entreprise
@@ -52,19 +54,16 @@ par Xavier en quelques clics, et Xavier crée des formules sur mesure après dis
 8. **Fin d'Équipe.** Abonnement Équipe terminé ou en retard : les invités ne peuvent plus dicter, comme le titulaire ;
    ils gardent l'accès en lecture et l'envoi des offres déjà faites, comme un compte gratuit au bout de ses offres,
    le temps que ce soit réglé.
-9. **Formules réglables dans l'administration.** Les formules quittent la constante `Abonnement::FORMULES` pour une
-   table. Une formule : nom, prix au mois, à l'année, prix plein, offres par mois, places (aucun plafond), publique ou
-   sur mesure. Xavier change les places d'Équipe de 3 à 5 depuis l'écran des formules : champ, enregistrer.
-   Une formule publique s'affiche sur la page des formules ; une formule sur mesure ne s'affiche nulle part, Xavier
-   l'attribue depuis la fiche du client, ce qui crée la demande d'abonnement et sa QR-facture comme un achat.
-   Places et quota s'appliquent tout de suite aux abonnés de la formule ; un prix changé vaut pour les factures
-   suivantes, celles déjà émises gardent leur montant (`abonnement.montant_centimes`, déjà en place).
+9. **Formules réglables.** Chantier à part (tâche 685, branche `formules-reglables`) : places sans plafond, 3 par
+   défaut pour Équipe, changements programmés à une date, formules sur mesure. Celui-ci lit les places dans la table.
+10. **Fermer un compte, par Xavier.** Depuis la fiche du client, Xavier ferme le compte à la demande de son titulaire :
+   l'accès est coupé tout de suite, les données partent 30 jours après (sur le modèle de `SuppressionDemos`), et le
+   courriel est libéré à ce moment-là.
 
 ## Hors périmètre
 
-- Une page de paiement en libre service pour une formule sur mesure : Xavier l'attribue depuis la fiche du client.
-- Baisser les places d'une formule sous le nombre de personnes d'un client : refusé à l'enregistrement, avec la liste
-  des clients concernés ; Xavier règle d'abord avec eux.
+- Tout ce qui règle les formules (écran d'administration, changement programmé, sur mesure) : tâche 685.
+- La fermeture de compte par le client lui-même : Xavier la fait depuis l'administration (07.12).
 - Des droits plus fins (un invité qui ne voit que ses offres, un second titulaire) : écartés le 07.12 par Xavier.
 - Repasser d'Équipe à Solo : sur appel, à la main.
 - Changer de titulaire depuis l'application : par Xavier, dans l'administration.
@@ -80,9 +79,9 @@ par Xavier en quelques clics, et Xavier crée des formules sur mesure après dis
 - La 101e offre du mois est refusée, quelle que soit la personne qui dicte.
 - Un invité n'atteint ni les réglages de l'entreprise, ni l'abonnement, ni les utilisateurs (404), même par l'adresse.
 - Le titulaire retire l'invité ; sa session suivante est refusée.
-- Xavier passe Équipe à 5 places dans l'administration ; le titulaire peut aussitôt inviter 4 personnes.
-- Xavier crée une formule sur mesure (8 places, prix à lui) et l'attribue à un client ; elle n'apparaît pas sur la
-  page des formules ; le client reçoit sa QR-facture et invite 7 personnes.
+- Une formule à 5 places (réglée dans la tâche 685) laisse le titulaire inviter 4 personnes ; la 5e est refusée.
+- Une invitée dont l'adresse sert déjà ailleurs entre une autre adresse, la confirme et se connecte.
+- Xavier ferme un compte : la connexion est refusée aussitôt ; 30 jours après, le courriel peut être invité.
 - Les comptes existants (Solo, gratuits, démos, équipe de Dicta) se connectent comme avant ; la suite complète reste
   verte ; `IsolationRoutesTest` couvre chaque nouvelle route.
 
@@ -98,9 +97,11 @@ par Xavier en quelques clics, et Xavier crée des formules sur mesure après dis
 
 1. Courriels : « offre prête » et « dictée échouée » à la personne qui a dicté ; facture, rappels de paiement, relances
    de la semaine au titulaire seul.
-2. Un courriel, une entreprise : déjà client ailleurs, il doit d'abord en être retiré.
+2. Un courriel, une entreprise. Un titulaire Solo invité ailleurs : fermer son compte (30 jours) ou utiliser une
+   autre adresse par le lien d'invitation. La fermeture se fait par Xavier dans l'administration.
 3. Invitations dès qu'il y a un abonnement Équipe, achat ou passage depuis Solo.
-4. Prorata au jour près, arrondi aux 5 centimes.
+4. Prorata au jour près, arrondi aux 5 centimes en faveur du client.
+6. Formules réglables : branche à part, changements « programmés » à une date (tâche 685).
 5. Fin d'Équipe ou retard : les invités gardent la lecture et l'envoi le temps que ce soit réglé.
 
 ## Risques et points à trancher
@@ -108,9 +109,5 @@ par Xavier en quelques clics, et Xavier crée des formules sur mesure après dis
 1. **Reprise des données** : la colonne `courriel` et le mot de passe quittent `artisan` ; toute requête qui les lit
    (connexion, oubli, second facteur, administration, une dizaine de classes de courriels) change. C'est la plus grosse
    part du travail et le premier risque de régression.
-2. **Sens de l'arrondi aux 5 centimes** : Xavier a dit « aux 5 centimes », sans le sens. Proposé : en faveur du client.
-3. **Titulaire d'un compte ailleurs** : « être retiré de l'autre » marche pour un invité ; un titulaire Solo ou gratuit
-   doit fermer son propre compte. Proposé : il écrit à Xavier, qui ferme le compte depuis l'administration.
-4. **Formules en base** : la page des formules, le prix de lancement (`FormulesControleur::remise`), la fenêtre
-   d'abonnement et les courriels lisent aujourd'hui la constante. Tout passe par la table ; une formule publique
-   désactivée disparaît de la page mais reste valable pour ses abonnés.
+2. **Ordre des chantiers** : les formules réglables (685) se fusionnent avant ; la branche `comptes-equipe`
+   repart alors de `chantier-voix-offre`.

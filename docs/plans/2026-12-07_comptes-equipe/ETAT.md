@@ -21,8 +21,8 @@ gestion des utilisateurs).
 
 ## En attente de toi
 
-- Relire le point 9 de `SPEC.md` (formules réglables) et le hors périmètre réécrit.
-- Trancher les points 2 et 3 de « Risques et points à trancher » (sens de l'arrondi, titulaire d'un compte ailleurs).
+- Relire les points 4 (autre adresse par le lien) et 10 (fermeture par toi, 30 jours) de `SPEC.md`.
+- Ce chantier attend celui des formules réglables (tâche 685) : réponds d'abord à sa `SPEC.md`.
 
 ## Journal
 
@@ -36,6 +36,10 @@ gestion des utilisateurs).
   personnes, 3 places par défaut réglables en quelques clics, formules sur mesure créées par lui. `SPEC.md` : point 9
   (formules en base), hors périmètre et critères réécrits. Charge en hausse : environ 8 h de plus que les 30 h
   estimées (table des formules, écran d'administration, attribution sur mesure). Gate intention rouvert sur ces ajouts.
+- 2026-12-07 : Xavier : arrondi en faveur du client ; titulaire Solo invité ailleurs : fermer son compte (30 jours)
+  ou autre adresse par le lien ; fermeture par lui dans l'administration ; formules réglables sur une branche à part,
+  changements programmés. Les formules partent dans la tâche 685 (`formules-reglables`, `docs/plans/2026-12-07_formules-reglables`),
+  qui passe avant. Ajout du point 10 (fermeture d'un compte), estimé à 3 h de plus sur la tâche 677.
 
 ## Décisions
 
