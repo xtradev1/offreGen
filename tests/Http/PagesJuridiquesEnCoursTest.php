@@ -22,7 +22,7 @@ final class PagesJuridiquesEnCoursTest extends TestCase
         return [
             'mentions' => ['/mentions-legales', 'Mentions légales'],
             'données' => ['/protection-des-donnees', 'Protection des données'],
-            'conditions' => ['/conditions', "Conditions d'utilisation"],
+            'conditions' => ['/conditions', 'Conditions générales'],
         ];
     }
 
