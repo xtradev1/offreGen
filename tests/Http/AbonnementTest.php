@@ -96,7 +96,7 @@ final class AbonnementTest extends TestCase
         $n = $this->connecte();
         $page = self::lisible((string) $n->get('/abonnement/nouveau')->getContent());
         // Les cartes de la maquette (lot 5) : le prix, puis sa ligne d'explication.
-        foreach (['Dicta Solo', '20 offres par mois, 1 utilisateur.', '<span>CHF 44 par mois</span><small>au lieu de CHF 55, sans engagement</small>',
+        foreach (['Dicta Solo', '20 offres par mois, 1 utilisateur.', '<span>CHF 44 par mois</span><small>Sans engagement</small>',
                      '<span>CHF 39 par mois</span><small>CHF 468 facturés annuellement</small>',
                      "S'abonner · CHF 44", "Vous recevez une QR-facture, à payer dans les 5 jours. Le paiement par carte et par TWINT arrive très prochainement.",
                      '30 jours satisfait ou remboursé. Au mois, sans engagement.', 'Équipe ou sur mesure', 'action="/abonnement"', 'name="rythme" value="mois"'] as $attendu) {
@@ -328,17 +328,17 @@ final class AbonnementTest extends TestCase
         // Les écrans rendent toujours les montants de la formule.
         $n = $this->connecte();
         $an = self::lisible((string) $n->get('/abonnement/nouveau?rythme=an')->getContent());
-        foreach (['20 offres par mois, 1 utilisateur.', '<span>CHF 44 par mois</span><small>au lieu de CHF 55, sans engagement</small>',
+        foreach (['20 offres par mois, 1 utilisateur.', '<span>CHF 44 par mois</span><small>Sans engagement</small>',
                      '<span>CHF 39 par mois</span><small>CHF 468 facturés annuellement</small>', "S'abonner · CHF 468"] as $attendu) {
             self::assertStringContainsString($attendu, $an, $attendu);
         }
         $formules = self::lisible((string) $n->get('/formules?rythme=an')->getContent());
-        foreach (['<s>55</s> <b>39</b> <span>francs par mois</span>', '468 francs facturés annuellement.', 'Économisez 192 francs par an', '<s>110</s> <b>79</b> <span>francs par mois</span>',
-                     '948 francs facturés annuellement.', 'Économisez 372 francs par an', 'Prix de lancement · -20 %*'] as $attendu) {
+        foreach (['<b>39</b> <span>francs par mois</span>', '468 francs facturés annuellement.', 'Économisez 60 francs par an', '<b>79</b> <span>francs par mois</span>',
+                     '948 francs facturés annuellement.', 'Économisez 108 francs par an', 'Prix de lancement*'] as $attendu) {
             self::assertStringContainsString($attendu, $formules, $attendu);
         }
         $mois = self::lisible((string) $n->get('/formules')->getContent());
-        foreach (['<s>55</s> <b>44</b> <span>francs par mois</span>', 'Économisez 132 francs par an', '<s>110</s> <b>88</b> <span>francs par mois</span>', 'Économisez 264 francs par an', 'Au mois, sans engagement.'] as $attendu) {
+        foreach (['<b>44</b> <span>francs par mois</span>', '<b>88</b> <span>francs par mois</span>', 'Au mois, sans engagement.'] as $attendu) {
             self::assertStringContainsString($attendu, $mois, $attendu);
         }
     }

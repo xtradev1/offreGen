@@ -2,13 +2,13 @@
 
 {# La liste des artisans dans la portée du rôle (R1, Xavier, 2026-11-19) : le commercial ne voit que les siens.
    Les membres de l'équipe n'y figurent jamais. Aucun contenu d'offre : un nom, un type, un compte de dictées. #}
-{% block tete %}{% set nombre = type == 'offres_faites' ? gratuits|length : (type == 'paiements' ? paiements|length : comptes|length) %}<div class="admin-tete avec-action"><div><h1>{{ titre }}</h1><p>{% if type == 'paiements' %}{{ nombre }} paiement{{ nombre > 1 ? 's' : '' }} à vérifier{% else %}{{ nombre }} client{{ nombre > 1 ? 's' : '' }}{% endif %}{% if apporteur is not null %} amené{{ comptes|length > 1 ? 's' : '' }} par {{ apporteur }} · <a class="lien" href="/admin/artisans">Voir tous les clients</a>{% endif %}</p></div><a class="btn primary pc-seul" href="/admin/demos/nouvelle">Créer une démo</a></div>{% endblock %}
+{% block tete %}{% set nombre = type == 'offres_faites' ? gratuits|length : (type == 'paiements' ? paiements|length : comptes|length) %}<div class="admin-tete avec-action"><div><h1>{{ titre }}</h1><p>{% if type == 'paiements' %}{{ nombre }} paiement{{ nombre > 1 ? 's' : '' }} à vérifier{% else %}{{ nombre }} client{{ nombre > 1 ? 's' : '' }}{% endif %}{% if apporteur is not null %} amené{{ comptes|length > 1 ? 's' : '' }} par {{ apporteur }} · <a class="lien" href="/admin/artisans">Voir tous les clients</a>{% endif %}</p></div><a class="btn primary pc-seul" href="/admin/demos/nouvelle">Nouveau compte gratuit</a></div>{% endblock %}
 
 {% block contenu %}
   <nav class="puces-liens filtres-admin" aria-label="Type de compte">
     {# Les deux filtres du parcours d'achat (SPEC E1, E3), à l'administrateur seul : ils parlent d'argent et montrent le
        téléphone. #}
-    {% set filtres = {tous: 'Tous', demos: 'Démos', essais: 'Essais', comptes: 'Comptes'} %}
+    {% set filtres = {tous: 'Tous', demos: 'Comptes préparés', essais: 'Comptes gratuits', comptes: 'Comptes'} %}
     {% if role.value == 'administrateur' %}{% set filtres = filtres|merge({offres_faites: 'Offres gratuites faites', paiements: 'Paiements à vérifier'}) %}{% endif %}
     {% for cle, nom in filtres %}
       <a class="puce-lien" href="/admin/artisans?type={{ cle }}{% if q != '' %}&amp;q={{ q|url_encode }}{% endif %}{% if par is not null %}&amp;par={{ par }}{% endif %}"{% if type == cle %} aria-current="true"{% endif %}>{{ nom }}</a>
@@ -67,6 +67,6 @@
 {% endblock %}
 
 {% block actions %}
-  <div class="actionbar mobile-seul"><a class="btn primary" href="/admin/demos/nouvelle">Créer une démo</a></div>
+  <div class="actionbar mobile-seul"><a class="btn primary" href="/admin/demos/nouvelle">Nouveau compte gratuit</a></div>
   {% if guide %}{% include 'admin/_guide_equipe.html.twig' with {page: 'clients'} %}{% endif %}
 {% endblock %}

@@ -41,11 +41,10 @@ const [page, sortie] = process.argv.slice(2);
     const fr2 = p.frames().find(x => x.url().includes('/ecrans/p1.html'));
     await fr2.locator('a', { hasText: 'Vos questions' }).first().click({ force: true }); await p.waitForTimeout(400);
     constats.push(`${nom} : bouton hors parcours, écran ${await ecran()} (p1 attendu)`);
-    await p.click('.bascule button[data-textes="avant"]'); await p.waitForTimeout(2000);
-    const fr3 = p.frames().find(x => x.url().includes('/ecrans/p1.html'));
-    constats.push(`${nom} : anciens textes ${await fr3.locator('.mq-tx.mq-avant').count()}`);
-    if (nom === 'bureau') await p.screenshot({ path: path.join(sortie, 'page-avant.png') });
-    await p.click('.bascule button[data-textes="apres"]');
+    // La validation par écran (2026-12-07) : Valider sur p1, puis le texte à copier le reprend.
+    await p.click('#v-ecran button[data-v="Valider"]');
+    constats.push(`${nom} : validation de p1 ${(await p.inputValue('#texte')).includes('p1 : Valider') ? 'reprise' : 'ABSENTE'}`);
+    await p.click('#v-ecran button[data-v="Valider"]');
     const large = await p.evaluate(() => document.documentElement.scrollWidth); constats.push(`${nom} : largeur de la page ${large}`);
     await p.close();
   }

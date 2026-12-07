@@ -111,14 +111,13 @@ html.mk-lb-open { overflow: hidden; }
 <nav id="mk-toc"></nav>
 <main>
 <h1>Le parcours du commercial, de bout en bout</h1>
-<p class="meta">07.12.2026. Chaque écran est celui de la vraie application, rendu par la branche <code>onboarding-lot14</code> sur des données inventées : mêmes styles, mêmes mots, même enchaînement. Rien n'est branché : le geste attendu mène à l'écran suivant, les autres boutons montrent où toucher. Les textes soulignés en pointillé sont ceux que je corrige ; la bascule « Textes » remet ceux d'aujourd'hui, en jaune.</p>
+<p class="meta">07.12.2026. Chaque écran est celui de la vraie application, rendu par la branche <code>onboarding-lot14</code> sur des données inventées : mêmes styles, mêmes mots, même enchaînement. Rien n'est branché : le geste attendu mène à l'écran suivant, les autres boutons montrent où toucher. Les textes du compte gratuit, des prix et de l'aide à la vente sont ceux de la branche, déjà dans le code. À côté du téléphone, chaque écran a ses boutons « Valider » et « À reprendre », et un commentaire.</p>
 
 <div class="cadre">
 <p><b>Ce que le parcours montre, et que le lot 14 ne règle pas</b></p>
 <ul>
 <li><b>Équipe reste sur appel.</b> Luc peut choisir Solo lui-même sur la page des formules (parcours d'achat, fusionné le 07.12). Équipe n'a qu'un bouton « Réserver un appel » : un compte n'a encore qu'un utilisateur.</li>
 <li><b>« Mon espace » de Nina envoie de vraies offres.</b> L'espace de démonstration (Origin 557) n'est pas codé.</li>
-<li><b>Les conditions d'utilisation</b>, que Luc accepte en créant son compte, sont encore un projet.</li>
 </ul>
 </div>
 
@@ -133,66 +132,19 @@ html.mk-lb-open { overflow: hidden; }
     <button type="button" id="b-montrer">Où toucher ?</button>
     <button type="button" id="b-zero" style="grid-column:1 / -1">Recommencer</button>
   </div>
-  <div class="bloc"><h3>Textes</h3><div class="bascule"><button type="button" data-textes="apres" aria-pressed="true">Corrigés</button><button type="button" data-textes="avant" aria-pressed="false">D'aujourd'hui</button></div></div>
+  <div class="bloc" id="v-ecran"><h3>Cet écran</h3><div class="choix"><button type="button" data-v="Valider">Valider</button><button type="button" data-v="À reprendre">À reprendre</button></div><textarea aria-label="Commentaire sur cet écran" placeholder="Commentaire sur cet écran"></textarea><p class="petit" id="v-compte"></p></div>
   <div class="bloc"><h3>Les actes et ton chrono</h3><div class="actes" id="actes"></div></div>
 </div>
 </div>
 
 <h2 id="choix" data-toc="Tes choix">Tes choix</h2>
-<p class="meta">« Voir » amène le téléphone sur l'écran concerné.</p>
-
-<article class="decision" data-code="D-1">
-<header><span class="code">D-1</span><button class="voir" type="button" data-voir="c0">Voir</button></header>
-<p class="question">Un seul mot chez le commercial : « compte gratuit ». Le bouton « Créer une démo » devient « Nouveau compte gratuit » (suivi, clients, fiche d'un prospect, animation) ; le guide et les textes suivent.</p>
-<p class="reco"><b>Pourquoi :</b> aujourd'hui, « Créer une démo » ouvre un écran « Nouveau compte gratuit » qui finit sur « Préparer le compte ». Trois mots pour un seul geste.</p>
-<div class="choix"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider</button></div>
-<textarea aria-label="Commentaire D-1" placeholder="Commentaire"></textarea>
-</article>
-
-<article class="decision" data-code="D-2">
-<header><span class="code">D-2</span><button class="voir" type="button" data-voir="b5">Voir</button></header>
-<p class="question">L'exercice guidé de Nina garde le nom « démo d'entraînement ».</p>
-<p class="reco"><b>Ma recommandation, A :</b> le mot « démo » ne désigne plus rien chez le client, il ne prête donc plus à confusion. L'exercice garde ce qui en fait une démo : des offres d'exemple et « Revenir à mon espace ».</p>
-<div class="choix"><button type="button" data-r="A">A : « démo d'entraînement »</button><button type="button" data-r="B">B : « compte d'entraînement »</button></div>
-<textarea aria-label="Commentaire D-2" placeholder="Commentaire"></textarea>
-</article>
-
-<article class="decision" data-code="D-3">
-<header><span class="code">D-3</span><button class="voir" type="button" data-voir="p2">Voir</button></header>
-<p class="question">« Conclure », geste 4 : Nina montre les formules dans le compte de Luc, qui choisit Solo lui-même. Elle ne fait rien signer. « Montrez-lui les formules : dans son compte, « Voir les formules ». »</p>
-<p class="reco"><b>À savoir :</b> pour Équipe, Luc réserve un appel ; la demande va à Nina, qui suit son compte.</p>
-<div class="choix"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider</button></div>
-<textarea aria-label="Commentaire D-3" placeholder="Commentaire"></textarea>
-</article>
-
-<article class="decision" data-code="D-4">
-<header><span class="code">D-4</span><button class="voir" type="button" data-voir="s1">Voir</button></header>
-<p class="question">Le suivi et la liste des clients disent « compte gratuit » : le chiffre « À l'essai » devient « Comptes gratuits », « Démos en cours » devient « Comptes en attente », les filtres « Démos » et « Essais » deviennent « En attente » et « Comptes gratuits », et la carte « À rappeler » et son courriel écrivent « Compte gratuit, 5 offres dictées ».</p>
-<p class="reco"><b>Pourquoi :</b> en jouant le vrai parcours, le compte gratuit de Luc tombe sous « À l'essai » ; le code compte un compte à plafond comme un essai. Le nombre est juste, le mot est faux.</p>
-<div class="choix"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider</button></div>
-<textarea aria-label="Commentaire D-4" placeholder="Commentaire"></textarea>
-</article>
-
-<article class="decision" data-code="D-5">
-<header><span class="code">D-5</span><button class="voir" type="button" data-voir="p3">Voir</button></header>
-<p class="question">Les textes corrigés, soulignés en pointillé dans tout le parcours (liste complète : <code>TEXTES-lot14.md</code>). Passe la bascule « Textes » pour comparer.</p>
-<div class="choix"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="À reprendre">À reprendre (dis lesquels)</button></div>
-<textarea aria-label="Commentaire D-5" placeholder="Commentaire"></textarea>
-</article>
-
-<article class="decision" data-code="D-6">
-<header><span class="code">D-6</span></header>
-<p class="question">Le courriel envoyé 30 jours avant la suppression d'un compte gratuit resté 12 mois sans connexion (ta réponse G-6 A, pas encore codé, donc absent du parcours) :</p>
-<blockquote><b>Votre compte Dicta sera supprimé le 26.01.2028</b><br>Votre dernière connexion à Dicta date de bientôt un an. Sans connexion d'ici le 26.01.2028, votre compte et vos offres seront supprimés.<br>[Garder mon compte]<br><small>Rien à faire si vous ne l'utilisez plus.</small></blockquote>
-<div class="choix"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider</button></div>
-<textarea aria-label="Commentaire D-6" placeholder="Commentaire"></textarea>
-</article>
+<p class="meta">Plus aucune décision ouverte : tout est dans « Réglé », plus bas. Il reste à valider les écrans, à côté du téléphone.</p>
 
 <h2 id="regle" data-toc="Réglé">Déjà réglé, rien à redire</h2>
 <table>
 <tr><th>Quoi</th><th>Ta réponse</th></tr>
 <tr><td>Bienvenue en cinq écrans, gains, prix à annoncer</td><td>V-2 à V-6, 28.11</td></tr>
-<tr><td>50 premiers abonnés, Solo et Équipe ensemble</td><td>W-1, 28.11</td></tr>
+<tr><td>50 premiers clients, Solo et Équipe ensemble</td><td>W-1, 28.11 ; « clients » au sens de ceux qui paient, 07.12</td></tr>
 <tr><td>Trois démos d'entraînement, puis une par mois</td><td>E5, 23.11</td></tr>
 <tr><td>Le compte gratuit à la place de la démo, 5 offres en tout</td><td>W-2 A et G-4, 28.11</td></tr>
 <tr><td>Deux courriels : à la création, puis à la première offre</td><td>Q-1, 30.11</td></tr>
@@ -200,6 +152,13 @@ html.mk-lb-open { overflow: hidden; }
 <tr><td>Cartes des formules : celles des tarifs de l'accueil, mêmes phrases</td><td>07.12</td></tr>
 <tr><td>La demande d'appel va au commercial qui suit le compte</td><td>O30, 22.11</td></tr>
 <tr><td>Commission de 10 %</td><td>O33, 22.11 (pas codée)</td></tr>
+<tr><td>Un seul mot chez le commercial, « compte gratuit » ; aide à la vente, questions, suivi et clients (D-1, D-3, D-4, D-5)</td><td>07.12 : « Enlever la démo, on est vraiment en compte gratuit, 5 offres »</td></tr>
+<tr><td>Tarif de lancement sans prix barré ni pourcentage ; économie à l'année ; prix à l'année donné au commercial ; prix lus dans la table</td><td>07.12</td></tr>
+<tr><td>Après le lancement : 55 et 110 par mois, 49 et 99 à l'année ; fenêtre « Les prix ont évolué » pour l'équipe</td><td>07.12</td></tr>
+<tr><td>Audio effacé 14 jours après l'offre prête (si la purge est allumée)</td><td>07.12</td></tr>
+<tr><td>L'exercice du commercial garde le nom « démo d'entraînement » ; ouvert, il se lit « compte gratuit » (D-2)</td><td>07.12 : A</td></tr>
+<tr><td>Courriel 30 jours avant la suppression d'un compte gratuit resté 6 mois sans connexion (D-6, pas encore codé)</td><td>07.12 : « ce sera plus 12 mois, mais c'est 6 mois »</td></tr>
+<tr><td>Plus « artisan » chez le commercial ; prénom du commercial obligatoire, sans valeur par défaut</td><td>07.12</td></tr>
 </table>
 
 <h2 id="copier" data-toc="Copier">Copier tes réponses</h2>
@@ -210,10 +169,10 @@ html.mk-lb-open { overflow: hidden; }
 <script>
 (function () {
   'use strict';
-  var P = [{"id": "courriel-acces", "acte": 1, "qui": "Nina, sa messagerie", "note": "Tu viens d'ajouter Nina à l'équipe. Elle reçoit ce courriel. Touche le bouton.", "geste": true}, {"id": "a1", "acte": 1, "qui": "Nina", "note": "Elle crée son mot de passe. Le code du téléphone s'installera à sa connexion suivante.", "geste": true}, {"id": "b1", "acte": 1, "qui": "Nina", "note": "La bienvenue redessinée d'après ta maquette du 06.12, sans le menu du bas. Touche « Découvrir mon rôle ».", "geste": true}, {"id": "b2", "acte": 1, "qui": "Nina", "note": "L'animation d'un rendez-vous, gardée. Étiquette et bouton à l'image des autres écrans : « Votre rôle », « Voir les arguments ».", "geste": true}, {"id": "b3", "acte": 1, "qui": "Nina", "note": "Tes trois raisons, tes deux arguments pour rassurer, le conseil terrain. Touche « Découvrir les tarifs ».", "geste": true}, {"id": "b4", "acte": 1, "qui": "Nina", "note": "Les tarifs, puis le calculateur : bouge les curseurs, il recompte. Touche « Passer à la pratique ».", "geste": true}, {"id": "b5", "acte": 1, "qui": "Nina", "note": "« À vous de jouer » et les quatre étapes de la démo. Touche « Commencer ma démo ».", "geste": true}, {"id": "g1", "acte": 1, "qui": "Nina, guidée", "note": "Le guide : un anneau, une bulle, un geste. Touche ce que l'anneau entoure.", "geste": true}, {"id": "g2", "acte": 1, "qui": "Nina, guidée", "note": "Les filtres « Démos » et « Essais » deviennent « En attente » et « Comptes gratuits » (D-4).", "geste": true}, {"id": "g3", "acte": 1, "qui": "Nina, guidée", "note": "Pour l'entraînement, le formulaire reste celui d'une démo. Touche « Peintre ».", "geste": true}, {"id": "g4", "acte": 1, "qui": "Nina, guidée", "note": "Touche « Créer la démo ».", "geste": true}, {"id": "g5", "acte": 1, "qui": "Nina, guidée", "note": "Au rendez-vous, c'est le client qui scanne. Pour s'entraîner, Nina ouvre la démo sur son téléphone.", "geste": true}, {"id": "g6", "acte": 1, "qui": "Nina, à la place du client", "note": "Elle voit ce que verra son client. Touche le micro.", "geste": true}, {"id": "g7", "acte": 1, "qui": "Nina, à la place du client", "note": "Les trois conseils de la première dictée.", "geste": true}, {"id": "g8", "acte": 1, "qui": "Nina, à la place du client", "note": "La dictée tourne. Touche « Terminer ».", "geste": true}, {"id": "g9", "acte": 1, "qui": "Nina, à la place du client", "note": "L'offre se prépare.", "geste": true}, {"id": "g10", "acte": 1, "qui": "Nina, à la place du client", "note": "L'offre est prête. Touche « Revenir à mon espace ».", "geste": true}, {"id": "g11", "acte": 1, "qui": "Nina", "note": "Fin du guide. La carte rappelle les gestes du rendez-vous avec les nouveaux mots. Touche « Plus ».", "geste": true}, {"id": "p1", "acte": 2, "qui": "Nina, la veille du rendez-vous", "note": "« Plus » du commercial. La note sous le prénom change. Touche « Aide à la vente ».", "geste": true}, {"id": "p2", "acte": 2, "qui": "Nina", "note": "L'aide à la vente : ouvre « Ce que le client y gagne » : ta question, le lien, l'argument, puis le calculateur. Le rendez-vous, Conclure et deux objections changent.", "geste": true}, {"id": "p3", "acte": 2, "qui": "Nina", "note": "Ouvre les questions : sept réponses changent. Puis « Écran suivant », à droite.", "geste": false}, {"id": "c0", "acte": 3, "qui": "Nina, chez Luc Morelet, peintre", "note": "Au rendez-vous. Touche « Nouveau compte gratuit ».", "geste": true}, {"id": "c1", "acte": 3, "qui": "Nina", "note": "Un métier, le nom si elle le connaît. Touche « Préparer le compte ».", "geste": true}, {"id": "c2", "acte": 3, "qui": "Nina", "note": "Luc scanne ce code avec son téléphone. Touche le code QR.", "geste": true}, {"id": "k1", "acte": 3, "qui": "Luc, sur son téléphone", "note": "Un champ, un bouton. Il sait que Nina le recontactera.", "geste": true}, {"id": "k2", "acte": 3, "qui": "Luc", "note": "Ses offres, vides. Touche le micro.", "geste": true}, {"id": "k3", "acte": 3, "qui": "Luc", "note": "Les trois conseils, une seule fois.", "geste": true}, {"id": "k4", "acte": 3, "qui": "Luc", "note": "Il dicte une pièce du chantier. Touche « Terminer ».", "geste": true}, {"id": "k5", "acte": 3, "qui": "Luc ; Nina montre une offre de son espace", "note": "Pendant l'attente, Nina montre une offre de son propre espace et son PDF.", "geste": true}, {"id": "k6", "acte": 3, "qui": "Luc et Nina", "note": "Ils relisent l'offre. Nina montre « Voir les formules » en haut. Touche « Offres ».", "geste": true}, {"id": "k7", "acte": 3, "qui": "Luc", "note": "Fin du rendez-vous : 4 offres restent. Puis « Écran suivant ».", "geste": false}, {"id": "courriel-offre", "acte": 4, "qui": "Luc, le soir, sa messagerie", "note": "Le courriel part quand sa première offre est prête. Touche le bouton.", "geste": true}, {"id": "m2", "acte": 4, "qui": "Luc", "note": "Un seul champ, puis son offre.", "geste": true}, {"id": "o1", "acte": 4, "qui": "Luc", "note": "Il veut l'envoyer à Madame Rochat. Touche « Envoyer ».", "geste": true}, {"id": "o2", "acte": 4, "qui": "Luc", "note": "Sans son entreprise, rien ne part.", "geste": true}, {"id": "e1", "acte": 4, "qui": "Luc", "note": "Le registre du commerce, en direct. Son entreprise n'y est pas : touche « Elle n'est pas au registre ».", "geste": true}, {"id": "e1b", "acte": 4, "qui": "Luc", "note": "Il tape son nom et son adresse.", "geste": true}, {"id": "e2", "acte": 4, "qui": "Luc", "note": "Pour le joindre, et la TVA en pastilles.", "geste": true}, {"id": "e3", "acte": 4, "qui": "Luc", "note": "Son logo, facultatif.", "geste": true}, {"id": "e4", "acte": 4, "qui": "Luc", "note": "Le modèle et la couleur.", "geste": true}, {"id": "e5", "acte": 4, "qui": "Luc", "note": "Son catalogue, facultatif.", "geste": true}, {"id": "e6", "acte": 4, "qui": "Luc", "note": "L'offre porte son entreprise et peut partir. Touche « Envoyer ».", "geste": true}, {"id": "s1", "acte": 5, "qui": "Nina, le lendemain", "note": "Son suivi. Le chiffre « À l'essai » devient « Comptes gratuits » (D-4). Touche la ligne de Luc.", "geste": true}, {"id": "s2", "acte": 5, "qui": "Nina", "note": "La fiche de Luc : jamais le contenu d'une offre. Puis « Écran suivant ».", "geste": false}, {"id": "d5", "acte": 6, "qui": "Luc, trois semaines plus tard", "note": "Sa 5e offre est prête. Touche « Voir les formules ».", "geste": true}, {"id": "f1", "acte": 6, "qui": "Luc", "note": "Les formules, cartes à l'image de l'accueil. Luc pourrait choisir Solo ; il veut en parler : touche « Réserver un appel ».", "geste": true}, {"id": "ap1", "acte": 6, "qui": "Luc", "note": "La demande va à Nina, qui suit son compte.", "geste": true}, {"id": "ap2", "acte": 6, "qui": "Luc", "note": "C'est noté. Puis « Écran suivant ».", "geste": false}, {"id": "courriel-appel", "acte": 6, "qui": "Nina, sa messagerie", "note": "Le courriel que reçoit Nina. « À l'essai » y devient « Compte gratuit ».", "geste": false}, {"id": "r1", "acte": 6, "qui": "Nina", "note": "Fin du parcours : Luc est sous « À rappeler ». « Recommencer » remet tout à zéro.", "geste": false}], ACTES = ['', "L'arrivée de Nina", 'Avant le rendez-vous', 'Le rendez-vous', 'Le soir, Luc seul', 'Le suivi de Nina', 'Les 5 offres utilisées'];
+  var P = [{"id": "courriel-acces", "acte": 1, "qui": "Nina, sa messagerie", "note": "Tu viens d'ajouter Nina à l'équipe. Elle reçoit ce courriel. Touche le bouton.", "geste": true}, {"id": "a1", "acte": 1, "qui": "Nina", "note": "Elle crée son mot de passe. Le code du téléphone s'installera à sa connexion suivante.", "geste": true}, {"id": "b1", "acte": 1, "qui": "Nina", "note": "La bienvenue redessinée d'après ta maquette du 06.12, sans le menu du bas. Touche « Découvrir mon rôle ».", "geste": true}, {"id": "b2", "acte": 1, "qui": "Nina", "note": "L'animation d'un rendez-vous, gardée. Étiquette et bouton à l'image des autres écrans : « Votre rôle », « Voir les arguments ».", "geste": true}, {"id": "b3", "acte": 1, "qui": "Nina", "note": "Tes trois raisons, tes deux arguments pour rassurer, le conseil terrain. Touche « Découvrir les tarifs ».", "geste": true}, {"id": "b4", "acte": 1, "qui": "Nina", "note": "Les tarifs : prix de lancement sans prix barré, prix à l'année, « 50 premiers clients ». Puis le calculateur : bouge les curseurs. Touche « Passer à la pratique ».", "geste": true}, {"id": "b5", "acte": 1, "qui": "Nina", "note": "« À vous de jouer » et les quatre étapes de la démo. Touche « Commencer ma démo ».", "geste": true}, {"id": "g1", "acte": 1, "qui": "Nina, guidée", "note": "Le guide : un anneau, une bulle, un geste. Touche ce que l'anneau entoure.", "geste": true}, {"id": "g2", "acte": 1, "qui": "Nina, guidée", "note": "Ses clients : les filtres « En attente » et « Comptes gratuits », le bouton « Nouveau compte gratuit ».", "geste": true}, {"id": "g3", "acte": 1, "qui": "Nina, guidée", "note": "Pour l'entraînement, le formulaire reste celui d'une démo. Touche « Peintre ».", "geste": true}, {"id": "g4", "acte": 1, "qui": "Nina, guidée", "note": "Touche « Créer la démo ».", "geste": true}, {"id": "g5", "acte": 1, "qui": "Nina, guidée", "note": "Au rendez-vous, c'est le client qui scanne. Pour s'entraîner, Nina ouvre la démo sur son téléphone. La bulle passe sous le bouton : le code reste visible.", "geste": true}, {"id": "g6", "acte": 1, "qui": "Nina, à la place du client", "note": "Elle voit ce que verra son client : « Compte gratuit · entraînement ». Touche le micro.", "geste": true}, {"id": "g7", "acte": 1, "qui": "Nina, à la place du client", "note": "Les trois conseils de la première dictée.", "geste": true}, {"id": "g8", "acte": 1, "qui": "Nina, à la place du client", "note": "La dictée tourne. Touche « Terminer ».", "geste": true}, {"id": "g9", "acte": 1, "qui": "Nina, à la place du client", "note": "L'offre se prépare.", "geste": true}, {"id": "g10", "acte": 1, "qui": "Nina, à la place du client", "note": "L'offre est prête. Touche « Revenir à mon espace ».", "geste": true}, {"id": "g11", "acte": 1, "qui": "Nina", "note": "Fin du guide. La carte rappelle les gestes du rendez-vous avec les nouveaux mots. Touche « Plus ».", "geste": true}, {"id": "p1", "acte": 2, "qui": "Nina, la veille du rendez-vous", "note": "« Plus » du commercial : « Votre prénom », obligatoire, que ses clients lisent quand ils demandent un appel. Touche « Aide à la vente ».", "geste": true}, {"id": "p2", "acte": 2, "qui": "Nina", "note": "L'aide à la vente, en compte gratuit : « Le rendez-vous », « Conclure » (« Voir les formules »), les objections avec le prix à l'année et « Et après le lancement ? ». Ouvre aussi « Ce que le client y gagne ».", "geste": true}, {"id": "p3", "acte": 2, "qui": "Nina", "note": "« Vos questions » : compte gratuit, 5 offres, ce qui se passe après. Puis « Écran suivant », à droite.", "geste": false}, {"id": "c0", "acte": 3, "qui": "Nina, chez Luc Morelet, peintre", "note": "Au rendez-vous. Touche « Nouveau compte gratuit ».", "geste": true}, {"id": "c1", "acte": 3, "qui": "Nina", "note": "Un métier, le nom si elle le connaît. Touche « Préparer le compte ».", "geste": true}, {"id": "c2", "acte": 3, "qui": "Nina", "note": "Luc scanne ce code avec son téléphone. Touche le code QR.", "geste": true}, {"id": "k1", "acte": 3, "qui": "Luc, sur son téléphone", "note": "Un champ, un bouton. Il sait que Nina le recontactera.", "geste": true}, {"id": "k2", "acte": 3, "qui": "Luc", "note": "Ses offres, vides. Touche le micro.", "geste": true}, {"id": "k3", "acte": 3, "qui": "Luc", "note": "Les trois conseils, une seule fois.", "geste": true}, {"id": "k4", "acte": 3, "qui": "Luc", "note": "Il dicte une pièce du chantier. Touche « Terminer ».", "geste": true}, {"id": "k5", "acte": 3, "qui": "Luc ; Nina montre une offre de son espace", "note": "Pendant l'attente, Nina montre une offre de son propre espace et son PDF.", "geste": true}, {"id": "k6", "acte": 3, "qui": "Luc et Nina", "note": "Ils relisent l'offre. Nina montre « Voir les formules » en haut. Touche « Offres ».", "geste": true}, {"id": "k7", "acte": 3, "qui": "Luc", "note": "Fin du rendez-vous : 4 offres restent. Puis « Écran suivant ».", "geste": false}, {"id": "courriel-offre", "acte": 4, "qui": "Luc, le soir, sa messagerie", "note": "Le courriel part quand sa première offre est prête. Touche le bouton.", "geste": true}, {"id": "m2", "acte": 4, "qui": "Luc", "note": "Un seul champ, puis son offre.", "geste": true}, {"id": "o1", "acte": 4, "qui": "Luc", "note": "Il veut l'envoyer à Madame Rochat. Touche « Envoyer ».", "geste": true}, {"id": "o2", "acte": 4, "qui": "Luc", "note": "Sans son entreprise, rien ne part.", "geste": true}, {"id": "e1", "acte": 4, "qui": "Luc", "note": "Le registre du commerce, en direct. Son entreprise n'y est pas : touche « Elle n'est pas au registre ».", "geste": true}, {"id": "e1b", "acte": 4, "qui": "Luc", "note": "Il tape son nom et son adresse.", "geste": true}, {"id": "e2", "acte": 4, "qui": "Luc", "note": "Pour le joindre, et la TVA en pastilles.", "geste": true}, {"id": "e3", "acte": 4, "qui": "Luc", "note": "Son logo, facultatif.", "geste": true}, {"id": "e4", "acte": 4, "qui": "Luc", "note": "Le modèle et la couleur.", "geste": true}, {"id": "e5", "acte": 4, "qui": "Luc", "note": "Son catalogue, facultatif.", "geste": true}, {"id": "e6", "acte": 4, "qui": "Luc", "note": "L'offre porte son entreprise et peut partir. Touche « Envoyer ».", "geste": true}, {"id": "s1", "acte": 5, "qui": "Nina, le lendemain", "note": "Son suivi : « Comptes en attente », « Comptes gratuits ». Touche la ligne de Luc.", "geste": true}, {"id": "s2", "acte": 5, "qui": "Nina", "note": "La fiche de Luc : jamais le contenu d'une offre. Puis « Écran suivant ».", "geste": false}, {"id": "d5", "acte": 6, "qui": "Luc, trois semaines plus tard", "note": "Sa 5e offre est prête. Touche « Voir les formules ».", "geste": true}, {"id": "f1", "acte": 6, "qui": "Luc", "note": "Les formules, cartes à l'image de l'accueil. Luc pourrait choisir Solo ; il veut en parler : touche « Réserver un appel ».", "geste": true}, {"id": "ap1", "acte": 6, "qui": "Luc", "note": "La demande va à Nina, qui suit son compte.", "geste": true}, {"id": "ap2", "acte": 6, "qui": "Luc", "note": "C'est noté. Puis « Écran suivant ».", "geste": false}, {"id": "courriel-appel", "acte": 6, "qui": "Nina, sa messagerie", "note": "Le courriel que reçoit Nina : « Compte gratuit, 5 offres dictées ».", "geste": false}, {"id": "r1", "acte": 6, "qui": "Nina", "note": "Fin du parcours : Luc est sous « À rappeler ». « Recommencer » remet tout à zéro.", "geste": false}], ACTES = ['', "L'arrivée de Nina", 'Avant le rendez-vous', 'Le rendez-vous', 'Le soir, Luc seul', 'Le suivi de Nina', 'Les 5 offres utilisées'];
   function un(s) { return document.querySelector(s); }
   function tous(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
-  var cadre = un('#ecran'), ici = 0, pile = [], avant = false, temps = {};
+  var cadre = un('#ecran'), ici = 0, pile = [], temps = {};
   function vider() { for (var n = 1; n <= 6; n++) temps[n] = { d: null, f: null }; } vider();
   function duree(n) { var t = temps[n]; return t.d === null ? 0 : Math.floor(((t.f === null ? Date.now() : t.f) - t.d) / 1000); }
   function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
@@ -233,11 +192,12 @@ html.mk-lb-open { overflow: hidden; }
     ici = i; var e = P[i], t = temps[e.acte];
     if (t.d === null) t.d = Date.now();
     if (i === dernier(e.acte) && t.f === null) t.f = Date.now();
-    cadre.src = 'MAQUETTE-parcours-commercial-app/ecrans/' + e.id + '.html' + (avant ? '#avant' : '');
+    cadre.src = 'MAQUETTE-parcours-commercial-app/ecrans/' + e.id + '.html';
     un('#qui').textContent = e.qui; un('#note').textContent = e.note;
     un('#compte').textContent = 'Écran ' + (i + 1) + ' sur ' + P.length;
     var s = un('#b-suivant'); if (e.geste) s.setAttribute('data-calme', ''); else s.removeAttribute('data-calme');
     tous('#actes button').forEach(function (b) { b.setAttribute('aria-current', +b.getAttribute('data-acte') === e.acte ? 'true' : 'false'); });
+    peindreEcran();
     peindre();
   }
   window.addEventListener('message', function (ev) {
@@ -252,13 +212,6 @@ html.mk-lb-open { overflow: hidden; }
     var b = ev.target.closest('button'); if (!b) return;
     var a = +b.getAttribute('data-acte'); for (var i = 0; i < P.length; i++) if (P[i].acte === a) { aller(i); break; }
   });
-  tous('.bascule button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      avant = b.getAttribute('data-textes') === 'avant';
-      tous('.bascule button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      aller(ici, true);
-    });
-  });
   tous('[data-voir]').forEach(function (b) {
     b.addEventListener('click', function () {
       var id = b.getAttribute('data-voir'); for (var i = 0; i < P.length; i++) if (P[i].id === id) { aller(i); break; }
@@ -267,7 +220,7 @@ html.mk-lb-open { overflow: hidden; }
   });
 
   // Tes réponses : gardées dans le navigateur, rassemblées pour la conversation.
-  var CLE = 'parcours-commercial-vrai-2026-12-06', rep = {};
+  var CLE = 'parcours-commercial-vrai-2026-12-07', rep = {};
   try { rep = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { rep = {}; }
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(rep)); } catch (e) {} }
   var dec = tous('.decision');
@@ -279,11 +232,29 @@ html.mk-lb-open { overflow: hidden; }
   }
   function texte() {
     var l = ['Parcours du commercial, vrais écrans, réponses du ' + new Date().toLocaleDateString('fr-CH')];
+    var ec = rep.ecrans || {}, faits = 0;
+    P.forEach(function (e, i) { var v = ec[e.id]; if (v && (v.r || v.n)) { faits++; l.push('- Écran ' + (i + 1) + ', ' + e.id + ' : ' + (v.r || 'sans réponse') + (v.n ? ' (' + v.n.replace(/\s+/g, ' ').trim() + ')' : '')); } });
+    l.push('- Écrans validés ou commentés : ' + faits + ' sur ' + P.length);
     dec.forEach(function (art) { var c = art.getAttribute('data-code'), v = rep[c] || {}; l.push('- ' + c + ' : ' + (v.r || 'sans réponse') + (v.n ? ' (' + v.n.replace(/\s+/g, ' ').trim() + ')' : '')); });
     l.push('- Chronos : ' + [1, 2, 3, 4, 5, 6].map(function (n) { return 'acte ' + n + ' ' + mmss(duree(n)); }).join(', '));
     return l.join('\n');
   }
   function bilan() { var z = un('#texte'); if (z && document.activeElement !== z) z.value = texte(); }
+  // La réponse sur l'écran affiché, sous le téléphone (« je veux pouvoir mettre mon choix juste en dessous »).
+  var ve = un('#v-ecran'), vz = ve.querySelector('textarea');
+  function peindreEcran() {
+    var ec = rep.ecrans || {}, v = ec[P[ici].id] || {};
+    ve.querySelectorAll('button[data-v]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v.r ? 'true' : 'false'); });
+    if (document.activeElement !== vz) vz.value = v.n || '';
+    var n = 0; P.forEach(function (e) { if (ec[e.id] && ec[e.id].r) n++; });
+    un('#v-compte').textContent = n + ' écran' + (n > 1 ? 's' : '') + ' sur ' + P.length + ' avec une réponse';
+  }
+  ve.querySelector('.choix').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-v]'); if (!b) return;
+    rep.ecrans = rep.ecrans || {}; var v = rep.ecrans[P[ici].id] || {}, r = b.getAttribute('data-v');
+    v.r = v.r === r ? null : r; rep.ecrans[P[ici].id] = v; garder(); peindreEcran(); bilan();
+  });
+  vz.addEventListener('input', function () { rep.ecrans = rep.ecrans || {}; var v = rep.ecrans[P[ici].id] || {}; v.n = vz.value; rep.ecrans[P[ici].id] = v; garder(); bilan(); });
   dec.forEach(function (art) {
     var c = art.getAttribute('data-code'); peindreDec(art);
     art.querySelector('.choix').addEventListener('click', function (e) {
@@ -304,6 +275,7 @@ html.mk-lb-open { overflow: hidden; }
   un('#qui').textContent = P[0].qui; un('#note').textContent = P[0].note; un('#compte').textContent = 'Écran 1 sur ' + P.length;
   un('#b-suivant').setAttribute('data-calme', '');
   zone.querySelector('button').setAttribute('aria-current', 'true');
+  peindreEcran();
   bilan();
 })();
 </script>

@@ -70,8 +70,8 @@
       <h1>{{ texte('c.p.titre') }}</h1>
       <p class="bv-chapeau">{{ texte('c.v4.texte') }}</p>
       <p class="bv-puce-lancement">{{ texte('c.v4.lancement') }}</p>
-      <div class="bv-formule"><div class="bv-formule-tete">{{ m.icone('personne') }}<b>{{ texte('c.p1.n') }}</b><s>CHF 55</s></div><p class="bv-prix">{{ texte('c.p1.p') }} <small>{{ texte('c.v4.mois') }}</small></p><p class="bv-detail">{{ texte('c.v4.solo.x') }}</p></div>
-      <div class="bv-formule"><div class="bv-formule-tete">{{ m.icone('equipe') }}<b>{{ texte('c.p2.n') }}</b><s>CHF 110</s></div><p class="bv-prix">{{ texte('c.p2.p') }} <small>{{ texte('c.v4.mois') }}</small></p><p class="bv-detail">{{ texte('c.v4.equipe.x') }}</p></div>
+      <div class="bv-formule"><div class="bv-formule-tete">{{ m.icone('personne') }}<b>{{ texte('c.p1.n') }}</b></div><p class="bv-prix">{{ texte('c.p1.p', variables) }} <small>{{ texte('c.v4.mois') }}</small></p><p class="bv-detail">{{ texte('c.v4.an', {prix: variables.solo_an}) }}</p><p class="bv-detail">{{ texte('c.v4.solo.x') }}</p></div>
+      <div class="bv-formule"><div class="bv-formule-tete">{{ m.icone('equipe') }}<b>{{ texte('c.p2.n') }}</b></div><p class="bv-prix">{{ texte('c.p2.p', variables) }} <small>{{ texte('c.v4.mois') }}</small></p><p class="bv-detail">{{ texte('c.v4.an', {prix: variables.equipe_an}) }}</p><p class="bv-detail">{{ texte('c.v4.equipe.x') }}</p></div>
       <div class="bv-formule bv-mesure"><div class="bv-formule-tete"><b>{{ texte('c.p3.n') }}</b><span>{{ texte('c.v4.mesure.p') }}</span></div><p class="bv-detail">{{ texte('c.v4.mesure.x') }}</p></div>
       <p class="bv-petit">{{ texte('c.v4.reserve') }}</p>
       <div class="bv-encart bv-dire"><span class="bv-etiquette">{{ m.icone('bulle') }}{{ texte('c.v4.dire.t') }}</span><b>{{ texte('c.p.dire.x') }}</b></div>

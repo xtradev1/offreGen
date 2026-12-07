@@ -24,9 +24,12 @@ final class AideVenteTest extends TestCase
         $n->connecter('a@exemple.ch');
         self::assertStringContainsString('href="/admin/aide-vente"', (string) $n->get('/admin/plus')->getContent());
         $page = (string) $n->get('/admin/aide-vente')->getContent();
-        foreach (['La démo au rendez-vous', '7 jours et 10 offres', 'Les objections', 'C\'est combien', 'Le message de démo', '[le lien de la démo]'] as $attendu) {
+        foreach (['Le rendez-vous', '5 offres gratuites en tout', 'Les objections', 'C\'est combien', 'Et après le lancement', 'Le lien par message', 'voici votre compte gratuit Dicta, 5 offres', '[le lien]'] as $attendu) {
             self::assertStringContainsString($attendu, str_replace("\u{00A0}", '&nbsp;', $page), $attendu);
         }
+        // Le compte gratuit a remplacé la démo chez le client (Xavier, 2026-12-07).
+        self::assertStringNotContainsString('7 jours', $page);
+        self::assertStringNotContainsString('votre démo', $page);
         // En attente de Xavier : O31, et le contenu des questions jamais montré.
         self::assertStringNotContainsString('Ce qu\'on ne dit pas', $page);
         self::assertStringNotContainsString('Les questions à poser', $page);

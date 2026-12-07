@@ -49,7 +49,8 @@ async function ecran(p, id, clic, opts = {}) {
   const html = await p.content();
   fs.writeFileSync(`${dir}/${id}.html`, html);
   await p.screenshot({ path: `${dir}/${id}.png` });
-  ecrans.push({ id, url: p.url().replace(BASE, ''), clic, ...(opts.meta || {}) });
+  const defile = await p.evaluate(() => Math.round(window.scrollY));
+  ecrans.push({ id, url: p.url().replace(BASE, ''), clic, defile, ...(opts.meta || {}) });
   console.log('écran', id, p.url().replace(BASE, ''));
 }
 async function toucher(p, sel) { await p.locator(sel).first().click(); await p.waitForLoadState('load').catch(() => {}); await p.waitForTimeout(500); }

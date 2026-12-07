@@ -1,7 +1,7 @@
 {# Le calculateur du gain, que le commercial règle avec son client (maquette de Xavier du 2026-12-06) : trois curseurs,
    le temps récupéré, ce qu'il vaut, l'abonnement qui couvre ce volume et la valeur nette. Rien n'est mesuré : ce sont
    les chiffres du client. Partagé par la bienvenue (écran 4) et l'aide à la vente ; public/js/calculette-gain.js
-   recompte. Attendu : calculette (AdminControleur::CALCULETTE). #}
+   recompte. Attendu : calculette (AdminControleur::calculette(), prix lus dans la table). #}
 {% set total = calculette.offres * calculette.minutes %}
 {% set h = total // 60 %}
 {% set mn = total % 60 %}

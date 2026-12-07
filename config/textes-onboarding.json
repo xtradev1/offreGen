@@ -15,13 +15,13 @@
   "id": "c.b1.p1",
   "ecran": "Commercial · bienvenue 1",
   "lecteur": "commercial",
-  "texte": "Vous créez la démo du client pendant le rendez-vous."
+  "texte": "Vous préparez le compte gratuit du client pendant le rendez-vous."
  },
  {
   "id": "c.b1.p2",
   "ecran": "Commercial · bienvenue 1",
   "lecteur": "commercial",
-  "texte": "Vous suivez les démos et les essais de vos clients."
+  "texte": "Vous suivez les comptes de vos clients et les offres qu'ils dictent."
  },
  {
   "id": "c.b1.p3",
@@ -39,13 +39,13 @@
   "id": "c.b3.texte",
   "ecran": "Commercial · bienvenue 3",
   "lecteur": "commercial",
-  "texte": "Un guide vous montre chaque geste : créer la démo, l'ouvrir, dicter, relire l'offre. Vous verrez ce que verra le client."
+  "texte": "Un guide vous montre chaque geste : préparer le compte, l'ouvrir, dicter, relire l'offre. Vous verrez ce que verra le client."
  },
  {
   "id": "c.b3.note",
   "ecran": "Commercial · bienvenue 3",
   "lecteur": "commercial",
-  "texte": "Cette démo d'entraînement ne compte ni dans vos démos ni dans vos clients."
+  "texte": "Cette démo d'entraînement ne compte pas dans vos clients."
  },
  {
   "id": "c.b3.bouton",
@@ -57,13 +57,13 @@
   "id": "g.clients",
   "ecran": "Commercial · guide",
   "lecteur": "commercial",
-  "texte": "Vos clients et leurs démos sont ici. Touchez « Clients »."
+  "texte": "Vos clients et leurs comptes sont ici. Touchez « Clients »."
  },
  {
   "id": "g.rond",
   "ecran": "Commercial · guide",
   "lecteur": "commercial",
-  "texte": "Touchez « Créer une démo » pour commencer."
+  "texte": "Touchez « Nouveau compte gratuit » pour commencer."
  },
  {
   "id": "g.metier",
@@ -111,7 +111,7 @@
   "id": "g.attente",
   "ecran": "Commercial · guide",
   "lecteur": "commercial",
-  "texte": "Dicta rédige l'offre en quelques minutes. Au rendez-vous, montrez pendant ce temps l'offre d'exemple."
+  "texte": "Dicta rédige l'offre en quelques minutes. Au rendez-vous, montrez pendant ce temps une offre de votre espace et son PDF."
  },
  {
   "id": "g.ligne",
@@ -135,7 +135,7 @@
   "id": "g.fin.texte",
   "ecran": "Commercial · fin du guide",
   "lecteur": "commercial",
-  "texte": "Au rendez-vous, vous refaites les mêmes gestes : « Clients », « Créer une démo », choisir le métier, « Créer la démo ». Le client scanne ensuite le code QR."
+  "texte": "Au rendez-vous, vous refaites les mêmes gestes : « Clients », « Nouveau compte gratuit », le métier, « Préparer le compte ». Le client scanne ensuite le code QR."
  },
  {
   "id": "g.fin.note",
@@ -147,7 +147,7 @@
   "id": "g.fin.vide",
   "ecran": "Commercial · fin du guide",
   "lecteur": "commercial",
-  "texte": "Aucune démo ouverte. Votre démo d'entraînement n'apparaît pas ici."
+  "texte": "Aucun compte préparé. Votre démo d'entraînement n'apparaît pas ici."
  },
  {
   "id": "a.micro",
@@ -441,7 +441,7 @@
   "id": "k.r1",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "La démo au rendez-vous"
+  "texte": "Le rendez-vous"
  },
  {
   "id": "k.r1.1",
@@ -453,7 +453,7 @@
   "id": "k.r1.2",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Créez la démo de son métier et montrez le code QR. Il le scanne avec l'appareil photo de son téléphone, tape son courriel, et sa démo s'ouvre."
+  "texte": "Préparez son compte gratuit, avec son métier, et montrez le code QR. Il le scanne avec l'appareil photo de son téléphone, tape son courriel, et son compte s'ouvre."
  },
  {
   "id": "k.r1.3",
@@ -465,7 +465,7 @@
   "id": "k.r1.4",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Dicta rédige en quelques minutes. Pendant ce temps, montrez l'offre d'exemple et son PDF."
+  "texte": "Dicta rédige en quelques minutes. Pendant ce temps, montrez une offre de votre espace et son PDF."
  },
  {
   "id": "k.r1.5",
@@ -477,7 +477,7 @@
   "id": "k.r1.6",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Laissez-lui la démo, {jours} jours et {offres} offres. Notez le jour où vous le rappelez."
+  "texte": "Son compte a {offres_gratuites} offres gratuites en tout, celle d'aujourd'hui comprise. Notez le jour où vous le rappelez."
  },
  {
   "id": "k.r2",
@@ -495,7 +495,7 @@
   "id": "k.r5",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Le message de démo"
+  "texte": "Le lien par message"
  },
  {
   "id": "k.o1.q",
@@ -507,7 +507,7 @@
   "id": "k.o1.r",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "CHF 44 par mois pour 20 offres. C'est le prix de lancement, au lieu de 55 : vous le gardez tant que vous restez abonné."
+  "texte": "CHF {solo} par mois pour 20 offres, ou CHF {solo_an} par mois à l'année. Ce sont les prix de lancement, réservés aux 50 premiers clients : vous les gardez tant que vous restez abonné."
  },
  {
   "id": "k.o2.q",
@@ -519,7 +519,7 @@
   "id": "k.o2.r",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Votre voix est transcrite et l'offre rédigée par l'IA d'Infomaniak, dans ses centres de données en Suisse. Selon Infomaniak, vos dictées ne sont ni conservées ni utilisées pour entraîner ses modèles."
+  "texte": "Vos enregistrements sont en Suisse. Ils ne sont ni gardés ni utilisés pour entraîner des modèles. Les données sont confidentielles."
  },
  {
   "id": "k.o3.q",
@@ -543,7 +543,7 @@
   "id": "k.o4.r",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Vous pouvez facilement importer depuis vos dernières factures le catalogue de vos produits usuels."
+  "texte": "Importez quelques anciennes offres en PDF : Dicta y lit vos produits et vos prix."
  },
  {
   "id": "k.o5.q",
@@ -573,7 +573,7 @@
   "id": "s.essai",
   "ecran": "Commercial · suivi",
   "lecteur": "commercial",
-  "texte": "À l'essai"
+  "texte": "Comptes gratuits"
  },
  {
   "id": "s.payants",
@@ -585,7 +585,7 @@
   "id": "c.an.titre",
   "ecran": "Commercial · bienvenue, animation",
   "lecteur": "commercial",
-  "texte": "Une démo, du début à la fin"
+  "texte": "Un rendez-vous, du début à la fin"
  },
  {
   "id": "c.an.vous",
@@ -663,7 +663,7 @@
   "id": "q.1.r",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "Une application pour les artisans du bâtiment. Le client dicte sa visite de chantier. Dicta rédige l'offre avec les prix de son catalogue. Le client la vérifie et l'envoie en PDF."
+  "texte": "Une application pour les indépendants et les entreprises qui font des offres. Le client dicte sa visite. Dicta rédige l'offre avec les prix de son catalogue. Le client la vérifie et l'envoie en PDF."
  },
  {
   "id": "q.2.q",
@@ -675,13 +675,13 @@
   "id": "q.2.r",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "Aux artisans qui rédigent eux-mêmes leurs offres. À la création d'une démo, vous choisissez le métier du client dans la liste."
+  "texte": "Aux indépendants et aux entreprises qui rédigent eux-mêmes leurs offres. En préparant son compte, vous choisissez son métier dans la liste."
  },
  {
   "id": "q.3.q",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "Que faut-il pour une démo ?"
+  "texte": "Que faut-il pour un rendez-vous ?"
  },
  {
   "id": "q.3.r",
@@ -693,25 +693,25 @@
   "id": "q.4.q",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "Combien de démos puis-je créer ?"
+  "texte": "Combien de comptes gratuits puis-je préparer ?"
  },
  {
   "id": "q.4.r",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "{par_jour} par jour. Vos démos d'entraînement comptent à part : {arrivee} à votre arrivée, puis {par_mois} par mois."
+  "texte": "{par_jour} par jour. Pour vous entraîner, vous avez en plus {arrivee} démos à votre arrivée, puis {par_mois} chaque mois."
  },
  {
   "id": "q.5.q",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "Que se passe-t-il après les {jours} jours ?"
+  "texte": "Que se passe-t-il après ses {offres_gratuites} offres gratuites ?"
  },
  {
   "id": "q.5.r",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "La démo se ferme. Le client peut passer à l'essai ou demander un appel. S'il ne passe pas à l'essai, sa démo est supprimée {gardee} jours plus tard."
+  "texte": "Ses offres restent dans son compte : il peut les corriger et les envoyer. Pour dicter la suivante, il choisit sa formule. Sans mot de passe créé, le compte est supprimé {sans_mot_de_passe} jours après sa création."
  },
  {
   "id": "q.6.q",
@@ -723,7 +723,7 @@
   "id": "q.6.r",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "Non. Vous voyez que sa démo est ouverte, combien d'offres il a dictées et s'il passe à l'essai."
+  "texte": "Non. Vous voyez son courriel, son métier, combien d'offres il a dictées et la date de la dernière."
  },
  {
   "id": "q.7.q",
@@ -735,7 +735,7 @@
   "id": "q.7.r",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "Vous. Dans sa démo, il touche « Plus », puis « Demander un appel », et laisse son numéro. Vous recevez un courriel, et sa demande s'affiche dans votre suivi, sous « À rappeler »."
+  "texte": "Vous. Dans son compte, il touche « Plus », puis « Demander un appel », et laisse son numéro. Vous recevez un courriel, et sa demande s'affiche dans votre suivi, sous « À rappeler »."
  },
  {
   "id": "q.8.q",
@@ -759,7 +759,7 @@
   "id": "q.9.r",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "CHF 44 par mois pour 20 offres, CHF 88 pour 100. Ce sont les prix de lancement, réservés aux 50 premiers abonnés."
+  "texte": "CHF {solo} par mois pour 20 offres, CHF {equipe} pour 100. À l'année : CHF {solo_an} et CHF {equipe_an} par mois. Ce sont les prix de lancement, réservés aux 50 premiers clients."
  },
  {
   "id": "c.g.titre",
@@ -771,7 +771,7 @@
   "id": "c.g.texte",
   "ecran": "Commercial · gains du client",
   "lecteur": "commercial",
-  "texte": "Parlez de son temps et de son argent. Chaque gain se montre pendant la démo."
+  "texte": "Parlez de son temps et de son argent. Chaque gain se montre pendant le rendez-vous."
  },
  {
   "id": "c.g.note",
@@ -891,7 +891,7 @@
   "id": "c.p1.p",
   "ecran": "Commercial · prix à annoncer",
   "lecteur": "commercial",
-  "texte": "CHF 44"
+  "texte": "CHF {solo}"
  },
  {
   "id": "c.p1.x",
@@ -909,7 +909,7 @@
   "id": "c.p2.p",
   "ecran": "Commercial · prix à annoncer",
   "lecteur": "commercial",
-  "texte": "CHF 88"
+  "texte": "CHF {equipe}"
  },
  {
   "id": "c.p2.x",
@@ -939,7 +939,7 @@
   "id": "c.p.lancement.x",
   "ecran": "Commercial · prix à annoncer",
   "lecteur": "commercial",
-  "texte": "CHF 44 au lieu de CHF 55, CHF 88 au lieu de CHF 110, pour les 50 premiers abonnés. Le client garde ce prix tant qu'il reste abonné."
+  "texte": "Pour les 50 premiers clients. Le client garde ce prix tant qu'il reste abonné."
  },
  {
   "id": "c.p.dire.t",
@@ -999,13 +999,13 @@
   "id": "k.c.solo",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Dicta Solo : CHF 44 par mois"
+  "texte": "Dicta Solo : CHF {solo} par mois"
  },
  {
   "id": "k.c.equipe",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Dicta Équipe : CHF 88 par mois"
+  "texte": "Dicta Équipe : CHF {equipe} par mois"
  },
  {
   "id": "k.c.heure",
@@ -1041,25 +1041,25 @@
   "id": "k.z2",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Annoncez le prix : CHF 44 par mois pour 20 offres."
+  "texte": "Annoncez le prix : CHF {solo} par mois pour 20 offres, ou CHF {solo_an} par mois à l'année."
  },
  {
   "id": "k.z3",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Dites que c'est le prix de lancement, réservé aux 50 premiers abonnés, et qu'il le garde tant qu'il reste abonné."
+  "texte": "Dites que c'est le prix de lancement, réservé aux 50 premiers clients, et qu'il le garde tant qu'il reste abonné."
  },
  {
   "id": "k.z4",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Proposez-lui de continuer tout de suite, par le bouton « Passer à l'essai » de sa démo."
+  "texte": "Montrez-lui les formules : dans son compte, « Voir les formules »."
  },
  {
   "id": "k.z5",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "S'il veut réfléchir : sa démo reste ouverte {jours} jours. Notez le jour où vous le rappelez."
+  "texte": "S'il veut réfléchir : proposez-lui de dicter sa prochaine visite, et notez le jour où vous le rappelez."
  },
  {
   "id": "k.o6.q",
@@ -1083,7 +1083,19 @@
   "id": "k.o7.r",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Votre démo reste ouverte {jours} jours : dictez une vraie visite. Le prix de lancement est réservé aux 50 premiers abonnés."
+  "texte": "Gardez votre compte et dictez votre prochaine visite avec les offres gratuites qui vous restent. Le prix de lancement est réservé aux 50 premiers clients."
+ },
+ {
+  "id": "k.o8.q",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "« Et après le lancement ? »"
+ },
+ {
+  "id": "k.o8.r",
+  "ecran": "Commercial · aide à la vente",
+  "lecteur": "commercial",
+  "texte": "Le prix passera à CHF {solo_plein} par mois pour Solo et CHF {equipe_plein} pour Équipe. Si vous vous abonnez avant, vous gardez le prix de lancement."
  },
  {
   "id": "q.10.q",
@@ -1095,7 +1107,7 @@
   "id": "q.10.r",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "Une démo de {jours} jours, avec {offres} offres et le catalogue de son métier. Il scanne un code QR avec l'appareil photo de son téléphone, tape son courriel, et il dicte. Quand il passe à l'essai, il garde les produits de son catalogue, sans les prix de la démo."
+  "texte": "Un compte gratuit à son nom : {offres_gratuites} offres, celle du rendez-vous comprise, et des lignes et prix d'exemple pour son métier. Il scanne le code QR, tape son courriel et dicte. Ensuite, il crée son mot de passe depuis le courriel reçu et ajoute son entreprise : sans elle, il ne peut rien envoyer."
  },
  {
   "id": "q.11.q",
@@ -1107,7 +1119,7 @@
   "id": "q.11.r",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "Chaque client dont vous créez la démo reste noté comme amené par vous."
+  "texte": "Chaque compte que vous préparez reste noté comme amené par vous."
  },
  {
   "id": "cg.a.texte",
@@ -1341,7 +1353,7 @@
   "id": "cg.h.prix",
   "ecran": "Artisan · dernière offre gratuite",
   "lecteur": "artisan",
-  "texte": "Solo, CHF {prix} par mois au lieu de CHF {plein}."
+  "texte": "Solo, CHF {prix} par mois."
  },
  {
   "id": "cg.h.prix.plein",
@@ -1353,7 +1365,7 @@
   "id": "cg.h.lancement",
   "ecran": "Artisan · dernière offre gratuite",
   "lecteur": "artisan",
-  "texte": "Prix de lancement, réservé aux 50 premiers abonnés."
+  "texte": "Prix de lancement, réservé aux 50 premiers clients."
  },
  {
   "id": "cg.h.formules",
@@ -1389,7 +1401,7 @@
   "id": "cg.d.pastille",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Prix de lancement · -{remise} %*"
+  "texte": "Prix de lancement*"
  },
  {
   "id": "cg.d.titre.fin",
@@ -1464,12 +1476,6 @@
   "texte": "Bientôt disponible."
  },
  {
-  "id": "cg.d.avant",
-  "ecran": "Artisan · formules",
-  "lecteur": "artisan",
-  "texte": "au lieu de"
- },
- {
   "id": "cg.d.par.mois",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
@@ -1491,7 +1497,7 @@
   "id": "cg.d.lancement",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "* Prix de lancement réservé aux 50 premiers abonnés, conservé tant que votre abonnement reste actif."
+  "texte": "* Prix de lancement réservé aux 50 premiers clients, conservé tant que votre abonnement reste actif."
  },
  {
   "id": "cg.d.engagement",
@@ -1683,7 +1689,7 @@
   "id": "c.v1.texte",
   "ecran": "Commercial · bienvenue 1",
   "lecteur": "commercial",
-  "texte": "Aidez les artisans à gagner du temps et à envoyer davantage d'offres."
+  "texte": "Aidez vos clients à gagner du temps et à envoyer davantage d'offres."
  },
  {
   "id": "c.v1.a.t",
@@ -1857,7 +1863,7 @@
   "id": "c.v4.lancement",
   "ecran": "Commercial · prix à annoncer",
   "lecteur": "commercial",
-  "texte": "Tarif de lancement · −20 %"
+  "texte": "Tarif de lancement"
  },
  {
   "id": "c.v4.solo.x",
@@ -1870,6 +1876,12 @@
   "ecran": "Commercial · prix à annoncer",
   "lecteur": "commercial",
   "texte": "3 utilisateurs · 100 offres / mois"
+ },
+ {
+  "id": "c.v4.an",
+  "ecran": "Commercial · prix à annoncer",
+  "lecteur": "commercial",
+  "texte": "ou CHF {prix} par mois à l'année"
  },
  {
   "id": "c.v4.mois",
@@ -1893,7 +1905,7 @@
   "id": "c.v4.reserve",
   "ecran": "Commercial · prix à annoncer",
   "lecteur": "commercial",
-  "texte": "Réservé aux 50 premiers abonnés. Le client conserve son tarif tant qu'il reste abonné."
+  "texte": "Réservé aux 50 premiers clients. Le client conserve son tarif tant qu'il reste abonné."
  },
  {
   "id": "c.v4.dire.t",
@@ -2013,7 +2025,7 @@
   "id": "k.v.lien.x",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "« Pour 44 francs par mois, combien de temps faudrait-il que Dicta vous fasse gagner pour être rentable ? »"
+  "texte": "« Pour {solo} francs par mois, combien de temps faudrait-il que Dicta vous fasse gagner pour être rentable ? »"
  },
  {
   "id": "k.v.retenir.t",
@@ -2296,5 +2308,35 @@
   "ecran": "Artisan · abonnement et réglages, sans abonnement",
   "lecteur": "artisan",
   "texte": "Vous avez utilisé votre offre gratuite."
+ },
+ {
+  "id": "e.prix.titre",
+  "ecran": "Commercial · les prix ont évolué",
+  "lecteur": "commercial",
+  "texte": "Les prix ont évolué"
+ },
+ {
+  "id": "e.prix.texte",
+  "ecran": "Commercial · les prix ont évolué",
+  "lecteur": "commercial",
+  "texte": "Ces prix s'appliquent dès maintenant à vos nouveaux clients."
+ },
+ {
+  "id": "e.prix.ligne",
+  "ecran": "Commercial · les prix ont évolué",
+  "lecteur": "commercial",
+  "texte": "{nom} : CHF {mois} par mois, ou CHF {an} par mois à l'année"
+ },
+ {
+  "id": "e.prix.avant",
+  "ecran": "Commercial · les prix ont évolué",
+  "lecteur": "commercial",
+  "texte": "Avant : CHF {mois} par mois, ou CHF {an} par mois à l'année"
+ },
+ {
+  "id": "e.prix.ok",
+  "ecran": "Commercial · les prix ont évolué",
+  "lecteur": "commercial",
+  "texte": "J'ai compris"
  }
 ]

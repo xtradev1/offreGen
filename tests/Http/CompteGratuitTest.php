@@ -582,13 +582,13 @@ final class CompteGratuitTest extends TestCase
         $page = self::lisible((string) $reponse->getContent());
         foreach ([
             '<h1>Les formules</h1>', '<h2 class="formules-titre">Choisissez votre formule</h2>', 'Moins de temps sur vos offres. Plus de temps pour votre métier.',
-            'Prix de lancement · -20 %*', '<b>Au mois</b><small>Sans engagement</small>', "<b>À l'année</b><small>Facturation annuelle</small>",
-            '>Solo</h3>', 'Une personne pour gérer vos offres.', '<s>55</s> <b>44</b> <span>francs par mois</span>', 'Économisez 132 francs par an', 'Au mois, sans engagement.', '20 offres par mois', '1 utilisateur',
+            'Prix de lancement*', '<b>Au mois</b><small>Sans engagement</small>', "<b>À l'année</b><small>Facturation annuelle</small>",
+            '>Solo</h3>', 'Une personne pour gérer vos offres.', '<b>44</b> <span>francs par mois</span>', 'Au mois, sans engagement.', '20 offres par mois', '1 utilisateur',
             "Moins cher qu'une heure de votre temps.",
-            '>Équipe</h3>', 'Gérez vos offres à plusieurs.', '<s>110</s> <b>88</b> <span>francs par mois</span>', 'Économisez 264 francs par an', '100 offres par mois', '3 utilisateurs',
+            '>Équipe</h3>', 'Gérez vos offres à plusieurs.', '<b>88</b> <span>francs par mois</span>', '100 offres par mois', '3 utilisateurs',
             'Réserver un appel', "Bientôt disponible.", 'Inclus dans toutes les formules',
             'Besoin de plus ?', 'Plus de 100 offres par mois ou davantage de collaborateurs ?', 'Parlons-en',
-            '* Prix de lancement réservé aux 50 premiers abonnés, conservé tant que votre abonnement reste actif.', "Prix en CHF. TVA en sus dès l'assujettissement.",
+            '* Prix de lancement réservé aux 50 premiers clients, conservé tant que votre abonnement reste actif.', "Prix en CHF. TVA en sus dès l'assujettissement.",
             'href="/demander-un-appel"', 'Voir mes offres',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
@@ -669,7 +669,7 @@ final class CompteGratuitTest extends TestCase
         foreach ([
             "C'était votre dernière offre gratuite",
             'Vos 5 offres restent dans votre compte : vous pouvez les corriger et les envoyer. Pour dicter la suivante, choisissez votre formule.',
-            'Solo, CHF 44 par mois au lieu de CHF 55.', 'Prix de lancement, réservé aux 50 premiers abonnés.',
+            'Solo, CHF 44 par mois.', 'Prix de lancement, réservé aux 50 premiers clients.',
             "S'abonner à Solo", '30 jours satisfait ou remboursé.', 'href="/formules"', 'Voir les formules', "href=\"/offres/$offre\"", 'Plus tard',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
@@ -743,7 +743,10 @@ final class CompteGratuitTest extends TestCase
         self::assertSame([1, $adresse, 0], [$this->compte($id)['demo'], $this->compte($id)['courriel'], $this->compte($id)['acces_en_attente']]);
         self::assertSame(0, (int) BaseDeTest::ligne("SELECT COUNT(*) AS n FROM journal_admin WHERE geste = 'compte_gratuit_cree'")['n']);
         $offres = (string) $nina->get('/')->getContent();
-        self::assertStringContainsString('<b>Démo</b>', $offres);
+        // Ouvert, il se lit comme le compte gratuit d'un client (Xavier, 2026-12-07) : plus le mot « démo ».
+        self::assertStringContainsString('<b>Compte gratuit</b> · entraînement', $offres);
+        self::assertStringContainsString("(compte gratuit d'entraînement)", str_replace('&#039;', "'", $offres));
+        self::assertStringNotContainsString('<b>Démo</b>', $offres);
         self::assertStringContainsString('Revenir à mon espace', $offres);
         self::assertStringNotContainsString('ruban-gratuit', $offres);
         // Hors du suivi et des clients.

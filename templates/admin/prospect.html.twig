@@ -81,7 +81,7 @@
         {% if not p.compte_nom %}
           <form id="demo" method="post" action="/admin/prospects/{{ p.id }}/demo">
             <input type="hidden" name="_csrf" value="{{ csrf() }}">
-            <button class="btn primary large pc-seul" type="submit">Créer une démo</button>
+            <button class="btn primary large pc-seul" type="submit">Nouveau compte gratuit</button>
           </form>
         {% endif %}
       {% elseif p.telephone or p.courriel %}
@@ -124,7 +124,7 @@
 
 {% block actions %}
   {% if p.entiere and p.ecrit and not p.compte_nom %}
-    <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="demo">Créer une démo</button></div>
+    <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="demo">Nouveau compte gratuit</button></div>
   {% elseif p.entiere and p.tenue == 0 %}
     <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="prendre">Je prends</button></div>
   {% endif %}

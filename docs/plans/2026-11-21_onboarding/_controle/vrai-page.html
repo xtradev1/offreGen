@@ -65,14 +65,13 @@ blockquote { margin:8px 0; padding:8px 12px; border-left:3px solid var(--mk-acce
 <nav id="mk-toc"></nav>
 <main>
 <h1>Le parcours du commercial, de bout en bout</h1>
-<p class="meta">07.12.2026. Chaque écran est celui de la vraie application, rendu par la branche <code>onboarding-lot14</code> sur des données inventées : mêmes styles, mêmes mots, même enchaînement. Rien n'est branché : le geste attendu mène à l'écran suivant, les autres boutons montrent où toucher. Les textes soulignés en pointillé sont ceux que je corrige ; la bascule « Textes » remet ceux d'aujourd'hui, en jaune.</p>
+<p class="meta">07.12.2026. Chaque écran est celui de la vraie application, rendu par la branche <code>onboarding-lot14</code> sur des données inventées : mêmes styles, mêmes mots, même enchaînement. Rien n'est branché : le geste attendu mène à l'écran suivant, les autres boutons montrent où toucher. Les textes du compte gratuit, des prix et de l'aide à la vente sont ceux de la branche, déjà dans le code. À côté du téléphone, chaque écran a ses boutons « Valider » et « À reprendre », et un commentaire.</p>
 
 <div class="cadre">
 <p><b>Ce que le parcours montre, et que le lot 14 ne règle pas</b></p>
 <ul>
 <li><b>Équipe reste sur appel.</b> Luc peut choisir Solo lui-même sur la page des formules (parcours d'achat, fusionné le 07.12). Équipe n'a qu'un bouton « Réserver un appel » : un compte n'a encore qu'un utilisateur.</li>
 <li><b>« Mon espace » de Nina envoie de vraies offres.</b> L'espace de démonstration (Origin 557) n'est pas codé.</li>
-<li><b>Les conditions d'utilisation</b>, que Luc accepte en créant son compte, sont encore un projet.</li>
 </ul>
 </div>
 
@@ -87,66 +86,19 @@ blockquote { margin:8px 0; padding:8px 12px; border-left:3px solid var(--mk-acce
     <button type="button" id="b-montrer">Où toucher ?</button>
     <button type="button" id="b-zero" style="grid-column:1 / -1">Recommencer</button>
   </div>
-  <div class="bloc"><h3>Textes</h3><div class="bascule"><button type="button" data-textes="apres" aria-pressed="true">Corrigés</button><button type="button" data-textes="avant" aria-pressed="false">D'aujourd'hui</button></div></div>
+  <div class="bloc" id="v-ecran"><h3>Cet écran</h3><div class="choix"><button type="button" data-v="Valider">Valider</button><button type="button" data-v="À reprendre">À reprendre</button></div><textarea aria-label="Commentaire sur cet écran" placeholder="Commentaire sur cet écran"></textarea><p class="petit" id="v-compte"></p></div>
   <div class="bloc"><h3>Les actes et ton chrono</h3><div class="actes" id="actes"></div></div>
 </div>
 </div>
 
 <h2 id="choix" data-toc="Tes choix">Tes choix</h2>
-<p class="meta">« Voir » amène le téléphone sur l'écran concerné.</p>
-
-<article class="decision" data-code="D-1">
-<header><span class="code">D-1</span><button class="voir" type="button" data-voir="c0">Voir</button></header>
-<p class="question">Un seul mot chez le commercial : « compte gratuit ». Le bouton « Créer une démo » devient « Nouveau compte gratuit » (suivi, clients, fiche d'un prospect, animation) ; le guide et les textes suivent.</p>
-<p class="reco"><b>Pourquoi :</b> aujourd'hui, « Créer une démo » ouvre un écran « Nouveau compte gratuit » qui finit sur « Préparer le compte ». Trois mots pour un seul geste.</p>
-<div class="choix"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider</button></div>
-<textarea aria-label="Commentaire D-1" placeholder="Commentaire"></textarea>
-</article>
-
-<article class="decision" data-code="D-2">
-<header><span class="code">D-2</span><button class="voir" type="button" data-voir="b5">Voir</button></header>
-<p class="question">L'exercice guidé de Nina garde le nom « démo d'entraînement ».</p>
-<p class="reco"><b>Ma recommandation, A :</b> le mot « démo » ne désigne plus rien chez le client, il ne prête donc plus à confusion. L'exercice garde ce qui en fait une démo : des offres d'exemple et « Revenir à mon espace ».</p>
-<div class="choix"><button type="button" data-r="A">A : « démo d'entraînement »</button><button type="button" data-r="B">B : « compte d'entraînement »</button></div>
-<textarea aria-label="Commentaire D-2" placeholder="Commentaire"></textarea>
-</article>
-
-<article class="decision" data-code="D-3">
-<header><span class="code">D-3</span><button class="voir" type="button" data-voir="p2">Voir</button></header>
-<p class="question">« Conclure », geste 4 : Nina montre les formules dans le compte de Luc, qui choisit Solo lui-même. Elle ne fait rien signer. « Montrez-lui les formules : dans son compte, « Voir les formules ». »</p>
-<p class="reco"><b>À savoir :</b> pour Équipe, Luc réserve un appel ; la demande va à Nina, qui suit son compte.</p>
-<div class="choix"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider</button></div>
-<textarea aria-label="Commentaire D-3" placeholder="Commentaire"></textarea>
-</article>
-
-<article class="decision" data-code="D-4">
-<header><span class="code">D-4</span><button class="voir" type="button" data-voir="s1">Voir</button></header>
-<p class="question">Le suivi et la liste des clients disent « compte gratuit » : le chiffre « À l'essai » devient « Comptes gratuits », « Démos en cours » devient « Comptes en attente », les filtres « Démos » et « Essais » deviennent « En attente » et « Comptes gratuits », et la carte « À rappeler » et son courriel écrivent « Compte gratuit, 5 offres dictées ».</p>
-<p class="reco"><b>Pourquoi :</b> en jouant le vrai parcours, le compte gratuit de Luc tombe sous « À l'essai » ; le code compte un compte à plafond comme un essai. Le nombre est juste, le mot est faux.</p>
-<div class="choix"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider</button></div>
-<textarea aria-label="Commentaire D-4" placeholder="Commentaire"></textarea>
-</article>
-
-<article class="decision" data-code="D-5">
-<header><span class="code">D-5</span><button class="voir" type="button" data-voir="p3">Voir</button></header>
-<p class="question">Les textes corrigés, soulignés en pointillé dans tout le parcours (liste complète : <code>TEXTES-lot14.md</code>). Passe la bascule « Textes » pour comparer.</p>
-<div class="choix"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="À reprendre">À reprendre (dis lesquels)</button></div>
-<textarea aria-label="Commentaire D-5" placeholder="Commentaire"></textarea>
-</article>
-
-<article class="decision" data-code="D-6">
-<header><span class="code">D-6</span></header>
-<p class="question">Le courriel envoyé 30 jours avant la suppression d'un compte gratuit resté 12 mois sans connexion (ta réponse G-6 A, pas encore codé, donc absent du parcours) :</p>
-<blockquote><b>Votre compte Dicta sera supprimé le 26.01.2028</b><br>Votre dernière connexion à Dicta date de bientôt un an. Sans connexion d'ici le 26.01.2028, votre compte et vos offres seront supprimés.<br>[Garder mon compte]<br><small>Rien à faire si vous ne l'utilisez plus.</small></blockquote>
-<div class="choix"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="Pas valider">Pas valider</button></div>
-<textarea aria-label="Commentaire D-6" placeholder="Commentaire"></textarea>
-</article>
+<p class="meta">Plus aucune décision ouverte : tout est dans « Réglé », plus bas. Il reste à valider les écrans, à côté du téléphone.</p>
 
 <h2 id="regle" data-toc="Réglé">Déjà réglé, rien à redire</h2>
 <table>
 <tr><th>Quoi</th><th>Ta réponse</th></tr>
 <tr><td>Bienvenue en cinq écrans, gains, prix à annoncer</td><td>V-2 à V-6, 28.11</td></tr>
-<tr><td>50 premiers abonnés, Solo et Équipe ensemble</td><td>W-1, 28.11</td></tr>
+<tr><td>50 premiers clients, Solo et Équipe ensemble</td><td>W-1, 28.11 ; « clients » au sens de ceux qui paient, 07.12</td></tr>
 <tr><td>Trois démos d'entraînement, puis une par mois</td><td>E5, 23.11</td></tr>
 <tr><td>Le compte gratuit à la place de la démo, 5 offres en tout</td><td>W-2 A et G-4, 28.11</td></tr>
 <tr><td>Deux courriels : à la création, puis à la première offre</td><td>Q-1, 30.11</td></tr>
@@ -154,6 +106,13 @@ blockquote { margin:8px 0; padding:8px 12px; border-left:3px solid var(--mk-acce
 <tr><td>Cartes des formules : celles des tarifs de l'accueil, mêmes phrases</td><td>07.12</td></tr>
 <tr><td>La demande d'appel va au commercial qui suit le compte</td><td>O30, 22.11</td></tr>
 <tr><td>Commission de 10 %</td><td>O33, 22.11 (pas codée)</td></tr>
+<tr><td>Un seul mot chez le commercial, « compte gratuit » ; aide à la vente, questions, suivi et clients (D-1, D-3, D-4, D-5)</td><td>07.12 : « Enlever la démo, on est vraiment en compte gratuit, 5 offres »</td></tr>
+<tr><td>Tarif de lancement sans prix barré ni pourcentage ; économie à l'année ; prix à l'année donné au commercial ; prix lus dans la table</td><td>07.12</td></tr>
+<tr><td>Après le lancement : 55 et 110 par mois, 49 et 99 à l'année ; fenêtre « Les prix ont évolué » pour l'équipe</td><td>07.12</td></tr>
+<tr><td>Audio effacé 14 jours après l'offre prête (si la purge est allumée)</td><td>07.12</td></tr>
+<tr><td>L'exercice du commercial garde le nom « démo d'entraînement » ; ouvert, il se lit « compte gratuit » (D-2)</td><td>07.12 : A</td></tr>
+<tr><td>Courriel 30 jours avant la suppression d'un compte gratuit resté 6 mois sans connexion (D-6, pas encore codé)</td><td>07.12 : « ce sera plus 12 mois, mais c'est 6 mois »</td></tr>
+<tr><td>Plus « artisan » chez le commercial ; prénom du commercial obligatoire, sans valeur par défaut</td><td>07.12</td></tr>
 </table>
 
 <h2 id="copier" data-toc="Copier">Copier tes réponses</h2>
@@ -167,7 +126,7 @@ blockquote { margin:8px 0; padding:8px 12px; border-left:3px solid var(--mk-acce
   var P = /*PARCOURS*/, ACTES = ['', "L'arrivée de Nina", 'Avant le rendez-vous', 'Le rendez-vous', 'Le soir, Luc seul', 'Le suivi de Nina', 'Les 5 offres utilisées'];
   function un(s) { return document.querySelector(s); }
   function tous(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
-  var cadre = un('#ecran'), ici = 0, pile = [], avant = false, temps = {};
+  var cadre = un('#ecran'), ici = 0, pile = [], temps = {};
   function vider() { for (var n = 1; n <= 6; n++) temps[n] = { d: null, f: null }; } vider();
   function duree(n) { var t = temps[n]; return t.d === null ? 0 : Math.floor(((t.f === null ? Date.now() : t.f) - t.d) / 1000); }
   function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
@@ -187,11 +146,12 @@ blockquote { margin:8px 0; padding:8px 12px; border-left:3px solid var(--mk-acce
     ici = i; var e = P[i], t = temps[e.acte];
     if (t.d === null) t.d = Date.now();
     if (i === dernier(e.acte) && t.f === null) t.f = Date.now();
-    cadre.src = 'MAQUETTE-parcours-commercial-app/ecrans/' + e.id + '.html' + (avant ? '#avant' : '');
+    cadre.src = 'MAQUETTE-parcours-commercial-app/ecrans/' + e.id + '.html';
     un('#qui').textContent = e.qui; un('#note').textContent = e.note;
     un('#compte').textContent = 'Écran ' + (i + 1) + ' sur ' + P.length;
     var s = un('#b-suivant'); if (e.geste) s.setAttribute('data-calme', ''); else s.removeAttribute('data-calme');
     tous('#actes button').forEach(function (b) { b.setAttribute('aria-current', +b.getAttribute('data-acte') === e.acte ? 'true' : 'false'); });
+    peindreEcran();
     peindre();
   }
   window.addEventListener('message', function (ev) {
@@ -206,13 +166,6 @@ blockquote { margin:8px 0; padding:8px 12px; border-left:3px solid var(--mk-acce
     var b = ev.target.closest('button'); if (!b) return;
     var a = +b.getAttribute('data-acte'); for (var i = 0; i < P.length; i++) if (P[i].acte === a) { aller(i); break; }
   });
-  tous('.bascule button').forEach(function (b) {
-    b.addEventListener('click', function () {
-      avant = b.getAttribute('data-textes') === 'avant';
-      tous('.bascule button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      aller(ici, true);
-    });
-  });
   tous('[data-voir]').forEach(function (b) {
     b.addEventListener('click', function () {
       var id = b.getAttribute('data-voir'); for (var i = 0; i < P.length; i++) if (P[i].id === id) { aller(i); break; }
@@ -221,7 +174,7 @@ blockquote { margin:8px 0; padding:8px 12px; border-left:3px solid var(--mk-acce
   });
 
   // Tes réponses : gardées dans le navigateur, rassemblées pour la conversation.
-  var CLE = 'parcours-commercial-vrai-2026-12-06', rep = {};
+  var CLE = 'parcours-commercial-vrai-2026-12-07', rep = {};
   try { rep = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { rep = {}; }
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(rep)); } catch (e) {} }
   var dec = tous('.decision');
@@ -233,11 +186,29 @@ blockquote { margin:8px 0; padding:8px 12px; border-left:3px solid var(--mk-acce
   }
   function texte() {
     var l = ['Parcours du commercial, vrais écrans, réponses du ' + new Date().toLocaleDateString('fr-CH')];
+    var ec = rep.ecrans || {}, faits = 0;
+    P.forEach(function (e, i) { var v = ec[e.id]; if (v && (v.r || v.n)) { faits++; l.push('- Écran ' + (i + 1) + ', ' + e.id + ' : ' + (v.r || 'sans réponse') + (v.n ? ' (' + v.n.replace(/\s+/g, ' ').trim() + ')' : '')); } });
+    l.push('- Écrans validés ou commentés : ' + faits + ' sur ' + P.length);
     dec.forEach(function (art) { var c = art.getAttribute('data-code'), v = rep[c] || {}; l.push('- ' + c + ' : ' + (v.r || 'sans réponse') + (v.n ? ' (' + v.n.replace(/\s+/g, ' ').trim() + ')' : '')); });
     l.push('- Chronos : ' + [1, 2, 3, 4, 5, 6].map(function (n) { return 'acte ' + n + ' ' + mmss(duree(n)); }).join(', '));
     return l.join('\n');
   }
   function bilan() { var z = un('#texte'); if (z && document.activeElement !== z) z.value = texte(); }
+  // La réponse sur l'écran affiché, sous le téléphone (« je veux pouvoir mettre mon choix juste en dessous »).
+  var ve = un('#v-ecran'), vz = ve.querySelector('textarea');
+  function peindreEcran() {
+    var ec = rep.ecrans || {}, v = ec[P[ici].id] || {};
+    ve.querySelectorAll('button[data-v]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v.r ? 'true' : 'false'); });
+    if (document.activeElement !== vz) vz.value = v.n || '';
+    var n = 0; P.forEach(function (e) { if (ec[e.id] && ec[e.id].r) n++; });
+    un('#v-compte').textContent = n + ' écran' + (n > 1 ? 's' : '') + ' sur ' + P.length + ' avec une réponse';
+  }
+  ve.querySelector('.choix').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-v]'); if (!b) return;
+    rep.ecrans = rep.ecrans || {}; var v = rep.ecrans[P[ici].id] || {}, r = b.getAttribute('data-v');
+    v.r = v.r === r ? null : r; rep.ecrans[P[ici].id] = v; garder(); peindreEcran(); bilan();
+  });
+  vz.addEventListener('input', function () { rep.ecrans = rep.ecrans || {}; var v = rep.ecrans[P[ici].id] || {}; v.n = vz.value; rep.ecrans[P[ici].id] = v; garder(); bilan(); });
   dec.forEach(function (art) {
     var c = art.getAttribute('data-code'); peindreDec(art);
     art.querySelector('.choix').addEventListener('click', function (e) {
@@ -258,6 +229,7 @@ blockquote { margin:8px 0; padding:8px 12px; border-left:3px solid var(--mk-acce
   un('#qui').textContent = P[0].qui; un('#note').textContent = P[0].note; un('#compte').textContent = 'Écran 1 sur ' + P.length;
   un('#b-suivant').setAttribute('data-calme', '');
   zone.querySelector('button').setAttribute('aria-current', 'true');
+  peindreEcran();
   bilan();
 })();
 </script>

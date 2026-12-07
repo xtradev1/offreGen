@@ -215,7 +215,6 @@ final class AbonnementControleur
             'quota_mois' => Abonnement::offres('solo'),
             'jours_pour_payer' => Abonnement::JOURS_POUR_PAYER,
             'mois' => Abonnement::prix(Abonnement::parMois('solo', 'mois')),
-            'plein' => Abonnement::prix(Abonnement::FORMULES['solo']['plein']),
             'an_par_mois' => Abonnement::prix(Abonnement::parMois('solo', 'an')),
             'an' => Abonnement::prix(Abonnement::montant('solo', 'an')),
             'vente' => $this->c->factureAbonnement()->venteOuverte(),

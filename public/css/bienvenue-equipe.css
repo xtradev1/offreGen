@@ -44,7 +44,6 @@
 .bv-formule { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .bv-formule-tete { display: flex; gap: 8px; align-items: center; }
 .bv-formule-tete b { font: 600 17px var(--titre); }
-.bv-formule-tete s { margin-left: auto; font-size: 14px; color: var(--muted); }
 .bv-formule-tete span { margin-left: auto; font: 600 14px var(--titre); }
 .bv-prix { margin: 2px 0 0; font: 700 26px/1.1 var(--titre); }
 .bv-prix small { font: 400 15px var(--titre); color: var(--muted); }

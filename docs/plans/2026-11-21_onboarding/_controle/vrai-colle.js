@@ -4,6 +4,8 @@
 (function () {
   'use strict';
   var E = window.ECRAN || {}, AVANT = location.hash === '#avant';
+  // Le défilement de la vraie page au moment de la capture : l'anneau du guide, posé en position fixe, retombe sur sa cible.
+  if (E.defile) { window.addEventListener('load', function () { window.scrollTo(0, E.defile); }); }
   function dire(m) { try { parent.postMessage(m, '*'); } catch (e) {} }
 
   // ---------- Les textes du lot 14 ----------

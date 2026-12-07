@@ -10,6 +10,7 @@ use OffreGen\Compte\Activite;
 use OffreGen\Compte\AlertesSecondFacteur;
 use OffreGen\Compte\ArtisansEquipe;
 use OffreGen\Compte\BilanGratuit;
+use OffreGen\Compte\CompteGratuit;
 use OffreGen\Compte\DemandesAppel;
 use OffreGen\Compte\Demos;
 use OffreGen\Compte\Equipe;
@@ -54,9 +55,35 @@ final class AdminControleur
     /**
      * Le calculateur du gain (bienvenue, écran 4, et aide à la vente) : les chiffres de départ, donnés comme un exemple
      * (aucun temps gagné par offre n'est mesuré ; ceux de la maquette de Xavier du 2026-12-06, plus ceux du site de
-     * vente), le plafond de la formule Solo et les prix de lancement des deux formules.
+     * vente), le plafond de la formule Solo et les prix des deux formules, lus dans la table (Xavier, 2026-12-07).
+     *
+     * @return array{offres: int, minutes: int, tarif: int, solo_max: int, prix_solo: int, prix_equipe: int}
      */
-    public const CALCULETTE = ['offres' => 10, 'minutes' => 30, 'tarif' => 80, 'solo_max' => 20, 'prix_solo' => 44, 'prix_equipe' => 88];
+    public static function calculette(): array
+    {
+        $prix = FormulesControleur::prixAnnonces();
+        return ['offres' => 10, 'minutes' => 30, 'tarif' => 80, 'solo_max' => Abonnement::offres('solo'), 'prix_solo' => $prix['solo'], 'prix_equipe' => $prix['equipe']];
+    }
+
+    /**
+     * Les variables des textes de l'équipe (bienvenue, aide à la vente, questions) : les prix de la table, les offres du
+     * compte gratuit et son délai sans mot de passe, et les nombres des démos d'entraînement.
+     *
+     * @return array<string, int>
+     */
+    public static function variablesEquipe(): array
+    {
+        return FormulesControleur::prixAnnonces() + [
+            'offres_gratuites' => CompteGratuit::OFFRES,
+            'sans_mot_de_passe' => CompteGratuit::JOURS_SANS_MOT_DE_PASSE,
+            'jours' => Demos::JOURS,
+            'offres' => Demos::OFFRES,
+            'par_jour' => Demos::PAR_JOUR,
+            'arrivee' => Demos::ENTRAINEMENTS_D_ARRIVEE,
+            'par_mois' => Demos::ENTRAINEMENTS_PAR_MOIS,
+            'gardee' => Demos::JOURS_GARDEE,
+        ];
+    }
 
     public function __construct(private readonly Conteneur $c)
     {
@@ -90,7 +117,8 @@ final class AdminControleur
             'mois' => self::mois($maintenant),
             'jour' => $maintenant->setTimezone(new \DateTimeZone('Europe/Zurich'))->format('d.m.Y'),
             'jour_long' => self::enMots($maintenant, 'EEEE d MMMM'),
-            'calculette' => self::CALCULETTE,
+            'calculette' => self::calculette(),
+            'variables' => self::variablesEquipe(),
         ]);
     }
 
@@ -147,15 +175,19 @@ final class AdminControleur
             'actif' => 'plus',
             'titre' => 'Plus',
             'nom_affiche' => $this->c->depotEquipe()->nomAffiche($this->acteur()) ?? '',
-            'nom_compte' => \OffreGen\Donnees\DepotEquipe::prenom($this->c->depotEquipe()->nomDuCompte($this->acteur()) ?? ''),
         ]);
     }
 
     public function plusNom(Request $requete): Response
     {
-        // Le nom qui signe le courriel d'une démo (M3 de Xavier, 2026-11-23). Vide : le nom du compte.
+        // Le prénom que lisent ses clients (M3 de Xavier, 2026-11-23). Obligatoire (Xavier, 2026-12-07 : « si c'est
+        // vide, ça marche pas ») : vide, rien ne change.
         $nom = mb_substr(trim($requete->request->getString('nom')), 0, 120);
-        $this->c->depotEquipe()->changerNomAffiche($this->acteur(), $nom === '' ? null : $nom);
+        if ($nom === '') {
+            Flash::dire($requete, 'erreur', 'Indiquez votre prénom : vos clients le lisent quand ils demandent un appel.');
+            return new RedirectResponse('/admin/plus', 303);
+        }
+        $this->c->depotEquipe()->changerNomAffiche($this->acteur(), $nom);
         Flash::dire($requete, 'info', 'Enregistré.');
         return new RedirectResponse('/admin/plus', 303);
     }
@@ -163,7 +195,7 @@ final class AdminControleur
     /** Le message qui accompagne le lien d'une démo ; repris par l'aide à la vente, lien en clair. */
     public static function messageDemo(string $application, string $lien, string $premiere = 'visite'): string
     {
-        return "Bonjour, voici votre démo $application\u{00A0}: $lien\nLe lien est valable 24 heures et sert une seule fois. Ouvrez-le sur votre téléphone, indiquez votre courriel et dictez votre première $premiere.";
+        return "Bonjour, voici votre compte gratuit $application, " . CompteGratuit::OFFRES . " offres\u{00A0}: $lien\nLe lien est valable 24 heures et sert une seule fois. Ouvrez-le sur votre téléphone, indiquez votre courriel et dictez votre première $premiere.";
     }
 
     /**
@@ -262,10 +294,9 @@ final class AdminControleur
         return $this->page('admin/aide_vente.html.twig', [
             'actif' => 'plus',
             'titre' => $this->c->textes()->texte('k.titre'),
-            'jours' => Demos::JOURS,
-            'offres' => Demos::OFFRES,
-            'message' => self::messageDemo($this->c->nomApplication(), '[le lien de la démo]'),
-            'calculette' => self::CALCULETTE,
+            'variables' => self::variablesEquipe(),
+            'message' => self::messageDemo($this->c->nomApplication(), '[le lien]'),
+            'calculette' => self::calculette(),
         ]);
     }
 
@@ -284,14 +315,7 @@ final class AdminControleur
             'actif' => 'plus',
             'titre' => $textes->texte('q.titre'),
             'nombre' => $nombre,
-            'variables' => [
-                'jours' => Demos::JOURS,
-                'offres' => Demos::OFFRES,
-                'par_jour' => Demos::PAR_JOUR,
-                'arrivee' => Demos::ENTRAINEMENTS_D_ARRIVEE,
-                'par_mois' => Demos::ENTRAINEMENTS_PAR_MOIS,
-                'gardee' => Demos::JOURS_GARDEE,
-            ],
+            'variables' => self::variablesEquipe(),
         ]);
     }
 
@@ -834,6 +858,10 @@ final class AdminControleur
     {
         // Le nombre de demandes d'appel en attente, sur l'onglet du suivi ou du tableau (S1).
         $vars += ['role' => $this->role(), 'appels_en_attente' => $this->c->depotAppels()->nombreARappeler($this->portee())];
+        // « Les prix ont évolué » (Xavier, 2026-12-07) : une fois, à la première page après un changement de prix.
+        $prix = FormulesControleur::prixAnnonces();
+        $avant = $this->c->depotEquipe()->prixChanges($this->acteur(), $prix);
+        $vars += ['prix_changes' => $avant === null ? null : ['avant' => $avant, 'apres' => $prix]];
         $reponse = new Response($this->c->twig()->render($gabarit, $vars), $code);
         // Des comptes, des liens d'accès, des numéros de téléphone : rien ne reste dans le cache du navigateur.
         $reponse->headers->set('Cache-Control', 'no-store');

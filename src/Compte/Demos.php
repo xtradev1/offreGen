@@ -74,7 +74,7 @@ final class Demos
     }
 
     /**
-     * @param string $entreprise vide : un nom provisoire, « Démo » suivi du métier
+     * @param string $entreprise vide : un nom provisoire, le métier (nomProvisoire())
      * @param string $courriel courriel du prospect, s'il est déjà connu ; vide sinon
      * @return int le compte créé
      * @throws \OverflowException un commercial a atteint sa limite de la journée
@@ -103,7 +103,7 @@ final class Demos
         $courriel = trim($courriel) === '' ? null : self::courriel($courriel);
         $entreprise = mb_substr(trim($entreprise), 0, 120);
         if ($entreprise === '') {
-            $entreprise = 'Démo ' . ($metierSaisi !== '' ? $metierSaisi : CatalogueFictif::libelle($metier));
+            $entreprise = self::nomProvisoire($metier, $metierSaisi);
         }
         $adresse = 'demo-' . bin2hex(random_bytes(8)) . '@demo.invalid';
         return $this->base->transaction(function () use ($p, $metier, $metierSaisi, $entreprise, $courriel, $adresse, $maintenant, $entrainement): int {
@@ -174,14 +174,25 @@ final class Demos
     }
 
     /**
-     * L'entreprise porte encore le nom provisoire d'une démo, « Démo » suivi du métier (même formule que creer()) :
-     * l'envoi d'une offre est précédé d'un avertissement (chantier onboarding, lot 5, O7 et O16 de Xavier).
+     * Le nom d'un compte préparé sans nom d'entreprise : le métier seul (« Peintre »). Il était « Démo Peintre » ; le
+     * mot « démo » ne se montre plus au client (Xavier, 2026-12-07).
+     */
+    public static function nomProvisoire(string $metier, ?string $metierSaisi): string
+    {
+        return $metierSaisi !== null && $metierSaisi !== '' ? $metierSaisi : CatalogueFictif::libelle($metier);
+    }
+
+    /**
+     * L'entreprise porte encore le nom provisoire d'un compte préparé (nomProvisoire(), ou « Démo » suivi du métier pour
+     * les comptes créés avant le 2026-12-07) : l'envoi d'une offre est précédé d'un avertissement (chantier onboarding,
+     * lot 5, O7 et O16 de Xavier).
      */
     public static function estNomProvisoire(string $entreprise, ?string $metier, ?string $metierSaisi): bool
     {
         if ($metier === null || !isset(CatalogueFictif::libelles()[$metier])) {
             return false;
         }
-        return $entreprise === 'Démo ' . ($metierSaisi !== null && $metierSaisi !== '' ? $metierSaisi : CatalogueFictif::libelle($metier));
+        $nom = self::nomProvisoire($metier, $metierSaisi);
+        return $entreprise === $nom || $entreprise === 'Démo ' . $nom;
     }
 }

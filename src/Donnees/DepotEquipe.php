@@ -442,6 +442,30 @@ final class DepotEquipe
      * La fenêtre de la dernière offre gratuite (lot 13 b, R13) se montre une fois : vrai pour le premier affichage
      * seulement, deux onglets ouverts en même temps compris.
      */
+    /**
+     * Les prix que ce membre a vus en dernier, et ceux qu'il voit maintenant (Xavier, 2026-12-07) : rend les anciens
+     * quand ils diffèrent, null sinon (jamais vus : rien à annoncer). Le changement s'écrit à la première page qui le
+     * montre : la fenêtre « Les prix ont évolué » ne revient pas.
+     *
+     * @param array<string, int> $prix
+     * @return array<string, int>|null
+     */
+    public function prixChanges(int $id, array $prix): ?array
+    {
+        $actuels = (string) json_encode($prix);
+        $lignes = $this->base->lire('SELECT prix_vus FROM artisan WHERE id = :id', ['id' => $id]);
+        $vus = $lignes[0]['prix_vus'] ?? null;
+        if ($vus === $actuels) {
+            return null;
+        }
+        $this->base->ecrire('UPDATE artisan SET prix_vus = :p WHERE id = :id', ['p' => $actuels, 'id' => $id]);
+        if (!is_string($vus)) {
+            return null;
+        }
+        $avant = json_decode($vus, true);
+        return is_array($avant) ? array_map('intval', $avant) : null;
+    }
+
     public function noterFinGratuiteVue(int $id, \DateTimeImmutable $quand): bool
     {
         return $this->base->ecrire(

@@ -20,22 +20,22 @@ PARCOURS = [
     ('b1', 1, 'Nina', "La bienvenue redessinée d'après ta maquette du 06.12, sans le menu du bas. Touche « Découvrir mon rôle »."),
     ('b2', 1, 'Nina', "L'animation d'un rendez-vous, gardée. Étiquette et bouton à l'image des autres écrans : « Votre rôle », « Voir les arguments »."),
     ('b3', 1, 'Nina', "Tes trois raisons, tes deux arguments pour rassurer, le conseil terrain. Touche « Découvrir les tarifs »."),
-    ('b4', 1, 'Nina', "Les tarifs, puis le calculateur : bouge les curseurs, il recompte. Touche « Passer à la pratique »."),
+    ('b4', 1, 'Nina', "Les tarifs : prix de lancement sans prix barré, prix à l'année, « 50 premiers clients ». Puis le calculateur : bouge les curseurs. Touche « Passer à la pratique »."),
     ('b5', 1, 'Nina', "« À vous de jouer » et les quatre étapes de la démo. Touche « Commencer ma démo »."),
     ('g1', 1, 'Nina, guidée', "Le guide : un anneau, une bulle, un geste. Touche ce que l'anneau entoure."),
-    ('g2', 1, 'Nina, guidée', "Les filtres « Démos » et « Essais » deviennent « En attente » et « Comptes gratuits » (D-4)."),
+    ('g2', 1, 'Nina, guidée', "Ses clients : les filtres « En attente » et « Comptes gratuits », le bouton « Nouveau compte gratuit »."),
     ('g3', 1, 'Nina, guidée', "Pour l'entraînement, le formulaire reste celui d'une démo. Touche « Peintre »."),
     ('g4', 1, 'Nina, guidée', "Touche « Créer la démo »."),
-    ('g5', 1, 'Nina, guidée', "Au rendez-vous, c'est le client qui scanne. Pour s'entraîner, Nina ouvre la démo sur son téléphone."),
-    ('g6', 1, 'Nina, à la place du client', "Elle voit ce que verra son client. Touche le micro."),
+    ('g5', 1, 'Nina, guidée', "Au rendez-vous, c'est le client qui scanne. Pour s'entraîner, Nina ouvre la démo sur son téléphone. La bulle passe sous le bouton : le code reste visible."),
+    ('g6', 1, 'Nina, à la place du client', "Elle voit ce que verra son client : « Compte gratuit · entraînement ». Touche le micro."),
     ('g7', 1, 'Nina, à la place du client', "Les trois conseils de la première dictée."),
     ('g8', 1, 'Nina, à la place du client', "La dictée tourne. Touche « Terminer »."),
     ('g9', 1, 'Nina, à la place du client', "L'offre se prépare."),
     ('g10', 1, 'Nina, à la place du client', "L'offre est prête. Touche « Revenir à mon espace »."),
     ('g11', 1, 'Nina', "Fin du guide. La carte rappelle les gestes du rendez-vous avec les nouveaux mots. Touche « Plus »."),
-    ('p1', 2, 'Nina, la veille du rendez-vous', "« Plus » du commercial. La note sous le prénom change. Touche « Aide à la vente »."),
-    ('p2', 2, 'Nina', "L'aide à la vente : ouvre « Ce que le client y gagne » : ta question, le lien, l'argument, puis le calculateur. Le rendez-vous, Conclure et deux objections changent."),
-    ('p3', 2, 'Nina', "Ouvre les questions : sept réponses changent. Puis « Écran suivant », à droite."),
+    ('p1', 2, 'Nina, la veille du rendez-vous', "« Plus » du commercial : « Votre prénom », obligatoire, que ses clients lisent quand ils demandent un appel. Touche « Aide à la vente »."),
+    ('p2', 2, 'Nina', "L'aide à la vente, en compte gratuit : « Le rendez-vous », « Conclure » (« Voir les formules »), les objections avec le prix à l'année et « Et après le lancement ? ». Ouvre aussi « Ce que le client y gagne »."),
+    ('p3', 2, 'Nina', "« Vos questions » : compte gratuit, 5 offres, ce qui se passe après. Puis « Écran suivant », à droite."),
     ('c0', 3, 'Nina, chez Luc Morelet, peintre', "Au rendez-vous. Touche « Nouveau compte gratuit »."),
     ('c1', 3, 'Nina', "Un métier, le nom si elle le connaît. Touche « Préparer le compte »."),
     ('c2', 3, 'Nina', "Luc scanne ce code avec son téléphone. Touche le code QR."),
@@ -57,13 +57,13 @@ PARCOURS = [
     ('e4', 4, 'Luc', "Le modèle et la couleur."),
     ('e5', 4, 'Luc', "Son catalogue, facultatif."),
     ('e6', 4, 'Luc', "L'offre porte son entreprise et peut partir. Touche « Envoyer »."),
-    ('s1', 5, 'Nina, le lendemain', "Son suivi. Le chiffre « À l'essai » devient « Comptes gratuits » (D-4). Touche la ligne de Luc."),
+    ('s1', 5, 'Nina, le lendemain', "Son suivi : « Comptes en attente », « Comptes gratuits ». Touche la ligne de Luc."),
     ('s2', 5, 'Nina', "La fiche de Luc : jamais le contenu d'une offre. Puis « Écran suivant »."),
     ('d5', 6, 'Luc, trois semaines plus tard', "Sa 5e offre est prête. Touche « Voir les formules »."),
     ('f1', 6, 'Luc', "Les formules, cartes à l'image de l'accueil. Luc pourrait choisir Solo ; il veut en parler : touche « Réserver un appel »."),
     ('ap1', 6, 'Luc', "La demande va à Nina, qui suit son compte."),
     ('ap2', 6, 'Luc', "C'est noté. Puis « Écran suivant »."),
-    ('courriel-appel', 6, 'Nina, sa messagerie', "Le courriel que reçoit Nina. « À l'essai » y devient « Compte gratuit »."),
+    ('courriel-appel', 6, 'Nina, sa messagerie', "Le courriel que reçoit Nina : « Compte gratuit, 5 offres dictées »."),
     ('r1', 6, 'Nina', "Fin du parcours : Luc est sous « À rappeler ». « Recommencer » remet tout à zéro."),
 ]
 
@@ -99,7 +99,7 @@ def traiter(html, e, courriel):
         html = re.sub(r'(url\([\'"]?)/([^)\'"]+)', actif, html)
     tete = '<link rel="stylesheet" href="../colle.css">'
     corps = ('<script>window.ECRAN=%s;</script><script src="../textes.js"></script><script src="../colle.js"></script>'
-             % json.dumps({'id': e['id'], 'clic': e.get('clic'), 'auto': e.get('auto')}, ensure_ascii=False))
+             % json.dumps({'id': e['id'], 'clic': e.get('clic'), 'auto': e.get('auto'), 'defile': e.get('defile') or 0}, ensure_ascii=False))
     if courriel:
         bandeau = '<div class="mq-mail-tete"><span>De : Dicta</span><b>%s</b></div>' % (e.get('objet') or '')
         html = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + bandeau, html, count=1) if '<body' in html else bandeau + html

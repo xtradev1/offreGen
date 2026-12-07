@@ -124,11 +124,11 @@ final class DemosTest extends TestCase
 
         // Sans nom d'entreprise : un nom provisoire, qui dit que c'est une démo.
         self::assertSame(303, $this->creer($nina)->getStatusCode());
-        self::assertSame('Démo Peintre', $this->demo()['entreprise']);
+        self::assertSame('Peintre', $this->demo()['entreprise']);
         // Elle figure dans la liste du commercial, avec son métier.
         $liste = (string) $nina->get('/admin/artisans?type=demos')->getContent();
         self::assertStringContainsString('Carrelage Buchs', $liste);
-        self::assertStringContainsString('Créer une démo', $liste);
+        self::assertStringContainsString('Nouveau compte gratuit', $liste);
     }
 
     public function testUneSaisieFausseNeCreeRien(): void

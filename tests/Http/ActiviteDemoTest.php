@@ -87,7 +87,7 @@ final class ActiviteDemoTest extends TestCase
     public function testUneDemoDInformatiqueEstUnCompteDePrestations(): void
     {
         [$id, $entree, $prospect] = $this->demo('informatique');
-        self::assertSame(['metier' => 'informatique', 'activite' => 'prestations', 'entreprise' => 'Démo Informatique'],
+        self::assertSame(['metier' => 'informatique', 'activite' => 'prestations', 'entreprise' => 'Informatique'],
             BaseDeTest::ligne("SELECT metier, activite, entreprise FROM artisan WHERE id = $id"));
         self::assertSame(12, BaseDeTest::compter('produit', "artisan_id = $id"));
         self::assertSame(2, BaseDeTest::compter('offre', "artisan_id = $id"));

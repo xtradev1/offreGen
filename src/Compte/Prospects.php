@@ -354,7 +354,7 @@ final class Prospects
             if (!$this->depot->lierCompte($id, $compte, $maintenant)) {
                 throw new \DomainException('Cette fiche a déjà un compte.');
             }
-            $this->depot->noter($id, $acteur, 'Démo créée.', $maintenant);
+            $this->depot->noter($id, $acteur, 'Compte préparé.', $maintenant);
             return $compte;
         });
     }

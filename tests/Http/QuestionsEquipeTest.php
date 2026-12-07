@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Tests\Http;
 
+use OffreGen\Compte\CompteGratuit;
 use OffreGen\Compte\Demos;
 use OffreGen\Http\Textes;
 use OffreGen\Tests\Outils\BaseDeTest;
@@ -46,13 +47,14 @@ final class QuestionsEquipeTest extends TestCase
         foreach ([
             'Vos questions',
             Demos::PAR_JOUR . ' par jour',
-            Demos::ENTRAINEMENTS_D_ARRIVEE . ' à votre arrivée, puis ' . Demos::ENTRAINEMENTS_PAR_MOIS . ' par mois',
-            'après les ' . Demos::JOURS . ' jours',
-            'supprimée ' . Demos::JOURS_GARDEE . ' jours plus tard',
+            'Pour vous entraîner, vous avez en plus ' . Demos::ENTRAINEMENTS_D_ARRIVEE . ' démos à votre arrivée, puis ' . Demos::ENTRAINEMENTS_PAR_MOIS . ' chaque mois.',
+            'après ses ' . CompteGratuit::OFFRES . ' offres gratuites',
+            'supprimé ' . CompteGratuit::JOURS_SANS_MOT_DE_PASSE . ' jours après sa création',
             'sous « À rappeler »',
-            'Une démo de ' . Demos::JOURS . ' jours, avec ' . Demos::OFFRES . ' offres',
+            'Un compte gratuit à son nom : ' . CompteGratuit::OFFRES . ' offres',
             'reste noté comme amené par vous',
-            'CHF 44 par mois pour 20 offres, CHF 88 pour 100',
+            'CHF 44 par mois pour 20 offres, CHF 88 pour 100. À l\'année : CHF 39 et CHF 79 par mois.',
+            'réservés aux 50 premiers clients',
             'href="/admin/aide-vente"',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
@@ -74,8 +76,12 @@ final class QuestionsEquipeTest extends TestCase
         }
 
         $prix = self::lisible((string) $n->get('/admin/bienvenue?ecran=4')->getContent());
-        foreach (['Le prix à annoncer', 'CHF 44', '20 offres / mois', 'CHF 88', '100 offres / mois', '<s>CHF 55</s>', '<s>CHF 110</s>', 'Réservé aux 50 premiers abonnés', "Voyons si l'abonnement coûte moins que le temps qu'il vous ferait gagner.", 'data-calculette'] as $attendu) {
+        foreach (['Le prix à annoncer', 'Tarif de lancement', 'CHF 44', "ou CHF 39 par mois à l'année", '20 offres / mois', 'CHF 88', "ou CHF 79 par mois à l'année", '100 offres / mois', 'Réservé aux 50 premiers clients', "Voyons si l'abonnement coûte moins que le temps qu'il vous ferait gagner.", 'data-calculette'] as $attendu) {
             self::assertStringContainsString($attendu, $prix, $attendu);
+        }
+        // Le prix plein ne s'affiche plus (Xavier, 2026-12-07 : « juste dire que c'est un tarif de lancement »).
+        foreach (['<s>', 'CHF 55', 'CHF 110', '20 %'] as $absent) {
+            self::assertStringNotContainsString($absent, $prix, $absent);
         }
         self::assertStringNotContainsString('44.90', $prix);
 
@@ -94,7 +100,8 @@ final class QuestionsEquipeTest extends TestCase
             'value="10" data-champ="offres"', 'value="30" data-champ="minutes"', 'value="80" data-champ="tarif"',
             'data-sortie="temps">5 h<', 'data-sortie="valeur">CHF 400<', 'data-sortie="formule">Abonnement Dicta Solo<',
             'data-sortie="prix">CHF 44<', 'data-sortie="nette">CHF 356<', 'Combien Dicta peut-il vous faire gagner',
-            'Conclure', 'CHF 44 par mois pour 20 offres', 'Passer à l\'essai', 'reste ouverte 7 jours',
+            'Conclure', "CHF 44 par mois pour 20 offres, ou CHF 39 par mois à l'année", '« Voir les formules »', 'proposez-lui de dicter sa prochaine visite',
+            '« Et après le lancement ? »', 'Le prix passera à CHF 55 par mois pour Solo et CHF 110 pour Équipe.',
             '« C\'est cher. »', '« Je vais réfléchir. »', 'le temps gagné sur chacune, votre tarif horaire.',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $aide, $attendu);
@@ -104,6 +111,10 @@ final class QuestionsEquipeTest extends TestCase
         self::assertStringNotContainsString(' style="', $aide);
         // Le prix, puis ce qui freine, avant les autres objections.
         self::assertLessThan(strpos($aide, '« C\'est cher. »'), strpos($aide, '« C\'est combien ? »'));
+        self::assertLessThan(strpos($aide, '« C\'est cher. »'), strpos($aide, '« Et après le lancement ? »'));
+        foreach (["Passer à l'essai", 'reste ouverte', 'au lieu de', 'abonnés'] as $absent) {
+            self::assertStringNotContainsString($absent, $aide, $absent);
+        }
         self::assertLessThan(strpos($aide, '« Où vont mes enregistrements ? »'), strpos($aide, '« Je vais réfléchir. »'));
     }
 

@@ -8,10 +8,10 @@
 
 {% block contenu %}
   {% set m = mots() %}
-  <p class="muted ent">{{ entreprise }}{% if demo %} (compte de démonstration){% endif %}</p>
+  <p class="muted ent">{{ entreprise }}{% if demo %}{{ retour_equipe() ? " (compte gratuit d'entraînement)" : ' (compte de démonstration)' }}{% endif %}</p>
   {# Un compte gratuit a son ruban (lot 13, R6) : un seul compteur à l'écran. Abonné (parcours d'achat), il n'a plus de
      ruban, et son plafond gratuit ne se compte plus : abonnement() le dit. #}
-  {% set essai_compte = compte_gratuit() or abonnement() ? null : essai() %}{% if essai_compte %}<p class="muted ent">{{ demo ? essai_compte.reste|replace({"Compte d'essai": 'Démo'}) : essai_compte.reste }}</p>{% endif %}
+  {% set essai_compte = compte_gratuit() or abonnement() ? null : essai() %}{% if essai_compte %}<p class="muted ent">{{ demo ? essai_compte.reste|replace({"Compte d'essai": retour_equipe() ? 'Compte gratuit' : 'Démo'}) : essai_compte.reste }}</p>{% endif %}
   {# Archivées et supprimées comprises ; un échec n'a pas donné d'offre et ne compte pas. #}
   {# L'aperçu des chiffres (W3) dès qu'une offre est partie ; il mène à « Mes chiffres ». #}
   {% if apercu %}

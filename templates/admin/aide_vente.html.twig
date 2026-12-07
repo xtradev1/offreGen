@@ -15,7 +15,7 @@
     <details class="rubrique" open>
       <summary>{{ texte('k.r1') }}</summary>
       <ol class="etapes-rdv">
-        {% for i in 1..6 %}<li>{{ texte('k.r1.' ~ i, {jours: jours, offres: offres}) }}</li>{% endfor %}
+        {% for i in 1..6 %}<li>{{ texte('k.r1.' ~ i, variables) }}</li>{% endfor %}
       </ol>
     </details>
     <details class="rubrique">
@@ -34,14 +34,14 @@
     <details class="rubrique">
       <summary>{{ texte('k.r7') }}</summary>
       <ol class="etapes-rdv">
-        {% for i in 1..5 %}<li>{{ texte('k.z' ~ i, {jours: jours}) }}</li>{% endfor %}
+        {% for i in 1..5 %}<li>{{ texte('k.z' ~ i, variables) }}</li>{% endfor %}
       </ol>
     </details>
     <details class="rubrique">
       <summary>{{ texte('k.r3') }}</summary>
-      {# Le prix, puis ce qui freine la décision, avant les autres objections. #}
+      {# Le prix et ce qu'il devient après le lancement, puis ce qui freine la décision, avant les autres objections. #}
       <dl class="objections">
-        {% for i in [1, 6, 7, 2, 3, 4, 5] %}<dt>{{ texte('k.o' ~ i ~ '.q') }}</dt><dd>{{ texte('k.o' ~ i ~ '.r', {jours: jours}) }}</dd>{% endfor %}
+        {% for i in [1, 8, 6, 7, 2, 3, 4, 5] %}<dt>{{ texte('k.o' ~ i ~ '.q') }}</dt><dd>{{ texte('k.o' ~ i ~ '.r', variables) }}</dd>{% endfor %}
       </dl>
     </details>
     <details class="rubrique">
