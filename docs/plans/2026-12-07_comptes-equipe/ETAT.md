@@ -21,8 +21,8 @@ gestion des utilisateurs).
 
 ## En attente de toi
 
-- Relire `SPEC.md`, surtout le hors périmètre.
-- Trancher les cinq points de « Risques et points à trancher » (proposition par défaut écrite pour chacun).
+- Relire le point 9 de `SPEC.md` (formules réglables) et le hors périmètre réécrit.
+- Trancher les points 2 et 3 de « Risques et points à trancher » (sens de l'arrondi, titulaire d'un compte ailleurs).
 
 ## Journal
 
@@ -39,6 +39,7 @@ gestion des utilisateurs).
 |---|---|---|
 | 2026-12-07 | Les données restent rangées par entreprise (`Portee`, `_artisan`) ; seule la personne sort de `artisan`. | 376 usages de `artisan_id` dans `src` : les garder évite de toucher l'isolation de chaque requête. |
 | 2026-12-07 | L'invitation réutilise `jeton_acces` et `LiensAcces`. | Lien à usage unique, empreinte stockée, 7 jours : déjà en service pour l'équipe de Dicta. |
+| 2026-12-07 | Places et quota lus en direct sur la formule ; le prix est figé sur chaque facture. | `abonnement.montant_centimes` existe déjà : changer un prix ne touche pas une facture émise, changer les places profite tout de suite aux abonnés. |
 
 ## Artefacts
 
