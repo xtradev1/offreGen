@@ -74,6 +74,15 @@ final class PrixChangesTest extends TestCase
         self::assertStringNotContainsString('Les prix ont évolué', self::lisible((string) $n->get('/admin/aide-vente')->getContent()));
     }
 
+    /** D-0064 (2026-12-07) : la fenêtre est réservée aux commerciaux ; un administrateur ne la voit pas. */
+    public function testUnAdministrateurNeLaVoitPas(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE artisan SET role = NULL, administrateur = 1, prix_vus = '{\"solo\":1}' WHERE id = {$this->jeu->a}");
+        $page = self::lisible((string) $this->commercial()->get('/admin/tableau')->getContent());
+        self::assertStringNotContainsString('Les prix ont évolué', $page);
+        self::assertSame('{"solo":1}', $this->prixVus());
+    }
+
     public function testLaReponseSurLesEnregistrementsEstCelleDeXavier(): void
     {
         $aide = self::lisible((string) $this->commercial()->get('/admin/aide-vente')->getContent());

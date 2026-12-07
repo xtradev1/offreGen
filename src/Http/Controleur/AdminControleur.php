@@ -856,9 +856,10 @@ final class AdminControleur
     {
         // Le nombre de demandes d'appel en attente, sur l'onglet du suivi ou du tableau (S1).
         $vars += ['role' => $this->role(), 'appels_en_attente' => $this->c->depotAppels()->nombreARappeler($this->portee())];
-        // « Les prix ont évolué » (Xavier, 2026-12-07) : une fois, à la première page après un changement de prix.
+        // « Les prix ont évolué » (Xavier, 2026-12-07) : une fois, à la première page après un changement de prix, aux
+        // commerciaux seulement (D-0064, 2026-12-07 : ceux qui annoncent les prix aux clients).
         $prix = FormulesControleur::prixAnnonces();
-        $avant = $this->c->depotEquipe()->prixChanges($this->acteur(), $prix);
+        $avant = $vars['role'] === Role::Commercial ? $this->c->depotEquipe()->prixChanges($this->acteur(), $prix) : null;
         $vars += ['prix_changes' => $avant === null ? null : ['avant' => $avant, 'apres' => $prix]];
         $reponse = new Response($this->c->twig()->render($gabarit, $vars), $code);
         // Des comptes, des liens d'accès, des numéros de téléphone : rien ne reste dans le cache du navigateur.
