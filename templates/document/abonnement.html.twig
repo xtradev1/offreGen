@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+  <meta charset="utf-8">
+  <title>Facture {{ numero }}, {{ creancier }}</title>
+  {# La facture d'un abonnement (chantier 2026-12-06_parcours-achat, SPEC B4), rendue par DocumentPdf. Elle tient sur
+     une page : la section de paiement va au bas de la page 1, sa marge basse est celle de la section (110 mm, soit
+     415.75 px, comme document_pdf.html.twig). Ses styles propres commencent par « ab- ». #}
+  <style>{{ css|raw }}
+    {% if qr %}@page { margin-bottom: 415.75px; }{% endif %}
+    .ab-feuille { padding: 0 20mm; font: 11pt/1.4 Roboto, Arial, sans-serif; color: #1b1f24; }
+    .ab-haut { width: 100%; border-collapse: collapse; margin-bottom: 14mm; }
+    .ab-haut td { vertical-align: top; padding: 0; }
+    .ab-creancier b { font-size: 14pt; }
+    .ab-debiteur { padding-top: 10mm; }
+    .ab-titre { font-size: 18pt; font-weight: 700; margin: 0 0 4mm; }
+    .ab-infos { border-collapse: collapse; margin-bottom: 10mm; }
+    .ab-infos td { padding: 1mm 6mm 1mm 0; }
+    .ab-lignes { width: 100%; border-collapse: collapse; }
+    .ab-lignes th { text-align: left; border-bottom: 1px solid #1b1f24; padding: 2mm 0; }
+    .ab-lignes td { padding: 2mm 0; border-bottom: 1px solid #d0d4d9; }
+    .ab-lignes .ab-n { text-align: right; white-space: nowrap; }
+    .ab-total td { font-weight: 700; border-bottom: 0; padding-top: 3mm; }
+    .ab-mention { margin-top: 6mm; }
+    .ab-annulee { margin-top: 8mm; font-size: 14pt; font-weight: 700; }
+  </style>
+</head>
+<body class="pdf{% if qr %} qr-bas{% endif %}">
+  <div class="ab-feuille">
+    <table class="ab-haut"><tr>
+      <td class="ab-creancier"><b>{{ creancier }}</b><br>{{ creancier_adresse|nl2br }}</td>
+      <td class="ab-debiteur">{{ debiteur }}{% if debiteur_adresse %}<br>{{ debiteur_adresse|nl2br }}{% endif %}</td>
+    </tr></table>
+    <p class="ab-titre">Facture</p>
+    <table class="ab-infos">
+      <tr><td>N°</td><td>{{ numero }}</td></tr>
+      <tr><td>Date</td><td>{{ date }}</td></tr>
+      <tr><td>Échéance</td><td>{{ echeance }}</td></tr>
+    </table>
+    <table class="ab-lignes">
+      <tr><th>Désignation</th><th class="ab-n">Montant CHF</th></tr>
+      <tr><td>{{ ligne }}</td><td class="ab-n">{{ montant|montant }}</td></tr>
+      <tr class="ab-total"><td>Total</td><td class="ab-n">CHF&nbsp;{{ montant|montant }}</td></tr>
+    </table>
+    <p class="ab-mention">TVA&nbsp;: non assujettie</p>
+    {% if annulee %}<p class="ab-annulee">Facture annulée{% if annulee_le %} le {{ annulee_le }}{% endif %}</p>{% endif %}
+    {% if sans_section %}<p class="ab-mention">{{ sans_section }}</p>{% endif %}
+  </div>
+  {% if qr %}{% include '_paiement.html.twig' with {qr: qr, pdf: true, qr_place: 'bas'} %}{% endif %}
+</body>
+</html>

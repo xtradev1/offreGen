@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette : parcours d'achat, la version retenue</title>
+<style>
+:root{--mk-ink:#23272d;--mk-bg:#f3f0ea;--mk-surface:#fff;--mk-line:#d9d4c8;--mk-accent:#c8552d;--doux:#5b6068;--vert:#13553a;--vert-fond:#e1efe6;--ambre:#5a4300;--ambre-fond:#fff0b3;--rouge:#8c1d18;--rouge-fond:#fbe7e4;--cadre:#23272d}
+[data-theme="dark"]{--mk-ink:#eceae5;--mk-bg:#1b1e23;--mk-surface:#252930;--mk-line:#3a3f48;--mk-accent:#e0764f;--doux:#a9adb4;--vert:#7dd3a8;--vert-fond:#183126;--ambre:#f0b860;--ambre-fond:#3a2a10;--rouge:#ff9a91;--rouge-fond:#3b1613;--cadre:#0e1013}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mk-ink:#eceae5;--mk-bg:#1b1e23;--mk-surface:#252930;--mk-line:#3a3f48;--mk-accent:#e0764f;--doux:#a9adb4;--vert:#7dd3a8;--vert-fond:#183126;--ambre:#f0b860;--ambre-fond:#3a2a10;--rouge:#ff9a91;--rouge-fond:#3b1613;--cadre:#0e1013}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mk-bg);color:var(--mk-ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 80px}
+.texte{max-width:860px}
+h1{font-size:26px;line-height:1.2;margin:8px 0 6px}
+h2{font-size:21px;margin:44px 0 6px;scroll-margin-top:110px}
+h3{font-size:17px;margin:22px 0 4px}
+p{margin:6px 0}
+ul,ol{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+.doux{color:var(--doux)}
+.bloc{background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;padding:12px 16px;margin:12px 0}
+.regle{list-style:none;padding:0;margin:0}
+.regle li{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--mk-line)}
+.regle li:last-child{border-bottom:0}
+.regle li::before{content:"✓";font-weight:700;color:var(--vert)}
+.regle li.non::before{content:"✕";color:var(--rouge)}
+.regle small{display:block;color:var(--doux);font-size:14px}
+.niveau{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px}
+.niveau.n0{background:var(--mk-line);color:var(--mk-ink)}
+.niveau.n3{background:var(--vert-fond);color:var(--vert)}
+.barre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.barre button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--mk-line);background:var(--mk-surface);color:var(--mk-ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.barre button[aria-pressed="true"]{background:var(--mk-ink);color:var(--mk-bg);border-color:var(--mk-ink)}
+.barre .titre-barre{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--doux);flex-basis:100%}
+.cadres{display:grid;grid-template-columns:repeat(2,minmax(0,402px));gap:20px;margin:14px 0;align-items:start}
+.cadre{min-width:0}
+.cadre header{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;margin-bottom:6px}
+.cadre header b{font-size:15px;line-height:1.3}
+.tel{padding:6px;border-radius:24px;background:var(--cadre)}
+.vitre{position:relative;overflow:hidden;border-radius:18px;background:#fff;height:760px}
+.vitre iframe{position:absolute;left:0;top:0;width:390px;height:760px;border:0;transform-origin:0 0}
+.legende{font-size:14px;color:var(--doux);margin:8px 2px 0;min-height:3em}
+.cote{display:grid;grid-template-columns:minmax(0,402px) minmax(0,1fr);gap:24px;margin:14px 0;align-items:start}
+.cote .bloc{margin:0 0 12px}
+.courriel{background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;padding:12px 16px;margin:12px 0;max-width:560px}
+.courriel small{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--doux)}
+.courriel b{display:block;font-size:17px;margin:0 0 6px}
+.courriel p{margin:0 0 8px}
+.courriel .bouton{display:inline-block;padding:8px 14px;border-radius:10px;background:var(--mk-ink);color:var(--mk-bg);font-weight:600;font-size:15px}
+.choix{background:var(--mk-surface);border:1px solid var(--mk-accent);border-radius:12px;padding:14px;margin:14px 0}
+.choix>b{display:block;margin-bottom:8px}
+.choix .boutons{display:flex;flex-wrap:wrap;gap:8px}
+.choix button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--mk-line);background:var(--mk-bg);color:var(--mk-ink);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.choix button[aria-pressed="true"]{background:var(--mk-ink);color:var(--mk-bg);border-color:var(--mk-ink)}
+.choix textarea{display:block;width:100%;margin-top:10px;min-height:64px;padding:10px;border-radius:10px;border:1px solid var(--mk-line);background:var(--mk-bg);color:var(--mk-ink);font:inherit;font-size:16px}
+.choix p{font-size:15px}
+table.grille{width:100%;border-collapse:collapse;font-size:15px;background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;overflow:hidden}
+table.grille th,table.grille td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--mk-line)}
+table.grille thead th{font-size:13px;color:var(--doux);font-weight:700}
+table.grille tbody th{font-weight:600}
+table.grille td small{display:block;color:var(--doux);font-size:13px;margin-top:2px}
+.defile{overflow-x:auto}
+#copie{white-space:pre-wrap;background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;padding:12px;font-size:14px;min-height:60px}
+#copier,#recommencer{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--mk-ink);background:var(--mk-ink);color:var(--mk-bg);font:inherit;font-weight:600;cursor:pointer}
+#recommencer{background:var(--mk-surface);color:var(--mk-ink)}
+@media (max-width:860px){.cadres,.cote{grid-template-columns:1fr}h2{scroll-margin-top:150px}table.grille{font-size:14px}table.grille td,table.grille th{padding:6px}}
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<div class="texte">
+<h1>Parcours d'achat : la version retenue</h1>
+<p>Vos réponses du 5 et du 6 décembre, assemblées. Il reste deux validations : la liste pour vos appels et le courriel avant suppression.</p>
+</div>
+<nav id="mk-toc"></nav>
+
+<div class="texte">
+<h2 id="regle" data-toc="Réglé">Ce qui est réglé</h2>
+<div class="bloc">
+<ul class="regle">
+<li><span><b>La base : la version 2.</b></span></li>
+<li><span><b>Le ruban</b> dit « S'abonner », porte une jauge et passe en couleur d'alerte aux 2 dernières offres.</span></li>
+<li><span><b>Une carte en haut de la liste</b> montre ce que le compte a chiffré, en francs et en minutes de dictée.</span></li>
+<li><span><b>Une fenêtre après l'offre</b>, à partir de la 3e.</span></li>
+<li><span><b>À la dernière offre gratuite</b>, la fenêtre de la version 1 : l'offre reste visible, le bouton mène au paiement.</span></li>
+<li><span><b>Le paiement s'ouvre dans l'application</b>, Solo déjà choisi, la garantie de 30 jours à côté du bouton.</span></li>
+<li><span><b>Les boutons annoncent « dès CHF 39 par mois »</b> ; le mois est présélectionné, l'année à une touche.<small>Réponse du 5 décembre, qui remplace « année présélectionnée ».</small></span></li>
+<li><span><b>Le micro porte un cadenas</b> quand les offres gratuites sont faites.</span></li>
+<li><span><b>Quatre courriels</b> : à la 4e offre, le jour de la dernière, 2 jours après, 7 jours après. Le dernier a pour objet « Et votre prochaine offre ? ».<small>Proposition A, retenue le 6 décembre.</small></span></li>
+<li><span><b>Vos appels</b> : vous décidez, rien n'est écrit dans le parcours. Une liste dans l'administration, et un courriel à vous le jour de la dernière offre.</span></li>
+<li><span><b>Suppression</b> : un compte gratuit resté 6 mois sans connexion, avec un courriel 30 jours avant.</span></li>
+<li class="non"><span><b>Écartés</b> : l'écran avant chaque dictée, les 14 jours, le prix de lancement daté, la mention sur les PDF, l'envoi fermé, la suppression annoncée comme pression.</span></li>
+</ul>
+</div>
+</div>
+
+<h2 id="prototype" data-toc="Prototype">Le prototype</h2>
+<p class="texte">À gauche, l'application d'aujourd'hui ; à droite, la version retenue. Choisissez un moment, puis cliquez dans les cadres. Rien n'est enregistré ; montants, durées et dates sont inventés.</p>
+<div class="barre" id="moments" role="group" aria-label="Moment du parcours">
+<span class="titre-barre">Le moment</span>
+<button type="button" data-m="liste" aria-pressed="true">1. La liste, 3 offres restantes</button>
+<button type="button" data-m="micro">2. Il touche le micro</button>
+<button type="button" data-m="prete">3. Sa 3e offre est prête</button>
+<button type="button" data-m="derniere">4. Sa dernière offre gratuite</button>
+<button type="button" data-m="plafond">5. Offres faites, il touche le micro</button>
+<button type="button" data-m="carte">6. Il touche le bouton de la carte</button>
+<button type="button" data-m="paiement">7. Le paiement</button>
+<button type="button" data-m="paye">8. Abonné</button>
+<button type="button" id="recommencer">Recommencer ce moment</button>
+</div>
+<div class="cadres" id="cadres">
+<article class="cadre" data-v="auj"><header><span class="niveau n0">Aujourd'hui</span><b>En service</b></header><div class="tel"><div class="vitre"><iframe title="Aujourd'hui" src="MAQUETTE-app/ecran.html#auj/liste/0"></iframe></div></div><p class="legende"></p></article>
+<article class="cadre" data-v="retm"><header><span class="niveau n3">Version retenue</span><b>Boutons à « dès CHF 39 par mois », le mois présélectionné</b></header><div class="tel"><div class="vitre"><iframe title="Version retenue" src="MAQUETTE-app/ecran.html#retm/liste/0"></iframe></div></div><p class="legende"></p></article>
+</div>
+
+<div class="texte">
+<h2 id="courriels" data-toc="Courriels">Les quatre courriels</h2>
+<p>Signés de votre nom, à la première personne. Chacun porte le lien « Ne plus recevoir ces rappels », et ils s'arrêtent dès que le compte s'abonne.</p>
+</div>
+<div class="defile">
+<table class="grille">
+<thead><tr><th>Quand</th><th>Objet</th><th>Texte</th><th>Bouton</th></tr></thead>
+<tbody>
+<tr><th>À la 4e offre</th><td>Il vous reste 1 offre gratuite</td><td>Vous avez dicté 4 offres. La cinquième est encore gratuite. Ensuite, la dictée passe par un abonnement : Solo, CHF 44 par mois, sans engagement.</td><td>Voir les formules</td></tr>
+<tr><th>Le jour de la dernière offre gratuite</th><td>Vos 5 offres gratuites sont faites</td><td>Elles restent dans votre compte : vous pouvez les corriger et les envoyer. Pour dicter la suivante, choisissez votre formule. Solo coûte CHF 44 par mois, sans engagement.</td><td>S'abonner à Solo</td></tr>
+<tr><th>2 jours après</th><td>CHF 13’400 chiffrés en 14 minutes</td><td>C'est ce que vos 5 offres gratuites ont donné. Pour dicter la suivante : Solo, CHF 44 par mois, sans engagement. Si Dicta ne vous convient pas dans les 30 jours, je vous rembourse.</td><td>S'abonner à Solo</td></tr>
+<tr><th>7 jours après</th><td>Et votre prochaine offre ?</td><td>Vos 5 offres sont toujours dans votre compte. C'est mon dernier message à ce sujet. Pour dicter la suivante : Solo, CHF 44 par mois, sans engagement, satisfait ou remboursé 30 jours.</td><td>S'abonner à Solo</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="texte">
+<h2 id="appels" data-toc="La liste">La liste pour vos appels</h2>
+<p><b>C'est un filtre de plus dans « Clients »</b>, l'écran de l'administration que vous avez déjà. Il s'appelle « Offres gratuites faites » et montre les comptes gratuits qui ont dicté leurs 5 offres sans s'abonner. L'artisan n'en voit rien.</p>
+</div>
+<div class="cote">
+<div class="cadre"><div class="tel"><div class="vitre"><iframe title="Administration, offres gratuites faites" src="MAQUETTE-app/ecran.html#admin/appels/0"></iframe></div></div><p class="legende">Cliquez : le numéro, « Fiche », « Vu ».</p></div>
+<div>
+<div class="bloc">
+<p><b>Par compte</b> : le métier, la date de la dernière offre, ce qu'il a chiffré, son téléphone s'il l'a saisi.</p>
+<ul>
+<li><b>Le numéro</b> lance l'appel depuis votre téléphone.</li>
+<li><b>« Fiche »</b> ouvre le compte, qui existe déjà : vous pouvez y offrir des offres en plus.</li>
+<li><b>« Vu »</b> retire le compte de la liste, que vous l'ayez appelé ou non.</li>
+<li><b>Sans téléphone saisi</b>, la ligne montre le courriel du compte.</li>
+</ul>
+<p>Le téléphone ne s'affiche qu'au rôle d'administrateur.</p>
+</div>
+<p><b>Le courriel que vous recevez</b> le jour où un compte fait sa 5e offre :</p>
+<div class="courriel"><small>Objet</small><b>Dicta : Peinture Essai a fait ses 5 offres gratuites</b><p>Peinture Essai (peintre) vient de dicter sa 5e offre gratuite. CHF 13’400 chiffrés en 5 offres, depuis le 1er décembre.</p><span class="bouton">Ouvrir la liste</span></div>
+<p class="doux">Le téléphone reste dans l'administration : il ne voyage pas par courriel.</p>
+<div class="choix" data-q="1. La liste pour vos appels">
+<b>1. La liste et ce courriel vous conviennent ?</b>
+<div class="boutons"><button type="button" data-r="Oui">Oui</button><button type="button" data-r="À revoir">À revoir</button></div>
+<textarea aria-label="Commentaire sur la liste" placeholder="Ce qui manque ou ce qui est de trop (facultatif)"></textarea>
+</div>
+</div>
+</div>
+
+<div class="texte">
+<h3>Avez-vous le droit d'utiliser ce téléphone ?</h3>
+<div class="bloc">
+<p><b>Le voir : oui.</b> Vous êtes le responsable de ces données, et l'administration affiche déjà le courriel de chaque compte.</p>
+<p><b>Appeler pour vendre : oui, à deux conditions</b>, selon ma lecture de la loi. À faire valider avec vos pages juridiques.</p>
+<ol>
+<li><b>L'annoncer.</b> L'artisan saisit ce numéro à l'étape « Pour vous joindre », pour qu'il paraisse sur ses offres. La loi veut que l'usage d'une donnée soit annoncé à celui qui la donne (art. 6 al. 3 et art. 19 LPD). Une phrase dans la page de protection des données suffit : « XtraDev peut vous contacter par courriel ou par téléphone au sujet de votre compte. »</li>
+<li><b>Respecter un refus.</b> Un artisan qui ne veut pas être appelé n'est plus rappelé : vous le marquez « Vu ».</li>
+</ol>
+<p>Cette phrase écrit une possibilité dans une page juridique. Elle ne promet aucun appel et ne paraît nulle part dans le parcours : votre règle tient.</p>
+<p>L'appel publicitaire à un inconnu est encadré (art. 3 al. 1 let. u LCD). Ici, l'artisan utilise déjà votre service.</p>
+<p><b>Deux phrases du brouillon de cette page sont à corriger au passage</b> : « Dicta vous envoie un courriel pour vous donner accès à votre compte ou remplacer un mot de passe oublié » ignore les rappels ; « ne mesure pas l'audience de ses pages » sera faux le jour où le parcours sera mesuré.</p>
+</div>
+<p class="doux">Décidé par défaut, selon votre règle du 6 décembre sur les textes juridiques : cette phrase rejoint la page de protection des données, avec le reste du chantier juridique.</p>
+
+<h2 id="suppression" data-toc="Suppression">La suppression à 6 mois</h2>
+<div class="bloc">
+<p><b>La règle</b> : un compte gratuit, sans abonnement, resté 6 mois sans connexion. Un courriel part au 5e mois, la suppression suit 30 jours après. Une connexion remet le compteur à zéro. Un compte abonné n'est jamais concerné.</p>
+</div>
+<p><b>Le courriel, 30 jours avant</b> :</p>
+<div class="courriel"><small>Objet</small><b>Votre compte Dicta sera supprimé le 5 juillet</b><p>Vous n'avez pas ouvert Dicta depuis 5 mois. Le 5 juillet, votre compte gratuit et ses offres seront supprimés. Pour les garder, connectez-vous avant cette date.</p><span class="bouton">Ouvrir Dicta</span></div>
+<p><b>Dans les conditions générales</b>, la phrase reste au minimum, selon votre règle du 6 décembre : « XtraDev peut supprimer un compte gratuit resté sans connexion, après vous en avoir averti par courriel. » Les 6 mois et les 30 jours restent une règle interne.</p>
+<div class="choix" data-q="2. Courriel avant suppression">
+<b>2. Le courriel avant suppression vous convient ?</b>
+<div class="boutons"><button type="button" data-r="Oui">Oui</button><button type="button" data-r="À revoir">À revoir</button></div>
+<textarea aria-label="Commentaire sur la suppression" placeholder="Un commentaire (facultatif)"></textarea>
+</div>
+
+<h2 id="suite" data-toc="La suite">La suite</h2>
+<div class="bloc">
+<ol>
+<li><b>Le paiement</b> (Origin 469) : votre compte Payrexx est en cours. Le parcours d'achat se code après lui.</li>
+<li><b>Sans attendre le paiement</b> : la liste et le courriel pour vos appels, la suppression à 6 mois et son courriel, la garantie de 30 jours écrite sur la page des formules.</li>
+<li><b>Avec vos pages juridiques</b> : la phrase sur le contact, les rappels, la suppression d'un compte gratuit.</li>
+</ol>
+</div>
+
+<h2 id="reponses" data-toc="Réponses">Mes réponses, à copier</h2>
+<div id="copie"></div>
+<p><button type="button" id="copier">Copier le texte</button></p>
+</div>
+</main>
+<script>
+(function () {
+  var LEGENDES = {
+    liste: {
+      auj: 'Le ruban compte les offres restantes. Son bouton ouvre la page des formules.',
+      retm: 'La jauge, et la carte de ce que le compte a chiffré. Son bouton annonce « dès CHF 39 par mois ».'
+    },
+    micro: { auj: 'La dictée s\'ouvre.', retm: 'La dictée s\'ouvre, sans écran avant.' },
+    prete: {
+      auj: 'L\'offre s\'affiche. Rien d\'autre que le ruban.',
+      retm: 'Dès la 3e offre, une fenêtre rappelle ce qu\'il reste. Son bouton annonce « dès CHF 39 par mois ».'
+    },
+    derniere: {
+      auj: 'La fenêtre mène à la page des formules, où rien ne s\'achète.',
+      retm: 'La fenêtre de la version 1. « S\'abonner à Solo » ouvre le paiement par-dessus l\'offre.'
+    },
+    plafond: {
+      auj: 'Le micro mène à la page des formules. Deux sorties : demander un appel, revenir aux offres.',
+      retm: 'Micro au cadenas. La fenêtre s\'ouvre sur le mois : « Payer CHF 44 ». L\'année est à une touche.'
+    },
+    carte: {
+      auj: 'Ce bouton n\'existe pas : le ruban mène à la page des formules.',
+      retm: 'Il a touché « dès CHF 39 par mois ». Le bouton dit « Payer CHF 44 » ; la carte d\'à côté montre l\'année à CHF 39 par mois.'
+    },
+    paiement: { auj: 'Cet écran n\'existe pas.', retm: 'La page de Payrexx : CHF 44.00 par mois.' },
+    paye: { auj: 'Cet écran n\'existe pas.', retm: 'Le ruban et la carte disparaissent, le micro dicte.' }
+  };
+  var moment = 'liste', tour = 0;
+  var zone = document.getElementById('cadres'), cadres = Array.prototype.slice.call(zone.querySelectorAll('.cadre'));
+  function echelle() {
+    document.querySelectorAll('.vitre').forEach(function (vitre) {
+      var k = Math.min(1, vitre.clientWidth / 390);
+      if (!vitre.clientWidth) { return; }
+      vitre.style.height = Math.round(760 * k) + 'px';
+      vitre.querySelector('iframe').style.transform = 'scale(' + k + ')';
+    });
+  }
+  function placer(recharger) {
+    if (recharger) { tour++; }
+    cadres.forEach(function (c) {
+      var v = c.getAttribute('data-v');
+      if (recharger) { c.querySelector('iframe').src = 'MAQUETTE-app/ecran.html#' + v + '/' + moment + '/' + tour; }
+      c.querySelector('.legende').textContent = LEGENDES[moment][v];
+    });
+    document.querySelectorAll('#moments button[data-m]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === moment)); });
+    echelle();
+  }
+  document.getElementById('moments').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-m]');
+    if (b) { moment = b.getAttribute('data-m'); placer(true); }
+  });
+  document.getElementById('recommencer').addEventListener('click', function () { placer(true); });
+  window.addEventListener('resize', echelle);
+  placer(false);
+
+  var CLE = 'maquette-tunnel-achat-retenu-2', etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { etat = {}; }
+  var blocs = document.querySelectorAll('.choix[data-q]');
+  function texte() {
+    var lignes = [];
+    blocs.forEach(function (b) {
+      var q = b.dataset.q, r = etat[q] || {};
+      lignes.push(q + ' : ' + (r.r || '(sans réponse)') + (r.c ? ' ; ' + r.c : ''));
+    });
+    return lignes.join('\n');
+  }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { /* navigation privée */ } }
+  function rendre() {
+    blocs.forEach(function (b) {
+      var r = etat[b.dataset.q] || {}, zoneTexte = b.querySelector('textarea');
+      b.querySelectorAll('button[data-r]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.r === r.r)); });
+      if (zoneTexte) { zoneTexte.value = r.c || ''; }
+    });
+    document.getElementById('copie').textContent = texte();
+    garder();
+  }
+  blocs.forEach(function (b) {
+    var q = b.dataset.q, zoneTexte = b.querySelector('textarea');
+    b.addEventListener('click', function (e) {
+      var x = e.target.closest('button[data-r]');
+      if (!x) { return; }
+      etat[q] = etat[q] || {};
+      etat[q].r = etat[q].r === x.dataset.r ? '' : x.dataset.r;
+      rendre();
+    });
+    if (zoneTexte) {
+      zoneTexte.addEventListener('input', function (e) {
+        etat[q] = etat[q] || {}; etat[q].c = e.target.value;
+        document.getElementById('copie').textContent = texte();
+        garder();
+      });
+    }
+  });
+  document.getElementById('copier').addEventListener('click', function () {
+    var t = texte(), bouton = this;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { bouton.textContent = 'Copié'; }, function () {
+      var z = document.createElement('textarea'); z.value = t; document.body.append(z); z.select(); document.execCommand('copy'); z.remove(); bouton.textContent = 'Copié';
+    });
+  });
+  rendre();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

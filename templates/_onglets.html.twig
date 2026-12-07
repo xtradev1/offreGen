@@ -11,10 +11,19 @@
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Offres</a>
   <a href="/clients"{% if actif == 'clients' %} aria-current="page"{% endif %}>
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.7 3 6"/></svg>Clients</a>
-  {# Un compte gratuit au bout de ses offres : le micro mène à la page des formules (lot 13, R7). #}
-  {% set gratuit_onglets = compte_gratuit() %}
-  {% if gratuit_onglets and gratuit_onglets.epuise %}
-  <a class="micro-central" href="/formules" aria-label="Dicter une offre"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b class="pc-seul">Dicter une offre</b></a>
+  {# Le micro au cadenas d'un compte gratuit dont la dictée est fermée (parcours d'achat, SPEC C5 ; maquette, mq-verrou).
+     Offres gratuites faites ou abonnement terminé : il ouvre la fenêtre d'abonnement, bulle « S'abonner pour dicter ».
+     Facture en retard : il mène à la facture. Quota du mois : rien à acheter, il ouvre la feuille qui dit quand la dictée
+     reprend. Un autre compte au plafond (essai, démo) garde son micro : il ne s'abonne pas ici. #}
+  {% set droit_onglets = droit_de_dicter() %}
+  {% set ferme_onglets = droit_onglets and not droit_onglets.ouvert and (compte_gratuit() or abonnement()) ? droit_onglets.motif : null %}
+  {% set cadenas %}<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>{% endset %}
+  {% if ferme_onglets in ['gratuit', 'termine'] %}
+  <a class="micro-central verrou" href="/abonnement/nouveau" data-en-feuille aria-label="{{ texte('ab.micro') }}">{{ cadenas }}<em class="bulle mobile-seul">{{ texte('ab.micro') }}</em><b class="pc-seul">{{ texte('ab.micro') }}</b></a>
+  {% elseif ferme_onglets == 'retard' %}
+  <a class="micro-central verrou" href="/abonnement" aria-label="{{ texte('ab.ruban.retard.bouton') }}">{{ cadenas }}<em class="bulle mobile-seul">{{ texte('ab.ruban.retard.bouton') }}</em><b class="pc-seul">{{ texte('ab.ruban.retard.bouton') }}</b></a>
+  {% elseif ferme_onglets == 'quota' %}
+  <button class="micro-central verrou" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer>{{ cadenas }}<b class="pc-seul">Dicter une offre</b></button>
   {% else %}
   <button class="micro-central" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b class="pc-seul">Dicter une offre</b></button>
   {% endif %}

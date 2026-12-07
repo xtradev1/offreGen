@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OffreGen\Http\Controleur;
 
 use OffreGen\Catalogue\Recherche;
+use OffreGen\Compte\BilanGratuit;
 use OffreGen\Compte\Demos;
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\Portee;
@@ -117,7 +118,24 @@ final class AccueilControleur
             'tris' => self::TRIS,
             'du_mois' => $depot->creeesDepuis($this->debutDuMois()),
             'vos_prix' => $this->vosPrix($requete, $portee, ($artisan['demo'] ?? 0) === 1),
+            'bilan' => $this->bilan($portee),
         ]));
+    }
+
+    /**
+     * La carte en haut de la liste d'un compte gratuit (parcours d'achat, SPEC C2) : ce qu'il a chiffré, dès sa première
+     * offre, tant qu'il n'est pas abonné. Une facture en retard n'a plus rien à vendre : elle a son ruban.
+     *
+     * @return array{offres: int, centimes: int, minutes: int}|null
+     */
+    private function bilan(Portee $portee): ?array
+    {
+        if ($this->c->etatCompteGratuit($portee->artisanId) === null
+            || ($this->c->droitDeDicter()->pour($portee->artisanId)['abonnement']['etat'] ?? null) === 'retard') {
+            return null;
+        }
+        $bilan = BilanGratuit::calculer($this->c->offres($portee), $this->c->reglages($portee), $this->c->enregistrements($portee));
+        return $bilan['offres'] > 0 ? $bilan : null;
     }
 
     /**

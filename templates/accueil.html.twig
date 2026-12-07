@@ -9,8 +9,9 @@
 {% block contenu %}
   {% set m = mots() %}
   <p class="muted ent">{{ entreprise }}{% if demo %} (compte de démonstration){% endif %}</p>
-  {# Un compte gratuit a son ruban (lot 13, R6) : un seul compteur à l'écran. #}
-  {% set essai_compte = compte_gratuit() ? null : essai() %}{% if essai_compte %}<p class="muted ent">{{ demo ? essai_compte.reste|replace({"Compte d'essai": 'Démo'}) : essai_compte.reste }}</p>{% endif %}
+  {# Un compte gratuit a son ruban (lot 13, R6) : un seul compteur à l'écran. Abonné (parcours d'achat), il n'a plus de
+     ruban, et son plafond gratuit ne se compte plus : abonnement() le dit. #}
+  {% set essai_compte = compte_gratuit() or abonnement() ? null : essai() %}{% if essai_compte %}<p class="muted ent">{{ demo ? essai_compte.reste|replace({"Compte d'essai": 'Démo'}) : essai_compte.reste }}</p>{% endif %}
   {# Archivées et supprimées comprises ; un échec n'a pas donné d'offre et ne compte pas. #}
   {# L'aperçu des chiffres (W3) dès qu'une offre est partie ; il mène à « Mes chiffres ». #}
   {% if apercu %}
@@ -21,6 +22,15 @@
     </a>
   {% else %}
     <p class="compteur">{{ du_mois }} offre{% if du_mois > 1 %}s{% endif %} ce mois</p>
+  {% endif %}
+  {# Ce que le compte gratuit a chiffré (parcours d'achat, SPEC C2 ; maquette, carte « mq-valeur ») : dès la première
+     offre, tant qu'il n'est pas abonné (AccueilControleur::bilan). Sans durée de dictée connue, pas de minutes. #}
+  {% if bilan %}
+    <div class="valeur">
+      <b>{{ bilan.offres == 1 ? texte('ab.carte.chiffre.un', {chf: bilan.centimes|chf_rond}) : texte('ab.carte.chiffre', {chf: bilan.centimes|chf_rond, n: bilan.offres}) }}</b>
+      {% if bilan.minutes > 0 %}<span>{{ bilan.minutes == 1 ? texte('ab.carte.minutes.un') : texte('ab.carte.minutes', {m: bilan.minutes}) }}</span>{% endif %}
+      <a class="btn primary" href="/abonnement/nouveau" data-en-feuille>{{ texte('ab.carte.bouton') }}</a>
+    </div>
   {% endif %}
 
   {# « Vos prix » : les produits d'exemple d'un essai attendent leur prix (chantier des métiers, 2026-11-19). #}

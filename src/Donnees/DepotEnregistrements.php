@@ -103,10 +103,6 @@ final class DepotEnregistrements
         ) > 0;
     }
 
-    /**
-     * Les imports du compte qui comptent dans son plafond : tous, sauf ceux en échec (Xavier, 2026-11-30 : « Toute offre
-     * qui n'est pas allée jusqu'au bout de la démarche, on la rend »). Un échec relancé redevient reçu et compte à nouveau.
-     */
     /** L'écran d'attente vient d'interroger le serveur : l'artisan suit son offre, le courriel « offre prête » est inutile. */
     public function noterSuivi(string $uuid, \DateTimeImmutable $quand): void
     {
@@ -116,10 +112,50 @@ final class DepotEnregistrements
         );
     }
 
-    public function recus(): int
+    /**
+     * Les imports du compte qui comptent dans son plafond : tous, sauf ceux en échec (Xavier, 2026-11-30 : « Toute offre
+     * qui n'est pas allée jusqu'au bout de la démarche, on la rend »). Un échec relancé redevient reçu et compte à nouveau.
+     * Bornés par $depuis et $avant quand ils sont donnés : le quota d'un mois d'abonnement (parcours d'achat, SPEC A5)
+     * se compte ainsi, sur la fenêtre du mois.
+     */
+    public function recus(?\DateTimeImmutable $depuis = null, ?\DateTimeImmutable $avant = null): int
     {
         return (int) $this->base->valeur(
-            'SELECT COUNT(*) FROM enregistrement WHERE artisan_id = :a AND statut <> :echec',
+            'SELECT COUNT(*) FROM enregistrement WHERE artisan_id = :a AND statut <> :echec AND recu_le >= :d AND recu_le < :f',
+            ['a' => $this->portee->artisanId, 'echec' => Statut::ECHEC,
+             'd' => $depuis === null ? '1000-01-01 00:00:00' : Dates::versBase($depuis),
+             'f' => $avant === null ? '9999-12-31 23:59:59' : Dates::versBase($avant)],
+        );
+    }
+
+    /**
+     * Le rang d'une dictée parmi celles qui comptent dans le plafond (recus() : 3 pour la troisième), sa durée et le temps
+     * de sa préparation. Null pour un échec ou une dictée d'un autre compte.
+     *
+     * @return array{rang: int, duree_ms: int|null, recu_le: string, pret_le: string|null}|null
+     */
+    public function rangDe(int $id): ?array
+    {
+        $e = $this->base->un(
+            'SELECT id, duree_ms, recu_le, pret_le FROM enregistrement WHERE id = :id AND artisan_id = :a AND statut <> :echec',
+            ['id' => $id, 'a' => $this->portee->artisanId, 'echec' => Statut::ECHEC],
+        );
+        if ($e === null) {
+            return null;
+        }
+        $rang = (int) $this->base->valeur(
+            'SELECT COUNT(*) FROM enregistrement WHERE artisan_id = :a AND statut <> :echec AND (recu_le < :r1 OR (recu_le = :r2 AND id <= :id))',
+            ['a' => $this->portee->artisanId, 'echec' => Statut::ECHEC, 'r1' => $e['recu_le'], 'r2' => $e['recu_le'], 'id' => $id],
+        );
+        /** @var array{duree_ms: int|null, recu_le: string, pret_le: string|null} $e */
+        return ['rang' => $rang, 'duree_ms' => $e['duree_ms'], 'recu_le' => $e['recu_le'], 'pret_le' => $e['pret_le']];
+    }
+
+    /** La durée des dictées reçues du compte, en millisecondes. Un échec ne compte pas, comme dans recus(). */
+    public function dureeTotaleMs(): int
+    {
+        return (int) $this->base->valeur(
+            'SELECT COALESCE(SUM(duree_ms), 0) FROM enregistrement WHERE artisan_id = :a AND statut <> :echec',
             ['a' => $this->portee->artisanId, 'echec' => Statut::ECHEC],
         );
     }
