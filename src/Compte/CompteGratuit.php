@@ -55,7 +55,8 @@ final class CompteGratuit
 
     /**
      * Le client crée son compte par le lien du code QR ou du message. Une transaction : le lien est consommé, le compte
-     * préparé prend le courriel, quitte la démo et reçoit ses offres ; rien de tout cela si le courriel est déjà pris.
+     * préparé prend le courriel, quitte la démo, reçoit ses offres et note la version des conditions générales que
+     * l'écran vient de faire accepter ; rien de tout cela si le courriel est déjà pris.
      *
      * @param string|null $hache le mot de passe choisi sur l'écran du lien, déjà haché (lien de la page de vente) ;
      *                           null : le client le crée par le lien du courriel de bienvenue
@@ -71,7 +72,7 @@ final class CompteGratuit
             }
             $ouverte = $this->liens->ouvrirDemo($jeton);
             // Faux : la démo n'est plus préparée (créée entre-temps par un autre appareil, ou démo d'entraînement).
-            if ($ouverte === null || !$this->equipe->devenirCompteGratuit($ouverte['artisan'], $courriel, self::OFFRES, self::OFFRES_MAX, $maintenant)) {
+            if ($ouverte === null || !$this->equipe->devenirCompteGratuit($ouverte['artisan'], $courriel, self::OFFRES, self::OFFRES_MAX, ConditionsGenerales::VERSION, $maintenant)) {
                 return null;
             }
             // Les offres d'exemple servaient au commercial ; le client y verrait deux faux clients parmi les siens (lot 13 b,

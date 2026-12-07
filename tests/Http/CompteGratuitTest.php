@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OffreGen\Tests\Http;
 
 use OffreGen\Compte\CompteGratuit;
+use OffreGen\Compte\ConditionsGenerales;
 use OffreGen\Compte\Demos;
 use OffreGen\Tests\Outils\BaseDeTest;
 use OffreGen\Tests\Outils\Dossiers;
@@ -324,6 +325,25 @@ final class CompteGratuitTest extends TestCase
         $fiche = self::lisible((string) $this->navigateur()->get("/admin/artisans/$id")->getContent());
         self::assertStringContainsString('Compte gratuit · info@peinture-morand.ch', $fiche);
         self::assertStringContainsString('Compte gratuit créé', $fiche);
+    }
+
+    // L'écran fait accepter les conditions : le compte en garde la version et le moment (Xavier, 2026-12-04).
+
+    public function testLaCreationGardeLaVersionDesConditionsAcceptees(): void
+    {
+        [$id, $lien] = $this->preparer($this->navigateur());
+        $acceptation = static fn (int $compte): array => array_values(BaseDeTest::ligne("SELECT conditions_version, conditions_acceptees_le FROM artisan WHERE id = $compte"));
+        // Préparé par Nina, le compte n'a rien accepté : le client n'a pas encore vu l'écran.
+        self::assertSame([null, null], $acceptation($id));
+        $client = $this->navigateur(null, '198.51.100.20');
+        self::assertStringContainsString('vous acceptez les <a href="/conditions">conditions générales</a>', self::lisible((string) $client->get($lien)->getContent()));
+        // Un courriel refusé ne vaut pas acceptation.
+        self::assertSame(422, $client->post($lien, ['courriel' => 'pas une adresse'])->getStatusCode());
+        self::assertSame([null, null], $acceptation($id));
+        self::assertSame(303, $client->post($lien, ['courriel' => 'info@peinture-morand.ch'])->getStatusCode());
+        self::assertSame([ConditionsGenerales::VERSION, '2026-11-07 10:00:00'], $acceptation($id));
+        // Un compte qui n'est pas passé par cet écran n'a rien accepté.
+        self::assertSame([null, null], $acceptation($this->jeu->b));
     }
 
     public function testLeCourrielTapeParLeCommercialSuffitSaufSIlEstDejaPris(): void

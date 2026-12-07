@@ -211,17 +211,18 @@ final class DepotEquipe
      * Le compte préparé devient le compte gratuit du client (lot 13, R4), en une requête : son courriel, plus de date de
      * fin de démo, ses offres (plus celles que l'équipe lui a déjà offertes), et la marque « aucun mot de passe choisi »
      * que lève le premier mot de passe (DepotArtisans::remplacerMotDePasse). Celui qui l'a préparé et amené reste noté.
+     * L'écran de la création fait accepter les conditions générales : leur version et ce moment se notent avec.
      *
      * @return bool faux si le compte n'est plus une démo préparée (déjà créé, ou démo d'entraînement)
      */
     /** Le compte naît sans TVA définie (lot 15, R24) : l'artisan la choisit avant le premier envoi (R25). */
-    public function devenirCompteGratuit(int $id, string $courriel, int $offres, int $plafond, \DateTimeImmutable $quand): bool
+    public function devenirCompteGratuit(int $id, string $courriel, int $offres, int $plafond, string $conditions, \DateTimeImmutable $quand): bool
     {
         return $this->base->ecrire(
             'UPDATE artisan SET courriel = :c, demo = 0, demo_fin = NULL, plafond_jour = NULL, essai_fin = NULL, offres_max = LEAST(:plafond, :n + offres_offertes),
-                    acces_en_attente = 1, compte_gratuit_le = :q, tva_pour_dix_mille = NULL
+                    acces_en_attente = 1, compte_gratuit_le = :q, tva_pour_dix_mille = NULL, conditions_version = :cg, conditions_acceptees_le = :q2
              WHERE id = :id AND demo = 1 AND entrainement = 0 AND administrateur = 0 AND role IS NULL',
-            ['c' => DepotArtisans::normaliser($courriel), 'n' => $offres, 'plafond' => $plafond, 'q' => Dates::versBase($quand), 'id' => $id],
+            ['c' => DepotArtisans::normaliser($courriel), 'n' => $offres, 'plafond' => $plafond, 'q' => Dates::versBase($quand), 'cg' => $conditions, 'q2' => Dates::versBase($quand), 'id' => $id],
         ) === 1;
     }
 
