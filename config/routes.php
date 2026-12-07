@@ -121,7 +121,7 @@ return static function (Conteneur $c): array {
                 : $c->twig()->render('juridique/en_cours.html.twig', ['page' => $chemin, 'titre' => $titre])), Route::PUBLIC),
             ['mentions_legales', 'protection_donnees', 'conditions'],
             ['/mentions-legales', '/protection-des-donnees', '/conditions'],
-            ['Mentions légales', 'Protection des données', "Conditions d'utilisation"]),
+            ['Mentions légales', 'Protection des données', 'Conditions générales']),
         // « Plus » (décision D2, 2026-11-15) : catalogue, réglages, import, et le compte avec sa déconnexion. Lecture seule.
         new Route('plus', '/plus', ['GET'], static fn (Request $r): Response => new Response($c->twig()->render('plus.html.twig', [
             'courriel' => $c->artisans()->parId($r->attributes->getInt('_artisan'))['courriel'] ?? '',

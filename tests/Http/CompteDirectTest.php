@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Tests\Http;
 
+use OffreGen\Compte\ConditionsGenerales;
 use OffreGen\Compte\EssaisSite;
 use OffreGen\Donnees\DepotEssaisSite;
 use OffreGen\Donnees\PorteeEquipe;
@@ -129,6 +130,10 @@ final class CompteDirectTest extends TestCase
         $compte = self::texte($ailleurs->get($lien));
         self::assertStringContainsString("Des lignes et des prix d'exemple pour votre métier, peintre, y sont déjà. Vous avez 5 offres gratuites à dicter", $compte);
         self::assertStringContainsString('value="luc.morel@exemple.ch" required readonly', $compte);
+        // C'est l'écran qui fait accepter les conditions générales : le compte préparé n'a encore rien accepté.
+        self::assertStringContainsString('vous acceptez les <a href="/conditions">conditions générales</a>', $compte);
+        $acceptation = static fn (): array => array_values(BaseDeTest::ligne("SELECT conditions_version, conditions_acceptees_le FROM artisan WHERE id = $id"));
+        self::assertSame([null, null], $acceptation());
         $creation = $ailleurs->post($lien, ['courriel' => 'tiers@exemple.ch', 'mot_de_passe' => 'un-mot-de-passe-long']);
         self::assertSame(303, $creation->getStatusCode(), (string) $creation->getContent());
         self::assertSame('/', $creation->headers->get('Location'));
@@ -136,6 +141,8 @@ final class CompteDirectTest extends TestCase
         $cree = BaseDeTest::ligne("SELECT id, demo, demo_fin, offres_max, acces_en_attente, metier, compte_gratuit_le FROM artisan WHERE courriel = 'luc.morel@exemple.ch'");
         self::assertSame([$id, 0, null, 5, 0, 'peintre'], [$cree['id'], $cree['demo'], $cree['demo_fin'], $cree['offres_max'], $cree['acces_en_attente'], $cree['metier']]);
         self::assertNotNull($cree['compte_gratuit_le']);
+        // La version acceptée et le moment sont gardés, comme pour le compte ouvert par le lien d'un commercial.
+        self::assertSame([ConditionsGenerales::VERSION, '2026-12-05 09:00:00'], $acceptation());
         self::assertSame(0, BaseDeTest::compter('artisan', "courriel = 'tiers@exemple.ch'"), 'Le champ du formulaire ne compte pas : l\'adresse est celle qui a reçu le lien.');
         self::assertNotNull(BaseDeTest::ligne('SELECT compte_le FROM essai_site')['compte_le']);
         self::assertSame(5, $ailleurs->c->plafondEssai($id)?->restantes);
