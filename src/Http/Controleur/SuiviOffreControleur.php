@@ -6,10 +6,13 @@ namespace OffreGen\Http\Controleur;
 
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\DepotSuiviOffres;
+use OffreGen\Donnees\DepotVersions;
 use OffreGen\Donnees\Portee;
+use OffreGen\Http\VersionsOffre;
 use OffreGen\Http\Conflit;
 use OffreGen\Http\Conteneur;
 use OffreGen\Http\Flash;
+use OffreGen\Http\Formats;
 use OffreGen\Http\PageIntrouvable;
 use OffreGen\Http\Parametres;
 use OffreGen\Http\Route;
@@ -31,7 +34,7 @@ final class SuiviOffreControleur
     public const VERROU = "Offre acceptée, verrouillée\u{00A0}: remettez-la en attente pour la modifier.";
 
     /** Ce qu'un artisan peut faire d'une offre acceptée : la lire, l'envoyer, la facturer, la ranger, la suivre. */
-    private const PERMISES = ['offre', 'offre_document', 'offre_pdf', 'offre_apercu', 'offre_envoyee', 'offre_facturer', 'offre_facturer_apercu',
+    private const PERMISES = ['offre', 'offre_document', 'offre_pdf', 'offre_apercu', 'offre_envoyee', 'offre_sortir', 'offre_facturer', 'offre_facturer_apercu',
         'offre_facturer_creer', 'offre_archiver', 'offre_supprimer', 'offre_restaurer'];
 
     /** Les gestes que « Annuler » ou « Pas envoyée » défont, par leur adresse /offres/{id}/annuler/{genre}. */
@@ -83,9 +86,13 @@ final class SuiviOffreControleur
     {
         $reglages = $c->reglages($portee)->lire();
         $maintenant = \DateTimeImmutable::createFromInterface($c->horloge()->now());
+        // Les offres dont Dicta garde un PDF : leur contenu dit si elles ont changé depuis (chantier 2026-12-05_audit-ux).
+        $sorties = array_values(array_filter($offres, static fn (array $o): bool => $o['envoyee_empreinte'] !== null && $o['envoyee_le'] !== null));
+        $lignes = $sorties === [] ? [] : $c->offres($portee)->lignesDe(array_column($sorties, 'id'));
         $etats = [];
         foreach ($offres as $o) {
-            $etats[$o['id']] = SuiviOffre::etat($o, $aRelire[$o['id']] ?? 0, $reglages->pourOffre($o['conditions'])->validiteJours, $maintenant);
+            $differe = isset($lignes[$o['id']]) ? VersionsOffre::differeDeLEnvoyee($c, $portee, $o, $lignes[$o['id']], $reglages) : null;
+            $etats[$o['id']] = SuiviOffre::etat($o, $aRelire[$o['id']] ?? 0, $reglages->pourOffre($o['conditions'])->validiteJours, $maintenant, $differe);
         }
         return $etats;
     }
@@ -101,13 +108,30 @@ final class SuiviOffreControleur
      * Ce que le panneau « Suivi » montre en plus de l'offre : l'historique, « Je ne l'ai pas envoyée » tant que l'envoi
      * est le dernier geste, et si « Renvoyer l'offre » doit passer par le PDF (données de l'entreprise manquantes, R25).
      *
-     * @return array{historique: list<array{texte: string, date: string}>, pas_envoyee: bool, envoi_bloque: bool}
+     * Et ce que Dicta garde de ses PDF sortis (chantier 2026-12-05_audit-ux) : la version que le client a en main, et le
+     * PDF téléchargé qui attend d'être noté envoyé.
+     *
+     * @return array{historique: list<array{texte: string, date: string}>, pas_envoyee: bool, envoi_bloque: bool, version_envoyee: array{date: string, total: int, rang: int}|null, a_marquer: string|null, versions: list<array{rang: int, reference: string|null, nom: string, etat: string, total: int|null, ecart: int|null, compare: bool, pdf: string|null}>}
      */
     public static function panneau(Conteneur $c, Portee $portee, int $offreId): array
     {
         $suivi = $c->suiviOffres($portee);
+        $versions = $c->versions($portee);
+        $envoyee = $versions->derniereEnvoyee($offreId);
+        $derniere = $versions->derniere($offreId);
+        $offre = $c->offres($portee)->parId($offreId);
+        // Téléchargé, pas noté envoyé, et inchangé depuis : il reste à le marquer.
+        $lignes = $c->offres($portee)->lignes($offreId);
+        $differe = $offre === null ? null : VersionsOffre::differe($c, $portee, $offre, $lignes);
+        $aMarquer = $derniere !== null && $derniere['envoyee_le'] === null && $derniere['sortie'] !== DepotVersions::ACCEPTATION && $offre !== null && $offre['acceptee_le'] === null
+            && $differe === false;
         return [
-            'historique' => array_map(self::ligneHistorique(...), $suivi->historique($offreId)),
+            'versions' => $offre === null ? [] : VersionControleur::liste($c, $portee, $offre, $lignes, $differe),
+            'version_envoyee' => $envoyee === null || $envoyee['envoyee_le'] === null ? null
+                : ['date' => SuiviOffre::date($envoyee['envoyee_le']), 'total' => $envoyee['total_ttc'], 'rang' => $envoyee['rang']],
+            'a_marquer' => $aMarquer ? SuiviOffre::date($derniere['sortie_le']) : null,
+            // Sous « Options avancées », l'historique n'a plus à tenir en cinq lignes.
+            'historique' => array_map(self::ligneHistorique(...), $suivi->historique($offreId, 30)),
             'pas_envoyee' => $suivi->dernierGesteEst($offreId, DepotSuiviOffres::ENVOI),
             'envoi_bloque' => OffreControleur::envoiBloquePour($c, $portee),
         ];
@@ -129,6 +153,9 @@ final class SuiviOffreControleur
         return new Response($this->c->twig()->render('suivi/relancer.html.twig', [
             'offre' => $offre,
             'message' => SuiviOffre::message($genre, $offre, $r->contactNom !== '' ? $r->contactNom : $r->entreprise),
+            // La relance joint ce que le client a reçu : la dernière version envoyée, jamais des modifications en cours.
+            'pdf' => ($envoyee = $this->c->versions($portee)->derniereEnvoyee($offre['id'])) === null
+                ? '/offres/' . $offre['id'] . '/pdf' : '/offres/' . $offre['id'] . '/versions/' . $envoyee['rang'] . '/pdf',
             'telephone' => $this->telephone($portee, $offre),
         ]));
     }
@@ -223,7 +250,7 @@ final class SuiviOffreControleur
         $quand = $this->maintenant();
         $reponse = $requete->request->getString('reponse');
         $fait = match ($reponse) {
-            'acceptee' => $suivi->accepter($offre['id'], $quand),
+            'acceptee' => VersionsOffre::accepter($this->c, $this->portee($requete), $offre, $quand),
             'refusee' => $suivi->refuser($offre['id'], $requete->request->getString('motif') ?: null, $quand),
             'classee' => $suivi->classer($offre['id'], $quand),
             'attente' => $suivi->remettreEnAttente($offre['id'], $quand),
@@ -252,11 +279,17 @@ final class SuiviOffreControleur
     {
         $offre = $this->offre($requete, $parametres);
         $genre = self::ANNULABLES[$parametres['genre'] ?? ''] ?? throw new PageIntrouvable();
+        // La version que l'envoi à retirer avait envoyée, lue avant qu'il ne soit défait.
+        $version = $genre === DepotSuiviOffres::ENVOI ? $this->suiviDe($requete)->versionDuDernierEnvoi($offre['id']) : null;
         if (!$this->suiviDe($requete)->annuler($offre['id'], $genre, $this->maintenant())) {
             throw new Conflit("Trop tard pour annuler\u{00A0}: un autre geste a suivi.");
         }
         Flash::dire($requete, 'info', $genre === DepotSuiviOffres::ENVOI ? 'Envoi retiré.' : 'Annulé.');
         $offre = $this->offre($requete, $parametres);
+        if ($version !== null) {
+            // Le PDF est sorti : sa version reste, son envoi revient à ce qu'il était avant.
+            $this->c->versions($this->portee($requete))->remettreEnvoi($offre['id'], $version['rang'], $version['avant']);
+        }
         // Depuis le panneau « Suivi » (retour=suivi), on y reste ; « Pas envoyée » du message mène à l'offre.
         return $offre['envoyee_le'] === null && $requete->request->getString('retour') !== 'suivi'
             ? new RedirectResponse('/offres/' . $offre['id'], 303) : $this->versSuivi($offre);
@@ -328,7 +361,8 @@ final class SuiviOffreControleur
             DepotSuiviOffres::RELANCE_TELEPHONE => 'Relancée par téléphone',
             DepotSuiviOffres::APPEL_SANS_REPONSE => 'Appel sans réponse',
             DepotSuiviOffres::RAPPEL_REPORTE => 'Rappel reporté',
-            DepotSuiviOffres::ACCEPTEE => 'Acceptée',
+            DepotSuiviOffres::ACCEPTEE => 'Acceptée' . (is_array($e['detail']['version'] ?? null)
+                ? ', réf. ' . $e['detail']['version']['reference'] . ', ' . Formats::chf((int) $e['detail']['version']['total']) : ''),
             DepotSuiviOffres::REFUSEE => 'Refusée' . ($motif === null ? '' : ', ' . mb_strtolower($motif)),
             DepotSuiviOffres::CLASSEE => 'Classée sans réponse',
             DepotSuiviOffres::CLASSEE_SEULE => 'Classée sans réponse, 14 jours après la fin de validité',

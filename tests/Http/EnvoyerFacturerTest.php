@@ -59,7 +59,7 @@ final class EnvoyerFacturerTest extends TestCase
     public function testEnvoyerPartageLePdfEtNoteLEnvoi(): void
     {
         $apercu = $this->page($this->offre . '/apercu');
-        self::assertMatchesRegularExpression("#<a class=\"btn primary grand\" href=\"{$this->offre}/pdf\" download=\"Offre-\d+\.pdf\" data-partager data-titre=\"[^\"]+\">.*Envoyer</a>#s", $apercu);
+        self::assertMatchesRegularExpression("#<a class=\"btn primary grand\" href=\"{$this->offre}/pdf\" download=\"Offre-\d+\.pdf\" data-partager data-titre=\"[^\"]+\">.*<span data-libelle-partage>Partager le PDF</span></a>#s", $apercu);
         self::assertMatchesRegularExpression("#<form method=\"post\" action=\"{$this->offre}/envoyee\" data-apres-partage>#", $apercu);
 
         self::assertNull(BaseDeTest::ligne("SELECT envoyee_le FROM offre WHERE id = {$this->jeu->offre['a']}")['envoyee_le']);

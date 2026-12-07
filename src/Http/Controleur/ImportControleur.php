@@ -153,6 +153,7 @@ final class ImportControleur
 
         $this->c->programmerTraitement($uuid);
         $this->noterReception($requete, $id);
+        self::avertirAuPlafond($this->c, $portee->artisanId);
         return new RedirectResponse('/enregistrements/' . $uuid, 303);
     }
 
@@ -186,7 +187,8 @@ final class ImportControleur
 
     /**
      * Ce qui empêche le compte de dicter, avant tout fichier : démo finie (chantier onboarding, lot 2 : 410, le message
-     * que la feuille de dictée affiche), plafond du jour d'une démo, essai épuisé.
+     * que la feuille de dictée affiche), plafond du jour d'une démo, puis le droit de dicter (essai épuisé, compte
+     * gratuit sans abonnement actif, quota du mois).
      *
      * @return array{string, int}|null le message et le code HTTP
      */
@@ -200,11 +202,33 @@ final class ImportControleur
             && $this->c->enregistrements($portee)->recusDepuis($this->debutDuJour()) >= $artisan['plafond_jour']) {
             return ["Ce compte de démonstration a atteint ses {$artisan['plafond_jour']} imports du jour. Réessayez demain.", 429];
         }
-        $essai = $this->c->plafondEssai($portee->artisanId);
-        if ($essai !== null && $essai->epuise()) {
-            return [$essai->refus(), 429];
+        // Plafond gratuit, abonnement en retard ou terminé, quota du mois (parcours d'achat, Compte\DroitDeDicter).
+        $droit = $this->c->droitDeDicter()->pour($portee->artisanId);
+        return $droit['ouvert'] ? null : [(string) $droit['refus'], 429];
+    }
+
+    /**
+     * La dictée qui épuise les offres d'un compte gratuit non abonné, reçue ou relancée après un échec
+     * (RangementControleur::reessayer, revue du 6 décembre, correction 11) : un avis part à Xavier, une seule fois, après
+     * la réponse (parcours d'achat, SPEC E2). Jamais bloquant pour la dictée, déjà rangée.
+     */
+    public static function avertirAuPlafond(Conteneur $c, int $artisanId): void
+    {
+        // La dictée vient de compter : le droit lu avant elle ne vaut plus.
+        $c->droitDeDicter()->oublier();
+        try {
+            $compte = $c->avisPlafond()->noter($artisanId);
+        } catch (\Throwable $e) {
+            $c->journal()->warning('offreGen, avis du plafond gratuit : ' . $e::class);
+            return;
         }
-        return null;
+        if ($compte === null) {
+            return;
+        }
+        $metier = AdminControleur::metier($compte);
+        $courriels = $c->courrielsAbonnement();
+        $offres = (int) $compte['offres_max'];
+        $c->apresReponse()->ajouter(static fn () => $courriels->avertirPlafond($compte['id'], $compte['entreprise'], $compte['courriel'], $metier, $offres));
     }
 
     /**

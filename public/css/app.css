@@ -7,6 +7,7 @@
   --ink: #23272D; --muted: #454B55; --line: #DDD8CC; --surface: #FFFFFF; --bg: #F4F1EA; --chip: #EBE7DE; --bord: #7C838C;
   --accent: #23272D; --accent-soft: #E9E5DC; --on-accent: #FFFFFF;
   --ok: #13553A; --ok-soft: #E1EFE6; --on-ok: #FFFFFF; --warn: #5A4300; --warn-soft: #FFF0B3; --bad: #8C1D18; --bad-soft: #FBE7E4; --on-bad: #FFFFFF;
+  --info: #1D4F7C; --info-soft: #E2EDF8;
   --marque: #C4552D; --on-marque: #FFFFFF; --focus: #C4552D; --bande: #23272D; --on-bande: #FFFFFF; --bande-doux: #B9BDC3;
   --titre: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light dark;
@@ -16,6 +17,7 @@
     --ink: #ECEAE6; --muted: #B4B9C0; --line: #33373D; --surface: #1E2125; --bg: #15171A; --chip: #26292E; --bord: #868C94;
     --accent: #ECEAE6; --accent-soft: #2D3138; --on-accent: #15171A;
     --ok: #7DD3A8; --ok-soft: #183126; --on-ok: #15171A; --warn: #F0B860; --warn-soft: #3A2A10; --bad: #FF9A91; --bad-soft: #3B1613; --on-bad: #15171A;
+    --info: #9CC8F2; --info-soft: #172A3D;
     --bande: #0F1113; --bande-doux: #AAAFB6;
   }
 }

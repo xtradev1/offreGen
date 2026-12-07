@@ -119,8 +119,8 @@ final class AnimationDemoTest extends TestCase
             'cg.a.texte' => 'templates/compte_gratuit_creer.html.twig',
             'cg.a.champ' => 'templates/compte_gratuit_creer.html.twig',
             'cg.a.bouton' => 'templates/compte_gratuit_creer.html.twig',
-            'cg.c.reste' => 'templates/_ruban_demo.html.twig',
-            'cg.c.bouton' => 'templates/_ruban_demo.html.twig',
+            'ab.ruban.reste' => 'templates/_ruban_demo.html.twig',
+            'ab.ruban.abonner' => 'templates/_ruban_demo.html.twig',
         ] as $id => $ecran) {
             yield $id => [$id, self::RACINE . '/' . $ecran];
         }
@@ -137,7 +137,7 @@ final class AnimationDemoTest extends TestCase
     {
         $page = $this->ecran();
         $textes = new Textes(self::RACINE . '/config/textes-onboarding.json');
-        foreach ([$textes->texte('cg.e.titre'), $textes->texte('cg.f.texte'), $textes->texte('cg.c.reste', ['n' => 5]), $textes->texte('cg.a.bouton')] as $attendu) {
+        foreach ([$textes->texte('cg.e.titre'), $textes->texte('cg.f.texte'), $textes->texte('ab.ruban.reste', ['n' => 5]), $textes->texte('cg.a.bouton')] as $attendu) {
             self::assertStringContainsString($attendu, $page);
         }
         self::assertStringNotContainsString('première offre faite', $page);

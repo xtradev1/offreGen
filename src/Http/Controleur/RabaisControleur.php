@@ -71,7 +71,7 @@ final class RabaisControleur
         // montrerait un pourcentage qui ne correspond plus au montant ; une offre qui passerait sous les acomptes déjà
         // émis ne se facturerait plus (finale négative). Les deux se refusent ici.
         $portee = $this->portee($requete);
-        $r = $this->c->reglages($portee)->lire();
+        $r = $this->c->reglages($portee)->lire()->figesPour($offre);
         $lignes = $this->c->offres($portee)->lignes($offre['id']);
         $sousTotal = Totaux::calculer($lignes, $r->tvaPourDixMille, $r->arrondiCinqCentimes)['sous_total'];
         $demande = array_sum(array_map(static fn (Rabais $x): int => $x->sur($sousTotal), $liste));
@@ -129,7 +129,7 @@ final class RabaisControleur
     private function formulaire(Request $requete, array $offre, ?int $rang, array $champs, array $erreurs, int $code): Response
     {
         $portee = $this->portee($requete);
-        $r = $this->c->reglages($portee)->lire();
+        $r = $this->c->reglages($portee)->lire()->figesPour($offre);
         $sousTotal = Totaux::calculer($this->c->offres($portee)->lignes($offre['id']), $r->tvaPourDixMille, $r->arrondiCinqCentimes)['sous_total'];
         return new Response($this->c->twig()->render('rabais.html.twig', ['offre' => $offre, 'rang' => $rang, 'champs' => $champs,
             'erreurs' => $erreurs, 'sous_total' => $sousTotal, 'deja' => $this->c->factures($portee)->dejaFacture($offre['id']),

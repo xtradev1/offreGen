@@ -29,8 +29,11 @@ final class SuiviOffre
 
     private const ZURICH = 'Europe/Zurich';
 
-    /** @param Suivi $offre */
-    public static function etat(array $offre, int $aRelire, int $validiteJours, \DateTimeImmutable $maintenant): EtatSuivi
+    /**
+     * @param Suivi $offre
+     * @param bool|null $differe l'offre diffère de son dernier PDF sorti ; null si Dicta n'a gardé aucun PDF d'elle
+     */
+    public static function etat(array $offre, int $aRelire, int $validiteJours, \DateTimeImmutable $maintenant, ?bool $differe = null): EtatSuivi
     {
         $aujourdhui = self::jourDe($maintenant);
         if ($offre['acceptee_le'] !== null) {
@@ -58,8 +61,10 @@ final class SuiviOffre
             return new EtatSuivi('classee', 'Classée', 'Classée sans réponse le ' . self::jourEnTexte($classement) . '.', classement: $classement->format('Y-m-d'));
         }
         $range = 'Sans réponse, elle sera classée le ' . self::jourEnTexte($classement) . '.';
-        if ($offre['modifiee_le'] !== null && $offre['modifiee_le'] > $offre['envoyee_le']) {
-            return new EtatSuivi('a_renvoyer', 'À renvoyer', 'Modifiée depuis l\'envoi du ' . self::date($offre['envoyee_le']) . "\u{00A0}: renvoyez-la à votre client.", EtatSuivi::JAUNE, classement: $classement->format('Y-m-d'));
+        // Changée depuis son dernier PDF sorti (chantier 2026-12-05_audit-ux) : le contenu le dit quand Dicta a gardé ce
+        // PDF ($differe) ; pour une offre envoyée avant, la date de modification reste la seule mesure.
+        if ($differe ?? ($offre['modifiee_le'] !== null && $offre['modifiee_le'] > $offre['envoyee_le'])) {
+            return new EtatSuivi('a_renvoyer', 'Modifications à envoyer', 'Votre client a l\'offre du ' . self::date($offre['envoyee_le']) . "\u{00A0}: vos modifications ne lui sont pas encore parvenues.", EtatSuivi::JAUNE, classement: $classement->format('Y-m-d'));
         }
         $relances = $offre['relances_depuis_envoi'];
         $depart = $relances > 0 && $offre['derniere_relance_le'] !== null ? $offre['derniere_relance_le'] : $offre['envoyee_le'];

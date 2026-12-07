@@ -199,7 +199,8 @@ final class CompteGratuitTest extends TestCase
         $b = $this->navigateur('b@exemple.ch');
         $page = self::lisible((string) $b->get("/offres/$offre")->getContent());
         self::assertStringContainsString("Votre offre reste dans votre compte : vous pouvez la corriger et l'envoyer.", $page);
-        self::assertStringContainsString('<b>Compte gratuit</b> · 1 offre utilisée', $page);
+        // Le ruban du parcours d'achat : son singulier (texte non relu, signalé au rapport du lot 5).
+        self::assertStringContainsString('<b>Votre offre gratuite est faite</b>', $page);
         $formules = self::lisible((string) $b->get('/formules')->getContent());
         self::assertStringContainsString('Vous avez utilisé votre offre gratuite', $formules);
         self::assertStringContainsString("Elle reste dans votre compte : vous pouvez la corriger et l'envoyer. Pour dicter la suivante, choisissez votre formule.", $formules);
@@ -518,19 +519,19 @@ final class CompteGratuitTest extends TestCase
     public function testLeRubanCompteLesOffresRestantes(): void
     {
         [$client, $id] = $this->creer();
+        // Le ruban du parcours d'achat (lot 5) : les offres restantes et « S'abonner » ; le détail est dans ParcoursAchatTest.
         foreach (['/', '/catalogue', '/clients'] as $ecran) {
-            $page = (string) $client->get($ecran)->getContent();
-            self::assertStringContainsString('<b>Compte gratuit</b> · 5 offres restantes', $page, $ecran);
-            self::assertStringContainsString('href="/formules"', $page, $ecran);
-            self::assertStringContainsString('Voir les formules', $page, $ecran);
+            $page = self::lisible((string) $client->get($ecran)->getContent());
+            self::assertStringContainsString('<b>Plus que 5 offres gratuites</b>', $page, $ecran);
+            self::assertStringContainsString('href="/abonnement/nouveau" data-en-feuille>S\'abonner</a>', $page, $ecran);
             self::assertStringNotContainsString('href="/passer-a-l-essai"', $page, $ecran);
         }
         // Un seul compteur : la ligne « Compte d'essai » des offres ne double pas le ruban.
         self::assertStringNotContainsString("Compte d'essai", self::lisible((string) $client->get('/')->getContent()));
         $this->dicter($id, 4);
-        self::assertStringContainsString('<b>Compte gratuit</b> · 1 offre restante', (string) $client->get('/')->getContent());
+        self::assertStringContainsString('<b>Dernière offre gratuite</b>', (string) $client->get('/')->getContent());
         $this->dicter($id, 1);
-        self::assertStringContainsString('<b>Compte gratuit</b> · 5 offres utilisées', (string) $client->get('/')->getContent());
+        self::assertStringContainsString('<b>Vos 5 offres gratuites sont faites</b>', (string) $client->get('/')->getContent());
     }
 
     public function testLeRubanVautPourTouteCompteAPlafondSansMoisGratuitHorsEquipe(): void
@@ -538,17 +539,17 @@ final class CompteGratuitTest extends TestCase
         // Un compte ouvert par l'administration, à 3 offres : un compte gratuit.
         BaseDeTest::pdo()->exec("UPDATE artisan SET offres_max = 3 WHERE id = {$this->jeu->b}");
         $b = $this->navigateur('b@exemple.ch', '198.51.100.40');
-        self::assertStringContainsString('<b>Compte gratuit</b> · 2 offres restantes', (string) $b->get('/catalogue')->getContent());
+        self::assertStringContainsString('<b>Plus que 2 offres gratuites</b>', (string) $b->get('/catalogue')->getContent());
         // Un mois gratuit garde son ruban ; un compte sans plafond n'en a pas.
         BaseDeTest::pdo()->exec("UPDATE artisan SET essai_fin = '2026-12-07 22:59:59' WHERE id = {$this->jeu->b}");
         $page = (string) $b->get('/catalogue')->getContent();
-        self::assertStringNotContainsString('Compte gratuit', $page);
+        self::assertStringNotContainsString('ruban-gratuit', $page);
         self::assertStringContainsString('<b>Mois gratuit</b>', $page);
         BaseDeTest::pdo()->exec("UPDATE artisan SET essai_fin = NULL, offres_max = NULL WHERE id = {$this->jeu->b}");
-        self::assertStringNotContainsString('Compte gratuit', (string) $b->get('/catalogue')->getContent());
+        self::assertStringNotContainsString('ruban-gratuit', (string) $b->get('/catalogue')->getContent());
         // L'espace artisan d'un membre de l'équipe n'est pas un compte gratuit.
         BaseDeTest::pdo()->exec("UPDATE artisan SET offres_max = 10 WHERE id = {$this->jeu->a}");
-        self::assertStringNotContainsString('Compte gratuit', (string) $this->navigateur()->get('/catalogue')->getContent());
+        self::assertStringNotContainsString('ruban-gratuit', (string) $this->navigateur()->get('/catalogue')->getContent());
     }
 
     // R7 : les formules et la fin.
@@ -560,23 +561,26 @@ final class CompteGratuitTest extends TestCase
         self::assertSame(200, $reponse->getStatusCode());
         $page = self::lisible((string) $reponse->getContent());
         foreach ([
-            '<h1>Les formules</h1>',
-            'Dicta Solo', 'Une personne pour gérer vos offres.', '20 offres par mois', 'CHF 44 par mois', 'au lieu de CHF 55', '<li>Un compte</li>',
-            'Dicta Équipe', 'Gérez vos offres à plusieurs.', '100 offres par mois', 'CHF 88 par mois', 'au lieu de CHF 110', '<li>3 comptes</li>',
-            'Sur mesure', "Dicta s'adapte à vos besoins.", 'Parlons-en', "<li>Le nombre de comptes qu'il vous faut</li>",
-            "<li>Le nombre d'offres qu'il vous faut</li>", 'Réserver un appel',
-            'Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné.', "Au mois, sans engagement. En francs suisses. TVA en sus dès l'assujettissement.",
-            'href="/demander-un-appel"', 'Demander un appel', 'Voir mes offres',
+            '<h1>Les formules</h1>', '<h2 class="formules-titre">Choisissez votre formule</h2>', 'Moins de temps sur vos offres. Plus de temps pour votre métier.',
+            'Prix de lancement · -20 %*', '<b>Au mois</b><small>Sans engagement</small>', "<b>À l'année</b><small>Facturation annuelle</small>",
+            'Dicta Solo', 'Pour les artisans indépendants.', '<s>CHF 55</s>', '<b>CHF 44</b> <span>/ mois</span>', 'CHF 132 économisés par an', '20 offres / mois', '1 utilisateur',
+            "Moins d'une heure de régie par mois.",
+            'Dicta Équipe', 'Pour les entreprises et leurs collaborateurs.', '<s>CHF 110</s>', '<b>CHF 88</b> <span>/ mois</span>', 'CHF 264 économisés par an', '100 offres / mois', '3 utilisateurs',
+            'Réserver un appel', "Bientôt disponible.", 'Inclus dans toutes les formules',
+            'Besoin de plus ?', 'Plus de 100 offres par mois ou davantage de collaborateurs ?', 'Parlons-en',
+            '* Prix de lancement réservé aux 50 premiers abonnés, conservé tant que votre abonnement reste actif.', "Prix en CHF. TVA en sus dès l'assujettissement.",
+            'href="/demander-un-appel"', 'Voir mes offres',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
         }
-        // Les cinq points communs, sur chacune des trois cartes (Q-4 de Xavier, 2026-11-30).
-        foreach (['Vos données en Suisse', "Dictée jusqu'à 30 minutes", 'Offre en PDF à votre en-tête', 'Facture avec QR-facture', "Lignes et prix d'exemple pour votre métier"] as $point) {
-            self::assertSame(3, substr_count($page, "<li>$point</li>"), $point);
+        // Ce qui est inclus se dit une fois, sous les cartes (image de Xavier du 2026-12-06 ; avant, sur chaque carte).
+        foreach (['Données hébergées en Suisse', "Dictées jusqu'à 30 minutes", 'Offres PDF à votre en-tête', 'Factures avec QR-facture', "Lignes et prix d'exemple pour votre métier", 'Rappels de suivi des offres'] as $point) {
+            self::assertSame(1, substr_count($page, "<span>$point</span></li>"), $point);
         }
+        self::assertStringNotContainsString('Sur mesure', $page);
         self::assertStringNotContainsString('pour 3 personnes', $page);
-        // Aucune route de paiement : les boutons « Choisir » ne sont pas rendus (tâche Origin 469).
-        self::assertStringNotContainsString('Choisir Solo', $page);
+        // Le parcours d'achat (lot 5) : « Choisir Solo » ouvre la fenêtre d'abonnement ; Équipe reste sur appel.
+        self::assertStringContainsString('Choisir Solo', $page);
         self::assertStringNotContainsString('Choisir Équipe', $page);
         self::assertStringNotContainsString('Vous avez utilisé', $page);
         // Réservée à un compte connecté.
@@ -592,9 +596,10 @@ final class CompteGratuitTest extends TestCase
         self::assertStringContainsString("Elles restent dans votre compte : vous pouvez toujours les corriger et les envoyer. Pour continuer à dicter vos offres comme jusqu'ici, choisissez votre formule.", $page);
         self::assertStringContainsString('Dicta Solo', $page);
 
-        // Le micro de la barre mène à cette page ; l'envoi d'une dictée est refusé avec la phrase du fichier des textes.
+        // Le micro de la barre, au cadenas, ouvre la fenêtre d'abonnement (parcours d'achat, lot 5) ; l'envoi d'une
+        // dictée est refusé avec la phrase du fichier des textes.
         $offres = (string) $client->get('/')->getContent();
-        self::assertSame(1, preg_match('#<a class="micro-central" href="/formules"#', $offres));
+        self::assertSame(1, preg_match('#<a class="micro-central verrou" href="/abonnement/nouveau" data-en-feuille#', $offres));
         self::assertStringNotContainsString('<button class="micro-central"', $offres);
         $refus = 'Vous avez utilisé vos 5 offres gratuites. Pour continuer, choisissez votre formule.';
         self::assertStringContainsString('data-epuise="' . $refus . '"', self::lisible($offres));
@@ -645,7 +650,7 @@ final class CompteGratuitTest extends TestCase
             "C'était votre dernière offre gratuite",
             'Vos 5 offres restent dans votre compte : vous pouvez les corriger et les envoyer. Pour dicter la suivante, choisissez votre formule.',
             'Solo, CHF 44 par mois au lieu de CHF 55.', 'Prix de lancement, réservé aux 50 premiers abonnés.',
-            'href="/formules"', 'Voir les formules', "href=\"/offres/$offre\"", 'Plus tard',
+            "S'abonner à Solo", '30 jours satisfait ou remboursé.', 'href="/formules"', 'Voir les formules', "href=\"/offres/$offre\"", 'Plus tard',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
         }
@@ -720,7 +725,7 @@ final class CompteGratuitTest extends TestCase
         $offres = (string) $nina->get('/')->getContent();
         self::assertStringContainsString('<b>Démo</b>', $offres);
         self::assertStringContainsString('Revenir à mon espace', $offres);
-        self::assertStringNotContainsString('Compte gratuit', $offres);
+        self::assertStringNotContainsString('ruban-gratuit', $offres);
         // Hors du suivi et des clients.
         $nina->post('/retour-espace', []);
         self::assertStringContainsString('Aucun compte gratuit.', (string) $nina->get('/admin/suivi')->getContent());

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use OffreGen\Compte\Marque;
 use OffreGen\Donnees\EtatBase;
 use OffreGen\Http\Conteneur;
+use OffreGen\Http\Controleur\AbonnementControleur;
 use OffreGen\Http\Controleur\DicteesControleur;
 use OffreGen\Http\Controleur\AccueilControleur;
 use OffreGen\Http\Controleur\AdminControleur;
@@ -41,6 +42,7 @@ use OffreGen\Http\Controleur\RabaisControleur;
 use OffreGen\Http\Controleur\RangementControleur;
 use OffreGen\Http\Controleur\ReferencementControleur;
 use OffreGen\Http\Controleur\RelectureControleur;
+use OffreGen\Http\Controleur\VersionControleur;
 use OffreGen\Http\Controleur\RepresentantControleur;
 use OffreGen\Http\Controleur\SanteControleur;
 use OffreGen\Http\Controleur\SuiviOffreControleur;
@@ -182,6 +184,14 @@ return static function (Conteneur $c): array {
         // « Générer l'offre » : le PDF dans l'application (décision D7 A, 2026-11-15). Lecture seule.
         new Route('offre_apercu', '/offres/{id}/apercu', ['GET'], static fn (Request $r, array $p): Response => (new OffreControleur($c))->apercu($r, $p), Route::ARTISAN),
         // Le partage du téléphone a réussi : l'offre est notée envoyée (décision D8, 2026-11-15).
+        // Le PDF sorti sans partage (un PC) : gardé comme version, pas encore noté envoyé (chantier 2026-12-05_audit-ux).
+        new Route('offre_sortir', '/offres/{id}/versions', ['POST'], static fn (Request $r, array $p): Response => (new OffreControleur($c))->sortir($r, $p), Route::ARTISAN),
+        // Les versions gardées, sous « Options avancées » du suivi : en lecture, ouvertes sur une offre acceptée (préfixe
+        // « suivi_ ») ; « Reprendre » écrit dans l'offre et se verrouille avec elle.
+        new Route('suivi_version_pdf', '/offres/{id}/versions/{rang}/pdf', ['GET'], static fn (Request $r, array $p): Response => (new VersionControleur($c))->pdf($r, $p), Route::ARTISAN),
+        new Route('suivi_version_apercu', '/offres/{id}/versions/{rang}/apercu', ['GET'], static fn (Request $r, array $p): Response => (new VersionControleur($c))->apercu($r, $p), Route::ARTISAN),
+        new Route('suivi_version_ecarts', '/offres/{id}/versions/{rang}/ecarts', ['GET'], static fn (Request $r, array $p): Response => (new VersionControleur($c))->ecarts($r, $p), Route::ARTISAN),
+        new Route('offre_version_reprendre', '/offres/{id}/versions/{rang}/reprendre', ['POST'], static fn (Request $r, array $p): Response => (new VersionControleur($c))->reprendre($r, $p), Route::ARTISAN),
         new Route('offre_envoyee', '/offres/{id}/envoyee', ['POST'], static fn (Request $r, array $p): Response => (new OffreControleur($c))->envoyee($r, $p), Route::ARTISAN),
         // Une facture émise : son PDF dans l'application, et « Envoyer » (D7 A, D8).
         new Route('facture_apercu', '/factures/{id}/apercu', ['GET'], static fn (Request $r, array $p): Response => $facture()->apercu($r, $p), Route::ARTISAN),
@@ -271,6 +281,11 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('admin_artisans', '/admin/artisans', ['GET'], static fn (Request $r): Response => $admin()->artisans($r), Route::EQUIPE);
     $routes[] = new Route('admin_artisan', '/admin/artisans/{id}', ['GET'], static fn (Request $r, array $p): Response => $admin()->artisan($p), Route::EQUIPE);
     $routes[] = new Route('admin_artisan_offres', '/admin/artisans/{id}/offres', ['POST'], static fn (Request $r, array $p): Response => $admin()->artisanOffres($r, $p), Route::EQUIPE);
+    // Parcours d'achat (docs/plans/2026-12-06_parcours-achat, SPEC E) : l'argent, à l'administrateur seul.
+    $routes[] = new Route('admin_artisan_vu', '/admin/artisans/{id}/vu', ['POST'], static fn (Request $r, array $p): Response => $admin()->artisanVu($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_abonnement_paye', '/admin/abonnements/{id}/paye', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementPaye($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_abonnement_annuler', '/admin/abonnements/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementAnnuler($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_abonnement_facture', '/admin/abonnements/{id}/facture.pdf', ['GET'], static fn (Request $r, array $p): Response => $admin()->abonnementFacture($p), Route::ADMIN);
     // L'équipe : « nouveau » avant {id}.
     $routes[] = new Route('admin_equipe', '/admin/equipe', ['GET'], static fn (): Response => $admin()->equipe(), Route::ADMIN);
     $routes[] = new Route('admin_membre_creer', '/admin/equipe', ['POST'], static fn (Request $r): Response => $admin()->membreCreer($r), Route::ADMIN);
@@ -322,6 +337,15 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('admin_appel_fait', '/admin/appels/{id}/fait', ['POST'], static fn (Request $r, array $p): Response => $admin()->appelFait($r, $p), Route::EQUIPE);
     // Les formules (chantier onboarding, lot 13, R7) : depuis le ruban d'un compte gratuit, et son micro au plafond.
     $routes[] = new Route('formules', '/formules', ['GET'], static fn (Request $r): Response => (new FormulesControleur($c))->afficher($r), Route::ARTISAN);
+    // L'abonnement d'un compte gratuit (docs/plans/2026-12-06_parcours-achat) : la fenêtre, la demande, l'écran de la
+    // facture. « nouveau » avant tout chemin à paramètre.
+    $abonnement = static fn (): AbonnementControleur => new AbonnementControleur($c);
+    $routes[] = new Route('abonnement_nouveau', '/abonnement/nouveau', ['GET'], static fn (Request $r): Response => $abonnement()->nouveau($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_creer', '/abonnement', ['POST'], static fn (Request $r): Response => $abonnement()->creer($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement', '/abonnement', ['GET'], static fn (Request $r): Response => $abonnement()->afficher($r), Route::ARTISAN);
+    // Son PDF et son annulation : l'abonnement d'un autre compte n'existe pas (404).
+    $routes[] = new Route('abonnement_facture', '/abonnement/{id}/facture.pdf', ['GET'], static fn (Request $r, array $p): Response => $abonnement()->pdf($r, $p), Route::ARTISAN);
+    $routes[] = new Route('abonnement_annuler', '/abonnement/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $abonnement()->annuler($r, $p), Route::ARTISAN);
     // Prospects (docs/plans/2026-11-24_prospects) : le catalogue que l'équipe se partage. Qui lit quoi et qui écrit
     // se décide dans Compte\Prospects ; seule la fusion est réservée à l'administrateur par sa route.
     $prospect = static fn (): ProspectControleur => new ProspectControleur($c);

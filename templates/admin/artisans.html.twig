@@ -2,11 +2,15 @@
 
 {# La liste des artisans dans la portée du rôle (R1, Xavier, 2026-11-19) : le commercial ne voit que les siens.
    Les membres de l'équipe n'y figurent jamais. Aucun contenu d'offre : un nom, un type, un compte de dictées. #}
-{% block tete %}<div class="admin-tete avec-action"><div><h1>{{ titre }}</h1><p>{{ comptes|length }} client{{ comptes|length > 1 ? 's' : '' }}{% if apporteur is not null %} amené{{ comptes|length > 1 ? 's' : '' }} par {{ apporteur }} · <a class="lien" href="/admin/artisans">Voir tous les clients</a>{% endif %}</p></div><a class="btn primary pc-seul" href="/admin/demos/nouvelle">Créer une démo</a></div>{% endblock %}
+{% block tete %}{% set nombre = type == 'offres_faites' ? gratuits|length : (type == 'paiements' ? paiements|length : comptes|length) %}<div class="admin-tete avec-action"><div><h1>{{ titre }}</h1><p>{% if type == 'paiements' %}{{ nombre }} paiement{{ nombre > 1 ? 's' : '' }} à vérifier{% else %}{{ nombre }} client{{ nombre > 1 ? 's' : '' }}{% endif %}{% if apporteur is not null %} amené{{ comptes|length > 1 ? 's' : '' }} par {{ apporteur }} · <a class="lien" href="/admin/artisans">Voir tous les clients</a>{% endif %}</p></div><a class="btn primary pc-seul" href="/admin/demos/nouvelle">Créer une démo</a></div>{% endblock %}
 
 {% block contenu %}
   <nav class="puces-liens filtres-admin" aria-label="Type de compte">
-    {% for cle, nom in {tous: 'Tous', demos: 'Démos', essais: 'Essais', comptes: 'Comptes'} %}
+    {# Les deux filtres du parcours d'achat (SPEC E1, E3), à l'administrateur seul : ils parlent d'argent et montrent le
+       téléphone. #}
+    {% set filtres = {tous: 'Tous', demos: 'Démos', essais: 'Essais', comptes: 'Comptes'} %}
+    {% if role.value == 'administrateur' %}{% set filtres = filtres|merge({offres_faites: 'Offres gratuites faites', paiements: 'Paiements à vérifier'}) %}{% endif %}
+    {% for cle, nom in filtres %}
       <a class="puce-lien" href="/admin/artisans?type={{ cle }}{% if q != '' %}&amp;q={{ q|url_encode }}{% endif %}{% if par is not null %}&amp;par={{ par }}{% endif %}"{% if type == cle %} aria-current="true"{% endif %}>{{ nom }}</a>
     {% endfor %}
   </nav>
@@ -18,7 +22,34 @@
       <input name="q" type="search" value="{{ q }}" placeholder="Chercher une entreprise" autocomplete="off" aria-label="Chercher un client" maxlength="80">
     </div>
   </form>
-  {% if comptes is empty %}
+  {% if type == 'offres_faites' %}
+    {# Les comptes gratuits au bout de leurs offres, sans abonnement, pas encore vus (SPEC E1). #}
+    {% if gratuits is empty %}<p class="muted">Aucun compte gratuit au bout de ses offres.</p>{% endif %}
+    <nav class="plus" aria-label="Offres gratuites faites">
+      {% for g in gratuits %}
+        <div class="plus-ligne">
+          <span><b>{{ g.entreprise }}</b>
+            <small>{% if g.metier_nom %}{{ g.metier_nom }} · {% endif %}{% include 'admin/_offres_gratuites.html.twig' with {dictees: g.dictees, offres_max: g.offres_max, derniere: g.derniere} only %}</small>
+            <small>{% if g.jours is not null %}Il y a {{ g.jours }} jour{{ g.jours > 1 ? 's' : '' }} · {% endif %}{{ g.chiffre|chf }} chiffrés</small>
+            <small>{% if g.tel != '' %}<a class="lien" href="tel:{{ g.tel }}">{{ g.telephone }}</a>{% else %}<a class="lien" href="mailto:{{ g.courriel }}">{{ g.courriel }}</a>{% endif %}</small></span>
+          <a class="btn" href="/admin/artisans/{{ g.id }}">Fiche</a>
+          <form method="post" action="/admin/artisans/{{ g.id }}/vu"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit">Vu</button></form>
+        </div>
+      {% endfor %}
+    </nav>
+  {% elseif type == 'paiements' %}
+    {# Les factures d'abonnement en attente de paiement, la plus ancienne échéance d'abord (SPEC E3). #}
+    {% if paiements is empty %}<p class="muted">Aucun paiement à vérifier.</p>{% endif %}
+    <nav class="plus" aria-label="Paiements à vérifier">
+      {% for a in paiements %}
+        <a class="plus-ligne" href="/admin/artisans/{{ a.artisan_id }}">
+          <span><b>{{ a.entreprise }}</b>
+            <small>Facture {{ a.numero }} · {{ a.prix }} · {{ a.rythme == 'an' ? "à l'année" : 'au mois' }}</small>
+            <small>Demandée le {{ a.demande_le|jour }} · {% if a.etat == 'retard' %}<b class="err">en retard</b>, {% endif %}à payer d'ici le {{ a.echeance_clair }}</small></span>
+        </a>
+      {% endfor %}
+    </nav>
+  {% elseif comptes is empty %}
     <p class="muted">Aucun client{% if q != '' or type != 'tous' %} pour cette recherche{% endif %}.</p>
   {% else %}
     <nav class="plus" aria-label="Clients">

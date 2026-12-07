@@ -1,0 +1,133 @@
+/* Ajouts du prototype cliquable (audit du 5 décembre 2026) : ce que app.css n'a pas. Tout est préfixé « mq- ». */
+a { cursor: pointer; }
+.mq-plein { width: 100%; min-height: 56px; font-weight: 600; margin: 6px 0 8px; }
+.mq-note { margin: 8px 0 12px; font-size: 14px; color: var(--muted); }
+.actionbar.mq-large .btn:first-child { flex: 0 0 124px; }
+
+/* Modèle conseillé, modèle choisi */
+.mq-modele { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; border: 2px solid var(--line); border-radius: 12px; padding: 10px; margin: 0 0 8px; background: var(--surface); cursor: pointer; }
+.mq-modele.on { border-color: var(--accent); background: var(--accent-soft); }
+.mq-modele img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; background: #fff; display: block; }
+.mq-modele b { display: block; font-size: 17px; }
+.mq-modele small { display: block; color: var(--muted); font-size: 13px; }
+.mq-modele .badge { display: inline-block; margin: 6px 0 0; text-align: left; }
+
+/* Mes offres avant la première dictée */
+.mq-depart { display: grid; gap: 10px; margin: 14px 0 0; padding: 18px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.mq-depart h2 { margin: 0; font: 700 20px var(--titre); }
+.mq-depart p { margin: 0 0 4px; color: var(--muted); font-size: 15px; }
+.mq-depart .btn { min-height: 60px; font-size: 17px; font-weight: 600; }
+.mq-depart .btn svg { width: 22px; height: 22px; }
+.mq-depart-pc { max-width: 560px; margin: 28px 0 0; }
+.mq-rond { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--marque); color: var(--on-marque); flex: none; }
+.mq-rond svg { width: 22px; height: 22px; }
+.mq-appel { animation: mq-appel 1.2s ease-out 2; }
+@keyframes mq-appel { 0% { box-shadow: 0 0 0 0 rgba(196, 85, 45, .6); } 100% { box-shadow: 0 0 0 26px rgba(196, 85, 45, 0); } }
+
+/* Réglages : deux états, trois groupes */
+.mq-etats { display: grid; gap: 6px; margin: 0 0 14px; }
+.mq-etats > * { margin: 0; }
+.mq-etat { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; border-radius: 12px; font-size: 15px; font-weight: 600; text-decoration: none; }
+.mq-etat.ok { background: var(--ok-soft); color: var(--ok); }
+.mq-etat.warn { background: var(--warn-soft); color: var(--warn); }
+.mq-etat svg { width: 20px; height: 20px; flex: none; }
+.mq-etat span { flex: 1; }
+.mq-etat span[aria-hidden] { flex: none; }
+.mq-groupe { margin: 18px 2px 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* Révision d'une offre */
+.mq-versions { width: 100%; border-collapse: collapse; margin: 0 0 6px; font-size: 15px; }
+.mq-versions th { text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 4px 0; }
+.mq-versions td { padding: 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.mq-versions td:last-child, .mq-versions th:last-child { text-align: right; white-space: nowrap; padding-left: 10px; }
+.mq-versions b { font-size: 17px; }
+.mq-versions small { display: block; color: var(--muted); font-size: 13px; }
+.mq-question { margin: 0; padding: 10px 16px 0; background: var(--surface); border-top: 1px solid var(--line); font-size: 15px; }
+.mq-question + .actionbar { border-top: 0; }
+.mq-question b { color: var(--ok); }
+.mq-version { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.mq-version > span { flex: 1; min-width: 0; }
+.mq-version small { display: block; color: var(--muted); font-size: 13px; }
+.mq-version .btn { flex: none; }
+
+/* Le document, dessiné en HTML pour suivre les changements du prototype (le vrai est un PDF) */
+.mq-papier { container-type: inline-size; background: #fff; color: #111; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); margin: 0 auto 12px; max-width: 984px; font-family: "Inter", sans-serif; }
+.mq-papier > div { padding: 7cqw 8cqw 6cqw; font-size: 1.45cqw; line-height: 1.5; min-height: 120cqw; display: flex; flex-direction: column; }
+.mq-papier .tete { display: flex; justify-content: space-between; border-bottom: .3cqw solid #1D4E89; padding-bottom: 3.5cqw; }
+.mq-papier .tete b { font: 700 2.4cqw "Archivo", sans-serif; }
+.mq-papier .tete span { text-align: right; font-size: 1.25cqw; color: #333; }
+.mq-papier .tete span b { font: 700 1.4cqw "Inter", sans-serif; display: block; color: #111; }
+.mq-papier .dest { margin: 5cqw 0 2cqw 57%; font-size: 1.6cqw; }
+.mq-papier h3 { margin: 0; color: #1D4E89; font: 600 2.7cqw "Inter", sans-serif; }
+.mq-papier .objet { font-weight: 700; margin: .6cqw 0 1.6cqw; font-size: 1.6cqw; }
+.mq-papier .rev { color: #1D4E89; font-weight: 600; margin: 0 0 1.4cqw; }
+.mq-papier .infos { display: grid; grid-template-columns: 1fr 1.5fr 1.3fr; border-top: .1cqw solid #ccc; border-bottom: .1cqw solid #ccc; padding: 1.2cqw 0; }
+.mq-papier .infos small { display: block; font-size: 1.05cqw; letter-spacing: .08em; text-transform: uppercase; color: #444; }
+.mq-papier table { width: 100%; border-collapse: collapse; margin-top: 2.4cqw; font-variant-numeric: tabular-nums; }
+.mq-papier th { font-size: 1.1cqw; letter-spacing: .06em; text-transform: uppercase; color: #1D4E89; text-align: right; padding: .8cqw; border-bottom: .2cqw solid #1D4E89; }
+.mq-papier th:first-child, .mq-papier td:first-child { text-align: left; }
+.mq-papier td { text-align: right; padding: .8cqw; border-bottom: .1cqw solid #ddd; }
+.mq-papier tr.cat td { font-weight: 700; border-bottom: 0; padding-top: 1.6cqw; }
+.mq-papier .tot { margin: 1.6cqw 0 0 55%; }
+.mq-papier .tot div { display: flex; justify-content: space-between; padding: .5cqw .8cqw; }
+.mq-papier .tot .grand { font-weight: 700; font-size: 1.7cqw; border-top: .2cqw solid #1D4E89; margin-top: .4cqw; padding-top: 1cqw; }
+.mq-papier .cond { margin-top: 3cqw; font-size: 1.25cqw; color: #333; }
+.mq-papier .cond small { display: block; font-size: 1.05cqw; letter-spacing: .08em; text-transform: uppercase; color: #444; }
+.mq-papier .pied { margin-top: auto; padding-top: 3cqw; font-size: 1.1cqw; color: #555; display: flex; justify-content: space-between; border-top: .1cqw solid #ddd; }
+
+/* Ce que fait le navigateur ou le téléphone, hors de l'application */
+.mq-telech { position: fixed; top: 10px; right: 10px; z-index: 80; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: #2B2F36; color: #fff; font: 13px/1.3 "Segoe UI", system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+.mq-telech small { display: block; opacity: .7; }
+.mq-telech svg { width: 22px; height: 22px; flex: none; }
+.mq-partage { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; background: rgba(0, 0, 0, .45); }
+.mq-partage > div { width: 100%; max-width: 480px; margin: 0 auto; background: #F2F2F7; color: #111; border-radius: 16px 16px 0 0; padding: 14px 14px 18px; font: 15px/1.3 -apple-system, "Segoe UI", system-ui, sans-serif; }
+.mq-partage p { margin: 0 0 12px; font-weight: 600; }
+.mq-partage p small { display: block; font-weight: 400; color: #555; }
+.mq-partage .applis { display: flex; gap: 14px; margin: 0 0 14px; }
+.mq-partage .applis button { flex: 1; border: 0; background: none; font: inherit; font-size: 12px; cursor: pointer; display: grid; gap: 6px; justify-items: center; color: #111; }
+.mq-partage .applis i { width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-style: normal; font-size: 24px; }
+.mq-partage .annuler { width: 100%; min-height: 50px; border: 0; border-radius: 12px; background: #fff; font: inherit; font-weight: 600; color: #0A60FF; cursor: pointer; }
+.mq-eclair { animation: mq-eclair 1.6s ease-out; }
+@keyframes mq-eclair { 0% { background: var(--warn-soft); } 100% { background: transparent; } }
+.mq-fin { text-align: center; margin: auto 0; padding: 24px 0; }
+.mq-fin h2 { margin: 8px 0 4px; }
+
+/* Retours de Xavier du 05.12 : une question à la fois sous la ligne, modèles en grand, bouton de dictée orange. */
+.note.mq-pas { flex-wrap: nowrap; gap: 6px; }
+.note.mq-pas > span:first-child { flex: 1; min-width: 0; }
+.mq-ecarts-t { margin: 0 !important; font-size: 12px !important; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.mq-ecarts { margin: 0 0 6px; padding-left: 18px; font-size: 15px; }
+.mq-grand { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 4px; touch-action: pan-y; user-select: none; }
+.mq-grand img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; display: block; }
+.mq-fleche { width: 44px; height: 56px; border: 1px solid var(--bord); border-radius: 12px; background: var(--surface); color: var(--ink); font: 26px/1 var(--titre); cursor: pointer; }
+.mq-grand-pied { margin: 10px 0 0; text-align: center; font-size: 15px; }
+.mq-depart .btn.mq-dicter { background: var(--marque); border-color: var(--marque); color: var(--on-marque); }
+.mq-proto { margin: 18px 0 0; font-size: 13px; }
+.mq-proto a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 1px dashed var(--bord); border-radius: 10px; color: var(--muted); }
+.avertissement-carte .kchoix { cursor: pointer; }
+
+/* Retours du 05.12, second tour : la fenêtre de révision en cartes, l'IBAN refusé. */
+.avertissement-carte.mq-rev { position: relative; gap: 8px; }
+.mq-rev h2 { padding-right: 48px; }
+.mq-rev h2 small { display: block; margin-top: 2px; font: 400 14px var(--corps, "Inter", sans-serif); color: var(--muted); }
+.mq-rev > p { font-size: 15px !important; color: var(--muted); }
+.mq-croix { position: absolute; top: 8px; right: 8px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; color: var(--muted); font: 28px/1 var(--titre); cursor: pointer; }
+.mq-croix:hover { background: var(--line); }
+.mq-ecart .nom { grid-column: 1 / -1; font-size: 15px; font-weight: 600; }
+.mq-ecart > span:not(.de):not([aria-hidden]) { color: var(--muted); font-size: 14px; }
+.mq-ecart { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 4px 8px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--bg, #F4F1EC); font-size: 15px; font-variant-numeric: tabular-nums; }
+.mq-ecart small, .mq-nouveau small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.mq-ecart .de { color: var(--muted); text-decoration: line-through; }
+.mq-ecart b { font-size: 17px; }
+.mq-nouveau { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 2px 0 6px; padding: 12px; border-radius: 12px; background: var(--accent-soft); font-size: 15px; font-weight: 600; }
+.mq-nouveau > span:last-child { text-align: right; }
+.mq-nouveau b { font: 700 22px var(--titre); font-variant-numeric: tabular-nums; }
+.mq-discret { min-height: 48px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; }
+.mq-refus { display: block; margin: 6px 0 2px; font-size: 14px; font-weight: 600; color: var(--warn); }
+
+/* Versions automatiques : tout ce qui touche aux versions vit sous « Options avancées », fermé par défaut. */
+.mq-avance { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; margin: 18px 0 0; padding: 8px 2px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.mq-avance small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.mq-avance > span:last-child { font-size: 20px; color: var(--muted); transition: transform .2s; }
+.mq-avance[aria-expanded="true"] > span:last-child { transform: rotate(90deg); }
+.mq-version { flex-wrap: wrap; }

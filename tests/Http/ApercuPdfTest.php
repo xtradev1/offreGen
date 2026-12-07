@@ -44,7 +44,8 @@ final class ApercuPdfTest extends TestCase
         // « Facturer » ouvre d'abord la fenêtre qui le dit (W6 ; recette de Xavier, 2026-12-01).
         self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}\">Modifier</a>", $page);
         self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}/facturer/accepter\" data-en-feuille>Facturer</a>", $page);
-        // « Envoyer » (lot 6, D8) : le lien du PDF, que le partage du téléphone prend en charge.
+        // « Partager le PDF » (lot 6, D8 ; libellé du chantier 2026-12-05_audit-ux) : le lien du PDF, que le partage du
+        // téléphone prend en charge ; apercu-pdf.js écrit « Télécharger le PDF » là où le navigateur ne partage pas de fichier.
         self::assertMatchesRegularExpression("#<a class=\"btn primary grand\" href=\"{$this->offre}/pdf\" download=\"Offre-\d+\.pdf\" data-partager#", $page);
         // Sans JavaScript, un lien ouvre le PDF.
         self::assertStringContainsString("<noscript><p><a href=\"{$this->offre}/pdf\">Ouvrir le PDF</a></p></noscript>", $page);
@@ -53,7 +54,7 @@ final class ApercuPdfTest extends TestCase
     /**
      * Constat 7 de l'analyse des parcours (Xavier, 2026-11-26) : l'offre envoyée, le bouton principal devient « Retour
      * aux offres » ; « Renvoyer » et « Facturer » restent à côté, et « Modifier » ramène à l'offre (Xavier, 2026-12-01 :
-     * « comment je fais pour revoir mon offre ? »). Modifiée depuis l'envoi, elle retrouve « Envoyer ».
+     * « comment je fais pour revoir mon offre ? »). Modifiée depuis l'envoi, elle retrouve « Partager le PDF ».
      */
     public function testEnvoyeeLeBoutonPrincipalRameneAuxOffres(): void
     {
@@ -63,7 +64,7 @@ final class ApercuPdfTest extends TestCase
         self::assertSame(1, preg_match('#<div class="actionbar apres-envoi" id="actions-apercu">(.*?)</div>#s', $page, $m));
         $barre = $m[1] ?? '';
         self::assertStringContainsString('<a class="btn primary grand" href="/">Retour aux offres</a>', $barre);
-        self::assertMatchesRegularExpression("#<a class=\"btn grand\" href=\"{$this->offre}/pdf\" download=\"Offre-\d+\.pdf\" data-partager data-titre=\"[^\"]+\">.*Renvoyer</a>#s", $barre);
+        self::assertMatchesRegularExpression("#<a class=\"btn grand\" href=\"{$this->offre}/pdf\" download=\"Offre-\d+\.pdf\" data-partager data-titre=\"[^\"]+\">.*<span data-libelle-partage data-sans-partage=\"Télécharger\">Renvoyer</span></a>#s", $barre);
         self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}/facturer/accepter\" data-en-feuille>Facturer</a>", $barre);
         self::assertStringContainsString("<a class=\"btn grand\" href=\"{$this->offre}\">Modifier</a>", $barre);
 
@@ -77,7 +78,7 @@ final class ApercuPdfTest extends TestCase
         BaseDeTest::pdo()->exec("UPDATE offre SET modifiee_le = '2026-11-07 12:00:00' WHERE id = $id");
         $page = (string) $this->a->get($this->offre . '/apercu')->getContent();
         self::assertSame(1, preg_match('#<div class="actionbar" id="actions-apercu">(.*?)</div>#s', $page, $m));
-        self::assertMatchesRegularExpression('#<a class="btn primary grand" href="[^"]+/pdf"[^>]*data-partager[^>]*>.*Envoyer</a>#s', $m[1] ?? '');
+        self::assertMatchesRegularExpression('#<a class="btn primary grand" href="[^"]+/pdf"[^>]*data-partager[^>]*>.*<span data-libelle-partage>Partager le PDF</span></a>#s', $m[1] ?? '');
         self::assertStringNotContainsString('Retour aux offres', $m[1] ?? '');
     }
 

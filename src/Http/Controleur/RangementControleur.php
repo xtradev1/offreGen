@@ -64,11 +64,19 @@ final class RangementControleur
             Flash::dire($requete, 'erreur', ImportControleur::DEMO_TERMINEE);
             return new RedirectResponse('/fin-de-demo', 303);
         }
+        // Un échec relancé redevient une dictée qui compte (DepotEnregistrements::recus) : même droit que pour dicter
+        // (parcours d'achat, décision fragile 3 du plan).
+        $droit = $this->c->droitDeDicter()->pour($requete->attributes->getInt('_artisan'));
+        if (!$droit['ouvert']) {
+            Flash::dire($requete, 'erreur', (string) $droit['refus']);
+            return new RedirectResponse('/', 303);
+        }
         if (!$this->c->enregistrements($this->portee($requete))->reessayer($uuid)) {
             Flash::dire($requete, 'erreur', "Plus de quoi relancer : l'audio a été effacé. Enregistrez à nouveau.");
             return new RedirectResponse('/', 303);
         }
         $this->c->programmerTraitement($uuid);
+        ImportControleur::avertirAuPlafond($this->c, $requete->attributes->getInt('_artisan'));
         return new RedirectResponse('/enregistrements/' . $uuid, 303);
     }
 

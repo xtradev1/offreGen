@@ -248,10 +248,11 @@ purge="17 3 * * * grep -qx 'PURGE_AUDIO=1' \$HOME/$app/partage/.env && cd \$HOME
 rappels="*/10 * * * * cd \$HOME/$app/current && $php bin/rappeler-demos >> $journal 2>&1"
 demos="27 3 * * * cd \$HOME/$app/current && test -f bin/supprimer-demos && $php bin/supprimer-demos >> $journal 2>&1"
 offres="*/10 * * * * cd \$HOME/$app/current && test -f bin/rappeler-offres && $php bin/rappeler-offres >> $journal 2>&1"
+gratuits="*/10 * * * * cd \$HOME/$app/current && test -f bin/rappeler-gratuits && $php bin/rappeler-gratuits >> $journal 2>&1"
 # La table des tâches est commune au test et à la production (même utilisateur) : ne retirer que les lignes de
 # ce site, reconnues à son dossier. Les lignes du test restent.
 ( crontab -l 2>/dev/null | grep -v -F "/$app/" || true
-  echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres" ) | crontab -
+  echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres"; echo "$gratuits" ) | crontab -
 echo "$precedent"
 DISTANT
 )"

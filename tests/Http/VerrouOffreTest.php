@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 final class VerrouOffreTest extends TestCase
 {
     /** Ce qui reste permis sur une offre acceptée : la lire, l'envoyer, la facturer, la ranger, la suivre. */
-    private const PERMISES = ['offre', 'offre_document', 'offre_pdf', 'offre_apercu', 'offre_envoyee', 'offre_facturer', 'offre_facturer_apercu',
+    private const PERMISES = ['offre', 'offre_document', 'offre_pdf', 'offre_apercu', 'offre_envoyee', 'offre_sortir', 'offre_facturer', 'offre_facturer_apercu',
         'offre_facturer_creer', 'offre_archiver', 'offre_supprimer', 'offre_restaurer'];
 
     private Jeu $jeu;

@@ -173,10 +173,13 @@ demos="27 3 * * * cd \$HOME/$app/current && test -f bin/supprimer-demos && $php 
 # Suivi des offres (chantier 2026-11-28_relance-offres) : classement des offres échues et courriel du lundi et du mercredi
 # dès 7 h à Zurich, une fois par jour au plus (noté avant l'envoi).
 offres="*/10 * * * * cd \$HOME/$app/current && test -f bin/rappeler-offres && $php bin/rappeler-offres >> \$HOME/$app/partage/var/log/cron.log 2>&1"
+# Rappels de fin d'offres gratuites (chantier 2026-12-06_parcours-achat, SPEC D) : à la 4e offre, à la 5e, puis 2 et
+# 7 jours après la dernière dictée gratuite, chacun une fois par compte (noté avant l'envoi). Même garde « test -f ».
+gratuits="*/10 * * * * cd \$HOME/$app/current && test -f bin/rappeler-gratuits && $php bin/rappeler-gratuits >> \$HOME/$app/partage/var/log/cron.log 2>&1"
 # La table des tâches est commune au test et à la production, posés sur le même hébergement (2026-12-04) :
 # ne retirer que les lignes de ce site, reconnues à son dossier. L'ancien filtre, par nom de commande,
 # aurait effacé les tâches de la production à chaque déploiement du test.
-( crontab -l 2>/dev/null | grep -v -F "/$app/" || true; echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres" ) | crontab -
+( crontab -l 2>/dev/null | grep -v -F "/$app/" || true; echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres"; echo "$gratuits" ) | crontab -
 echo "$precedent"
 DISTANT
 )"

@@ -48,8 +48,11 @@ final class RenvoiOffreTest extends TestCase
         $this->page($this->offre);
         self::assertSame(303, $this->a->post("{$this->offre}/lignes/{$this->ligne}", ['quantite' => '14'])->getStatusCode());
         $page = $this->page($this->offre);
-        self::assertStringContainsString("Modifiée depuis l'envoi du 05.11.2026", $page);
-        self::assertStringContainsString('<a class="btn" href="' . $this->offre . '/apercu">Renvoyer</a>', $page);
+        // Chantier 2026-12-05_audit-ux : le bandeau ne demande rien, et le bouton du bas redevient « Générer l'offre ».
+        self::assertStringContainsString('<span>Modifications à envoyer. Votre offre précédente est conservée automatiquement.</span></div>', $page);
+        self::assertStringContainsString('class="status a-verifier">Modifications à envoyer</span>', $page);
+        self::assertMatchesRegularExpression('#<a class="btn primary grand" href="' . $this->offre . '/apercu"><span class="libelle-total"><span>Générer l\'offre</span>#', $page);
+        self::assertStringNotContainsString('<span>Facturer</span>', $page);
         // Renvoyée : le bandeau part.
         $this->page($this->offre . '/apercu');
         self::assertSame(303, $this->a->post($this->offre . '/envoyee', [])->getStatusCode());

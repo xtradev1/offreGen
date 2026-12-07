@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% set feuille_propre = true %}
 
 {% block titre %}{{ offre.titre }} · {{ nom_application }}{% endblock %}
 {% block retour %}<a class="back" href="/">Offres</a>{% endblock %}
@@ -38,7 +39,7 @@
     <a class="t carte-lien" id="carte-objet" href="/offres/{{ offre.id }}/modifier" data-en-feuille><span><b>{{ offre.titre }}</b><small>Objet de l'offre</small></span></a>
     {% if factures is not empty %}<span class="factures-offre" id="factures-offre" data-apres="carte-objet">{% for f in factures %}<a class="etiquette facture{% if f.statut == 'annulee' %} annulee{% endif %}" href="/factures/{{ f.id }}{{ f.statut != 'brouillon' ? '/apercu' }}">{{ f.numero ? 'Facture ' ~ f.numero : 'Brouillon de facture' }}</a>{% endfor %}</span>{% endif %}
     {# Toutes les lignes, options et variantes comprises (vueDocument : manque et doute). #}{% set a_relire = manque + doute %}
-    <span class="meta"><span id="etat-offre" class="status {{ a_relire > 0 ? 'a-verifier' : (offre.envoyee_le ? 'pret' : 'relue') }}">{% if a_relire > 0 %}À relire{% elseif offre.envoyee_le %}Envoyée le {{ offre.envoyee_le|date_locale|slice(0, 10) }}{% else %}Prête{% endif %}</span><span class="muted" id="sauvegarde" data-sauvegarde>{% if offre.modifiee_le %}Enregistrée le {{ offre.modifiee_le|date_locale }}{% else %}Créée le {{ offre.cree_le|date_locale }}{% endif %}</span>
+    <span class="meta"><span id="etat-offre" class="status {{ a_relire > 0 or etat.cle == 'a_renvoyer' ? 'a-verifier' : (offre.envoyee_le ? 'pret' : 'relue') }}">{% if a_relire > 0 %}À relire{% elseif etat.cle == 'a_renvoyer' %}Modifications à envoyer{% elseif offre.envoyee_le %}Envoyée le {{ offre.envoyee_le|date_locale|slice(0, 10) }}{% else %}Prête{% endif %}</span><span class="muted" id="sauvegarde" data-sauvegarde>{% if offre.modifiee_le %}Enregistrée le {{ offre.modifiee_le|date_locale }}{% else %}Créée le {{ offre.cree_le|date_locale }}{% endif %}</span>
       {# Sur PC, le document à côté des lignes, qui suit chaque correction (D13). Sans JavaScript, le bouton reste caché. #}
       <button class="btn pc-seul doc-cote" type="button" data-doc-cote="/offres/{{ offre.id }}/document" aria-pressed="false" hidden>Document à côté</button></span>
   </div>
@@ -96,7 +97,9 @@
   {% if not offre.acceptee_le %}<p class="muted petit mobile-seul">Touchez une quantité ou un prix pour le corriger, une désignation pour la ligne entière.</p>{% endif %}
   <p class="aide-clavier pc-seul"><kbd>Tab</kbd> champ suivant · <kbd>Entrée</kbd> ligne suivante · <kbd>J</kbd> c'est juste · <kbd>Suppr</kbd> retirer la ligne (avec Annuler) · <kbd>D</kbd> dicter une offre</p>
   {# Les repères 1, 2, 3 du guide, sur une offre dictée, jamais sur une offre d'exemple (chantier onboarding, lot 3). #}
-  {% if guide_artisan() and offre.enregistrement_id %}{% include '_guide_artisan.html.twig' with {page: 'offre'} %}{% endif %}
+  {# Une fenêtre du parcours d'achat ouverte par le serveur (dernière offre gratuite, rappel après l'offre) passe d'abord :
+     la bulle du guide la couvrait et prenait le toucher de « S'abonner ». Le guide revient à l'ouverture suivante. #}
+  {% if guide_artisan() and offre.enregistrement_id and not fin_gratuite and not (rappel_achat ?? false) %}{% include '_guide_artisan.html.twig' with {page: 'offre'} %}{% endif %}
   </div>
   {% include 'suivi/_panneau.html.twig' %}
 {% endblock %}
@@ -104,8 +107,9 @@
 {% block actions %}
   {# recharger : une fenêtre qui a changé l'offre (lignes ajoutées, ligne ou objet corrigés) la recharge en se fermant. #}
   {% include '_feuille.html.twig' with {options: {rafraichir: '.ohead', recharger: '1'}} %}
-  {# La fenêtre de la dernière offre gratuite (onboarding, lot 13 b, R13 ; prototype du parcours, écran d5) : ouverte par
-     le serveur, une fois. Ses deux boutons sont des liens : « Plus tard » recharge l'offre, qui ne la montre plus. #}
+  {# La fenêtre de la dernière offre gratuite (onboarding, lot 13 b, R13 ; parcours d'achat, SPEC C4) : ouverte par le
+     serveur, une fois. « S'abonner à Solo » ouvre la fenêtre d'abonnement (app.js efface d'abord celle-ci) ; « Plus
+     tard » recharge l'offre, qui ne la montre plus. #}
   {% if fin_gratuite %}
     <div class="feuille-fond ouvert" data-fin-gratuite>
       <div class="feuille fin-gratuite" role="dialog" aria-modal="true" aria-labelledby="fin-gratuite-titre">
@@ -113,8 +117,23 @@
         <h2 id="fin-gratuite-titre">{{ texte('cg.h.titre') }}</h2>
         <p>{{ fin_gratuite.offres == 1 ? texte('cg.h.texte.un') : texte('cg.h.texte', {offres: fin_gratuite.offres}) }}</p>
         <p class="fin-gratuite-prix"><b>{{ fin_gratuite.lancement ? texte('cg.h.prix', {prix: fin_gratuite.prix, plein: fin_gratuite.plein}) : texte('cg.h.prix.plein', {prix: fin_gratuite.plein}) }}</b>{% if fin_gratuite.lancement %} {{ texte('cg.h.lancement') }}{% endif %}</p>
-        <a class="btn primary large" href="/formules">{{ texte('cg.h.formules') }}</a>
-        <a class="btn large" href="/offres/{{ offre.id }}">{{ texte('cg.h.plustard') }}</a>
+        <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>{{ texte('ab.fin.abonner') }}</a>
+        <p class="garantie">{{ texte('ab.garantie') }}</p>
+        <a class="btn large" href="/formules">{{ texte('cg.h.formules') }}</a>
+        <p class="liens"><a class="lien" href="/offres/{{ offre.id }}">{{ texte('cg.h.plustard') }}</a></p>
+      </div>
+    </div>
+  {% endif %}
+  {# Après la 3e et la 4e offre gratuite, une fois chacune (parcours d'achat, SPEC C3 ; OffreControleur::rappelAchat).
+     « Continuer » recharge l'offre, qui ne la montre plus. #}
+  {% if rappel_achat ?? false %}
+    <div class="feuille-fond ouvert" data-rappel-achat>
+      <div class="feuille feuille-achat" role="dialog" aria-modal="true" aria-labelledby="rappel-titre">
+        <div class="poignee" aria-hidden="true"></div>
+        <h2 id="rappel-titre">{{ rappel_achat.minutes == 1 ? texte('ab.rappel.titre.un') : texte('ab.rappel.titre', {m: rappel_achat.minutes}) }}</h2>
+        <p>{{ rappel_achat.restantes == 1 ? texte('ab.rappel.reste.un') : texte('ab.rappel.reste', {n: rappel_achat.restantes}) }}</p>
+        <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>{{ texte('ab.rappel.abonner') }}</a>
+        <a class="btn large" href="/offres/{{ offre.id }}">{{ texte('ab.rappel.continuer') }}</a>
       </div>
     </div>
   {% endif %}
@@ -127,9 +146,10 @@
   <div class="totalbar" id="total-fixe" data-total-fixe><span>Total{% if avec_tva %} TTC{% endif %}</span><b>{{ totaux.ttc|chf }}</b></div>
   {# Une offre reste modifiable après l'envoi (Xavier, 2026-11-21) ; changée depuis, elle le dit, au-dessus des boutons, et
      « Renvoyer » mène au PDF à jour et à « Envoyer ». Renvoyée, le bandeau part. #}
-  {% if offre.envoyee_le and offre.modifiee_le and offre.modifiee_le > offre.envoyee_le %}
-    <div class="bandeau-renvoi" id="renvoi" role="status" data-renvoi data-apres="total-fixe"><span>Modifiée depuis l'envoi du {{ offre.envoyee_le|date_locale|slice(0, 10) }}</span>
-      <a class="btn" href="/offres/{{ offre.id }}/apercu">Renvoyer</a></div>
+  {# Chantier 2026-12-05_audit-ux : le bandeau ne demande rien. L'offre a changé depuis le PDF que le client a reçu, Dicta
+     garde ce PDF, et le bouton principal redevient « Générer l'offre » (plus de bouton « Renvoyer » dans le bandeau). #}
+  {% if etat.cle == 'a_renvoyer' %}
+    <div class="bandeau-renvoi" id="renvoi" role="status" data-renvoi data-apres="total-fixe"><span>Modifications à envoyer. Votre offre précédente est conservée automatiquement.</span></div>
   {% endif %}
   <div class="actionbar" id="actions-offre">
     <a class="btn ajout" href="/offres/{{ offre.id }}/ajouter" aria-label="Ajouter une ligne" data-en-feuille>
@@ -137,8 +157,9 @@
     {% if a_relire > 0 %}
       <a class="btn primary grand" href="/offres/{{ offre.id }}/relire">
         <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="libelle-total"><span>Relire {{ a_relire }} ligne{{ a_relire > 1 ? 's' : '' }}</span><small data-total-bouton>{{ totaux.ttc|chf }}</small></span></a>
-    {% elseif offre.envoyee_le %}
-      {# Envoyée : le geste suivant est de facturer (décision D3), dans une feuille par-dessus l'offre (maquette 25, E1). #}
+    {% elseif offre.envoyee_le and etat.cle != 'a_renvoyer' %}
+      {# Envoyée : le geste suivant est de facturer (décision D3), dans une feuille par-dessus l'offre (maquette 25, E1).
+         Modifiée depuis, le geste suivant est d'envoyer la mise à jour : « Générer l'offre », plus bas. #}
       <a class="btn primary grand" href="/offres/{{ offre.id }}/facturer{{ offre.acceptee_le ? '' : '/accepter' }}" data-en-feuille><span class="libelle-total"><span>Facturer</span><small data-total-bouton>{{ totaux.ttc|chf }}</small></span>
         <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
     {% elseif offre.client_id is null %}
