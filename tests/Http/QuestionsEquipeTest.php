@@ -85,7 +85,7 @@ final class QuestionsEquipeTest extends TestCase
         self::assertStringNotContainsString('44.90', $prix);
 
         $fin = self::lisible((string) $n->get('/admin/bienvenue?ecran=5')->getContent());
-        self::assertStringContainsString('Commencer ma démo', $fin);
+        self::assertStringContainsString("Commencer l'entraînement", $fin);
         self::assertStringContainsString('href="/admin/questions"', $fin);
     }
 

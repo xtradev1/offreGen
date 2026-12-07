@@ -352,7 +352,8 @@ final class DepotEquipe
     public function demosCreees(int $acteur, \DateTimeImmutable $depuis): int
     {
         return (int) $this->base->valeur(
-            "SELECT COUNT(*) FROM journal_admin WHERE acteur_id = :a AND geste = 'demo_creee' AND quand > :d",
+            // Le compte d'entraînement compte dans les dix (D-0063, 2026-12-07).
+            "SELECT COUNT(*) FROM journal_admin WHERE acteur_id = :a AND geste IN ('demo_creee', 'demo_entrainement') AND quand > :d",
             ['a' => $acteur, 'd' => Dates::versBase($depuis)],
         );
     }

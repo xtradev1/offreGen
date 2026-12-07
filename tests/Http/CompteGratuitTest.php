@@ -722,15 +722,17 @@ final class CompteGratuitTest extends TestCase
         $nina->get('/admin/bienvenue?ecran=5');
         self::assertSame(303, $nina->post('/admin/bienvenue/vue', ['suite' => 'guide'])->getStatusCode());
         $formulaire = self::lisible((string) $nina->get('/admin/demos/nouvelle')->getContent());
-        self::assertStringContainsString('Nouvelle démo', $formulaire);
-        self::assertStringContainsString('Créer la démo', $formulaire);
+        // D-0063 : le compte d'entraînement, avec les mots du vrai formulaire.
+        self::assertStringContainsString("Compte d'entraînement", $formulaire);
+        self::assertStringContainsString('Préparer le compte', $formulaire);
+        self::assertStringNotContainsString('démo', $formulaire);
         self::assertSame(303, $nina->post('/admin/demos', ['metier' => 'peintre', 'metier_saisi' => '', 'entreprise' => '', 'courriel' => '', 'entrainement' => '1'])->getStatusCode());
         $id = (int) BaseDeTest::ligne('SELECT id FROM artisan WHERE demo = 1 ORDER BY id DESC LIMIT 1')['id'];
         $adresse = $this->compte($id)['courriel'];
         self::assertSame([1, Demos::OFFRES], [$this->compte($id)['entrainement'], $this->compte($id)['offres_max']]);
         $qr = self::lisible((string) $nina->get("/admin/artisans/$id/qr")->getContent());
-        self::assertStringContainsString('Démo · Peintre', $qr);
-        self::assertStringContainsString('Ouvrir la démo sur cet appareil', $qr);
+        self::assertStringContainsString("Compte d'entraînement · Peintre", $qr);
+        self::assertStringContainsString('Ouvrir le compte sur cet appareil', $qr);
         self::assertSame(1, preg_match('#action="(/d/[A-Za-z0-9_-]{43})"#', $qr, $m));
         $entree = $m[1] ?? '';
         // L'écran d'entrée d'un autre appareil reste celui de la démo.

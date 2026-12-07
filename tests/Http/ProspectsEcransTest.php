@@ -302,7 +302,7 @@ final class ProspectsEcransTest extends TestCase
         self::assertSame("/admin/artisans/$compte/qr", $reponse->headers->get('Location'));
         self::assertSame(200, $nina->get("/admin/artisans/$compte/qr")->getStatusCode());
         $fiche = (string) $nina->get("/admin/prospects/$id")->getContent();
-        self::assertStringContainsString('Démo en cours', $fiche);
+        self::assertStringContainsString('Compte préparé', $fiche);
         self::assertStringContainsString("/admin/artisans/$compte", $fiche);
         self::assertStringNotContainsString("/admin/prospects/$id/demo", $fiche);
         self::assertStringNotContainsString('Je lâche', $fiche);

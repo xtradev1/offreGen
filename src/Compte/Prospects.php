@@ -345,7 +345,7 @@ final class Prospects
             throw new \DomainException('Cette fiche a déjà un compte.');
         }
         if ($fiche['metier'] === null) {
-            throw new \InvalidArgumentException("Indiquez d'abord le métier sur la fiche\u{00A0}: la démo en reçoit le catalogue.");
+            throw new \InvalidArgumentException("Indiquez d'abord le métier sur la fiche\u{00A0}: le compte en reçoit le catalogue.");
         }
         $maintenant = $this->maintenant();
         return $this->base->transaction(function () use ($fiche, $acteur, $role, $id, $maintenant): int {

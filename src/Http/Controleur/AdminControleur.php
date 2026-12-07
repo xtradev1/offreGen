@@ -79,8 +79,6 @@ final class AdminControleur
             'jours' => Demos::JOURS,
             'offres' => Demos::OFFRES,
             'par_jour' => Demos::PAR_JOUR,
-            'arrivee' => Demos::ENTRAINEMENTS_D_ARRIVEE,
-            'par_mois' => Demos::ENTRAINEMENTS_PAR_MOIS,
             'gardee' => Demos::JOURS_GARDEE,
         ];
     }
@@ -506,7 +504,7 @@ final class AdminControleur
         // Hors démo d'entraînement, le commercial prépare un compte gratuit (lot 13, R2).
         return $this->page('admin/demo_nouvelle.html.twig', [
             'actif' => 'artisans',
-            'titre' => $this->entrainementACreer() ? 'Nouvelle démo' : $this->c->textes()->texte('cg.e.titre'),
+            'titre' => $this->entrainementACreer() ? "Compte d'entraînement" : $this->c->textes()->texte('cg.e.titre'),
             // Les métiers sous leur activité : Bâtiment, Extérieur, Prestations (Compte\Activite, 2026-11-22).
             'groupes' => Activite::grouper(CatalogueFictif::libelles()),
             'saisie' => $saisie ?? ['metier' => '', 'metier_saisi' => '', 'entreprise' => '', 'courriel' => ''],

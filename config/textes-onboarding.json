@@ -45,13 +45,13 @@
   "id": "c.b3.note",
   "ecran": "Commercial · bienvenue 3",
   "lecteur": "commercial",
-  "texte": "Cette démo d'entraînement ne compte pas dans vos clients."
+  "texte": "Ce compte d'entraînement n'apparaît pas dans vos clients."
  },
  {
   "id": "c.b3.bouton",
   "ecran": "Commercial · bienvenue 3",
   "lecteur": "commercial",
-  "texte": "Faire ma démo d'entraînement"
+  "texte": "Commencer l'entraînement"
  },
  {
   "id": "g.clients",
@@ -75,7 +75,7 @@
   "id": "g.creer",
   "ecran": "Commercial · guide",
   "lecteur": "commercial",
-  "texte": "Touchez « Créer la démo »."
+  "texte": "Touchez « Préparer le compte »."
  },
  {
   "id": "g.qr.note",
@@ -87,7 +87,7 @@
   "id": "g.qr",
   "ecran": "Commercial · guide",
   "lecteur": "commercial",
-  "texte": "Au rendez-vous, le client scanne ce code. Pour vous entraîner, ouvrez la démo ici."
+  "texte": "Au rendez-vous, le client scanne ce code. Pour vous entraîner, ouvrez le compte ici."
  },
  {
   "id": "g.micro",
@@ -147,7 +147,7 @@
   "id": "g.fin.vide",
   "ecran": "Commercial · fin du guide",
   "lecteur": "commercial",
-  "texte": "Aucun compte préparé. Votre démo d'entraînement n'apparaît pas ici."
+  "texte": "Aucun compte préparé. Votre compte d'entraînement n'apparaît pas ici."
  },
  {
   "id": "a.micro",
@@ -1929,7 +1929,7 @@
   "id": "c.v5.etiquette",
   "ecran": "Commercial · bienvenue 3",
   "lecteur": "commercial",
-  "texte": "Votre première démo"
+  "texte": "Votre entraînement"
  },
  {
   "id": "c.v5.titre",
@@ -1947,7 +1947,7 @@
   "id": "c.v5.etapes",
   "ecran": "Commercial · bienvenue 3",
   "lecteur": "commercial",
-  "texte": "Votre démo, étape par étape"
+  "texte": "Votre entraînement, étape par étape"
  },
  {
   "id": "c.v5.e1",
@@ -1983,7 +1983,7 @@
   "id": "c.v5.libre.x",
   "ecran": "Commercial · bienvenue 3",
   "lecteur": "commercial",
-  "texte": "Cette démo n'affecte pas vos vrais clients."
+  "texte": "Ce compte d'entraînement n'affecte pas vos vrais clients."
  },
  {
   "id": "c.v5.aide",
@@ -1995,7 +1995,7 @@
   "id": "c.v5.bouton",
   "ecran": "Commercial · bienvenue 3",
   "lecteur": "commercial",
-  "texte": "Commencer ma démo"
+  "texte": "Commencer l'entraînement"
  },
  {
   "id": "c.v5.plustard",
