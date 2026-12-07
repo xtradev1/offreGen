@@ -7,22 +7,23 @@
   
   
   <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/achat.css">
     
 <link rel="stylesheet" href="../colle.css"></head>
 <body data-compte="4">
         <div class="app">
     <header class="bar"><h1>Bienvenue</h1><a class="vers-site mobile-seul" href="/decouvrir" aria-label="Dicta, le site"><img class="logo" src="../img/dicta-logo-sombre.svg" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="../css/demo.css">
-  <div class="ruban-demo" role="note">
-    <span><b>Compte gratuit</b> · 3 offres restantes</span>
-    <a class="btn" href="/formules">Voir les formules</a>
-  </div>
+      <div class="ruban-demo ruban-gratuit" role="note">
+          <span><b>Plus que 4 offres gratuites</b><span class="jauge-offres" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span>
+      <a class="btn primary" href="/abonnement/nouveau" data-en-feuille="">S'abonner</a>
+      </div>
 <main class="screen gris">          <div class="progression" aria-hidden="true"><i class="fait"></i><i class="fait"></i><i class="fait"></i><i></i><i></i></div>
 <p class="muted petit">Étape 3 sur 5</p>
 <h2 class="etape-titre">Votre logo</h2>
 <p class="etape-sous">Il figure en tête de vos offres et de vos factures. Vous pourrez aussi l'ajouter plus tard, dans «&nbsp;Ma marque&nbsp;».</p>
       <form id="reglages" class="etape-logo" method="post" action="/bienvenue/logo">
-    <input type="hidden" name="_csrf" value="96f7d273922e07404aea3.FGCNre4IlwwLrBBim6ZemWQ_rX_YzBuU4_zhJ-_lxO8.W1Hq7KBu9EFK_18E4-k63B5K8jDulFzStKqzRKjdm4NaF8GdnjvYfDOdWQ">
+    <input type="hidden" name="_csrf" value="dbc6693d69fa0dd6429897e.dhdLrW3sG_4z_jzwjhWPRBkbyirkTGAUJperriq8MBI.RFM_1BTecc9stgqf-FLpJkhhrE3XBAVaX6Xy4xKEankzeyPJOL0stnKNWw">
     <input type="hidden" name="retour" value="">
             <div class="card" id="logo-etape">
   <div class="logo-ligne">
@@ -33,8 +34,8 @@
   <p class="muted petit">Une image (PNG ou JPEG), 5 Mo au plus. Sa couleur devient celle de vos documents.</p>
 </div>
   </form>
-          <form id="form-logo" method="post" action="/reglages/logo" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="96f7d273922e07404aea3.FGCNre4IlwwLrBBim6ZemWQ_rX_YzBuU4_zhJ-_lxO8.W1Hq7KBu9EFK_18E4-k63B5K8jDulFzStKqzRKjdm4NaF8GdnjvYfDOdWQ"><input type="hidden" name="retour" value="/bienvenue/logo"></form>
-    <form id="form-logo-retirer" method="post" action="/reglages/logo/retirer"><input type="hidden" name="_csrf" value="96f7d273922e07404aea3.FGCNre4IlwwLrBBim6ZemWQ_rX_YzBuU4_zhJ-_lxO8.W1Hq7KBu9EFK_18E4-k63B5K8jDulFzStKqzRKjdm4NaF8GdnjvYfDOdWQ"><input type="hidden" name="retour" value="/bienvenue/logo"></form>
+          <form id="form-logo" method="post" action="/reglages/logo" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="dbc6693d69fa0dd6429897e.dhdLrW3sG_4z_jzwjhWPRBkbyirkTGAUJperriq8MBI.RFM_1BTecc9stgqf-FLpJkhhrE3XBAVaX6Xy4xKEankzeyPJOL0stnKNWw"><input type="hidden" name="retour" value="/bienvenue/logo"></form>
+    <form id="form-logo-retirer" method="post" action="/reglages/logo/retirer"><input type="hidden" name="_csrf" value="dbc6693d69fa0dd6429897e.dhdLrW3sG_4z_jzwjhWPRBkbyirkTGAUJperriq8MBI.RFM_1BTecc9stgqf-FLpJkhhrE3XBAVaX6Xy4xKEankzeyPJOL0stnKNWw"><input type="hidden" name="retour" value="/bienvenue/logo"></form>
   </main>
                             <div class="bas">
         <div class="actionbar">
@@ -42,6 +43,15 @@
         <button class="btn primary" type="submit" form="reglages">Suivant</button>
             </div>
                 </div>
+        <div class="feuille-fond" data-feuille-page="" hidden="">
+  <div class="feuille cadre" role="dialog" aria-modal="true" aria-labelledby="titre-fiche" tabindex="-1">
+    <div class="poignee" aria-hidden="true"></div>
+    <div class="sh-h"><h2 id="titre-fiche" data-feuille-titre=""></h2>
+      <button class="x" type="button" data-fermer="" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+    <div class="sh-corps" data-feuille-corps=""></div>
+    <div class="sh-pied" data-feuille-pied=""></div>
+  </div>
+</div>
   </div>
 
 

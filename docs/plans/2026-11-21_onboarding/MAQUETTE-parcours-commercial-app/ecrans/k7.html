@@ -7,66 +7,48 @@
   
   
   <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/achat.css">
     
 <link rel="stylesheet" href="../colle.css"></head>
 <body data-compte="4">
         <div class="app">
     <header class="bar"><h1>Mes offres</h1><a class="vers-site mobile-seul" href="/decouvrir" aria-label="Dicta, le site"><img class="logo" src="../img/dicta-logo-sombre.svg" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="../css/demo.css">
-  <div class="ruban-demo" role="note">
-    <span><b>Compte gratuit</b> · 3 offres restantes</span>
-    <a class="btn" href="/formules">Voir les formules</a>
-  </div>
+      <div class="ruban-demo ruban-gratuit" role="note">
+          <span><b>Plus que 4 offres gratuites</b><span class="jauge-offres" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span>
+      <a class="btn primary" href="/abonnement/nouveau" data-en-feuille="">S'abonner</a>
+      </div>
 <main class="screen gris avec-rond" data-resume="compte-offres archives">    <p class="muted ent">Peinture Morelet</p>
-              <p class="compteur">2 offres ce mois</p>
+              <p class="compteur">1 offre ce mois</p>
+          <div class="valeur">
+      <b>CHF&nbsp;2’160 chiffrés en 1 offre</b>
+            <a class="btn primary" href="/abonnement/nouveau" data-en-feuille="">Continuer avec Solo · dès CHF&nbsp;39 par mois</a>
+    </div>
   
     <div id="vos-prix">          <div class="vp-bandeau">
         <b>1 produit attend votre prix</b>
         <span>Deux minutes. Un prix par produit, et vous retirez ce que vous ne faites pas.</span>
         <div class="vp-bandeau-gestes">
           <a class="btn primary" href="/vos-prix">Mettre mes prix</a>
-          <form method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value="a5cfc52b650baa.LXNkx4jlThFOFaBRtdzVZUWsaOOwEh_9OjWXoeoHYF0.YxddjfqMP2kiReQD_JSlFyzFN7fvanu4eQPR-NtrCyoAPDKE3aEbRT9tkA"><button class="btn" type="submit">Plus tard</button></form>
+          <form method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value="44c7727fc3c46819fee26401.VzvNy-PbggszFydAqDNxvVs8WZsLDzRriSDtD66vnUM.EW-0p46h6WZpYnQxzWIQ-BEPH6paf3sj0RS8YOf80HImC4T8opjPY3BATA"><button class="btn" type="submit">Plus tard</button></form>
         </div>
       </div>
       </div>
 
   <div id="preparation"></div>
 
-  <div class="cat liste"><h5>Offres</h5><span id="compte-offres">2</span></div>
-        <nav class="filtre-offres" aria-label="Filtrer les offres">
-      <a href="/" aria-current="true"><span>Toutes</span></a><a href="/?filtre=afaire"><span>À faire (1)</span></a><a href="/?filtre=attente"><span>En attente</span></a><a href="/?filtre=acceptees"><span>Acceptées</span></a>    </nav>
-          <form class="search" method="get" action="/" role="search">
-      <div class="box">
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-        <input id="oq" name="q" type="search" placeholder="Chercher une offre, un client" autocomplete="off" aria-label="Chercher une offre ou un client" data-filtre="#liste-offres" data-branche="1" value="">
-      </div>
-    </form>
-        <details class="trier"><summary>Trier</summary>
-    <nav class="fchips tri" aria-label="Trier les offres">
-      <a href="/" aria-current="true"><span>Récentes</span></a><a href="/?tri=client"><span>Client</span></a><a href="/?tri=montant"><span>Montant</span></a><a href="/?tri=relire"><span>À relire d'abord</span></a>    </nav>
-    </details>
-      <div id="liste-offres">
-          <div class="bloc-offres nouvelles" data-groupe="nouvelles" data-rang="0"><div class="cat liste"><h5>Nouvelles</h5><span data-compte="">2</span></div><span class="bloc-sous">Dictées aujourd'hui ou hier, pas encore envoyées</span></div>
-                  <div class="glisse" id="o8" data-glisse="" data-rang="1" data-client="Madame Rochat" data-montant="216000" data-relire="1" data-modifiee="2026-12-06 17:40:56" data-texte="chambre et couloir a repeindre madame rochat 2">
+  <div class="cat liste"><h5>Offres</h5><span id="compte-offres">1</span></div>
+              <div id="liste-offres">
+          <div class="bloc-offres nouvelles" data-groupe="nouvelles" data-rang="0"><div class="cat liste"><h5>Nouvelles</h5><span data-compte="">1</span></div><span class="bloc-sous">Dictées aujourd'hui ou hier, pas encore envoyées</span></div>
+                  <div class="glisse" id="o6" data-glisse="" data-rang="1" data-client="Madame Rochat" data-montant="216000" data-relire="1" data-modifiee="2026-12-07 09:56:58" data-texte="chambre et couloir a repeindre madame rochat 1">
       <div class="actions-glisse">
-        <form method="post" action="/offres/8/archiver"><input type="hidden" name="_csrf" value="a5cfc52b650baa.LXNkx4jlThFOFaBRtdzVZUWsaOOwEh_9OjWXoeoHYF0.YxddjfqMP2kiReQD_JSlFyzFN7fvanu4eQPR-NtrCyoAPDKE3aEbRT9tkA"><button class="arch" type="submit" data-t="Archiver"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"></path></svg><span>Archiver</span></button></form>
-        <form method="post" action="/offres/8/supprimer"><input type="hidden" name="_csrf" value="a5cfc52b650baa.LXNkx4jlThFOFaBRtdzVZUWsaOOwEh_9OjWXoeoHYF0.YxddjfqMP2kiReQD_JSlFyzFN7fvanu4eQPR-NtrCyoAPDKE3aEbRT9tkA"><button class="supp" type="submit" data-t="Supprimer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg><span>Supprimer</span></button></form>
+        <form method="post" action="/offres/6/archiver"><input type="hidden" name="_csrf" value="44c7727fc3c46819fee26401.VzvNy-PbggszFydAqDNxvVs8WZsLDzRriSDtD66vnUM.EW-0p46h6WZpYnQxzWIQ-BEPH6paf3sj0RS8YOf80HImC4T8opjPY3BATA"><button class="arch" type="submit" data-t="Archiver"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"></path></svg><span>Archiver</span></button></form>
+        <form method="post" action="/offres/6/supprimer"><input type="hidden" name="_csrf" value="44c7727fc3c46819fee26401.VzvNy-PbggszFydAqDNxvVs8WZsLDzRriSDtD66vnUM.EW-0p46h6WZpYnQxzWIQ-BEPH6paf3sj0RS8YOf80HImC4T8opjPY3BATA"><button class="supp" type="submit" data-t="Supprimer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg><span>Supprimer</span></button></form>
       </div>
-            <a class="ocard" href="/offres/8">
+            <a class="ocard" href="/offres/6">
         <span class="l1"><b class="titre">Chambre et couloir à repeindre</b>
                     <span class="status a-verifier">1 à relire</span></span>
-        <span class="l2"><span>Madame Rochat · Offre 2 · 06.12.2026 18:40</span><b>CHF&nbsp;2’160.00</b></span>
-      </a>
-    </div>
-                  <div class="glisse" id="o7" data-glisse="" data-rang="2" data-client="" data-montant="0" data-relire="0" data-modifiee="2026-12-06 17:40:55" data-texte="visite du 06.12.2026 1">
-      <div class="actions-glisse">
-        <form method="post" action="/offres/7/archiver"><input type="hidden" name="_csrf" value="a5cfc52b650baa.LXNkx4jlThFOFaBRtdzVZUWsaOOwEh_9OjWXoeoHYF0.YxddjfqMP2kiReQD_JSlFyzFN7fvanu4eQPR-NtrCyoAPDKE3aEbRT9tkA"><button class="arch" type="submit" data-t="Archiver"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"></rect><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"></path></svg><span>Archiver</span></button></form>
-        <form method="post" action="/offres/7/supprimer"><input type="hidden" name="_csrf" value="a5cfc52b650baa.LXNkx4jlThFOFaBRtdzVZUWsaOOwEh_9OjWXoeoHYF0.YxddjfqMP2kiReQD_JSlFyzFN7fvanu4eQPR-NtrCyoAPDKE3aEbRT9tkA"><button class="supp" type="submit" data-t="Supprimer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg><span>Supprimer</span></button></form>
-      </div>
-            <a class="ocard" href="/offres/7">
-        <span class="l1"><b class="titre">Visite du 06.12.2026</b>
-                    <span class="status relue">Prête</span></span>
-        <span class="l2"><span>Offre 1 · 06.12.2026 18:40</span><b>CHF&nbsp;0.00</b></span>
+        <span class="l2"><span>Madame Rochat · Offre 1 · 07.12.2026 10:56</span><b>CHF&nbsp;2’160.00</b></span>
       </a>
     </div>
         <p class="vide" data-aucun="" hidden="">Aucune offre ne correspond.</p>  </div>
@@ -76,7 +58,7 @@
           </details>
       <link rel="stylesheet" href="../css/guide.css">
 
-<div class="guide" hidden="" data-guide="artisan" data-total="5" data-fin="/guide/fini" data-csrf="a5cfc52b650baa.LXNkx4jlThFOFaBRtdzVZUWsaOOwEh_9OjWXoeoHYF0.YxddjfqMP2kiReQD_JSlFyzFN7fvanu4eQPR-NtrCyoAPDKE3aEbRT9tkA">
+<div class="guide" hidden="" data-guide="artisan" data-total="5" data-fin="/guide/fini" data-csrf="44c7727fc3c46819fee26401.VzvNy-PbggszFydAqDNxvVs8WZsLDzRriSDtD66vnUM.EW-0p46h6WZpYnQxzWIQ-BEPH6paf3sj0RS8YOf80HImC4T8opjPY3BATA">
       <template data-n="1" data-cible="main [data-enregistrer] &gt; span, .micro-central &gt; span" data-cible-pc=".micro-central" data-forme="rond" data-ouvre="[data-guide-conseils]">Dictez votre première visite&nbsp;: touchez le micro et décrivez les travaux comme à un collègue.</template>
     <template data-n="2" data-cible="[data-guide-commencer]" data-bulle="tout-haut" data-sans-voile="" data-relance="">Trois conseils avant de dicter. Touchez «&nbsp;Commencer la dictée&nbsp;».</template>
     <template data-n="3" data-cible="[data-terminer]">Décrivez les travaux, puis touchez «&nbsp;Terminer&nbsp;».</template>
@@ -102,7 +84,7 @@
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg>Offres</a>
   <a href="/clients">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.7 3 6"></path></svg>Clients</a>
-        <button class="micro-central" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer=""><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span><b class="pc-seul">Dicter une offre</b></button>
+            <button class="micro-central" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer=""><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span><b class="pc-seul">Dicter une offre</b></button>
     <a href="/factures">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6M9 16h3"></path></svg>Factures</a>
   <a class="pc-seul" href="/catalogue">
@@ -118,7 +100,7 @@
 
 <div class="nouvelle" data-nouvelle="" data-duree-max="1800">
   <form id="import" method="post" action="/import" enctype="multipart/form-data">
-    <input type="hidden" name="_csrf" value="a5cfc52b650baa.LXNkx4jlThFOFaBRtdzVZUWsaOOwEh_9OjWXoeoHYF0.YxddjfqMP2kiReQD_JSlFyzFN7fvanu4eQPR-NtrCyoAPDKE3aEbRT9tkA">
+    <input type="hidden" name="_csrf" value="44c7727fc3c46819fee26401.VzvNy-PbggszFydAqDNxvVs8WZsLDzRriSDtD66vnUM.EW-0p46h6WZpYnQxzWIQ-BEPH6paf3sj0RS8YOf80HImC4T8opjPY3BATA">
     <input class="cache" id="audio" name="audio" type="file" accept="audio/*,.m4a,.mp3,.ogg,.opus,.wav,.amr,.3gp,.webm" required="" data-envoi-fichier="">
       </form>
 
@@ -206,6 +188,15 @@
     </div>
   </div>
     </div>
+        <div class="feuille-fond" data-feuille-page="" hidden="">
+  <div class="feuille cadre" role="dialog" aria-modal="true" aria-labelledby="titre-fiche" tabindex="-1">
+    <div class="poignee" aria-hidden="true"></div>
+    <div class="sh-h"><h2 id="titre-fiche" data-feuille-titre=""></h2>
+      <button class="x" type="button" data-fermer="" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+    <div class="sh-corps" data-feuille-corps=""></div>
+    <div class="sh-pied" data-feuille-pied=""></div>
+  </div>
+</div>
   </div>
 
 

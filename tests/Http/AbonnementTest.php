@@ -333,12 +333,12 @@ final class AbonnementTest extends TestCase
             self::assertStringContainsString($attendu, $an, $attendu);
         }
         $formules = self::lisible((string) $n->get('/formules?rythme=an')->getContent());
-        foreach (['<b>CHF 39</b> <span>/ mois</span>', 'CHF 468 facturés annuellement', 'CHF 192 économisés par an', '<b>CHF 79</b> <span>/ mois</span>',
-                     'CHF 948 facturés annuellement', 'CHF 372 économisés par an', 'Prix de lancement · -20 %*'] as $attendu) {
+        foreach (['<s>55</s> <b>39</b> <span>francs par mois</span>', '468 francs facturés annuellement.', 'Économisez 192 francs par an', '<s>110</s> <b>79</b> <span>francs par mois</span>',
+                     '948 francs facturés annuellement.', 'Économisez 372 francs par an', 'Prix de lancement · -20 %*'] as $attendu) {
             self::assertStringContainsString($attendu, $formules, $attendu);
         }
         $mois = self::lisible((string) $n->get('/formules')->getContent());
-        foreach (['<b>CHF 44</b> <span>/ mois</span>', '<s>CHF 55</s>', 'CHF 132 économisés par an', '<b>CHF 88</b> <span>/ mois</span>', '<s>CHF 110</s>', 'CHF 264 économisés par an'] as $attendu) {
+        foreach (['<s>55</s> <b>44</b> <span>francs par mois</span>', 'Économisez 132 francs par an', '<s>110</s> <b>88</b> <span>francs par mois</span>', 'Économisez 264 francs par an', 'Au mois, sans engagement.'] as $attendu) {
             self::assertStringContainsString($attendu, $mois, $attendu);
         }
     }

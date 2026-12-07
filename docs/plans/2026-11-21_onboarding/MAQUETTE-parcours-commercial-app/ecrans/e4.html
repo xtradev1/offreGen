@@ -14,22 +14,23 @@
   
   
   <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/achat.css">
     
 <link rel="stylesheet" href="../colle.css"></head>
 <body data-compte="4">
         <div class="app">
     <header class="bar"><h1>Bienvenue</h1><a class="vers-site mobile-seul" href="/decouvrir" aria-label="Dicta, le site"><img class="logo" src="../img/dicta-logo-sombre.svg" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="../css/demo.css">
-  <div class="ruban-demo" role="note">
-    <span><b>Compte gratuit</b> · 3 offres restantes</span>
-    <a class="btn" href="/formules">Voir les formules</a>
-  </div>
+      <div class="ruban-demo ruban-gratuit" role="note">
+          <span><b>Plus que 4 offres gratuites</b><span class="jauge-offres" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span>
+      <a class="btn primary" href="/abonnement/nouveau" data-en-feuille="">S'abonner</a>
+      </div>
 <main class="screen gris">          <div class="progression" aria-hidden="true"><i class="fait"></i><i class="fait"></i><i class="fait"></i><i class="fait"></i><i></i></div>
 <p class="muted petit">Étape 4 sur 5</p>
 <h2 class="etape-titre">Modèle et couleur</h2>
 <p class="etape-sous">Touchez une couleur, puis un modèle. Les modèles s'affichent aussitôt dans votre couleur.</p>
       <form id="reglages" class="etape-marque" method="post" action="/bienvenue/marque">
-    <input type="hidden" name="_csrf" value="d22df9f86d3269adcc02d5ccc75b5e6e._0-nwtKhkwjwehndc0L1nOzD5n-ZOzspfqNnGnsiSsI.sH7Ag5zH8EWxKVa7Cw2R2Za2uTCvY3xvKfU1eTwaFa6xOOvyopLceMhLUA">
+    <input type="hidden" name="_csrf" value="906d1c75148d45fdd4134c09a2d.Wow_8-iClr182rhT4rz86eI6le1P0UxhEaBJtnQEjUg.aMhLipGw_Iwjko48lPuai7NA84p8mSkvaJIQ-0w81yMf4FeXvdOh9T2p3w">
     <input type="hidden" name="retour" value="">
             <div class="card" id="marque">
       <fieldset class="groupe choix">
@@ -76,10 +77,10 @@
     <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
     <div class="doc-filet c-fond"></div>
     <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
-    <div class="doc-titre c-texte">Offre n°&nbsp;2</div>
+    <div class="doc-titre c-texte">Offre n°&nbsp;1</div>
     <div class="doc-objet">Chambre et couloir à repeindre</div>
     
-                          <table class="doc-infos"><tbody><tr><td class=""><div class="doc-lab">Date</div>06.12.2026</td><td class=""><div class="doc-lab">Valable jusqu'au</div>05.01.2027</td><td class=""><div class="doc-lab">Votre contact</div>Luc Morel</td></tr></tbody></table>
+                          <table class="doc-infos"><tbody><tr><td class=""><div class="doc-lab">Date</div>07.12.2026</td><td class=""><div class="doc-lab">Valable jusqu'au</div>06.01.2027</td><td class=""><div class="doc-lab">Votre contact</div>Luc Morel</td></tr></tbody></table>
 
                 
   
@@ -116,11 +117,11 @@
         
         
     <div class="doc-fin">
-                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 05.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
       
       
             <table class="doc-sign"><tbody><tr>
-      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 06.12.2026</div></td>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
       <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
     </tr></tbody></table>
   
@@ -139,9 +140,9 @@
     <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
     <table class="doc-env"><tbody><tr>
       <td><div class="doc-exp">Peinture Morelet Sàrl · Rue du Stand 12 · 2800 Delémont</div><div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div></td>
-      <td class="doc-lieu">Delémont, le 6 décembre 2026</td>
+      <td class="doc-lieu">Delémont, le 7 décembre 2026</td>
     </tr></tbody></table>
-    <div class="doc-concerne"><span class="c-texte">Offre n°&nbsp;2</span>&nbsp;: Chambre et couloir à repeindre</div>
+    <div class="doc-concerne"><span class="c-texte">Offre n°&nbsp;1</span>&nbsp;: Chambre et couloir à repeindre</div>
     
         <div class="doc-txt">Madame, Monsieur,</div>
                             <div class="doc-txt">Nous vous remettons notre offre pour les travaux suivants.</div>
@@ -177,7 +178,7 @@
 
         
     <div class="doc-fin">
-              <div class="doc-txt doc-apres">Paiement&nbsp;: à 30 jours dès la fin des travaux. Offre valable jusqu'au 05.01.2027. Prix en francs suisses.</div>
+              <div class="doc-txt doc-apres">Paiement&nbsp;: à 30 jours dès la fin des travaux. Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</div>
                         <div class="doc-txt">Nous restons à votre disposition pour toute question et vous adressons, Madame, Monsieur, nos salutations les meilleures.</div>
             <table class="doc-sign"><tbody><tr>
         <td>Peinture Morelet Sàrl<div class="doc-sig-nom">Luc Morel</div></td>
@@ -201,11 +202,11 @@
     </div>
     <div class="doc-double c-filet"></div>
     <table class="doc-tetiere"><tbody><tr>
-      <td><div class="doc-titre c-texte">Offre</div><div class="doc-num">n°&nbsp;2</div></td>
+      <td><div class="doc-titre c-texte">Offre</div><div class="doc-num">n°&nbsp;1</div></td>
       <td><div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div></td>
     </tr></tbody></table>
     <div class="doc-objet">Chambre et couloir à repeindre</div>
-    <div class="doc-meta">Delémont, le 06.12.2026 · valable jusqu'au 05.01.2027</div>
+    <div class="doc-meta">Delémont, le 07.12.2026 · valable jusqu'au 06.01.2027</div>
     
                 
   
@@ -242,11 +243,11 @@
         
         
     <div class="doc-fin">
-                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 05.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
       
       
             <table class="doc-sign"><tbody><tr>
-      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 06.12.2026</div></td>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
       <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
     </tr></tbody></table>
   
@@ -270,10 +271,10 @@
   </div>
   <div class="doc-in">
     <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
-    <div class="doc-sur c-texte">Offre <span>n°&nbsp;2</span></div>
+    <div class="doc-sur c-texte">Offre <span>n°&nbsp;1</span></div>
     <div class="doc-objet">Chambre et couloir à repeindre</div>
     
-                          <table class="doc-infos"><tbody><tr><td class="c-bord-gauche"><div class="doc-lab">Date</div>06.12.2026</td><td class="c-bord-gauche"><div class="doc-lab">Valable jusqu'au</div>05.01.2027</td><td class="c-bord-gauche"><div class="doc-lab">Votre contact</div>Luc Morel</td></tr></tbody></table>
+                          <table class="doc-infos"><tbody><tr><td class="c-bord-gauche"><div class="doc-lab">Date</div>07.12.2026</td><td class="c-bord-gauche"><div class="doc-lab">Valable jusqu'au</div>06.01.2027</td><td class="c-bord-gauche"><div class="doc-lab">Votre contact</div>Luc Morel</td></tr></tbody></table>
 
                 
   
@@ -310,11 +311,11 @@
         
         
     <div class="doc-fin">
-                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 05.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
       
       
             <table class="doc-sign"><tbody><tr>
-      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 06.12.2026</div></td>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
       <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
     </tr></tbody></table>
   
@@ -336,7 +337,7 @@
     <div class="doc-titre">Offre</div>
     <div class="doc-objet c-texte">Chambre et couloir à repeindre</div>
     
-                          <table class="doc-infos"><tbody><tr><td class="c-teinte"><div class="doc-lab">N°</div>2</td><td class="c-teinte"><div class="doc-lab">Date</div>06.12.2026</td><td class="c-teinte"><div class="doc-lab">Valable jusqu'au</div>05.01.2027</td><td class="c-teinte"><div class="doc-lab">Votre contact</div>Luc Morel</td></tr></tbody></table>
+                          <table class="doc-infos"><tbody><tr><td class="c-teinte"><div class="doc-lab">N°</div>1</td><td class="c-teinte"><div class="doc-lab">Date</div>07.12.2026</td><td class="c-teinte"><div class="doc-lab">Valable jusqu'au</div>06.01.2027</td><td class="c-teinte"><div class="doc-lab">Votre contact</div>Luc Morel</td></tr></tbody></table>
 
                 
   
@@ -373,11 +374,11 @@
         
         
     <div class="doc-fin">
-                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 05.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
       
       
             <table class="doc-sign"><tbody><tr>
-      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 06.12.2026</div></td>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
       <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
     </tr></tbody></table>
   
@@ -431,11 +432,11 @@
         
         
     <div class="doc-fin">
-                      <div class="doc-condp"><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 05.01.2027. Prix en francs suisses.</li></ul></div>
+                      <div class="doc-condp"><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></div>
       
       
             <table class="doc-sign"><tbody><tr>
-      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 06.12.2026</div></td>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
       <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
     </tr></tbody></table>
   
@@ -443,9 +444,9 @@
   </div>
     <div class="doc-colonne c-fond">
     <div class="doc-carte"><span class="doc-nom">Peinture Morelet Sàrl</span></div>
-    <div class="doc-bloc"><div class="doc-lab">Offre</div><div class="doc-gros">2</div></div>
-    <div class="doc-bloc"><div class="doc-lab">Date</div>06.12.2026</div>
-    <div class="doc-bloc"><div class="doc-lab">Valable jusqu'au</div>05.01.2027</div>
+    <div class="doc-bloc"><div class="doc-lab">Offre</div><div class="doc-gros">1</div></div>
+    <div class="doc-bloc"><div class="doc-lab">Date</div>07.12.2026</div>
+    <div class="doc-bloc"><div class="doc-lab">Valable jusqu'au</div>06.01.2027</div>
             <div class="doc-bloc"><div class="doc-lab">Votre contact</div>Luc Morel<br>032 422 00 00<br>luc@peinture-morelet.example</div>    <div class="doc-fond"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont</div>
   </div>
   <table class="doc-pied"><tbody><tr><td>&nbsp;</td><td class="n"></td></tr></tbody></table>
@@ -465,7 +466,7 @@
       <div class="doc-enseigne-c">Rue du Stand 12 · 2800 Delémont · 032 422 00 00 · luc@peinture-morelet.example</div>
     </div>
     <table class="doc-duo"><tbody><tr>
-      <td><table class="doc-ref"><tbody><tr><td>Offre n°</td><td><b>2</b></td></tr><tr><td>Date</td><td>06.12.2026</td></tr><tr><td>Valable jusqu'au</td><td>05.01.2027</td></tr><tr><td>Votre contact</td><td>Luc Morel</td></tr></tbody></table></td>
+      <td><table class="doc-ref"><tbody><tr><td>Offre n°</td><td><b>1</b></td></tr><tr><td>Date</td><td>07.12.2026</td></tr><tr><td>Valable jusqu'au</td><td>06.01.2027</td></tr><tr><td>Votre contact</td><td>Luc Morel</td></tr></tbody></table></td>
       <td><div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div></td>
     </tr></tbody></table>
     <div class="doc-titre">Chambre et couloir à repeindre</div>
@@ -505,11 +506,11 @@
         
         
     <div class="doc-fin">
-                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 05.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
       
       
             <table class="doc-sign"><tbody><tr>
-      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 06.12.2026</div></td>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
       <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
     </tr></tbody></table>
   
@@ -532,7 +533,7 @@
     <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
     <table class="doc-cart">
       <tbody><tr><td colspan="4" class="doc-gros"><b class="c-texte">OFFRE</b>&nbsp;&nbsp; Chambre et couloir à repeindre</td></tr>
-      <tr><td><div class="doc-lab">N°</div>2</td><td><div class="doc-lab">Date</div>06.12.2026</td><td><div class="doc-lab">Valable jusqu'au</div>05.01.2027</td><td><div class="doc-lab">Contact</div>Luc Morel</td></tr>
+      <tr><td><div class="doc-lab">N°</div>1</td><td><div class="doc-lab">Date</div>07.12.2026</td><td><div class="doc-lab">Valable jusqu'au</div>06.01.2027</td><td><div class="doc-lab">Contact</div>Luc Morel</td></tr>
     </tbody></table>
     
                 
@@ -570,11 +571,11 @@
         
         
     <div class="doc-fin">
-                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 05.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
       
       
             <table class="doc-sign"><tbody><tr>
-      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 06.12.2026</div></td>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
       <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
     </tr></tbody></table>
   
@@ -593,8 +594,8 @@
     <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
     <div class="doc-filet"></div>
     <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
-    <div class="doc-titre"><span class="c-texte">Offre n°&nbsp;2</span> · Chambre et couloir à repeindre</div>
-    <div class="doc-meta">06.12.2026 · valable jusqu'au 05.01.2027 · votre contact&nbsp;: Luc Morel</div>
+    <div class="doc-titre"><span class="c-texte">Offre n°&nbsp;1</span> · Chambre et couloir à repeindre</div>
+    <div class="doc-meta">07.12.2026 · valable jusqu'au 06.01.2027 · votre contact&nbsp;: Luc Morel</div>
     
                 
   
@@ -638,11 +639,11 @@
         
         
     <div class="doc-fin">
-                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 05.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
       
       
             <table class="doc-sign"><tbody><tr>
-      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 06.12.2026</div></td>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
       <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
     </tr></tbody></table>
   
@@ -664,7 +665,7 @@
       <td>
         <table class="doc-fiche c-filet">
           <tbody><tr><th colspan="2" class="c-fond">Références</th></tr>
-          <tr><td class="c-teinte">Offre n°</td><td>2</td></tr><tr><td class="c-teinte">Date</td><td>06.12.2026</td></tr><tr><td class="c-teinte">Valable jusqu'au</td><td>05.01.2027</td></tr><tr><td class="c-teinte">Votre contact</td><td>Luc Morel</td></tr>        </tbody></table>
+          <tr><td class="c-teinte">Offre n°</td><td>1</td></tr><tr><td class="c-teinte">Date</td><td>07.12.2026</td></tr><tr><td class="c-teinte">Valable jusqu'au</td><td>06.01.2027</td></tr><tr><td class="c-teinte">Votre contact</td><td>Luc Morel</td></tr>        </tbody></table>
       </td>
       <td>
         <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
@@ -707,11 +708,11 @@
         
         
     <div class="doc-fin">
-                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 05.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
       
       
             <table class="doc-sign"><tbody><tr>
-      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 06.12.2026</div></td>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
       <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
     </tr></tbody></table>
   
@@ -733,9 +734,9 @@
     <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
     <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
     <div class="doc-trait c-fond"></div>
-    <div class="doc-titre">Offre n°&nbsp;2</div>
+    <div class="doc-titre">Offre n°&nbsp;1</div>
     <div class="doc-objet">Chambre et couloir à repeindre</div>
-    <div class="doc-meta">06.12.2026 · valable jusqu'au 05.01.2027 · votre contact&nbsp;: Luc Morel</div>
+    <div class="doc-meta">07.12.2026 · valable jusqu'au 06.01.2027 · votre contact&nbsp;: Luc Morel</div>
     
                 
   
@@ -772,11 +773,11 @@
         
         
     <div class="doc-fin">
-                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 05.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
       
       
             <table class="doc-sign"><tbody><tr>
-      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 06.12.2026</div></td>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
       <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
     </tr></tbody></table>
   
@@ -795,9 +796,9 @@
     <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
     <div class="doc-filet"></div>
     <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
-    <div class="doc-titre"><span class="c-texte">Offre n°&nbsp;2</span> · Chambre et couloir à repeindre</div>
+    <div class="doc-titre"><span class="c-texte">Offre n°&nbsp;1</span> · Chambre et couloir à repeindre</div>
     
-                          <table class="doc-infos"><tbody><tr><td class=""><div class="doc-lab">Date</div>06.12.2026</td><td class=""><div class="doc-lab">Valable jusqu'au</div>05.01.2027</td><td class=""><div class="doc-lab">Votre contact</div>Luc Morel</td></tr></tbody></table>
+                          <table class="doc-infos"><tbody><tr><td class=""><div class="doc-lab">Date</div>07.12.2026</td><td class=""><div class="doc-lab">Valable jusqu'au</div>06.01.2027</td><td class=""><div class="doc-lab">Votre contact</div>Luc Morel</td></tr></tbody></table>
 
                 
   
@@ -835,11 +836,11 @@
         
         
     <div class="doc-fin">
-                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 05.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
       
       
             <table class="doc-sign"><tbody><tr>
-      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 06.12.2026</div></td>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
       <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
     </tr></tbody></table>
   
@@ -855,8 +856,8 @@
       </fieldset>
 </div>
   </form>
-          <form id="form-logo" method="post" action="/reglages/logo" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="d22df9f86d3269adcc02d5ccc75b5e6e._0-nwtKhkwjwehndc0L1nOzD5n-ZOzspfqNnGnsiSsI.sH7Ag5zH8EWxKVa7Cw2R2Za2uTCvY3xvKfU1eTwaFa6xOOvyopLceMhLUA"><input type="hidden" name="retour" value="/bienvenue/marque"></form>
-    <form id="form-logo-retirer" method="post" action="/reglages/logo/retirer"><input type="hidden" name="_csrf" value="d22df9f86d3269adcc02d5ccc75b5e6e._0-nwtKhkwjwehndc0L1nOzD5n-ZOzspfqNnGnsiSsI.sH7Ag5zH8EWxKVa7Cw2R2Za2uTCvY3xvKfU1eTwaFa6xOOvyopLceMhLUA"><input type="hidden" name="retour" value="/bienvenue/marque"></form>
+          <form id="form-logo" method="post" action="/reglages/logo" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="906d1c75148d45fdd4134c09a2d.Wow_8-iClr182rhT4rz86eI6le1P0UxhEaBJtnQEjUg.aMhLipGw_Iwjko48lPuai7NA84p8mSkvaJIQ-0w81yMf4FeXvdOh9T2p3w"><input type="hidden" name="retour" value="/bienvenue/marque"></form>
+    <form id="form-logo-retirer" method="post" action="/reglages/logo/retirer"><input type="hidden" name="_csrf" value="906d1c75148d45fdd4134c09a2d.Wow_8-iClr182rhT4rz86eI6le1P0UxhEaBJtnQEjUg.aMhLipGw_Iwjko48lPuai7NA84p8mSkvaJIQ-0w81yMf4FeXvdOh9T2p3w"><input type="hidden" name="retour" value="/bienvenue/marque"></form>
   </main>
                             <div class="bas">
         <div class="actionbar">
@@ -864,6 +865,15 @@
         <button class="btn primary" type="submit" form="reglages">Suivant</button>
             </div>
                 </div>
+        <div class="feuille-fond" data-feuille-page="" hidden="">
+  <div class="feuille cadre" role="dialog" aria-modal="true" aria-labelledby="titre-fiche" tabindex="-1">
+    <div class="poignee" aria-hidden="true"></div>
+    <div class="sh-h"><h2 id="titre-fiche" data-feuille-titre=""></h2>
+      <button class="x" type="button" data-fermer="" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+    <div class="sh-corps" data-feuille-corps=""></div>
+    <div class="sh-pied" data-feuille-pied=""></div>
+  </div>
+</div>
   </div>
 
 

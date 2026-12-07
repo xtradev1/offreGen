@@ -60,7 +60,7 @@ PARCOURS = [
     ('s1', 5, 'Nina, le lendemain', "Son suivi. Le chiffre « À l'essai » devient « Comptes gratuits » (D-4). Touche la ligne de Luc."),
     ('s2', 5, 'Nina', "La fiche de Luc : jamais le contenu d'une offre. Puis « Écran suivant »."),
     ('d5', 6, 'Luc, trois semaines plus tard', "Sa 5e offre est prête. Touche « Voir les formules »."),
-    ('f1', 6, 'Luc', "Les formules, sans bouton pour s'abonner : le paiement n'existe pas. Touche « Demander un appel »."),
+    ('f1', 6, 'Luc', "Les formules, cartes à l'image de l'accueil. Luc pourrait choisir Solo ; il veut en parler : touche « Réserver un appel »."),
     ('ap1', 6, 'Luc', "La demande va à Nina, qui suit son compte."),
     ('ap2', 6, 'Luc', "C'est noté. Puis « Écran suivant »."),
     ('courriel-appel', 6, 'Nina, sa messagerie', "Le courriel que reçoit Nina. « À l'essai » y devient « Compte gratuit »."),

@@ -77,6 +77,8 @@ table.doc-totaux { width: 300px; margin: 12px 0 0 366px; }
 .doc-sig-l { border-top: 1px solid #6b727c; }
 .doc-sig-s { padding-top: 4px; color: #4b525b; }
 .doc-annulee { display: inline-block; margin: 6px 0 10px; padding: 4px 12px; border: 2px solid #8C1D18; border-radius: 4px; color: #8C1D18; font-weight: bold; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; }
+/* L'offre mise à jour après un premier PDF sorti : une ligne sobre, sous le titre, dans tous les modèles. */
+.doc-maj { margin: 4px 0 8px; font-size: 11px; font-weight: bold; }
 /* PDF : les totaux, puis les conditions et les signatures, restent entiers d'une page à l'autre. */
 .pdf .doc-totaux, .pdf .doc-fin { page-break-inside: avoid; }
 /* PDF resserré (Xavier, 2026-11-23 : « page 2 presque vide, corrige maintenant ») : un document qui déborde est rendu une

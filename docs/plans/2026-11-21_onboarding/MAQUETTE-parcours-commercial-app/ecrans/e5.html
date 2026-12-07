@@ -7,22 +7,23 @@
   
   
   <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/achat.css">
     
 <link rel="stylesheet" href="../colle.css"></head>
 <body data-compte="4">
         <div class="app">
     <header class="bar"><h1>Bienvenue</h1><a class="vers-site mobile-seul" href="/decouvrir" aria-label="Dicta, le site"><img class="logo" src="../img/dicta-logo-sombre.svg" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="../css/demo.css">
-  <div class="ruban-demo" role="note">
-    <span><b>Compte gratuit</b> · 3 offres restantes</span>
-    <a class="btn" href="/formules">Voir les formules</a>
-  </div>
+      <div class="ruban-demo ruban-gratuit" role="note">
+          <span><b>Plus que 4 offres gratuites</b><span class="jauge-offres" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span>
+      <a class="btn primary" href="/abonnement/nouveau" data-en-feuille="">S'abonner</a>
+      </div>
 <main class="screen gris">          <div class="progression" aria-hidden="true"><i class="fait"></i><i class="fait"></i><i class="fait"></i><i class="fait"></i><i class="fait"></i></div>
 <p class="muted petit">Étape 5 sur 5</p>
 <h2 class="etape-titre">Votre catalogue</h2>
 <p class="etape-sous">Vos anciennes offres en PDF&nbsp;: Dicta y lit vos produits et vos prix.</p>
       <form id="reglages" class="etape-catalogue" method="post" action="/bienvenue/catalogue">
-    <input type="hidden" name="_csrf" value="c06001.hbzZ7297t4qgxjyqC03Hs781Xeuky9mb4L91feOHcss.yo2-riEd1MfhlXPMcwKj9sVAAqSSk57dt-knHqS_LafLy5XfH0j4-pj3dQ">
+    <input type="hidden" name="_csrf" value="d39eeb07.h4WREKIttsDLYzNTClYxsl4_JWkh6TzSlbJup2E1fFA.tcHladsf3PGUKwU8fBFX0A9FQw4SoVmc7IA36lkNJjvC6fl093yBiIoQVA">
     <input type="hidden" name="retour" value="">
             <div class="card etape-catalogue">
   <button class="btn primary" type="submit" form="reglages" name="suite" value="importer">Importer mes anciennes offres</button>
@@ -35,6 +36,15 @@
                         <button class="btn primary" type="submit" form="reglages">Terminer</button>
             </div>
                 </div>
+        <div class="feuille-fond" data-feuille-page="" hidden="">
+  <div class="feuille cadre" role="dialog" aria-modal="true" aria-labelledby="titre-fiche" tabindex="-1">
+    <div class="poignee" aria-hidden="true"></div>
+    <div class="sh-h"><h2 id="titre-fiche" data-feuille-titre=""></h2>
+      <button class="x" type="button" data-fermer="" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+    <div class="sh-corps" data-feuille-corps=""></div>
+    <div class="sh-pied" data-feuille-pied=""></div>
+  </div>
+</div>
   </div>
 
 

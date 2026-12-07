@@ -1419,13 +1419,13 @@
   "id": "cg.d.solo.nom",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Dicta Solo"
+  "texte": "Solo"
  },
  {
   "id": "cg.d.solo.offres",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "20 offres / mois"
+  "texte": "20 offres par mois"
  },
  {
   "id": "cg.d.solo.bouton",
@@ -1437,19 +1437,19 @@
   "id": "cg.d.solo.note",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Moins d'une heure de régie par mois."
+  "texte": "Moins cher qu'une heure de votre temps."
  },
  {
   "id": "cg.d.equipe.nom",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Dicta Équipe"
+  "texte": "Équipe"
  },
  {
   "id": "cg.d.equipe.offres",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "100 offres / mois"
+  "texte": "100 offres par mois"
  },
  {
   "id": "cg.d.equipe.bouton",
@@ -1470,22 +1470,22 @@
   "texte": "au lieu de"
  },
  {
-  "id": "cg.d.montant",
-  "ecran": "Artisan · formules",
-  "lecteur": "artisan",
-  "texte": "CHF {prix}"
- },
- {
   "id": "cg.d.par.mois",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "/ mois"
+  "texte": "francs par mois"
+ },
+ {
+  "id": "cg.d.sans.engagement",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Au mois, sans engagement."
  },
  {
   "id": "cg.d.economie",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "CHF {montant} économisés par an"
+  "texte": "Économisez {montant} francs par an"
  },
  {
   "id": "cg.d.lancement",
@@ -1527,25 +1527,25 @@
   "id": "cg.d.solo.pour",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Pour les artisans indépendants."
+  "texte": "Une personne pour gérer vos offres."
  },
  {
   "id": "cg.d.solo.comptes",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "1 utilisateur"
+  "texte": "1 utilisateur"
  },
  {
   "id": "cg.d.equipe.pour",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "Pour les entreprises et leurs collaborateurs."
+  "texte": "Gérez vos offres à plusieurs."
  },
  {
   "id": "cg.d.equipe.comptes",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "3 utilisateurs"
+  "texte": "3 utilisateurs"
  },
  {
   "id": "cg.d.mesure.bouton",
@@ -2271,7 +2271,7 @@
   "id": "ab.formules.annuel",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "CHF {total} facturés annuellement"
+  "texte": "{total} francs facturés annuellement."
  },
  {
   "id": "ab.formules.garantie",

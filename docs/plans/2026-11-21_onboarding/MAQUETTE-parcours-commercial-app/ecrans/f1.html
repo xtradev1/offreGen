@@ -7,75 +7,79 @@
   
   
   <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/achat.css">
     
 <link rel="stylesheet" href="../colle.css"></head>
 <body data-compte="4">
         <div class="app">
     <header class="bar"><h1>Les formules</h1><a class="vers-site mobile-seul" href="/decouvrir" aria-label="Dicta, le site"><img class="logo" src="../img/dicta-logo-sombre.svg" alt="" width="177" height="64"></a></header>
-    <main class="screen gris">      <h2 class="formules-titre">Vous avez utilisé vos 5 offres gratuites</h2>
+    <main class="screen gris">  <div class="formules-page">
+      <h2 class="formules-titre">Vous avez utilisé vos 5 offres gratuites</h2>
     <p>Elles restent dans votre compte&nbsp;: vous pouvez toujours les corriger et les envoyer. Pour continuer à dicter vos offres comme jusqu'ici, choisissez votre formule.</p>
+    <p class="formules-pastille"><span>Prix de lancement · -20&nbsp;%*</span></p>        <nav class="bascule" aria-label="Rythme de paiement"><a href="/formules?rythme=mois" aria-current="true"><b>Au mois</b><small>Sans engagement</small></a><a href="/formules?rythme=an"><b>À l'année</b><small>Facturation annuelle</small></a></nav>
     <div class="formules">
-          <section class="card formule" aria-labelledby="formule-solo">
-        <h3 id="formule-solo">Dicta Solo</h3>
-        <p class="muted">Une personne pour gérer vos offres.</p>
-        <p class="formule-prix"><b>CHF 44 par mois</b> <span class="muted">au lieu de CHF 55</span></p>
-        <p class="formule-quota">20 offres par mois</p>
-        <ul class="formule-inclus">
-          <li>Un compte</li>
-            <li>Vos données en Suisse</li>
-  <li>Dictée jusqu'à 30 minutes</li>
-  <li>Offre en PDF à votre en-tête</li>
-  <li>Facture avec QR-facture</li>
-  <li>Lignes et prix d'exemple pour votre métier</li>
-
+                            <section class="card formule en-avant" aria-labelledby="formule-solo">
+        <h3 id="formule-solo">Solo</h3>
+        <p class="formule-pour">Une personne pour gérer vos offres.</p>
+        <p class="formule-prix"><span class="sr">au lieu de </span><s>55</s> <b>44</b> <span>francs par mois</span></p>
+        <p class="formule-economie">Économisez 132&nbsp;francs par an</p>        <p class="formule-annuel">Au mois, sans engagement.</p>
+                              <a class="btn primary" href="/abonnement/nouveau?rythme=mois" data-en-feuille="">Choisir Solo</a>
+                    <p class="formule-note">Moins cher qu'une heure de votre temps.</p>
+                <ul class="formule-quotas">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"></path></svg><span>20&nbsp;offres par mois</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg><span>1&nbsp;utilisateur</span></li>
         </ul>
       </section>
-          <section class="card formule" aria-labelledby="formule-equipe">
-        <h3 id="formule-equipe">Dicta Équipe</h3>
-        <p class="muted">Gérez vos offres à plusieurs.</p>
-        <p class="formule-prix"><b>CHF 88 par mois</b> <span class="muted">au lieu de CHF 110</span></p>
-        <p class="formule-quota">100 offres par mois</p>
-        <ul class="formule-inclus">
-          <li>3 comptes</li>
-            <li>Vos données en Suisse</li>
-  <li>Dictée jusqu'à 30 minutes</li>
-  <li>Offre en PDF à votre en-tête</li>
-  <li>Facture avec QR-facture</li>
-  <li>Lignes et prix d'exemple pour votre métier</li>
-
+                            <section class="card formule" aria-labelledby="formule-equipe">
+        <h3 id="formule-equipe">Équipe</h3>
+        <p class="formule-pour">Gérez vos offres à plusieurs.</p>
+        <p class="formule-prix"><span class="sr">au lieu de </span><s>110</s> <b>88</b> <span>francs par mois</span></p>
+        <p class="formule-economie">Économisez 264&nbsp;francs par an</p>        <p class="formule-annuel">Au mois, sans engagement.</p>
+                              <a class="btn" href="/demander-un-appel">Réserver un appel</a>
+                    <p class="formule-note">Bientôt disponible.</p>
+                <ul class="formule-quotas">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"></path></svg><span>100&nbsp;offres par mois</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"></path></svg><span>3&nbsp;utilisateurs</span></li>
         </ul>
       </section>
-        <section class="card formule" aria-labelledby="formule-mesure">
-      <h3 id="formule-mesure">Sur mesure</h3>
-      <p class="muted">Dicta s'adapte à vos besoins.</p>
-      <p class="formule-prix"><b>Parlons-en</b></p>
-      <ul class="formule-inclus">
-        <li>Le nombre de comptes qu'il vous faut</li>
-        <li>Le nombre d'offres qu'il vous faut</li>
-          <li>Vos données en Suisse</li>
-  <li>Dictée jusqu'à 30 minutes</li>
-  <li>Offre en PDF à votre en-tête</li>
-  <li>Facture avec QR-facture</li>
-  <li>Lignes et prix d'exemple pour votre métier</li>
-
-      </ul>
-      <a class="btn" href="/demander-un-appel">Réserver un appel</a>
-    </section>
+      </div>
+  <section class="card inclus" aria-labelledby="inclus-titre">
+    <h3 id="inclus-titre">Inclus dans toutes les formules</h3>
+    <ul>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"></path><path d="M8.8 12.2l2.2 2.2 4.2-4.4"></path></svg><span>Données hébergées en Suisse</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path><path d="M12 17.5V21"></path></svg><span>Dictées jusqu'à 30 minutes</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6"></path><path d="M9 17h6"></path></svg><span>Offres PDF à votre en-tête</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><path d="M14 14h2.5v2.5"></path><path d="M20 14v2.5"></path><path d="M14 20h2.5"></path><path d="M20 20h.01"></path></svg><span>Factures avec QR-facture</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5L5.5 8 8 5.5"></path><path d="M4 12.5L5.5 14 8 11.5"></path><path d="M4 18.5L5.5 20 8 17.5"></path><path d="M11.5 7H20"></path><path d="M11.5 13H20"></path><path d="M11.5 19H20"></path></svg><span>Lignes et prix d'exemple pour votre métier</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"></path><path d="M10 21a2 2 0 0 0 4 0"></path></svg><span>Rappels de suivi des offres</span></li>
+    </ul>
+  </section>
+  <section class="card plus" aria-labelledby="plus-titre">
+    <div>
+      <h3 id="plus-titre">Besoin de plus&nbsp;?</h3>
+      <p class="muted">Plus de 100 offres par mois ou davantage de collaborateurs&nbsp;?</p>
+    </div>
+    <a class="btn" href="/demander-un-appel">Parlons-en<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></a>
+  </section>
+      <div class="formules-garantie">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"></path><path d="M8.8 12.2l2.2 2.2 4.2-4.4"></path></svg>
+      <b>30 jours satisfait ou remboursé</b>
+      <span>Sur votre premier abonnement.</span>
+    </div>
+    <p class="formules-note">* Prix de lancement réservé aux 50 premiers abonnés, conservé tant que votre abonnement reste actif. Prix en CHF. TVA en sus dès l'assujettissement.</p>
   </div>
-  <p class="muted">Prix de lancement, réservé aux 50 premiers abonnés. Vous le gardez tant que vous restez abonné. Au mois, sans engagement. En francs suisses. TVA en sus dès l'assujettissement.</p>
 </main>
                             <div class="bas">
         <div class="actionbar">
-    <a class="btn" href="/demander-un-appel">Demander un appel</a>
-    <a class="btn primary" href="/">Voir mes offres</a>
-  </div>
+          <a class="btn" href="/">Voir mes offres</a>
+      </div>
             <nav class="tabs pc-seul" aria-label="Sections">
   <a class="marque-pc pc-seul" href="/decouvrir" aria-label="Dicta, le site"><picture><source srcset="/img/dicta-logo-sombre.svg?v=b0fbcb97f417" media="(prefers-color-scheme: dark)"><img src="../img/dicta-logo-clair.svg" alt="" width="177" height="64"></picture></a>
   <a href="/" aria-current="page">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg>Offres</a>
   <a href="/clients">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.7 3 6"></path></svg>Clients</a>
-        <a class="micro-central" href="/formules" aria-label="Dicter une offre"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span><b class="pc-seul">Dicter une offre</b></a>
+            <a class="micro-central verrou" href="/abonnement/nouveau" data-en-feuille="" aria-label="S'abonner pour dicter"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span><em class="bulle mobile-seul">S'abonner pour dicter</em><b class="pc-seul">S'abonner pour dicter</b></a>
     <a href="/factures">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6M9 16h3"></path></svg>Factures</a>
   <a class="pc-seul" href="/catalogue">
@@ -91,7 +95,7 @@
 
 <div class="nouvelle" data-nouvelle="" data-duree-max="1800" data-epuise="Vous avez utilisé vos 5 offres gratuites. Pour continuer, choisissez votre formule.">
   <form id="import" method="post" action="/import" enctype="multipart/form-data">
-    <input type="hidden" name="_csrf" value="76973830bd6db0ce895538187477.u4q1kBfpVes3rNeKEeZVFUkFthFkxzNPR-eGBNNs_Tw.9LvS0VmPNqZ2_5jsaakxUDNw6V5Sn3QJELHUZ5RUolD1_fmgZ9oamw-dng">
+    <input type="hidden" name="_csrf" value="88a591a7801f5eb3c5368933f7b854.nTlX2ylg_hweNrjSE4sF1nga7nnYvyzP0BCayxnBebU.r30jolBSlC1Bfo69ZcxjtClgiB7r90mBqSLDhiH5I97YVT-_fDHJVF9F3w">
     <input class="cache" id="audio" name="audio" type="file" accept="audio/*,.m4a,.mp3,.ogg,.opus,.wav,.amr,.3gp,.webm" required="" data-envoi-fichier="">
       </form>
 
@@ -179,6 +183,15 @@
     </div>
   </div>
     </div>
+        <div class="feuille-fond" data-feuille-page="" hidden="">
+  <div class="feuille cadre" role="dialog" aria-modal="true" aria-labelledby="titre-fiche" tabindex="-1">
+    <div class="poignee" aria-hidden="true"></div>
+    <div class="sh-h"><h2 id="titre-fiche" data-feuille-titre=""></h2>
+      <button class="x" type="button" data-fermer="" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+    <div class="sh-corps" data-feuille-corps=""></div>
+    <div class="sh-pied" data-feuille-pied=""></div>
+  </div>
+</div>
   </div>
 
 

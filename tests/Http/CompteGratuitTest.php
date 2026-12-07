@@ -563,9 +563,9 @@ final class CompteGratuitTest extends TestCase
         foreach ([
             '<h1>Les formules</h1>', '<h2 class="formules-titre">Choisissez votre formule</h2>', 'Moins de temps sur vos offres. Plus de temps pour votre métier.',
             'Prix de lancement · -20 %*', '<b>Au mois</b><small>Sans engagement</small>', "<b>À l'année</b><small>Facturation annuelle</small>",
-            'Dicta Solo', 'Pour les artisans indépendants.', '<s>CHF 55</s>', '<b>CHF 44</b> <span>/ mois</span>', 'CHF 132 économisés par an', '20 offres / mois', '1 utilisateur',
-            "Moins d'une heure de régie par mois.",
-            'Dicta Équipe', 'Pour les entreprises et leurs collaborateurs.', '<s>CHF 110</s>', '<b>CHF 88</b> <span>/ mois</span>', 'CHF 264 économisés par an', '100 offres / mois', '3 utilisateurs',
+            '>Solo</h3>', 'Une personne pour gérer vos offres.', '<s>55</s> <b>44</b> <span>francs par mois</span>', 'Économisez 132 francs par an', 'Au mois, sans engagement.', '20 offres par mois', '1 utilisateur',
+            "Moins cher qu'une heure de votre temps.",
+            '>Équipe</h3>', 'Gérez vos offres à plusieurs.', '<s>110</s> <b>88</b> <span>francs par mois</span>', 'Économisez 264 francs par an', '100 offres par mois', '3 utilisateurs',
             'Réserver un appel', "Bientôt disponible.", 'Inclus dans toutes les formules',
             'Besoin de plus ?', 'Plus de 100 offres par mois ou davantage de collaborateurs ?', 'Parlons-en',
             '* Prix de lancement réservé aux 50 premiers abonnés, conservé tant que votre abonnement reste actif.', "Prix en CHF. TVA en sus dès l'assujettissement.",
@@ -594,7 +594,7 @@ final class CompteGratuitTest extends TestCase
         $page = self::lisible((string) $client->get('/formules')->getContent());
         self::assertStringContainsString('<h2 class="formules-titre">Vous avez utilisé vos 5 offres gratuites</h2>', $page);
         self::assertStringContainsString("Elles restent dans votre compte : vous pouvez toujours les corriger et les envoyer. Pour continuer à dicter vos offres comme jusqu'ici, choisissez votre formule.", $page);
-        self::assertStringContainsString('Dicta Solo', $page);
+        self::assertStringContainsString('<h3 id="formule-solo">Solo</h3>', $page);
 
         // Le micro de la barre, au cadenas, ouvre la fenêtre d'abonnement (parcours d'achat, lot 5) ; l'envoi d'une
         // dictée est refusé avec la phrase du fichier des textes.

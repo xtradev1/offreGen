@@ -407,11 +407,11 @@ final class ParcoursAchatTest extends TestCase
         self::assertStringContainsString('<a class="btn" href="/demander-un-appel">Parlons-en<svg', $page);
         self::assertSame(1, substr_count($page, '<section class="card formule en-avant" aria-labelledby="formule-solo">'));
         $texte = self::texte($page);
-        self::assertStringContainsString('au lieu de CHF 55 CHF 44 / mois CHF 132 économisés par an', $texte);
-        self::assertStringContainsString('au lieu de CHF 110 CHF 88 / mois CHF 264 économisés par an', $texte);
+        self::assertStringContainsString('au lieu de 55 44 francs par mois Économisez 132 francs par an Au mois, sans engagement.', $texte);
+        self::assertStringContainsString('au lieu de 110 88 francs par mois Économisez 264 francs par an Au mois, sans engagement.', $texte);
         $an = self::texte($this->page($n, '/formules?rythme=an'));
-        self::assertStringContainsString('au lieu de CHF 55 CHF 39 / mois CHF 468 facturés annuellement CHF 192 économisés par an', $an);
-        self::assertStringContainsString('au lieu de CHF 110 CHF 79 / mois CHF 948 facturés annuellement CHF 372 économisés par an', $an);
+        self::assertStringContainsString('au lieu de 55 39 francs par mois Économisez 192 francs par an 468 francs facturés annuellement.', $an);
+        self::assertStringContainsString('au lieu de 110 79 francs par mois Économisez 372 francs par an 948 francs facturés annuellement.', $an);
         self::assertStringContainsString('href="/abonnement/nouveau?rythme=an" data-en-feuille>Choisir Solo</a>', $this->page($n, '/formules?rythme=an'));
     }
 
@@ -425,7 +425,7 @@ final class ParcoursAchatTest extends TestCase
         // Il lit les prix, sans titre de choix ni bouton sur les cartes ; « Besoin de plus ? » reste.
         self::assertStringNotContainsString('Choisissez votre formule', $page);
         self::assertStringNotContainsString('Réserver un appel', $page);
-        self::assertStringContainsString('<b>CHF 44</b> <span>/ mois</span>', self::lisible($page));
+        self::assertStringContainsString('<s>55</s> <b>44</b> <span>francs par mois</span>', self::lisible($page));
         self::assertStringContainsString('<a class="btn" href="/demander-un-appel">Parlons-en<svg', $page);
     }
 

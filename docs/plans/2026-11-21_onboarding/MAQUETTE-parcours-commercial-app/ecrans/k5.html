@@ -7,25 +7,26 @@
   
   
   <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/achat.css">
     
 <link rel="stylesheet" href="../colle.css"></head>
 <body data-compte="4" class="calque-ouvert">
         <div class="app">
     <header class="bar"><h1>Mes offres</h1><a class="vers-site mobile-seul" href="/decouvrir" aria-label="Dicta, le site"><img class="logo" src="../img/dicta-logo-sombre.svg" alt="" width="177" height="64"></a></header>
       <link rel="stylesheet" href="../css/demo.css">
-  <div class="ruban-demo" role="note">
-    <span><b>Compte gratuit</b> · 5 offres restantes</span>
-    <a class="btn" href="/formules">Voir les formules</a>
-  </div>
+      <div class="ruban-demo ruban-gratuit" role="note">
+          <span><b>Plus que 5 offres gratuites</b><span class="jauge-offres" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+      <a class="btn primary" href="/abonnement/nouveau" data-en-feuille="">S'abonner</a>
+      </div>
 <main class="screen gris avec-rond" data-resume="compte-offres archives">    <p class="muted ent">Peinture Morelet</p>
               <p class="compteur">0 offre ce mois</p>
-  
+      
     <div id="vos-prix">          <div class="vp-bandeau">
         <b>1 produit attend votre prix</b>
         <span>Deux minutes. Un prix par produit, et vous retirez ce que vous ne faites pas.</span>
         <div class="vp-bandeau-gestes">
           <a class="btn primary" href="/vos-prix">Mettre mes prix</a>
-          <form method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value="fa7f0106ef68688a860afda325ed.O-xZkBOEPnNpveImuLnwVa9jvj1rUpCLP4VEfrUnkxg.dYhg2mHtTwsF7aZ08fGAJ8YK4Wk0KvTOfLMCJ4RL-G8Wow_TRsBrJxjF0g" style=""><button class="btn" type="submit">Plus tard</button></form>
+          <form method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value="4f50a893cc2ccb.zf-KPTALGdJ7ZwI3j72fEIoTir0lZQRcaIhAWF2G4MU.i6vzUV1xcr8hElFG6uz-VcAgzIx0FUsUMLwRNxTVrfS8z8MKcUhUujgwaQ" style=""><button class="btn" type="submit">Plus tard</button></form>
         </div>
       </div>
       </div>
@@ -42,7 +43,7 @@
           </details>
       <link rel="stylesheet" href="../css/guide.css">
 
-<div class="guide" hidden="" data-guide="artisan" data-total="5" data-fin="/guide/fini" data-csrf="fa7f0106ef68688a860afda325ed.O-xZkBOEPnNpveImuLnwVa9jvj1rUpCLP4VEfrUnkxg.dYhg2mHtTwsF7aZ08fGAJ8YK4Wk0KvTOfLMCJ4RL-G8Wow_TRsBrJxjF0g">
+<div class="guide" hidden="" data-guide="artisan" data-total="5" data-fin="/guide/fini" data-csrf="4f50a893cc2ccb.zf-KPTALGdJ7ZwI3j72fEIoTir0lZQRcaIhAWF2G4MU.i6vzUV1xcr8hElFG6uz-VcAgzIx0FUsUMLwRNxTVrfS8z8MKcUhUujgwaQ">
       <template data-n="1" data-cible="main [data-enregistrer] &gt; span, .micro-central &gt; span" data-cible-pc=".micro-central" data-forme="rond" data-ouvre="[data-guide-conseils]">Dictez votre première visite&nbsp;: touchez le micro et décrivez les travaux comme à un collègue.</template>
     <template data-n="2" data-cible="[data-guide-commencer]" data-bulle="tout-haut" data-sans-voile="" data-relance="">Trois conseils avant de dicter. Touchez «&nbsp;Commencer la dictée&nbsp;».</template>
     <template data-n="3" data-cible="[data-terminer]">Décrivez les travaux, puis touchez «&nbsp;Terminer&nbsp;».</template>
@@ -68,7 +69,7 @@
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg>Offres</a>
   <a href="/clients">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.7 3 6"></path></svg>Clients</a>
-        <button class="micro-central" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer=""><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span><b class="pc-seul">Dicter une offre</b></button>
+            <button class="micro-central" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer=""><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span><b class="pc-seul">Dicter une offre</b></button>
     <a href="/factures">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6M9 16h3"></path></svg>Factures</a>
   <a class="pc-seul" href="/catalogue">
@@ -84,7 +85,7 @@
 
 <div class="nouvelle" data-nouvelle="" data-duree-max="1800">
   <form id="import" method="post" action="/import" enctype="multipart/form-data">
-    <input type="hidden" name="_csrf" value="fa7f0106ef68688a860afda325ed.O-xZkBOEPnNpveImuLnwVa9jvj1rUpCLP4VEfrUnkxg.dYhg2mHtTwsF7aZ08fGAJ8YK4Wk0KvTOfLMCJ4RL-G8Wow_TRsBrJxjF0g" style="">
+    <input type="hidden" name="_csrf" value="4f50a893cc2ccb.zf-KPTALGdJ7ZwI3j72fEIoTir0lZQRcaIhAWF2G4MU.i6vzUV1xcr8hElFG6uz-VcAgzIx0FUsUMLwRNxTVrfS8z8MKcUhUujgwaQ" style="">
     <input class="cache" id="audio" name="audio" type="file" accept="audio/*,.m4a,.mp3,.ogg,.opus,.wav,.amr,.3gp,.webm" required="" data-envoi-fichier="" style="">
       </form>
 
@@ -99,7 +100,7 @@
                 <div class="rec" data-etat="enregistrement" hidden="">
     <p class="rec-haut"><span class="rec-etat" role="status" data-etat-micro="" data-ouverture="Le micro s'ouvre…" data-en-cours="Enregistrement" data-en-pause="En pause">Enregistrement</span><span>Nouvelle offre</span></p>
     <div class="timer" data-minuteur="">00:07</div>
-    <div class="onde" data-onde="" aria-hidden="true"><i style="height: max(4px, 15%);"></i><i style="height: max(4px, 16%);"></i><i style="height: max(4px, 17%);"></i><i style="height: max(4px, 100%);"></i><i style="height: max(4px, 38%);"></i><i style="height: max(4px, 22%);"></i><i style="height: max(4px, 15%);"></i><i style="height: max(4px, 12%);"></i><i style="height: max(4px, 14%);"></i><i style="height: max(4px, 61%);"></i><i style="height: max(4px, 29%);"></i><i style="height: max(4px, 15%);"></i><i style="height: max(4px, 17%);"></i><i style="height: max(4px, 12%);"></i><i style="height: max(4px, 100%);"></i><i style="height: max(4px, 36%);"></i><i style="height: max(4px, 24%);"></i><i style="height: max(4px, 12%);"></i><i style="height: max(4px, 12%);"></i><i style="height: max(4px, 15%);"></i><i style="height: max(4px, 58%);"></i><i style="height: max(4px, 32%);"></i><i style="height: max(4px, 19%);"></i><i style="height: max(4px, 14%);"></i><i style="height: max(4px, 15%);"></i><i style="height: max(4px, 100%);"></i><i style="height: max(4px, 42%);"></i><i style="height: max(4px, 21%);"></i><i style="height: max(4px, 12%);"></i><i style="height: max(4px, 15%);"></i><i style="height: max(4px, 15%);"></i><i style="height: max(4px, 57%);"></i><i style="height: max(4px, 32%);"></i><i style="height: max(4px, 18%);"></i></div>
+    <div class="onde" data-onde="" aria-hidden="true"><i style="height: max(4px, 48%);"></i><i style="height: max(4px, 27%);"></i><i style="height: max(4px, 20%);"></i><i style="height: max(4px, 12%);"></i><i style="height: max(4px, 12%);"></i><i style="height: max(4px, 100%);"></i><i style="height: max(4px, 36%);"></i><i style="height: max(4px, 21%);"></i><i style="height: max(4px, 13%);"></i><i style="height: max(4px, 17%);"></i><i style="height: max(4px, 14%);"></i><i style="height: max(4px, 47%);"></i><i style="height: max(4px, 29%);"></i><i style="height: max(4px, 18%);"></i><i style="height: max(4px, 12%);"></i><i style="height: max(4px, 16%);"></i><i style="height: max(4px, 100%);"></i><i style="height: max(4px, 37%);"></i><i style="height: max(4px, 19%);"></i><i style="height: max(4px, 17%);"></i><i style="height: max(4px, 12%);"></i><i style="height: max(4px, 14%);"></i><i style="height: max(4px, 56%);"></i><i style="height: max(4px, 28%);"></i><i style="height: max(4px, 19%);"></i><i style="height: max(4px, 16%);"></i><i style="height: max(4px, 16%);"></i><i style="height: max(4px, 100%);"></i><i style="height: max(4px, 35%);"></i><i style="height: max(4px, 23%);"></i><i style="height: max(4px, 12%);"></i><i style="height: max(4px, 12%);"></i><i style="height: max(4px, 16%);"></i><i style="height: max(4px, 57%);"></i></div>
         <p class="rec-annonce" role="status" data-annonce=""></p>
     <div class="rec-conseil" data-conseil="">
       <small data-conseil-titre="" data-silence="Le micro n'entend rien">Conseil 1 sur 3</small>
@@ -116,15 +117,15 @@
 
                           <div class="attente" data-etat="envoi">
     <h2 class="attente-titre">Préparation de l'offre</h2>
-    <div class="anneau" data-anneau="" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="Préparation de l'offre" style="--p: 1.000;">
-      <span><b data-anneau-part="">100&nbsp;%</b><small data-anneau-reste=""></small></span>
+    <div class="anneau" data-anneau="" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="37" aria-label="Préparation de l'offre" style="--p: 0.367;">
+      <span><b data-anneau-part="">37&nbsp;%</b><small data-anneau-reste="">environ 5&nbsp;s</small></span>
     </div>
     <ol class="etapes" data-etapes="">
       <li class="done"><span class="marque" aria-hidden="true"></span><span class="lib">Envoi de l'enregistrement</span>
       <em class="part" data-progression-part=""></em><progress max="100" value="100" data-progression="" hidden=""></progress>    </li>
-      <li class="done"><span class="marque" aria-hidden="true"></span><span class="lib">Transcription de la dictée</span>
+      <li class="cur"><span class="marque" aria-hidden="true"></span><span class="lib">Transcription de la dictée</span>
           </li>
-      <li class="done"><span class="marque" aria-hidden="true"></span><span class="lib">Lignes de l'offre</span>
+      <li class="todo"><span class="marque" aria-hidden="true"></span><span class="lib">Lignes de l'offre</span>
           </li>
   </ol>
 <p class="muted petit centre" data-etapes-message="" aria-live="polite"></p>
@@ -156,7 +157,7 @@
   <div data-etat="echec" hidden="">
     <p class="alerte bad" role="alert" data-echec-texte="">L'envoi a échoué.</p>
     <button class="btn primary large" type="button" data-reessayer="">Réessayer l'envoi</button>
-    <p class="centre"><a class="lien" href="blob:http://localhost:8141/eb079da6-2e64-4dd2-99cb-d1893f4d01da" download="enregistrement-2026-12-06-18h40.webm" data-garder="">Garder l'enregistrement dans un fichier</a></p>
+    <p class="centre"><a class="lien" href="blob:http://localhost:8141/9e3e0740-3c46-4f60-827c-4db981d29400" download="enregistrement-2026-12-07-10h56.webm" data-garder="">Garder l'enregistrement dans un fichier</a></p>
   </div>
 
     <div class="suivi" data-etat="reprise" hidden="">
@@ -172,6 +173,15 @@
     </div>
   </div>
     </div>
+        <div class="feuille-fond" data-feuille-page="" hidden="">
+  <div class="feuille cadre" role="dialog" aria-modal="true" aria-labelledby="titre-fiche" tabindex="-1">
+    <div class="poignee" aria-hidden="true"></div>
+    <div class="sh-h"><h2 id="titre-fiche" data-feuille-titre=""></h2>
+      <button class="x" type="button" data-fermer="" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+    <div class="sh-corps" data-feuille-corps=""></div>
+    <div class="sh-pied" data-feuille-pied=""></div>
+  </div>
+</div>
   </div>
 
 

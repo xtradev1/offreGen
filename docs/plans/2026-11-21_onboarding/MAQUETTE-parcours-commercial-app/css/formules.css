@@ -1,12 +1,64 @@
-/* La page des formules (chantier onboarding, lot 13, R7 ; lot 13 b, R14). Les cartes gardent la bordure entière de
-   .card (app.css) : aucun filet de couleur sur un seul côté. */
-.formules-titre { margin: 4px 0 8px; font: 700 22px/1.25 var(--titre); }
-.formules { display: grid; gap: 10px; margin: 12px 0; }
-.formule h3 { margin: 0 0 4px; font: 700 19px var(--titre); }
-.formule p { margin: 0 0 4px; font-size: 16px; }
-.formule-prix b { font-size: 18px; }
-.formule-quota { font-weight: 600; }
-.formule-inclus { margin: 8px 0 12px; padding-left: 20px; font-size: 15px; line-height: 1.5; }
-.formule .btn { width: 100%; }
-@media (min-width: 720px) { .formules { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 1080px) { .formules { grid-template-columns: 1fr 1fr 1fr; } }
+/* La page des formules (chantier onboarding, lot 13, R7). Mise en page du 2026-12-06, d'après l'image de Xavier :
+   accroche et pastille, bascule à deux lignes, deux cartes, ce qui est inclus dit une fois, « Besoin de plus ? », la
+   garantie, la note. Les cartes gardent la bordure entière de .card (app.css) : aucun filet de couleur sur un seul
+   côté ; la carte qui se choisit porte une bordure entière plus foncée. Couleurs : les variables de app.css, thème
+   clair et sombre. Tailles de toucher (CODING_RULES) : 56 px les boutons, 48 px toute autre cible.
+   Cette feuille se charge avant app.css et achat.css (bloc entete_html de base.html.twig) : chaque règle part de
+   .formules-page pour l'emporter sur .card, .btn, .muted et .bascule. */
+.formules-page { max-width: 760px; margin: 0 auto; }
+.formules-page .formules-titre { margin: 4px 0 8px; font: 700 22px/1.25 var(--titre); }
+.formules-page .formules-tete { text-align: center; }
+.formules-page .formules-tete .formules-titre { margin-bottom: 4px; }
+.formules-page .formules-tete p { margin: 0 0 8px; font-size: 15px; }
+.formules-page .formules-pastille { margin: 0 0 10px; text-align: center; }
+.formules-page .formules-pastille span { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 13px; font-weight: 600; }
+
+/* La bascule (achat.css) prend deux lignes : le rythme, puis ce qu'il engage. */
+.formules-page .bascule { margin: 4px 0 10px; }
+.formules-page .bascule a { flex-direction: column; gap: 1px; min-height: 56px; padding: 6px 8px; text-align: center; }
+.formules-page .bascule b { font-size: 15px; font-weight: 650; }
+.formules-page .bascule small { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+
+/* Les cartes, à l'image des tarifs de l'accueil (vente.css, #tarifs.tarifs-x ; Xavier, 2026-12-07) : nom, phrase, grand
+   prix (le prix plein barré à côté pendant le lancement) et « francs par mois » dessous, économie en vert, ligne de
+   facturation, bouton, quotas dans un encadré sable. Mesures de l'accueil au téléphone, couleurs de app.css. */
+.formules-page .formules { display: grid; gap: 12px; margin: 0 0 12px; }
+.formules-page .formule { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 24px 22px 22px; border-radius: 20px; }
+.formules-page .formule.en-avant { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.formules-page .formule h3 { margin: 0; font: 700 23px/1.1 var(--titre); letter-spacing: -.3px; }
+.formules-page .formule p { margin: 0; }
+.formules-page .formule-pour { color: var(--muted); font-size: 15.5px; line-height: 1.4; }
+.formules-page .formule .formule-prix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 8px; font-family: var(--titre); }
+.formules-page .formule-prix b { font-weight: 700; font-size: 58px; line-height: .92; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.formules-page .formule-prix s { font-weight: 600; font-size: 26px; color: var(--muted); text-decoration-thickness: 2px; }
+.formules-page .formule-prix > span:last-child { flex-basis: 100%; margin-top: 6px; font-size: 15px; font-weight: 500; line-height: 1.3; }
+.formules-page .formule-economie { color: var(--ok); font: 600 15px/1.35 var(--titre); }
+.formules-page .formule-annuel { color: var(--muted); font-size: 14.5px; line-height: 1.4; }
+.formules-page .formule .btn { width: 100%; min-height: 56px; margin: 4px 0 0; font-weight: 600; }
+.formules-page .formule .formule-note { color: var(--muted); font-size: 13.5px; text-align: center; }
+.formules-page .formule-quotas { display: grid; gap: 10px; margin: 4px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--chip); list-style: none; font-size: 15px; line-height: 1.3; }
+.formules-page .formule-quotas li, .formules-page .inclus li { display: flex; gap: 10px; align-items: center; }
+.formules-page .formule-quotas svg { width: 18px; height: 18px; flex: none; }
+
+.formules-page .inclus { margin: 0 0 10px; padding: 16px; }
+.formules-page .inclus h3, .formules-page .plus h3 { margin: 0 0 10px; font: 700 16px/1.25 var(--titre); }
+.formules-page .inclus ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.formules-page .inclus svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
+
+.formules-page .plus { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 0 0 16px; padding: 14px 16px; background: transparent; }
+.formules-page .plus > div { flex: 1 1 220px; }
+.formules-page .plus h3 { margin: 0 0 2px; }
+.formules-page .plus p { margin: 0; }
+.formules-page .plus .btn { flex: 0 0 auto; width: auto; min-height: 48px; font-weight: 600; }
+.formules-page .plus .btn svg { width: 16px; height: 16px; }
+
+.formules-page .formules-garantie { display: grid; justify-items: center; gap: 2px; margin: 0 0 14px; text-align: center; }
+.formules-page .formules-garantie svg { width: 34px; height: 34px; margin: 0 0 4px; color: var(--ok); }
+.formules-page .formules-garantie b { font: 700 17px/1.25 var(--titre); }
+.formules-page .formules-garantie span { color: var(--muted); font-size: 14px; }
+.formules-page .formules-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; text-align: center; }
+
+@media (min-width: 600px) {
+  .formules-page .formules { grid-template-columns: 1fr 1fr; }
+  .formules-page .inclus ul { grid-template-columns: 1fr 1fr; }
+}
