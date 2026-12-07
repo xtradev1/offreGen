@@ -1186,6 +1186,8 @@ html{scroll-padding-top:80px}
 .fin-contact{margin:26px 0 0;padding-top:22px;border-top:1px solid rgba(255,255,255,.18)}
 .fin-contact>p{margin:0 0 14px;font-size:16px}
 .fin-voies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+/* Une seule voie (démo coupée, 2026-12-07) : le bouton prend toute la ligne. */
+.fin-voies > :only-child{grid-column:1 / -1}
 .fin-voies button{display:grid;justify-items:center;gap:8px;min-height:72px;padding:14px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.32);background:transparent;color:#fff;font:inherit;font-size:16px;cursor:pointer}
 .fin-voies button svg{width:20px;height:20px}
 .fin-voies button:hover{background:rgba(255,255,255,.07)}
