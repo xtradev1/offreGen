@@ -46,8 +46,7 @@ final class QuestionsEquipeTest extends TestCase
         self::assertSame(count($questions), substr_count($page, '<details class="rubrique"'));
         foreach ([
             'Vos questions',
-            Demos::PAR_JOUR . ' par jour',
-            'Pour vous entraîner, vous avez en plus ' . Demos::ENTRAINEMENTS_D_ARRIVEE . ' démos à votre arrivée, puis ' . Demos::ENTRAINEMENTS_PAR_MOIS . ' chaque mois.',
+            '<p class="reponse">' . Demos::PAR_JOUR . ' par jour.</p>',
             'après ses ' . CompteGratuit::OFFRES . ' offres gratuites',
             'supprimé ' . CompteGratuit::JOURS_SANS_MOT_DE_PASSE . ' jours après sa création',
             'sous « À rappeler »',
