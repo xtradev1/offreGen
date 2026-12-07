@@ -32,6 +32,8 @@ final class BaseDeTest
         // l'autre état le demandent eux-mêmes (ReferencementTest, PagesJuridiquesEnCoursTest).
         unset($env['INDEXABLE']);
         $env['PAGES_JURIDIQUES'] = 'publiees';
+        // Réservation des démos ouverte : ContactSiteTest regarde aussi l'état coupé.
+        $env['DEMOS_RESERVABLES'] = '1';
         return $env;
     }
 
