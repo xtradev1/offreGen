@@ -45,11 +45,11 @@
           <p><b>Dicta {{ a.formule|capitalize }}, {{ a.rythme == 'an' ? "à l'année" : 'au mois' }}</b> · du {{ a.du }} au {{ a.au }}</p>
           <p>Facture {% if role.value == 'administrateur' %}<a class="lien" href="/admin/abonnements/{{ a.id }}/facture.pdf">{{ a.numero }}</a>{% else %}{{ a.numero }}{% endif %} · {{ a.prix }}
             {% if a.moyen == 'payrexx' %}· Payrexx{% if a.payrexx_statut %} ({{ a.payrexx_statut }}){% endif %}{% if a.refuse_le %} · <b class="err">prélèvement refusé le {{ a.refuse_clair }}</b>{% endif %}{% if a.nouvelle_clair %} · dernier signe le {{ a.nouvelle_clair }}{% endif %}{% endif %}
-            · {% if a.statut == 'paye' %}Payée le {{ a.paye_le|jour }}{% elseif a.statut == 'annule' %}Annulée le {{ a.annule_le|jour }}{% elseif a.etat == 'retard' %}<b class="err">En retard</b>, à payer d'ici le {{ a.echeance_clair }}{% else %}En attente, à payer d'ici le {{ a.echeance_clair }}{% endif %}{% if a.etat == 'termine' and a.statut != 'annule' %} · période finie{% endif %}</p>
+            · {% if a.statut == 'paye' %}Payée le {{ a.paye_le|jour }}{% elseif a.statut == 'annule' and a.moyen == 'payrexx' %}{# Jamais payé (essais du 8 décembre) : dire que rien n'est passé. #}{{ a.suivi|filter(e => e.resultat == 'premier_refuse')|length > 0 ? 'Premier paiement refusé' : 'Paiement pas abouti' }} le {{ a.annule_le|jour }}, rien de prélevé{% elseif a.statut == 'annule' %}Annulée le {{ a.annule_le|jour }}{% elseif a.etat == 'retard' %}<b class="err">En retard</b>, à payer d'ici le {{ a.echeance_clair }}{% else %}En attente, à payer d'ici le {{ a.echeance_clair }}{% endif %}{% if a.etat == 'termine' and a.statut != 'annule' %} · période finie{% endif %}</p>
           {% if a.suivi is not empty %}
             {# Suivi des paiements (registre D-0068) : des retards réguliers se bloquent à la main, « Fermer la dictée ». #}
-            {% set libelles = {ouvert: 'payé', renouvele: 'renouvelé', refuse: 'prélèvement refusé', failed: 'abandonné par Payrexx', montant_faux: 'montant inattendu', paye_apres_abandon: 'payé après abandon'} %}
-            <p class="muted">Paiements{{ '\u00a0' }}: {% for e in a.suivi %}{{ e.recu_le|jour }} {{ libelles[e.resultat] ?? e.resultat }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+            {% set libelles = {ouvert: 'payé', premier_refuse: 'premier paiement refusé',renouvele: 'renouvelé', refuse: 'prélèvement refusé', failed: 'abandonné par Payrexx', montant_faux: 'montant inattendu', paye_apres_abandon: 'payé après abandon'} %}
+            <p class="muted">Paiements&nbsp;: {% for e in a.suivi %}{{ e.recu_le|jour }} {{ libelles[e.resultat] ?? e.resultat }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
           {% endif %}
           {% if role.value == 'administrateur' and a.statut != 'annule' %}
             <div class="actions-demo">
