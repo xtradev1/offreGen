@@ -192,6 +192,18 @@ final class PageVenteTest extends TestCase
         foreach (['id="video"', 'data-video-ouvrir', '.mp4', '{#', 'data:image', ' style="', 'Maquette', 'mq-', 'id="fil"', 'id="carte-d"'] as $cache) {
             self::assertStringNotContainsString($cache, $page, $cache);
         }
+        // Retours d'audit du 2026-12-08 : balises de partage, cinq modèles montrés sur douze, « J'ai fini » caché tant
+        // que l'enregistrement ne tourne pas.
+        foreach (['<meta property="og:title" content="' . PresentationControleur::TITRE . '">', '<meta property="og:type" content="website">',
+                     '<meta property="og:locale" content="fr_CH">', '<meta name="twitter:card" content="summary">',
+                     '<p class="bl-douze">Cinq des 12&nbsp;modèles personnalisables inclus</p>'] as $texte) {
+            self::assertStringContainsString($texte, $page);
+        }
+        self::assertMatchesRegularExpression('#<meta property="og:description" content="[^"]{40,}">#', $page);
+        self::assertMatchesRegularExpression('#<meta property="og:url" content="[^"]*/">#', $page);
+        self::assertMatchesRegularExpression('#<meta property="og:image" content="[^"]*/img/dicta-icone-512\.png">#', $page);
+        self::assertFileExists(dirname(__DIR__, 2) . '/public/img/dicta-icone-512.png');
+        self::assertStringContainsString('.essai .rec:not(.on) .rec-fin{display:none}', (string) file_get_contents(dirname(__DIR__, 2) . '/public/css/blocs.css'));
         // Les témoignages de la maquette portent des noms inventés : ils restent hors de la page.
         foreach (['id="avis"', 'Montavon', 'Koller', 'Aubry', 'Ils dictent leurs offres.'] as $invente) {
             self::assertStringNotContainsString($invente, $page, $invente);

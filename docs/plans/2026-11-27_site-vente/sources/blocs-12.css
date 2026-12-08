@@ -419,3 +419,7 @@ header .btn[data-essai],.bande .btn[data-essai]{background:#A8441F!important;col
 .bl-video-jouer{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff}
 .bl-video-jouer svg{width:30px;height:30px;margin-left:3px}
 .bl-video p{margin:0;font:600 15px "Inter",system-ui,sans-serif;color:#C9CDD3}
+
+/* Fenêtre de l'essai (retour d'audit, 2026-12-08) : pendant la question du navigateur sur le micro, ou après un
+   refus, « J'ai fini » n'a rien à finir. Il apparaît quand l'enregistrement tourne. */
+.essai .rec:not(.on) .rec-fin{display:none}

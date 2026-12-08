@@ -7,6 +7,14 @@
   {% if indexable %}<link rel="canonical" href="{{ canonique }}">{% else %}<meta name="robots" content="noindex">{% endif %}
   <title>{{ titre }}</title>
   <meta name="description" content="{{ description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Dicta">
+  <meta property="og:locale" content="fr_CH">
+  <meta property="og:title" content="{{ titre }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ canonique }}">
+  <meta property="og:image" content="{{ image_partage }}">
+  <meta name="twitter:card" content="summary">
   <meta name="csrf" content="{{ csrf() }}">
   <meta name="theme-color" content="#23272D">
   <link rel="icon" type="image/svg+xml" href="{{ fichier('/img/dicta-icone.svg') }}">
@@ -121,7 +129,7 @@
 <figure><button type="button" class="bl-feuille"><img src="/img/presentation/lateral.jpg" alt="Offre au modèle Latéral" width="560" height="792" loading="lazy"><i class="bl-teinte"></i></button><figcaption>Latéral</figcaption></figure>
 </div>
 <div class="bl-couleurs" role="group" aria-label="Votre couleur"><span>Votre couleur&nbsp;:</span><button type="button" data-t="" aria-pressed="true" aria-label="Couleurs d'origine" class="bl-c0"></button><button type="button" data-t="#2B5F9E" aria-pressed="false" aria-label="Bleu" class="bl-c1"></button><button type="button" data-t="#A63A3A" aria-pressed="false" aria-label="Rouge" class="bl-c2"></button><button type="button" data-t="#8A5A2B" aria-pressed="false" aria-label="Brun" class="bl-c3"></button><button type="button" data-t="#C4552D" aria-pressed="false" aria-label="Terracotta" class="bl-c4"></button></div>
-<p class="bl-douze">12 modèles personnalisables inclus</p>
+<p class="bl-douze">Cinq des 12&nbsp;modèles personnalisables inclus</p>
 <dialog class="bl-loupe" aria-label="Le modèle en grand"><button type="button" class="bl-loupe-x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="bl-feuille"><img alt="" width="560" height="792"><i class="bl-teinte"></i></span><p></p></dialog>
 </div></div></section>
 

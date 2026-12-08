@@ -125,6 +125,12 @@ def gabarit():
                      """  <link rel="stylesheet" href="{{ fichier('/css/vente.css') }}">\n  <link rel="stylesheet" href="{{ fichier('/css/blocs.css') }}">""", "feuilles")
     # site.js suppose la démonstration animée, la feuille des modèles et la carte : aucun des trois n'est dans cette page.
     tete = remplacer(tete, """  <script src="{{ fichier('/js/site.js') }}"></script>\n""", "", "script du site")
+    # Balises de partage (retour d'audit, 2026-12-08) : un lien collé dans WhatsApp montre un titre, une phrase, une image.
+    partage = "".join('\n  <meta property="og:%s" content="%s">' % p for p in (
+        ("type", "website"), ("site_name", "Dicta"), ("locale", "fr_CH"), ("title", "{{ titre }}"),
+        ("description", "{{ description }}"), ("url", "{{ canonique }}"), ("image", "{{ image_partage }}")))
+    tete = remplacer(tete, '  <meta name="description" content="{{ description }}">',
+                     '  <meta name="description" content="{{ description }}">' + partage + '\n  <meta name="twitter:card" content="summary">', "balises de partage")
     tete = remplacer(tete, "docs/plans/2026-11-27_site-vente/_controle/integrer.py depuis les sources de la maquette",
                      "docs/plans/2026-11-27_site-vente/_controle/integrer_blocs.py depuis sources/blocs-12.html", "mention du générateur")
     queue = remplacer(queue, """<script src="{{ fichier('/js/metier.js') }}"></script>\n""",
