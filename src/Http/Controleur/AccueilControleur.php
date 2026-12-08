@@ -74,6 +74,12 @@ final class AccueilControleur
             $this->c->verificationPayrexx()->verifier($courant, $maintenant);
             $this->c->droitDeDicter()->oublier();
         }
+        // Le premier paiement dont le webhook s'est perdu (essai B1 du 8 décembre) : Payrexx dit si la page a été payée.
+        if ($courant !== null && \OffreGen\Paiement\RattrapagePayrexx::aDemander($courant, $maintenant)
+            && $this->c->rattrapagePayrexx()->rattraper($courant, $maintenant) === \OffreGen\Paiement\RattrapagePayrexx::OUVERT) {
+            $this->c->droitDeDicter()->oublier();
+            $requete->getSession()->set('payrexx_attendu', true);
+        }
         // Payrexx (maquette validée, P1 B) : revenu de la page de paiement, « Abonnement ouvert » dès que le webhook a ouvert
         // l'abonnement ; d'ici là, le ruban dit « Paiement en cours de confirmation. » (docs/plans/2026-11-23_paiement-payrexx).
         if ($requete->getSession()->get('payrexx_attendu') === true) {

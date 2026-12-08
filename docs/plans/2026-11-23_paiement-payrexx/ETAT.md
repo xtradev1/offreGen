@@ -9,7 +9,7 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-Phase 8 : commit sur `payrexx-essai` (accord de Xavier), déploiement en assemblage sur le site de test (accord), migration jouée, `PAYREXX_*` lues dans `~/.offregen-test-payrexx`, puis essais A1 à C10 d'`ESSAI.md`.
+Essais B et C d'`ESSAI.md` avec Xavier sur le test (webhook réglé chez Payrexx d'abord) : relever la forme réelle des webhooks (`php-8.5 bin/payrexx webhooks`), confirmer les trois paris du PLAN, le libellé du lien « Gérer l'abonnement » (C6). Puis `RECETTE.md` et gate prod.
 
 ## En attente de toi
 
@@ -18,6 +18,13 @@ Phase 8 : commit sur `payrexx-essai` (accord de Xavier), déploiement en assemb
 
 ## Journal (format du chantier)
 
+- 2026-12-08 : jamais deux paiements (demande de Xavier). `RattrapagePayrexx` : lit chez Payrexx la page d'une tentative restée en attente et passe chaque transaction confirmée au traitement des webhooks (mêmes contrôles, même empreinte : le vrai webhook arrivé après est « rejoue ») ; issues ouvert, non_paye, en_cours (waiting, authorized…), paye_sans_ouvrir (alerte), injoignable (alerte). Branché avant toute nouvelle page de paiement (aucune seconde page sauf « non payée », l'ancienne page est alors retirée par DELETE Gateway, appel documenté non encore vu à l'essai) et à l'ouverture de « Mes offres » (2 minutes après la demande, une question par 10 minutes, 3 jours au plus). Forme de la page imitée d'après le relevé réel (Gateway 39715069). 10 tests ajoutés, vus rouges par mutation (8 échecs), suite 2390 verts, phpstan propre. Journal des webhooks dans `partage/var/payrexx` (deux scripts de déploiement). `DEPLOIEMENT.md` et `.env.example` : la clé de signature du webhook est obligatoire. Écart connu : un paiement rattrapé fait partir la période du moment du rattrapage, pas du paiement (quelques minutes à heures de plus pour le client).
+
+- 2026-12-08 : B1 vert de bout en bout. Payrexx signe avec la clé du webhook (64 caractères, distincte de la clé d'API) : posée par Xavier, recopiée dans le `.env` du test (copie `.env.avant-webhook-cle-*`). Webhook renvoyé à 12:22:16 : signature « cle webhook », objet transaction 44808043 confirmed, résultat `ouvert` (montant 4400 contrôlé), DICTA-2026-0009 payé, `payrexx_abonnement_id` 70225. Xavier résilie chez Payrexx : webhook subscription cancelled à 12:22:58, résultat `statut`, `payrexx_statut` cancelled, fin locale 2027-01-08 gardée (D-0044) ; chez Payrexx `end` 2026-12-08, `valid_until` null. Aucune alerte. Reste à corriger : double paiement après webhook perdu (lire la tentative en attente chez Payrexx avant d'en ouvrir une autre et à l'ouverture de « Mes offres ») ; journal des webhooks à mettre dans `partage`.
+
+- 2026-12-08 : premier vrai paiement (B1, Xavier, carte 4242) : confirmé chez Payrexx (transaction 44808043, 4400, abonnement Payrexx 70225, référence `test-DICTA-2026-0009`), DICTA-2026-0009 resté en attente : webhook pas encore réglé. Trois trouvailles. (1) Un premier paiement dont le webhook se perd n'est jamais rattrapé : le filet B4 ne vise que le renouvellement ; à corriger (lire la page de paiement d'une tentative en attente). (2) Webhooks renvoyés en formulaire : signature refusée avec la clé d'API (`PAYREXX_WEBHOOK_CLE` vide) ; cause non prouvée, à relire en JSON. (3) En JSON, 413 : `Noyau::corpsPerdu` prenait tout POST sans champ de formulaire pour un corps jeté par PHP ; les tests n'envoyaient pas `CONTENT_LENGTH`. Corrigé (`e9ad524`, contrôle réservé aux formulaires, tests vus rouges puis verts, 2380 verts, phpstan propre), reporté sur `test-payrexx` (`3047fb6`), déployé sur le test avec l'accord de Xavier, sonde verte. Piège : le journal des webhooks vit dans `releases/<commit>/var/payrexx`, il repart vide à chaque déploiement (à mettre dans `partage`).
+
+- 2026-12-08 : règles de Xavier (D-0065 à D-0068) : quota mensuel toujours compté ; délai de grâce à 10 % des offres du mois ; renouvellement à la date d'échéance ; suivi des paiements sur la fiche. Tests ajoutés, 2380 verts. Essai A1 vert (instance « xtradev »). Commits `344fb70` et `df71c62` (migration renommée `Version20261208090001` : le lot 14 a déjà une `Version20261207100001`). Assemblage `test-payrexx` (`397c437`) = lot 14 (`31674c8`) + `payrexx-essai`, deux conflits d'ajouts résolus, 2387 verts ; branches poussées (accord de Xavier : « on peut mettre la branche payrex »). Test déployé : `397c437`, migration jouée, sonde verte ; `PAYREXX_*` ajoutées au `.env` du test depuis `~/.offregen-test-payrexx` (copie `.env.avant-payrexx-*` sur le serveur) ; A1 vert depuis le serveur ; webhook 401 sans signature.
 - 2026-12-08 : phase 7, revue par deux agents Opus (justesse, sécurité), constats relus dans le code : 4 bloquants et 5 importants corrigés, 3 mineurs corrigés, 3 laissés avec leur raison (`REVUE.md`). Suite 2379 verts, phpstan propre. Fichier `~/.offregen-test-payrexx` créé vide (droits 600) et ouvert dans VS Code pour Xavier.
 - 2026-12-07 : lot 10 fait. `EssaisPayrexx::aResilier` (références test- et essai-, jamais dicta-) et `bin/payrexx resilier-essais [--oui]` (mode test exigé) ; `.env.example` (PAYREXX_MODE test, live, simule ; PAYREXX_PREFIXE ; PAYREXX_INTERVALLE_TEST) ; `docs/DEPLOIEMENT.md`, section « Paiement par Payrexx » et liste « Ouvrir Payrexx en production » ; `docs/SECURITE.md`, webhook et CSP. Mon script de typographie avait touché 34 lignes d'autres chantiers dans ces deux docs : restaurées, seuls mes ajouts restent. Phase 5 finie : les 10 lots, suite 2375 verts, phpstan propre, aucun tiret long ni BOM dans les 71 fichiers touchés. Rien de commité, rien de déployé.
 - 2026-12-07 : lot 9 fait. Fiche d'un compte : ce que dit Payrexx (statut, refus, dernier signe), « Ouvrir la dictée jusqu'au » (90 jours au plus, retirable), « Fermer la dictée » / « Rouvrir » ; « Payrexx en panne » sur « Paiements à vérifier » ; gestes `dictee_ouverte`, `dictee_fermee`, `payrexx_panne` au journal ; routes ADMIN avec CSRF (404 pour un commercial) ; « Marquer payé » et « Paiements à vérifier » réservés à la QR-facture (`moyen = 'qr'`) ; `DepotAbonnementsEquipe` lit les colonnes Payrexx (l'état d'un abonnement Payrexx était calculé en QR-facture dans l'administration). Défaut trouvé : la chaîne SQL coupée par mon ajout (erreur 500, vue par le test). Recette au navigateur : fiche et interrupteur à 1440 et 390 px, champ de date restylé après capture. Suite 2374 verts, phpstan propre.
@@ -280,4 +287,18 @@ $ vendor/bin/phpunit      # après les corrections de revue
 OK (2379 tests, 20214 assertions)
 $ composer analyse
  [OK] No errors
+```
+
+### Déploiement du test (2026-12-08)
+
+```
+$ bash outils/deployer-test.sh        # depuis ~/offreGen-test-payrexx, commit 397c437
+OK (2387 tests, 20521 assertions)
+analyse statique : sans erreur
+1 migrations executed
+LU     /sante : {"commit":"397c437d0ad564caa1a435d3a6cca6e5002dcc46","base":"ok","migrations":"ok"}
+$ php-8.5 bin/payrexx verifier        # sur le serveur
+Clé acceptée par l'instance « xtradev ».
+$ curl -X POST https://easy-offres.xtradev.ch/payrexx/webhook
+401
 ```

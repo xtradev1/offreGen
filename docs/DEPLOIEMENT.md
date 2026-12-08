@@ -179,8 +179,10 @@ vente reste à la QR-facture (`VENTE_*`) ou à l'appel.
 
 1. Essai A1 à C10 d'`ESSAI.md` passé sur le test ; écarts corrigés.
 2. Sur le serveur de test : `php-8.5 bin/payrexx resilier-essais`, puis `--oui` (le compte est encore en mode test).
-3. Chez Payrexx : passer le compte en Live ; webhook vers `https://dicta.ch/payrexx/webhook`, format JSON.
-4. `.env` de production : `PAYREXX_INSTANCE`, `PAYREXX_CLE`, `PAYREXX_WEBHOOK_CLE` si une autre clé signe,
+3. Chez Payrexx : passer le compte en Live ; webhook vers `https://dicta.ch/payrexx/webhook`, format JSON (le format « Normal » envoie un formulaire),
+   limité à la clé d'API de production ; noter sa clé de signature.
+4. `.env` de production : `PAYREXX_INSTANCE`, `PAYREXX_CLE`, `PAYREXX_WEBHOOK_CLE` (clé de signature du
+   webhook, 64 caractères : Payrexx ne signe pas avec la clé d'API, essai du 8 décembre),
    `PAYREXX_MODE=live`, `PAYREXX_PREFIXE=dicta`, `PAYREXX_RETOUR_URL=https://dicta.ch/`. Jamais `PAYREXX_INTERVALLE_TEST`.
 5. Déploiement par `outils/deployer-production.sh` (migration jouée), sur accord de Xavier.
 6. Contrôle : `php-8.5 bin/payrexx verifier` ; un abonnement réel de Xavier à CHF 44, puis remboursé dans Payrexx ;

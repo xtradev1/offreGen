@@ -71,6 +71,17 @@ final class Payrexx
         return $this->appeler('GET', 'Gateway', $id);
     }
 
+    /**
+     * Retire une page de paiement : une tentative remplacée ne peut plus être payée depuis un onglet resté ouvert.
+     * Appel documenté (DELETE Gateway), pas encore vu passer à l'essai.
+     *
+     * @return array<mixed>
+     */
+    public function supprimerPage(int $id): array
+    {
+        return $this->appeler('DELETE', 'Gateway', $id);
+    }
+
     /** @return array<mixed> */
     public function abonnement(int $id): array
     {
