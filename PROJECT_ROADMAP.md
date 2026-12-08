@@ -7,7 +7,7 @@
 - Goal : application d'offres vocales pour artisans. L'artisan décrit les travaux à voix haute pendant la visite, l'application produit une offre à partir de son catalogue, il la corrige à la voix ou à l'écran.
 - Owner : Xavier Frelechoz (XtraDev)
 - Created : 2026-11-05
-- Last updated : 2026-12-07
+- Last updated : 2026-12-08
 
 ## Executive summary
 - L'application tourne de bout en bout sur le site de test (`easy-offres.xtradev.ch`) et en production (`dicta.ch`, ouverte le 04.12), qui servent tous deux `c1bcd3a` depuis le 07.12 : dictée ou import, Whisper et Qwen 27B chez Infomaniak, offre rangée par pièce, options et variantes, lignes offertes et rabais, douze modèles, clients, PDF, facture avec QR-facture, administration, démo et compte gratuit, mise en route par le registre du commerce, prospects des commerciaux, suivi et relance des offres, parcours d'achat, pages juridiques. Suite de 2275 tests verte au dernier déploiement (07.12).
@@ -53,6 +53,7 @@
 - [x] Responsive (tâche 478) : cinq tours livrés sur le test (`57068d7`, sonde verte), 7a validé, « tout bon pour l'instant » (Xavier, 2026-11-22). Détail : `docs/plans/2026-11-19_responsive/ETAT.md`.
 - [x] Inventaire de ce qui manque avant la production, plan en 9 étapes, recette regroupée (`docs/plans/2026-11-17_mise-en-production/`).
 - [x] Juridique (Origin 463) : conditions générales (version du 2026-12-07), mentions légales et protection des données (version du 2026-12-06) publiées sur `dicta.ch` le 2026-12-07 (`c1bcd3a`, pull request n° 8 ; réglage `PAGES_JURIDIQUES=publiees` posé par Xavier, qui confirme : « c'est tout bon ») ; acceptation des conditions enregistrée à la création du compte. Détail : `docs/plans/2026-11-20_pages-juridiques/ETAT.md`.
+- [x] Versions de l'offre, lot 1 des suites de l'audit d'ergonomie (`docs/plans/2026-12-05_audit-ux/`, sans tâche Origin) : chaque PDF sorti est gardé en base, « Modifications à envoyer » lu sur le contenu, « Télécharger le PDF » puis « Marquer comme envoyée » sur PC, « Options avancées » du suivi. Retours de Xavier du 06.12 corrigés (vue du suivi refaite, « Terminé » de « + Ligne »), validé par lui le 07.12 (« selon moi tu peux valider audit-ux-retours »), fusionné (`ee6d2e6`), en production le 07.12 d'après la mémoire du projet (`12cf9e4`, qui contient la branche : vérifié dans git le 08.12). Détail : `docs/plans/2026-12-05_audit-ux/ETAT.md`, `REVUE.md`.
 
 ### In progress
 Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 : leurs commits sont contenus dans `df041df`) et attendent la recette de Xavier, sauf mention contraire.
@@ -97,6 +98,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - [ ] Bilan de chantier, demande d'un prospect (19.11) : cinq questions au prospect, maquette si Xavier le décide ; code après la production et le paiement. Détail : `docs/terrain/2026-11-19_prospect-marge-chantier.md`.
 - [ ] Essai par les artisans : fiche d'essai à relire avant l'envoi (`docs/terrain/2026-11-18_essai-artisans.txt` : nom Dicta, adresse, nombre d'offres, formules du 28.11), puis noter chaque discussion dans `docs/terrain/`.
 - [ ] Amélioration continue par l'usage : proposition du 15.11, réponses de Xavier attendues (`docs/plans/2026-11-15_amelioration-continue/PROPOSITION.md`).
+- [ ] Suites de l'audit d'ergonomie, lots 2 et 3 (`docs/plans/2026-12-05_audit-ux/SPEC.md`, points 23 à 44) : vérifier dans l'offre et retirer l'écran de relecture ; mise en route, premier client, « Mes offres » vides, réglages. Validés sur prototype le 05.12, ni plan ni code : plan à écrire sur l'accord de Xavier.
 
 ### Future work
 - [ ] Après l'offre, cinq étapes (réflexion du 24.11) : 1. suivi des offres (fait par le chantier relance) ; 2. courriel envoyé par l'application, puis acceptation en ligne par le client ; 3. être payé (payée, impayées, rappel, import camt.054) ; 4. suppléments et régie dictés pendant le chantier, photos jointes ; 5. tableau du mois, export pour la fiduciaire, bilan de chantier. Détail : `docs/strategie/apres-offre-2026-11-24.md`.
@@ -201,6 +203,8 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - 2026-12-04, mesure du tunnel : les seuils de la maquette sont des propositions de Claude, appuyées sur des repères de logiciels en ligne (Unbounce, First Page Sage, ChartMogul) dont aucun ne mesure un essai au micro ; aucun taux public d'acceptation du micro. `essai_site` n'a pas de colonne d'origine ; l'étape « lien du courriel ouvert » n'est pas vérifiée dans le code. Umami 3 exige PostgreSQL, absent des listes lues du serveur Cloud (liste du Manager non lue) : il lui faudrait un VPS. Relecture de session : la fenêtre d'essai affiche ce que le visiteur a dicté, à masquer, avis du juriste d'abord (Origin 463).
 - 2026-12-05, HTTPS et attaque quantique : `dicta.ch` choisit l'échange de clés X25519 seul, alors que Firefox 161 propose l'hybride post-quantique (constat de Xavier) ; certificat RSA 4096. Un trafic enregistré aujourd'hui serait déchiffrable plus tard ; risque jugé faible (lecture de Claude). La terminaison TLS est tenue par Infomaniak (serveur Cloud managé) : question à leur poser, Origin 674 (2027-01-11). Le code n'a aucune cryptographie asymétrique. Note : `docs/strategie/quantique-2026-12-05.md`.
 - 2026-12-07, conditions générales et paiement provisoire par QR-facture : les art. 3.3, 7.4 et 9.2 décrivent le régime de Payrexx (paiement d'avance, renouvellement tacite), alors que le parcours provisoire ouvre la dictée avant le paiement et ne renouvelle rien seul (écart en faveur du client) ; l'art. 7.5 promet la formule supérieure quand le nombre d'offres est atteint, Équipe est « Bientôt disponible » ; l'art. 9.4 permet de résilier « depuis son compte », le bouton manque. Dit à Xavier le 07.12, à trancher avant de poser `VENTE_*`. Détail : `docs/plans/2026-11-20_pages-juridiques/ETAT.md`.
+- Versions de l'offre (08.12) : laissé ouvert par la relecture du 05.12 (`docs/plans/2026-12-05_audit-ux/REVUE.md`) : l'offre sortie garde sa TVA, la facture prend celle du compte au jour où elle se fait ; changer la TVA d'un produit du catalogue change le total d'offres déjà envoyées ; « Reprendre cette version » ne rend pas la TVA de la version ; un rendu de PDF en panne fait échouer l'envoi noté. Revue lourde à trois lentilles non faite (une relecture). Question de Xavier restée ouverte : « Offre n° 1-B » sur le PDF au lieu de la ligne « Mise à jour du … ».
+- Résumé à recaler (08.12) : il donne `c1bcd3a` pour le test et la production ; la mémoire du lancement donne `976dc82` en production et `397c437` sur le test au 08.12. Non vérifié par la session du 08.12, qui n'a pas lu la production.
 
 ## Archives
 - Décisions anciennes → `docs/roadmap-archive-decisions.md`
@@ -210,13 +214,6 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 
 ## Session log
 - Entrées du 05.11 au 27.11 → `docs/roadmap-archive-2026-11.md` ; du 01.12 → `docs/roadmap-archive-2026-12.md`.
-- [2026-12-01] **Fusion des deux roadmaps, point de situation**
-  - Le roadmap de la branche, celui de `~/offreGen` (non commité depuis le 19.11) et les ajouts des copies `onboarding`, `site-vente` et `lignes` réunis en un seul fichier ; décisions d'avant le 21.11 et journal d'avant le 26.11 passés aux archives, par union des deux versions.
-  - Vérifié : les commits de chaque chantier en recette sont contenus dans `df041df`. Point de Xavier noté en décision (production le 02.12, Payrexx, hors TVA, dictées des testeurs, recette par vidéos).
-- [2026-12-02] **Second facteur des comptes d'équipe en service sur le test**
-  - Application du téléphone, appareil retenu 60 jours, codes de secours, interrupteur et dispense ; revue en quatre lentilles, seize défauts corrigés.
-  - Ajouts de Xavier du 02.12 : paliers de codes faux avec courriel et copie ; remise à zéro d'un autre compte confirmée par la personne.
-  - `a08779f` déployé, sonde verte, 1954 tests, PHPStan propre. Recette attendue. Détail : `docs/plans/2026-12-02_second-facteur/ETAT.md`.
 - [2026-12-02] **Recette par vidéos livrée, puis remplacée par des parcours ; correcteur des localités en service sur le test**
   - Page de 94 fiches et 155 vidéos (téléphone et PC) ; Xavier la juge trop lente à regarder : quatre parcours à faire lui-même sur iPhone, comptes fournis.
   - Correcteur des localités dictées, sans IA (« Port-Entruy » donne Porrentruy), `09a3c11` : 2021 tests, phpstan, trois mutations attrapées, sonde verte, dictée de contrôle (offre 254). Détail : `docs/plans/2026-12-01_recette-video/ETAT.md`.
@@ -251,3 +248,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
   - Conditions générales (version du 7 décembre), mentions légales et protection des données ; acceptation des conditions enregistrée à la création du compte.
   - Fusion avec le parcours d'achat (le prix plein reste affiché), test, pull request n° 8, production `c1bcd3a` sur le « oui » de Xavier ; réglage `PAGES_JURIDIQUES=publiees` posé par lui.
   - Détail : `docs/plans/2026-11-20_pages-juridiques/ETAT.md`, mémoire [[projet-pages-juridiques]].
+- [2026-12-08] **Versions de l'offre : lot 1 validé et en production, roadmap recalé**
+  - Du 05.12 au 07.12 : prototype cliquable, SPEC en trois lots, lot 1 codé et relu, recette de Xavier, retours corrigés, fusion (`ee6d2e6`), production (`12cf9e4`, d'après la mémoire).
+  - Le 08.12 : lot 1 passé sous « Done », lots 2 et 3 sous « Next », points ouverts sous « Risks ».
+  - Détail : `docs/plans/2026-12-05_audit-ux/ETAT.md`, mémoire [[projet-audit-ux]].
