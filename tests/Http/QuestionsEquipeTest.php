@@ -67,12 +67,16 @@ final class QuestionsEquipeTest extends TestCase
         $gains = self::lisible((string) $n->get('/admin/bienvenue?ecran=3')->getContent());
         self::assertStringContainsString('3 sur 5', $gains);
         self::assertStringContainsString('Ce que votre client y gagne', $gains);
-        // Maquette de Xavier du 2026-12-06 : trois raisons en cartes, deux arguments pour rassurer, un conseil terrain.
+        // Maquette de Xavier du 2026-12-06 : trois raisons en cartes, quatre arguments pour rassurer (textes de Xavier du 2026-12-08), un conseil terrain.
         self::assertSame(1, preg_match('#<ul class="bv-cartes">(.*?)</ul>#s', $gains, $m));
         self::assertSame(3, substr_count($m[1] ?? '', '<li>'));
-        foreach (['Moins de temps au bureau', "Plus d'offres envoyées", 'Plus de temps facturable', 'Des prix contrôlés', 'Des données en Suisse', 'Conseil terrain'] as $titre) {
+        foreach (['Moins de temps au bureau', "Plus d'offres envoyées", 'Plus de temps facturable', 'Prix vérifiés', 'Base clients qui grandit seule', 'Offres à votre image', 'Données métier sécurisées', 'Conseil terrain'] as $titre) {
             self::assertStringContainsString("<b>$titre</b>", $gains, $titre);
         }
+
+        self::assertSame(1, preg_match('#<ul class="bv-rassure">(.*?)</ul>#s', $gains, $m));
+        self::assertSame(4, substr_count($m[1] ?? '', '<li>'));
+        self::assertStringContainsString('4 arguments pour rassurer', $gains);
 
         $prix = self::lisible((string) $n->get('/admin/bienvenue?ecran=4')->getContent());
         foreach (['Le prix à annoncer', 'Tarif de lancement', 'CHF 44', "ou CHF 39 par mois à l'année", '20 offres / mois', 'CHF 88', "ou CHF 79 par mois à l'année", '100 offres / mois', 'Réservé aux 50 premiers clients', "Voyons si l'abonnement coûte moins que le temps qu'il vous ferait gagner.", 'data-calculette'] as $attendu) {
