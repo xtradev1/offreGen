@@ -39,7 +39,7 @@ final class PresentationTest extends TestCase
         $artisan = new Navigateur(Monde::conteneur());
         $artisan->connecter('a@exemple.ch');
         $page = (string) $artisan->get('/')->getContent();
-        self::assertStringNotContainsString('Dictez votre visite de chantier.', $page);
+        self::assertStringNotContainsString('Dictez-les plutôt.', $page);
         self::assertStringContainsString("CHF\u{00A0}250.00", $page);
     }
 

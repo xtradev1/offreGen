@@ -121,7 +121,7 @@ final class ConnexionTest extends TestCase
         self::assertSame(303, $n->post('/deconnexion', [])->getStatusCode());
         self::assertSame(303, $n->get('/catalogue')->getStatusCode());
         // « / » montre désormais la présentation au visiteur sans session (2026-11-20) : plus aucune offre n'y paraît.
-        self::assertStringContainsString('Dictez votre visite de chantier.', (string) $n->get('/')->getContent());
+        self::assertStringContainsString('Dictez-les plutôt.', (string) $n->get('/')->getContent());
     }
 
     public function testCompteSupprimeNeGardePasSaSession(): void
