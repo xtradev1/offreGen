@@ -101,6 +101,31 @@ final class PayrexxWebhookTest extends TestCase
         self::assertStringNotContainsString('essai-mois-2', (string) file_get_contents($this->dossier . '/' . WebhookPayrexx::FICHIER));
     }
 
+    /** 8 décembre : en mode test, un envoi refusé garde de quoi trouver sur quelle forme du corps Payrexx signe. */
+    public function testEnModeTestUnRefusNoteLaFormeQuiSigne(): void
+    {
+        $formulaire = 'transaction%5Bid%5D=44808043&transaction%5Bstatus%5D=confirmed';
+        parse_str($formulaire, $donnees);
+        $signature = hash_hmac('sha256', (string) json_encode($donnees), 'cle-webhook');
+        $env = ['PAYREXX_CLE' => 'cle-api', 'PAYREXX_WEBHOOK_CLE' => 'cle-webhook', 'PAYREXX_MODE' => 'test'];
+        self::assertSame(401, $this->envoyer($env, $formulaire, $signature)->getStatusCode());
+        $ligne = $this->journal()[0];
+        self::assertSame('fausse', $ligne['signature']);
+        self::assertSame(['webhook' => ['json', 'json_lisible']], $ligne['formes']);
+        self::assertSame($formulaire, $ligne['corps_brut']);
+        self::assertSame(64, $ligne['longueur_signature']);
+        self::assertContains('x-webhook-signature', $ligne['entetes']);
+    }
+
+    public function testHorsModeTestUnRefusNeGardeNiCorpsNiReleve(): void
+    {
+        $env = ['PAYREXX_CLE' => 'cle-api', 'PAYREXX_MODE' => 'live'];
+        self::assertSame(401, $this->envoyer($env, self::CORPS, hash_hmac('sha256', self::CORPS, 'autre-cle'))->getStatusCode());
+        $ligne = $this->journal()[0];
+        self::assertArrayNotHasKey('corps_brut', $ligne);
+        self::assertArrayNotHasKey('formes', $ligne);
+    }
+
     public function testSansSignatureLEnvoiEstRefuse(): void
     {
         self::assertSame(401, $this->envoyer(['PAYREXX_CLE' => 'cle-api'], self::CORPS, null)->getStatusCode());

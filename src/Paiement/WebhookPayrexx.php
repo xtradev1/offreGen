@@ -42,6 +42,37 @@ final class WebhookPayrexx
         return null;
     }
 
+    /**
+     * Relevé d'un envoi refusé, en mode test seulement : les envois de Payrexx au format « Normal » (formulaire) sont
+     * refusés alors que la même clé accepte le JSON (8 décembre). On cherche sur quelle forme du corps Payrexx calcule
+     * sa signature : le corps brut, décodé, réencodé, ou repassé en JSON.
+     *
+     * @param array<string, string> $cles nom => clé ; les vides sont ignorées
+     * @return array<string, list<string>> nom de la clé => formes du corps dont la signature correspond
+     */
+    public static function formesQuiSignent(string $corps, string $signature, array $cles): array
+    {
+        $signature = strtolower(trim($signature));
+        parse_str($corps, $formulaire);
+        $formes = [
+            'brut' => $corps,
+            'decode' => urldecode($corps),
+            'requete_1738' => http_build_query($formulaire),
+            'requete_3986' => http_build_query($formulaire, '', '&', \PHP_QUERY_RFC3986),
+            'json' => (string) json_encode($formulaire),
+            'json_lisible' => (string) json_encode($formulaire, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
+        ];
+        $trouve = [];
+        foreach ($cles as $nom => $cle) {
+            foreach ($formes as $forme => $texte) {
+                if ($cle !== '' && $signature !== '' && hash_equals(hash_hmac('sha256', $texte, $cle), $signature)) {
+                    $trouve[$nom][] = $forme;
+                }
+            }
+        }
+        return $trouve;
+    }
+
     /** @return array<mixed> le corps lu en JSON, sinon en formulaire */
     public static function lire(string $corps): array
     {
