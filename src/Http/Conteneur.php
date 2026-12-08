@@ -588,6 +588,13 @@ final class Conteneur
     }
 
     /** Les courriels de l'abonnement : la facture à l'artisan, l'avis à l'adresse de contact, « Paiement reçu ». */
+    /** Le récapitulatif de Xavier (bin/recapituler, registre D-0084). */
+    public function recapitulatifAdmin(): \OffreGen\Compte\RecapitulatifAdmin
+    {
+        return new \OffreGen\Compte\RecapitulatifAdmin(new \OffreGen\Donnees\DepotRecapitulatif($this->base()), $this->courrielsAbonnement(),
+            $this->horloge(), $this->parametre('RECAPITULATIF', 'jour'));
+    }
+
     public function courrielsAbonnement(): CourrielsAbonnement
     {
         return $this->une(CourrielsAbonnement::class, fn (): CourrielsAbonnement => new CourrielsAbonnement(
