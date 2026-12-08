@@ -179,7 +179,9 @@ gratuits="*/10 * * * * cd \$HOME/$app/current && test -f bin/rappeler-gratuits &
 # La table des tâches est commune au test et à la production, posés sur le même hébergement (2026-12-04) :
 # ne retirer que les lignes de ce site, reconnues à son dossier. L'ancien filtre, par nom de commande,
 # aurait effacé les tâches de la production à chaque déploiement du test.
-( crontab -l 2>/dev/null | grep -v -F "/$app/" || true; echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres"; echo "$gratuits" ) | crontab -
+# Récapitulatif de Xavier (registre D-0084) : chaque matin à 7 h 05, seulement s'il y a du nouveau. Même garde « test -f ».
+recap="5 7 * * * cd \$HOME/$app/current && test -f bin/recapituler && $php bin/recapituler >> \$HOME/$app/partage/var/log/cron.log 2>&1"
+( crontab -l 2>/dev/null | grep -v -F "/$app/" || true; echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres"; echo "$gratuits"; echo "$recap" ) | crontab -
 echo "$precedent"
 DISTANT
 )"

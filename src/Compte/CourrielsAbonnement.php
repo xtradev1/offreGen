@@ -109,6 +109,24 @@ final class CourrielsAbonnement
     }
 
     /**
+     * À Xavier : le récapitulatif des comptes et des abonnements (Compte\RecapitulatifAdmin, registre D-0084). Interne.
+     *
+     * @param list<string> $lignes
+     */
+    public function envoyerRecapitulatif(string $sujet, string $titre, string $texte, array $lignes): void
+    {
+        (new Courriel(
+            $sujet,
+            $titre,
+            $texte,
+            "Ouvrir l'administration",
+            $this->adresseApplication . '/admin',
+            $lignes,
+            'Ce récapitulatif part le matin, seulement s\'il y a du nouveau. Réglage RECAPITULATIF du .env' . self::NB . ': jour, semaine ou aucun.',
+        ))->envoyer($this->messagerie, $this->contact, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /**
      * À Xavier, le jour de la dernière offre gratuite d'un compte (SPEC E2) : le compte et son métier, jamais son
      * téléphone (il se lit dans l'administration, réservé à l'administrateur).
      */

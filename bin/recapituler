@@ -1,0 +1,20 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Lancé par cron chaque matin : le récapitulatif de Xavier (comptes gratuits, abonnés, renouvellements, refus,
+// arrêts), seulement s'il y a du nouveau. Réglage RECAPITULATIF du .env : jour (par défaut), semaine ou aucun.
+// Usage : bin/recapituler
+
+use OffreGen\Http\Conteneur;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+if (Conteneur::depuisEnvironnement(dirname(__DIR__))->recapitulatifAdmin()->envoyer()) {
+    echo "Récapitulatif envoyé.\n";
+}
+exit(0);
