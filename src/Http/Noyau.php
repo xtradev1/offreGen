@@ -319,9 +319,15 @@ final class Noyau
     /**
      * Au-delà de post_max_size, PHP jette le corps entier : plus de fichier, plus de jeton.
      * Sans ce contrôle, l'artisan lirait « formulaire expiré » au lieu de « fichier trop gros ».
+     * Seulement pour un formulaire : un corps JSON (webhook de Payrexx) ne remplit jamais $_POST, il n'est pas perdu
+     * (413 renvoyé à Payrexx le 8 décembre, docs/plans/2026-11-23_paiement-payrexx/ETAT.md).
      */
     private function corpsPerdu(Request $requete): bool
     {
+        $type = strtolower((string) $requete->headers->get('Content-Type', ''));
+        if (!str_starts_with($type, 'multipart/form-data') && !str_starts_with($type, 'application/x-www-form-urlencoded')) {
+            return false;
+        }
         $longueur = (int) $requete->server->get('CONTENT_LENGTH', 0);
         return $longueur > 0 && $requete->request->count() === 0 && $requete->files->count() === 0;
     }

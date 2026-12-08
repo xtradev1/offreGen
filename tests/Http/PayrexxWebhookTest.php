@@ -31,7 +31,8 @@ final class PayrexxWebhookTest extends TestCase
     /** @param array<string, string> $env */
     private function envoyer(array $env, string $corps, ?string $signature): Response
     {
-        $serveur = ['CONTENT_TYPE' => 'application/json'];
+        // Comme Apache, la longueur du corps : sans elle, le 413 que Payrexx a reçu le 8 décembre passait inaperçu.
+        $serveur = ['CONTENT_TYPE' => 'application/json', 'CONTENT_LENGTH' => (string) strlen($corps)];
         if ($signature !== null) {
             $serveur['HTTP_X_WEBHOOK_SIGNATURE'] = $signature;
         }
