@@ -29,7 +29,8 @@ use Psr\Clock\ClockInterface;
  * Les démos (date de fin, plafond du jour) restent contrôlées par ImportControleur : elles n'ont pas d'abonnement.
  *
  * Payé par Payrexx (docs/plans/2026-11-23_paiement-payrexx, SPEC B) : le sursis d'Équipe dicte comme un abonnement actif ;
- * en attente du premier paiement, refusé ou fermé par Xavier, la dictée se ferme une fois les offres gratuites faites.
+ * en attente du premier paiement ou refusé, la dictée se ferme une fois les offres gratuites faites ; fermée par Xavier,
+ * tout de suite (registre D-0100).
  *
  * @phpstan-type Droit array{ouvert: bool, motif: null|'gratuit'|'retard'|'termine'|'quota'|'attente'|'refuse'|'ferme', refus: ?string, abonnement: ?array<string, mixed>, restantes: ?int}
  */
@@ -104,6 +105,10 @@ final class DroitDeDicter
         $abonnement = (new DepotAbonnements($this->base, $portee))->courant();
         $etat = $abonnement === null ? null : Abonnement::etat($abonnement, $maintenant);
         $vu = $abonnement === null ? null : $abonnement + ['etat' => $etat];
+        // Fermée par Xavier : tout de suite, offres gratuites restantes comprises (registre D-0100).
+        if ($etat === 'ferme') {
+            return self::droit(false, 'ferme', $this->textes->enClair('ab.refus.ferme'), $vu, 0);
+        }
         if ($abonnement !== null && ($etat === 'actif' || $etat === 'sursis')) {
             $fenetre = Abonnement::fenetreDuMois($abonnement, $maintenant);
             // Payrexx, échéance passée sans renouvellement (silence, sursis, ouverture par Xavier) : les offres comptent
@@ -144,7 +149,7 @@ final class DroitDeDicter
         if ($plafond === null || !$plafond->epuise()) {
             return self::droit(true, null, null, $vu, $plafond?->restantes);
         }
-        if ($abonnement !== null && ($etat === 'attente' || $etat === 'refuse' || $etat === 'ferme')) {
+        if ($abonnement !== null && ($etat === 'attente' || $etat === 'refuse')) {
             return self::droit(false, $etat, $this->textes->enClair('ab.refus.' . $etat), $vu, 0);
         }
         if ($abonnement !== null && $etat === 'retard') {

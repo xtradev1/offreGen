@@ -49,7 +49,7 @@ final class DepotPayrexx
         /** @var list<array{recu_le: string, resultat: string}> */
         return $this->base->lire(
             "SELECT recu_le, resultat FROM payrexx_evenement WHERE abonnement_id = :a
-             AND resultat IN ('ouvert', 'renouvele', 'refuse', 'failed', 'montant_faux', 'paye_apres_abandon') ORDER BY id DESC LIMIT " . max(1, min(50, $nombre)),
+             AND resultat IN ('ouvert', 'renouvele', 'refuse', 'premier_refuse', 'failed', 'montant_faux', 'paye_apres_abandon') ORDER BY id DESC LIMIT " . max(1, min(50, $nombre)),
             ['a' => $abonnementId],
         );
     }
