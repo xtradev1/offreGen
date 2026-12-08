@@ -133,7 +133,7 @@ ln -sfn ../../partage/.env "$r/.env"
 # Mot de passe de structure à part, lu par les migrations seules (revue du 2026-11-18, M12).
 [ -f partage/.env.structure ] && ln -sfn ../../partage/.env.structure "$r/.env.structure"
 # alertes : l'état du plafond des courriels d'alerte (2026-11-18), gardé d'une version à l'autre.
-for d in audio logos log sessions courriels alertes; do mkdir -p "partage/var/$d"; rm -rf "$r/var/$d"; ln -sfn "../../../partage/var/$d" "$r/var/$d"; done
+for d in audio logos log sessions courriels alertes payrexx; do mkdir -p "partage/var/$d"; rm -rf "$r/var/$d"; ln -sfn "../../../partage/var/$d" "$r/var/$d"; done
 # Le .env doit se lire avant tout. Le message de Dotenv recopie la ligne fautive, mot de passe compris
 # (incident du 2026-11-14) : seul son numéro sort d'ici.
 ( cd "$r" && "$php" -r '

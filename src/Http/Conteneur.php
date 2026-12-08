@@ -574,6 +574,13 @@ final class Conteneur
             $this->depotPayrexx(), $this->payrexx(), $this->alertesPayrexx()));
     }
 
+    /** Le premier paiement dont le webhook s'est perdu (essai B1 du 8 décembre). */
+    public function rattrapagePayrexx(): \OffreGen\Paiement\RattrapagePayrexx
+    {
+        return $this->une(\OffreGen\Paiement\RattrapagePayrexx::class, fn (): \OffreGen\Paiement\RattrapagePayrexx => new \OffreGen\Paiement\RattrapagePayrexx(
+            $this->depotPayrexx(), $this->payrexx(), $this->traitementPayrexx(), $this->alertesPayrexx()));
+    }
+
     /** L'avis à Xavier le jour de la dernière offre gratuite d'un compte (parcours d'achat, SPEC E2). */
     public function avisPlafond(): AvisPlafond
     {

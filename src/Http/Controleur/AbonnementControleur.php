@@ -16,6 +16,7 @@ use OffreGen\Http\PageIntrouvable;
 use OffreGen\Http\Parametres;
 use OffreGen\Paiement\Payrexx;
 use OffreGen\Paiement\PayrexxRefus;
+use OffreGen\Paiement\RattrapagePayrexx;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -176,6 +177,30 @@ final class AbonnementControleur
         $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
         if ($depot->demandesDepuis($maintenant->modify('-24 hours')) >= self::TENTATIVES_PAYREXX_PAR_JOUR) {
             return $this->fenetre($rythme, "Trop de tentatives de paiement en un jour\u{00A0}: réessayez demain.", 429);
+        }
+        // Jamais deux paiements (essai B1 du 8 décembre) : la tentative précédente a peut-être été payée sans que le webhook
+        // arrive. Payrexx le dit avant qu'une nouvelle page s'ouvre.
+        $precedente = $depot->courant();
+        if ($precedente !== null && $precedente['moyen'] === 'payrexx' && $precedente['statut'] === Abonnement::ATTENTE
+            && $precedente['payrexx_page_id'] !== null) {
+            $issue = $this->c->rattrapagePayrexx()->rattraper($precedente, $maintenant);
+            if ($issue === RattrapagePayrexx::OUVERT) {
+                $this->c->droitDeDicter()->oublier();
+                $requete->getSession()->set('payrexx_attendu', true);
+                return new RedirectResponse('/', 303);
+            }
+            if ($issue === RattrapagePayrexx::PAYE_SANS_OUVRIR) {
+                return $this->fenetre($rythme, "Un paiement a déjà été reçu. Nous vérifions et vous recontactons rapidement.", 409);
+            }
+            if ($issue !== RattrapagePayrexx::NON_PAYE) {
+                return $this->fenetre($rythme, "Votre paiement précédent est en cours de vérification. Réessayez dans quelques minutes.", 409);
+            }
+            // Pas payée : la page de l'ancienne tentative est retirée, un onglet resté ouvert ne peut plus la payer.
+            try {
+                $payrexx->supprimerPage((int) $precedente['payrexx_page_id']);
+            } catch (PayrexxRefus $e) {
+                $this->c->journal()->warning('Payrexx : page ' . (int) $precedente['payrexx_page_id'] . ' non retirée : ' . $e->getMessage());
+            }
         }
         try {
             $abonnement = $depot->ouvrirPayrexx('solo', $rythme, $maintenant);
