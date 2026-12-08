@@ -221,7 +221,7 @@ r="releases/$commit"
 precedent="$(readlink current 2>/dev/null || true)"
 ln -sfn ../../partage/.env "$r/.env"
 ln -sfn ../../partage/.env.structure "$r/.env.structure"
-for d in audio logos log sessions courriels alertes; do mkdir -p "partage/var/$d"; rm -rf "$r/var/$d"; ln -sfn "../../../partage/var/$d" "$r/var/$d"; done
+for d in audio logos log sessions courriels alertes payrexx; do mkdir -p "partage/var/$d"; rm -rf "$r/var/$d"; ln -sfn "../../../partage/var/$d" "$r/var/$d"; done
 # Le message de Dotenv recopie la ligne fautive, mot de passe compris (incident du 2026-11-14) : seul son numéro sort.
 ( cd "$r" && "$php" -r '
   require "vendor/autoload.php";
@@ -251,8 +251,10 @@ offres="*/10 * * * * cd \$HOME/$app/current && test -f bin/rappeler-offres && $p
 gratuits="*/10 * * * * cd \$HOME/$app/current && test -f bin/rappeler-gratuits && $php bin/rappeler-gratuits >> $journal 2>&1"
 # La table des tâches est commune au test et à la production (même utilisateur) : ne retirer que les lignes de
 # ce site, reconnues à son dossier. Les lignes du test restent.
+# Récapitulatif de Xavier (registre D-0084) : chaque matin à 7 h 05, seulement s'il y a du nouveau. Même garde « test -f ».
+recap="5 7 * * * cd \$HOME/$app/current && test -f bin/recapituler && $php bin/recapituler >> $journal 2>&1"
 ( crontab -l 2>/dev/null | grep -v -F "/$app/" || true
-  echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres"; echo "$gratuits" ) | crontab -
+  echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres"; echo "$gratuits"; echo "$recap" ) | crontab -
 echo "$precedent"
 DISTANT
 )"

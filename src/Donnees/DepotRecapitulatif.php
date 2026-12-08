@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OffreGen\Donnees;
+
+/**
+ * Ce que lit le récapitulatif envoyé à Xavier (registre D-0084), tous comptes confondus, sur une fenêtre [de, a) :
+ * les comptes gratuits créés, les abonnements payés, et ce que Payrexx a fait des abonnements en cours. Les comptes
+ * de démonstration n'y figurent pas.
+ *
+ * @phpstan-type CompteNouveau array{id: int, entreprise: string, courriel: string}
+ * @phpstan-type AbonnementPaye array{artisan_id: int, entreprise: string, formule: string, rythme: string, montant_centimes: int, moyen: string, deja_abonne: int}
+ * @phpstan-type EvenementPayrexx array{artisan_id: int, entreprise: string, resultat: string, statut: string|null, formule: string, rythme: string, montant_centimes: int}
+ */
+final class DepotRecapitulatif
+{
+    public function __construct(private readonly Base $base)
+    {
+    }
+
+    /** @return list<CompteNouveau> les comptes gratuits créés dans la fenêtre */
+    public function comptesGratuits(\DateTimeImmutable $de, \DateTimeImmutable $a): array
+    {
+        /** @var list<CompteNouveau> */
+        return $this->base->lire(
+            'SELECT id, entreprise, courriel FROM artisan
+             WHERE demo = 0 AND compte_gratuit_le >= :de AND compte_gratuit_le < :a
+             ORDER BY compte_gratuit_le, id',
+            ['de' => Dates::versBase($de), 'a' => Dates::versBase($a)],
+        );
+    }
+
+    /**
+     * Les abonnements payés dans la fenêtre (QR-facture ou premier prélèvement Payrexx). deja_abonne vaut 1 quand le
+     * compte avait déjà payé un abonnement avant : ce n'est pas un nouvel abonné.
+     *
+     * @return list<AbonnementPaye>
+     */
+    public function abonnementsPayes(\DateTimeImmutable $de, \DateTimeImmutable $a): array
+    {
+        /** @var list<AbonnementPaye> */
+        return $this->base->lire(
+            'SELECT ab.artisan_id, ar.entreprise, ab.formule, ab.rythme, ab.montant_centimes, ab.moyen,
+                    EXISTS (SELECT 1 FROM abonnement av WHERE av.artisan_id = ab.artisan_id AND av.paye_le IS NOT NULL AND av.paye_le < ab.paye_le) AS deja_abonne
+             FROM abonnement ab JOIN artisan ar ON ar.id = ab.artisan_id
+             WHERE ar.demo = 0 AND ab.paye_le >= :de AND ab.paye_le < :a
+             ORDER BY ab.paye_le, ab.id',
+            ['de' => Dates::versBase($de), 'a' => Dates::versBase($a)],
+        );
+    }
+
+    /**
+     * Les renouvellements, les prélèvements refusés et les résiliations reçus de Payrexx dans la fenêtre. Le premier
+     * paiement n'y est pas : il se lit dans abonnementsPayes.
+     *
+     * @return list<EvenementPayrexx>
+     */
+    public function evenementsPayrexx(\DateTimeImmutable $de, \DateTimeImmutable $a): array
+    {
+        /** @var list<EvenementPayrexx> */
+        return $this->base->lire(
+            "SELECT ab.artisan_id, ar.entreprise, e.resultat, e.statut, ab.formule, ab.rythme, ab.montant_centimes
+             FROM payrexx_evenement e
+             JOIN abonnement ab ON ab.id = e.abonnement_id
+             JOIN artisan ar ON ar.id = ab.artisan_id
+             WHERE ar.demo = 0 AND e.recu_le >= :de AND e.recu_le < :a
+               AND (e.resultat IN ('renouvele', 'refuse') OR (e.resultat = 'statut' AND e.statut = 'cancelled'))
+             ORDER BY e.id",
+            ['de' => Dates::versBase($de), 'a' => Dates::versBase($a)],
+        );
+    }
+}

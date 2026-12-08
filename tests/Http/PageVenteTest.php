@@ -37,11 +37,12 @@ final class PageVenteTest extends TestCase
         $page = $this->page();
         self::assertStringContainsString('<dialog class="essai" id="essai"', $page);
         self::assertMatchesRegularExpression('/<meta name="csrf" content="[^"]{20,}">/', $page);
-        foreach (['vente-donnees.js', 'vente.js', 'metier.js', 'essai.js'] as $script) {
+        foreach (['vente-donnees.js', 'vente.js', 'metier.js', 'blocs.js', 'essai.js'] as $script) {
             self::assertMatchesRegularExpression('#<script src="/js/' . preg_quote($script, '#') . '\?v=[0-9a-f]+"></script>#', $page, $script);
         }
-        self::assertMatchesRegularExpression('#<link rel="stylesheet" href="/css/vente.css\?v=[0-9a-f]+">#', $page);
-        foreach (['id="fil"', 'id="clients"', 'id="gain"', 'id="tarifs"', 'id="questions"', 'id="appel"', 'id="mt-pilule"'] as $section) {
+        self::assertMatchesRegularExpression('#<link rel="stylesheet" href="/css/vente.css\?v=[0-9a-f]+">\s*<link rel="stylesheet" href="/css/blocs.css\?v=[0-9a-f]+">#', $page);
+        self::assertStringNotContainsString('/js/site.js', $page, 'site.js anime des sections que l\'accueil en blocs ne porte plus.');
+        foreach (['id="marche"', 'id="suivi"', 'id="gain"', 'id="image"', 'id="suisse"', 'id="tarifs"', 'id="questions"', 'id="appel"', 'id="mt-pilule"'] as $section) {
             self::assertStringContainsString($section, $page, $section);
         }
         // Les emplacements des messages que l'essai réel remplit.
@@ -143,7 +144,12 @@ final class PageVenteTest extends TestCase
         self::assertStringContainsString("micros(versDicta, 'Ouvrir Dicta');", (string) file_get_contents($racine . '/public/js/vente.js'));
         // La carte de la Suisse : la ville où le chantier est posé porte le micro « Votre chantier » (Xavier, 2026-12-04).
         self::assertStringContainsString("lieu.getAttribute('aria-pressed') === 'true'", (string) file_get_contents($racine . '/public/js/vente.js'));
-        self::assertStringContainsString('id="carte-d"', $page);
+        // Accueil en blocs (2026-12-08) : connecté, les cinq boutons de la page disent « Ouvrir Dicta » et les notes de
+        // l'essai sans compte ont quitté la page.
+        self::assertSame(5, substr_count($page, '<span class="libelle-essai">Ouvrir Dicta</span>'));
+        self::assertStringNotContainsString('Dicter ma première offre', $page);
+        self::assertStringNotContainsString('Gratuit · Sans compte', $page);
+        self::assertStringNotContainsString('Sans carte bancaire.', $page);
         self::assertStringContainsString("window.dictaMicros(ouvrir, 'Dicter ma première offre');", (string) file_get_contents($racine . '/public/js/essai.js'));
     }
 
@@ -173,63 +179,61 @@ final class PageVenteTest extends TestCase
         $page = $this->page();
         self::assertStringContainsString('<html lang="fr-CH" data-page-metier="">', $page);
         self::assertStringContainsString('<title>' . PresentationControleur::TITRE . '</title>', $page);
-        self::assertStringContainsString('<p class="desc-c">Dictez, vérifiez, envoyez. Vos offres sont chiffrées avec vos prix, directement depuis votre téléphone.</p>', $page);
+        self::assertStringContainsString('<p class="desc-c">Dicta transforme vos paroles en offre professionnelle avec vos prestations et vos prix. Vous vérifiez, vous envoyez.</p>', $page);
+        self::assertMatchesRegularExpression('#<h1>Encore des offres à taper ce soir(&nbsp;|\x{a0})\? <span class="cv-sol">Dictez-les plutôt\.</span></h1>#u', $page);
         self::assertStringNotContainsString('Une application pour les peintres.', $page);
     }
 
     public function testLaPageSuitLaMaquetteValidee(): void
     {
-        $page = $this->page();
-        // Xavier, 2026-12-04 : la vidéo en une ligne, les études dans le fil, le contact en un seul bloc, sans « Ce que
-        // Dicta fait pour vous » ni « Touchez un modèle ou une couleur ».
-        // Xavier, 2026-12-04 au soir : la vidéo est cachée tant que la définitive manque. Elle reste dans le gabarit en
-        // commentaire Twig (integrer.py, cacher_video) : rien d'elle n'arrive au navigateur.
-        foreach (['id="video"', 'video-ligne', 'video-lien', 'data-video-ouvrir', 'id="video-d"', '.mp4', 'Vidéo cachée', '{#'] as $cache) {
+        $page = str_replace("\u{a0}", '&nbsp;', $this->page());
+        // Xavier, 2026-12-08 : l'accueil en blocs (maquette blocs-12), posé par integrer_blocs.py. La page reste sans
+        // style ni image en ligne, et rien de la maquette n'arrive au navigateur.
+        foreach (['id="video"', 'data-video-ouvrir', '.mp4', '{#', 'data:image', ' style="', 'Maquette', 'mq-', 'id="fil"', 'id="carte-d"'] as $cache) {
             self::assertStringNotContainsString($cache, $page, $cache);
         }
-        self::assertMatchesRegularExpression('#<section id="fil".*?<div id="clients" class="clients-c">.*?</section>#s', $page, 'Les études sont dans la section du fil.');
-        self::assertStringNotContainsString('<section id="clients"', $page);
-        self::assertStringContainsString("disent qu'un artisan les a laissés sans nouvelles.", $page);
-        self::assertStringNotContainsString('id="produit"', $page);
-        self::assertStringNotContainsString('Touchez un modèle', $page);
-        self::assertStringNotContainsString('faq-appel', $page);
-        self::assertSame(8, substr_count($page, '<details class="q-f" name="faq"'), 'Une seule réponse ouverte à la fois.');
-        self::assertMatchesRegularExpression('#<section id="appel".*?Votre prochaine offre commence par votre voix\..*?data-onglet-vers="question".*?data-onglet-vers="moment".*?<div class="fin-form" hidden><div class="carte-form agenda" id="agenda">#s', $page);
-        self::assertSame(1, substr_count($page, 'Toutes les fonctionnalités comprises dans chaque abonnement.'));
-        // Textes de Xavier du 2026-12-04 au soir.
-        foreach (['<h2 class="faq-t">Vos questions.</h2>', 'Dicta fonctionne aussi sur ordinateur.', 'Offres PDF avec votre en-tête',
-                     '<h2>Vos offres avec votre identité.</h2>', 'votre identité visuelle sur chacune de vos offres et factures.',
-                     'Mardi après-midi chez Madame Lachat, à Delémont.', 'Mardi à 16&nbsp;h&nbsp;40, chez la cliente', 'Mardi à 16&nbsp;h&nbsp;45, dans la camionnette',
-                     '<p>Comme à un collègue, pièce par pièce.</p>', "<h3>L'offre part après votre vérification.</h3>",
-                     '<h2>Ce que Dicta vous fait gagner.</h2>', '<p class="reg-titre">Calculez le gain pour votre entreprise.</p>',
-                     '<span data-v-out="offres">20</span>&nbsp;offres × <span data-v-out="minutes">30&nbsp;min</span> gagnées sur chacune',
-                     '<a class="logo-lien" href="#" aria-label="Dicta, haut de la page"><svg class="logo"'] as $texte) {
-            self::assertStringContainsString($texte, str_replace("\u{a0}", '&nbsp;', $page));
+        // Les témoignages de la maquette portent des noms inventés : ils restent hors de la page.
+        foreach (['id="avis"', 'Montavon', 'Koller', 'Aubry', 'Ils dictent leurs offres.'] as $invente) {
+            self::assertStringNotContainsString($invente, $page, $invente);
         }
-        self::assertMatchesRegularExpression('#<h2>Votre voix, vos prix, vos clients(&nbsp;|\x{a0}): tout reste en Suisse\.</h2>#u', $page);
-        // Phrases raccourcies par Xavier le 2026-12-04 : formules et arguments de la Suisse.
-        foreach (['<p class="pour">Une personne pour gérer vos offres.</p>', '<p class="pour">Gérez vos offres à plusieurs.</p>',
-                     "<p class=\"pour\">Dicta s'adapte à vos besoins.</p>", '<b>Hébergement suisse</b><p>Chez Infomaniak.</p>',
-                     '<b>Intelligence artificielle en Suisse</b><p>Traitement de vos dictées en Suisse.</p>',
-                     "<b>Vos dictées restent privées</b><p>Aucun entraînement de l'IA sur vos dictées.</p>",
-                     '<b>Développée dans le Jura</b><p>À Delémont, par XtraDev.</p>'] as $texte) {
+        self::assertMatchesRegularExpression('#<main class="bl">.*?<section id="marche".*?<section id="suivi".*?<section id="gain".*?<section id="image".*?<section id="suisse".*?<section id="tarifs".*?<section id="questions".*?<section id="appel".*?</main>#s', $page, 'Ordre des blocs.');
+        self::assertSame(7, substr_count($page, '<details name="faq"'), 'Une seule réponse ouverte à la fois.');
+        self::assertMatchesRegularExpression('#<section id="appel".*?data-onglet-vers="question".*?<div class="fin-form" hidden><div class="carte-form agenda" id="agenda">#s', $page);
+        foreach (['<p>Vidéo à venir</p>', '<h2>De vos paroles à votre offre.</h2>', '<p class="bl-chapeau">Plus de temps pour votre métier</p>',
+                     '<h3>Retrouvez vos soirées.</h3>', '<h3>Facturez sans tout retaper.</h3>',
+                     '<span data-v-out="offres">20</span>&nbsp;offres · <span data-v-out="minutes">35&nbsp;min</span> gagnées',
+                     'data-v="35" data-min="5" data-max="60" data-u="min">35&nbsp;min', 'data-v="75" data-min="40" data-max="200" data-u="CHF">75&nbsp;CHF',
+                     '<h2>Vos offres. Votre entreprise.</h2>', "<b>Vos dictées restent privées</b><p>Pas d'entraînement sur vos dictées.</p>",
+                     '<blockquote>«&nbsp;J’ai créé Dicta parce que je crois que chaque professionnel devrait pouvoir consacrer son temps à ce qui apporte réellement de la valeur à ses clients.&nbsp;»</blockquote>',
+                     'Contactez-moi.</a>', "<h2>Essayez d'abord. Décidez ensuite.</h2>", '<p>Tout est inclus, quelle que soit votre formule.</p>',
+                     '<p class="bl-pour">Une personne pour gérer vos offres.</p>', '<p class="bl-pour">Gérez vos offres à plusieurs.</p>',
+                     '<div class="lancement"><div class="in"><p>Essai sans compte · Puis 5&nbsp;offres gratuites</p></div></div>',
+                     '<a class="logo-lien" href="#" aria-label="Dicta, haut de la page"><svg class="logo"'] as $texte) {
             self::assertStringContainsString($texte, $page);
         }
+        self::assertSame(5, substr_count($page, '<span class="libelle-essai">Dicter ma première offre</span>', (int) strpos($page, '<main'), (int) strpos($page, '</main>') - (int) strpos($page, '<main')), 'Un bouton d\'essai par bloc qui en porte.');
         self::assertSame(1, substr_count($page, 'Infomaniak'), 'Infomaniak dit une fois, dans l\'argument de l\'hébergement.');
-        self::assertStringNotContainsString('compris-f', $page, 'La liste « Tout est inclus » n\'est plus répétée dans chaque carte.');
         // En-tête des captures de Xavier (2026-12-04) : quatre liens, « Se connecter » visible, menu à cinq entrées.
-        self::assertStringContainsString('<nav><a href="#fil">Comment ça marche</a><a href="#gain">Simulateur</a><a href="#tarifs">Tarifs</a><a href="#questions">FAQ</a></nav>', $page);
+        self::assertStringContainsString('<nav><a href="#marche">Comment ça marche</a><a href="#gain">Simulateur</a><a href="#tarifs">Tarifs</a><a href="#questions">FAQ</a></nav>', $page);
         self::assertStringContainsString('<a class="entrer" href="/connexion">Se connecter</a>', $page);
         self::assertSame(2, substr_count($page, '<a href="#questions">FAQ</a>'), 'La bande et le pied de page disent « FAQ ».');
         self::assertStringContainsString('<a href="#questions"><span>FAQ</span>', $page);
-        self::assertStringNotContainsString('Questions fréquentes', $page);
         self::assertMatchesRegularExpression('#<div class="menu-m" id="menu-m" hidden>(<a href="\#[a-z]+"><span>[^<]+</span><svg[^>]*>.*?</svg></a>){5}</div>#s', $page);
         self::assertStringNotContainsString('mic-tete', $page);
-        self::assertStringContainsString('<span class="l-court">5&nbsp;offres gratuites · Dès 39&nbsp;francs / mois</span>', $page);
-        $metier = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/metier.js');
+        self::assertStringContainsString('<nav aria-label="Navigation"><h3>Navigation</h3><a href="#marche">Comment ça marche</a><a href="#gain">Simulateur</a><a href="#tarifs">Tarifs</a><a href="#questions">FAQ</a></nav>', $page);
+        $public = dirname(__DIR__, 2) . '/public';
+        $metier = (string) file_get_contents($public . '/js/metier.js');
         self::assertStringNotContainsString('a[href="#fil"]', $metier, 'Aucun lien du fil ne suit le métier : la navigation dit partout « Comment ça marche ».');
-        self::assertStringContainsString('<nav aria-label="Navigation"><h3>Navigation</h3><a href="#fil">Comment ça marche</a><a href="#gain">Simulateur</a><a href="#tarifs">Tarifs</a><a href="#questions">FAQ</a></nav>', $page);
         self::assertStringContainsString("(a === 'prestations' ? 'un prestataire' : 'un artisan')", $metier, 'Une critique nomme le groupe, jamais le métier.');
+        self::assertStringNotContainsString("texte($('.hero h1'), w.h1);", $metier, 'Le grand titre ne suit plus le métier touché.');
+        // Le simulateur compte le prix au mois (capture 5 de Xavier, 2026-12-08).
+        self::assertSame(1, substr_count((string) file_get_contents($public . '/js/vente.js'), 'abo = solo ? 44 : 88'));
+        foreach (['/js/blocs.js', '/css/blocs.css'] as $fichier) {
+            $contenu = (string) file_get_contents($public . $fichier);
+            self::assertStringNotContainsString('Maquette', $contenu, $fichier);
+            self::assertStringNotContainsString('mq-', $contenu, $fichier);
+            self::assertStringNotContainsString('http', $contenu, $fichier);
+        }
     }
 
     public function testUneAdresseDeMetierNeMasqueAucuneRoute(): void

@@ -2136,6 +2136,72 @@
   "texte": "Simulation indicative. Le temps récupéré ne constitue pas nécessairement un revenu supplémentaire."
  },
  {
+  "id": "ab.refus.attente",
+  "ecran": "Artisan · dictée refusée",
+  "lecteur": "artisan",
+  "texte": "Paiement en cours de confirmation."
+ },
+ {
+  "id": "ab.refus.refuse",
+  "ecran": "Artisan · dictée refusée",
+  "lecteur": "artisan",
+  "texte": "Paiement refusé. La dictée est fermée, vos offres restent accessibles."
+ },
+ {
+  "id": "ab.refus.ferme",
+  "ecran": "Artisan · dictée refusée",
+  "lecteur": "artisan",
+  "texte": "La dictée est fermée. Vos offres restent accessibles."
+ },
+ {
+  "id": "ab.ruban.attente",
+  "ecran": "Artisan · ruban",
+  "lecteur": "artisan",
+  "texte": "Paiement en cours de confirmation."
+ },
+ {
+  "id": "ab.ruban.refuse",
+  "ecran": "Artisan · ruban",
+  "lecteur": "artisan",
+  "texte": "Paiement refusé"
+ },
+ {
+  "id": "ab.ruban.refuse.bouton",
+  "ecran": "Artisan · ruban",
+  "lecteur": "artisan",
+  "texte": "Payer"
+ },
+ {
+  "id": "ab.ruban.ferme",
+  "ecran": "Artisan · ruban",
+  "lecteur": "artisan",
+  "texte": "La dictée est fermée."
+ },
+ {
+  "id": "ab.refus.feuille.titre",
+  "ecran": "Artisan · fenêtre de refus",
+  "lecteur": "artisan",
+  "texte": "Paiement refusé"
+ },
+ {
+  "id": "ab.refus.feuille.texte",
+  "ecran": "Artisan · fenêtre de refus",
+  "lecteur": "artisan",
+  "texte": "La dictée est fermée. Vos offres restent accessibles."
+ },
+ {
+  "id": "ab.ouvert",
+  "ecran": "Artisan · Mes offres",
+  "lecteur": "artisan",
+  "texte": "Abonnement ouvert. {offres} offres par mois."
+ },
+ {
+  "id": "ab.micro.payer",
+  "ecran": "Artisan · barre",
+  "lecteur": "artisan",
+  "texte": "Payer pour dicter"
+ },
+ {
   "id": "ab.refus.retard",
   "ecran": "Artisan · dictée refusée",
   "lecteur": "artisan",
