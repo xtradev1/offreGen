@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modèles d'offre : votre avis</title>
+<style>
+/* VOICE : un artisan ou un prestataire, sur son téléphone, entre deux clients. Court, concret.
+   IDEA : le nuancier qu'on feuillette au comptoir : des feuilles de papier qu'on fait glisser.
+   PICTURE : les vraies offres, en feuilles blanches pleine largeur, posées sur le fond de Dicta.
+   COLOUR and TYPE : fond sable et encre de Dicta, terracotta pour l'action seule ; Inter.
+   LAYOUT : une colonne ; les feuilles en rangée glissante sur téléphone, en grille sur PC. */
+:root{color-scheme:light dark;--bg:light-dark(#F4F1EA,#16181B);--ink:light-dark(#23272D,#E9E6DF);--muted:light-dark(#4B515A,#A8AEB6);--line:light-dark(#DDD8CC,#33373D);--surface:light-dark(#FFFFFF,#202327);--chip:light-dark(#EBE7DE,#2A2E33);--acc:light-dark(#B0461F,#F08A63);--on-acc:light-dark(#FFFFFF,#1A0E09);--ok:light-dark(#13553A,#6FD3A0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 64px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.08;margin:8px 0 12px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:23px;line-height:1.2;margin:40px 0 6px;text-wrap:balance}
+p{margin:0 0 12px;max-width:62ch}
+.marque{font-weight:700;font-size:15px;color:var(--muted)}
+.chapeau{font-size:18px}
+.note{font-size:14px;color:var(--muted)}
+/* Le métier */
+.metiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+@media(max-width:700px){.metiers{grid-template-columns:1fr}}
+.metiers button{font:inherit;text-align:left;min-height:64px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.metiers button b{display:block;font-size:17px}
+.metiers button span{font-size:14px;color:var(--muted)}
+.metiers button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.metiers button[aria-pressed=true] span{color:inherit;opacity:.8}
+/* Les feuilles */
+.rangee{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:14px}
+@media(max-width:760px){.rangee{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:14px calc(-1 * max(4vw,16px)) 0;padding:0 max(4vw,16px) 6px;scrollbar-width:thin}.rangee>.feuille{flex:0 0 84%;scroll-snap-align:center}}
+.feuille{display:flex;flex-direction:column}
+.papier{display:block;width:100%;padding:0;border:0;background:#fff;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 22px rgba(35,39,45,.12);cursor:zoom-in}
+.papier img{display:block;width:100%;height:auto;border-radius:4px}
+.feuille h3{font-size:19px;margin:14px 0 2px}
+.feuille .quoi{font-size:15px;color:var(--muted);margin:0 0 10px;min-height:3em}
+.avis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.avis button{font:inherit;font-size:14px;line-height:1.2;min-height:48px;padding:6px 4px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.avis button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:600}
+.feuille textarea{margin-top:8px}
+.nav{display:none;gap:8px;justify-content:flex-end;margin-top:8px}
+@media(max-width:760px){.nav{display:flex}}
+.nav button{font:inherit;min-width:48px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+/* Champs */
+textarea,input,select{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--ink);min-height:48px}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-weight:600;margin:16px 0 6px}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fin{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:6px 18px 20px;margin-top:14px}
+.envoyer{font:inherit;font-weight:700;font-size:17px;width:100%;min-height:54px;margin-top:20px;border:0;border-radius:12px;background:var(--acc);color:var(--on-acc);cursor:pointer}
+.compte{font-size:14px;color:var(--muted);margin:10px 0 0}
+#retour{margin-top:16px}
+#retour .merci{font-weight:700;color:var(--ok);font-size:18px}
+#retour textarea{min-height:180px;font:13px/1.45 ui-monospace,Consolas,monospace}
+.copier{font:inherit;font-weight:600;min-height:48px;padding:8px 18px;margin-top:8px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+[hidden]{display:none!important}
+/* Feuille en grand */
+#grand{position:fixed;inset:0;z-index:20;background:#16181B;display:flex;flex-direction:column}
+#grand .barre{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;color:#fff}
+#grand .barre b{font-size:17px}
+#grand .barre div{display:flex;gap:8px}
+#grand .barre button{font:inherit;font-weight:600;min-height:44px;padding:6px 16px;border-radius:999px;border:0;background:#fff;color:#16181B;cursor:pointer}
+#grand .zone{flex:1;overflow:auto;padding:0 10px 24px;-webkit-overflow-scrolling:touch}
+#grand img{display:block;width:100%;max-width:900px;margin:0 auto;background:#fff;cursor:zoom-in}
+#grand.gros img{width:1200px;max-width:none;cursor:zoom-out}
+@media(prefers-reduced-motion:no-preference){.rangee{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<main>
+<div class="marque">Dicta, vos offres dictées</div>
+<h1>Quelle offre enverriez-vous à vos clients ?</h1>
+<p class="chapeau">Je prépare de nouvelles mises en page pour les offres. Feuilletez celles de votre métier et dites ce que vous en pensez.</p>
+<p class="note">Entreprises, clients et montants sont inventés. Touchez une feuille pour la lire en grand.</p>
+
+<h2>Votre activité</h2>
+<div class="metiers" role="group" aria-label="Votre activité">
+  <button type="button" data-act="batiment" aria-pressed="false"><b>Bâtiment</b><span>Peinture, plâtrerie, carrelage, menuiserie, sanitaire</span></button>
+  <button type="button" data-act="exterieur" aria-pressed="false"><b>Extérieur</b><span>Jardin, paysage, entretien</span></button>
+  <button type="button" data-act="prestations" aria-pressed="false"><b>Prestations</b><span>Informatique, conseil, marketing</span></button>
+</div>
+
+<div id="suite" hidden>
+  <h2 id="t-metier">Pour votre métier</h2>
+  <p class="note" id="n-metier"></p>
+  <div class="rangee" id="r-metier"></div>
+  <div class="nav" data-pour="r-metier"><button type="button" data-dir="-1" aria-label="Feuille précédente">←</button><button type="button" data-dir="1" aria-label="Feuille suivante">→</button></div>
+
+  <h2>Pour tous les métiers</h2>
+  <p class="note">Montrées avec une offre de peintre. Les mots s'adaptent à votre activité.</p>
+  <div class="rangee" id="r-communs"></div>
+  <div class="nav" data-pour="r-communs"><button type="button" data-dir="-1" aria-label="Feuille précédente">←</button><button type="button" data-dir="1" aria-label="Feuille suivante">→</button></div>
+
+  <h2>Pour finir</h2>
+  <form class="fin" id="form">
+    <label for="choix">Laquelle prendriez-vous ?</label>
+    <select id="choix"><option value="">Pas encore décidé</option></select>
+    <label for="manque">Que manque-t-il sur vos offres d'aujourd'hui ?</label>
+    <textarea id="manque" placeholder="Un champ, une mention, une façon de présenter les prix…"></textarea>
+    <label for="qui">Votre prénom et votre métier <span class="note">(facultatif)</span></label>
+    <input id="qui" autocomplete="off" placeholder="Luc, peintre à Delémont">
+    <button type="submit" class="envoyer">Envoyer mes réponses</button>
+    <p class="compte" id="compte">Aucune réponse pour l'instant.</p>
+    <div id="retour" hidden></div>
+  </form>
+</div>
+</main>
+
+<div id="grand" hidden role="dialog" aria-modal="true" aria-labelledby="g-titre">
+  <div class="barre"><b id="g-titre"></b><div><button type="button" id="g-zoom" aria-pressed="false">Agrandir</button><button type="button" id="g-fermer">Fermer</button></div></div>
+  <div class="zone"><img id="g-img" alt=""></div>
+</div>
+
+<script>
+{
+const MODELES = {
+  communs: [
+    ['sobre', 'Sobre', 'Classique : en-tête, tableau, total.'],
+    ['lettre', 'Lettre', "L'offre rédigée comme une lettre."],
+    ['bandeau', 'Bandeau', 'Une bande de couleur en haut et en bas.'],
+    ['moderne', 'Moderne', 'Grand titre, une ligne sur deux teintée.'],
+    ['lateral', 'Latéral', 'Une colonne de couleur sur le côté.'],
+    ['epure', 'Épuré', 'Larges marges, peu de traits.'],
+  ],
+  batiment: [
+    ['chantier', 'Chantier', 'La fiche du chantier : adresse, accès, début, durée.'],
+    ['recap', 'Récapitulatif', "Les pièces et leurs totaux d'abord, le détail ensuite."],
+    ['marge', 'Marge', 'Chaque pièce et son total dans la marge.'],
+    ['technique', 'Technique', 'Positions numérotées, comme une soumission.'],
+    ['enseigne', 'Enseigne', "Le nom de l'entreprise en grand, pour qui n'a pas de logo."],
+    ['atelier', 'Atelier', "Une écriture classique, le ton d'un atelier."],
+  ],
+  exterieur: [
+    ['jardin', 'Jardin', 'Les zones du jardin, chacune avec son total.'],
+    ['terrain', 'Terrain', 'La fiche du lieu : accès, contact sur place, délais.'],
+    ['zones', 'Zones', 'Chaque zone dans son cadre, numérotée.'],
+    ['plan', 'Plan', 'Les zones numérotées comme sur un plan, puis le détail.'],
+    ['carnet', 'Carnet', "La quantité d'abord : une liste qui se lit sans colonnes."],
+    ['saison', 'Saison', 'La période en grand, le travail saison par saison.'],
+  ],
+  prestations: [
+    ['proposition', 'Proposition', 'Le montant et les délais en tête, puis le détail.'],
+    ['etapes', 'Étapes', 'Le projet en étapes numérotées, chacune avec son prix.'],
+    ['regie', 'Régie', 'Le temps prévu en heures et en jours, bien visible.'],
+    ['abonnement', 'Abonnement', 'La mise en place, puis le prix de chaque mois.'],
+    ['forfait', 'Forfait', 'Un prix par bloc et la liste de ce qui est compris.'],
+    ['articles', 'Articles', "L'offre en articles numérotés, comme une convention."],
+  ],
+};
+const NOTES = {
+  batiment: "Exemple : l'offre d'un peintre, rangée par pièce.",
+  exterieur: "Exemples : l'aménagement d'un jardin, puis l'entretien d'une saison.",
+  prestations: 'Exemples : un informaticien, un cabinet de conseil, un studio de communication.',
+};
+const AVIS = ["Je l'enverrais", 'Avec retouches', 'Pas pour moi'];
+const IMG = k => 'img/' + (MODELES.communs.concat(MODELES.batiment).some(m => m[0] === k) ? 'actuel-' : '') + k + '.jpg';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const CLE = 'dicta-avis-modeles-2026-12';
+let etat = { act: '', avis: {}, notes: {}, choix: '', manque: '', qui: '' };
+try { etat = Object.assign(etat, JSON.parse(localStorage.getItem(CLE) || '{}')); } catch (e) { /* sans stockage : le brouillon reste à l'écran */ }
+const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { /* idem */ } };
+
+const $ = id => document.getElementById(id);
+const feuille = ([k, nom, quoi]) => `<div class="feuille" data-k="${k}">
+  <button type="button" class="papier" data-grand="${k}" aria-label="Lire ${esc(nom)} en grand"><img src="${IMG(k)}" alt="Offre au modèle ${esc(nom)}" width="900" height="1273" loading="lazy"></button>
+  <h3>${esc(nom)}</h3><p class="quoi">${esc(quoi)}</p>
+  <div class="avis" role="group" aria-label="Votre avis sur ${esc(nom)}">${AVIS.map(a => `<button type="button" data-avis="${esc(a)}" aria-pressed="false">${esc(a)}</button>`).join('')}</div>
+  <textarea data-note aria-label="Un mot sur ${esc(nom)}" placeholder="Un mot ? (facultatif)"></textarea>
+</div>`;
+const nomDe = k => { for (const l of Object.values(MODELES)) { const m = l.find(x => x[0] === k); if (m) return m[1]; } return k; };
+const visibles = () => etat.act ? MODELES[etat.act].concat(MODELES.communs) : [];
+
+function rendre() {
+  document.querySelectorAll('.metiers button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.act === etat.act)));
+  $('suite').hidden = !etat.act;
+  if (!etat.act) return;
+  $('t-metier').textContent = 'Pour ' + ({ batiment: 'le bâtiment', exterieur: "l'extérieur", prestations: 'les prestations' })[etat.act];
+  $('n-metier').textContent = NOTES[etat.act];
+  $('r-metier').innerHTML = MODELES[etat.act].map(feuille).join('');
+  $('r-communs').innerHTML = MODELES.communs.map(feuille).join('');
+  document.querySelectorAll('.feuille').forEach(f => {
+    const k = f.dataset.k;
+    f.querySelectorAll('[data-avis]').forEach(b => b.setAttribute('aria-pressed', String(etat.avis[k] === b.dataset.avis)));
+    f.querySelector('[data-note]').value = etat.notes[k] || '';
+  });
+  $('choix').innerHTML = '<option value="">Pas encore décidé</option>' + visibles().map(m => `<option value="${m[0]}">${esc(m[1])}</option>`).join('');
+  $('choix').value = etat.choix && visibles().some(m => m[0] === etat.choix) ? etat.choix : '';
+  $('manque').value = etat.manque; $('qui').value = etat.qui;
+  compter();
+}
+function compter() {
+  const n = visibles().filter(m => etat.avis[m[0]]).length;
+  $('compte').textContent = n ? `${n} feuille${n > 1 ? 's' : ''} sur 12 avec un avis. Vous pouvez envoyer à tout moment.` : 'Aucun avis pour l\'instant. Vous pouvez envoyer à tout moment.';
+}
+function texte() {
+  const l = ['Avis sur les modèles d\'offre Dicta', 'Activité : ' + ({ batiment: 'Bâtiment', exterieur: 'Extérieur', prestations: 'Prestations' })[etat.act], ''];
+  visibles().forEach(m => { if (etat.avis[m[0]] || etat.notes[m[0]]) l.push(`${m[1]} : ${etat.avis[m[0]] || 'sans avis'}${etat.notes[m[0]] ? ' · ' + etat.notes[m[0]] : ''}`); });
+  l.push('', 'Je prendrais : ' + (etat.choix ? nomDe(etat.choix) : 'pas encore décidé'));
+  if (etat.manque) l.push('Il manque : ' + etat.manque);
+  if (etat.qui) l.push('De : ' + etat.qui);
+  return l.join('\n');
+}
+
+document.querySelector('.metiers').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  etat.act = b.dataset.act; garder(); rendre();
+  $('t-metier').scrollIntoView({ block: 'start' });
+});
+$('suite').addEventListener('click', e => {
+  const a = e.target.closest('[data-avis]');
+  if (a) {
+    const k = a.closest('.feuille').dataset.k;
+    etat.avis[k] = etat.avis[k] === a.dataset.avis ? '' : a.dataset.avis; garder();
+    a.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(etat.avis[k] === x.dataset.avis)));
+    compter(); return;
+  }
+  const g = e.target.closest('[data-grand]');
+  if (g) { ouvrir(g.dataset.grand, g); return; }
+  const n = e.target.closest('.nav button');
+  if (n) {
+    const r = $(n.parentNode.dataset.pour), w = r.firstElementChild ? r.firstElementChild.getBoundingClientRect().width + 14 : 300;
+    r.scrollBy({ left: Number(n.dataset.dir) * w });
+  }
+});
+$('suite').addEventListener('input', e => {
+  if (e.target.matches('[data-note]')) etat.notes[e.target.closest('.feuille').dataset.k] = e.target.value;
+  else if (e.target.id === 'manque') etat.manque = e.target.value;
+  else if (e.target.id === 'qui') etat.qui = e.target.value;
+  else return;
+  garder();
+});
+$('choix').addEventListener('change', e => { etat.choix = e.target.value; garder(); });
+
+let retourFocus = null;
+function ouvrir(k, depuis) {
+  retourFocus = depuis;
+  $('g-img').src = IMG(k); $('g-img').alt = 'Offre au modèle ' + nomDe(k);
+  $('g-titre').textContent = nomDe(k);
+  $('grand').classList.remove('gros'); zoomTexte();
+  $('grand').hidden = false; document.body.style.overflow = 'hidden';
+  const z = $('grand').querySelector('.zone'); z.scrollTop = 0; z.scrollLeft = 0;
+  $('g-fermer').focus();
+}
+function fermer() { $('grand').hidden = true; document.body.style.overflow = ''; if (retourFocus) retourFocus.focus(); }
+function zoomTexte() { const g = $('grand').classList.contains('gros'); $('g-zoom').textContent = g ? 'Réduire' : 'Agrandir'; $('g-zoom').setAttribute('aria-pressed', String(g)); }
+function zoomer() { $('grand').classList.toggle('gros'); zoomTexte(); }
+$('g-zoom').addEventListener('click', zoomer);
+$('g-img').addEventListener('click', zoomer);
+$('g-fermer').addEventListener('click', fermer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('grand').hidden) fermer(); });
+
+function copierBloc(msg) {
+  const r = $('retour'); r.hidden = false;
+  r.innerHTML = `<p>${esc(msg)}</p><textarea readonly aria-label="Vos réponses"></textarea><button type="button" class="copier">Copier mes réponses</button> <span class="note" aria-live="polite"></span>`;
+  const t = r.querySelector('textarea'); t.value = texte();
+  r.querySelector('.copier').addEventListener('click', () => {
+    const s = r.querySelector('.note');
+    const ok = () => { s.textContent = 'Copié.'; };
+    const ko = () => { t.focus(); t.select(); s.textContent = 'Texte sélectionné : copiez-le.'; };
+    try { navigator.clipboard.writeText(t.value).then(ok, ko); } catch (err) { ko(); }
+  });
+}
+let db = null, moi = null;
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const bouton = e.target.querySelector('.envoyer');
+  if (db && moi) {
+    bouton.disabled = true;
+    try {
+      await db.doc('avis/' + moi).set({ act: etat.act, avis: etat.avis, notes: etat.notes, choix: etat.choix, manque: etat.manque, qui: etat.qui, texte: texte(), le: new Date().toLocaleString('fr-CH') });
+      const r = $('retour'); r.hidden = false;
+      r.innerHTML = '<p class="merci">Merci, vos réponses sont arrivées.</p><p class="note">Vous pouvez les modifier et renvoyer : elles remplacent les précédentes.</p>';
+      bouton.disabled = false; return;
+    } catch (err) { bouton.disabled = false; }
+  }
+  copierBloc('Copiez vos réponses et renvoyez-les par le message qui vous a apporté ce lien. Merci.');
+});
+
+rendre();
+(async () => {
+  try {
+    const c = window.claude;
+    if (!c || !c.use) return;
+    const [d, u] = await Promise.all([c.use('db'), c.use('user')]);
+    if (d && u) { const id = await u.id(); if (id) { db = d; moi = id; } }
+  } catch (err) { db = null; }
+})();
+}
+</script>
+</body>
+</html>

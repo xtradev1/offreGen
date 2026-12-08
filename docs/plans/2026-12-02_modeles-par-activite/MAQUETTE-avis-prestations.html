@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avis d'Aliette sur les modèles Prestations : avant et après</title>
+<style>
+:root { --ink:#1B1F24; --muted:#5F6772; --line:#E1E4E8; --surface:#FFFFFF; --bg:#F3F4F6; --chip:#EDEFF2; --accent:#C4552D; --accent-soft:#FBEDE7; --on-accent:#fff; --ok:#1E7F4F; --ok-soft:#E6F4EC; --non:#8A2C1F; --non-soft:#F8E4E0;
+  --mk-ink:var(--ink); --mk-bg:var(--bg); --mk-surface:var(--surface); --mk-line:var(--line); --mk-accent:var(--accent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink:#E7EAEE; --muted:#A3ABB6; --line:#30363D; --surface:#1C2026; --bg:#121519; --chip:#272C33; --accent:#F0906C; --accent-soft:#3A251D; --on-accent:#1A0E09; --ok:#5CC98F; --ok-soft:#173326; --non:#F0A092; --non-soft:#3A1E19; } }
+:root[data-theme="dark"] { --ink:#E7EAEE; --muted:#A3ABB6; --line:#30363D; --surface:#1C2026; --bg:#121519; --chip:#272C33; --accent:#F0906C; --accent-soft:#3A251D; --on-accent:#1A0E09; --ok:#5CC98F; --ok-soft:#173326; --non:#F0A092; --non-soft:#3A1E19; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:1180px; margin:0 auto; padding:16px; }
+h1 { font-size:27px; line-height:1.2; margin:18px 0 8px; }
+h2 { font-size:22px; margin:44px 0 8px; padding-top:8px; }
+h3 { font-size:15px; margin:14px 0 6px; }
+p { margin:0 0 10px; } ul { margin:0 0 10px; padding-left:20px; } li { margin-bottom:4px; }
+.chapo { color:var(--muted); max-width:820px; }
+.bloc { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px; margin:0 0 16px; }
+blockquote { margin:0 0 12px; padding:10px 14px; background:var(--chip); border-radius:8px; font-style:italic; }
+blockquote b { font-style:normal; }
+.etat { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:20px; background:var(--ok-soft); color:var(--ok); vertical-align:2px; }
+.etat.non { background:var(--non-soft); color:var(--non); } .etat.q { background:var(--accent-soft); color:var(--accent); }
+.mk-compare { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:12px 0; }
+.mk-compare figure { margin:0; } .mk-compare img { width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:6px; background:#fff; }
+figcaption { font-size:13px; color:var(--muted); padding-top:4px; }
+@media (max-width:640px) { .mk-compare { grid-template-columns:1fr; } }
+.reponse { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
+.reponse .q { font-weight:600; margin-bottom:6px; }
+.reponse button { font:inherit; font-size:15px; padding:7px 14px; margin:0 6px 6px 0; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); cursor:pointer; }
+.reponse button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.reponse .avis { color:var(--muted); font-size:14px; margin-bottom:8px; }
+.reponse textarea { display:block; width:100%; min-height:44px; font:inherit; font-size:15px; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); }
+#recap { width:100%; min-height:220px; font:13px/1.5 ui-monospace,Consolas,monospace; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); }
+#copier { font:inherit; padding:9px 16px; border:0; border-radius:8px; background:var(--accent); color:var(--on-accent); cursor:pointer; margin:8px 0; }
+table.tri { width:100%; border-collapse:collapse; font-size:15px; } .tri td { padding:6px 8px 6px 0; border-top:1px solid var(--line); vertical-align:top; } .tri td:first-child { white-space:nowrap; font-weight:600; }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Avis d'Aliette sur les modèles Prestations : avant et après</h1>
+<p class="chapo">Aliette (conseil) a vu douze modèles : les six communs et les six de l'activité Prestations. À gauche, la feuille qu'elle a vue le 3 décembre. À droite, la même feuille avec les retouches que je recommande. Ta réponse se pose sous chaque paire ; le bouton « Copier le texte », en bas, rassemble tout.</p>
+<nav id="mk-toc"></nav>
+
+<h2 id="bilan" data-toc="Bilan">Ce que vaut ce retour</h2>
+<div class="bloc">
+<table class="tri">
+<tr><td>4 sur 12</td><td>« Je l'enverrais » : Abonnement, Moderne, Latéral, Épuré.</td></tr>
+<tr><td>6 sur 12</td><td>« Avec retouches » : Proposition, Étapes, Forfait, Articles, Sobre, Bandeau.</td></tr>
+<tr><td>2 sur 12</td><td>« Pas pour moi » : Régie, Lettre.</td></tr>
+<tr><td>Son choix</td><td>Forfait.</td></tr>
+</table>
+<p style="margin-top:10px">Trois remarques sont des défauts réels, que personne n'avait vus : « 2 forfait » et « 3 jour » sans s, une durée de six semaines sur un abonnement de douze mois, un peintre qui exclut la peinture de son offre. Le reste porte sur le contenu de l'exemple ou sur son goût. Une seule lectrice, hors du bâtiment : son avis pèse pour l'activité Prestations, peu pour les six communs.</p>
+</div>
+
+<h2 id="proposition" data-toc="Proposition">Proposition</h2>
+<div class="bloc">
+<blockquote><b>Avec retouches.</b> Revue des espaces : première ligne et plus d'espace pour la signature Bon pour accord. C'est plus élégant que l'arrondi diminue le prix. Je supprimerais partout prix en francs suisse et TVA comprise - évident</blockquote>
+<div class="mk-compare">
+<figure><img src="MAQUETTE-avis-prestations-img/avant-proposition.jpg" alt="Proposition, feuille vue par Aliette" width="900" height="1273"><figcaption>Avant</figcaption></figure>
+<figure><img src="MAQUETTE-avis-prestations-img/apres-proposition.jpg" alt="Proposition, feuille retouchée" width="900" height="1273"><figcaption>Après</figcaption></figure>
+</div>
+<ul>
+<li>Signature : 22 px de hauteur en plus au-dessus des deux traits. <span class="etat">Appliqué</span></li>
+<li>Conditions : la phrase « Prix en francs suisses, TVA comprise dans le total » est retirée. Le panneau garde « Montant de l'offre, TVA comprise ». <span class="etat">Appliqué</span></li>
+<li>« 2 forfaits », « 3 jours ». <span class="etat">Appliqué</span></li>
+<li>Arrondi : inchangé (voir la décision plus bas). <span class="etat non">Laissé</span></li>
+<li>« Première ligne » : je ne sais pas de quelle ligne elle parle. <span class="etat q">À lui demander</span></li>
+</ul>
+<div class="reponse" data-decision="m-proposition" data-titre="Proposition retouchée" data-choix="Valider|À revoir"></div>
+</div>
+
+<h2 id="etapes" data-toc="Étapes">Étapes</h2>
+<div class="bloc">
+<blockquote><b>Avec retouches.</b> Conditions : Paiement : 40% à mi-mandat, 30% à clôture. NR : Avoir un indicateur clair de ce qui détermine la fin de la prestation. Je supprimerais partout prix en francs suisse et TVA comprise - évident</blockquote>
+<div class="mk-compare">
+<figure><img src="MAQUETTE-avis-prestations-img/avant-etapes.jpg" alt="Étapes, feuille vue par Aliette" width="900" height="1273"><figcaption>Avant</figcaption></figure>
+<figure><img src="MAQUETTE-avis-prestations-img/apres-etapes.jpg" alt="Étapes, feuille retouchée" width="900" height="1273"><figcaption>Après</figcaption></figure>
+</div>
+<ul>
+<li>Paiement : « à mi-mandat » et « à la clôture », ses mots. <span class="etat">Appliqué</span></li>
+<li>Une ligne de plus dit ce qui clôt la prestation : « Clôture : mise en service des postes et du site, confirmée par écrit. » <span class="etat">Appliqué</span></li>
+<li>Signature : 14 px de plus seulement, la feuille est pleine. <span class="etat">Appliqué</span></li>
+</ul>
+<div class="reponse" data-decision="m-etapes" data-titre="Étapes retouchée" data-choix="Valider|À revoir"></div>
+</div>
+
+<h2 id="regie" data-toc="Régie">Régie</h2>
+<div class="bloc">
+<blockquote><b>Pas pour moi.</b> Est moi jolie que la précédente. Je ne vois pas la plus-value de ressortir les heures de conseil des heures de développement. Dans ma pratique, je n'ai pas de plus value à les distinguer.</blockquote>
+<div class="mk-compare">
+<figure><img src="MAQUETTE-avis-prestations-img/avant-regie.jpg" alt="Régie, feuille vue par Aliette" width="900" height="1273"><figcaption>Avant</figcaption></figure>
+<figure><img src="MAQUETTE-avis-prestations-img/apres-regie.jpg" alt="Régie, feuille retouchée" width="900" height="1273"><figcaption>Après</figcaption></figure>
+</div>
+<ul>
+<li>Seules les retouches communes sont appliquées : signature, phrase retirée, « 2 jours », clôture. <span class="etat">Appliqué</span></li>
+<li>Le dessin reste. Ce modèle vise celui qui vend du temps à des tarifs différents (informaticien). Aliette vend du conseil à un seul tarif : son refus est logique et ne dit rien de l'informaticien. <span class="etat non">Laissé</span></li>
+</ul>
+<div class="reponse" data-decision="m-regie" data-titre="Régie" data-choix="Garder|Écarter|Attendre l'avis d'un informaticien"></div>
+</div>
+
+<h2 id="abonnement" data-toc="Abonnement">Abonnement</h2>
+<div class="bloc">
+<blockquote><b>Je l'enverrais.</b> Dans les conditions, je challenge l'opportunité de mettre les dates de livraison du service.</blockquote>
+<div class="mk-compare">
+<figure><img src="MAQUETTE-avis-prestations-img/avant-abonnement.jpg" alt="Abonnement, feuille vue par Aliette" width="900" height="1273"><figcaption>Avant</figcaption></figure>
+<figure><img src="MAQUETTE-avis-prestations-img/apres-abonnement.jpg" alt="Abonnement, feuille retouchée" width="900" height="1273"><figcaption>Après</figcaption></figure>
+</div>
+<ul>
+<li>Avant : « Durée : 6 semaines » sous un abonnement de douze mois. Contradiction réelle. Après : « Mise en place : janvier 2027, 6 semaines. Abonnement : 12 mois dès la mise en service. » <span class="etat">Appliqué</span></li>
+<li>Je garde une date : un client qui signe un abonnement veut savoir quand il commence. <span class="etat non">Date gardée</span></li>
+</ul>
+<div class="reponse" data-decision="m-abonnement" data-titre="Abonnement retouché" data-choix="Valider|Retirer toute date|À revoir"></div>
+</div>
+
+<h2 id="forfait" data-toc="Forfait">Forfait</h2>
+<div class="bloc">
+<blockquote><b>Avec retouches.</b> S'il y a de la place, espacer l'offre et l'entier de la proposition pour bien remplir la feuille. NR : Interroger les lignes non-comprises. Dans quelle mesure ce n'est pas une prestation complémentaire que je peux offrir ?</blockquote>
+<div class="mk-compare">
+<figure><img src="MAQUETTE-avis-prestations-img/avant-forfait.jpg" alt="Forfait, feuille vue par Aliette" width="900" height="1273"><figcaption>Avant</figcaption></figure>
+<figure><img src="MAQUETTE-avis-prestations-img/apres-forfait.jpg" alt="Forfait, feuille retouchée" width="900" height="1273"><figcaption>Après</figcaption></figure>
+</div>
+<ul>
+<li>La feuille est aérée : postes, totaux, conditions et signature descendent jusqu'au pied. Le vide du bas passe d'environ 160 px à 15 px. <span class="etat">Appliqué</span></li>
+<li>Limite : dans l'application, cet espacement doit dépendre du nombre de lignes, sinon une offre longue passe sur deux pages. À prouver par dompdf.</li>
+<li>« Non compris » transformé en prestation à vendre : c'est une idée de produit (proposer à la dictée de passer un « non compris » en option chiffrée), hors de ce chantier. <span class="etat q">À noter au roadmap</span></li>
+</ul>
+<div class="reponse" data-decision="m-forfait" data-titre="Forfait aéré" data-choix="Valider|Encore plus aéré|À revoir"></div>
+</div>
+
+<h2 id="articles" data-toc="Articles">Articles</h2>
+<div class="bloc">
+<blockquote><b>Avec retouches.</b> Attention 3 forfait ou jour : ajouter un s. J'aime bien les cathégories numérotées mais je leur donnerais moins d'espace. Et dans l'ordre : Non inclus, validité, paiement, période de réalisation (trouve une meilleure formulation que délais et indique le caractère indicatif et non contractuel)</blockquote>
+<div class="mk-compare">
+<figure><img src="MAQUETTE-avis-prestations-img/avant-articles.jpg" alt="Articles, feuille vue par Aliette" width="900" height="1273"><figcaption>Avant</figcaption></figure>
+<figure><img src="MAQUETTE-avis-prestations-img/apres-articles.jpg" alt="Articles, feuille retouchée" width="900" height="1273"><figcaption>Après</figcaption></figure>
+</div>
+<ul>
+<li>« 2 forfaits », « 3 jours ». <span class="etat">Appliqué</span></li>
+<li>Numéro et titre sur une ligne : les quatre derniers articles prennent environ 135 px au lieu de 200. <span class="etat">Appliqué</span></li>
+<li>Son ordre : non compris, validité, paiement, réalisation. <span class="etat">Appliqué</span></li>
+<li>« Délais » devient « Réalisation prévue », avec « Période indicative, confirmée à la commande ». J'ai écarté « non contractuel » : dans une offre que le client signe, le mot inquiète. <span class="etat">Appliqué</span></li>
+<li>J'ai gardé « Non compris », le mot des vingt-trois autres gabarits, à la place de son « Non inclus ». <span class="etat non">Laissé</span></li>
+</ul>
+<div class="reponse" data-decision="m-articles" data-titre="Articles retouché" data-choix="Valider|À revoir"></div>
+</div>
+
+<h2 id="logo" data-toc="Logo">Le logo du compte sur la feuille</h2>
+<div class="bloc">
+<p>Ta demande du 4 décembre, hors de l'avis d'Aliette. Aujourd'hui l'application applique une seule règle à tous les logos (lu dans <code>src/Compte/TraitementLogo.php</code> et <code>public/css/document.css</code>) : l'image est aplatie sur du blanc, puis affichée dans une boîte de 250 px de large et 50 px de haut au plus. Cette règle convient à un logo large et à lui seul.</p>
+<p>Les en-têtes ci-dessous reproduisent cette règle dans la feuille de la maquette, avec cinq logos inventés. Ils ne sortent pas de l'application : l'essai avec de vrais fichiers et par dompdf reste à faire.</p>
+
+<h3>Logo large : rien à changer</h3>
+<div class="mk-compare">
+<figure><img src="MAQUETTE-avis-prestations-img/logo-large-auj.jpg" alt="Logo large, règle actuelle" width="900" height="374"><figcaption>Aujourd'hui : 250 × 50 px</figcaption></figure>
+<figure><img src="MAQUETTE-avis-prestations-img/logo-large-prop.jpg" alt="Logo large, règle proposée" width="900" height="374"><figcaption>Proposé : 250 × 50 px, identique</figcaption></figure>
+</div>
+
+<h3>Logo carré : 50 px, trop petit pour une feuille A4</h3>
+<div class="mk-compare">
+<figure><img src="MAQUETTE-avis-prestations-img/logo-carre-auj.jpg" alt="Logo carré, règle actuelle" width="900" height="374"><figcaption>Aujourd'hui : 50 × 50 px</figcaption></figure>
+<figure><img src="MAQUETTE-avis-prestations-img/logo-carre-prop.jpg" alt="Logo carré, règle proposée" width="900" height="374"><figcaption>Proposé : 76 × 76 px</figcaption></figure>
+</div>
+
+<h3>Logo en hauteur : encore plus petit</h3>
+<div class="mk-compare">
+<figure><img src="MAQUETTE-avis-prestations-img/logo-haut-auj.jpg" alt="Logo en hauteur, règle actuelle" width="900" height="374"><figcaption>Aujourd'hui : 33 × 50 px</figcaption></figure>
+<figure><img src="MAQUETTE-avis-prestations-img/logo-haut-prop.jpg" alt="Logo en hauteur, règle proposée" width="900" height="374"><figcaption>Proposé : 51 × 76 px</figcaption></figure>
+</div>
+<ul>
+<li>La boîte dépend de la forme du logo : large (au moins 3 pour 1), 250 × 50 px ; intermédiaire, 190 × 64 px ; carré ou en hauteur, 114 × 76 px.</li>
+<li>Mesuré sur les dix en-têtes : le bas du logo reste à 122 px au plus, l'en-tête finit à 125 px, l'adresse du client ne bouge pas (182 px).</li>
+<li>Dans le code : une classe posée sur l'image selon ses dimensions, trois lignes de CSS. Bandeau et Latéral ont leur propre cartouche, à régler à part.</li>
+</ul>
+<div class="reponse" data-decision="l-forme" data-titre="Logo : taille selon la forme" data-choix="Valider|Plus grand encore|Laisser 50 px"></div>
+<div class="reponse" data-decision="l-nom" data-titre="Logo carré : écrire le nom de l'entreprise à côté" data-avis="Non montré. Un emblème carré porte rarement le nom ; il figure déjà en gras dans les coordonnées de droite. Mon avis : non, sinon le nom apparaît deux fois dès que le logo le contient." data-choix="Non|Oui|Me montrer les deux"></div>
+
+<h3>Logo exporté avec de larges marges blanches</h3>
+<div class="mk-compare">
+<figure><img src="MAQUETTE-avis-prestations-img/logo-marges-auj.jpg" alt="Logo avec marges blanches, règle actuelle" width="900" height="374"><figcaption>Aujourd'hui : l'image fait 125 × 50 px, le dessin 62 × 12 px, décalé de la marge</figcaption></figure>
+<figure><img src="MAQUETTE-avis-prestations-img/logo-marges-prop.jpg" alt="Logo avec marges rognées" width="900" height="374"><figcaption>Proposé : marges rognées à l'envoi, 250 × 50 px, aligné sur la marge</figcaption></figure>
+</div>
+<ul>
+<li>Cas courant : un logo sorti d'un outil de dessin ou d'une capture, posé au milieu d'un grand rectangle blanc.</li>
+<li>Dans le code : une passe de plus dans le traitement à l'envoi, qui cherche le cadre du dessin puis rogne. À prouver avec ffmpeg sur le serveur, qui n'a pas l'extension GD.</li>
+</ul>
+<div class="reponse" data-decision="l-marges" data-titre="Logo : rogner les marges blanches à l'envoi" data-choix="Valider|Laisser"></div>
+
+<h3>Logo blanc sur fond transparent</h3>
+<div class="mk-compare">
+<figure><img src="MAQUETTE-avis-prestations-img/logo-clair-auj.jpg" alt="Logo blanc aplati sur blanc, règle actuelle" width="900" height="374"><figcaption>Aujourd'hui : blanc sur blanc, l'en-tête est vide et le nom de l'entreprise a disparu à gauche</figcaption></figure>
+<figure><img src="MAQUETTE-avis-prestations-img/logo-clair-prop.jpg" alt="Logo blanc posé sur la couleur du compte" width="900" height="374"><figcaption>Proposé : le logo clair est posé sur la couleur du compte</figcaption></figure>
+</div>
+<ul>
+<li>C'est le fichier qu'un prestataire a souvent sous la main : celui de son site à fond sombre. Aujourd'hui l'application l'accepte sans rien dire. Lu dans le code, non essayé avec un vrai fichier.</li>
+<li>Deux réponses possibles : le poser sur la couleur du compte, ou le refuser avec un message (« Ce logo est clair : il ne se verrait pas sur une feuille blanche. Envoyez sa version foncée. »). Le refus est plus simple et plus sûr ; le cartouche rend service à qui n'a que ce fichier.</li>
+</ul>
+<div class="reponse" data-decision="l-clair" data-titre="Logo clair sur fond transparent" data-choix="Refuser avec un message|Poser sur la couleur du compte|Laisser"></div>
+</div>
+
+<h2 id="transverse" data-toc="Décisions">Décisions qui dépassent une feuille</h2>
+<div class="bloc">
+<div class="reponse" style="border-top:0;margin-top:0;padding-top:0" data-decision="t-phrase" data-titre="Phrase « Prix en francs suisses, TVA comprise dans le total »" data-avis="Mon avis : retirer. « Total TTC » et « CHF » le disent déjà sur chaque feuille. À garder en tête pour un compte sans TVA, où la mention « non assujetti » doit rester." data-choix="Retirer des 24 gabarits|Garder"></div>
+<div class="reponse" data-decision="t-arrondi" data-titre="Arrondi toujours vers le bas" data-avis="Mon avis : non. L'arrondi aux cinq centimes le plus proche est la règle du moteur de calcul et de la facture QR ; un arrondi vers le bas change les montants de toutes les offres pour un gain de quatre centimes au plus." data-choix="Garder l'arrondi actuel|Arrondir vers le bas"></div>
+<div class="reponse" data-decision="t-pluriel" data-titre="Pluriel des unités dans l'application" data-avis="Constaté dans templates/document/_blocs.html.twig : l'unité sort telle quelle, donc « 2 forfait » et « 3 jour » partent aussi dans les vrais PDF. À corriger par un filtre Twig, avec un test." data-choix="Corriger|Laisser"></div>
+<div class="reponse" data-decision="t-peintre" data-titre="Exemple du peintre (Sobre, Bandeau, Latéral)" data-avis="Aliette a raison : « Peinture de finition » en non compris et une cuisine protégée sans être peinte. Ces images sont celles du choix de modèle, vues par tous les comptes ; « Peinture de finition » est aussi l'exemple du champ dans Activite.php. Je propose : une ligne de peinture dans la cuisine, et « Déplacement des meubles lourds » en non compris." data-choix="Refaire l'exemple|Laisser"></div>
+<div class="reponse" data-decision="t-indicatif" data-titre="Dates dites indicatives" data-avis="Appliqué au seul modèle Articles. Pour un artisan, une date ferme aide à vendre : je ne l'étendrais pas au bâtiment." data-choix="Articles seulement|Toute l'activité Prestations|Tous les modèles"></div>
+<div class="reponse" data-decision="t-cloture" data-titre="Ligne « Clôture » dans les conditions" data-avis="Dans la maquette, la phrase est écrite à la main. Dans l'application il faut un champ de plus, proposé à l'activité Prestations seulement. C'est le seul point du retour qui touche la base et la dictée." data-choix="Ajouter le champ|Laisser le prestataire l'écrire dans le paiement"></div>
+<div class="reponse" data-decision="t-lettre" data-titre="Lettre : « pas pour moi », jugé démodé" data-avis="Mon avis : garder. L'enveloppe à fenêtre reste courante chez les artisans, et le modèle sert aussi en PDF." data-choix="Garder|Écarter"></div>
+<div class="reponse" data-decision="t-encre" data-titre="Bandeau et Latéral : l'encre" data-avis="Remarque juste pour qui imprime. Une bande en teinte claire donnerait un autre modèle ; le compte choisit déjà sa couleur. Non montré ici : ces deux feuilles sortent de l'application." data-choix="Laisser|Essayer une variante en teinte claire"></div>
+<div class="reponse" data-decision="t-tva" data-titre="« Il manque le n° de TVA »" data-avis="Il y est, au pied de chaque feuille (CHE-000.000.000 TVA), en gris de 9,5 px. Elle ne l'a pas vu : c'est le pied qui se lit mal." data-choix="Laisser au pied|Le remonter sous les coordonnées"></div>
+</div>
+
+<h2 id="copie" data-toc="Copier">Tes réponses</h2>
+<div class="bloc">
+<button id="copier" type="button">Copier le texte</button>
+<textarea id="recap" readonly></textarea>
+</div>
+</main>
+<script>
+(function () {
+  var CLE = 'offregen-avis-prestations', etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { etat = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} recap(); }
+  function recap() {
+    var l = ['Réponses à la maquette « Avis d\'Aliette, avant et après »', ''];
+    document.querySelectorAll('.reponse').forEach(function (r) {
+      var e = etat[r.dataset.decision] || {};
+      l.push('- ' + r.dataset.titre + ' : ' + (e.choix || '(sans réponse)') + (e.note ? ' | ' + e.note : ''));
+    });
+    document.getElementById('recap').value = l.join('\n');
+  }
+  document.querySelectorAll('.reponse').forEach(function (r) {
+    var id = r.dataset.decision, e = etat[id] || (etat[id] = {});
+    var q = document.createElement('div'); q.className = 'q'; q.textContent = r.dataset.titre; r.appendChild(q);
+    if (r.dataset.avis) { var a = document.createElement('div'); a.className = 'avis'; a.textContent = r.dataset.avis; r.appendChild(a); }
+    r.dataset.choix.split('|').forEach(function (c) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = c; b.setAttribute('aria-pressed', e.choix === c ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        e.choix = e.choix === c ? '' : c;
+        r.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x.textContent === e.choix ? 'true' : 'false'); });
+        garder();
+      });
+      r.appendChild(b);
+    });
+    var t = document.createElement('textarea'); t.placeholder = 'Commentaire'; t.value = e.note || ''; t.setAttribute('aria-label', 'Commentaire : ' + r.dataset.titre);
+    t.addEventListener('input', function () { e.note = t.value; garder(); });
+    r.appendChild(t);
+  });
+  document.getElementById('copier').addEventListener('click', function () {
+    var z = document.getElementById('recap'); z.select();
+    if (navigator.clipboard) { navigator.clipboard.writeText(z.value).catch(function () { document.execCommand('copy'); }); } else { document.execCommand('copy'); }
+    this.textContent = 'Copié';
+  });
+  recap();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>
