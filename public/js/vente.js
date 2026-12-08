@@ -98,7 +98,7 @@
       var o = v('offres'), mi = v('minutes'), h = v('heure'), mt = v('montant'), sa = v('sans'), ra = v('rappel');
       var minMois = o * mi, tempsFr = minMois / 60 * h, sansNb = o * sa / 10, sign = sansNb * ra / 10, recup = sign * mt, anOff = Math.round(sign * 12);
       // Le prix annuel ramené au mois (Xavier, 2026-12-02 : « met plutôt dès 39 »).
-      var solo = o <= 20, abo = solo ? 39 : 79, aboAn = solo ? 468 : 948, ratio = tempsFr / abo;
+      var solo = o <= 20, abo = solo ? 44 : 88, aboAn = solo ? 468 : 948, ratio = tempsFr / abo;
       mettre('heures-long', long(minMois)); mettre('abo-min-long', long(abo / h * 60));
       mettre('heures', duree(minMois)); mettre('temps-fr', mille(tempsFr) + NB + 'francs'); mettre('heure', h); mettre('offres', o);
       mettre('minutes', mi + NB + 'min'); mettre('sans-nb', un(sansNb)); mettre('sign', un(sign)); mettre('montant', mille(mt));
