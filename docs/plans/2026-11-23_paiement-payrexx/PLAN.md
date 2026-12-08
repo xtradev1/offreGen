@@ -120,7 +120,7 @@ Autres choix, moins fragiles : l'interrupteur « Payrexx en panne » n'a pas 
 ### Lot 1 : migration
 
 - Objectif : le schéma porte Payrexx (colonnes, `payrexx_evenement`, `alerte_payrexx`, interrupteur `payrexx_panne`) sans changer aucun comportement.
-- Fichiers : `migrations/Version20261207100001.php` (à créer), `tests/Outils/BaseDeTest.php` (`vider` : les deux tables).
+- Fichiers : `migrations/Version20261208090001.php` (à créer), `tests/Outils/BaseDeTest.php` (`vider` : les deux tables).
 - Test : `tests/Donnees/MigrationPayrexxTest.php` : les colonnes existent, un abonnement QR existant lit `moyen = qr`, l'interrupteur est éteint.
 - Vérification : `APP_ENV=test vendor/bin/doctrine-migrations migrate --no-interaction`, puis la commande commune. Puis `migrate prev` et `migrate` à nouveau (le `down` marche).
 - Dépend de : rien. Alimente la recette, préalable 1.
@@ -203,5 +203,5 @@ Souscription Équipe, vue du membre (C4, D-0046), changement de formule avec pro
 
 ## Préalables de la recette
 
-1. Migration `Version20261207100001` jouée sur la base du site de test.
+1. Migration `Version20261208090001` jouée sur la base du site de test.
 2. Fichier `~/.offregen-test-payrexx` créé par Xavier (clé et instance), lignes `PAYREXX_*` posées dans le `.env` du test, webhook réglé chez Payrexx.

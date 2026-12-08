@@ -19,7 +19,7 @@ use Doctrine\Migrations\AbstractMigration;
  * Additive (docs/DEPLOIEMENT.md, Migrations) : colonnes nullables ou avec valeur par défaut, tables neuves ; l'ancienne
  * version tourne sur la base migrée. Les abonnements existants deviennent moyen = qr.
  */
-final class Version20261207100001 extends AbstractMigration
+final class Version20261208090001 extends AbstractMigration
 {
     public function getDescription(): string
     {

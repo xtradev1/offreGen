@@ -164,7 +164,7 @@ Coupé ou rallumé par SQL, l'effet vaut à la connexion suivante, sans déploie
 Le chantier : `docs/plans/2026-11-23_paiement-payrexx/` (SPEC, PLAN, ESSAI). Fermé tant que `PAYREXX_MODE` est vide : la
 vente reste à la QR-facture (`VENTE_*`) ou à l'appel.
 
-- Migration `Version20261207100001` : colonnes de l'abonnement et du compte, tables `payrexx_evenement` et
+- Migration `Version20261208090001` : colonnes de l'abonnement et du compte, tables `payrexx_evenement` et
   `alerte_payrexx`, interrupteur `payrexx_panne` (éteint).
 - Route `/payrexx/webhook` (droit SERVICE, voir `docs/SECURITE.md`) : 404 sans `PAYREXX_CLE`.
 - La règle CSP `form-action` laisse aller vers `https://*.payrexx.com` (`src/Http/Noyau.php`, `public/.htaccess`).
