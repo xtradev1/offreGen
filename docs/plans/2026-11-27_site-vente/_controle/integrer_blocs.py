@@ -135,6 +135,13 @@ def gabarit():
                      "docs/plans/2026-11-27_site-vente/_controle/integrer_blocs.py depuis sources/blocs-12.html", "mention du générateur")
     queue = remplacer(queue, """<script src="{{ fichier('/js/metier.js') }}"></script>\n""",
                       """<script src="{{ fichier('/js/metier.js') }}"></script>\n<script src="{{ fichier('/js/blocs.js') }}"></script>\n""", "script des blocs")
+    # Fenêtre de l'essai : l'écran de la dictée s'ouvre à l'arrêt, sur le bouton qui lance l'enregistrement (D-0104).
+    queue = remplacer(queue, '<div class="rec on" id="rec">', '<div class="rec pret" id="rec">', "dictée à l'arrêt")
+    queue = remplacer(queue, '<p class="rec-etat"><i></i><span id="rec-etat">Enregistrement</span></p>',
+                      '<p class="rec-etat"><i></i><span id="rec-etat">Prêt</span></p>', "état de la dictée")
+    queue = remplacer(queue, '<button type="button" class="rec-fin" id="rec-fin">',
+                      '<button type="button" class="rec-go" id="rec-go"><span class="mic" aria-hidden="true">' + mic + '</span>Commencer l\'enregistrement</button>\n'
+                      '<button type="button" class="rec-fin" id="rec-fin">', "bouton de départ")
     page = tete + corps + queue
     if page.count(V) != page.count(FV):
         sys.exit("verbatim déséquilibré")

@@ -419,3 +419,12 @@ header .btn[data-essai],.bande .btn[data-essai]{background:#A8441F!important;col
 /* Fenêtre de l'essai (retour d'audit, 2026-12-08) : pendant la question du navigateur sur le micro, ou après un
    refus, « J'ai fini » n'a rien à finir. Il apparaît quand l'enregistrement tourne. */
 .essai .rec:not(.on) .rec-fin{display:none}
+/* « Commencer l'enregistrement » : visible tant que la dictée attend ; « Recommencer » n'a alors rien à reprendre. */
+.essai .rec-go{display:none;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:0 36px;margin-top:18px;border:0;border-radius:999px;background:#A8441F;color:#fff;font:700 19px "Archivo",system-ui,sans-serif;cursor:pointer}
+.essai .rec-go .mic{display:inline-flex}
+.essai .rec-go svg{width:22px;height:22px}
+.essai .rec-go:hover{background:#8F3A1A}
+.essai .rec-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.essai .rec.pret .rec-go{display:inline-flex}
+.essai .rec.pret .rec-encore{display:none}
+@media (max-width:860px){.essai .rec-go{width:100%;margin-top:14px;padding:0 16px;gap:10px;font-size:17.5px;white-space:nowrap}}

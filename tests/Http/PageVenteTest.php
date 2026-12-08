@@ -204,6 +204,12 @@ final class PageVenteTest extends TestCase
         self::assertMatchesRegularExpression('#<meta property="og:image" content="[^"]*/img/dicta-icone-512\.png">#', $page);
         self::assertFileExists(dirname(__DIR__, 2) . '/public/img/dicta-icone-512.png');
         self::assertStringContainsString('.essai .rec:not(.on) .rec-fin{display:none}', (string) file_get_contents(dirname(__DIR__, 2) . '/public/css/blocs.css'));
+        // La fenêtre de l'essai s'ouvre à l'arrêt, sur « Commencer l'enregistrement » (Xavier, 2026-12-08, D-0104).
+        self::assertStringContainsString('<div class="rec pret" id="rec">', $page);
+        self::assertMatchesRegularExpression('#<button type="button" class="rec-go" id="rec-go">.*?</svg></span>Commencer l(\'|&\#039;)enregistrement</button>#s', $page);
+        $essai = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/essai.js');
+        self::assertStringContainsString("if (s === 'dicter') { pret(); }", $essai);
+        self::assertStringContainsString("$('rec-go').addEventListener('click', demander);", $essai);
         // Les témoignages de la maquette portent des noms inventés : ils restent hors de la page.
         foreach (['id="avis"', 'Montavon', 'Koller', 'Aubry', 'Ils dictent leurs offres.'] as $invente) {
             self::assertStringNotContainsString($invente, $page, $invente);

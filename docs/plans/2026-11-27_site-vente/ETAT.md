@@ -1737,3 +1737,10 @@ Laissés à Xavier, parce qu'ils touchent une décision prise :
 - Écran « Touchez pour commencer » : contredit sa demande des 03 et 04.12 (« quand on clique sur le micro, […] parler, puis tester le produit directement »).
 - Description de l'accueil : celle de la page vient de `PresentationControleur::DESCRIPTION` ; sa réponse G2 B du 03.12 (note de référencement) en donne une autre, tournée elle aussi vers les artisans. L'audit demande une phrase pour toute la cible.
 - L'essai gratuit dit de plusieurs façons (bandeau, notes des boutons, tarifs, barre du téléphone).
+
+### 08.12 au soir : « Commencer l'enregistrement » (D-0104)
+
+Xavier : « il faudrait que lorsque l'on ouvre il y ait un bouton commencer l'enregistrement ». Remplace, pour la fenêtre de l'essai, la dictée qui démarrait seule (03 et 04.12).
+- `public/js/essai.js` (écrit à la main) : `pret()` met l'écran de la dictée à l'arrêt ; le micro n'est demandé qu'au toucher de `#rec-go`. « Recommencer » est caché tant que rien n'a commencé ; « J'ai fini » tant que l'enregistrement ne tourne pas.
+- Gabarit (par `integrer_blocs.py`) : `#rec-go`, écran ouvert en `.rec.pret`, état « Prêt ». Feuille : `sources/blocs-12.css`.
+- Contrôle cliqué local (`tour_micro.js`) : aucune demande de micro avant le toucher ; refus, accord, fermeture puis réouverture justes ; bouton sur une ligne de 320 à 390 px.
