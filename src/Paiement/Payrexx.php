@@ -47,9 +47,9 @@ final class Payrexx
             'currency' => 'CHF',
             'purpose' => $libelle,
             'referenceId' => $reference,
-            'successRedirectUrl' => $retour . '?payrexx=paye',
-            'failedRedirectUrl' => $retour . '?payrexx=echec',
-            'cancelRedirectUrl' => $retour . '?payrexx=abandon',
+            'successRedirectUrl' => $retour . (str_contains($retour, '?') ? '&' : '?') . 'payrexx=paye',
+            'failedRedirectUrl' => $retour . (str_contains($retour, '?') ? '&' : '?') . 'payrexx=echec',
+            'cancelRedirectUrl' => $retour . (str_contains($retour, '?') ? '&' : '?') . 'payrexx=abandon',
         ];
         if ($moyens !== []) {
             $champs['pm'] = $moyens;

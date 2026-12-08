@@ -65,6 +65,7 @@ Après chaque test : `php-8.5 bin/payrexx webhooks` montre ce que Payrexx a env
 | B3 | `page unique`, payer par TWINT | `confirmed` | |
 | B4 | `page unique` sur l'iPhone | page lisible au pouce ; Apple Pay proposé ? | |
 | B5 | Rembourser B3 depuis l'administration de Payrexx | webhook ? statut (`refunded` ?) | |
+| B6 | `page unique`, payer avec **ta vraie carte**, compte toujours en mode test | refusée, ou acceptée sans aucun débit : vérifier ton relevé bancaire les jours suivants. Si un débit paraît, arrêter l'essai et appeler Payrexx | |
 
 ### C. Abonnement
 
@@ -74,8 +75,8 @@ Après chaque test : `php-8.5 bin/payrexx webhooks` montre ce que Payrexx a env
 | C2 | `page an` (CHF 468), Mastercard 5555 | même chose, échéance dans un an | |
 | C3 | `page jour` (CHF 1 chaque jour), carte 4242, puis attendre 24 à 48 h | **le test qui compte** : le prélèvement du lendemain part-il seul ? quel webhook (nouvelle `transaction` ? même `subscription` ?) | |
 | C4 | `page jour` payé par TWINT, attendre 24 à 48 h | TWINT se renouvelle-t-il sans rien demander au client (question 4 de l'appel) ? | |
-| C5 | Sur l'abonnement de C3 : `bin/payrexx montant <id> 200` | le prélèvement suivant fait CHF 2 ? (« au prochain intervalle », question 11) | |
-| C6 | Courriel reçu par le « client » après C1 | en français ? quels mots ? sert-il de quittance (question 14) ? lien vers un espace client ? | |
+| C5 | Sur l'abonnement de C3 : `bin/payrexx montant <id> 200` | le prélèvement suivant fait CHF 2 ? Si oui, c'est ainsi que se fait le prorata d'un changement de formule (SPEC A6) : premier prélèvement réduit, puis montant plein. (« au prochain intervalle », question 11) | |
+| C6 | Courriel reçu par le « client » après C1 | en français ? quels mots ? sert-il de quittance (question 14) ? lien vers un espace client ? Relever mot pour mot le libellé du lien qui gère l'abonnement (changer de carte) : Dicta le cite quand il ne trouve pas ce lien chez Payrexx (`AbonnementControleur::carte`). | |
 | C7 | Dans l'espace client (lien du courriel) : changer de carte pour 4000 0000 0000 0002 sur l'abonnement de C3 | la carte est-elle refusée tout de suite ? Si elle passe : le prélèvement suivant échoue, et c'est la seule façon de voir les webhooks `overdue` puis `failed`, et le nombre de tentatives (question 12) | |
 | C8 | Dans l'espace client : « Stop Renewal » sur l'abonnement de C1 | webhook `in_notice` ? l'abonnement court jusqu'au bout de la période ? | |
 | C9 | `bin/payrexx resilier <id>` sur l'abonnement de C2 | webhook `cancelled` ? tout de suite ou à la fin de la période (question 33) ? | |

@@ -69,3 +69,25 @@ body:has([data-feuille-page].ouvert .achat) :is(.guide-anneau, .guide-bulle, .gu
 .annuler-abonnement { margin: 4px 0 8px; }
 .annuler-abonnement summary { list-style: none; }
 .annuler-abonnement summary::-webkit-details-marker { display: none; }
+
+/* Paiement par Payrexx (docs/plans/2026-11-23_paiement-payrexx, maquette validée le 7 décembre, P4) : deux cartes
+   alignées, la coche de la carte choisie, l'économie en francs (D-0035, sans pourcentage, D-0052). */
+.abo-titre { margin: 4px 0 8px; font: 600 24px/1.2 var(--titre); }
+.achat .abo-sous { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+.abo-sous b { color: var(--ink); }
+.abo-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 6px; align-items: stretch; }
+.abo-carte { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 12px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.abo-carte[aria-current="true"] { border-color: var(--ink); background: var(--accent-soft); }
+.abo-carte:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.abo-coche { position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--bord); }
+.abo-carte[aria-current="true"] .abo-coche { background: var(--ink); border-color: var(--ink); }
+.abo-carte[aria-current="true"] .abo-coche::after { content: ''; position: absolute; left: 6px; top: 2.5px; width: 5px; height: 9px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.abo-rythme { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.abo-prix { font: 700 26px/1.1 var(--titre); }
+.abo-carte > span:not(.abo-rythme), .abo-carte small { font-size: 13px; color: var(--muted); }
+.abo-carte small { margin-top: 6px; }
+.abo-badge { margin-top: 8px; padding: 3px 8px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); font-style: normal; font-size: 12px; font-weight: 600; }
+.achat .abo-note { text-align: center; font-size: 13px; color: var(--muted); margin: 8px 0 12px; }
+.achat .abo-garantie { display: flex; gap: 12px; align-items: center; padding: 14px 0; margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 15px; }
+.abo-garantie svg { width: 24px; height: 24px; flex: none; }
+.abo-champs-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

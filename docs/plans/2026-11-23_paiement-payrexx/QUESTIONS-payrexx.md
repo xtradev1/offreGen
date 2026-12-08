@@ -151,6 +151,12 @@ Les pages d'abonnement de l'API portent la mention « Experimental documentatio
 34. Le nom de domaine de Dicta doit-il être enregistré au nom du titulaire du compte Payrexx dès l'ouverture, et de nouveau au nom de la Sàrl si je change de forme juridique ?
     - Réponse :
 
+35. Mon client passe en cours de mois d'une formule à une autre plus chère (Solo à CHF 44 vers Équipe à CHF 88). Puis-je créer le nouvel abonnement avec un premier prélèvement réduit du reste de l'ancien (prorata), puis le montant plein ? Sinon, quelle façon de faire recommandez-vous ?
+
+36. En mode test, une vraie carte est-elle refusée, ou acceptée sans débit ? (essai B6 d'`ESSAI.md`)
+
+37. Puis-je avoir une seconde instance, en mode test, pour mon site de test, pendant que la première est en Live ?
+
 ## Après l'appel : ce que les réponses décident
 
 - Question 1, « repris par la société » : je démarre en raison individuelle sans risque.

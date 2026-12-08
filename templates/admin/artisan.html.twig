@@ -2,7 +2,7 @@
 
 {# La fiche d'un artisan (D7 refaite, validée par Xavier le 2026-11-19) : la jauge des dictées, « offrir des offres »
    d'un toucher dans la limite du rôle, le fil de ce qui s'est passé. Jamais le contenu d'une offre (R2). #}
-{% set gestes = {second_facteur_bloque: 'Bloqué après des codes faux', second_facteur_installe: 'Code du téléphone installé', second_facteur_telephone: 'Téléphone changé', second_facteur_secours: 'Code de secours utilisé', second_facteur_codes: 'Codes de secours refaits', second_facteur_appareils: 'Appareils oubliés', second_facteur_remise_demandee: 'Remise à zéro demandée', second_facteur_reinitialise: 'Second facteur remis à zéro', second_facteur_dispense: 'Dispensé du code', second_facteur_soumis: 'Code de nouveau demandé', droit_admin_donne: 'Droit administrateur donné', droit_admin_retire: 'Droit administrateur retiré', demo_creee: 'Démo créée', passage_essai: "Passé à l'essai", offres_ajoutees: 'Offres ajoutées', membre_cree: 'Compte créé', membre_promu: 'Rôle donné', role_change: 'Rôle changé', membre_retire: "Retiré de l'équipe", demo_entrainement: "Démo d'entraînement créée", entree_entrainement: "Entrée dans la démo d'entraînement", retour_entrainement: "Retour depuis la démo d'entraînement", demande_appel: "Demande d'appel", appel_fait: 'Rappel fait', compte_gratuit_cree: 'Compte gratuit créé', abonnement_paye: 'Facture marquée payée', abonnement_annule: 'Abonnement annulé', plafond_vu: 'Offres gratuites faites, vu'} %}
+{% set gestes = {dictee_ouverte: 'Dictée ouverte par l’administration', dictee_fermee: 'Dictée fermée ou rouverte par l’administration', second_facteur_bloque: 'Bloqué après des codes faux', second_facteur_installe: 'Code du téléphone installé', second_facteur_telephone: 'Téléphone changé', second_facteur_secours: 'Code de secours utilisé', second_facteur_codes: 'Codes de secours refaits', second_facteur_appareils: 'Appareils oubliés', second_facteur_remise_demandee: 'Remise à zéro demandée', second_facteur_reinitialise: 'Second facteur remis à zéro', second_facteur_dispense: 'Dispensé du code', second_facteur_soumis: 'Code de nouveau demandé', droit_admin_donne: 'Droit administrateur donné', droit_admin_retire: 'Droit administrateur retiré', demo_creee: 'Démo créée', passage_essai: "Passé à l'essai", offres_ajoutees: 'Offres ajoutées', membre_cree: 'Compte créé', membre_promu: 'Rôle donné', role_change: 'Rôle changé', membre_retire: "Retiré de l'équipe", demo_entrainement: "Démo d'entraînement créée", entree_entrainement: "Entrée dans la démo d'entraînement", retour_entrainement: "Retour depuis la démo d'entraînement", demande_appel: "Demande d'appel", appel_fait: 'Rappel fait', compte_gratuit_cree: 'Compte gratuit créé', abonnement_paye: 'Facture marquée payée', abonnement_annule: 'Abonnement annulé', plafond_vu: 'Offres gratuites faites, vu'} %}
 {% set roles = {moderateur: 'modérateur', commercial: 'commercial'} %}
 {% block retour %}<a class="back" href="/admin/artisans">Clients</a>{% endblock %}
 {% block sous %}<p>{{ compte.demo == 1 ? 'Démo' : (compte.offres_max is null ? 'Compte' : (compte.essai_fin is null ? 'Compte gratuit' : 'Essai')) }}{% if compte.demo != 1 %} · {{ compte.courriel }}{% else %}{% if metier %} · {{ metier }}{% endif %}{% if compte.courriel_saisi is not null %} · {{ compte.courriel_saisi }}{% endif %}{% endif %}{% if compte.apporteur is not null %} · amené par {{ compte.apporteur }}{% endif %}{% if compte.createur is not null and compte.cree_par != compte.apporte_par %} · suivi par {{ compte.createur }}{% endif %}</p>{% endblock %}
@@ -44,10 +44,16 @@
         <div class="abonnement-equipe">
           <p><b>Dicta {{ a.formule|capitalize }}, {{ a.rythme == 'an' ? "à l'année" : 'au mois' }}</b> · du {{ a.du }} au {{ a.au }}</p>
           <p>Facture {% if role.value == 'administrateur' %}<a class="lien" href="/admin/abonnements/{{ a.id }}/facture.pdf">{{ a.numero }}</a>{% else %}{{ a.numero }}{% endif %} · {{ a.prix }}
+            {% if a.moyen == 'payrexx' %}· Payrexx{% if a.payrexx_statut %} ({{ a.payrexx_statut }}){% endif %}{% if a.refuse_le %} · <b class="err">prélèvement refusé le {{ a.refuse_clair }}</b>{% endif %}{% if a.nouvelle_clair %} · dernier signe le {{ a.nouvelle_clair }}{% endif %}{% endif %}
             · {% if a.statut == 'paye' %}Payée le {{ a.paye_le|jour }}{% elseif a.statut == 'annule' %}Annulée le {{ a.annule_le|jour }}{% elseif a.etat == 'retard' %}<b class="err">En retard</b>, à payer d'ici le {{ a.echeance_clair }}{% else %}En attente, à payer d'ici le {{ a.echeance_clair }}{% endif %}{% if a.etat == 'termine' and a.statut != 'annule' %} · période finie{% endif %}</p>
+          {% if a.suivi is not empty %}
+            {# Suivi des paiements (registre D-0068) : des retards réguliers se bloquent à la main, « Fermer la dictée ». #}
+            {% set libelles = {ouvert: 'payé', renouvele: 'renouvelé', refuse: 'prélèvement refusé', failed: 'abandonné par Payrexx', montant_faux: 'montant inattendu', paye_apres_abandon: 'payé après abandon'} %}
+            <p class="muted">Paiements{{ '\u00a0' }}: {% for e in a.suivi %}{{ e.recu_le|jour }} {{ libelles[e.resultat] ?? e.resultat }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+          {% endif %}
           {% if role.value == 'administrateur' and a.statut != 'annule' %}
             <div class="actions-demo">
-              {% if a.statut == 'attente' %}
+              {% if a.statut == 'attente' and a.moyen == 'qr' %}
                 <form method="post" action="/admin/abonnements/{{ a.id }}/paye"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn primary" type="submit">Marquer payé</button></form>
               {% endif %}
               <form method="post" action="/admin/abonnements/{{ a.id }}/annuler"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit">Annuler</button></form>
@@ -55,6 +61,19 @@
           {% endif %}
         </div>
       {% endfor %}
+      {% if role.value == 'administrateur' and abonnements|filter(a => a.moyen == 'payrexx')|length > 0 %}
+        {# SPEC D2 : reprendre la main quand Payrexx ne dit rien, ou dit faux. Les dérogations du compte viennent avec chaque
+           ligne d'abonnement (DepotAbonnements::payrexx). #}
+        {% set derogation = {ouverte: (abonnements|first).dictee_ouverte_jusqu_au, fermee: (abonnements|first).dictee_fermee_le} %}
+        <div class="abonnement-equipe">
+          <p>{% if derogation.fermee %}<b class="err">Dictée fermée par l'administration.</b>{% elseif derogation.ouverte %}Dictée ouverte par l'administration jusqu'au {{ derogation.ouverte|jour }}.{% else %}Dictée réglée par Payrexx.{% endif %}</p>
+          <div class="actions-demo">
+            <form class="ouvrir-jusqu" method="post" action="/admin/artisans/{{ compte.id }}/dictee-ouverte"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="date" name="jusqu_au" aria-label="Jusqu'au" required><button class="btn" type="submit">Ouvrir la dictée jusqu'au</button></form>
+            {% if derogation.ouverte %}<form method="post" action="/admin/artisans/{{ compte.id }}/dictee-ouverte"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="jusqu_au" value=""><button class="btn" type="submit">Retirer l'ouverture</button></form>{% endif %}
+            <form method="post" action="/admin/artisans/{{ compte.id }}/dictee-fermee"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="fermer" value="{{ derogation.fermee ? '0' : '1' }}"><button class="btn" type="submit">{{ derogation.fermee ? 'Rouvrir la dictée' : 'Fermer la dictée' }}</button></form>
+          </div>
+        </div>
+      {% endif %}
     </section>
   {% endif %}
   {% if evenements is not empty %}

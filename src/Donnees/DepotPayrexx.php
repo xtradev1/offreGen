@@ -1,0 +1,219 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OffreGen\Donnees;
+
+use OffreGen\Compte\Abonnement as Regles;
+
+/**
+ * Les abonnements payés par Payrexx, vus du webhook et du filet (docs/plans/2026-11-23_paiement-payrexx/PLAN.md, lot 3).
+ * Hors portée d'artisan par nature : Payrexx ne connaît pas nos comptes, il donne une référence (le numéro) ou
+ * l'identifiant de son abonnement. Chaque écriture vise une ligne au moyen « payrexx » : une QR-facture n'est jamais
+ * touchée d'ici.
+ *
+ * Une ligne par abonnement Payrexx (PLAN, décision fragile 1) : à chaque prélèvement confirmé, debut et fin avancent ;
+ * paye_le garde le premier paiement (la garantie de 30 jours le lit, DepotAbonnements::premierPaiement) ; l'historique
+ * des prélèvements est dans payrexx_evenement.
+ *
+ * @phpstan-type LignePayrexx array{id: int, artisan_id: int, formule: string, rythme: string, statut: string, numero: string, montant_centimes: int, debut: string, fin: string, paye_le: string|null, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null}
+ */
+final class DepotPayrexx
+{
+    private const COLONNES = 'id, artisan_id, formule, rythme, statut, numero, montant_centimes, debut, fin, paye_le, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le';
+
+    public function __construct(private readonly Base $base)
+    {
+    }
+
+    /**
+     * Le traitement d'un webhook en une transaction (revue sécurité du 8 décembre, 4).
+     *
+     * @template T
+     * @param \Closure(): T $f
+     * @return T
+     */
+    public function enTransaction(\Closure $f): mixed
+    {
+        return $this->base->transaction($f);
+    }
+
+    /**
+     * Le suivi des paiements d'un abonnement (registre D-0068) : les événements qui ont changé quelque chose, le plus récent
+     * d'abord.
+     *
+     * @return list<array{recu_le: string, resultat: string}>
+     */
+    public function suivi(int $abonnementId, int $nombre = 12): array
+    {
+        /** @var list<array{recu_le: string, resultat: string}> */
+        return $this->base->lire(
+            "SELECT recu_le, resultat FROM payrexx_evenement WHERE abonnement_id = :a
+             AND resultat IN ('ouvert', 'renouvele', 'refuse', 'failed', 'montant_faux', 'paye_apres_abandon') ORDER BY id DESC LIMIT " . max(1, min(50, $nombre)),
+            ['a' => $abonnementId],
+        );
+    }
+
+    /** @return LignePayrexx|null */
+    public function parNumero(string $numero): ?array
+    {
+        /** @var LignePayrexx|null */
+        return $this->base->un('SELECT ' . self::COLONNES . " FROM abonnement WHERE numero = :n AND moyen = 'payrexx'", ['n' => $numero]);
+    }
+
+    /** @return LignePayrexx|null le dernier abonnement de Dicta lié à cet abonnement Payrexx */
+    public function parAbonnementPayrexx(int $payrexxId): ?array
+    {
+        /** @var LignePayrexx|null */
+        return $this->base->un('SELECT ' . self::COLONNES . " FROM abonnement WHERE payrexx_abonnement_id = :p AND moyen = 'payrexx' ORDER BY id DESC LIMIT 1",
+            ['p' => $payrexxId]);
+    }
+
+    /**
+     * Note un webhook ; null s'il a déjà été reçu (même clé) : un webhook rejoué ne compte qu'une fois (SPEC A5).
+     *
+     * @param array{objet: string, id: int|null, statut: string|null, reference: string|null} $resume
+     */
+    public function enregistrerEvenement(string $cle, array $resume, ?int $abonnementId, \DateTimeImmutable $recu): ?int
+    {
+        $ecrit = $this->base->ecrire(
+            'INSERT IGNORE INTO payrexx_evenement (cle, objet, objet_id, statut, reference, abonnement_id, recu_le, resultat)
+             VALUES (:c, :o, :oi, :s, :r, :a, :q, :res)',
+            ['c' => $cle, 'o' => substr($resume['objet'], 0, 16), 'oi' => $resume['id'], 's' => $resume['statut'] === null ? null : substr($resume['statut'], 0, 16),
+             'r' => $resume['reference'] === null ? null : substr($resume['reference'], 0, 40), 'a' => $abonnementId, 'q' => Dates::versBase($recu), 'res' => 'recu'],
+        );
+        return $ecrit === 1 ? $this->base->dernierId() : null;
+    }
+
+    public function noterResultat(int $evenementId, string $resultat): void
+    {
+        $this->base->ecrire('UPDATE payrexx_evenement SET resultat = :r WHERE id = :id', ['r' => substr($resultat, 0, 24), 'id' => $evenementId]);
+    }
+
+    /**
+     * Premier paiement confirmé (SPEC A4) : la période part de ce paiement. Vrai si l'abonnement attendait encore ; un
+     * second webhook du même paiement ne change rien.
+     */
+    public function confirmerPremier(int $id, ?int $payrexxId, \DateTimeImmutable $quand): bool
+    {
+        $ligne = $this->ligne($id);
+        if ($ligne === null || $ligne['statut'] !== Regles::ATTENTE) {
+            return false;
+        }
+        $periode = Regles::periode($ligne['rythme'], $quand);
+        return $this->base->ecrire(
+            "UPDATE abonnement SET statut = :paye, paye_le = :q, debut = :de, fin = :fi, nouvelle_le = :q2,
+                    payrexx_abonnement_id = COALESCE(:p, payrexx_abonnement_id), payrexx_statut = COALESCE(payrexx_statut, 'active')
+             WHERE id = :id AND statut = :attente AND moyen = 'payrexx'",
+            ['paye' => Regles::PAYE, 'q' => Dates::versBase($quand), 'q2' => Dates::versBase($quand), 'de' => $periode['debut']->format('Y-m-d'), 'fi' => $periode['fin']->format('Y-m-d'),
+             'p' => $payrexxId, 'id' => $id, 'attente' => Regles::ATTENTE],
+        ) === 1;
+    }
+
+    /**
+     * Prélèvement de renouvellement confirmé (SPEC B2) : la nouvelle période part du jour d'échéance, même payée quelques
+     * jours plus tard (registre D-0067) ; payée plus d'une période après, elle part du paiement. Le refus est effacé, le
+     * compteur d'offres repart (il compte depuis debut).
+     */
+    public function renouveler(int $id, \DateTimeImmutable $quand): void
+    {
+        $ligne = $this->ligne($id) ?? throw new \LogicException("Abonnement Payrexx introuvable\u{00A0}: $id");
+        $echeance = new \DateTimeImmutable($ligne['fin'], new \DateTimeZone('Europe/Zurich'));
+        $periode = Regles::periode($ligne['rythme'], $echeance);
+        if (Regles::jour($quand) > $periode['fin']) {
+            $periode = Regles::periode($ligne['rythme'], $quand);
+        }
+        $this->base->ecrire(
+            "UPDATE abonnement SET debut = :de, fin = :fi, refuse_le = NULL, verifie_le = NULL, nouvelle_le = :q, payrexx_statut = 'active'
+             WHERE id = :id AND statut = :paye AND moyen = 'payrexx'",
+            ['de' => $periode['debut']->format('Y-m-d'), 'fi' => $periode['fin']->format('Y-m-d'), 'q' => Dates::versBase($quand), 'id' => $id, 'paye' => Regles::PAYE],
+        );
+    }
+
+    /**
+     * Prélèvement refusé (SPEC B3) : la date du premier refus reste ; les tentatives suivantes de Payrexx ne rallongent
+     * pas le délai d'Équipe.
+     */
+    public function refuser(int $id, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire(
+            "UPDATE abonnement SET refuse_le = COALESCE(refuse_le, :q), nouvelle_le = :q2 WHERE id = :id AND statut = :paye AND moyen = 'payrexx'",
+            ['q' => Dates::versBase($quand), 'q2' => Dates::versBase($quand), 'id' => $id, 'paye' => Regles::PAYE],
+        );
+    }
+
+    /** Le statut de l'abonnement chez Payrexx (active, overdue, failed, cancelled, in_notice). */
+    public function noterStatut(int $id, string $statut, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire("UPDATE abonnement SET payrexx_statut = :s, nouvelle_le = :q WHERE id = :id AND moyen = 'payrexx'",
+            ['s' => substr($statut, 0, 12), 'q' => Dates::versBase($quand), 'id' => $id]);
+    }
+
+    /** La page de paiement créée pour cet abonnement (Payrexx::creerPage). */
+    public function noterPage(int $id, int $pageId): void
+    {
+        $this->base->ecrire("UPDATE abonnement SET payrexx_page_id = :p WHERE id = :id AND moyen = 'payrexx'", ['p' => $pageId, 'id' => $id]);
+    }
+
+    /** Dicta a questionné l'API de Payrexx (SPEC B4) : pas d'autre question dans l'heure. */
+    public function noterVerification(int $id, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire("UPDATE abonnement SET verifie_le = :q WHERE id = :id AND moyen = 'payrexx'", ['q' => Dates::versBase($quand), 'id' => $id]);
+    }
+
+    /**
+     * « Ouvrir la dictée jusqu'au » (SPEC D2) : passe avant tout blocage pour paiement, jusqu'à ce jour compris ; null
+     * retire la dérogation. Ouvrir efface « Fermer la dictée ». Faux si le compte n'existe pas.
+     */
+    public function ouvrirDictee(int $artisanId, ?string $jusquAu): bool
+    {
+        return $this->base->ecrire('UPDATE artisan SET dictee_ouverte_jusqu_au = :j, dictee_fermee_le = NULL WHERE id = :a',
+            ['j' => $jusquAu, 'a' => $artisanId]) === 1 || $this->base->valeur('SELECT 1 FROM artisan WHERE id = :a', ['a' => $artisanId]) !== null;
+    }
+
+    /** « Fermer la dictée » (SPEC D2), ou la rouvrir ($quand null). Fermer efface une ouverture en cours. */
+    public function fermerDictee(int $artisanId, ?\DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire('UPDATE artisan SET dictee_fermee_le = :q, dictee_ouverte_jusqu_au = NULL WHERE id = :a',
+            ['q' => $quand === null ? null : Dates::versBase($quand), 'a' => $artisanId]) === 1 || $this->base->valeur('SELECT 1 FROM artisan WHERE id = :a', ['a' => $artisanId]) !== null;
+    }
+
+    /** L'interrupteur « Payrexx en panne » (SPEC D2) : allumé, aucun refus de prélèvement ne bloque. */
+    public function panne(): bool
+    {
+        return (bool) $this->base->valeur("SELECT allume FROM interrupteur WHERE nom = 'payrexx_panne'");
+    }
+
+    public function allumerPanne(bool $allume, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire("UPDATE interrupteur SET allume = :a, change_le = :q WHERE nom = 'payrexx_panne'", ['a' => $allume ? 1 : 0, 'q' => Dates::versBase($quand)]);
+    }
+
+    /**
+     * Une alerte de plus pour cette sorte (SPEC F) : le nombre de cas à dire si un courriel part maintenant (le dernier
+     * date d'une heure ou plus), null sinon (le cas est compté pour le courriel suivant).
+     */
+    public function compterAlerte(string $sorte, \DateTimeImmutable $maintenant): ?int
+    {
+        return $this->base->transaction(function () use ($sorte, $maintenant): ?int {
+            $this->base->ecrire('INSERT IGNORE INTO alerte_payrexx (sorte, envoyee_le, cas) VALUES (:s, NULL, 0)', ['s' => $sorte]);
+            /** @var array{envoyee_le: string|null, cas: int|string}|null $ligne */
+            $ligne = $this->base->un('SELECT envoyee_le, cas FROM alerte_payrexx WHERE sorte = :s FOR UPDATE', ['s' => $sorte]);
+            $cas = (int) ($ligne['cas'] ?? 0) + 1;
+            $derniere = $ligne['envoyee_le'] ?? null;
+            if ($derniere !== null && Dates::depuisBase($derniere) > $maintenant->modify('-1 hour')) {
+                $this->base->ecrire('UPDATE alerte_payrexx SET cas = :c WHERE sorte = :s', ['c' => $cas, 's' => $sorte]);
+                return null;
+            }
+            $this->base->ecrire('UPDATE alerte_payrexx SET cas = 0, envoyee_le = :q WHERE sorte = :s', ['q' => Dates::versBase($maintenant), 's' => $sorte]);
+            return $cas;
+        });
+    }
+
+    /** @return LignePayrexx|null */
+    private function ligne(int $id): ?array
+    {
+        /** @var LignePayrexx|null */
+        return $this->base->un('SELECT ' . self::COLONNES . " FROM abonnement WHERE id = :id AND moyen = 'payrexx'", ['id' => $id]);
+    }
+}

@@ -15,6 +15,25 @@
 {% block contenu %}
   <div class="achat">
   {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
+  {% if en_ligne %}
+    {# Paiement par Payrexx (docs/plans/2026-11-23_paiement-payrexx, maquette validée le 7 décembre, P4 ; D-0042 : sans
+       « au lieu de » ; à l'année, le montant facturé remplace « Résiliable à tout moment » ; D-0057 : prix hors TVA). #}
+    <h2 class="abo-titre">Vos prochaines offres, en quelques minutes</h2>
+    <p class="abo-sous"><b>{{ quota_mois }} offres par mois</b> · 1 utilisateur</p>
+    <nav class="abo-choix" aria-label="Rythme de paiement">
+      <a class="abo-carte" href="/abonnement/nouveau?rythme=mois"{% if rythme == 'mois' %} aria-current="true"{% endif %}><i class="abo-coche" aria-hidden="true"></i><span class="abo-rythme">Au mois</span><b class="abo-prix">{{ mois }}</b><span>par mois</span><small>Sans engagement</small></a>
+      <a class="abo-carte" href="/abonnement/nouveau?rythme=an"{% if rythme == 'an' %} aria-current="true"{% endif %}><i class="abo-coche" aria-hidden="true"></i><span class="abo-rythme">À l'année</span><b class="abo-prix">{{ an_par_mois }}</b><span>par mois</span><small>{{ an }} facturés par an</small><em class="abo-badge">{{ economie }} économisés par an</em></a>
+    </nav>
+    <p class="abo-note">Prix hors TVA.</p>
+    <form id="abonnement" method="post" action="/abonnement" data-natif>
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <input type="hidden" name="rythme" value="{{ rythme }}">
+      <button class="btn primary large principal" type="submit">S'abonner · {{ prix }} / {{ rythme == 'an' ? 'an' : 'mois' }}</button>
+    </form>
+    <p class="abo-note">Carte ou TWINT · {{ rythme == 'an' ? an ~ ' facturés annuellement' : 'Résiliable à tout moment' }}</p>
+    <p class="abo-garantie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg><b>30 jours satisfait ou remboursé</b></p>
+    <p class="abo-note">Besoin de plus&nbsp;? <a class="lien" href="/formules" data-sortir>Équipe</a> · <a class="lien" href="/sur-mesure" data-en-feuille>Sur mesure</a></p>
+  {% else %}
   <p class="sous">{{ quota_mois }} offres par mois, 1 utilisateur.</p>
   {% if vente %}
     <nav class="rythme" aria-label="Rythme de paiement">
@@ -33,5 +52,6 @@
     <a class="btn primary large principal" href="/demander-un-appel" data-sortir>Réserver un appel</a>
   {% endif %}
   <p class="liens"><a class="lien" href="/formules" data-sortir>Équipe ou sur mesure</a></p>
+  {% endif %}
   </div>
 {% endblock %}

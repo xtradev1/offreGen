@@ -10,10 +10,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Les webhooks de Payrexx, pendant l'essai en mode test (docs/plans/2026-11-23_paiement-payrexx/ESSAI.md).
+ * Les webhooks de Payrexx (docs/plans/2026-11-23_paiement-payrexx, ESSAI.md et PLAN.md lot 4).
  *
  * Fermé par défaut : sans PAYREXX_CLE ni PAYREXX_WEBHOOK_CLE dans le .env, la route répond 404 (la production n'en a
- * pas). Ouvert, seul un corps signé par l'une de ces clés est écrit au journal ; il ne change rien dans l'application.
+ * pas). Ouvert, seul un corps signé par l'une de ces clés est écrit au journal, puis traité (TraitementPayrexx) : il
+ * ouvre, renouvelle ou refuse un abonnement de ce site. Une panne du traitement répond 503 : Payrexx renvoie.
  */
 final class PayrexxControleur
 {
@@ -47,28 +48,47 @@ final class PayrexxControleur
         $recu = $this->c->horloge()->now()->format(\DATE_ATOM);
         $dossier = self::dossier($this->c);
         if ($cle === null) {
-            // Sans le corps : une adresse publique reçoit n'importe quoi. La trace dit seulement qu'un envoi a échoué.
+            // Sans le corps : une adresse publique reçoit n'importe quoi. Une ligne courte, tant que le journal reste sous
+            // JOURNAL_REFUS_MAX ; ni base ni alerte : une rafale d'envois faux ne coûte rien (revue sécurité du 8 décembre, 1).
             WebhookPayrexx::noter($dossier, [
                 'recu_le' => $recu,
                 'signature' => $signature === '' ? 'absente' : 'fausse',
                 'longueur' => strlen($corps),
-                'type' => (string) $requete->headers->get('Content-Type', ''),
-            ]);
+                'type' => mb_substr((string) $requete->headers->get('Content-Type', ''), 0, 60),
+            ], WebhookPayrexx::JOURNAL_REFUS_MAX);
             return new Response('Signature refusée', 401, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
         $donnees = WebhookPayrexx::lire($corps);
+        // Le corps entier (coordonnées du payeur) seulement pendant l'essai en mode test ; en Live, le résumé (revue, 8).
         $ecrit = WebhookPayrexx::noter($dossier, [
             'recu_le' => $recu,
             'signature' => 'cle ' . $cle,
-            'type' => (string) $requete->headers->get('Content-Type', ''),
+            'type' => mb_substr((string) $requete->headers->get('Content-Type', ''), 0, 60),
             ...WebhookPayrexx::resume($donnees),
-            'corps' => $donnees,
-        ]);
+        ] + ($this->c->parametre('PAYREXX_MODE') === 'test' ? ['corps' => $donnees] : []));
         if (!$ecrit) {
-            // Payrexx renvoie un webhook qui n'a pas reçu 200 : rien ne se perd pendant que le dossier est réparé.
+            // Le journal est une trace de l'essai : plein ou illisible, il n'arrête jamais un paiement (revue sécurité, 1).
             $this->c->journal()->error('Webhook Payrexx reçu, journal de l\'essai non écrit (dossier ou taille) : ' . $dossier);
+            $this->alerter('journal des webhooks non écrit (dossier ou taille)');
+        }
+        try {
+            $this->c->traitementPayrexx()->traiter($donnees, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
+        } catch (\Throwable $e) {
+            // Base indisponible, par exemple : Payrexx renvoie, le webhook rejoué n'a pas encore été noté.
+            $this->c->journal()->error('Webhook Payrexx non traité : ' . $e->getMessage());
+            $this->alerter('non traité : ' . $e->getMessage());
             return new Response('Indisponible', 503, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
         return new Response('ok', 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /** SPEC F : un webhook refusé ou non traité alerte Xavier ; l'alerte elle-même ne fait jamais échouer la réponse. */
+    private function alerter(string $detail): void
+    {
+        try {
+            $this->c->alertesPayrexx()->signaler('webhook', $detail, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
+        } catch (\Throwable $e) {
+            $this->c->journal()->error('Alerte Payrexx non envoyée : ' . $e->getMessage());
+        }
     }
 }

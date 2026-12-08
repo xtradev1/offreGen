@@ -308,6 +308,7 @@ final class AdminControleur
             $par = null;
         }
         return $this->page('admin/artisans.html.twig', [
+            'payrexx_panne' => $this->c->depotPayrexx()->panne(),
             'actif' => 'artisans',
             'titre' => $this->role() === Role::Commercial ? 'Mes clients' : 'Clients',
             'type' => $type,
@@ -358,13 +359,16 @@ final class AdminControleur
     /**
      * Ce que l'équipe lit d'un abonnement : son état, sa période et son échéance en clair.
      *
-     * @param array{rythme: string, statut: string, debut: string, fin: string, echeance: string, montant_centimes: int, dictee_avant_paiement: int} $a
-     * @return array{etat: string, du: string, au: string, echeance_clair: string, prix: string}
+     * @param array{rythme: string, statut: string, debut: string, fin: string, echeance: string, montant_centimes: int, dictee_avant_paiement: int, nouvelle_le?: string|null, refuse_le?: string|null} $a
+     * @return array{etat: string, du: string, au: string, echeance_clair: string, prix: string, nouvelle_clair: string|null, refuse_clair: string|null}
      */
     private static function vueAbonnement(array $a, \DateTimeImmutable $maintenant): array
     {
         return ['etat' => Abonnement::etat($a, $maintenant), 'du' => Formats::dateLongue($a['debut']), 'au' => Formats::dateLongue($a['fin']),
-            'echeance_clair' => Abonnement::dateEnClair($a['echeance'], $maintenant), 'prix' => Abonnement::prix($a['montant_centimes'])];
+            'echeance_clair' => Abonnement::dateEnClair($a['echeance'], $maintenant), 'prix' => Abonnement::prix($a['montant_centimes']),
+            // Payrexx (docs/plans/2026-11-23_paiement-payrexx, SPEC D1) : le dernier signe et le refus, en clair.
+            'nouvelle_clair' => ($a['nouvelle_le'] ?? null) === null ? null : Abonnement::dateEnClair(\OffreGen\Donnees\Dates::depuisBase($a['nouvelle_le']), $maintenant),
+            'refuse_clair' => ($a['refuse_le'] ?? null) === null ? null : Abonnement::dateEnClair(\OffreGen\Donnees\Dates::depuisBase($a['refuse_le']), $maintenant)];
     }
 
     /**
@@ -420,6 +424,58 @@ final class AdminControleur
     }
 
     /**
+     * « Ouvrir la dictée jusqu'au » (docs/plans/2026-11-23_paiement-payrexx, SPEC D2, D-0043) : passe avant un blocage pour
+     * paiement, jusqu'à ce jour compris, 90 jours au plus. Vide : la dérogation est retirée.
+     *
+     * @param array<string, string> $p
+     */
+    public function dicteeOuverte(Request $requete, array $p): RedirectResponse
+    {
+        $id = Parametres::id($p, 'id');
+        $compte = $this->c->depotEquipe()->artisan($this->portee(), $id) ?? throw new PageIntrouvable();
+        $jour = trim($requete->request->getString('jusqu_au'));
+        $aujourdhui = Abonnement::jour($this->maintenant());
+        $date = $jour === '' ? null : \DateTimeImmutable::createFromFormat('!Y-m-d', $jour, new \DateTimeZone('Europe/Zurich'));
+        if ($jour !== '' && ($date === false || $date === null || $date < $aujourdhui || $date > $aujourdhui->modify('+90 days'))) {
+            Flash::dire($requete, 'info', "Choisissez un jour entre aujourd'hui et dans 90 jours.");
+            return new RedirectResponse("/admin/artisans/$id", 303);
+        }
+        $this->c->depotPayrexx()->ouvrirDictee($id, $date instanceof \DateTimeImmutable ? $date->format('Y-m-d') : null);
+        $this->c->droitDeDicter()->oublier();
+        $this->c->journalAdmin()->noter($this->acteur(), $id, 'dictee_ouverte', $date instanceof \DateTimeImmutable ? $date->format('Y-m-d') : 'retirée', $this->maintenant());
+        Flash::dire($requete, 'info', $date instanceof \DateTimeImmutable ? "{$compte['entreprise']}{$this->nb()}: dictée ouverte jusqu'au " . Abonnement::dateEnClair($date, $this->maintenant()) . '.' : "{$compte['entreprise']}{$this->nb()}: dérogation retirée.");
+        return new RedirectResponse("/admin/artisans/$id", 303);
+    }
+
+    /**
+     * « Fermer la dictée » (SPEC D2), pour un compte dont Payrexx ne dit rien ; « Rouvrir » la rend à ses règles.
+     *
+     * @param array<string, string> $p
+     */
+    public function dicteeFermee(Request $requete, array $p): RedirectResponse
+    {
+        $id = Parametres::id($p, 'id');
+        $compte = $this->c->depotEquipe()->artisan($this->portee(), $id) ?? throw new PageIntrouvable();
+        $fermer = $requete->request->getString('fermer') === '1';
+        $this->c->depotPayrexx()->fermerDictee($id, $fermer ? $this->maintenant() : null);
+        $this->c->droitDeDicter()->oublier();
+        $this->c->journalAdmin()->noter($this->acteur(), $id, 'dictee_fermee', $fermer ? 'fermée' : 'rouverte', $this->maintenant());
+        Flash::dire($requete, 'info', "{$compte['entreprise']}{$this->nb()}: " . ($fermer ? 'dictée fermée.' : 'dictée rendue à ses règles.'));
+        return new RedirectResponse("/admin/artisans/$id", 303);
+    }
+
+    /** « Payrexx en panne » (SPEC D2) : allumé, aucun prélèvement refusé ne bloque personne, jusqu'à ce que Xavier l'éteigne. */
+    public function payrexxPanne(Request $requete): RedirectResponse
+    {
+        $allume = $requete->request->getString('allume') === '1';
+        $this->c->depotPayrexx()->allumerPanne($allume, $this->maintenant());
+        $this->c->droitDeDicter()->oublier();
+        $this->c->journalAdmin()->noter($this->acteur(), null, 'payrexx_panne', $allume ? 'allumé' : 'éteint', $this->maintenant());
+        Flash::dire($requete, 'info', $allume ? 'Payrexx en panne : personne n\'est bloqué pour paiement.' : 'Payrexx en panne : éteint.');
+        return new RedirectResponse('/admin/artisans?type=paiements', 303);
+    }
+
+    /**
      * La facture d'un abonnement en PDF, comme l'artisan la reçoit.
      *
      * @param array<string, string> $p
@@ -448,7 +504,8 @@ final class AdminControleur
             'compte' => $compte,
             'evenements' => $this->c->depotEquipe()->evenements($compte['id']),
             // Le bloc « Abonnement » (parcours d'achat, SPEC E3) : ses gestes et sa facture, à l'administrateur seul.
-            'abonnements' => array_map(fn (array $a): array => $a + self::vueAbonnement($a, $this->maintenant()),
+            'abonnements' => array_map(fn (array $a): array => $a + self::vueAbonnement($a, $this->maintenant())
+                + ['suivi' => $a['moyen'] === 'payrexx' ? $this->c->depotPayrexx()->suivi($a['id']) : []],
                 $this->c->abonnementsEquipe()->duCompte($this->portee(), $compte['id'])),
             'ajouts' => ArtisansEquipe::ajoutsPossibles($this->role(), $compte),
             'metier' => self::metier($compte),

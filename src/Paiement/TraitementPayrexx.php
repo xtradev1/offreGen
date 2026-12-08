@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OffreGen\Paiement;
+
+use OffreGen\Compte\Abonnement;
+use OffreGen\Donnees\DepotPayrexx;
+
+/**
+ * Ce qu'un webhook signé de Payrexx change dans Dicta (docs/plans/2026-11-23_paiement-payrexx/SPEC.md, A4, A5, B2, B3,
+ * B5, E2 ; PLAN, lot 4).
+ *
+ * - La référence porte le préfixe du site (« test-DICTA-2026-0007 ») : celle d'un autre site, ou celle de l'essai de
+ *   bin/payrexx (« essai-mois-… »), est notée et ignorée ; le test ne touche jamais la production, et l'inverse.
+ * - L'abonnement se retrouve par son numéro, sinon par l'identifiant de l'abonnement Payrexx noté au premier paiement.
+ * - Chaque webhook se note une fois (empreinte de l'objet, de son identifiant, de son statut) : rejoué, il ne change rien.
+ * - Transaction confirmée : premier paiement (la dictée s'ouvre) ou renouvellement (nouvelle période, compteur à zéro).
+ * - Transaction refusée : au renouvellement, le refus est daté ; au premier paiement, rien ne change (A4).
+ * - Abonnement : son statut est noté ; overdue et failed valent refus.
+ */
+final class TraitementPayrexx
+{
+    /** Les statuts d'une transaction qui disent qu'un prélèvement n'a pas passé. */
+    public const REFUS = ['declined', 'error', 'failed'];
+
+    /**
+     * @param \Closure(): void $apres ce qui suit un changement de droit (DroitDeDicter::oublier)
+     * @param (\Closure(string, string): void)|null $alerter une alerte à Xavier (AlertesPayrexx::signaler), SPEC F
+     */
+    public function __construct(
+        private readonly DepotPayrexx $depot,
+        private readonly string $prefixe,
+        private readonly \Closure $apres,
+        private readonly ?\Closure $alerter = null,
+    ) {
+    }
+
+    /**
+     * @param array<mixed> $donnees le corps du webhook, lu (WebhookPayrexx::lire)
+     * @return 'ouvert'|'renouvele'|'refuse'|'premier_refuse'|'paye_apres_abandon'|'montant_faux'|'statut'|'failed'|'note'|'rejoue'|'autre_site'|'inconnu'
+     */
+    public function traiter(array $donnees, \DateTimeImmutable $recu): string
+    {
+        $resume = WebhookPayrexx::resume($donnees);
+        $id = WebhookPayrexx::entier($resume['id']);
+        $abonnementPayrexx = WebhookPayrexx::abonnementPayrexx($donnees);
+        $paiement = WebhookPayrexx::paiement($donnees);
+        $note = ['objet' => $resume['objet'], 'id' => $id, 'statut' => $resume['statut'], 'reference' => $resume['reference']];
+        // L'empreinte d'un envoi (revue sécurité du 8 décembre, 3) : une transaction par son identifiant ; un statut
+        // d'abonnement par jour (un second « overdue » d'un autre cycle n'est pas un rejeu) ; sans identifiant, le corps.
+        $cle = hash('sha256', implode('|', [$resume['objet'], (string) $id, (string) $resume['statut'], (string) $abonnementPayrexx,
+            $resume['objet'] === 'subscription' ? $recu->format('Y-m-d') : '',
+            $id === null && $resume['objet'] !== 'subscription' ? (string) json_encode($donnees) : '']));
+
+        $numero = null;
+        if ($resume['reference'] !== null) {
+            if (!str_starts_with($resume['reference'], $this->prefixe . '-')) {
+                $this->noter($cle, $note, null, $recu, 'autre_site');
+                return 'autre_site';
+            }
+            $numero = substr($resume['reference'], strlen($this->prefixe) + 1);
+        }
+        $ligne = $numero === null ? null : $this->depot->parNumero($numero);
+        if ($ligne === null && $abonnementPayrexx !== null) {
+            $ligne = $this->depot->parAbonnementPayrexx($abonnementPayrexx);
+        }
+        // Noter l'envoi, l'appliquer et noter le résultat ensemble (revue sécurité, 4) : un échec annule tout, et le renvoi
+        // de Payrexx est traité, pas classé « rejoue ».
+        $resultat = $this->depot->enTransaction(function () use ($cle, $note, $ligne, $resume, $abonnementPayrexx, $paiement, $recu): string {
+            $evenement = $this->depot->enregistrerEvenement($cle, $note, $ligne['id'] ?? null, $recu);
+            if ($evenement === null) {
+                return 'rejoue';
+            }
+            $resultat = $ligne === null ? 'inconnu' : $this->appliquer($ligne, $resume['objet'], (string) $resume['statut'], $abonnementPayrexx, $paiement, $recu);
+            $this->depot->noterResultat($evenement, $resultat);
+            return $resultat;
+        });
+        if (in_array($resultat, ['ouvert', 'renouvele', 'refuse', 'statut', 'failed'], true)) {
+            ($this->apres)();
+        }
+        $sorte = ['failed' => 'failed', 'inconnu' => 'inconnu', 'paye_apres_abandon' => 'abandon', 'montant_faux' => 'montant'][$resultat] ?? null;
+        if ($sorte !== null && $this->alerter !== null) {
+            ($this->alerter)($sorte, $resume['objet'] . ' ' . (string) $id . ', référence ' . (string) $resume['reference'] . ($ligne === null ? '' : ', abonnement ' . $ligne['numero']));
+        }
+        return $resultat;
+    }
+
+    /**
+     * @param array{id: int, statut: string, numero: string, fin: string, montant_centimes: int, payrexx_page_id: int|null} $ligne
+     * @param array{montant: int|null, devise: string|null, page: int|null} $paiement
+     * @return 'ouvert'|'renouvele'|'refuse'|'premier_refuse'|'paye_apres_abandon'|'montant_faux'|'statut'|'failed'|'note'
+     */
+    private function appliquer(array $ligne, string $objet, string $statut, ?int $abonnementPayrexx, array $paiement, \DateTimeImmutable $recu): string
+    {
+        $paye = $ligne['statut'] === Abonnement::PAYE;
+        if ($objet === 'transaction' && $statut === 'confirmed') {
+            // Revue sécurité du 8 décembre, 2 : un paiement ouvre ou renouvelle seulement s'il porte le montant de
+            // l'abonnement, en CHF, et, au premier paiement, la page créée pour lui. Sinon Xavier est alerté et tranche.
+            $pageFausse = $ligne['statut'] === Abonnement::ATTENTE && $paiement['page'] !== null && $ligne['payrexx_page_id'] !== null
+                && $paiement['page'] !== $ligne['payrexx_page_id'];
+            if ($paiement['montant'] !== $ligne['montant_centimes'] || ($paiement['devise'] !== null && $paiement['devise'] !== 'CHF') || $pageFausse) {
+                return 'montant_faux';
+            }
+            if ($ligne['statut'] === Abonnement::ATTENTE) {
+                return $this->depot->confirmerPremier($ligne['id'], $abonnementPayrexx, $recu) ? 'ouvert' : 'note';
+            }
+            if ($paye) {
+                $this->depot->renouveler($ligne['id'], $recu);
+                return 'renouvele';
+            }
+            // Payé sur une tentative que l'artisan a quittée (retour « abandon ») : rien ne s'ouvre seul, Xavier tranche (F).
+            return $ligne['statut'] === Abonnement::ANNULE ? 'paye_apres_abandon' : 'note';
+        }
+        // Revue justesse du 8 décembre, 1 : un refus reçu avant le jour de l'échéance vient d'une tentative déjà dépassée
+        // (seconde carte acceptée, renvoi en retard) ; il ne bloque pas un abonnement qui vient d'être payé.
+        $avantEcheance = Abonnement::jour($recu)->format('Y-m-d') < $ligne['fin'];
+        if ($objet === 'transaction' && in_array($statut, self::REFUS, true)) {
+            if (!$paye) {
+                return 'premier_refuse';
+            }
+            if ($avantEcheance) {
+                return 'note';
+            }
+            $this->depot->refuser($ligne['id'], $recu);
+            return 'refuse';
+        }
+        if ($objet === 'subscription' && $statut !== '') {
+            $this->depot->noterStatut($ligne['id'], $statut, $recu);
+            if ($paye && !$avantEcheance && ($statut === 'overdue' || $statut === 'failed')) {
+                $this->depot->refuser($ligne['id'], $recu);
+                return $statut === 'failed' ? 'failed' : 'refuse';
+            }
+            return 'statut';
+        }
+        return 'note';
+    }
+
+    /** @param array{objet: string, id: int|null, statut: string|null, reference: string|null} $note */
+    private function noter(string $cle, array $note, ?int $abonnementId, \DateTimeImmutable $recu, string $resultat): void
+    {
+        $evenement = $this->depot->enregistrerEvenement($cle, $note, $abonnementId, $recu);
+        if ($evenement !== null) {
+            $this->depot->noterResultat($evenement, $resultat);
+        }
+    }
+}

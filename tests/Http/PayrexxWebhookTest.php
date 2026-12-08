@@ -69,6 +69,20 @@ final class PayrexxWebhookTest extends TestCase
         self::assertSame('essai-mois-2', $lignes[0]['reference']);
     }
 
+    /** PLAN lot 4 : un webhook signé de ce site ouvre l'abonnement ; le même corps sous un autre préfixe ne touche à rien. */
+    public function testUnPaiementSigneOuvreLAbonnementDuSite(): void
+    {
+        $jeu = new \OffreGen\Tests\Outils\Jeu();
+        $abonnement = (new \OffreGen\Donnees\DepotAbonnements($jeu->base, new \OffreGen\Donnees\Portee($jeu->a)))
+            ->ouvrirPayrexx('solo', 'mois', new \DateTimeImmutable('2026-12-07 09:00:00', new \DateTimeZone('UTC')));
+        $autre = json_encode(['transaction' => ['id' => 9, 'status' => 'confirmed', 'invoice' => ['referenceId' => 'dicta-' . $abonnement['numero']]]], JSON_THROW_ON_ERROR);
+        self::assertSame(200, $this->envoyer(['PAYREXX_CLE' => 'cle-api', 'PAYREXX_PREFIXE' => 'test'], $autre, hash_hmac('sha256', $autre, 'cle-api'))->getStatusCode());
+        self::assertSame('attente', \OffreGen\Tests\Outils\BaseDeTest::ligne('SELECT statut FROM abonnement WHERE id = ' . (int) $abonnement['id'])['statut']);
+        $corps = json_encode(['transaction' => ['id' => 10, 'status' => 'confirmed', 'amount' => 4400, 'invoice' => ['referenceId' => 'test-' . $abonnement['numero'], 'currency' => 'CHF'], 'subscription' => ['id' => 77]]], JSON_THROW_ON_ERROR);
+        self::assertSame(200, $this->envoyer(['PAYREXX_CLE' => 'cle-api', 'PAYREXX_PREFIXE' => 'test'], $corps, hash_hmac('sha256', $corps, 'cle-api'))->getStatusCode());
+        self::assertSame('paye', \OffreGen\Tests\Outils\BaseDeTest::ligne('SELECT statut FROM abonnement WHERE id = ' . (int) $abonnement['id'])['statut']);
+    }
+
     public function testLaCleDuWebhookPasseAvantCelleDeLApi(): void
     {
         $env = ['PAYREXX_CLE' => 'cle-api', 'PAYREXX_WEBHOOK_CLE' => 'cle-webhook'];

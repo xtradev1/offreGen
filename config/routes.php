@@ -287,6 +287,10 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('admin_artisan_vu', '/admin/artisans/{id}/vu', ['POST'], static fn (Request $r, array $p): Response => $admin()->artisanVu($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_abonnement_paye', '/admin/abonnements/{id}/paye', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementPaye($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_abonnement_annuler', '/admin/abonnements/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementAnnuler($r, $p), Route::ADMIN);
+    // Payrexx (docs/plans/2026-11-23_paiement-payrexx, SPEC D2) : reprendre la main sur un compte, ou sur tous.
+    $routes[] = new Route('admin_dictee_ouverte', '/admin/artisans/{id}/dictee-ouverte', ['POST'], static fn (Request $r, array $p): Response => $admin()->dicteeOuverte($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_dictee_fermee', '/admin/artisans/{id}/dictee-fermee', ['POST'], static fn (Request $r, array $p): Response => $admin()->dicteeFermee($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_payrexx_panne', '/admin/payrexx/panne', ['POST'], static fn (Request $r): Response => $admin()->payrexxPanne($r), Route::ADMIN);
     $routes[] = new Route('admin_abonnement_facture', '/admin/abonnements/{id}/facture.pdf', ['GET'], static fn (Request $r, array $p): Response => $admin()->abonnementFacture($p), Route::ADMIN);
     // L'équipe : « nouveau » avant {id}.
     $routes[] = new Route('admin_equipe', '/admin/equipe', ['GET'], static fn (): Response => $admin()->equipe(), Route::ADMIN);
@@ -345,6 +349,15 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('abonnement_nouveau', '/abonnement/nouveau', ['GET'], static fn (Request $r): Response => $abonnement()->nouveau($r), Route::ARTISAN);
     $routes[] = new Route('abonnement_creer', '/abonnement', ['POST'], static fn (Request $r): Response => $abonnement()->creer($r), Route::ARTISAN);
     $routes[] = new Route('abonnement', '/abonnement', ['GET'], static fn (Request $r): Response => $abonnement()->afficher($r), Route::ARTISAN);
+    // Le retour de la page de paiement de Payrexx (docs/plans/2026-11-23_paiement-payrexx, lot 5).
+    $routes[] = new Route('abonnement_retour', '/abonnement/retour', ['GET'], static fn (Request $r): Response => $abonnement()->retour($r), Route::ARTISAN);
+    // Payrexx (lot 7) : arrêter le renouvellement, changer de carte, la demande « Sur mesure ».
+    $routes[] = new Route('abonnement_arreter', '/abonnement/arreter', ['POST'], static fn (Request $r): Response => $abonnement()->arreter($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_carte', '/abonnement/carte', ['GET'], static fn (Request $r): Response => $abonnement()->carte($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_refus', '/abonnement/refus', ['GET'], static fn (Request $r): Response => $abonnement()->refus($r), Route::ARTISAN);
+    $routes[] = new Route('sur_mesure', '/sur-mesure', ['GET', 'POST'], static fn (Request $r): Response => $abonnement()->surMesure($r), Route::ARTISAN);
+    // La page de paiement imitée du mode simulé (SPEC E4) : 404 hors PAYREXX_MODE=simule et en production.
+    $routes[] = new Route('payrexx_simule', '/payrexx/simule/{numero}', ['GET', 'POST'], static fn (Request $r, array $p): Response => $abonnement()->simule($r, $p), Route::ARTISAN);
     // Son PDF et son annulation : l'abonnement d'un autre compte n'existe pas (404).
     $routes[] = new Route('abonnement_facture', '/abonnement/{id}/facture.pdf', ['GET'], static fn (Request $r, array $p): Response => $abonnement()->pdf($r, $p), Route::ARTISAN);
     $routes[] = new Route('abonnement_annuler', '/abonnement/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $abonnement()->annuler($r, $p), Route::ARTISAN);

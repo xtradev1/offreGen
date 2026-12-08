@@ -13,6 +13,8 @@ declare(strict_types=1);
 //   bin/payrexx montant <id> <centimes>     change le montant du prochain prélèvement
 //   bin/payrexx resilier <id>               résilie un abonnement
 //   bin/payrexx webhooks [nombre]           les derniers webhooks reçus par ce site (10 par défaut)
+//   bin/payrexx resilier-essais [--oui]     les abonnements d'essai encore ouverts (test-, essai-) ; --oui les résilie
+//                                           (avant de passer le compte en Live, SPEC E3)
 //
 // page, montant et resilier exigent PAYREXX_MODE=test : sans cette ligne, rien ne s'écrit chez Payrexx.
 
@@ -70,13 +72,27 @@ if ($instance === '' || $cle === '') {
     $sortir('PAYREXX_INSTANCE et PAYREXX_CLE manquent dans le .env (voir .env.example).');
 }
 $payrexx = new Payrexx($c->http(), $instance, $cle);
-$ecrit = in_array($commande, ['page', 'montant', 'resilier'], true);
+$ecrit = in_array($commande, ['page', 'montant', 'resilier', 'resilier-essais'], true);
 if ($ecrit && $c->parametre('PAYREXX_MODE') !== 'test') {
     $sortir("« {$commande} » écrit chez Payrexx : ajoutez PAYREXX_MODE=test au .env, après avoir vérifié que l'instance « {$instance} » est en mode test.");
 }
 
 try {
     switch ($commande) {
+        case 'resilier-essais':
+            $essais = \OffreGen\Paiement\EssaisPayrexx::aResilier($payrexx->abonnements());
+            foreach ($essais as $e) {
+                printf("%-8d %-12s %s\n", $e['id'], $e['statut'], $e['reference']);
+            }
+            if (($args[0] ?? '') !== '--oui') {
+                echo count($essais), " abonnement(s) d'essai ouvert(s). Ajoutez --oui pour les résilier.\n";
+                break;
+            }
+            foreach ($essais as $e) {
+                $payrexx->resilier($e['id']);
+            }
+            echo count($essais), " abonnement(s) d'essai résilié(s).\n";
+            break;
         case 'verifier':
             $payrexx->verifierCle();
             echo "Clé acceptée par l'instance « {$instance} ».\n";

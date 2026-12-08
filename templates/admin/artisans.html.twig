@@ -22,6 +22,15 @@
       <input name="q" type="search" value="{{ q }}" placeholder="Chercher une entreprise" autocomplete="off" aria-label="Chercher un client" maxlength="80">
     </div>
   </form>
+  {% if type == 'paiements' and role.value == 'administrateur' %}
+    {# Payrexx en panne (docs/plans/2026-11-23_paiement-payrexx, SPEC D2) : allumé, aucun prélèvement refusé ne bloque. #}
+    <form class="card" method="post" action="/admin/payrexx/panne">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <input type="hidden" name="allume" value="{{ payrexx_panne ? '0' : '1' }}">
+      <p>{% if payrexx_panne %}<b class="err">Payrexx en panne&nbsp;: personne n'est bloqué pour paiement.</b>{% else %}Payrexx fonctionne&nbsp;: un prélèvement refusé bloque selon la formule.{% endif %}</p>
+      <button class="btn" type="submit">{{ payrexx_panne ? 'Éteindre « Payrexx en panne »' : 'Allumer « Payrexx en panne »' }}</button>
+    </form>
+  {% endif %}
   {% if type == 'offres_faites' %}
     {# Les comptes gratuits au bout de leurs offres, sans abonnement, pas encore vus (SPEC E1). #}
     {% if gratuits is empty %}<p class="muted">Aucun compte gratuit au bout de ses offres.</p>{% endif %}

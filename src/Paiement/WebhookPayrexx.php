@@ -20,6 +20,8 @@ final class WebhookPayrexx
     public const TAILLE_MAX = 65536;
     /** Le journal de l'essai cesse de grossir à cette taille (une adresse publique peut recevoir n'importe quoi). */
     public const JOURNAL_MAX = 5_000_000;
+    /** Les envois non signés cessent d'être notés plus tôt : une rafale ne remplit pas le journal (revue du 8 décembre, 1). */
+    public const JOURNAL_REFUS_MAX = 1_000_000;
     public const FICHIER = 'webhooks.jsonl';
 
     /**
@@ -75,18 +77,72 @@ final class WebhookPayrexx
     }
 
     /**
+     * L'identifiant de l'abonnement chez Payrexx : celui de l'objet subscription, ou celui que porte une transaction
+     * (subscription.id ou subscriptionId). Forme non vérifiée pour un prélèvement de renouvellement : PLAN, décision
+     * fragile 2, essais C1 et C3. null si rien ne le donne.
+     *
+     * @param array<mixed> $donnees
+     */
+    public static function abonnementPayrexx(array $donnees): ?int
+    {
+        $s = $donnees['subscription'] ?? null;
+        if (is_array($s)) {
+            return self::entier($s['id'] ?? null);
+        }
+        $t = $donnees['transaction'] ?? null;
+        if (!is_array($t)) {
+            return null;
+        }
+        $porte = is_array($t['subscription'] ?? null) ? ($t['subscription']['id'] ?? null) : ($t['subscriptionId'] ?? null);
+        return self::entier($porte);
+    }
+
+    /**
+     * Ce qu'une transaction dit du paiement : montant en centimes, devise, page de paiement (Gateway). Champs lus là où la
+     * doc de Payrexx les place (amount, invoice.currency, invoice.paymentRequestId), à confirmer par l'essai C1 ; un champ
+     * absent vaut null (revue sécurité du 8 décembre, 2).
+     *
+     * @param array<mixed> $donnees
+     * @return array{montant: int|null, devise: string|null, page: int|null}
+     */
+    public static function paiement(array $donnees): array
+    {
+        $t = $donnees['transaction'] ?? null;
+        if (!is_array($t)) {
+            return ['montant' => null, 'devise' => null, 'page' => null];
+        }
+        $facture = is_array($t['invoice'] ?? null) ? $t['invoice'] : [];
+        $montant = $t['amount'] ?? ($facture['amount'] ?? null);
+        $devise = $t['currency'] ?? ($facture['currency'] ?? null);
+        return [
+            'montant' => is_int($montant) ? $montant : (is_string($montant) && ctype_digit($montant) ? (int) $montant : null),
+            'devise' => is_string($devise) ? strtoupper($devise) : null,
+            'page' => self::entier($facture['paymentRequestId'] ?? ($t['paymentRequestId'] ?? null)),
+        ];
+    }
+
+    /** Un identifiant de Payrexx en entier positif, ou null. */
+    public static function entier(mixed $v): ?int
+    {
+        if (is_int($v)) {
+            return $v > 0 ? $v : null;
+        }
+        return is_string($v) && ctype_digit($v) && $v !== '0' && strlen($v) < 10 ? (int) $v : null;
+    }
+
+    /**
      * Ajoute une ligne JSON au journal du dossier. false si le journal est plein ou ne s'écrit pas.
      *
      * @param array<string, mixed> $ligne
      */
-    public static function noter(string $dossier, array $ligne): bool
+    public static function noter(string $dossier, array $ligne, int $plafond = self::JOURNAL_MAX): bool
     {
         if (!is_dir($dossier) && !@mkdir($dossier, 0700, true) && !is_dir($dossier)) {
             return false;
         }
         $fichier = $dossier . '/' . self::FICHIER;
         clearstatcache(true, $fichier);
-        if (is_file($fichier) && (int) filesize($fichier) >= self::JOURNAL_MAX) {
+        if (is_file($fichier) && (int) filesize($fichier) >= $plafond) {
             return false;
         }
         $texte = json_encode($ligne, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);

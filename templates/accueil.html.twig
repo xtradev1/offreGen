@@ -7,6 +7,8 @@
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}">{% if vos_prix.nombre > 0 %}<link rel="stylesheet" href="{{ fichier('/css/vos-prix.css') }}"><script src="{{ fichier('/js/vos-prix.js') }}" defer></script>{% endif %}{% endblock %}
 
 {% block contenu %}
+  {# Payrexx : en attente du webhook du paiement, « Mes offres » se relit toutes les 5 s, 30 minutes au plus (AccesPayrexx). #}
+  {% if (droit_de_dicter().motif ?? null) == 'attente' %}<meta http-equiv="refresh" content="5">{% endif %}
   {% set m = mots() %}
   <p class="muted ent">{{ entreprise }}{% if demo %} (compte de démonstration){% endif %}</p>
   {# Un compte gratuit a son ruban (lot 13, R6) : un seul compteur à l'écran. Abonné (parcours d'achat), il n'a plus de

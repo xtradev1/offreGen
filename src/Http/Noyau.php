@@ -78,7 +78,9 @@ final class Noyau
         'Referrer-Policy' => 'strict-origin-when-cross-origin',
         'Permissions-Policy' => 'camera=(), microphone=(self), geolocation=()',
         // media-src blob: (2026-11-24) : durée d'un fichier audio lue par le navigateur avant l'envoi (public/.htaccess).
-        'Content-Security-Policy' => "default-src 'self'; media-src 'self' blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'",
+        // form-action : « S'abonner » envoie le formulaire puis redirige vers la page de paiement de Payrexx ; sans
+        // Payrexx ici, le navigateur bloque la redirection (docs/plans/2026-11-23_paiement-payrexx, lot 7).
+        'Content-Security-Policy' => "default-src 'self'; media-src 'self' blob:; base-uri 'self'; form-action 'self' https://*.payrexx.com; frame-ancestors 'self'; object-src 'none'",
     ];
 
     public function traiter(Request $requete): Response
