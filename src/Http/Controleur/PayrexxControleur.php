@@ -48,14 +48,20 @@ final class PayrexxControleur
         $recu = $this->c->horloge()->now()->format(\DATE_ATOM);
         $dossier = self::dossier($this->c);
         if ($cle === null) {
-            // Sans le corps : une adresse publique reçoit n'importe quoi. Une ligne courte, tant que le journal reste sous
+            // Sans le corps hors mode test : une adresse publique reçoit n'importe quoi. Une ligne courte, tant que le journal reste sous
             // JOURNAL_REFUS_MAX ; ni base ni alerte : une rafale d'envois faux ne coûte rien (revue sécurité du 8 décembre, 1).
             WebhookPayrexx::noter($dossier, [
                 'recu_le' => $recu,
                 'signature' => $signature === '' ? 'absente' : 'fausse',
                 'longueur' => strlen($corps),
                 'type' => mb_substr((string) $requete->headers->get('Content-Type', ''), 0, 60),
-            ], WebhookPayrexx::JOURNAL_REFUS_MAX);
+            ] + ($this->c->parametre('PAYREXX_MODE') === 'test' && $signature !== '' ? [
+                // Mode test seulement : de quoi trouver pourquoi Payrexx est refusé au format formulaire (8 décembre).
+                'formes' => WebhookPayrexx::formesQuiSignent($corps, $signature, $cles),
+                'entetes' => array_keys($requete->headers->all()),
+                'longueur_signature' => strlen($signature),
+                'corps_brut' => $corps,
+            ] : []), WebhookPayrexx::JOURNAL_REFUS_MAX);
             return new Response('Signature refusée', 401, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
         $donnees = WebhookPayrexx::lire($corps);
