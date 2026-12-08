@@ -159,6 +159,34 @@ Coupé ou rallumé par SQL, l'effet vaut à la connexion suivante, sans déploie
 - Réglages `VENTE_IBAN`, `VENTE_CREANCIER`, `VENTE_RUE`, `VENTE_NPA`, `VENTE_LOCALITE` dans `partage/.env` : sans eux, la vente reste fermée, la fenêtre d'abonnement propose un appel et aucun rappel de fin d'offres gratuites ne part ni n'est noté. Les remplir ouvre la vente : seulement sur l'accord de Xavier.
 - Sixième ligne de cron : `bin/rappeler-gratuits` toutes les dix minutes, posée par `outils/deployer-test.sh` et `outils/deployer-production.sh` (garde `test -f`) ; détail dans la section du site de test.
 
+## Paiement par Payrexx (chantier du 2026-11-23)
+
+Le chantier : `docs/plans/2026-11-23_paiement-payrexx/` (SPEC, PLAN, ESSAI). Fermé tant que `PAYREXX_MODE` est vide : la
+vente reste à la QR-facture (`VENTE_*`) ou à l'appel.
+
+- Migration `Version20261208090001` : colonnes de l'abonnement et du compte, tables `payrexx_evenement` et
+  `alerte_payrexx`, interrupteur `payrexx_panne` (éteint).
+- Route `/payrexx/webhook` (droit SERVICE, voir `docs/SECURITE.md`) : 404 sans `PAYREXX_CLE`.
+- La règle CSP `form-action` laisse aller vers `https://*.payrexx.com` (`src/Http/Noyau.php`, `public/.htaccess`).
+- Alertes à l'adresse de contact (`COURRIELS_REPONSE_A`), une par sorte et par heure.
+
+### Site de test
+
+`PAYREXX_MODE=test` (compte Payrexx en mode test) ou `simule` (sans Payrexx), `PAYREXX_PREFIXE=test`, et pour l'essai C3
+`PAYREXX_INTERVALLE_TEST=P1D`. Les lignes viennent de `~/.offregen-test-payrexx`, écrit par Xavier.
+
+### Ouvrir Payrexx en production (2 heures au plus)
+
+1. Essai A1 à C10 d'`ESSAI.md` passé sur le test ; écarts corrigés.
+2. Sur le serveur de test : `php-8.5 bin/payrexx resilier-essais`, puis `--oui` (le compte est encore en mode test).
+3. Chez Payrexx : passer le compte en Live ; webhook vers `https://dicta.ch/payrexx/webhook`, format JSON.
+4. `.env` de production : `PAYREXX_INSTANCE`, `PAYREXX_CLE`, `PAYREXX_WEBHOOK_CLE` si une autre clé signe,
+   `PAYREXX_MODE=live`, `PAYREXX_PREFIXE=dicta`, `PAYREXX_RETOUR_URL=https://dicta.ch/`. Jamais `PAYREXX_INTERVALLE_TEST`.
+5. Déploiement par `outils/deployer-production.sh` (migration jouée), sur accord de Xavier.
+6. Contrôle : `php-8.5 bin/payrexx verifier` ; un abonnement réel de Xavier à CHF 44, puis remboursé dans Payrexx ;
+   `php-8.5 bin/payrexx webhooks 5` montre le webhook, la fiche de l'administration le paiement.
+7. Le site de test passe en `PAYREXX_MODE=simule` si Payrexx n'offre pas de seconde instance (question 37).
+
 ## IA d'Infomaniak (relevé du 2026-11-14)
 
 - Le numéro de produit des deux réglages (`TRANSCRIPTION_PRODUIT` et le milieu de `EXTRACTION_URL`) est le `product_id` rendu par `GET https://api.infomaniak.com/1/ai` avec le jeton. Le numéro à six chiffres affiché dans le Manager est un autre identifiant : l'API le refuse (403).
