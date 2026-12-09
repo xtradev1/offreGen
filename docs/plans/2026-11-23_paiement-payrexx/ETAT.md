@@ -9,14 +9,17 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-Essais B et C d'`ESSAI.md` avec Xavier sur le test (webhook réglé chez Payrexx d'abord) : relever la forme réelle des webhooks (`php-8.5 bin/payrexx webhooks`), confirmer les trois paris du PLAN, le libellé du lien « Gérer l'abonnement » (C6). Puis `RECETTE.md` et gate prod.
+Suivre `INVENTAIRE.md` (09.12) : changer de carte, trois courriels au client, puis les essais qui manquent (prélèvement refusé au renouvellement, TWINT, remboursement, iPhone, alerte reçue, fin de mois réelle fin janvier). Ensuite `RECETTE.md` et gate prod.
 
 ## En attente de toi
 
-- Compte Payrexx validé (Xavier, 07.12) : passer le compte en mode test, créer la clé d'API, puis le fichier `~/.offregen-test-payrexx` (ESSAI.md, prérequis).
-- Accord pour mettre `payrexx-essai` sur le site de test (les webhooks des essais C1 à C10 y arrivent).
+- Supprimer le webhook « Normal » chez Payrexx (garder le JSON).
+- Ajouter ton adresse aux « Test Transactions » de Payrexx (Settings, Notifications), puis refaire un paiement : courriels et lien « Gérer l'abonnement ».
+- Choisir la voie de « Changer de carte » et dire oui aux trois courriels du client (INVENTAIRE.md, section 5).
 
 ## Journal (format du chantier)
+
+- 2026-12-09 : fins de mois (D-0177). Constat dans les webhooks du test : au premier paiement, `valid_until` est le jour du prélèvement suivant (compte 92 : 2027-01-09) ; au renouvellement, il porte encore le jour du prélèvement en cours (renouvelés le 09.12 à 01 h 45 : 2026-12-09). Donc : premier paiement, fin = date de Payrexx ; renouvellement, la période repart de la date de Payrexx et finit au prochain anniversaire du premier paiement (`Abonnement::periodeAncree`, dernier jour des mois courts). Contrôle sans blocage : plus de 3 jours d'écart, autre rythme ou date absente d'un webhook : alerte « date » (`TraitementPayrexx::ecartDeCalendrier`) ; rien pendant un essai au jour ni pour une transaction relue par l'API. `DroitDeDicter` : « +1 month » remplacé. Suite 2409 verts, phpstan propre. `2a6c168` sur `payrexx-essai`, `2a65614` sur `test-payrexx` (avec `accueil-blocs` 324062d, que l'autre chat avait déployé seul), test déployé, sonde verte. `PAYREXX_INTERVALLE_TEST` commenté dans le `.env` du test (copie `.env.avant-mois-reel-*`) : les trois abonnements au jour restants feront partir l'alerte « date » à leur prochain prélèvement. Webhook « Normal » : 6 refus le 09.12, signature fausse avec les deux clés et six formes du corps ; doc muette, exemple PHP de Payrexx sans contrôle de signature : à supprimer chez Payrexx. Courriels de Payrexx non reçus par Xavier : voir ESSAI.md, étape 5 (adresse à ajouter aux « Test Transactions »). Compte 92 (adresse de Xavier) abonné au vrai mois. `INVENTAIRE.md` écrit à sa demande.
 
 - 2026-12-08 : jamais deux paiements (demande de Xavier). `RattrapagePayrexx` : lit chez Payrexx la page d'une tentative restée en attente et passe chaque transaction confirmée au traitement des webhooks (mêmes contrôles, même empreinte : le vrai webhook arrivé après est « rejoue ») ; issues ouvert, non_paye, en_cours (waiting, authorized…), paye_sans_ouvrir (alerte), injoignable (alerte). Branché avant toute nouvelle page de paiement (aucune seconde page sauf « non payée », l'ancienne page est alors retirée par DELETE Gateway, appel documenté non encore vu à l'essai) et à l'ouverture de « Mes offres » (2 minutes après la demande, une question par 10 minutes, 3 jours au plus). Forme de la page imitée d'après le relevé réel (Gateway 39715069). 10 tests ajoutés, vus rouges par mutation (8 échecs), suite 2390 verts, phpstan propre. Journal des webhooks dans `partage/var/payrexx` (deux scripts de déploiement). `DEPLOIEMENT.md` et `.env.example` : la clé de signature du webhook est obligatoire. Écart connu : un paiement rattrapé fait partir la période du moment du rattrapage, pas du paiement (quelques minutes à heures de plus pour le client).
 
