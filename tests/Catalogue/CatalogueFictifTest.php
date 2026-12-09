@@ -71,8 +71,8 @@ final class CatalogueFictifTest extends TestCase
     {
         foreach (self::CLES as $metier) {
             $produits = CatalogueFictif::produits($metier);
-            self::assertCount(12, $produits, $metier);
-            self::assertCount(12, array_unique(array_column($produits, 'designation')), $metier);
+            self::assertGreaterThanOrEqual(12, count($produits), $metier);
+            self::assertCount(count($produits), array_unique(array_column($produits, 'designation')), $metier);
             foreach ($produits as $p) {
                 self::assertContains($p['unite'], Saisie::UNITES, "$metier : {$p['designation']}");
                 self::assertNotSame('', $p['categorie'], "$metier : {$p['designation']}");

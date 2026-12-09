@@ -148,7 +148,7 @@ final class PageVenteTest extends TestCase
         // l'essai sans compte ont quitté la page.
         self::assertSame(5, substr_count($page, '<span class="libelle-essai">Ouvrir Dicta</span>'));
         self::assertStringNotContainsString('Dicter ma première offre', $page);
-        self::assertStringNotContainsString('Gratuit · Sans compte', $page);
+        self::assertStringNotContainsString('gratuit · Sans compte', $page);
         self::assertStringNotContainsString('Sans carte bancaire.', $page);
         self::assertStringContainsString("window.dictaMicros(ouvrir, 'Dicter ma première offre');", (string) file_get_contents($racine . '/public/js/essai.js'));
     }
@@ -210,20 +210,52 @@ final class PageVenteTest extends TestCase
         $essai = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/essai.js');
         self::assertStringContainsString("if (s === 'dicter') { pret(); }", $essai);
         self::assertStringContainsString("$('rec-go').addEventListener('click', demander);", $essai);
+        self::assertStringContainsString("navigator.permissions.query({ name: 'microphone' })", $essai, 'La ligne du micro se cache une fois l\'accès donné.');
+        self::assertSame(3, substr_count($page, 'Essai gratuit · Sans compte · Sans installation'), 'Une seule façon de dire la gratuité.');
+        self::assertStringNotContainsString('abo-min-long', $page, 'Plus de minutes dans la phrase de rentabilité.');
+        // D-0134 : contact à la première personne, et dans chaque exemple 2 postes, 1 variante sous la ligne qu'elle remplace, 1 option.
+        self::assertStringNotContainsString('ontactez-nous', $page);
+        self::assertStringContainsString('>Une question, contactez-moi.</button>', $page);
+        self::assertStringContainsString('Options et variantes à part', $page);
+        $blocs = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/blocs.js');
+        self::assertStringContainsString("v.nature === 'variante' && v.remplace === i", $blocs);
+        self::assertStringContainsString('.bl-nat-var{', (string) file_get_contents(dirname(__DIR__, 2) . '/public/css/blocs.css'));
+        $donnees = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/vente-donnees.js');
+        self::assertSame(1, preg_match('/^window\.DICTA_METIERS = (\{.*\});$/m', $donnees, $json));
+        $metiers = json_decode($json[1] ?? '', true, 512, JSON_THROW_ON_ERROR);
+        foreach (['peintre', 'sanitaire', 'menuisier', 'paysagiste', 'informatique', 'conseil', 'marketing', 'macon'] as $k) {
+            $natures = array_map(static fn (array $l): string => $l['nature'] ?? '', $metiers[$k]['lignes']);
+            self::assertSame(['' => 2, 'variante' => 1, 'option' => 1], array_count_values($natures) + [], $k);
+            foreach ($metiers[$k]['lignes'] as $l) {
+                if (($l['nature'] ?? '') === 'variante') {
+                    self::assertArrayNotHasKey('nature', $metiers[$k]['lignes'][$l['remplace']], "$k : la variante remplace un poste");
+                    self::assertStringContainsString('En variante', $metiers[$k]['dictee'], $k);
+                }
+            }
+            // Chaque ligne d'exemple est au catalogue de départ, à la même catégorie, unité et prix (D-0144).
+            $catalogue = [];
+            foreach (\OffreGen\Catalogue\CatalogueFictif::produits($k) as $pr) {
+                $catalogue[$pr['designation']] = [$pr['categorie'], $pr['unite'], intdiv($pr['prix_centimes'], 100)];
+            }
+            foreach ($metiers[$k]['lignes'] as $l) {
+                self::assertSame([$l['cat'], $l['u'], $l['p']], $catalogue[$l['nom']] ?? null, "$k : {$l['nom']}");
+            }
+        }
+        self::assertMatchesRegularExpression('#<p class="bl-garantie">.*?</p>\s*<details class="bl-relances bl-detail-tarifs">.*?<div class="bl-inclus">.*?<p class="bl-plus">.*?<p class="bl-tva">.*?</details>#s', $page, 'Détail des tarifs replié sous la garantie.');
         // Les témoignages de la maquette portent des noms inventés : ils restent hors de la page.
         foreach (['id="avis"', 'Montavon', 'Koller', 'Aubry', 'Ils dictent leurs offres.'] as $invente) {
             self::assertStringNotContainsString($invente, $page, $invente);
         }
         self::assertMatchesRegularExpression('#<main class="bl">.*?<section id="marche".*?<section id="suivi".*?<section id="gain".*?<section id="image".*?<section id="suisse".*?<section id="tarifs".*?<section id="questions".*?<section id="appel".*?</main>#s', $page, 'Ordre des blocs.');
-        self::assertSame(7, substr_count($page, '<details name="faq"'), 'Une seule réponse ouverte à la fois.');
+        self::assertSame(8, substr_count($page, '<details name="faq"'), 'Une seule réponse ouverte à la fois.');
         self::assertMatchesRegularExpression('#<section id="appel".*?data-onglet-vers="question".*?<div class="fin-form" hidden><div class="carte-form agenda" id="agenda">#s', $page);
         foreach (['<p>Vidéo à venir</p>', '<h2>De vos paroles à votre offre.</h2>', '<p class="bl-chapeau">Plus de temps pour votre métier</p>',
                      '<h3>Retrouvez vos soirées.</h3>', '<h3>Facturez sans tout retaper.</h3>',
                      '<span data-v-out="offres">20</span>&nbsp;offres · <span data-v-out="minutes">35&nbsp;min</span> gagnées',
                      'data-v="35" data-min="5" data-max="60" data-u="min">35&nbsp;min', 'data-v="75" data-min="40" data-max="200" data-u="CHF">75&nbsp;CHF',
                      '<h2>Vos offres. Votre entreprise.</h2>', "<b>Vos dictées restent privées</b><p>Pas d'entraînement sur vos dictées.</p>",
-                     '<blockquote>«&nbsp;J’ai créé Dicta parce que je crois que chaque professionnel devrait pouvoir consacrer son temps à ce qui apporte réellement de la valeur à ses clients.&nbsp;»</blockquote>',
-                     'Contactez-moi.</a>', "<h2>Essayez d'abord. Décidez ensuite.</h2>", '<p>Tout est inclus, quelle que soit votre formule.</p>',
+                     '<blockquote><p>«&nbsp;La simplicité n’est pas un hasard, c’est un choix.</p><p>Chaque fonctionnalité de Dicta est pensée pour être utile, simple et fiable. Je prends le temps de bien la concevoir et de la tester pour vous en faire gagner.&nbsp;»</p></blockquote>',
+                     'Contactez-moi.</a>', "<h2>Essayez d'abord. Décidez ensuite.</h2>", '<summary><span><b>Toutes les fonctions incluses.</b> Voir le détail et les conditions.</span>', 'Votre navigateur va vous demander l', '<p class="bl-sous">Essai sans compte, puis 5&nbsp;offres gratuites avec votre compte.</p>', '<span data-bl="rentable">Rentabilisé dès votre 2e&nbsp;offre du mois.</span>',
                      '<p class="bl-pour">Une personne pour gérer vos offres.</p>', '<p class="bl-pour">Gérez vos offres à plusieurs.</p>',
                      '<div class="lancement"><div class="in"><p>Essai sans compte · Puis 5&nbsp;offres gratuites</p></div></div>',
                      '<a class="logo-lien" href="#" aria-label="Dicta, haut de la page"><svg class="logo"'] as $texte) {
