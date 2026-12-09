@@ -91,6 +91,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - [ ] Supprimer une offre depuis son écran (Origin 503). Zoom de l'iPhone sur une quantité ou un prix (Origin 502) : probablement réglé par la fluidité du 25.11, à fermer si la recette le confirme.
 - [ ] Bilan de chantier, demande d'un prospect (19.11) : cinq questions au prospect, maquette si Xavier le décide ; code après la production et le paiement. Détail : `docs/terrain/2026-11-19_prospect-marge-chantier.md`.
 - [ ] Essai par les artisans : fiche d'essai à relire avant l'envoi (`docs/terrain/2026-11-18_essai-artisans.txt` : nom Dicta, adresse, nombre d'offres, formules du 28.11), puis noter chaque discussion dans `docs/terrain/`.
+- [ ] Prospection des artisans du Jura (Origin 637) : classeur du 27.11 hors dépôt (`OffreGen/terrain/prospects-batiment-jura.xlsx` : 802 entreprises du bâtiment, 153 téléphones, 41 multiplicateurs). Reste à Xavier : premiers appels aux peintres (640, échéance du 30.11 dépassée), en contrôlant l'astérisque de l'annuaire à la main avant chaque appel.
 - [ ] Amélioration continue par l'usage : proposition du 15.11, réponses de Xavier attendues (`docs/plans/2026-11-15_amelioration-continue/PROPOSITION.md`).
 - [ ] Suites de l'audit d'ergonomie, lots 2 et 3 (`docs/plans/2026-12-05_audit-ux/SPEC.md`, points 23 à 44) : vérifier dans l'offre et retirer l'écran de relecture ; mise en route, premier client, « Mes offres » vides, réglages. Validés sur prototype le 05.12, ni plan ni code : plan à écrire sur l'accord de Xavier.
 - [ ] Envoi des dictées (Origin 647) : recette de Xavier sur iPhone de l'envoi pendant la dictée (partie C), puis partie D (fichier plus léger, seul remède sous 4 Ko/s) ; règle à mettre au banc : ce qui est dicté l'emporte sur le catalogue ; indicateur « Prête » ou « À relire » (D-0168) avec le sous-chantier 30. Détail : `docs/plans/2026-12-01_envoi-reseau-faible/ETAT.md`.
@@ -134,6 +135,9 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - Title : Terrain, essais et discussions avec les artisans
 - Link : docs/terrain/
 - Notes : notes de la réunion avec Luigi (17.11), fiche d'essai en deux messages et aide-mémoire de discussion (18.11, commit `96aaa2b`). Fiche à remplir (`fiches-discussion.html`) et à imprimer (PDF) dans `OffreGen/terrain/`, hors dépôt.
+- Title : Prospects du bâtiment, canton du Jura
+- Link : `OffreGen/terrain/prospects-batiment-jura.xlsx`, `OffreGen/terrain/prospection-outils/` (SynologyDrive, hors dépôt)
+- Notes : registre du commerce (LINDAS) du 27.11, listes de membres de quatre associations, feuille des multiplicateurs. Données personnelles : à garder hors de git. Mémoire [[reference-prospects-registre]].
 - Title : Concurrents et argument unique
 - Link : docs/strategie/concurrents.md, docs/strategie/usp.md
 - Notes : relevé du 18.11 (Chiffr, SecretarIA, Opus, Offerto ; fiches dans `concurrents-2026-11-18/`), argument unique décidé le 19.11.
@@ -148,6 +152,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - Notes : plan du 03.12, décisions de Xavier en section 7 ; droit suisse de l'offre lu sur Fedlex (CO 3, 5, 7, 374, 375) pour la page de fond, sans relecture juridique.
 
 ## Risks / points to clarify
+- 2026-12-09, prospection par téléphone (travail du 27.11) : l'astérisque de l'annuaire interdit l'appel publicitaire, et une entreprise absente de l'annuaire se traite de même (LCD art. 3 al. 1 let. u, texte au 1.1.2025). Les conditions de search.ch et de local.ch interdisent d'en tirer un fichier d'adresses : contrôle à la main, ligne par ligne. « Une visite sur place sort du champ de la lettre u » est une lecture de Claude, à faire confirmer. `docs/strategie/acquisition.md` cite la FREPP pour les peintres ; l'association du Jura se présente comme un organe de l'ASEPP.
 - 2026-12-09, envoi des dictées et consigne de l'extraction en production sans recette sur iPhone : `dd9e3cd` et `1051112` (paquets pendant la dictée) et `543544b` (trois lignes de consigne, D-0167) ont été poussés le 02.12 sur la branche commune, avant la règle d'une branche par travail, et sont dans `main`. Recette faite par Claude sur Chromium seulement. Sur Safari, les tranches assemblées sont les mêmes octets que le fichier entier d'avant ; restent à voir sur iPhone les envois par `fetch`, les coupures et le message « Réseau lent ».
 - 2026-12-09, note de référencement du 03.12 dépassée sur trois points, à trancher avant le lot : (1) elle propose « effacé après 30 jours », alors que D-0050 (07.12) fixe 14 jours ; (2) onze métiers indexés (D-0148) contre huit métiers sur l'accueil (D-0081) ; (3) titre et description de l'accueil (D-0147) décidés avant l'accueil en blocs (D-0069). La note n'est pas corrigée : elle date les décisions.
 - 2026-12-09, test partagé entre branches : le lot 14 déployé le 08.12 au soir (`e513627`) a été remplacé le 09.12 à 09:05 par `fa83e1e` (`test-payrexx`, accueil en blocs et Payrexx), qui ne contient pas `daafb8e` (animation à 66 s, quatre arguments). Chaque déploiement depuis une branche retire ce que les autres y avaient mis : une branche d'assemblage commune au test, ou un ordre de passage, est à décider par Xavier.
@@ -244,3 +249,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
   - 01 et 02.12 : chronomètre juste, débit et « Réseau lent » (`33d8135`) ; paquets pendant la dictée, dictée créée à « Terminer » seulement (D-0164), revue lourde corrigée, recette Chromium : 60 s à 10 Ko/s, 2,6 s d'attente.
   - Bancs d'extraction chez Infomaniak (5 passes) : dictées claires, lignes justes 93 % puis 95 % ; trois lignes activées (`543544b`, D-0166, D-0167).
   - Détail : `docs/plans/2026-12-01_envoi-reseau-faible/ETAT.md`, mémoires [[reference-extraction-non-deterministe]], [[reference-cle-ia-partagee]].
+- [2026-12-09] **Prospection du bâtiment dans le Jura : liste et téléphones (travail du 27.11)**
+  - 7 024 entités du registre du commerce triées par métier : 802 prospects, 162 à vérifier, 41 multiplicateurs (FER-Arcju, ASEPP Jura et AJECEM en tête).
+  - 153 téléphones : listes de membres de quatre associations et, pour 16 peintres, site de l'entreprise ou de sa commune. Annuaire jamais lu en série.
+  - Tâche Origin 637, rien dans le dépôt. Détail : `OffreGen/terrain/prospection-outils/LISEZ-MOI.txt`, mémoire [[reference-prospects-registre]].
