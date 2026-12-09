@@ -564,7 +564,7 @@ final class Conteneur
                 $this->droitDeDicter()->oublier();
             }, function (string $sorte, string $detail): void {
                 $this->alertesPayrexx()->signaler($sorte, $detail, \DateTimeImmutable::createFromInterface($this->horloge()->now()));
-            }));
+            }, $this->parametre('PAYREXX_MODE') === 'test' ? $this->parametre('PAYREXX_INTERVALLE_TEST') : null));
     }
 
     /** Les alertes du paiement à Xavier (SPEC F) : un courriel par sorte et par heure. */

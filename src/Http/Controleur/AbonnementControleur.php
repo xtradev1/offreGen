@@ -263,12 +263,16 @@ final class AbonnementControleur
             $renouvellement = $ligne['statut'] === Abonnement::PAYE;
             if ($renouvellement || $issue === 'accepte') {
                 // Abonnement payé : la page simule le prélèvement suivant, réussi ou refusé (B2, B3).
+                $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
+                // Le calendrier comme Payrexx l'envoie (relevé du 9 décembre) : au premier paiement, le jour du prélèvement
+                // suivant ; au renouvellement, le jour de celui-ci.
+                $jusquAu = $renouvellement ? $ligne['fin'] : Abonnement::periode($ligne['rythme'], $maintenant)['fin']->format('Y-m-d');
                 $this->c->traitementPayrexx()->traiter(['transaction' => [
                     'id' => random_int(1_000_000, 9_999_999), 'status' => $issue === 'accepte' ? 'confirmed' : 'declined',
                     'amount' => $ligne['montant_centimes'], 'currency' => 'CHF',
                     'invoice' => ['referenceId' => $this->c->prefixePayrexx() . '-' . $ligne['numero']],
-                    'subscription' => ['id' => 900_000 + $ligne['id']],
-                ]], \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
+                    'subscription' => ['id' => 900_000 + $ligne['id'], 'valid_until' => $jusquAu, 'paymentInterval' => $ligne['rythme'] === 'an' ? 'P1Y' : 'P1M'],
+                ]], $maintenant);
                 return new RedirectResponse($renouvellement ? '/' : '/abonnement/retour?payrexx=paye', 303);
             }
             $refusee = true;

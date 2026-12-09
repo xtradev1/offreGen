@@ -42,6 +42,19 @@ final class WebhookPayrexxTest extends TestCase
         self::assertSame('inconnu', WebhookPayrexx::resume(['autre' => 1])['objet']);
     }
 
+    /** La forme reçue le 9 décembre (transaction 44859607) : le calendrier est dans transaction.subscription. */
+    public function testLeCalendrierSeLitDansLAbonnementOuLaTransaction(): void
+    {
+        $abonnement = ['id' => 70274, 'start' => '2026-12-09', 'valid_until' => '2027-01-09', 'paymentInterval' => 'P1M'];
+        $attendu = ['jusqu_au' => '2027-01-09', 'intervalle' => 'P1M'];
+        self::assertSame($attendu, WebhookPayrexx::calendrier(['transaction' => ['id' => 44859607, 'subscription' => $abonnement]]));
+        self::assertSame($attendu, WebhookPayrexx::calendrier(['subscription' => $abonnement]));
+        $vide = ['jusqu_au' => null, 'intervalle' => null];
+        self::assertSame($vide, WebhookPayrexx::calendrier(['subscription' => ['valid_until' => '2027-02-30', 'paymentInterval' => 'un mois']]), 'Date ou rythme mal formés');
+        self::assertSame($vide, WebhookPayrexx::calendrier(['subscription' => ['valid_until' => null]]), 'Abonnement arrêté : pas de date');
+        self::assertSame($vide, WebhookPayrexx::calendrier(['transaction' => ['id' => 1]]));
+    }
+
     public function testLeJournalSArreteASaTailleMaximale(): void
     {
         $dossier = sys_get_temp_dir() . '/payrexx-journal-' . bin2hex(random_bytes(4));

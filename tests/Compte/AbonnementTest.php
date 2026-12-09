@@ -46,6 +46,29 @@ final class AbonnementTest extends TestCase
         self::assertSame('2029-02-28', Abonnement::periode('an', new \DateTimeImmutable('2028-02-29 09:00', $zurich))['fin']->format('Y-m-d'), 'Un 29 février devient le 28.');
     }
 
+    /**
+     * Registre D-0177 : renouvelé, l'abonnement revient au jour du premier paiement, ramené au dernier jour des mois
+     * courts (comme Stripe) ; il ne glisse pas du 31 au 28 pour toujours.
+     */
+    public function testLaPeriodeRenouveleeRevientAuJourDuPremierPaiement(): void
+    {
+        $z = new \DateTimeZone('Europe/Zurich');
+        $suite = static function (string $rythme, string $ancre, string $debut) use ($z): string {
+            return Abonnement::periodeAncree($rythme, new \DateTimeImmutable($ancre . ' 10:00', $z), new \DateTimeImmutable($debut, $z))['fin']->format('Y-m-d');
+        };
+        self::assertSame('2027-03-31', $suite('mois', '2027-01-31', '2027-02-28'), 'Du 28 février, retour au 31 mars.');
+        self::assertSame('2027-04-30', $suite('mois', '2027-01-31', '2027-03-31'));
+        self::assertSame('2027-05-31', $suite('mois', '2027-01-31', '2027-04-30'));
+        self::assertSame('2028-02-29', $suite('mois', '2028-01-31', '2028-01-31'), 'Année bissextile : le 29 février.');
+        self::assertSame('2028-03-30', $suite('mois', '2028-01-30', '2028-02-29'));
+        self::assertSame('2027-01-31', $suite('mois', '2026-12-31', '2026-12-31'), "Changement d'année.");
+        self::assertSame('2027-02-28', $suite('mois', '2026-12-31', '2027-01-31'));
+        self::assertSame('2027-03-31', $suite('mois', '2027-01-31', '2027-03-03'), 'Payrexx passé le 3 mars : fin au 31 mars, pas au 3 avril.');
+        self::assertSame('2027-01-09', $suite('mois', '2026-12-09', '2026-12-09'), 'Jour ordinaire : rien ne change.');
+        self::assertSame('2029-02-28', $suite('an', '2028-02-29', '2028-02-29'));
+        self::assertSame('2030-02-28', $suite('an', '2028-02-29', '2029-02-28'));
+    }
+
     /** 23 h 30 à Zurich le 6 décembre, c'est encore le 6 : la période et l'échéance suivent le calendrier suisse. */
     public function testLeJourEstCeluiDeZurich(): void
     {

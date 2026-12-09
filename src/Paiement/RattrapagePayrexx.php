@@ -116,7 +116,7 @@ final class RattrapagePayrexx
             return $enCours ? self::EN_COURS : self::NON_PAYE;
         }
         foreach ($confirmees as $transaction) {
-            if ($this->traitement->traiter(['transaction' => $transaction], $maintenant) === 'ouvert') {
+            if ($this->traitement->traiter(['transaction' => $transaction], $maintenant, false) === 'ouvert') {
                 return self::OUVERT;
             }
         }

@@ -53,6 +53,30 @@ final class Abonnement
         return ['debut' => $jour, 'fin' => self::plusMois($jour, $mois)];
     }
 
+    /**
+     * La période qui part de $debut et finit au premier anniversaire de $ancre (le jour du premier paiement) qui le suit :
+     * un abonnement pris le 31 janvier repasse le 28 février, puis le 31 mars, le 30 avril (comme Stripe). Sans ancre,
+     * le jour de $debut ne glisserait plus jamais en arrière (31 janvier, 28 février, 28 mars...).
+     *
+     * @return Periode
+     */
+    public static function periodeAncree(string $rythme, \DateTimeImmutable $ancre, \DateTimeImmutable $debut): array
+    {
+        $mois = self::MOIS[$rythme] ?? throw new \InvalidArgumentException("Rythme inconnu\u{00A0}: $rythme");
+        $jour = self::jour($debut);
+        $depart = self::jour($ancre);
+        if ($depart > $jour) {
+            return self::periode($rythme, $debut);
+        }
+        // Rang du mois de $jour depuis l'ancre, puis l'anniversaire suivant : au plus deux pas.
+        $k = intdiv(((int) $jour->format('Y') - (int) $depart->format('Y')) * 12 + (int) $jour->format('n') - (int) $depart->format('n'), $mois);
+        $fin = self::plusMois($depart, $k * $mois);
+        while ($fin <= $jour) {
+            $fin = self::plusMois($depart, ++$k * $mois);
+        }
+        return ['debut' => $jour, 'fin' => $fin];
+    }
+
     /** Le dernier jour pour payer : le jour de la demande plus JOURS_POUR_PAYER jours, à minuit de Zurich. */
     public static function echeance(\DateTimeImmutable $demande): \DateTimeImmutable
     {

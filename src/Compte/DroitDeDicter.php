@@ -115,7 +115,8 @@ final class DroitDeDicter
             // depuis le jour de l'échéance, jusqu'au renouvellement (revue justesse du 8 décembre, 2).
             if ($abonnement['moyen'] === 'payrexx' && Abonnement::jour($maintenant)->format('Y-m-d') > $abonnement['fin']) {
                 $echeance = new \DateTimeImmutable($abonnement['fin'], new \DateTimeZone('Europe/Zurich'));
-                $fenetre = ['debut' => $echeance, 'suivante' => $echeance->modify('+1 month')];
+                // Un mois de calendrier, ramené au dernier jour d'un mois court : « +1 month » de PHP menait du 31 janvier au 3 mars.
+                $fenetre = ['debut' => $echeance, 'suivante' => Abonnement::periode('mois', $echeance)['fin']];
             }
             $demande = Dates::depuisBase($abonnement['demande_le']);
             $depuis = $demande > $fenetre['debut'] ? $demande : $fenetre['debut'];
