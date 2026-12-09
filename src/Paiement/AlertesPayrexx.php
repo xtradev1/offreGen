@@ -23,6 +23,8 @@ final class AlertesPayrexx
         'inconnu' => 'Un webhook de Payrexx désigne un abonnement que Dicta ne connaît pas.',
         'montant' => 'Un paiement confirmé ne porte pas le montant, la devise ou la page attendus : rien ne s\'est ouvert, à vérifier chez Payrexx.',
         'abandon' => 'Un paiement est arrivé sur une tentative que l\'artisan avait quittée : rien ne s\'est ouvert, à rembourser ou à ouvrir à la main.',
+        // Registre D-0177 : ne rien bloquer, prévenir Xavier pour qu'il enquête.
+        'date' => 'Le calendrier d\'un abonnement chez Payrexx ne correspond pas à celui de Dicta. Personne n\'est bloqué : Dicta suit la date de Payrexx. À vérifier chez Payrexx.',
     ];
 
     /**

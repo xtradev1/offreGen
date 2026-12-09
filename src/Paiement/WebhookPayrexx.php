@@ -152,6 +152,31 @@ final class WebhookPayrexx
         ];
     }
 
+    /**
+     * Le calendrier de l'abonnement chez Payrexx, lu dans l'objet subscription (seul, ou porté par une transaction) :
+     * valid_until (AAAA-MM-JJ) et paymentInterval (P1M, P1Y). Relevé dans les webhooks reçus du 8 au 9 décembre : au
+     * premier paiement, valid_until est le jour du prélèvement suivant (payé le 9 décembre au mois : 2027-01-09) ; au
+     * renouvellement, il porte encore le jour du prélèvement en cours (renouvelé le 9 décembre au jour : 2026-12-09).
+     * Une date mal formée vaut null.
+     *
+     * @param array<mixed> $donnees
+     * @return array{jusqu_au: string|null, intervalle: string|null}
+     */
+    public static function calendrier(array $donnees): array
+    {
+        $s = $donnees['subscription'] ?? null;
+        if (!is_array($s) && is_array($donnees['transaction'] ?? null)) {
+            $s = $donnees['transaction']['subscription'] ?? null;
+        }
+        if (!is_array($s)) {
+            return ['jusqu_au' => null, 'intervalle' => null];
+        }
+        $jour = is_string($s['valid_until'] ?? null) ? $s['valid_until'] : '';
+        $lu = \DateTimeImmutable::createFromFormat('!Y-m-d', $jour);
+        $intervalle = is_string($s['paymentInterval'] ?? null) && preg_match('/^P\d{1,3}[DWMY]$/', $s['paymentInterval']) === 1 ? $s['paymentInterval'] : null;
+        return ['jusqu_au' => $lu !== false && $lu->format('Y-m-d') === $jour ? $jour : null, 'intervalle' => $intervalle];
+    }
+
     /** Un identifiant de Payrexx en entier positif, ou null. */
     public static function entier(mixed $v): ?int
     {
