@@ -52,7 +52,9 @@
     function sous(cl, txt) { var e = d.createElement('div'); e.className = cl; e.textContent = txt; div.appendChild(e); }
     div.className = 'ligne' + (hors ? ' bl-opt' : '');
     t.className = 'bl-l-tete';
-    s.textContent = l.nom + (hors ? ' · ' + (l.nature === 'variante' ? 'Variante' : 'Option') : '');
+    s.textContent = l.nom;
+    // L'option et la variante portent leur mot dans une étiquette de couleur : se lit sans deviner la couleur (D-0122).
+    if (hors) { var n = d.createElement('i'); n.className = 'bl-nat bl-nat-' + (l.nature === 'variante' ? 'var' : 'opt'); n.textContent = l.nature === 'variante' ? 'Variante' : 'Option'; s.appendChild(d.createTextNode(' ')); s.appendChild(n); }
     b.textContent = rond(l.q * prix); t.appendChild(s); t.appendChild(b); div.appendChild(t);
     sous('bl-l-q', qte(l.q, l.u) + ' × ' + court(prix) + NB + 'CHF');
     if (l.calcul && !hors) { sous('bl-l-calc', l.calcul.replace(/ (m²|m|h)\b/g, NB + '$1')); }
@@ -97,19 +99,25 @@
     $$('[data-bl="detail"]').forEach(function (zone) {
       zone.textContent = '';
       if (m) {
-        m.lignes.filter(function (l) { return !l.nature; }).forEach(function (l) { zone.appendChild(ligneApp(l, false, m)); });
-        hors.forEach(function (l) { zone.appendChild(ligneApp(l, true, m)); });
+        // Comme dans l'application : la variante sous la ligne qu'elle remplace, les options à la fin.
+        m.lignes.forEach(function (l, i) {
+          if (l.nature) { return; }
+          zone.appendChild(ligneApp(l, false, m));
+          m.lignes.forEach(function (v) { if (v.nature === 'variante' && v.remplace === i) { zone.appendChild(ligneApp(v, true, m)); } });
+        });
+        hors.forEach(function (l) { if (l.nature !== 'variante') { zone.appendChild(ligneApp(l, true, m)); } });
       } else { lignes.forEach(function (l) { zone.appendChild(rangee(l[0], l[2], fmt(l[1]), false)); }); }
     });
     if (liste) { liste.value = choisi || ''; }
     // Sous la dictée : ce que Dicta en a fait.
     var avecCalcul = m ? m.lignes.filter(function (l) { return l.calcul; })[0] : null;
     mettre('fait-calc', avecCalcul ? avecCalcul.calcul.replace(/ (m²|m|h)\b/g, NB + '$1') : 'Dicta reprend les quantités que vous dictez.');
-    mettre('fait-opt', hors.length && hors[0].nature === 'variante' ? 'Les variantes sont séparées' : 'Les options sont séparées');
+    var nVar = hors.filter(function (l) { return l.nature === 'variante'; }).length, nOpt = hors.length - nVar;
+    mettre('fait-opt', nVar && nOpt ? 'Options et variantes à part' : (nVar ? 'Les variantes sont séparées' : 'Les options sont séparées'));
     mettre('geste3', (m && /^Monsieur/.test(m.client) ? 'Votre client' : 'Votre cliente') + ' reçoit le PDF.');
     mettre('total', 'CHF' + NB + rond(total));
-    mettre('total-l', hors.length ? 'Total hors ' + (hors[0].nature === 'variante' ? 'variante' : 'option') : 'Total');
-    mettre('nb', lignes.length + ' prestations' + (hors.length ? (hors[0].nature === 'variante' ? ', 1 variante' : ', 1 option') : ''));
+    mettre('total-l', hors.length ? 'Total hors ' + [nOpt ? 'option' : '', nVar ? 'variante' : ''].filter(Boolean).join(' et ') : 'Total');
+    mettre('nb', lignes.length + ' prestations' + (nVar ? ', ' + nVar + ' variante' + (nVar > 1 ? 's' : '') : '') + (nOpt ? ', ' + nOpt + ' option' + (nOpt > 1 ? 's' : '') : ''));
     mettre('dictee', '«' + NB + (m ? m.dictee : COMMUN.dictee) + NB + '»');
     mettre('phrase', '«' + NB + (m ? debut(m.dictee) : COMMUN.phrase) + '…' + NB + '»');
     mettre('qui', m ? 'Exemple · ' + m.libelle : 'Exemple');
@@ -158,11 +166,10 @@
   function verdict() {
     var v = function (c) { return +d.getElementById('c-' + c).dataset.v; };
     var o = v('offres'), abo = o <= 20 ? 44 : 88, parOffre = v('minutes') / 60 * v('heure'), n = Math.ceil(abo / parOffre - 1e-9);
-    $$('[data-bl="rentable-a"]').forEach(function (e) { e.hidden = n > o; });
     var mn = Math.round(o * v('minutes')), hh = Math.floor(mn / 60), rr = mn % 60;
     mettre('heures-c', hh ? hh + NB + 'h' + (rr ? NB + (rr < 10 ? '0' : '') + rr : '') : rr + NB + 'min');
     mettre('rentable', n > o ? 'Avec ces réglages, le temps gagné vaut moins que l' + AP + 'abonnement.'
-      : 'Soit dès votre ' + (n === 1 ? 'première' : n + 'e') + NB + 'offre.');
+      : 'Rentabilisé dès votre ' + (n === 1 ? 'première' : n + 'e') + NB + 'offre du mois.');
     $$('[data-bl="equipe"]').forEach(function (e) { e.hidden = o <= 20; });
     // Aux bornes d'un réglage, le bouton s'éteint.
     $$('.pas-c', d.getElementById('calculette')).forEach(function (b) {

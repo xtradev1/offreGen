@@ -179,6 +179,7 @@ button.bl-feuille{cursor:zoom-in}
 .bl-faq summary::after{content:"+";flex:none;color:#963B1C;font:400 22px/1 "Inter",system-ui,sans-serif}
 .bl-faq details[open] summary::after{content:"−"}
 .bl-faq details p{margin:0 0 14px;color:var(--doux);font-size:15px}
+.bl-faq details p a{color:var(--anth);font-weight:600;text-underline-offset:3px;display:inline-block;padding:12px 0;margin:-12px 0}
 
 /* 10. Dernier bloc */
 .bl-fin{text-align:center}
@@ -428,3 +429,21 @@ header .btn[data-essai],.bande .btn[data-essai]{background:#A8441F!important;col
 .essai .rec.pret .rec-go{display:inline-flex}
 .essai .rec.pret .rec-encore{display:none}
 @media (max-width:860px){.essai .rec-go{width:100%;margin-top:14px;padding:0 16px;gap:10px;font-size:17.5px;white-space:nowrap}}
+/* Citation en deux temps */
+.bl-xavier blockquote p{display:block;margin:0;font:inherit;color:inherit}
+.bl-xavier blockquote p+p{margin-top:10px;font:400 15px/1.55 "Inter",system-ui,sans-serif;color:#E3E5E8}
+@media (min-width:861px){
+  .bl-xavier blockquote p+p{font-size:16.5px;margin-top:12px}
+}
+/* Tarifs repliés et ligne du micro */
+.bl-detail-tarifs{max-width:760px;margin:14px auto 0}
+.bl-detail-corps{display:grid;gap:10px;padding:0 16px 16px}
+.bl-detail-tarifs .bl-inclus{border:0;background:none;padding:0;margin:0}
+.bl-detail-tarifs .bl-plus,.bl-detail-tarifs .bl-tva{margin:0;text-align:left}
+.essai .rec-aide{display:none;margin:10px 0 0;font-size:14px;line-height:1.4;color:#A9ADB5;text-align:center}
+.essai .rec.pret .rec-aide{display:block}
+.essai .rec.pret.micro-ok .rec-aide{display:none}
+/* Option et variante : le mot dans une étiquette de couleur (D-0134) */
+.bl-nat{display:inline-block;margin-left:2px;padding:1px 8px;border-radius:999px;font:600 12.5px/1.5 "Inter",system-ui,sans-serif;font-style:normal;vertical-align:1px;white-space:nowrap}
+.bl-nat-opt{background:#F6E7DC;color:#8A3A1A}
+.bl-nat-var{background:#E2E9F3;color:#2E4A6E}

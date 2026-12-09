@@ -108,8 +108,8 @@ def gabarit():
     # Connecté, les boutons ouvrent Dicta et la page ne promet plus un essai sans compte.
     corps = remplacer(corps, '<span class="libelle-essai">Dicter ma première offre</span>',
                       '<span class="libelle-essai">' + twig("{% if connecte %}Ouvrir Dicta{% else %}Dicter ma première offre{% endif %}") + "</span>", "libellé des boutons", fois=5)
-    for note, fois in (('<p class="rassure-c">Gratuit · Sans compte · Sans installation</p>', 1),
-                       ('<p class="bl-note">Gratuit · Sans compte · Sans installation</p>', 2),
+    for note, fois in (('<p class="rassure-c">Essai gratuit · Sans compte · Sans installation</p>', 1),
+                       ('<p class="bl-note">Essai gratuit · Sans compte · Sans installation</p>', 2),
                        ('<p class="bl-note">Sans carte bancaire.</p>', 1)):
         corps = remplacer(corps, note, twig("{% if not connecte %}") + note + twig("{% endif %}"), "note d'essai", fois=fois)
     # Une page de métier garde son grand titre (référencement) ; l'accueil porte celui de la maquette.
@@ -135,13 +135,17 @@ def gabarit():
                      "docs/plans/2026-11-27_site-vente/_controle/integrer_blocs.py depuis sources/blocs-12.html", "mention du générateur")
     queue = remplacer(queue, """<script src="{{ fichier('/js/metier.js') }}"></script>\n""",
                       """<script src="{{ fichier('/js/metier.js') }}"></script>\n<script src="{{ fichier('/js/blocs.js') }}"></script>\n""", "script des blocs")
-    # Fenêtre de l'essai : l'écran de la dictée s'ouvre à l'arrêt, sur le bouton qui lance l'enregistrement (D-0104).
+    # Fenêtre de l'essai : l'écran de la dictée s'ouvre à l'arrêt, sur le bouton qui lance l'enregistrement (D-0104),
+    # avec la ligne qui annonce la question du navigateur (Xavier, 2026-12-09).
     queue = remplacer(queue, '<div class="rec on" id="rec">', '<div class="rec pret" id="rec">', "dictée à l'arrêt")
     queue = remplacer(queue, '<p class="rec-etat"><i></i><span id="rec-etat">Enregistrement</span></p>',
                       '<p class="rec-etat"><i></i><span id="rec-etat">Prêt</span></p>', "état de la dictée")
     queue = remplacer(queue, '<button type="button" class="rec-fin" id="rec-fin">',
                       '<button type="button" class="rec-go" id="rec-go"><span class="mic" aria-hidden="true">' + mic + '</span>Commencer l\'enregistrement</button>\n'
+                      '<p class="rec-aide" id="rec-aide">Votre navigateur va vous demander l\'accès au micro.</p>\n'
                       '<button type="button" class="rec-fin" id="rec-fin">', "bouton de départ")
+    # Barre du téléphone : la gratuité dite comme sous les boutons (D, Xavier, 2026-12-09).
+    queue = remplacer(queue, '<small>Gratuit · Sans compte</small>', '<small>Essai gratuit · Sans compte</small>', "barre du téléphone")
     page = tete + corps + queue
     if page.count(V) != page.count(FV):
         sys.exit("verbatim déséquilibré")

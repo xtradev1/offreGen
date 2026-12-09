@@ -158,9 +158,22 @@
     $('rec').classList.remove('on');
     $('rec').classList.add('pret');
     $('rec-etat').textContent = 'Prêt';
+    microConnu();
     $('rec-temps').textContent = '0:00';
     $('rec-jauge').style.width = '0';
     dire('rec-refus', '');
+  }
+  // « Votre navigateur va vous demander l'accès au micro » se cache quand le navigateur ne posera pas de question :
+  // il le dit (Permissions API) ou un enregistrement a déjà démarré. Sans réponse du navigateur, la ligne reste.
+  function microConnu() {
+    if (e.microOk) { $('rec').classList.add('micro-ok'); return; }
+    try {
+      navigator.permissions.query({ name: 'microphone' }).then(function (s) {
+        // Accordé ou refusé : aucune question ne viendra (un refus mène au message de « Micro refusé »).
+        if (s.state === 'granted') { e.microOk = true; }
+        $('rec').classList.toggle('micro-ok', s.state !== 'prompt');
+      }, function () {});
+    } catch (x) { /* navigateur sans Permissions API : la ligne reste */ }
   }
   function demander() {
     liberer();
@@ -181,6 +194,8 @@
       // La fenêtre a pu se fermer pendant la question du navigateur, ou une autre demande partir : ce micro se relâche.
       if (demande !== e.demande || !fen.open || fen.dataset.s !== 'dicter') { flux.getTracks().forEach(function (p) { p.stop(); }); return; }
       e.flux = flux;
+      e.microOk = true;
+      $('rec').classList.add('micro-ok');
       demarrer();
     }).catch(function () {
       if (demande !== e.demande) { return; }

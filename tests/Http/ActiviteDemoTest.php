@@ -89,7 +89,7 @@ final class ActiviteDemoTest extends TestCase
         [$id, $entree, $prospect] = $this->demo('informatique');
         self::assertSame(['metier' => 'informatique', 'activite' => 'prestations', 'entreprise' => 'Informatique'],
             BaseDeTest::ligne("SELECT metier, activite, entreprise FROM artisan WHERE id = $id"));
-        self::assertSame(12, BaseDeTest::compter('produit', "artisan_id = $id"));
+        self::assertSame(count(\OffreGen\Catalogue\CatalogueFictif::produits('informatique')), BaseDeTest::compter('produit', "artisan_id = $id"));
         self::assertSame(2, BaseDeTest::compter('offre', "artisan_id = $id"));
         self::assertSame('technique', BaseDeTest::ligne("SELECT modele FROM artisan WHERE id = $id")['modele']);
 

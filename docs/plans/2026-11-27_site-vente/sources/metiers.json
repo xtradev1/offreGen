@@ -3,11 +3,11 @@
     "libelle": "Peintre", "entreprise": "Peinture Morel Sàrl", "domaine": "peinture-morel",
     "client": "Madame Lachat", "rue": "Rue du Modèle 7", "npa": "2800", "lieu": "Delémont",
     "piece": "Salon", "objet": "Peinture du salon",
-    "dictee": "Offre pour Madame Lachat, à Delémont. Alors, au salon. Trois murs de dix mètres carrés, on rebouche et on ponce, puis deux couches à vingt-six francs. Le plafond, vingt mètres carrés, deux couches aussi. Et en option, le laquage des plinthes, dix-huit mètres.",
+    "dictee": "Offre pour Madame Lachat, à Delémont. Alors, au salon. Trois murs de dix mètres carrés, on rebouche et on ponce, puis deux couches à vingt-six francs. En variante, une peinture lessivable. Et en option, le laquage des plinthes, dix-huit mètres.",
     "lignes": [
       {"nom": "Rebouchage et ponçage des murs", "cat": "Préparation", "q": 30, "u": "m²", "p": 9, "calcul": "3 × 10 m² = 30 m²"},
       {"nom": "Peinture des murs, 2 couches", "cat": "Peinture intérieure", "q": 30, "u": "m²", "p": 28, "dicte": 26},
-      {"nom": "Peinture des plafonds, 2 couches", "cat": "Peinture intérieure", "q": 20, "u": "m²", "p": 32},
+      {"nom": "Peinture des murs lessivable, 2 couches", "cat": "Peinture intérieure", "q": 30, "u": "m²", "p": 34, "nature": "variante", "remplace": 1},
       {"nom": "Laquage des plinthes", "cat": "Peinture intérieure", "q": 18, "u": "m", "p": 12, "nature": "option"}
     ]
   },
@@ -39,11 +39,11 @@
     "libelle": "Maçon", "entreprise": "Maçonnerie Morel Sàrl", "domaine": "maconnerie-morel",
     "client": "Madame Girardin", "rue": "Rue du Modèle 7", "npa": "2854", "lieu": "Bassecourt",
     "piece": "Cuisine", "objet": "Ouverture entre la cuisine et le séjour",
-    "dictee": "Offre pour Madame Girardin, à Bassecourt. Dans la cuisine, on démolit la cloison, trois mètres sur trois. Crépi des murs, douze mètres carrés, à trente francs. Il faut une benne pour les gravats. En option, une chape ciment, neuf mètres carrés.",
+    "dictee": "Offre pour Madame Girardin, à Bassecourt. Dans la cuisine, on démolit la cloison, trois mètres sur trois. Crépi des murs, douze mètres carrés, à trente francs. En variante, un enduit à la chaux. En option, une chape ciment, neuf mètres carrés.",
     "lignes": [
       {"nom": "Démolition de cloison non porteuse", "cat": "Démolition", "q": 9, "u": "m²", "p": 45, "calcul": "3 × 3 m = 9 m²"},
       {"nom": "Crépi de mur", "cat": "Enduits", "q": 12, "u": "m²", "p": 32, "dicte": 30},
-      {"nom": "Benne à gravats, pose et enlèvement", "cat": "Divers", "q": 1, "u": "pce", "p": 480},
+      {"nom": "Enduit à la chaux", "cat": "Enduits", "q": 12, "u": "m²", "p": 42, "nature": "variante", "remplace": 1},
       {"nom": "Chape ciment", "cat": "Béton", "q": 9, "u": "m²", "p": 48, "nature": "option"}
     ]
   },
@@ -51,23 +51,23 @@
     "libelle": "Sanitaire", "entreprise": "Sanitaire Morel Sàrl", "domaine": "sanitaire-morel",
     "client": "Monsieur Lovis", "rue": "Chemin des Essais 4", "npa": "2830", "lieu": "Courrendlin",
     "piece": "Salle de bains", "objet": "Rénovation de la salle de bains",
-    "dictee": "Offre pour Monsieur Lovis, à Courrendlin. Salle de bains. On pose un WC suspendu avec le bâti. Le lavabo avec son meuble, à trois cents francs. Deux mitigeurs. En option, un boiler de deux cents litres, l'ancien est fatigué.",
+    "dictee": "Offre pour Monsieur Lovis, à Courrendlin. Salle de bains. On pose un WC suspendu avec le bâti. En variante, un WC au sol. Le lavabo avec son meuble, à trois cents francs. En option, un chauffe-eau de cent litres.",
     "lignes": [
       {"nom": "Pose WC suspendu avec bâti", "cat": "Pose", "q": 1, "u": "pce", "p": 480},
+      {"nom": "Pose WC au sol", "cat": "Pose", "q": 1, "u": "pce", "p": 280, "nature": "variante", "remplace": 0},
       {"nom": "Pose lavabo et meuble", "cat": "Pose", "q": 1, "u": "pce", "p": 320, "dicte": 300},
-      {"nom": "Pose mitigeur", "cat": "Pose", "q": 2, "u": "pce", "p": 120},
-      {"nom": "Chauffe-eau électrique 200 L, fourni et posé", "cat": "Fournitures", "q": 1, "u": "pce", "p": 2600, "nature": "option"}
+      {"nom": "Chauffe-eau électrique 100 L, fourni et posé", "cat": "Fournitures", "q": 1, "u": "pce", "p": 1850, "nature": "option"}
     ]
   },
   "menuisier": {
     "libelle": "Menuisier", "entreprise": "Menuiserie Morel Sàrl", "domaine": "menuiserie-morel",
     "client": "Madame Chappuis", "rue": "Route du Test 18", "npa": "2740", "lieu": "Moutier",
     "piece": "Couloir", "objet": "Portes du couloir",
-    "dictee": "Offre pour Madame Chappuis, à Moutier. Le couloir. On dépose les trois anciennes portes et on met trois portes intérieures complètes, posées, à huit cent vingt francs. Deux portes à ajuster. En option, deux mètres d'étagère sur mesure.",
+    "dictee": "Offre pour Madame Chappuis, à Moutier. Le couloir. On dépose les trois anciennes portes et on met trois portes intérieures complètes, posées, à huit cent vingt francs. En variante, des portes vitrées. En option, deux mètres d'étagère sur mesure.",
     "lignes": [
       {"nom": "Dépose d'une ancienne porte", "cat": "Portes", "q": 3, "u": "pce", "p": 60},
       {"nom": "Porte intérieure complète, posée", "cat": "Portes", "q": 3, "u": "pce", "p": 850, "dicte": 820},
-      {"nom": "Ajustage de porte", "cat": "Portes", "q": 2, "u": "pce", "p": 70},
+      {"nom": "Porte intérieure vitrée, posée", "cat": "Portes", "q": 3, "u": "pce", "p": 1050, "nature": "variante", "remplace": 1},
       {"nom": "Étagère sur mesure", "cat": "Agencement", "q": 2, "u": "m", "p": 180, "nature": "option"}
     ]
   },
@@ -87,11 +87,11 @@
     "libelle": "Jardinier, paysagiste", "entreprise": "Jardins Morel Sàrl", "domaine": "jardins-morel",
     "client": "Madame Vallat", "rue": "Chemin des Essais 4", "npa": "2852", "lieu": "Courtételle",
     "piece": "Jardin", "objet": "Entretien d'automne",
-    "dictee": "Offre pour Madame Vallat, à Courtételle. Au jardin. Tonte du gazon, deux cents mètres carrés. Deux haies de dix-neuf mètres à tailler, à quatorze francs. Six arbustes à tailler aussi. En option, trois arbustes à planter le long de la clôture.",
+    "dictee": "Offre pour Madame Vallat, à Courtételle. Au jardin. Deux haies de dix-neuf mètres à tailler, à quatorze francs. Le gazon devant, quarante mètres carrés, en semis. En variante, du gazon en rouleau. En option, trois arbustes à planter le long de la clôture.",
     "lignes": [
-      {"nom": "Tonte du gazon, jusqu'à 300 m²", "cat": "Entretien", "q": 1, "u": "forfait", "p": 90},
       {"nom": "Taille de haie, jusqu'à 2 m de haut", "cat": "Entretien", "q": 38, "u": "m", "p": 15, "dicte": 14, "calcul": "2 × 19 m = 38 m"},
-      {"nom": "Taille d'arbuste", "cat": "Entretien", "q": 6, "u": "pce", "p": 45},
+      {"nom": "Semis de gazon, préparation comprise", "cat": "Plantation", "q": 40, "u": "m²", "p": 10},
+      {"nom": "Gazon en rouleau, fourni et posé", "cat": "Plantation", "q": 40, "u": "m²", "p": 30, "nature": "variante", "remplace": 1},
       {"nom": "Arbuste, fourni et planté", "cat": "Plantation", "q": 3, "u": "pce", "p": 65, "nature": "option"}
     ]
   },
@@ -111,11 +111,11 @@
     "libelle": "Informatique", "entreprise": "Morel Informatique Sàrl", "domaine": "morel-informatique",
     "client": "Monsieur Beuret", "rue": "Rue du Modèle 7", "npa": "2942", "lieu": "Alle",
     "piece": null, "objet": "Postes de travail et messagerie",
-    "dictee": "Offre pour Monsieur Beuret, à Alle. Alors, trois postes de travail à installer. On migre la messagerie, trois boîtes, à quatre-vingts francs la boîte. Maintenance et mises à jour, douze mois. En option, la sauvegarde externalisée, douze mois aussi.",
+    "dictee": "Offre pour Monsieur Beuret, à Alle. On migre la messagerie, trois boîtes, à quatre-vingts francs la boîte. Maintenance et mises à jour, douze mois. En variante, des interventions à l'heure, dix heures. En option, la sauvegarde externalisée, douze mois aussi.",
     "lignes": [
-      {"nom": "Installation d'un poste de travail", "cat": "Installation", "q": 3, "u": "pce", "p": 250},
       {"nom": "Migration de la messagerie, par boîte", "cat": "Installation", "q": 3, "u": "pce", "p": 90, "dicte": 80},
       {"nom": "Maintenance et mises à jour", "cat": "Maintenance", "q": 12, "u": "mois", "p": 180},
+      {"nom": "Intervention à l'heure", "cat": "Maintenance", "q": 10, "u": "h", "p": 150, "nature": "variante", "remplace": 1},
       {"nom": "Sauvegarde externalisée", "cat": "Maintenance", "q": 12, "u": "mois", "p": 45, "nature": "option"}
     ]
   },
@@ -123,11 +123,11 @@
     "libelle": "Conseil", "entreprise": "Morel Conseil Sàrl", "domaine": "morel-conseil",
     "client": "Madame Theurillat", "rue": "Chemin des Essais 4", "npa": "2854", "lieu": "Bassecourt",
     "piece": null, "objet": "Réorganisation de l'atelier",
-    "dictee": "Offre pour Madame Theurillat, à Bassecourt. Pour commencer, un entretien de cadrage. Ensuite l'état des lieux avec le rapport. Puis trois demi-journées de conseil, à sept cent cinquante francs. Et en option, une présentation à la direction.",
+    "dictee": "Offre pour Madame Theurillat, à Bassecourt. Pour commencer, un entretien de cadrage. Puis trois demi-journées de conseil, à sept cent cinquante francs. En variante, deux journées complètes. Et en option, une présentation à la direction.",
     "lignes": [
       {"nom": "Entretien de cadrage", "cat": "Diagnostic", "q": 1, "u": "forfait", "p": 450},
-      {"nom": "État des lieux et rapport", "cat": "Diagnostic", "q": 1, "u": "forfait", "p": 2400},
       {"nom": "Demi-journée de conseil", "cat": "Accompagnement", "q": 3, "u": "pce", "p": 800, "dicte": 750},
+      {"nom": "Journée de conseil", "cat": "Accompagnement", "q": 2, "u": "jour", "p": 1500, "nature": "variante", "remplace": 1},
       {"nom": "Présentation à la direction", "cat": "Livrables", "q": 1, "u": "forfait", "p": 600, "nature": "option"}
     ]
   },
@@ -135,10 +135,10 @@
     "libelle": "Marketing", "entreprise": "Studio Morel Sàrl", "domaine": "studio-morel",
     "client": "Monsieur Chételat", "rue": "Route du Test 18", "npa": "2900", "lieu": "Porrentruy",
     "piece": null, "objet": "Lancement de la boutique",
-    "dictee": "Offre pour Monsieur Chételat, à Porrentruy. On part sur le logo et l'identité visuelle. Un flyer pour l'ouverture. La gestion des réseaux sociaux pendant trois mois, à mille deux cents francs. En option, deux articles pour le blog.",
+    "dictee": "Offre pour Monsieur Chételat, à Porrentruy. Un flyer pour l'ouverture. En variante, une lettre d'information. La gestion des réseaux sociaux pendant trois mois, à mille deux cents francs. En option, deux articles pour le blog.",
     "lignes": [
-      {"nom": "Logo et identité visuelle", "cat": "Création", "q": 1, "u": "forfait", "p": 2800},
       {"nom": "Flyer ou affiche, création", "cat": "Création", "q": 1, "u": "pce", "p": 450},
+      {"nom": "Lettre d'information, création et envoi", "cat": "Contenus", "q": 1, "u": "pce", "p": 400, "nature": "variante", "remplace": 0},
       {"nom": "Gestion des réseaux sociaux", "cat": "Réseaux sociaux", "q": 3, "u": "mois", "p": 1500, "dicte": 1200},
       {"nom": "Rédaction d'un article", "cat": "Contenus", "q": 2, "u": "pce", "p": 350, "nature": "option"}
     ]

@@ -71,7 +71,7 @@ final class PresentationTest extends TestCase
         self::assertSame(3, substr_count($page, 'href="/">Mes offres</a>'), 'En haut, dans le pied de page et dans la barre du pouce.');
         self::assertStringNotContainsString('href="/connexion"', $page);
         self::assertStringNotContainsString('Dicter ma première offre', $page, 'Il a déjà un compte.');
-        self::assertStringNotContainsString('Gratuit · Sans compte', $page, 'Il a déjà un compte : les notes des boutons d\'essai ont quitté la page.');
+        self::assertStringNotContainsString('gratuit · Sans compte', $page, 'Il a déjà un compte : les notes des boutons d\'essai ont quitté la page.');
         self::assertStringNotContainsString('class="mic-tete"', $page, 'Le micro de la bande ouvre l\'essai : pas pour lui.');
         self::assertSame(5, substr_count($page, '<span class="libelle-essai">Ouvrir Dicta</span>'), 'Un bouton par bloc qui en porte (accueil en blocs, 2026-12-08).');
     }
