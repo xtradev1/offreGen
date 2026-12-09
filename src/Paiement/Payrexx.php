@@ -47,6 +47,9 @@ final class Payrexx
             'currency' => 'CHF',
             'purpose' => $libelle,
             'referenceId' => $reference,
+            // La page et le courriel de confirmation suivent la langue de la page : sans ce champ, le premier courriel
+            // reçu à l'essai du 9 décembre était en anglais (transaction « lang: en »).
+            'language' => 'fr',
             'successRedirectUrl' => $retour . (str_contains($retour, '?') ? '&' : '?') . 'payrexx=paye',
             'failedRedirectUrl' => $retour . (str_contains($retour, '?') ? '&' : '?') . 'payrexx=echec',
             'cancelRedirectUrl' => $retour . (str_contains($retour, '?') ? '&' : '?') . 'payrexx=abandon',
@@ -119,7 +122,10 @@ final class Payrexx
             'max_duration' => 30,
         ];
         if ($champs !== []) {
-            $options['body'] = $champs;
+            // Les espaces partent en %20 : Payrexx ne décode pas le « + », et le client lisait « Dicta+Solo,+au+mois » sur
+            // sa page de paiement et dans son courriel (essai du 9 décembre). Un tableau laissé au client HTTP part en « + ».
+            $options['headers']['Content-Type'] = 'application/x-www-form-urlencoded';
+            $options['body'] = http_build_query($champs, '', '&', \PHP_QUERY_RFC3986);
         }
         try {
             $reponse = $this->http->request($verbe, $this->url . $objet . '/' . ($id !== null ? $id . '/' : ''), $options);
