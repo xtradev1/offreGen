@@ -1724,3 +1724,23 @@ Demande de Xavier : « tu vas la préparer pour la mettre sur le test en réint�
 - Tests : `PageVenteTest` et `PresentationTest` décrivent la nouvelle page (71 tests de la page verts sur `offregen_vente_test`). Contrôle cliqué local (`tour_app.js`, 390 et 1360 px) : tout juste, la dictée s'ouvre par le bouton.
 - Piège : `generer_blocs.py` (les maquettes) lit le gabarit et les scripts de la copie de travail ; depuis cette intégration il ne tourne plus ici. Pour régénérer une maquette : une copie à `dd172f7`.
 - Restent ouverts : les sept défauts relevés par les auditeurs J, K, L ; les points « Vous dictez votre visite. », « Jeudi suivant », l'écriture des montants ; la vidéo, la photo et les avis de Xavier.
+
+### 08.12 au soir : retours d'audit sur la page du test
+
+Xavier colle quatre remarques d'un audit de la page du test. Codé, commité, pas encore déployé (un accord par déploiement) :
+- Fenêtre de l'essai : « J'ai fini » caché tant que l'enregistrement ne tourne pas (`.essai .rec:not(.on) .rec-fin`, dans `sources/blocs-12.css`). Le message de refus du micro existait déjà (« Dicta n'a pas accès au micro. […] touchez « Recommencer ». »), vu à l'écran avec un micro refusé.
+- Balises de partage `og:` et `twitter:card` dans l'en-tête ; image : l'icône de 512 px, en attendant une image de 1200 sur 630.
+- « Cinq des 12 modèles personnalisables inclus » (douze modèles existent dans Dicta).
+- Noindex : voulu sur le test, levé en production par `INDEXABLE=1`.
+
+Laissés à Xavier, parce qu'ils touchent une décision prise :
+- Écran « Touchez pour commencer » : contredit sa demande des 03 et 04.12 (« quand on clique sur le micro, […] parler, puis tester le produit directement »).
+- Description de l'accueil : celle de la page vient de `PresentationControleur::DESCRIPTION` ; sa réponse G2 B du 03.12 (note de référencement) en donne une autre, tournée elle aussi vers les artisans. L'audit demande une phrase pour toute la cible.
+- L'essai gratuit dit de plusieurs façons (bandeau, notes des boutons, tarifs, barre du téléphone).
+
+### 08.12 au soir : « Commencer l'enregistrement » (D-0104)
+
+Xavier : « il faudrait que lorsque l'on ouvre il y ait un bouton commencer l'enregistrement ». Remplace, pour la fenêtre de l'essai, la dictée qui démarrait seule (03 et 04.12).
+- `public/js/essai.js` (écrit à la main) : `pret()` met l'écran de la dictée à l'arrêt ; le micro n'est demandé qu'au toucher de `#rec-go`. « Recommencer » est caché tant que rien n'a commencé ; « J'ai fini » tant que l'enregistrement ne tourne pas.
+- Gabarit (par `integrer_blocs.py`) : `#rec-go`, écran ouvert en `.rec.pret`, état « Prêt ». Feuille : `sources/blocs-12.css`.
+- Contrôle cliqué local (`tour_micro.js`) : aucune demande de micro avant le toucher ; refus, accord, fermeture puis réouverture justes ; bouton sur une ligne de 320 à 390 px.

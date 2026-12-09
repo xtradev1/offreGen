@@ -125,10 +125,23 @@ def gabarit():
                      """  <link rel="stylesheet" href="{{ fichier('/css/vente.css') }}">\n  <link rel="stylesheet" href="{{ fichier('/css/blocs.css') }}">""", "feuilles")
     # site.js suppose la démonstration animée, la feuille des modèles et la carte : aucun des trois n'est dans cette page.
     tete = remplacer(tete, """  <script src="{{ fichier('/js/site.js') }}"></script>\n""", "", "script du site")
+    # Balises de partage (retour d'audit, 2026-12-08) : un lien collé dans WhatsApp montre un titre, une phrase, une image.
+    partage = "".join('\n  <meta property="og:%s" content="%s">' % p for p in (
+        ("type", "website"), ("site_name", "Dicta"), ("locale", "fr_CH"), ("title", "{{ titre }}"),
+        ("description", "{{ description }}"), ("url", "{{ canonique }}"), ("image", "{{ image_partage }}")))
+    tete = remplacer(tete, '  <meta name="description" content="{{ description }}">',
+                     '  <meta name="description" content="{{ description }}">' + partage + '\n  <meta name="twitter:card" content="summary">', "balises de partage")
     tete = remplacer(tete, "docs/plans/2026-11-27_site-vente/_controle/integrer.py depuis les sources de la maquette",
                      "docs/plans/2026-11-27_site-vente/_controle/integrer_blocs.py depuis sources/blocs-12.html", "mention du générateur")
     queue = remplacer(queue, """<script src="{{ fichier('/js/metier.js') }}"></script>\n""",
                       """<script src="{{ fichier('/js/metier.js') }}"></script>\n<script src="{{ fichier('/js/blocs.js') }}"></script>\n""", "script des blocs")
+    # Fenêtre de l'essai : l'écran de la dictée s'ouvre à l'arrêt, sur le bouton qui lance l'enregistrement (D-0104).
+    queue = remplacer(queue, '<div class="rec on" id="rec">', '<div class="rec pret" id="rec">', "dictée à l'arrêt")
+    queue = remplacer(queue, '<p class="rec-etat"><i></i><span id="rec-etat">Enregistrement</span></p>',
+                      '<p class="rec-etat"><i></i><span id="rec-etat">Prêt</span></p>', "état de la dictée")
+    queue = remplacer(queue, '<button type="button" class="rec-fin" id="rec-fin">',
+                      '<button type="button" class="rec-go" id="rec-go"><span class="mic" aria-hidden="true">' + mic + '</span>Commencer l\'enregistrement</button>\n'
+                      '<button type="button" class="rec-fin" id="rec-fin">', "bouton de départ")
     page = tete + corps + queue
     if page.count(V) != page.count(FV):
         sys.exit("verbatim déséquilibré")

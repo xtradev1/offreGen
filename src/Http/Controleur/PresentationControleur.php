@@ -103,6 +103,8 @@ final class PresentationControleur
             // « /decouvrir » rend la même page que « / » : son adresse canonique est l'accueil.
             'indexable' => ReferencementControleur::ouvert($this->c) && ($m === null || !in_array($m['cle'], self::HORS_INDEX, true)),
             'canonique' => ReferencementControleur::adresse($this->c, $m === null ? '/' : '/metiers/' . $adresse),
+            // L'image d'un lien partagé : l'icône, en attendant une image de 1200 sur 630 pixels.
+            'image_partage' => ReferencementControleur::adresse($this->c, '/img/dicta-icone-512.png'),
         ]));
     }
 }

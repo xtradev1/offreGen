@@ -150,10 +150,22 @@
     $('rec-etat').textContent = titre;
     dire('rec-refus', texte);
   }
-  function demander() {
+  // L'écran de la dictée attend le toucher de « Commencer l'enregistrement » (Xavier, 2026-12-08, D-0104) : le
+  // navigateur ne pose sa question sur le micro qu'à ce moment.
+  function pret() {
     liberer();
     e.echec = '';
     $('rec').classList.remove('on');
+    $('rec').classList.add('pret');
+    $('rec-etat').textContent = 'Prêt';
+    $('rec-temps').textContent = '0:00';
+    $('rec-jauge').style.width = '0';
+    dire('rec-refus', '');
+  }
+  function demander() {
+    liberer();
+    e.echec = '';
+    $('rec').classList.remove('on', 'pret');
     $('rec-etat').textContent = 'Autorisez le micro';
     $('rec-temps').textContent = '0:00';
     $('rec-jauge').style.width = '0';
@@ -558,7 +570,7 @@
       }
     }
     if (fen.open) { corps.focus({ preventScroll: true }); }
-    if (s === 'dicter') { demander(); }
+    if (s === 'dicter') { pret(); }
     if (s === 'limite') { limite(); }
     if (s === 'pdf') {
       synchroniser().then(function (fait) {
@@ -659,6 +671,7 @@
   fen.addEventListener('close', quitter);
   $('rec-fin').addEventListener('click', finir);
   $('rec-encore').addEventListener('click', demander);
+  $('rec-go').addEventListener('click', demander);
   // « Passer la dictée et créer mon compte » (Xavier, 2026-12-05) : l'enregistrement s'arrête sans que rien parte (liberer
   // retire l'envoi de l'arrêt), puis la page du compte gratuit s'ouvre.
   $('rec-passer').addEventListener('click', function (ev) {

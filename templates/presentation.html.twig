@@ -7,6 +7,14 @@
   {% if indexable %}<link rel="canonical" href="{{ canonique }}">{% else %}<meta name="robots" content="noindex">{% endif %}
   <title>{{ titre }}</title>
   <meta name="description" content="{{ description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Dicta">
+  <meta property="og:locale" content="fr_CH">
+  <meta property="og:title" content="{{ titre }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ canonique }}">
+  <meta property="og:image" content="{{ image_partage }}">
+  <meta name="twitter:card" content="summary">
   <meta name="csrf" content="{{ csrf() }}">
   <meta name="theme-color" content="#23272D">
   <link rel="icon" type="image/svg+xml" href="{{ fichier('/img/dicta-icone.svg') }}">
@@ -121,7 +129,7 @@
 <figure><button type="button" class="bl-feuille"><img src="/img/presentation/lateral.jpg" alt="Offre au modèle Latéral" width="560" height="792" loading="lazy"><i class="bl-teinte"></i></button><figcaption>Latéral</figcaption></figure>
 </div>
 <div class="bl-couleurs" role="group" aria-label="Votre couleur"><span>Votre couleur&nbsp;:</span><button type="button" data-t="" aria-pressed="true" aria-label="Couleurs d'origine" class="bl-c0"></button><button type="button" data-t="#2B5F9E" aria-pressed="false" aria-label="Bleu" class="bl-c1"></button><button type="button" data-t="#A63A3A" aria-pressed="false" aria-label="Rouge" class="bl-c2"></button><button type="button" data-t="#8A5A2B" aria-pressed="false" aria-label="Brun" class="bl-c3"></button><button type="button" data-t="#C4552D" aria-pressed="false" aria-label="Terracotta" class="bl-c4"></button></div>
-<p class="bl-douze">12 modèles personnalisables inclus</p>
+<p class="bl-douze">Cinq des 12&nbsp;modèles personnalisables inclus</p>
 <dialog class="bl-loupe" aria-label="Le modèle en grand"><button type="button" class="bl-loupe-x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="bl-feuille"><img alt="" width="560" height="792"><i class="bl-teinte"></i></span><p></p></dialog>
 </div></div></section>
 
@@ -198,10 +206,11 @@
 <div class="essai-corps" tabindex="-1">
 
 <div class="ecr" data-s="dicter">
-<div class="rec on" id="rec">
-<div class="rec-haut"><p class="rec-etat"><i></i><span id="rec-etat">Enregistrement</span></p><h3>Dictez votre offre.</h3><p class="rec-quoi">Par exemple : « Madame Lachat, à Delémont. Salon, trois murs de dix mètres carrés, peinture deux couches. »</p></div>
+<div class="rec pret" id="rec">
+<div class="rec-haut"><p class="rec-etat"><i></i><span id="rec-etat">Prêt</span></p><h3>Dictez votre offre.</h3><p class="rec-quoi">Par exemple : « Madame Lachat, à Delémont. Salon, trois murs de dix mètres carrés, peinture deux couches. »</p></div>
 <div class="rec-milieu"><p class="rec-temps" id="rec-temps">0:00</p><div class="rec-onde" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <div class="rec-bas"><div class="rec-limite"><div class="rec-jauge"><i id="rec-jauge"></i><span class="repere" aria-hidden="true"></span></div><div class="rec-bornes"><span>0:00</span><span class="mi">30&nbsp;secondes suffisent</span><span>1:00</span></div></div>
+<button type="button" class="rec-go" id="rec-go"><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>Commencer l'enregistrement</button>
 <button type="button" class="rec-fin" id="rec-fin"><span class="carre" aria-hidden="true"></span>J'ai fini</button>
 <button type="button" class="rec-encore" id="rec-encore">Recommencer</button><p class="reponse" id="rec-refus" role="alert" hidden></p><a class="rec-passer" id="rec-passer" href="/compte-gratuit">Passer la dictée et créer mon compte</a>
 </div>
