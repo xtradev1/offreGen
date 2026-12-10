@@ -116,7 +116,7 @@ body.rf .doc-cadre:empty::before { content: "Le PDF se prépare…"; color: var(
 
 /* ---------- Barre du bas au téléphone ---------- */
 body.rf .barre-bas form { display: contents; }
-body.rf .barre-bas .t-tot b.provisoire { opacity: .7; }
+body.rf .barre-bas .t-tot b.provisoire { opacity: 1; }
 body.rf .barre-bas .ic-seul { padding: 0 14px; }
 
 /* ---------- Téléphone ---------- */
@@ -518,7 +518,8 @@ body.rf .cases-r .case-r.sortir b { flex: none; }
 /* Le crayon du titre de l'offre, un peu plus visible (testeurs à vue : « un petit crayon sans libellé »). */
 body.rf .page-head .titre-lien .crayon { width: .7em; height: .7em; opacity: .85; }
 /* Le récapitulatif estimé pendant la frappe : estompé jusqu'à la réponse du serveur, qui remplace la carte. */
-body.rf #totaux.provisoire .num { opacity: .6; }
+/* D-0241 : plus de gris pendant l'enregistrement, les montants restent noirs et se mettent à jour. */
+body.rf #totaux.provisoire .num, body.rf #totaux .provisoire { opacity: 1; }
 
 /* ===== Audit UI du 2026-12-10 (agent Fable, AUDIT-ui.md) : défauts nets ===== */
 /* T1 : à 360 px, le total de la barre du bas de l'offre était coupé par le bouton œil (18 px de chevauchement). */
@@ -625,3 +626,70 @@ body.rf .facturer-p .etape-f .champ > .champ { margin-top: 12px; margin-bottom: 
 /* PC : le cadre de la liste rognait le menu de sa dernière ligne, « Supprimer » y restait invisible (campagne du banc,
    2026-12-10). Tant qu'un menu est ouvert, le cadre laisse dépasser. */
 @media (min-width: 1024px) { body.rf section.carte.liste:has(.lg-act[open]) { overflow: visible; } }
+
+/* Accueil : les offres rangées, trois pastilles sur une ligne sous les tuiles (campagne du 10.12, D-0237 et D-0242). */
+body.rf .rangees { display: flex; gap: 6px; margin: 12px 0 0; font-size: 13.5px; }
+body.rf .rangees:not(:has(a)) { display: none; }
+body.rf .rangees a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: inherit; text-decoration: none; white-space: nowrap; }
+body.rf .rangees a b { font-weight: 700; }
+body.rf .rangees a[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+@media (min-width: 1024px) { body.rf .rangees a { flex: none; padding: 0 16px; font-size: 14px; } }
+
+/* Factures : « Quelle offre facturer ? » (D-0238), la liste des offres en liens. */
+.choisir-offre a.pick { text-decoration: none; padding: 10px 2px; min-height: 56px; }
+.choisir-offre a.pick .pn { font-size: 15.5px; font-weight: 600; }
+.choisir-offre a.pick small { font-size: 13.5px; font-weight: 400; margin-top: 2px; }
+
+/* Facturer (campagne du 10.12, D-0248). Une part plus grande que le reste : barrée. « Autre » : un seul champ, le nombre
+   puis son unité, aux mêmes bords et à la même hauteur que les champs voisins. */
+body.rf .part.trop span { opacity: .38; text-decoration: line-through; }
+body.rf .part.trop input { cursor: default; }
+body.rf .deja-facture { margin: 10px 0 0; }
+body.rf .part-autre { height: 44px; }
+body.rf .part-autre input, body.rf .part-autre select { height: 100%; min-height: 0; }
+body.rf .part-autre input { border: 0; box-shadow: none; background: transparent; }
+/* Au téléphone, la feuille « Facturer » gardait la marge de la page puis ajoutait un cadre : le contenu commençait à 51 px
+   du bord, le titre de la feuille à 16. Plus de cadre dans la feuille : tout part du bord du titre, un trait entre les
+   deux parties. */
+@media (max-width: 1023px) {
+  body.rf .feuille .sh-corps:has(.facturer-p) { padding-left: 0; padding-right: 0; }
+  body.rf .feuille .facturer-p { padding-left: 0; padding-right: 0; }
+  body.rf .feuille .facturer-p .etape-f { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0; margin: 0; }
+  body.rf .feuille .facturer-p .etape-f + .etape-f { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 10px; }
+}
+
+/* Campagne du 10.12 : le bouton du rabais prend toute la largeur du cadre rouge (D-0238) ; l'étoile d'un champ
+   obligatoire (D-0239). */
+body.rf .rabais-propose .btn { display: flex; width: 100%; margin-top: 10px; }
+body.rf label .obligatoire { color: var(--bad); font-weight: 700; }
+body.rf .supprimer-fiche { margin: 14px 0 0; }
+
+/* Campagne du 10.12. Le bandeau d'une offre envoyée : sa phrase, et « Pas encore partie ? » à droite (D-0241). La réponse
+   du client sur l'onglet « Offre » au téléphone (D-0237). La facture envoyée (D-0238). */
+body.rf div.avis-envoyee { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+body.rf div.avis-envoyee form { margin: 0; }
+body.rf div.avis-envoyee span { flex: 1 1 auto; min-width: 0; }
+@media (min-width: 700px) { body.rf div.avis-envoyee { flex-wrap: nowrap; } }
+body.rf div.avis-envoyee button.lien { font: inherit; font-weight: 600; color: inherit; white-space: nowrap; min-height: 32px; }
+body.rf .reponse-offre { margin-top: 12px; }
+.paiement-facture .etat-envoyee { font-size: 13.5px; color: var(--muted); }
+
+/* « Importer un fichier » : deux choix, les titres seuls (campagne du 10.12, D-0236). */
+body.rf .feuille-fond.choisir .sh-corps { display: grid; gap: 12px; padding-bottom: 8px; }
+body.rf .choix-ligne { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+body.rf .choix-ligne .i { width: 24px; height: 24px; flex: none; }
+body.rf .choix-ligne b { font-size: 17px; font-weight: 700; }
+body.rf .choix-ligne:hover { background: var(--chip); }
+body.rf .choix-ligne:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Fenêtre d'ajout (campagne du 10.12, D-0236) : l'ajout se confirme en vert ; « Elle remplace » attend un choix, les
+   produits restent éteints jusque-là. */
+body.rf .ajoutee { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--ok-soft); color: var(--ok); font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+body.rf .ajoutee .i { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+body.rf select.a-choisir { outline: 2px solid var(--marque); outline-offset: 1px; }
+body.rf .pick:disabled { opacity: .45; cursor: default; }
+
+/* Ajout sur PC : ce que sera la ligne (campagne du 10.12, D-0245), un petit choix à droite du champ. */
+body.rf .ajout-pc .ajout-pc-nature { flex: none; height: 36px; padding: 0 30px 0 12px; border: 1px solid var(--line-fort); border-radius: 10px; background-color: var(--surface); font: inherit; font-size: 14px; font-weight: 600; font-style: normal; color: var(--ink); cursor: pointer; }
+body.rf .feuille-fond.choisir .choix-ligne:not(:has(.i)) { min-height: 52px; }
+body.rf .feuille-fond.choisir .choix-ligne:not(:has(.i)) b { font-size: 15.5px; font-weight: 600; }

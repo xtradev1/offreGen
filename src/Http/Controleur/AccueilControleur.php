@@ -35,7 +35,7 @@ final class AccueilControleur
     public const TRIS = ['recent' => 'Récentes', 'client' => 'Client', 'montant' => 'Montant', 'relire' => 'À relire d\'abord'];
 
     /** Le filtre de la liste (SPEC, point 3) : clé de l'adresse (?filtre=) et libellé. « toutes » est le défaut. */
-    public const FILTRES = ['toutes' => 'Toutes', 'afaire' => 'À faire', 'a_envoyer' => 'À envoyer', 'a_relancer' => 'À relancer', 'attente' => 'En attente', 'acceptees' => 'Acceptées', 'refusees' => 'Refusées'];
+    public const FILTRES = ['toutes' => 'Toutes', 'afaire' => 'À faire', 'a_envoyer' => 'À envoyer', 'a_relancer' => 'À relancer', 'attente' => 'En attente', 'acceptees' => 'Acceptées', 'refusees' => 'Refusées', 'sans_reponse' => 'Sans réponse'];
 
     /** Les tuiles de l'accueil (refonte 2026-12, D-0090) : chacune filtre la liste ; « À faire » reste pour les liens des courriels. */
     public const TUILES = ['a_envoyer', 'a_relancer', 'attente', 'acceptees'];
@@ -46,14 +46,15 @@ final class AccueilControleur
     /**
      * Les groupes de la liste, dans l'ordre de la page : titre et ligne d'explication. Refonte 2026-12 (D-0160) : ceux du
      * prototype, un par état ; remplacent les blocs « Nouvelles » et « Les autres » (L1 et L2 du 2026-12-01). Les refusées
-     * ne paraissent qu'avec leur filtre (« Voir les offres refusées »).
+     * et les « sans réponse » ne paraissent qu'avec leur filtre (pastilles sous les tuiles, D-0237) ou dans une recherche.
      */
     public const BLOCS = [
-        'a_envoyer' => ['À envoyer', 'Dictées, pas encore envoyées'],
+        'a_envoyer' => ['À envoyer', 'Offres, pas encore envoyées'],
         'a_relancer' => ['À relancer', 'Sans réponse depuis plus d\'une semaine'],
         'attente' => ['En attente', 'Envoyées récemment'],
         'acceptees' => ['Acceptées', null],
         'refusees' => ['Refusées', null],
+        'sans_reponse' => ['Sans réponse', null],
     ];
 
     /** « Trois au plus » (L2) : la quatrième nouvelle va dans son bloc d'après. */
@@ -135,6 +136,13 @@ final class AccueilControleur
             $elements = [...$titres, ...$cartes];
         }
 
+        // La recherche couvre toutes les offres (campagne du 10.12, D-0236) : celles que la vue ne montre pas (refusées,
+        // sans réponse, archives) sont dans la page, cachées, et ne paraissent que pour un texte tapé.
+        $rangees = [];
+        if ($filtre === 'toutes') {
+            $rangees = array_values(array_filter($offres, static fn (array $o): bool => !self::garde($etats[$o['id']], 'toutes')));
+        }
+
         $enCours = $this->c->enregistrements($portee)->enCours();
         return new Response($this->c->twig()->render('accueil.html.twig', [
             'entreprise' => $artisan['entreprise'] ?? '',
@@ -156,7 +164,8 @@ final class AccueilControleur
             'totaux' => $totaux,
             'a_relire' => $aRelire,
             // La recherche à la frappe (analyse des parcours, 2026-11-26) : chaque offre porte son texte normalisé.
-            'textes' => self::textes($offres),
+            'textes' => self::textes([...$offres, ...$archives]),
+            'rangees' => $rangees,
             'tri' => $tri,
             'tris' => self::TRIS,
             'du_mois' => $depot->creeesDepuis($this->debutDuMois()),
@@ -165,6 +174,7 @@ final class AccueilControleur
             'facturees' => $facturees,
             'afaire' => array_slice($afaire, 0, 8),
             'refusees' => count(array_filter($offres, static fn (array $o): bool => self::garde($etats[$o['id']], 'refusees'))),
+            'sans_reponse' => count(array_filter($offres, static fn (array $o): bool => self::garde($etats[$o['id']], 'sans_reponse'))),
         ]));
     }
 
@@ -202,7 +212,8 @@ final class AccueilControleur
                 $e->cle === 'a_relancer' => 'a_relancer',
                 $e->enAttente() => 'attente',
                 $e->cle === 'acceptee' => 'acceptees',
-                default => 'refusees',
+                $e->cle === 'refusee' => 'refusees',
+                default => 'sans_reponse',
             };
             $blocs[$bloc][] = $o;
         }
@@ -251,7 +262,8 @@ final class AccueilControleur
             // (tuiles comptées en double, testeurs du 09 et du 10.12).
             'attente' => $e->enAttente() && $e->cle !== 'a_relancer',
             'acceptees' => $e->cle === 'acceptee',
-            'refusees' => $e->close() && $e->cle !== 'acceptee',
+            'refusees' => $e->cle === 'refusee',
+            'sans_reponse' => $e->cle === 'classee',
             // Sans filtre, les refusées et les classées restent cachées (prototype de la refonte, D-0160).
             default => !($e->close() && $e->cle !== 'acceptee'),
         };

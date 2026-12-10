@@ -294,6 +294,27 @@ final class EcransTest extends TestCase
         self::assertStringContainsString('<h3>Location</h3>', $this->page($this->offre));
     }
 
+    /**
+     * Campagne du 10.12 (D-0238) : une remise tapée en prix négatif est refusée, et la fenêtre propose le rabais du même
+     * montant, avec le nom tapé ; la fenêtre du rabais s'ouvre préremplie.
+     */
+    public function testUnPrixNegatifProposeLeRabais(): void
+    {
+        $this->page("{$this->offre}/ajouter");
+        $r = $this->a->post("{$this->offre}/lignes", ['designation' => 'Remise fidélité', 'quantite' => '1', 'unite' => 'forfait', 'prix' => '-50', 'reste' => '1']);
+        self::assertSame(422, $r->getStatusCode());
+        $page = (string) $r->getContent();
+        self::assertMatchesRegularExpression('#<div class="alerte bad rabais-propose" role="alert">Un prix ne peut pas être négatif\.<a class="btn" href="' . $this->offre . '/rabais\?valeur=50(\.00)?&amp;libelle=Remise%20fid%C3%A9lit%C3%A9" data-en-feuille>Ajouter un rabais de CHF\x{00A0}50\.00</a></div>#u', $page);
+        self::assertStringNotContainsString('corrigez les champs signalés', $page);
+        self::assertSame(0, BaseDeTest::compter('ligne', "designation = 'Remise fidélité'"));
+        $rabais = $this->page("{$this->offre}/rabais?valeur=50&libelle=Remise%20fid%C3%A9lit%C3%A9");
+        self::assertMatchesRegularExpression('#name="valeur" value="50(\.00)?"#', $rabais);
+        self::assertStringContainsString('value="Remise fidélité"', $rabais);
+        // Un prix illisible garde le message d'avant.
+        $r = $this->a->post("{$this->offre}/lignes", ['designation' => 'Remise', 'quantite' => '1', 'unite' => 'forfait', 'prix' => 'abc', 'reste' => '1']);
+        self::assertStringContainsString('corrigez les champs signalés', (string) $r->getContent());
+    }
+
     public function testLigneLibreSansPrixResteHorsCatalogue(): void
     {
         $this->page("{$this->offre}/ajouter");
@@ -538,7 +559,9 @@ final class EcransTest extends TestCase
     /** Les titres de la section « Offres », dans l'ordre de la page (archives exclues). */
     private function ordre(string $page): string
     {
-        $offres = explode('data-archives', $page)[0];
+        // Les offres que la liste montre : celles gardées pour la seule recherche (rangées, archives) viennent après le
+        // groupe « rangees » et ne comptent pas (campagne du 10.12).
+        $offres = explode('data-groupe="rangees"', explode('data-archives', $page)[0])[0];
         preg_match_all('#<a class="o-t" href="/offres/\d+">([^<]+)</a>#', $offres, $m);
         return implode(', ', $m[1]);
     }
@@ -563,9 +586,38 @@ final class EcransTest extends TestCase
         $accueil = $this->page('/');
         self::assertMatchesRegularExpression('#<details class="lg-act"><summary class="suppr menu-b" aria-label="Plus de gestes : [^"]+"><svg[^>]*>(<circle[^>]*/>){3}</svg></summary><div class="lg-menu" role="menu">#', $accueil);
         self::assertStringNotContainsString('menu-mot', $accueil);
-        self::assertMatchesRegularExpression('#<form method="post" action="/offres/\d+/supprimer"><input type="hidden" name="_csrf" value="[^"]+"><button class="danger" type="submit" role="menuitem">Supprimer</button></form>#', $accueil);
+        // Campagne du 10.12 (D-0237) : « Supprimer » demande confirmation dans une fenêtre de Dicta ; « Archiver » reste immédiat.
+        self::assertMatchesRegularExpression('#<form method="post" action="/offres/\d+/supprimer" data-confirmer="Supprimer «&nbsp;[^"]+&nbsp;»&nbsp;\?" data-confirmer-oui="Supprimer" data-confirmer-non="Garder l.offre" data-confirmer-danger><input type="hidden" name="_csrf" value="[^"]+"><button class="danger" type="submit" role="menuitem">Supprimer</button></form>#', $accueil);
+        self::assertMatchesRegularExpression('#<form method="post" action="/offres/\d+/archiver"><input type="hidden" name="_csrf" value="[^"]+"><button type="submit" role="menuitem">Archiver</button></form>#', $accueil);
         // D-0229 (5) : la question d'une suppression porte les libellés de ses deux boutons (fenêtre de Dicta, fluide.js).
         self::assertMatchesRegularExpression('#data-confirmer="Supprimer la fiche de [^"]+" data-confirmer-oui="Supprimer" data-confirmer-non="Garder la fiche" data-confirmer-danger#', $this->page('/clients'));
+    }
+
+    /**
+     * Campagne du 10.12 (D-0237) : « Restaurer » depuis les archives dit où l'offre est revenue, avec « Voir » ; une offre
+     * refusée revient sous « Refusées », hors de la liste qu'on a sous les yeux.
+     */
+    public function testRestaurerDitOuLOffreEstRevenue(): void
+    {
+        [$facade] = $this->deuxOffresDePlus();
+        $this->page('/');
+        $this->a->post("/offres/$facade/archiver", []);
+        $this->page('/');
+        self::assertSame(303, $this->a->post("/offres/$facade/restaurer", ['depuis' => 'archives'])->getStatusCode());
+        $page = $this->page('/');
+        self::assertMatchesRegularExpression('#<div class="snack" role="status"><span>«\x{00A0}Façade[^<]*\x{00A0}» restaurée\.</span><a href="/\#o' . $facade . '">Voir</a></div>#u', $page);
+
+        BaseDeTest::pdo()->exec("UPDATE offre SET envoyee_le = '2026-11-02 09:00:00', refusee_le = '2026-11-05 09:00:00' WHERE id = $facade");
+        $this->a->post("/offres/$facade/archiver", []);
+        $this->page('/');
+        $this->a->post("/offres/$facade/restaurer", ['depuis' => 'archives']);
+        $page = $this->page('/');
+        self::assertMatchesRegularExpression('#restaurée\x{00A0}: elle est sous «\x{00A0}Refusées\x{00A0}»\.</span><a href="/\?filtre=refusees\#o' . $facade . '">Voir</a>#u', $page);
+        // « Annuler » d'une suppression passe par la même adresse, sans ce message.
+        $this->a->post("/offres/$facade/archiver", []);
+        $this->page('/');
+        $this->a->post("/offres/$facade/restaurer", []);
+        self::assertStringNotContainsString('restaurée', $this->page('/'));
     }
 
     public function testArchiverEtSupprimerGardentLeCompteDuMois(): void

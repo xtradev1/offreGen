@@ -69,7 +69,7 @@ final class EnvoyerFacturerTest extends TestCase
         $offre = $this->page($this->offre);
         // Refonte 2026-12 (D-0160) : la pastille dit « Envoyée », la date passe dans l'avis sous le titre.
         self::assertMatchesRegularExpression('#<span id="etat-offre" class="etat attente">Envoyée</span>#', $offre);
-        self::assertMatchesRegularExpression('#<p class="avis-envoyee">Envoyée le \d{2}\.\d{2}\.\d{4}&nbsp;: une modification crée une nouvelle version\.</p>#', $offre);
+        self::assertMatchesRegularExpression('#<div class="avis-envoyee"><span>Notée envoyée le \d{2}\.\d{2}\.\d{4}&nbsp;: une modification crée une nouvelle version\.</span><form method="post" action="/offres/\d+/annuler/envoi">#', $offre);
         // Refonte 2026-12 (D-0160) : l'offre envoyée propose « Relancer » ; « Facturer » n'est plus sur l'écran de l'offre avant son
         // acceptation (il reste sur l'aperçu, qui ouvre d'abord « Cette offre n'est pas encore acceptée », W6).
         self::assertMatchesRegularExpression("#<a class=\"btn primary garder \" href=\"{$this->offre}/relancer\" data-en-feuille>.*?Relancer</a>#s", $offre);
@@ -249,6 +249,112 @@ final class EnvoyerFacturerTest extends TestCase
         self::assertSame("/factures/$refait", $r->headers->get('Location'));
         self::assertSame(1, BaseDeTest::compter('facture', "id = $refait AND statut = 'brouillon'"));
         self::assertStringContainsString('finale', $this->page("/factures/$refait"));
+    }
+
+    /**
+     * Campagne du 10.12, C10 (D-0238) : une avance annulée puis refaite sous un autre libellé. La finale déduit sous le
+     * libellé de l'avance réellement émise ; avant, elle gardait celui de l'avance annulée (« 30 % » pour 40 %).
+     */
+    public function testLaFinaleDeduitSousLeLibelleDeLAvanceRefaite(): void
+    {
+        $this->facturer([]);
+        $acompte = (int) BaseDeTest::ligne("SELECT id FROM facture WHERE numero = '2026-050'")['id'];
+        $this->page("/factures/$acompte/annuler");
+        $this->a->post("/factures/$acompte/annuler", ['refaire' => '1']);
+        $refait = (int) BaseDeTest::ligne("SELECT id FROM facture WHERE genre = 'acompte' AND statut = 'brouillon'")['id'];
+        self::assertStringContainsString('30', (string) BaseDeTest::ligne("SELECT libelle FROM facture WHERE id = $refait")['libelle']);
+        BaseDeTest::pdo()->exec("UPDATE facture_ligne SET designation = 'Acompte 1 (40 %), selon offre', prix_centimes = 9250 WHERE facture_id = $refait");
+        $this->page("/factures/$refait");
+        $this->a->post("/factures/$refait/emettre", []);
+        self::assertSame(1, BaseDeTest::compter('facture', "id = $refait AND statut = 'emise'"));
+        self::assertSame('Acompte 1 (40 %), selon offre', BaseDeTest::ligne("SELECT libelle FROM facture WHERE id = $refait")['libelle']);
+
+        $this->facturer(['genre' => 'finale', 'numero' => '', 'suite' => 'corriger']);
+        $finale = (int) BaseDeTest::ligne("SELECT id FROM facture WHERE genre = 'finale'")['id'];
+        $page = $this->page("/factures/$finale/document");
+        self::assertStringContainsString('Acompte 1 (40 %), selon offre, facture', $page);
+        self::assertStringNotContainsString("(30\u{00A0}%)", $page);
+    }
+
+    /**
+     * Campagne du 10.12 (D-0248) : « Autre » prend une part en pour cent ou en francs ; l'écran dit ce qui est déjà
+     * facturé, et une part plus grande que le reste est barrée et ne se choisit pas.
+     */
+    public function testUneAvanceAutreEtLesPartsQuiDepassent(): void
+    {
+        $page = $this->page($this->offre . '/facturer');
+        self::assertStringContainsString('<span>Autre</span>', $page);
+        self::assertStringContainsString('<label for="montant">Votre part</label>', $page);
+        self::assertStringContainsString('<select name="montant_unite" aria-label="Unité de la part"><option value="pourcent" selected>%</option><option value="chf">CHF</option></select>', $page);
+        self::assertStringNotContainsString('Déjà facturé', $page);
+        self::assertStringNotContainsString('class="part trop"', $page);
+
+        // 30 % (le plan), puis « Autre » : 10 %.
+        $this->facturer([]);
+        [$code] = $this->facturer(['pourcent' => 'chf', 'montant' => '10', 'montant_unite' => 'pourcent', 'numero' => '2026-051']);
+        self::assertSame(303, $code);
+        $dix = BaseDeTest::ligne("SELECT acompte_pourcent, ttc FROM facture WHERE numero = '2026-051'");
+        self::assertSame(10, (int) $dix['acompte_pourcent']);
+        $trente = (int) BaseDeTest::ligne("SELECT ttc FROM facture WHERE numero = '2026-050'")['ttc'];
+        self::assertEqualsWithDelta($trente / 3, (int) $dix['ttc'], 5, 'Dix pour cent : le tiers de trente, à cinq centimes près.');
+        $page = $this->page($this->offre . '/facturer');
+        self::assertStringContainsString("Déjà facturé&nbsp;: 40&nbsp;%. Il reste <b>60&nbsp;%</b>.", $page);
+        self::assertStringNotContainsString('class="part trop"', $page);
+
+        // 50 % de plus : il reste 10 %, toutes les parts proposées dépassent ; « Autre » est coché d'office.
+        $this->facturer(['pourcent' => '50', 'numero' => '2026-052']);
+        $page = $this->page($this->offre . '/facturer');
+        self::assertStringContainsString("Déjà facturé&nbsp;: 90&nbsp;%. Il reste <b>10&nbsp;%</b>.", $page);
+        self::assertSame(substr_count($page, 'name="pourcent" value="') - 1, substr_count($page, '<label class="part trop"><input type="radio" name="pourcent" value="'));
+        self::assertMatchesRegularExpression('#<label class="part trop"><input type="radio" name="pourcent" value="\d+" disabled>#', $page);
+        self::assertStringContainsString('<input type="radio" name="pourcent" value="chf" checked>', $page);
+
+        // Une part tapée plus grande que le reste : refusée, rien n'est créé.
+        [$code, $page] = $this->facturer(['pourcent' => 'chf', 'montant' => '20', 'montant_unite' => 'pourcent', 'numero' => '2026-053']);
+        self::assertSame(422, $code);
+        self::assertStringContainsString('Plus que le reste à facturer', $page);
+        self::assertSame(0, BaseDeTest::compter('facture', "numero = '2026-053'"));
+        // En francs, comme avant.
+        [$code] = $this->facturer(['pourcent' => 'chf', 'montant' => '5', 'montant_unite' => 'chf', 'numero' => '2026-054']);
+        self::assertSame(303, $code);
+        self::assertSame(500, (int) BaseDeTest::ligne("SELECT ttc FROM facture WHERE numero = '2026-054'")['ttc']);
+    }
+
+    /**
+     * Campagne du 10.12 (D-0241, D-0237) : sur PC le PDF est seulement téléchargé, le message le dit ; le bandeau garde le
+     * retour en arrière ; au téléphone la réponse du client se note aussi sur l'onglet « Offre » ; une offre modifiée
+     * depuis l'envoi le dit.
+     */
+    public function testLOffreEnvoyeeDitSonEtat(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE offre SET acceptee_le = NULL WHERE id = {$this->jeu->offre['a']}");
+        $this->page($this->offre);
+        self::assertSame(303, $this->a->post($this->offre . '/envoyee', ['telecharge' => '1'])->getStatusCode());
+        $page = $this->page($this->offre);
+        self::assertStringContainsString("PDF téléchargé\u{00A0}: à vous de l&#039;envoyer. Offre notée envoyée, rappel dans 7 jours.", $page);
+        self::assertMatchesRegularExpression('#action="' . $this->offre . '/annuler/envoi"><input type="hidden" name="_csrf" value="[^"]+"><button class="lien" type="submit">Pas encore partie&nbsp;\?</button></form></div>#', $page);
+        self::assertMatchesRegularExpression('#<div class="reponse-offre mobile-seul"><div class="suivi-reponse">\s*<p>Votre client a répondu&nbsp;\?</p>\s*<form method="post" action="' . $this->offre . '/reponse">#', $page);
+        self::assertStringContainsString('<a class="btn refuser" href="' . $this->offre . '/refus" data-en-feuille>', $page);
+
+        BaseDeTest::pdo()->exec("UPDATE ligne SET prix_centimes = prix_centimes + 100 WHERE offre_id = {$this->jeu->offre['a']}");
+        $page = $this->page($this->offre);
+        self::assertMatchesRegularExpression('#<p class="avis-envoyee">Modifiée depuis l\'envoi du \d{2}\.\d{2}\.\d{4}&nbsp;: votre client a l\'ancienne version\.</p>#', $page);
+        self::assertStringNotContainsString('Pas encore partie', $page);
+
+        // Sans la marque du téléchargement (le partage du téléphone), le message d'avant.
+        BaseDeTest::pdo()->exec("UPDATE offre SET envoyee_le = NULL, envoyee_empreinte = NULL WHERE id = {$this->jeu->offre['a']}");
+        $this->page($this->offre);
+        $this->a->post($this->offre . '/envoyee', []);
+        self::assertStringContainsString('Envoi noté. Sans réponse, Dicta vous la rappelle dans 7 jours.', $this->page($this->offre));
+    }
+
+    /** Campagne du 10.12 (D-0238) : l'écran « Facturer » prévient quand le client n'a pas encore accepté l'offre. */
+    public function testFacturerUneOffrePasEncoreAccepteeLeDit(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE offre SET acceptee_le = NULL WHERE id = {$this->jeu->offre['a']}");
+        self::assertStringContainsString('<p class="alerte warn">Ce client n\'a pas encore accepté cette offre. La facturer la note acceptée.</p>', $this->page($this->offre . '/facturer'));
+        BaseDeTest::pdo()->exec("UPDATE offre SET acceptee_le = '2026-11-06 10:00:00' WHERE id = {$this->jeu->offre['a']}");
+        self::assertStringNotContainsString('pas encore accepté', $this->page($this->offre . '/facturer'));
     }
 
     /** E1 : si l'émission est empêchée (ligne sans prix), rien ne reste en base ; la feuille dit pourquoi. */

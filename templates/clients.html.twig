@@ -52,7 +52,7 @@
           <form id="fiche-client" class="f-form" method="post" action="/clients/{{ k.id }}" data-auto>
             <input type="hidden" name="_csrf" value="{{ csrf() }}">
             <p class="auto-etat" data-auto-etat aria-live="polite"></p>
-            <div class="champ"><label for="fiche-nom">Nom</label><input id="fiche-nom" name="nom" value="{{ champs.nom }}" maxlength="190" required autocomplete="off"{{ f.invalide(erreurs, 'nom') }}>{{ f.erreur(erreurs, 'nom') }}</div>
+            <div class="champ"><label for="fiche-nom">Nom <span class="obligatoire" aria-hidden="true">*</span></label><input id="fiche-nom" name="nom" value="{{ champs.nom }}" maxlength="190" aria-required="true" autocomplete="off"{{ f.invalide(erreurs, 'nom') }}>{{ f.erreur(erreurs, 'nom') }}</div>
             {# Identifiants préfixés : la fenêtre « Nouveau client » ouverte par-dessus a son formulaire #client et ses champs #nom,
                #adresse_rue… ; en double, son bouton « Ajouter » envoyait cette fiche-ci (campagne Haiku, 09.12). #}
             {% include '_adresse.html.twig' with {p: 'adresse_', ident: 'fiche-', manque: false, ancienne: champs.adresse_ancienne ?? '', ancienne_texte: null} %}
@@ -70,6 +70,9 @@
           <h3>Factures</h3>
           {% for fa in factures %}<a class="mini-l" href="/factures/{{ fa.id }}{{ fa.statut != 'brouillon' ? '/apercu' }}"><span><b>{{ fa.titre }}</b><small>N°&nbsp;{{ fa.numero ?? 'brouillon' }}{% if fa.echeance %}&nbsp;· échéance {{ fa.echeance|date('d.m.Y') }}{% endif %}</small></span>{% set pf = fa.statut == 'annulee' ? ['Annulée', 'annulee'] : (fa.statut == 'brouillon' ? ['Brouillon', 'prete'] : ((fa.payee_le ?? null) ? ['Payée', 'acceptee'] : (fa.echeance < 'now'|date('Y-m-d') ? ['En retard', 'refusee'] : (fa.envoyee_le ? ['Envoyée', 'attente'] : ['À envoyer', 'prete'])))) %}<span class="etat {{ pf[1] }}">{{ pf[0] }}</span><span class="num">{{ fa.ttc|montant }}</span></a>{% endfor %}
         </section>
+        {% endif %}
+        {% if offres is not empty %}
+          <p class="supprimer-fiche"><button class="btn fantome" type="button" data-expliquer="{{ k.nom }} a {{ offres|length }}&nbsp;offre{{ offres|length > 1 ? 's' }}" data-expliquer-detail="Sa fiche reste tant qu'elle{{ offres|length > 1 ? 's existent' : ' existe' }}." data-expliquer-non="Garder la fiche">Supprimer ce client</button></p>
         {% endif %}
         {% if offres is empty %}
           <form method="post" action="/clients/{{ k.id }}/supprimer" data-confirmer="Supprimer la fiche de {{ k.nom }} ?" data-confirmer-oui="Supprimer" data-confirmer-non="Garder la fiche" data-confirmer-danger><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn fantome" type="submit">Supprimer ce client</button></form>

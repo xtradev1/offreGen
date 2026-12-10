@@ -251,9 +251,12 @@ final class OffreControleur
         $this->c->versions($portee)->noterEnvoi($offre['id'], $maintenant);
         // « Pas envoyée » dans le message (W4) : l'envoi noté à tort se retire, l'offre retrouve son état d'avant. Une offre
         // acceptée qu'on renvoie le reste (DepotSuiviOffres::noterEnvoi) : aucun rappel à annoncer.
+        // Sur PC le PDF est seulement téléchargé (D-0202) : le message le dit, l'envoi reste à faire (D-0241).
+        $telecharge = $requete->request->getString('telecharge') === '1';
         $texte = match (true) {
             $offre['acceptee_le'] !== null => 'Renvoi noté, l\'offre reste acceptée.',
             $offre['envoyee_le'] !== null => 'Renvoi noté. Sans réponse, Dicta vous la rappelle dans ' . SuiviOffre::RELANCE_JOURS . ' jours.',
+            $telecharge => "PDF téléchargé\u{00A0}: à vous de l'envoyer. Offre notée envoyée, rappel dans " . SuiviOffre::RELANCE_JOURS . ' jours.',
             default => 'Envoi noté. Sans réponse, Dicta vous la rappelle dans ' . SuiviOffre::RELANCE_JOURS . ' jours.',
         };
         Flash::dire($requete, 'annuler', ['action' => '/offres/' . $offre['id'] . '/annuler/envoi', 'bouton' => "Annuler l'envoi", 'texte' => $texte]);

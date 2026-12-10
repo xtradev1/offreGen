@@ -52,7 +52,8 @@ final class VersionPcTest extends TestCase
         self::assertStringContainsString('<a class="pc-seul" href="/reglages"', $menu);
         self::assertMatchesRegularExpression('#<a class="mobile-seul" href="/plus"#', $menu);
         self::assertMatchesRegularExpression('#data-enregistrer.*<b class="pc-seul">Dicter une offre</b>#s', $menu);
-        self::assertMatchesRegularExpression('#<a class="pc-seul importer" href="/import" data-importer>#', $menu);
+        // Campagne du 10.12 (D-0236) : « Importer un fichier » demande ce qu'on importe (data-importer-choix, app.js).
+        self::assertMatchesRegularExpression('#<a class="pc-seul importer" href="/import" data-importer data-importer-choix>#', $menu);
         // Refonte 2026-12 (D-0160) : le raccourci clavier « D » n'est plus affiché sur « Dicter une offre ».
         self::assertStringNotContainsString('<kbd', $menu);
         // Catalogue allume son entrée sur PC, et « Plus » sur le téléphone.

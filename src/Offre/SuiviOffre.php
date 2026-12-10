@@ -62,10 +62,10 @@ final class SuiviOffre
         }
         $classement = self::classement($offre, $validiteJours);
         if ($offre['classee_le'] !== null) {
-            return new EtatSuivi('classee', 'Classée', 'Classée sans réponse le ' . self::date($offre['classee_le']) . '.');
+            return new EtatSuivi('classee', 'Sans réponse', 'Classée sans réponse le ' . self::date($offre['classee_le']) . '.');
         }
         if ($aujourdhui >= $classement) {
-            return new EtatSuivi('classee', 'Classée', 'Classée sans réponse le ' . self::jourEnTexte($classement) . '.', classement: $classement->format('Y-m-d'));
+            return new EtatSuivi('classee', 'Sans réponse', 'Classée sans réponse le ' . self::jourEnTexte($classement) . '.', classement: $classement->format('Y-m-d'));
         }
         $range = 'Sans réponse, elle sera classée le ' . self::jourEnTexte($classement) . '.';
         // Changée depuis son dernier PDF sorti (chantier 2026-12-05_audit-ux) : le contenu le dit quand Dicta a gardé ce

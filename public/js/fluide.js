@@ -10,6 +10,48 @@
 // (avant : la boîte du navigateur, son adresse de site, « Annuler » et « OK »). Rend une promesse : vrai si la personne
 // confirme. Échap, un toucher à côté ou le bouton de gauche répondent non.
 // options : oui et non (libellés des boutons), detail (une phrase sous la question), danger (bouton rouge).
+// Une fenêtre de Dicta à plusieurs choix (campagne du 10.12 : « Importer un fichier »). Rend le rang du choix touché, ou
+// null si la fenêtre est refermée (croix, Échap, toucher à côté).
+window.choisir = (titre, choix) => new Promise((repondre) => {
+  const ICONES = {
+    micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    document: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  };
+  const avant = document.activeElement;
+  const fond = document.createElement('div');
+  fond.className = 'feuille-fond question choisir';
+  fond.innerHTML = '<div class="feuille cadre" role="dialog" aria-modal="true" aria-labelledby="choisir-titre" tabindex="-1">'
+    + '<div class="sh-h"><h2 id="choisir-titre"></h2><button class="x" type="button" data-fermer aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'
+    + '<div class="sh-corps"></div></div>';
+  fond.querySelector('h2').textContent = titre;
+  const corps = fond.querySelector('.sh-corps');
+  let finie = false;
+  const clavier = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finir(null); } };
+  const finir = (reponse) => {
+    if (finie) return;
+    finie = true;
+    document.removeEventListener('keydown', clavier, true);
+    fond.classList.remove('ouvert');
+    setTimeout(() => fond.remove(), 260);
+    if (avant && avant.isConnected && avant.focus) avant.focus({ preventScroll: true });
+    repondre(reponse);
+  };
+  choix.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'choix-ligne';
+    b.innerHTML = (ICONES[c.icone] ? '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONES[c.icone] + '</svg>' : '') + '<b></b>';
+    b.querySelector('b').textContent = c.libelle;
+    b.addEventListener('click', () => finir(i));
+    corps.appendChild(b);
+  });
+  fond.querySelector('[data-fermer]').addEventListener('click', () => finir(null));
+  fond.addEventListener('click', (e) => { if (e.target === fond) finir(null); });
+  document.addEventListener('keydown', clavier, true);
+  document.body.appendChild(fond);
+  requestAnimationFrame(() => { fond.classList.add('ouvert'); const premier = corps.querySelector('button'); if (premier) premier.focus({ preventScroll: true }); });
+});
+
 window.demander = (question, options = {}) => new Promise((repondre) => {
   const avant = document.activeElement;
   const fond = document.createElement('div');
@@ -25,6 +67,8 @@ window.demander = (question, options = {}) => new Promise((repondre) => {
   non.textContent = options.non || 'Annuler';
   oui.textContent = options.oui || 'Continuer';
   if (options.danger) oui.className = 'btn danger';
+  // Une fenêtre qui explique sans rien demander (supprimer un client qui a des offres) : un seul bouton.
+  if (options.seul) non.hidden = true;
   let finie = false;
   const clavier = (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finir(false); }

@@ -39,7 +39,7 @@
   {% set role_du_compte = role_equipe() %}
   {% if role_du_compte %}<a class="pc-seul" href="/admin">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>{{ role_du_compte.espace }}</a>{% endif %}
-  <a class="pc-seul importer" href="/import" data-importer>
+  <a class="pc-seul importer" href="/import" data-importer data-importer-choix>
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Importer un fichier</a>
   {#- Refonte 2026-12 (D-0089) : l'aide et la sortie au bas du menu PC, toujours à un clic. -#}
   <div class="menu-bas pc-seul">

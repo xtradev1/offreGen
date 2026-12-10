@@ -23,7 +23,7 @@ final class SaisieClient
         $erreurs = [];
         $nom = Saisie::texte($c('nom'), 190);
         if ($nom === null) {
-            $erreurs['nom'] = 'Indiquez le nom du client (190 caractères au plus).';
+            $erreurs['nom'] = 'Un nom est nécessaire pour le client.';
         }
         [$adresse, $erreursAdresse] = SaisieAdresse::lire($champs, 'adresse_');
         $erreurs += $erreursAdresse;

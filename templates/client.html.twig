@@ -22,8 +22,8 @@
     {% if dictee ?? false %}<input type="hidden" name="dictee" value="1"><input type="hidden" name="adresse_ancienne" value="{{ champs.adresse_ancienne ?? '' }}">{% endif %}
     {% if k %}<p class="auto-etat" data-auto-etat aria-live="polite"></p>{% endif %}
     <div class="champ">
-      <label for="nom">Nom</label>
-      <input id="nom" name="nom" value="{{ champs.nom }}" maxlength="190" required autocomplete="off"{% if not k %} data-premier{% endif %}{{ f.invalide(erreurs, 'nom') }}>
+      <label for="nom">Nom <span class="obligatoire" aria-hidden="true">*</span></label>
+      <input id="nom" name="nom" value="{{ champs.nom }}" maxlength="190" aria-required="true" autocomplete="off"{% if not k %} data-premier{% endif %}{{ f.invalide(erreurs, 'nom') }}>
       {{ f.erreur(erreurs, 'nom') }}
     </div>
     {% include '_adresse.html.twig' with {p: 'adresse_', manque: false, ancienne: champs.adresse_ancienne ?? '', ancienne_texte: (dictee ?? false) ? 'Lieu entendu dans la dictée' : null} %}
@@ -56,8 +56,9 @@
         <input type="hidden" name="_csrf" value="{{ csrf() }}">
         <button class="btn danger-texte" type="submit">Supprimer ce client</button>
       </form>
+    {# Campagne du 10.12 (D-0237) : le bouton est toujours là ; avec des offres, une fenêtre dit pourquoi la fiche reste. #}
     {% else %}
-      <p class="muted petit">Ce client a des offres&nbsp;: sa fiche reste, pour que son nom reste sur elles.</p>
+      <p class="supprimer-fiche"><button class="btn danger-texte" type="button" data-expliquer="{{ k.nom }} a {{ offres|length }}&nbsp;offre{{ offres|length > 1 ? 's' }}" data-expliquer-detail="Sa fiche reste tant qu'elle{{ offres|length > 1 ? 's existent' : ' existe' }}." data-expliquer-non="Garder la fiche">Supprimer ce client</button></p>
     {% endif %}
   {% endif %}
 {% endblock %}

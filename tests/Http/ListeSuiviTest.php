@@ -84,25 +84,31 @@ final class ListeSuiviTest extends TestCase
 
     /**
      * Les groupes de la liste (refonte 2026-12, D-0160) : un par état, comme le prototype : à envoyer, à relancer, en
-     * attente, acceptées ; les refusées et les classées ne paraissent qu'avec « Voir les offres refusées ». Dans un groupe,
+     * attente, acceptées ; les refusées et les classées ne paraissent qu'avec leur pastille, sous les tuiles (D-0237). Dans un groupe,
      * la dernière travaillée d'abord.
      */
     public function testLesGroupesSuiventLesEtats(): void
     {
         $page = $this->page('/');
         // Refonte 2026-12 (D-0160) : plus de bloc « Nouvelles » ni « Les autres » ; les refusées sont cachées sans filtre.
-        self::assertSame(['#a_envoyer', 'prete', 'a_renvoyer', 'a_envoyer', '#a_relancer', 'a_relancer', '#attente', 'envoyee', '#acceptees', 'acceptee'], $this->sequence($page));
-        self::assertMatchesRegularExpression('#<tr class="groupe" data-groupe="a_envoyer" data-rang="0"><td colspan="4">À envoyer<span>Dictées, pas encore envoyées</span> <span class="cache-compte" data-compte hidden>3</span></td></tr>#', $page);
+        // Campagne du 10.12 (D-0236) : la refusée est dans la page, cachée, pour la recherche (groupe « rangees »).
+        self::assertSame(['#a_envoyer', 'prete', 'a_renvoyer', 'a_envoyer', '#a_relancer', 'a_relancer', '#attente', 'envoyee', '#acceptees', 'acceptee', '#rangees', 'refusee'], $this->sequence($page));
+        self::assertMatchesRegularExpression('#<tr class="groupe" data-groupe="a_envoyer" data-rang="0"><td colspan="4">À envoyer<span>Offres, pas encore envoyées</span> <span class="cache-compte" data-compte hidden>3</span></td></tr>#', $page);
         self::assertMatchesRegularExpression('#data-groupe="a_relancer"[^>]*><td colspan="4">À relancer<span>Sans réponse depuis plus d.une semaine</span> <span class="cache-compte" data-compte hidden>1</span>#', $page);
         self::assertMatchesRegularExpression('#data-groupe="attente"[^>]*><td colspan="4">En attente<span>Envoyées récemment</span> <span class="cache-compte" data-compte hidden>1</span>#', $page);
         self::assertMatchesRegularExpression('#data-groupe="acceptees"[^>]*><td colspan="4">Acceptées <span class="cache-compte" data-compte hidden>1</span>#', $page);
         foreach (['prete' => ['prete', 'Prête'], 'a_envoyer' => ['prete', 'Prête'], 'a_renvoyer' => ['relance', 'Modifiée'], 'a_relancer' => ['relance', 'À relancer'], 'envoyee' => ['attente', 'Envoyée'], 'acceptee' => ['acceptee', 'Acceptée']] as $nom => [$classe, $libelle]) {
             self::assertMatchesRegularExpression('#<tr class="ligne" id="o' . $this->o[$nom] . '"[^>]*>.*?<a class="o-t" href="/offres/' . $this->o[$nom] . '">Offre ' . $nom . '</a>.*?<span class="etat ' . $classe . '">' . $libelle . '</span>#s', $page, $nom);
         }
-        // Les refusées : un lien, puis leur filtre.
-        self::assertStringNotContainsString('Offre refusee', $page);
-        self::assertStringContainsString('<a class="lien voir-ref" href="/?filtre=refusees">Voir les offres refusées</a>', $page);
-        self::assertSame(['#refusees', 'refusee'], $this->sequence($this->page('/?filtre=refusees')));
+        // Les refusées : cachées tant que rien n'est cherché, une pastille avec leur nombre, puis leur filtre.
+        self::assertMatchesRegularExpression('#<tr class="groupe" data-groupe="rangees" data-rang="100000" hidden>#', $page);
+        self::assertMatchesRegularExpression('#<tr class="ligne" id="o' . $this->o['refusee'] . '" hidden data-recherche [^>]*>.*?Offre refusee</a>.*?<span class="etat refusee">Refusée</span>#s', $page);
+        self::assertStringNotContainsString('Voir les offres refusées', $page);
+        self::assertMatchesRegularExpression('#<nav class="rangees" id="rangees"[^>]*>\s*<a href="/\?filtre=refusees" aria-pressed="false">Refusées <b>1</b></a>\s*</nav>#', $page);
+        $refusees = $this->page('/?filtre=refusees');
+        self::assertSame(['#refusees', 'refusee'], $this->sequence($refusees));
+        self::assertStringContainsString('<a href="/" aria-pressed="true">Refusées <b>1</b></a>', $refusees);
+        self::assertStringContainsString('<a class="lien voir-ref" href="/">Toutes les offres</a>', $refusees);
         // Refonte 2026-12 (D-0160) : le tri visible (par client, par montant) n'existe plus ; l'assertion sur les groupes à plat
         // (?tri=client) est retirée, le paramètre restant lu par le contrôleur.
     }
@@ -111,6 +117,23 @@ final class ListeSuiviTest extends TestCase
     // l'offre n'existe plus (le prototype n'en a pas), et plus aucune page n'inclut _liste_offres_pc.
 
     // Refonte 2026-12 (D-0160) : testTroisNouvellesAuPlusDAujourdhuiOuDHier supprimé ; le bloc « Nouvelles » et NOUVELLES_MAX n'existent plus.
+
+    /**
+     * Campagne du 10.12 (D-0237, D-0174) : une offre classée s'appelle « Sans réponse », a sa pastille et son filtre, à part
+     * des refusées ; une offre archivée est dans la page, cachée, pour que la recherche la trouve (D-0236).
+     */
+    public function testSansReponseEtArchivesOntLeurPlace(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE offre SET classee_le = '2026-11-06 09:00:00' WHERE id = {$this->o['envoyee']}");
+        BaseDeTest::pdo()->exec("UPDATE offre SET archivee_le = '2026-11-06 09:00:00' WHERE id = {$this->o['prete']}");
+        $page = $this->page('/');
+        self::assertMatchesRegularExpression('#<a href="/\?filtre=refusees" aria-pressed="false">Refusées <b>1</b></a>\s*<a href="/\?filtre=sans_reponse" aria-pressed="false">Sans réponse <b>1</b></a>\s*<a href="\#archives" data-ouvrir-archives>Archives <b>1</b></a>#', $page);
+        self::assertMatchesRegularExpression('#<tr class="ligne" id="o' . $this->o['envoyee'] . '" hidden data-recherche [^>]*>.*?<span class="etat refusee">Sans réponse</span>#s', $page);
+        self::assertMatchesRegularExpression('#<tr class="ligne" hidden data-recherche data-lien="/offres/' . $this->o['prete'] . '"[^>]*>.*?Offre prete</a>.*?<span class="etat prete">Archivée</span>#s', $page);
+        self::assertStringNotContainsString('Classée', $page);
+        self::assertSame(['#sans_reponse', 'envoyee'], $this->sequence($this->page('/?filtre=sans_reponse')));
+        self::assertSame(['#refusees', 'refusee'], $this->sequence($this->page('/?filtre=refusees')));
+    }
 
     public function testLeFiltre(): void
     {
@@ -123,8 +146,10 @@ final class ListeSuiviTest extends TestCase
         self::assertEqualsCanonicalizing(['envoyee', 'a_renvoyer'], $this->ordre($this->page('/?filtre=attente')));
         self::assertSame(['acceptee'], $this->ordre($this->page('/?filtre=acceptees')));
         // Un filtre inconnu montre tout.
-        // Refonte 2026-12 (D-0160) : sans filtre, les refusées sont cachées (6 offres sur 7).
-        self::assertCount(6, $this->ordre($this->page('/?filtre=autre')));
+        // Refonte 2026-12 (D-0160) : sans filtre, les refusées sont cachées ; depuis le 10.12 elles sont dans la page pour
+        // la recherche (7 offres, dont 1 cachée).
+        self::assertCount(7, $this->ordre($this->page('/?filtre=autre')));
+        self::assertSame(1, substr_count($this->page('/?filtre=autre'), ' hidden data-recherche '));
         self::assertSame(['refusee'], $this->ordre($this->page('/?filtre=refusees')));
         BaseDeTest::pdo()->exec("UPDATE offre SET acceptee_le = NULL WHERE id = {$this->o['acceptee']}");
         BaseDeTest::pdo()->exec("UPDATE offre SET envoyee_le = '2026-11-05 08:00:00' WHERE id = {$this->o['acceptee']}");

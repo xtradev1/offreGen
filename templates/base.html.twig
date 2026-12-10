@@ -39,6 +39,8 @@
     {% set msg = messages() %}
     {% for texte in msg.info ?? [] %}<div class="snack" role="status"><span>{{ texte }}</span></div>{% endfor %}
     {% for texte in msg.erreur ?? [] %}<div class="snack bad" role="alert"><span>{{ texte }}</span></div>{% endfor %}
+    {# Un message avec un lien pour y aller (une offre restaurée, campagne du 10.12). #}
+    {% for l in msg.lien ?? [] %}<div class="snack" role="status"><span>{{ l.texte }}</span><a href="{{ l.href }}">{{ l.libelle }}</a></div>{% endfor %}
     {# « Annuler » : une ligne supprimée (offre, ligne, designation) ou une offre rangée (action, texte). #}
     {% for a in msg.annuler ?? [] %}
       <form class="snack" role="status" method="post" action="{{ a.action ?? ('/offres/' ~ a.offre ~ '/lignes/' ~ a.ligne ~ '/restaurer') }}" data-disparait>

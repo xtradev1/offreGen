@@ -11,8 +11,8 @@
 {% block contenu %}
   <div class="ic" data-import-catalogue data-csrf="{{ csrf() }}" data-offres-max="{{ offres_max }}" data-worker="{{ pdfjs }}/pdf.worker.min.js">
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
-    <p class="ic-intro">Des offres en PDF, créées par ordinateur&nbsp;: Word, Excel, logiciel d'offres. Dicta y lit vos produits, vos unités et vos prix.</p>
-    <p class="ic-reste">{{ restants }} import{% if restants > 1 %}s{% endif %} restant{% if restants > 1 %}s{% endif %} ce mois, sur {{ par_mois }}&nbsp;; {{ offres_max }}&nbsp;offres au plus par import.</p>
+    <p class="ic-intro">Importer vos offres au format PDF.</p>
+    <p class="ic-reste">{{ restants }} sur {{ par_mois }} import{% if restants > 1 %}s{% endif %} restant{% if restants > 1 %}s{% endif %} pour ce mois, max {{ offres_max }}&nbsp;offres par import.</p>
     {% if restants > 0 %}
       <label class="ic-depot" data-depot>
         <input type="file" accept="application/pdf" multiple data-fichiers>
@@ -22,7 +22,6 @@
       <p class="ic-etat" data-etat aria-live="polite" hidden></p>
       <ul class="ic-liste" data-liste hidden></ul>
       <p class="alerte bad" data-erreur role="alert" hidden></p>
-      <p class="ic-note">Le fichier reste sur votre appareil&nbsp;: seul son texte est lu, par l'IA d'Infomaniak, en Suisse. Dicta garde les produits, les unités et les prix, jamais les noms ni les adresses de vos clients.</p>
     {% else %}
       <p class="alerte warn">Vous avez fait vos {{ par_mois }}&nbsp;imports de ce mois. Le prochain est possible dès le {{ prochain }}.</p>
     {% endif %}

@@ -57,6 +57,8 @@
         <p class="muted petit">Les mêmes cases que sur l'offre. Ce qui est coché entre dans la facture.</p>
       </div>
     {% endif %}
+    {# Campagne du 10.12 (D-0238) : facturer une offre que le client n'a pas acceptée la note acceptée ; le dire avant. #}
+    {% if offre.acceptee_le is null %}<p class="alerte warn">Ce client n'a pas encore accepté cette offre. La facturer la note acceptée.</p>{% endif %}
     <form id="facturer" method="post" action="/offres/{{ offre.id }}/facturer" data-facturer data-apercu="/offres/{{ offre.id }}/facturer/apercu" data-sortir>
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
       {# Un double toucher ne crée qu'une facture (revue du 25) : le second envoi retrouve celle du premier. #}
@@ -79,13 +81,18 @@
             <div class="champ" data-si-acompte{% if champs.genre != 'acompte' %} hidden{% endif %}>
               <span class="etiquette-champ" id="part-titre">Part de l'offre</span>
               <div class="puces-part" role="radiogroup" aria-labelledby="part-titre">
-                {% for p in pourcentages %}<label class="part"><input type="radio" name="pourcent" value="{{ p }}"{% if champs.pourcent == p ~ '' %} checked{% endif %}><span>{{ p }}&nbsp;%</span></label>{% endfor %}
-                <label class="part"><input type="radio" name="pourcent" value="chf"{% if champs.pourcent == 'chf' %} checked{% endif %}><span>CHF</span></label>
+                {# D-0248 : une part plus grande que le reste est barrée et ne se choisit pas ; « Autre » pour taper la sienne. #}
+                {% for p in pourcentages %}{% set trop = deja > 0 and p > reste_pourcent %}<label class="part{{ trop ? ' trop' }}"><input type="radio" name="pourcent" value="{{ p }}"{% if champs.pourcent == p ~ '' and not trop %} checked{% endif %}{{ trop ? ' disabled' }}><span>{{ p }}&nbsp;%</span></label>{% endfor %}
+                <label class="part"><input type="radio" name="pourcent" value="chf"{% if champs.pourcent == 'chf' %} checked{% endif %}><span>Autre</span></label>
               </div>
+              {% if deja > 0 %}<p class="muted petit deja-facture">Déjà facturé&nbsp;: {{ deja_pourcent }}&nbsp;%. Il reste <b>{{ reste_pourcent }}&nbsp;%</b>.</p>{% endif %}
               {{ f.erreur(erreurs, 'pourcent') }}
               <div class="champ montant-chf" data-si-chf{% if champs.pourcent != 'chf' %} hidden{% endif %}>
-                <label for="montant">Montant, TVA comprise (CHF)</label>
-                <input id="montant" name="montant" value="{{ champs.montant }}" inputmode="decimal" autocomplete="off" placeholder="1500"{{ f.invalide(erreurs, 'montant') }}>
+                <label for="montant">Votre part</label>
+                <div class="champ-u qte part-autre">
+                  <input id="montant" name="montant" value="{{ champs.montant }}" inputmode="decimal" autocomplete="off"{{ f.invalide(erreurs, 'montant') }}>
+                  <select name="montant_unite" aria-label="Unité de la part"><option value="pourcent"{% if champs.montant_unite != 'chf' %} selected{% endif %}>%</option><option value="chf"{% if champs.montant_unite == 'chf' %} selected{% endif %}>CHF</option></select>
+                </div>
                 {{ f.erreur(erreurs, 'montant') }}
               </div>
               {# Libellé libre (D11 A, 2026-11-21) : vide, celui des conditions ; trois puces le remplissent d'un toucher. #}

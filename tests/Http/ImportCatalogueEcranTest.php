@@ -91,7 +91,10 @@ final class ImportCatalogueEcranTest extends TestCase
     public function testLaPageDitCombienDImportsRestentEtChargeLaLecture(): void
     {
         $page = (string) $this->a->get('/import-catalogue')->getContent();
-        self::assertStringContainsString('3 imports', $page);
+        // Campagne du 10.12 (D-0246, D-0247) : textes simplifiés, plus de note sur la lecture du fichier.
+        self::assertStringContainsString('<p class="ic-intro">Importer vos offres au format PDF.</p>', $page);
+        self::assertStringContainsString('3 sur 3 imports restants pour ce mois, max ' . ImportCatalogueControleur::OFFRES_MAX . '&nbsp;offres par import.', $page);
+        self::assertStringNotContainsString('ic-note', $page);
         self::assertStringContainsString('src="/js/import-catalogue.js', $page);
         self::assertStringContainsString('accept="application/pdf"', $page);
         self::assertStringContainsString('data-offres-max="' . ImportCatalogueControleur::OFFRES_MAX . '"', $page);
@@ -102,6 +105,13 @@ final class ImportCatalogueEcranTest extends TestCase
         // Refonte 2026-12 (prototype) : l'import d'anciennes offres est le bouton « Importer » de « Mes prix » ; « Plus » ne
         // le répète plus.
         self::assertStringContainsString('href="/import-catalogue"', (string) $this->a->get('/catalogue')->getContent());
+        // Campagne du 10.12 (D-0236) : « Importer un fichier » (accueil, réglages) demande ce qu'on importe ; le second choix
+        // mène ici (app.js, window.choisir).
+        self::assertMatchesRegularExpression('#<a class="btn" href="/import" data-importer data-importer-choix>#', (string) $this->a->get('/')->getContent());
+        self::assertMatchesRegularExpression('#href="/import"[^>]* data-importer data-importer-choix#', (string) $this->a->get('/plus')->getContent());
+        $script = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/app.js');
+        self::assertStringContainsString("window.location.assign('/import-catalogue')", $script);
+        self::assertStringContainsString("{ libelle: \"D'anciennes offres en PDF\", icone: 'document' }", $script);
     }
 
     public function testParcoursLireRegrouperChoisirIntegrerPuisAnnuler(): void
@@ -165,7 +175,7 @@ final class ImportCatalogueEcranTest extends TestCase
         }
         $refus = $this->json('/import-catalogue', [], 429);
         self::assertStringContainsString('3 imports', (string) $refus['erreur']);
-        self::assertStringContainsString('0 import', (string) $this->a->get('/import-catalogue')->getContent());
+        self::assertStringContainsString('0 sur 3 import restant pour ce mois', (string) $this->a->get('/import-catalogue')->getContent());
         $this->horloge->modify('2026-12-01 09:00:00');
         $this->a->get('/import-catalogue');
         $this->json('/import-catalogue', [], 201);

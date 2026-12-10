@@ -53,12 +53,16 @@ function brancherFiltre(champ) {
     [...liste.children].forEach((el) => {
       if (el.hasAttribute('data-groupe')) { fermer(); groupe = el; dansGroupe = 0; return; }
       if (!el.hasAttribute('data-texte')) return;
-      // Un produit d'une autre catégorie que celle choisie reste caché, quoi qu'on tape.
-      const garde = !el.hasAttribute('data-hors-cat') && mots.every((m) => el.dataset.texte.includes(m));
+      // Un produit d'une autre catégorie que celle choisie reste caché, quoi qu'on tape. Une offre rangée (refusée, sans
+      // réponse, archivée) ou cachée derrière « Voir les N autres » ne paraît que pour un texte tapé (campagne du 10.12).
+      const surDemande = el.hasAttribute('data-recherche') || el.hasAttribute('data-plafond');
+      const garde = !el.hasAttribute('data-hors-cat') && (mots.length > 0 || !surDemande) && mots.every((m) => el.dataset.texte.includes(m));
       el.hidden = !garde;
       if (garde) { trouves++; dansGroupe++; }
     });
     fermer();
+    // « Voir les N autres » n'a pas de sens au milieu d'une recherche : il la quittait.
+    liste.querySelectorAll('.plus-g').forEach((p) => { p.hidden = mots.length > 0; });
     const aucun = liste.querySelector('[data-aucun]');
     if (aucun) aucun.hidden = trouves > 0;
     const creer = liste.querySelector('[data-creer]');
@@ -534,7 +538,24 @@ function nouvelleOffre() {
   };
 
   // Importer : avec JavaScript, le choix du fichier s'ouvre sur place ; sans, le lien mène à /import.
-  importers.forEach((i) => i.addEventListener('click', (e) => { if (bloquer(e)) return; e.preventDefault(); entree.click(); }));
+  importers.forEach((i) => i.addEventListener('click', (e) => {
+    // Campagne du 10.12 (D-0236) : ce bouton ne prenait que de l'audio, et 7 testeurs sur 9 y ont porté leurs PDF. Il
+    // demande ce qu'on importe ; dans la fenêtre de la dictée, il reste l'import d'un enregistrement.
+    if (i.hasAttribute('data-importer-choix') && window.choisir) {
+      e.preventDefault();
+      window.choisir('Importer un fichier', [
+        { libelle: 'Une dictée enregistrée', icone: 'micro' },
+        { libelle: "D'anciennes offres en PDF", icone: 'document' },
+      ]).then((choix) => {
+        if (choix === 0 && !bloquer()) entree.click();
+        if (choix === 1) window.location.assign('/import-catalogue');
+      });
+      return;
+    }
+    if (bloquer(e)) return;
+    e.preventDefault();
+    entree.click();
+  }));
   // Onde au toucher des boutons ronds.
   zone.addEventListener('pointerdown', (e) => {
     const b = e.target.closest('.pastille');
@@ -1636,7 +1657,13 @@ function fichesEnFenetre() {
       note.setAttribute('role', 'status');
       corps.prepend(note);
     }
-    note.textContent = '«' + fluide.NB + nom + fluide.NB + '» ajoutée';
+    // Campagne du 10.12 (D-0236) : ce qu'elle est, comme le dit la page rendue par le serveur (ajout.html.twig).
+    const natureAjout = (form.querySelector('input[name="nature"]') || {}).value || '';
+    const choisie = corps.querySelector('#remplace-ajout');
+    const remplaceeNom = choisie && choisie.selectedOptions[0] && choisie.value ? choisie.selectedOptions[0].textContent.trim() : '';
+    const en = natureAjout === 'option' ? ' en option' : (natureAjout === 'variante' ? ' en variante' + (remplaceeNom ? ' de «' + fluide.NB + remplaceeNom + fluide.NB + '»' : '') : '');
+    note.innerHTML = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span></span>';
+    note.querySelector('span').textContent = '«' + fluide.NB + nom + fluide.NB + '» ajoutée' + en;
     const champ = corps.querySelector('input[data-filtre]');
     if (champ) { champ.value = ''; champ.dispatchEvent(new Event('input')); }
   };
@@ -2144,7 +2171,8 @@ function brancherAuto(form) {
       if (encore) { encore = false; envoyer(); }
     }
   };
-  const attendre = () => { clearTimeout(minuterie); minuterie = setTimeout(envoyer, 900); };
+  // D-0239 : « Enregistré » après une courte pause de frappe (une demi-seconde ; 0,9 s avant).
+  const attendre = () => { clearTimeout(minuterie); minuterie = setTimeout(envoyer, 500); };
   const tape = (c) => c.matches('textarea, input:not([type]), input[type=text], input[type=tel], input[type=email], input[type=number]');
 
   // L'adresse part entière : ses champs attendent qu'on la quitte (ou qu'on choisisse une suggestion), sinon la rue
@@ -2265,6 +2293,21 @@ function brancherAdresse(groupe) {
   const plusTard = () => { dire(''); clearTimeout(minuterie); minuterie = setTimeout(proposer, 350); };
   c.rue.addEventListener('input', plusTard);
   c.numero.addEventListener('input', plusTard);
+  // Campagne du 10.12 (D-0239) : la liste se ferme dès qu'on quitte la rue ou le numéro pour autre chose qu'une de ses
+  // adresses. Restée ouverte sur le NPA et la localité, un toucher sur « NPA » choisissait une adresse (18 testeurs).
+  // La liste défile : sans cela le navigateur la met dans la tabulation, et Tab s'y arrêtait au lieu d'aller au NPA.
+  liste.tabIndex = -1;
+  const quitter = (e) => {
+    const vers = e.relatedTarget instanceof Element ? e.relatedTarget : null;
+    // Une adresse de la liste prise au clavier (flèches) : la liste reste le temps du choix.
+    if (vers && vers !== liste && liste.contains(vers)) return;
+    clearTimeout(minuterie);
+    demandee = '';
+    fermer();
+  };
+  c.rue.addEventListener('focusout', quitter);
+  c.numero.addEventListener('focusout', quitter);
+  liste.addEventListener('focusout', quitter);
   groupe.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !liste.hidden) { e.preventDefault(); fermer(); return; }
     if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || liste.hidden) return;
@@ -2720,14 +2763,14 @@ function brancherFacturer(form) {
     if (valeur('genre') === 'acompte' && valeur('pourcent') === 'chf' && valeur('montant').trim() === '') {
       const consigne = document.createElement('p');
       consigne.className = 'alerte info';
-      consigne.textContent = 'Tapez le montant que le client paiera, TVA comprise.';
+      consigne.textContent = 'Tapez votre part.';
       mini.replaceChildren(consigne);
       const b = bouton();
       if (b) b.textContent = 'Créer la facture';
       return;
     }
     const params = new URLSearchParams();
-    ['genre', 'pourcent', 'montant', 'numero', 'date', 'echeance', 'libelle'].forEach((n) => params.set(n, valeur(n)));
+    ['genre', 'pourcent', 'montant', 'montant_unite', 'numero', 'date', 'echeance', 'libelle'].forEach((n) => params.set(n, valeur(n)));
     fetch(form.dataset.apercu + '?' + params, { credentials: 'same-origin' })
       .then((r) => r.text())
       .then((html) => {
@@ -2910,6 +2953,27 @@ function ajoutPc() {
       champ.setAttribute('aria-expanded', String(texte !== ''));
       marquer(0);
     };
+    // Campagne du 10.12 (D-0245) : « Dans le total », « Option » ou « Variante », à droite du champ. « Variante » demande
+    // la ligne remplacée dans une fenêtre ; le choix revient à « Dans le total » après chaque ajout.
+    const nature = form.querySelector('[data-ajout-nature]');
+    let remplacee = null;
+    const lignesDuTotal = () => [...document.querySelectorAll('#lignes .row:not(.var):not(.opt)')]
+      .map((r) => ({ id: (r.id || '').replace(/^l/, ''), nom: ((r.querySelector('.des-ta') || {}).textContent || '').trim(), unite: (r.querySelector('select[name="unite"]') || {}).value || '' }))
+      .filter((l) => /^\d+$/.test(l.id) && l.nom !== '');
+    const remettreNature = () => { if (nature) { nature.value = 'ligne'; nature.title = ''; } remplacee = null; };
+    if (nature) nature.addEventListener('change', () => {
+      remplacee = null;
+      nature.title = '';
+      if (nature.value !== 'variante') { champ.focus(); return; }
+      const lignes = lignesDuTotal();
+      if (lignes.length === 0 || !window.choisir) { remettreNature(); return; }
+      window.choisir('Variante de quelle ligne ?', lignes.map((l) => ({ libelle: l.nom }))).then((i) => {
+        if (i === null) { remettreNature(); return; }
+        remplacee = lignes[i];
+        nature.title = 'Variante de « ' + remplacee.nom + ' »';
+        champ.focus();
+      });
+    });
     const envoyer = (li) => {
       const texte = champ.value.trim();
       if (!texte) return;
@@ -2918,8 +2982,13 @@ function ajoutPc() {
       poste.action = form.dataset.poste;
       poste.hidden = true;
       const champs = { _csrf: form.dataset.csrf };
+      const variante = nature && nature.value === 'variante' && remplacee;
       if (li && li.dataset.id) champs.produit = li.dataset.id;
-      else Object.assign(champs, { designation: texte, quantite: '1', unite: 'forfait', prix: '' });
+      // Une variante tapée prend la quantité et l'unité de la ligne qu'elle remplace (serveur : quantité vide).
+      else Object.assign(champs, { designation: texte, quantite: variante ? '' : '1', unite: variante && remplacee.unite ? remplacee.unite : 'forfait', prix: '' });
+      if (nature && nature.value === 'option') champs.nature = 'option';
+      if (variante) { champs.nature = 'variante'; champs.remplace = remplacee.id; champs.reprise = ''; }
+      remettreNature();
       Object.entries(champs).forEach(([nom, valeur]) => {
         const entree = document.createElement('input');
         entree.type = 'hidden';
@@ -3173,6 +3242,31 @@ document.addEventListener('submit', (e) => {
   });
 }, true);
 
+// Campagne du 10.12 (D-0237) : un bouton qui ne peut rien faire le dit dans une fenêtre de Dicta (supprimer un client
+// qui a des offres). Un seul bouton, « Garder la fiche » : la fenêtre explique, elle ne demande rien.
+document.addEventListener('click', (e) => {
+  const bouton = e.target instanceof Element ? e.target.closest('[data-expliquer]') : null;
+  if (!bouton) return;
+  e.preventDefault();
+  window.demander(bouton.dataset.expliquer, { detail: bouton.dataset.expliquerDetail, oui: bouton.dataset.expliquerNon || 'Fermer', seul: true });
+});
+
+// « Pas encore partie ? » du bandeau retire l'envoi (D-0241) : le message « Annuler l'envoi » d'avant part avec lui.
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  if (!(form instanceof HTMLFormElement) || !form.closest('#avis-offre')) return;
+  document.querySelectorAll('form.snack').forEach((s) => { if (s.getAttribute('action') === form.getAttribute('action')) s.remove(); });
+}, true);
+
+// Fenêtre d'ajout (campagne du 10.12) : « Ligne libre avec unité et prix » reprend le texte tapé dans la recherche.
+document.addEventListener('toggle', (e) => {
+  const detail = e.target;
+  if (!(detail instanceof HTMLDetailsElement) || !detail.hasAttribute('data-libre') || !detail.open) return;
+  const designation = detail.querySelector('[name="designation"]');
+  const cherche = detail.parentNode ? detail.parentNode.querySelector('input[type="search"][name="q"]') : null;
+  if (designation && cherche && designation.value.trim() === '' && cherche.value.trim() !== '') designation.value = cherche.value.trim();
+}, true);
+
 // Refonte 2026-12 : un menu « ⋯ » ouvert se ferme quand on touche ailleurs, quand on en ouvre un autre, ou par Échap
 // (recette de Xavier, 09.12 : il restait ouvert).
 function menusQuiSeFerment() {
@@ -3386,6 +3480,12 @@ const brancher = () => {
   interrupteursQuiPartent();
   rangeesQuiOuvrent();
   menusQuiSeFerment();
+  // Accueil : la pastille « Archives » ouvre le bloc des archives, en bas de la liste (D-0237).
+  document.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('[data-ouvrir-archives]')) return;
+    const archives = document.getElementById('archives');
+    if (archives) archives.open = true;
+  });
   cartesQuiGlissent();
   prixSurPlace();
   messagesDeRecherche();

@@ -177,7 +177,11 @@ final readonly class Reglages
         }
         $iban = Iban::lire($c('iban'));
         if ($iban === null) {
-            $erreurs['iban'] = "Un IBAN suisse, par exemple CH93\u{00A0}0076\u{00A0}2011\u{00A0}6238\u{00A0}5295\u{00A0}7.";
+            // Campagne du 10.12 (D-0238) : la forme est bonne, le chiffre de contrôle faux : une faute de frappe, à dire.
+            $forme = preg_match('/^(CH|LI)\d{2}[0-9A-Z]{17}$/', strtoupper((string) preg_replace('/\s+/', '', $c('iban')))) === 1;
+            $erreurs['iban'] = $forme
+                ? 'Ce numéro contient une faute de frappe. Comparez-le avec votre relevé.'
+                : "Un IBAN suisse, par exemple CH93\u{00A0}0076\u{00A0}2011\u{00A0}6238\u{00A0}5295\u{00A0}7.";
         }
         $definie = $c('tva') !== '';
         $taux = !$definie ? 0 : (preg_match('/^\d{1,4}$/', $c('tva')) === 1 ? (int) $c('tva') : -1);

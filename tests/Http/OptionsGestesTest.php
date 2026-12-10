@@ -147,11 +147,55 @@ final class OptionsGestesTest extends TestCase
         self::assertSame(['variante', $this->base, 12500], self::enBase($id));
     }
 
-    public function testLaVarianteProposeLaDerniereLigneDuTotal(): void
+    /**
+     * Campagne du 10.12 (D-0236) : « Elle remplace » attend un choix (avant, la dernière ligne du total était prise
+     * d'office, « Déplacement » pour 8 testeurs) ; les ajouts restent éteints jusque-là. La ligne choisie, tout s'allume ;
+     * l'ajout se confirme avec la ligne remplacée.
+     */
+    public function testLaVarianteAttendLaLigneARemplacer(): void
     {
         $page = $this->page("{$this->offre}/ajouter?nature=variante");
+        self::assertStringContainsString('<select id="remplace-ajout" name="remplace" data-envoi-auto class="a-choisir">', $page);
+        self::assertStringContainsString('<option value="" selected disabled>Choisir la ligne à remplacer</option>', $page);
+        self::assertStringContainsString("<option value=\"{$this->poncage}\">Ponçage</option>", $page);
+        self::assertStringNotContainsString('quantite-choix', $page);
+        self::assertSame(substr_count($page, '<button class="pick" type="submit"'), substr_count($page, ' disabled><b class="pn">'), 'Tous les ajouts attendent le choix.');
+        self::assertStringContainsString('<button class="btn" type="submit" disabled>Ajouter la ligne</button>', $page);
+
+        $page = $this->page("{$this->offre}/ajouter?nature=variante&remplace={$this->poncage}");
         self::assertStringContainsString("<option value=\"{$this->poncage}\" selected>Ponçage</option>", $page);
+        self::assertStringNotContainsString('Choisir la ligne à remplacer', $page);
         self::assertStringContainsString("<input type=\"hidden\" name=\"remplace\" value=\"{$this->poncage}\">", $page);
+        self::assertStringNotContainsString(' disabled><b class="pn">', $page);
+        self::assertStringContainsString('quantite-choix', $page);
+
+        $r = $this->a->post("{$this->offre}/lignes", ['designation' => 'Décapage', 'quantite' => '2', 'unite' => 'm²', 'prix' => '30', 'reste' => '1',
+            'nature' => 'variante', 'remplace' => (string) $this->poncage]);
+        self::assertSame(303, $r->getStatusCode());
+        $page = $this->page((string) $r->headers->get('Location'));
+        self::assertMatchesRegularExpression('#<p class="ajoutee" role="status"><svg[^>]*>.*?</svg><span>«&nbsp;Décapage&nbsp;» ajoutée en variante de «\x{00A0}Ponçage\x{00A0}»</span></p>#u', $page);
+        self::assertStringContainsString("<option value=\"{$this->poncage}\" selected>Ponçage</option>", $page, 'La ligne remplacée reste choisie pour la suite.');
+    }
+
+    /**
+     * Campagne du 10.12 (D-0245) : sur PC, le champ d'ajout porte le choix « Dans le total / Option / Variante » ; le
+     * script envoie la nature choisie avec la ligne (ici ce qu'il poste : une option tapée, une variante d'une ligne).
+     */
+    public function testLAjoutDuPcPorteLeChoixDeLaNature(): void
+    {
+        $page = $this->page($this->offre);
+        self::assertStringContainsString('<select class="ajout-pc-nature" name="nature" aria-label="La ligne ajoutée est" data-ajout-nature><option value="ligne">Dans le total</option><option value="option">Option</option><option value="variante">Variante</option></select>', $page);
+        $script = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/app.js');
+        self::assertStringContainsString("window.choisir('Variante de quelle ligne ?'", $script);
+        self::assertStringContainsString("if (variante) { champs.nature = 'variante'; champs.remplace = remplacee.id; champs.reprise = ''; }", $script);
+
+        self::assertSame(303, $this->a->post("{$this->offre}/lignes", ['designation' => 'Nettoyage final', 'quantite' => '1', 'unite' => 'forfait', 'prix' => '', 'nature' => 'option'])->getStatusCode());
+        $id = (int) BaseDeTest::ligne('SELECT MAX(id) AS id FROM ligne WHERE offre_id = ' . $this->jeu->offre['a'])['id'];
+        self::assertSame('option', self::enBase($id)[0]);
+        $this->page($this->offre);
+        self::assertSame(303, $this->a->post("{$this->offre}/lignes", ['designation' => 'Décapage complet', 'quantite' => '', 'unite' => 'm²', 'prix' => '', 'nature' => 'variante', 'remplace' => (string) $this->base, 'reprise' => ''])->getStatusCode());
+        $id = (int) BaseDeTest::ligne('SELECT MAX(id) AS id FROM ligne WHERE offre_id = ' . $this->jeu->offre['a'])['id'];
+        self::assertSame(['variante', $this->base, 12500], self::enBase($id));
     }
 
     public function testUneVarianteDemandeeSansLigneAuTotalDevientUneOption(): void

@@ -157,7 +157,13 @@ final class ClientsEcranTest extends TestCase
 
         // Sans offre, retour à la liste ; un nom vide est refusé.
         $this->page('/clients/nouveau');
-        self::assertSame(422, $this->a->post('/clients', ['nom' => ' '])->getStatusCode());
+        $refus = $this->a->post('/clients', ['nom' => ' ']);
+        self::assertSame(422, $refus->getStatusCode());
+        // Campagne du 10.12 (D-0239) : le message de Dicta, le champ marqué d'une étoile, sans la bulle du navigateur.
+        self::assertStringContainsString('Un nom est nécessaire pour le client.', (string) $refus->getContent());
+        $nouveau = $this->page('/clients/nouveau');
+        self::assertStringContainsString('<label for="nom">Nom <span class="obligatoire" aria-hidden="true">*</span></label>', $nouveau);
+        self::assertMatchesRegularExpression('#<input id="nom" name="nom" value="" maxlength="190" aria-required="true" autocomplete="off"#', $nouveau);
         self::assertSame('/clients#k' . ($id + 1), $this->a->post('/clients', ['nom' => 'M. Schaller'])->headers->get('Location'));
     }
 
@@ -165,7 +171,10 @@ final class ClientsEcranTest extends TestCase
     {
         $avecOffre = $this->fiche('Mme Rossi');
         (new DepotOffres($this->jeu->base, new Portee($this->jeu->a)))->rattacherClient($this->jeu->offre['a'], $avecOffre, $this->jeu->maintenant);
-        self::assertStringNotContainsString('Supprimer ce client', $this->page("/clients/$avecOffre"));
+        // Campagne du 10.12 (D-0237) : le bouton est là, sans formulaire ; touché, il explique pourquoi la fiche reste.
+        $fiche = $this->page("/clients/$avecOffre");
+        self::assertStringNotContainsString("action=\"/clients/$avecOffre/supprimer\"", $fiche);
+        self::assertMatchesRegularExpression('#<button class="btn [a-z-]+" type="button" data-expliquer="Mme Rossi a 1&nbsp;offre" data-expliquer-detail="Sa fiche reste tant qu\'elle existe\." data-expliquer-non="Garder la fiche">Supprimer ce client</button>#', $fiche);
         $this->a->post("/clients/$avecOffre/supprimer", []);
         self::assertNotNull($this->clients->parId($avecOffre));
 

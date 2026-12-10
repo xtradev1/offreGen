@@ -14,16 +14,16 @@
   <div class="page">
   <header class="page-head">
     <div class="t"><h1>Factures</h1><p>QR-facture prête à payer</p></div>
-    {% if tuiles.a_facturer.offre %}<div class="actions"><a class="btn primary garder" href="/offres/{{ tuiles.a_facturer.offre }}/facturer" data-en-feuille><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvelle facture</a></div>{% endif %}
+    {% if tuiles.a_facturer.lien %}<div class="actions"><a class="btn primary garder" href="{{ tuiles.a_facturer.lien }}" data-en-feuille><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvelle facture</a></div>{% endif %}
   </header>
 
   <div class="kpis">
-    <a class="kpi" href="{{ m.lien('encaisser', filtre, periode) }}" aria-pressed="{{ filtre == 'encaisser' ? 'true' : 'false' }}"><span class="k-l"><i class="pt attente"></i>À encaisser</span><span class="k-n num">{{ tuiles.encaisser.centimes|chf }}</span><span class="k-s">{{ tuiles.encaisser.n }}&nbsp;facture{{ tuiles.encaisser.n > 1 ? 's' }}</span></a>
+    <a class="kpi" href="{{ m.lien('encaisser', filtre, periode) }}" aria-pressed="{{ filtre == 'encaisser' ? 'true' : 'false' }}"><span class="k-l"><i class="pt attente"></i>À encaisser</span><span class="k-n num">{{ tuiles.encaisser.centimes|chf }}</span><span class="k-s">{{ tuiles.encaisser.n }}&nbsp;facture{{ tuiles.encaisser.n > 1 ? 's' }}{% if tuiles.encaisser.n == 1 and tuiles.encaisser.pas_envoyees == 1 %}, pas encore envoyée{% elseif tuiles.encaisser.pas_envoyees > 0 %}, dont {{ tuiles.encaisser.pas_envoyees }} pas envoyée{{ tuiles.encaisser.pas_envoyees > 1 ? 's' }}{% endif %}</span></a>
     <a class="kpi{{ tuiles.retard.n > 0 ? ' chaud' }}" href="{{ m.lien('retard', filtre, periode) }}" aria-pressed="{{ filtre == 'retard' ? 'true' : 'false' }}"><span class="k-l"><i class="pt refusee"></i>En retard</span><span class="k-n num">{{ tuiles.retard.n }}</span><span class="k-s">{{ tuiles.retard.n ? tuiles.retard.centimes|chf : 'aucune' }}</span></a>
     <div class="kpi kpi-sel{{ filtre == 'payees' ? ' actif' }}"><a class="kpi-zone" href="{{ m.lien('payees', filtre, periode) }}" aria-pressed="{{ filtre == 'payees' ? 'true' : 'false' }}"><span class="k-l"><i class="pt acceptee"></i>Payées</span><span class="k-n num">{{ tuiles.payees.centimes|chf }}</span></a>
       <form method="get" action="/factures" class="k-per-f">{% if filtre %}<input type="hidden" name="filtre" value="{{ filtre }}">{% endif %}<select class="k-per" name="periode" aria-label="Période des factures payées" data-envoi-select>{% for cle, nom in periodes %}<option value="{{ cle }}"{% if cle == periode %} selected{% endif %}>{{ nom }}</option>{% endfor %}</select><button class="lien" type="submit" data-sans-js>Voir</button></form></div>
-    {% set af %}<span class="k-l"><i class="pt prete"></i>Offres à facturer</span><span class="k-n num">{{ tuiles.a_facturer.n }}</span><span class="k-s">acceptées, pas encore facturées</span>{% endset %}
-    {% if tuiles.a_facturer.offre %}<a class="kpi" href="/offres/{{ tuiles.a_facturer.offre }}/facturer" data-en-feuille>{{ af }}</a>{% else %}<div class="kpi kpi-sel">{{ af }}</div>{% endif %}
+    {% set af %}<span class="k-l"><i class="pt prete"></i>Offres à facturer</span><span class="k-n num">{{ tuiles.a_facturer.n }}</span><span class="k-s">acceptées, à facturer</span>{% endset %}
+    {% if tuiles.a_facturer.lien %}<a class="kpi" href="{{ tuiles.a_facturer.lien }}" data-en-feuille>{{ af }}</a>{% else %}<div class="kpi kpi-sel">{{ af }}</div>{% endif %}
   </div>
 
   <section class="carte liste">

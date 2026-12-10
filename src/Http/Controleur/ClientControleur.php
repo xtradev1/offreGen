@@ -85,7 +85,7 @@ final class ClientControleur
             $libelles = ['a_relire' => ['À compléter', 'relance'], 'prete' => ['Prête', 'prete'], 'a_envoyer' => ['Prête', 'prete'],
                 'a_renvoyer' => ['Modifiée', 'relance'], 'envoyee' => ['Envoyée', 'attente'], 'relancee' => ['Relancée', 'attente'],
                 'a_relancer' => ['À relancer', 'relance'], 'acceptee' => ['Acceptée', 'acceptee'], 'refusee' => ['Refusée', 'refusee'],
-                'classee' => ['Classée', 'refusee']];
+                'classee' => ['Sans réponse', 'refusee']];
             $leurs = $this->clients($requete)->offres($k['id']);
             $r = $this->c->reglages($portee)->lire();
             $lignes = $this->offres($requete)->lignesDe(array_column($leurs, 'id'));

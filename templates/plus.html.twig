@@ -43,7 +43,7 @@
       {{ c.case('/reglages/mot-de-passe', ic.passe, 'Mot de passe', '', '') }}
     {% endif %}
     {{ c.case('/chiffres', ic.chiffres, 'Mes chiffres', '', '') }}
-    {{ c.case('/import', ic.importer, 'Importer un fichier', '', ' data-importer') }}
+    {{ c.case('/import', ic.importer, 'Importer un fichier', '', ' data-importer data-importer-choix') }}
     {% if not role and (demo() or essai()) %}{{ c.case('/demander-un-appel', ic.aide, 'Aide et contact', '', '') }}{% endif %}
     {% if guide_possible() %}<form method="post" action="/guide/revoir" class="plus-form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="case-r" type="submit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">{{ ic.guide|raw }}</svg><b>Revoir le guide</b></button></form>{% endif %}
     {% if role %}{{ c.case('/admin', ic.equipe, role.espace, '', '') }}{% endif %}

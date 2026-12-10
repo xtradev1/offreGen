@@ -48,8 +48,23 @@ final class RangementControleur
     /** @param array<string, string> $parametres */
     public function restaurer(Request $requete, array $parametres): RedirectResponse
     {
-        if (!$this->c->offres($this->portee($requete))->restaurer(Parametres::id($parametres, 'id'))) {
+        $id = Parametres::id($parametres, 'id');
+        $portee = $this->portee($requete);
+        $offres = $this->c->offres($portee);
+        if (!$offres->restaurer($id)) {
             throw new PageIntrouvable();
+        }
+        // Campagne du 10.12 (D-0237) : sortie des archives, l'offre retrouve son état ; refusée ou sans réponse, elle n'est
+        // pas dans la liste qu'on a sous les yeux. Le message dit où elle est, « Voir » y mène.
+        $offre = $requete->request->getString('depuis') === 'archives' ? $offres->parId($id) : null;
+        if ($offre !== null) {
+            [, $aRelire] = AccueilControleur::totauxEtARelire($this->c, $portee, [$offre]);
+            [$ou, $vers] = match (SuiviOffreControleur::etats($this->c, $portee, [$offre], $aRelire)[$id]->cle) {
+                'refusee' => ["\u{00A0}: elle est sous «\u{00A0}Refusées\u{00A0}»", '/?filtre=refusees'],
+                'classee' => ["\u{00A0}: elle est sous «\u{00A0}Sans réponse\u{00A0}»", '/?filtre=sans_reponse'],
+                default => ['', '/'],
+            };
+            Flash::dire($requete, 'lien', ['texte' => Flash::cite($offre['titre']) . ' restaurée' . $ou . '.', 'href' => $vers . '#o' . $id, 'libelle' => 'Voir']);
         }
         return new RedirectResponse('/', 303);
     }

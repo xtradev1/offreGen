@@ -43,6 +43,12 @@ final class RabaisControleur
             $valeur = Formats::saisiePrix((int) $r->centimes);
         }
         $champs = ['libelle' => $r === null ? Rabais::LIBELLE_PAR_DEFAUT : $r->libelle, 'choix' => $r === null ? '5' : $r->choix(), 'valeur' => $valeur];
+        // Un rabais proposé à la place d'un prix négatif (fenêtre d'ajout, campagne du 10.12) : le montant et le nom tapés.
+        $propose = \OffreGen\Offre\Saisie::centimes($requete->query->getString('valeur'));
+        if ($r === null && $propose !== null && $propose > 0) {
+            $libelle = trim(mb_substr($requete->query->getString('libelle'), 0, 80));
+            $champs = ['libelle' => $libelle === '' ? Rabais::LIBELLE_PAR_DEFAUT : $libelle, 'choix' => 'chf', 'valeur' => Formats::saisiePrix($propose)];
+        }
         return $this->formulaire($requete, $offre, $rang, $champs, [], 200);
     }
 

@@ -30,6 +30,13 @@
         lien.download = form.dataset.fichier || 'offre.pdf';
         document.body.append(lien); lien.click(); lien.remove();
         setTimeout(() => URL.revokeObjectURL(lien.href), 10000);
+        // Le message dira « PDF téléchargé : à vous de l'envoyer » (campagne du 10.12, D-0241).
+        document.querySelectorAll('form[data-partager-envoi]').forEach((f) => {
+          if (f.getAttribute('action') !== form.getAttribute('action') || f.querySelector('input[name="telecharge"]')) return;
+          const marque = document.createElement('input');
+          marque.type = 'hidden'; marque.name = 'telecharge'; marque.value = '1';
+          f.append(marque);
+        });
         return true;
       } catch (e) { window.location.assign(form.dataset.apercu); return false; }
     }

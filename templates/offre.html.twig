@@ -7,7 +7,7 @@
 {% block titre %}{{ offre.titre }} · {{ nom_application }}{% endblock %}
 {% block retour %}<a class="back" href="/">Offres</a>{% endblock %}
 {% block entete %}{{ offre.titre }}{% endblock %}
-{% block ecran_donnees %} data-resume="etat-offre sauvegarde totaux options total-fixe renvoi actions-offre actions-tete onglets-offre suivi-offre carte-conditions pc-{{ offre.id }}" data-fenetre="carte-client carte-representant titre-offre factures-offre onglets-offre suivi-offre avant-lignes carte-conditions lignes avis-offre liens-offre qui-offre"{% endblock %}
+{% block ecran_donnees %} data-resume="etat-offre avis-offre sauvegarde totaux options total-fixe renvoi actions-offre actions-tete onglets-offre suivi-offre carte-conditions pc-{{ offre.id }}" data-fenetre="carte-client carte-representant titre-offre factures-offre onglets-offre suivi-offre avant-lignes carte-conditions lignes avis-offre liens-offre qui-offre"{% endblock %}
 {# « en-suivi » : l'onglet « Suivi » ouvert ; suivi-offres.js la pose et la retire au changement d'onglet. #}
 {% block ecran_classe %}{{ onglet == 'suivi' ? ' en-suivi' }}{% endblock %}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}"><script src="{{ fichier('/js/suivi-offres.js') }}" defer></script>{% if (carte_entreprise ?? false) or not r.tvaDefinie %}<link rel="stylesheet" href="{{ fichier('/css/mise-en-route.css') }}">{% endif %}{% endblock %}
@@ -69,7 +69,21 @@
   <div class="col-g">
     {# « avis-offre » : toujours là, vide ou non ; il revient avec la réponse du client (D-0201). #}
     <div id="avis-offre">{% if offre.acceptee_le %}<a class="bandeau-verrou avis-envoyee" href="/offres/{{ offre.id }}/verrou" data-en-feuille data-verrou><span>Acceptée le {{ offre.acceptee_le|date_locale|slice(0, 10) }}, verrouillée</span> <b>Modifier</b></a>
-    {% elseif offre.envoyee_le %}<p class="avis-envoyee">Envoyée le {{ offre.envoyee_le|date_locale|slice(0, 10) }}&nbsp;: une modification crée une nouvelle version.</p>{% endif %}</div>
+    {% elseif offre.envoyee_le %}{% set jour_envoi = offre.envoyee_le|date_locale|slice(0, 10) %}
+      {# Campagne du 10.12. D-0241 : modifiée depuis l'envoi, le bandeau le dit au lieu de parler au futur ; sinon « Notée
+         envoyée », avec le retour en arrière qui ne disparaît plus. D-0237 : au téléphone, la réponse du client se note
+         aussi ici (sur PC, « Elle est acceptée » est en tête). #}
+      {% if etat.cle == 'a_renvoyer' %}<p class="avis-envoyee">Modifiée depuis l'envoi du {{ jour_envoi }}&nbsp;: votre client a l'ancienne version.</p>
+      {% else %}<div class="avis-envoyee"><span>Notée envoyée le {{ jour_envoi }}&nbsp;: une modification crée une nouvelle version.</span>{% if etat.cle == 'envoyee' %}<form method="post" action="/offres/{{ offre.id }}/annuler/envoi"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lien" type="submit">Pas encore partie&nbsp;?</button></form>{% endif %}</div>{% endif %}
+      {% if etat.enAttente %}
+        <div class="reponse-offre mobile-seul"><div class="suivi-reponse">
+          <p>Votre client a répondu&nbsp;?</p>
+          <form method="post" action="/offres/{{ offre.id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="acceptee">
+            <button class="btn accepter" type="submit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Offre acceptée</span></button></form>
+          <a class="btn refuser" href="/offres/{{ offre.id }}/refus" data-en-feuille><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg><span>Offre refusée</span></a>
+        </div></div>
+      {% endif %}
+    {% endif %}</div>
     {# Le client, en carte (prototype) ; « Changer de client » ouvre la fenêtre du client de l'offre. #}
     <section class="carte client" id="carte-client">
       {% if offre.client_nom %}<span class="avatar">{{ offre.client_nom|split(' ')|filter(m => m != '')|map(m => m|first)|join|slice(0, 2)|upper }}</span>{% endif %}

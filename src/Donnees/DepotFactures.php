@@ -223,6 +223,15 @@ final class DepotFactures implements SupportLignes
         });
     }
 
+    /** Le libellé d'un acompte en brouillon : celui que la facture finale reprendra dans sa déduction. */
+    public function changerLibelle(int $id, string $libelle): void
+    {
+        $this->base->ecrire(
+            "UPDATE facture SET libelle = :l WHERE id = :id AND artisan_id = :a AND statut = 'brouillon' AND genre = 'acompte'",
+            ['l' => $libelle, 'id' => $id, 'a' => $this->portee->artisanId],
+        );
+    }
+
     /** Annule une facture émise : elle reste, son numéro aussi. Faux si elle n'est pas émise chez l'artisan. */
     public function annuler(int $id, \DateTimeImmutable $quand): bool
     {
