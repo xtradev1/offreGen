@@ -118,7 +118,7 @@ final class DemandesAppel
         } elseif ($compte['demo'] === 1) {
             $etat = 'Démo';
         } else {
-            $etat = $compte['offres_max'] !== null ? "À l'essai" : 'Client';
+            $etat = $compte['offres_max'] !== null ? 'Compte gratuit' : 'Client';
         }
         return "$etat, $offres.";
     }

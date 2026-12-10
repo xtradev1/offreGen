@@ -28,7 +28,7 @@ final class PresentationTest extends TestCase
         $reponse = $this->visiteur->get('/');
         self::assertSame(200, $reponse->getStatusCode());
         $page = (string) $reponse->getContent();
-        self::assertStringContainsString('Dictez votre visite de chantier.', $page);
+        self::assertStringContainsString('Dictez-les plutôt.', $page);
         self::assertStringContainsString('href="/connexion"', $page);
         self::assertStringContainsString('<meta name="robots" content="noindex">', $page);
     }
@@ -39,7 +39,7 @@ final class PresentationTest extends TestCase
         $artisan = new Navigateur(Monde::conteneur());
         $artisan->connecter('a@exemple.ch');
         $page = (string) $artisan->get('/')->getContent();
-        self::assertStringNotContainsString('Dictez votre visite de chantier.', $page);
+        self::assertStringNotContainsString('Dictez-les plutôt.', $page);
         self::assertStringContainsString("CHF\u{00A0}250.00", $page);
     }
 
@@ -53,7 +53,7 @@ final class PresentationTest extends TestCase
         $reponse = $this->visiteur->get('/decouvrir');
         self::assertSame(200, $reponse->getStatusCode());
         $page = (string) $reponse->getContent();
-        self::assertStringContainsString('Dictez votre visite de chantier.', $page);
+        self::assertStringContainsString('Dictez-les plutôt.', $page);
         self::assertStringContainsString('href="/connexion"', $page);
         self::assertStringContainsString('Dicter ma première offre', $page);
         self::assertStringNotContainsString('Mes offres', $page);
@@ -67,13 +67,13 @@ final class PresentationTest extends TestCase
         $reponse = $artisan->get('/decouvrir');
         self::assertSame(200, $reponse->getStatusCode());
         $page = (string) $reponse->getContent();
-        self::assertStringContainsString('Dictez votre visite de chantier.', $page);
+        self::assertStringContainsString('Dictez-les plutôt.', $page);
         self::assertSame(3, substr_count($page, 'href="/">Mes offres</a>'), 'En haut, dans le pied de page et dans la barre du pouce.');
         self::assertStringNotContainsString('href="/connexion"', $page);
         self::assertStringNotContainsString('Dicter ma première offre', $page, 'Il a déjà un compte.');
-        self::assertStringNotContainsString('Sans compte', $page, 'Il a déjà un compte.');
+        self::assertStringNotContainsString('gratuit · Sans compte', $page, 'Il a déjà un compte : les notes des boutons d\'essai ont quitté la page.');
         self::assertStringNotContainsString('class="mic-tete"', $page, 'Le micro de la bande ouvre l\'essai : pas pour lui.');
-        self::assertSame(2, substr_count($page, '<span class="libelle-essai">Ouvrir Dicta</span>'), 'Le bouton du bilan et celui du bloc final.');
+        self::assertSame(5, substr_count($page, '<span class="libelle-essai">Ouvrir Dicta</span>'), 'Un bouton par bloc qui en porte (accueil en blocs, 2026-12-08).');
     }
 
     public function testLeLogoDeLApplicationMeneALaPage(): void

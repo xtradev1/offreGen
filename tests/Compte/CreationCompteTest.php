@@ -110,7 +110,7 @@ final class CreationCompteTest extends TestCase
         $compte = BaseDeTest::ligne("SELECT id, demo, metier FROM artisan WHERE courriel = 'demo-macon@exemple.ch'");
         self::assertSame([1, 'macon'], [$compte['demo'], $compte['metier']]);
         $id = (int) $compte['id'];
-        self::assertSame(12, BaseDeTest::compter('produit', "artisan_id = $id AND prix_centimes > 0 AND prix_exemple_centimes = prix_centimes"));
+        self::assertSame(count(CatalogueFictif::produits('macon')), BaseDeTest::compter('produit', "artisan_id = $id AND prix_centimes > 0 AND prix_exemple_centimes = prix_centimes"));
         self::assertSame(2, BaseDeTest::compter('offre', "artisan_id = $id AND exemple = 1"));
     }
 

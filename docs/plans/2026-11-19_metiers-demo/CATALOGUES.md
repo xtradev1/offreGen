@@ -9,7 +9,7 @@ Sept catalogues à écrire ou à refaire : plâtrier, carreleur, maçon, poseur
 - Les fourchettes viennent de guides pour particuliers (Houzy, MagicHeidi, Beobachter), de listes de prix (Hornbach, SIG) et d'un canton (Valais). Aucun devis d'artisan détaillé n'a été trouvé, comme le 2026-11-06.
 - **Pages ouvertes le 2026-11-19 (lot 0 du plan) :** 14 pages lues, citations dans `ETAT.md`. Sept prix corrigés après lecture : lissage des murs, lissage des plafonds, crépi de finition, ouverture de porte, moquette, taille de haie, déchets verts. Une source ne porte aucun montant (S10) : son repère est retiré.
 - Les guides visent toute la Suisse, Zurich compris. Les prix du Jura peuvent être plus bas.
-- Chaque catalogue a 12 produits et 2 offres d'exemple, nombres imposés par `tests/Compte/DemoTest.php`.
+- Chaque catalogue a au moins 12 produits et 2 offres d'exemple (`tests/Compte/DemoTest.php`). Depuis le 2026-12-09 (D-0144), les lignes des exemples de l'accueil s'y ajoutent : peinture lessivable, WC au sol, chauffe-eau 100 L, porte vitrée, intervention à l'heure, enduit à la chaux.
 - Unités admises : pce, m², m, m³, h, forfait. Prix en francs entiers (le code multiplie par 100).
 
 ## Plâtrier (nouveau)

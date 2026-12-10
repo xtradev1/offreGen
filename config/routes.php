@@ -38,6 +38,7 @@ use OffreGen\Http\Controleur\ImportControleur;
 use OffreGen\Http\Controleur\MotDePasseControleur;
 use OffreGen\Http\Controleur\OffreControleur;
 use OffreGen\Http\Controleur\PieceControleur;
+use OffreGen\Http\Controleur\PayrexxControleur;
 use OffreGen\Http\Controleur\RabaisControleur;
 use OffreGen\Http\Controleur\RangementControleur;
 use OffreGen\Http\Controleur\ReferencementControleur;
@@ -52,8 +53,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 // Chaque route déclare son droit : Route::PUBLIC, Route::ARTISAN, ou pour l'administration Route::EQUIPE,
-// Route::MODERATION, Route::ADMIN. Sans droit, 403.
-// Tout POST passe par le contrôle CSRF du noyau. Une route artisan exige une session.
+// Route::MODERATION, Route::ADMIN ; Route::SERVICE pour un service tiers qui signe ce qu'il envoie. Sans droit, 403.
+// Tout POST passe par le contrôle CSRF du noyau, sauf Route::SERVICE (signature vérifiée par le contrôleur). Une
+// route artisan exige une session.
 // Les tests parcourent cette liste (tests/Http/NoyauTest.php, tests/Http/IsolationRoutesTest.php).
 return static function (Conteneur $c): array {
     $connexion = static fn (): ConnexionControleur => new ConnexionControleur($c->authentification(), $c->twig(), static fn (int $id): string => Arrivee::page($c, $id));
@@ -285,6 +287,10 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('admin_artisan_vu', '/admin/artisans/{id}/vu', ['POST'], static fn (Request $r, array $p): Response => $admin()->artisanVu($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_abonnement_paye', '/admin/abonnements/{id}/paye', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementPaye($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_abonnement_annuler', '/admin/abonnements/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementAnnuler($r, $p), Route::ADMIN);
+    // Payrexx (docs/plans/2026-11-23_paiement-payrexx, SPEC D2) : reprendre la main sur un compte, ou sur tous.
+    $routes[] = new Route('admin_dictee_ouverte', '/admin/artisans/{id}/dictee-ouverte', ['POST'], static fn (Request $r, array $p): Response => $admin()->dicteeOuverte($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_dictee_fermee', '/admin/artisans/{id}/dictee-fermee', ['POST'], static fn (Request $r, array $p): Response => $admin()->dicteeFermee($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_payrexx_panne', '/admin/payrexx/panne', ['POST'], static fn (Request $r): Response => $admin()->payrexxPanne($r), Route::ADMIN);
     $routes[] = new Route('admin_abonnement_facture', '/admin/abonnements/{id}/facture.pdf', ['GET'], static fn (Request $r, array $p): Response => $admin()->abonnementFacture($p), Route::ADMIN);
     // L'équipe : « nouveau » avant {id}.
     $routes[] = new Route('admin_equipe', '/admin/equipe', ['GET'], static fn (): Response => $admin()->equipe(), Route::ADMIN);
@@ -343,8 +349,19 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('abonnement_nouveau', '/abonnement/nouveau', ['GET'], static fn (Request $r): Response => $abonnement()->nouveau($r), Route::ARTISAN);
     $routes[] = new Route('abonnement_creer', '/abonnement', ['POST'], static fn (Request $r): Response => $abonnement()->creer($r), Route::ARTISAN);
     $routes[] = new Route('abonnement', '/abonnement', ['GET'], static fn (Request $r): Response => $abonnement()->afficher($r), Route::ARTISAN);
+    // Le retour de la page de paiement de Payrexx (docs/plans/2026-11-23_paiement-payrexx, lot 5).
+    $routes[] = new Route('abonnement_retour', '/abonnement/retour', ['GET'], static fn (Request $r): Response => $abonnement()->retour($r), Route::ARTISAN);
+    // Payrexx (lot 7) : arrêter le renouvellement, changer de carte, la demande « Sur mesure ».
+    $routes[] = new Route('abonnement_arreter', '/abonnement/arreter', ['POST'], static fn (Request $r): Response => $abonnement()->arreter($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_carte', '/abonnement/carte', ['GET'], static fn (Request $r): Response => $abonnement()->carte($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_refus', '/abonnement/refus', ['GET'], static fn (Request $r): Response => $abonnement()->refus($r), Route::ARTISAN);
+    $routes[] = new Route('sur_mesure', '/sur-mesure', ['GET', 'POST'], static fn (Request $r): Response => $abonnement()->surMesure($r), Route::ARTISAN);
+    // La page de paiement imitée du mode simulé (SPEC E4) : 404 hors PAYREXX_MODE=simule et en production.
+    $routes[] = new Route('payrexx_simule', '/payrexx/simule/{numero}', ['GET', 'POST'], static fn (Request $r, array $p): Response => $abonnement()->simule($r, $p), Route::ARTISAN);
     // Son PDF et son annulation : l'abonnement d'un autre compte n'existe pas (404).
     $routes[] = new Route('abonnement_facture', '/abonnement/{id}/facture.pdf', ['GET'], static fn (Request $r, array $p): Response => $abonnement()->pdf($r, $p), Route::ARTISAN);
+    // La facture d'un prélèvement confirmé par Payrexx (registre D-0228) : celle d'un autre compte n'existe pas (404).
+    $routes[] = new Route('abonnement_paiement_facture', '/abonnement/paiements/{id}/facture.pdf', ['GET'], static fn (Request $r, array $p): Response => $abonnement()->facturePayee($r, $p), Route::ARTISAN);
     $routes[] = new Route('abonnement_annuler', '/abonnement/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $abonnement()->annuler($r, $p), Route::ARTISAN);
     // Prospects (docs/plans/2026-11-24_prospects) : le catalogue que l'équipe se partage. Qui lit quoi et qui écrit
     // se décide dans Compte\Prospects ; seule la fusion est réservée à l'administrateur par sa route.
@@ -422,5 +439,7 @@ return static function (Conteneur $c): array {
     // robots.txt ferme tout et le plan du site répond 404.
     $routes[] = new Route('robots', '/robots.txt', ['GET'], static fn (): Response => (new ReferencementControleur($c))->robots(), Route::PUBLIC);
     $routes[] = new Route('plan_du_site', '/sitemap.xml', ['GET'], static fn (): Response => (new ReferencementControleur($c))->plan(), Route::PUBLIC);
+    // Les webhooks de Payrexx pendant l'essai en mode test : 404 sans PAYREXX_CLE, signature exigée sinon.
+    $routes[] = new Route('payrexx_webhook', '/payrexx/webhook', ['POST'], static fn (Request $r): Response => (new PayrexxControleur($c))->webhook($r), Route::SERVICE);
     return SuiviOffreControleur::verrouiller($routes, $c);
 };

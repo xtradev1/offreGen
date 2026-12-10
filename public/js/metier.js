@@ -107,10 +107,10 @@
     var lo = m.lignes.filter(function (l) { return l.nature; })[0] || null;
     var po = (m.dictee.match(/En (?:option|variante)[^.]*\./) || [''])[0];
     var pour = x.pour || x.pl;
-    d.title = 'Dicta, pour les ' + pour;
+    
 
     // Haut de page
-    texte($('.hero h1'), w.h1);
+    /* accueil en blocs : le grand titre ne suit plus le métier touché */
     var intro = a === 'prestations' ? 'Vous décrivez la prestation, l\'offre arrive chiffrée avec vos tarifs.' : 'Vous parlez ' + w.groupe + ', l\'offre arrive chiffrée avec vos prix.';
     $$('.hero .intro').forEach(function (p) {
       if (PLACE === 'phrase' && p === introVue) {

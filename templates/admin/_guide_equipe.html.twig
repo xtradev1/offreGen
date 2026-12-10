@@ -14,6 +14,7 @@
     <template data-n="3" data-cible="label:has(input[name='metier'][value='peintre'])">{{ texte('g.metier') }}</template>
     <template data-n="4" data-cible=".actionbar button[form='demo'], #demo button[type='submit']">{{ texte('g.creer') }}</template>
   {% else %}
-    <template data-n="5" data-cible="[data-ouvrir-entrainement]" data-bulle="haut">{{ texte('g.qr') }}</template>
+    {# Bulle sous le bouton : au-dessus, elle cachait le code QR dont elle parle (Xavier, 2026-12-07). #}
+    <template data-n="5" data-cible="[data-ouvrir-entrainement]" data-bulle="bas">{{ texte('g.qr') }}</template>
   {% endif %}
 </div>

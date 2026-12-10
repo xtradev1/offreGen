@@ -7,7 +7,7 @@
 {% set noms = {administrateur: 'Administrateur', commercial: 'Commercial', moderateur: 'Modérateur'} %}
 {% set groupes = {
   administrateur: ['Administrateur', 'Administrateurs', ''],
-  commercial: ['Commerciaux', 'Commerciaux', 'Ils créent des démos et ne voient que leurs artisans.'],
+  commercial: ['Commerciaux', 'Commerciaux', 'Ils préparent des comptes gratuits et ne voient que leurs clients.'],
   moderateur: ['Modérateurs', 'Modérateurs', 'Ils voient tous les artisans et aident ceux qui bloquent.']
 } %}
 {% set autres = membres|filter(m => m.id != moi)|length %}
@@ -65,14 +65,14 @@
         {% endfor %}
       </tbody>
     </table>
-    {% if autres > 0 %}<p class="muted pc-seul">Commercial&nbsp;: crée des démos et ne voit que ses clients. Modérateur&nbsp;: voit tous les clients et aide ceux qui bloquent.</p>{% endif %}
+    {% if autres > 0 %}<p class="muted pc-seul">Commercial&nbsp;: prépare des comptes gratuits et ne voit que ses clients. Modérateur&nbsp;: voit tous les clients et aide ceux qui bloquent.</p>{% endif %}
 
     {% if autres == 0 %}
       <h2 class="groupe">Vous pouvez ajouter</h2>
       <div class="roles-cartes">
         <div class="role-carte">
           <h3><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ icone_commercial|raw }}</svg>Un commercial</h3>
-          <p>Il crée des démos chez les clients et suit les siens. Il ne voit que ses clients.</p>
+          <p>Il prépare des comptes gratuits chez les clients et suit les siens. Il ne voit que ses clients.</p>
         </div>
         <div class="role-carte">
           <h3><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ icone_moderateur|raw }}</svg>Un modérateur</h3>
@@ -96,7 +96,7 @@
         <label><input type="radio" name="role" value="commercial"{% if membre.role != 'moderateur' %} checked{% endif %}><span>Commercial</span></label>
         <label><input type="radio" name="role" value="moderateur"{% if membre.role == 'moderateur' %} checked{% endif %}><span>Modérateur</span></label>
       </fieldset>
-      <p class="muted role-note" data-role="commercial">Commercial&nbsp;: crée des démos et ne voit que ses clients.</p>
+      <p class="muted role-note" data-role="commercial">Commercial&nbsp;: prépare des comptes gratuits et ne voit que ses clients.</p>
       <p class="muted role-note" data-role="moderateur">Modérateur&nbsp;: voit tous les clients et aide ceux qui bloquent.</p>
       <div class="compteur">
         <label for="offres"><b>Offres</b><small>Son espace</small></label>

@@ -54,7 +54,7 @@ Jamais pour la production.
 - Dossier racine du site, dans le Manager : `sites/easy-offres.xtradev.ch/public`, lien vers `current/public`. Seul ce dossier est servi : `.env`, `partage/` et le code restent hors de la racine web. Piège relevé le 2026-11-15 : le Manager enregistre la racine en suivant un lien absolu ; après un déplacement, enregistrer de nouveau la racine dans le Manager.
 - Droits : `releases` en 711, chaque version en 755, `partage` en 700 et le `.env` en 600. Apache tourne sous un autre utilisateur et doit traverser ces dossiers (403 du 2026-11-15 avec un dossier en 700) ; les autres hébergements du serveur sont arrêtés au dossier de l'hébergement (`group:ldapusers:---`). PHP tourne sous l'utilisateur de l'hébergement et lit `partage`.
 - PHP 8.5 (`php-8.5` en ligne de commande, la commande `php` est en 8.4). Base MariaDB 10.11 `3p81e5_easy_offre_test`, utilisateurs `3p81e5_app` (données) et `3p81e5_struct` (structure).
-- Cron : `bin/traiter-file` chaque minute, `bin/purger-audio` chaque nuit, `bin/rappeler-demos` toutes les dix minutes (rappels de fin de démo, 2 jours puis 12 heures avant), posés par le script. La purge ne supprime rien tant que `PURGE_AUDIO=1` n'est pas dans le `.env` : décision Q1 de Xavier (2026-11-18), « audio effacé 30 jours après l'offre, texte gardé », allumée en production quand il le décidera.
+- Cron : `bin/traiter-file` chaque minute, `bin/purger-audio` chaque nuit, `bin/rappeler-demos` toutes les dix minutes (rappels de fin de démo, 2 jours puis 12 heures avant), posés par le script. La purge ne supprime rien tant que `PURGE_AUDIO=1` n'est pas dans le `.env` : décision Q1 de Xavier (2026-11-18), « audio effacé 30 jours après l'offre, texte gardé », ramené à 14 jours le 2026-12-07 (`Traiteur::CONSERVATION_AUDIO_JOURS`), allumée en production quand il le décidera.
 - Cron : `bin/supprimer-demos` chaque nuit à 3 h 27, posé par le script : supprime les démos finies depuis 30 jours (écran de fin K1, chantier onboarding, E1 du 2026-11-23), offres, clients, audio et logo compris. Sans interrupteur : l'écran de fin promet cette date.
 - Cron : `bin/rappeler-gratuits` toutes les dix minutes, posé par les deux scripts avec la garde `test -f` : rappels de fin d'offres gratuites (chantier `2026-12-06_parcours-achat`, SPEC D), chacun une fois par compte. Un rappel dû depuis plus de 3 jours est noté sans envoi : au premier passage, un compte au plafond depuis longtemps ne reçoit rien, ou seulement son dernier rappel s'il tombe dans ces 3 jours. Il demande la migration `Version20261206170001` (additive : la case des réglages, cochée par défaut).
 - ffmpeg statique 7.0.2 (johnvansickle.com), dans `~/outils/ffmpeg`, sha256 de l'archive `abda8d77ce8309141f83ab8edf0596834087c52467f6badf376a6a2a4c87cf67`. Version d'août 2024, sans les correctifs parus depuis : acceptable sur le test, à remplacer avant la production.
@@ -156,8 +156,39 @@ Coupé ou rallumé par SQL, l'effet vaut à la connexion suivante, sans déploie
 ## Parcours d'achat (chantier du 2026-12-06)
 
 - Migrations `Version20261206100001` (table `abonnement` ; sur `artisan`, les dates des rappels, de l'avis et de la fenêtre après l'offre) et `Version20261206170001` (case « Rappels de fin d'offres gratuites », cochée par défaut) : additives, l'ancienne version les ignore. **Retour arrière** : l'ancien code ne lit pas la table `abonnement` ; un abonné au plafond de ses offres gratuites voit sa dictée refusée, ses offres restent corrigeables et envoyables.
+- Réglage `VENTE_IDE` dans `partage/.env` : le numéro IDE du créancier, au pied de la facture d'un prélèvement (registre D-0240). Vide : la facture s'en passe.
 - Réglages `VENTE_IBAN`, `VENTE_CREANCIER`, `VENTE_RUE`, `VENTE_NPA`, `VENTE_LOCALITE` dans `partage/.env` : sans eux, la vente reste fermée, la fenêtre d'abonnement propose un appel et aucun rappel de fin d'offres gratuites ne part ni n'est noté. Les remplir ouvre la vente : seulement sur l'accord de Xavier.
 - Sixième ligne de cron : `bin/rappeler-gratuits` toutes les dix minutes, posée par `outils/deployer-test.sh` et `outils/deployer-production.sh` (garde `test -f`) ; détail dans la section du site de test.
+
+## Paiement par Payrexx (chantier du 2026-11-23)
+
+Le chantier : `docs/plans/2026-11-23_paiement-payrexx/` (SPEC, PLAN, ESSAI). Fermé tant que `PAYREXX_MODE` est vide : la
+vente reste à la QR-facture (`VENTE_*`) ou à l'appel.
+
+- Migration `Version20261208090001` : colonnes de l'abonnement et du compte, tables `payrexx_evenement` et
+  `alerte_payrexx`, interrupteur `payrexx_panne` (éteint).
+- Route `/payrexx/webhook` (droit SERVICE, voir `docs/SECURITE.md`) : 404 sans `PAYREXX_CLE`.
+- La règle CSP `form-action` laisse aller vers `https://*.payrexx.com` (`src/Http/Noyau.php`, `public/.htaccess`).
+- Alertes à l'adresse de contact (`COURRIELS_REPONSE_A`), une par sorte et par heure.
+
+### Site de test
+
+`PAYREXX_MODE=test` (compte Payrexx en mode test) ou `simule` (sans Payrexx), `PAYREXX_PREFIXE=test`, et pour l'essai C3
+`PAYREXX_INTERVALLE_TEST=P1D`. Les lignes viennent de `~/.offregen-test-payrexx`, écrit par Xavier.
+
+### Ouvrir Payrexx en production (2 heures au plus)
+
+1. Essai A1 à C10 d'`ESSAI.md` passé sur le test ; écarts corrigés.
+2. Sur le serveur de test : `php-8.5 bin/payrexx resilier-essais`, puis `--oui` (le compte est encore en mode test).
+3. Chez Payrexx : passer le compte en Live ; webhook vers `https://dicta.ch/payrexx/webhook`, format JSON (le format « Normal » envoie un formulaire),
+   limité à la clé d'API de production ; noter sa clé de signature.
+4. `.env` de production : `PAYREXX_INSTANCE`, `PAYREXX_CLE`, `PAYREXX_WEBHOOK_CLE` (clé de signature du
+   webhook, 64 caractères : Payrexx ne signe pas avec la clé d'API, essai du 8 décembre),
+   `PAYREXX_MODE=live`, `PAYREXX_PREFIXE=dicta`, `PAYREXX_RETOUR_URL=https://dicta.ch/`. Jamais `PAYREXX_INTERVALLE_TEST`.
+5. Déploiement par `outils/deployer-production.sh` (migration jouée), sur accord de Xavier.
+6. Contrôle : `php-8.5 bin/payrexx verifier` ; un abonnement réel de Xavier à CHF 44, puis remboursé dans Payrexx ;
+   `php-8.5 bin/payrexx webhooks 5` montre le webhook, la fiche de l'administration le paiement.
+7. Le site de test passe en `PAYREXX_MODE=simule` si Payrexx n'offre pas de seconde instance (question 37).
 
 ## IA d'Infomaniak (relevé du 2026-11-14)
 

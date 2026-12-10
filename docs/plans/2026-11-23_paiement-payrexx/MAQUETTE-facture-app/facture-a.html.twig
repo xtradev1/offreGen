@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+  <meta charset="utf-8">
+  <title>Facture {{ numero }}, {{ creancier }}</title>
+  {# Maquette A, « papier » : feuille blanche, logo de Dicta, total en grand, pastille « Payée ». #}
+  <style>{{ css|raw }}
+    @page { margin: 0; }
+    body.pdf { font-family: Roboto, Arial, sans-serif; font-size: 14px; line-height: 1; color: #23272D; }
+    .f { padding: 20mm 22mm 0; }
+    table { border-collapse: collapse; }
+    td, th { padding: 0; vertical-align: top; }
+    .f-haut { width: 100%; }
+    .f-logo { width: 40mm; }
+    .f-droite { text-align: right; }
+    .f-titre { font: 800 27pt/1 Archivo, Arial, sans-serif; letter-spacing: -.4pt; }
+    .f-num { color: #5F6671; font-size: 10.5pt; margin-top: 2.5mm; }
+    .f-trait { height: 1.1mm; width: 14mm; background: #C4552D; margin: 9mm 0 11mm; }
+    .f-parties { width: 100%; margin-bottom: 14mm; }
+    .f-parties td { width: 50%; }
+    .f-et { font: 600 7.5pt/1 Archivo, Arial, sans-serif; letter-spacing: .9pt; text-transform: uppercase; color: #5F6671; margin-bottom: 2mm; }
+    .f-nom { font-weight: 700; font-size: 11.5pt; }
+    .f-infos td { padding: 0 0 2mm; }
+    .f-infos .f-cle { color: #5F6671; width: 18mm; }
+    .f-infos td { white-space: nowrap; }
+    .f-lignes { width: 100%; }
+    .f-lignes th { font: 600 7.5pt/1 Archivo, Arial, sans-serif; letter-spacing: .9pt; text-transform: uppercase; color: #5F6671; text-align: left; padding: 0 0 2.5mm; border-bottom: .5mm solid #23272D; }
+    .f-lignes td { padding: 4.5mm 0; border-bottom: .25mm solid #DDD8CC; }
+    .f-lignes .n { text-align: right; white-space: nowrap; }
+    .f-produit { font-weight: 700; font-size: 11.5pt; }
+    .f-sous { color: #5F6671; }
+    .f-total { width: 100%; margin-top: 6mm; }
+    .f-total td { vertical-align: bottom; }
+    .f-tva { color: #5F6671; font-size: 9.5pt; padding-bottom: 1.2mm; }
+    .f-tl { text-align: right; padding: 0 6mm 1.2mm 0; color: #5F6671; }
+    .f-tm { text-align: right; white-space: nowrap; width: 46mm; font: 800 21pt/1 Archivo, Arial, sans-serif; }
+    .f-paye { margin-top: 12mm; background: #E1EFE6; color: #13553A; border-radius: 2.5mm; padding: 4mm 5mm; }
+    .f-paye b { font: 700 10.5pt/1 Archivo, Arial, sans-serif; letter-spacing: .5pt; text-transform: uppercase; padding-right: 3mm; }
+    .f-pied { position: fixed; left: 22mm; right: 22mm; bottom: 14mm; border-top: .25mm solid #DDD8CC; padding-top: 3.5mm; color: #5F6671; font-size: 8.5pt; }
+    .f-pied table { width: 100%; }
+    .f-pied .d { text-align: right; }
+  </style>
+</head>
+<body class="pdf">
+  <div class="f">
+    <table class="f-haut"><tr>
+      <td><img class="f-logo" src="{{ logo_clair }}" alt="Dicta"></td>
+      <td class="f-droite"><div class="f-titre">Facture</div><div class="f-num">{{ numero }}</div></td>
+    </tr></table>
+    <div class="f-trait"></div>
+    <table class="f-parties"><tr>
+      <td>
+        <div class="f-et">Facturé à</div>
+        <div class="f-nom">{{ debiteur }}</div>
+        {% if debiteur_adresse %}{{ debiteur_adresse|nl2br }}{% endif %}
+      </td>
+      <td>
+        <div class="f-et">Détails</div>
+        <table class="f-infos">
+          <tr><td class="f-cle">Date</td><td>{{ date }}</td></tr>
+          <tr><td class="f-cle">Période</td><td>{{ periode }}</td></tr>
+        </table>
+      </td>
+    </tr></table>
+    <table class="f-lignes">
+      <tr><th>Désignation</th><th class="n">Montant CHF</th></tr>
+      <tr><td><span class="f-produit">{{ produit }}</span><br><span class="f-sous">{{ rythme }}</span></td><td class="n">{{ montant|montant }}</td></tr>
+    </table>
+    <table class="f-total"><tr>
+      <td class="f-tva">TVA&nbsp;: non assujettie</td>
+      <td class="f-tl">Total</td>
+      <td class="f-tm">CHF&nbsp;{{ montant|montant }}</td>
+    </tr></table>
+    <div class="f-paye"><b>Payée</b>{{ paiement }}</div>
+  </div>
+  <div class="f-pied"><table><tr>
+    <td>{{ creancier }}</td>
+    <td class="d">{{ creancier_ligne }}</td>
+  </tr></table></div>
+</body>
+</html>

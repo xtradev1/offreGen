@@ -48,7 +48,8 @@ final class ColonnesAbonnementTest extends TestCase
             'reference' => ['varchar(32)', 'YES', 'NULL'],
             'rythme' => ['varchar(8)', 'NO', null],
             'statut' => ['varchar(8)', 'NO', "'attente'"],
-        ], self::colonnes('abonnement'));
+        ], self::colonnes('abonnement', "COLUMN_NAME NOT IN ('moyen', 'nouvelle_le', 'payrexx_abonnement_id', 'payrexx_page_id', 'payrexx_statut', 'refuse_le', 'verifie_le')"));
+        // Les colonnes de Payrexx (docs/plans/2026-11-23_paiement-payrexx, lot 1) : ColonnesPayrexxTest.
     }
 
     /** Un numéro de facture ne sert qu'une fois ; une facture empêche d'effacer son compte, son marqueur peut partir. */

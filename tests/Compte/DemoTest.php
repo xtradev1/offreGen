@@ -74,7 +74,7 @@ final class DemoTest extends TestCase
         $a = $this->jeu->a;
         foreach (CatalogueFictif::metiers() as $metier) {
             $comptes->reinitialiserDemo('a@exemple.ch', $metier);
-            self::assertSame(12, BaseDeTest::compter('produit', "artisan_id = $a"), $metier);
+            self::assertSame(count(CatalogueFictif::produits($metier)), BaseDeTest::compter('produit', "artisan_id = $a"), $metier);
             self::assertSame(2, BaseDeTest::compter('offre', "artisan_id = $a"), $metier);
             self::assertSame(2, BaseDeTest::compter('client', "artisan_id = $a AND npa IS NOT NULL AND localite IS NOT NULL"), "$metier : adresses découpées");
             self::assertSame(0, BaseDeTest::compter('ligne', "artisan_id = $a AND (produit_id IS NULL OR quantite_milliemes <= 0)"), $metier);
@@ -209,8 +209,8 @@ final class DemoTest extends TestCase
     {
         foreach (CatalogueFictif::metiers() as $metier) {
             $produits = CatalogueFictif::produits($metier);
-            self::assertCount(12, $produits, $metier);
-            self::assertSame(12, count(array_unique(array_column($produits, 'designation'))), $metier);
+            self::assertGreaterThanOrEqual(12, count($produits), $metier);
+            self::assertSame(count($produits), count(array_unique(array_column($produits, 'designation'))), $metier);
         }
     }
 }

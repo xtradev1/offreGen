@@ -12,7 +12,7 @@ use OffreGen\Compte\Abonnement as Regles;
  * par la PorteeEquipe du membre (un commercial n'atteint que ses clients) ; les routes qui écrivent sont réservées à
  * l'administrateur.
  *
- * @phpstan-type AbonnementEquipe array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, entreprise: string, courriel: string, dictee_avant_paiement: int}
+ * @phpstan-type AbonnementEquipe array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, entreprise: string, courriel: string, dictee_avant_paiement: int, moyen: string, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null, nouvelle_le: string|null, verifie_le: string|null, dictee_ouverte_jusqu_au: string|null, dictee_fermee_le: string|null, payrexx_panne: int|null}
  */
 final class DepotAbonnementsEquipe
 {
@@ -20,7 +20,8 @@ final class DepotAbonnementsEquipe
     private static function select(): string
     {
         return 'SELECT b.id, b.artisan_id, b.formule, b.rythme, b.montant_centimes, b.numero, b.reference, b.demande_le, b.debut, b.fin, b.echeance,
-                b.statut, b.paye_le, b.marque_par, b.annule_le, a.entreprise, a.courriel, ' . DepotAbonnements::dicteeAvantPaiement('b') . ' AS dictee_avant_paiement
+                b.statut, b.paye_le, b.marque_par, b.annule_le, a.entreprise, a.courriel, ' . DepotAbonnements::dicteeAvantPaiement('b') . ' AS dictee_avant_paiement,
+                b.moyen, b.payrexx_abonnement_id, b.payrexx_statut, b.refuse_le, b.nouvelle_le, b.verifie_le, ' . DepotAbonnements::payrexx('b') . '
          FROM abonnement b JOIN artisan a ON a.id = b.artisan_id
          WHERE (:tout = 1 OR a.cree_par = :acteur)';
     }
@@ -33,7 +34,8 @@ final class DepotAbonnementsEquipe
     public function enAttente(PorteeEquipe $p): array
     {
         /** @var list<AbonnementEquipe> */
-        return $this->base->lire(self::select() . ' AND b.statut = :attente ORDER BY b.echeance, b.id LIMIT 200', self::portee($p) + ['attente' => Regles::ATTENTE]);
+        // Les QR-factures seulement : un abonnement Payrexx en attente attend son webhook, pas un virement à vérifier.
+        return $this->base->lire(self::select() . " AND b.statut = :attente AND b.moyen = 'qr' ORDER BY b.echeance, b.id LIMIT 200", self::portee($p) + ['attente' => Regles::ATTENTE]);
     }
 
     /** @return list<AbonnementEquipe> les abonnements d'un compte, le plus récent d'abord */
@@ -55,7 +57,7 @@ final class DepotAbonnementsEquipe
     {
         return $this->base->ecrire(
             'UPDATE abonnement b JOIN artisan a ON a.id = b.artisan_id SET b.statut = :paye, b.paye_le = :q, b.marque_par = :m
-             WHERE b.id = :id AND b.statut = :attente AND (:tout = 1 OR a.cree_par = :acteur)',
+             WHERE b.id = :id AND b.statut = :attente AND b.moyen = \'qr\' AND (:tout = 1 OR a.cree_par = :acteur)',
             self::portee($p) + ['paye' => Regles::PAYE, 'q' => Dates::versBase($maintenant), 'm' => $acteur, 'id' => $id, 'attente' => Regles::ATTENTE],
         ) === 1;
     }

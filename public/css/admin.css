@@ -121,6 +121,10 @@
 .carte-admin textarea { min-height: 176px; }
 .actions-demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
 .actions-demo .btn { width: 100%; }
+/* Payrexx (docs/plans/2026-11-23_paiement-payrexx, SPEC D2) : « Ouvrir la dictée jusqu'au », le jour et le bouton côte à côte. */
+.actions-demo .ouvrir-jusqu { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; grid-column: 1 / -1; }
+.actions-demo .ouvrir-jusqu input[type="date"] { font: inherit; font-size: 16px; min-height: 48px; padding: 8px 12px; border: 1px solid var(--bord); border-radius: 12px; background: var(--surface); color: var(--ink); min-width: 0; }
+.actions-demo .ouvrir-jusqu .btn { width: auto; }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .metiers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .carte-admin .btn.large { min-height: 48px; margin: 0 0 10px; }
@@ -209,3 +213,12 @@
 .code-2fa::placeholder { font-style: normal; color: var(--muted); }
 .code-2fa { font-size: 30px !important; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, Consolas, monospace; }
 .note-2fa { margin: 2px 0 6px; }
+
+/* « Les prix ont évolué » (Xavier, 2026-12-07) : la feuille de app.css, une ligne par formule, l'ancien prix dessous. */
+.prix-changes h2 { margin: 10px 0 8px; font: 700 20px/1.25 var(--titre); }
+.prix-changes p { margin: 0 0 12px; font-size: 16px; }
+.prix-changes ul { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.prix-changes li { padding: 12px; border-radius: 12px; background: var(--accent-soft); font-size: 16px; }
+.prix-changes li b { font-weight: 600; }
+.prix-changes li small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
+.prix-changes .btn { width: 100%; }

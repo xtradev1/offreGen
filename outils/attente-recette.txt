@@ -5,3 +5,5 @@
 # quand même y poser un travail avant sa recette, la session ajoute ici une ligne dans le même commit :
 #   <chantier> : <ce que Xavier doit recetter>, <date>
 # La ligne se retire dans un commit qui cite les mots de Xavier.
+paiement-payrexx : refus au renouvellement, remboursement, parcours sur iPhone, facture PDF sur le test (fusion avant recette, D-0244), 2026-12-10
+accueil-blocs : recette de l'accueil en blocs sur le test (fusion avant recette, D-0244), 2026-12-10

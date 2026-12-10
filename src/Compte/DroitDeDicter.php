@@ -11,6 +11,7 @@ use OffreGen\Donnees\DepotArtisans;
 use OffreGen\Donnees\DepotEnregistrements;
 use OffreGen\Donnees\Portee;
 use OffreGen\Http\Textes;
+use OffreGen\Paiement\AccesPayrexx;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -27,7 +28,11 @@ use Psr\Clock\ClockInterface;
  *
  * Les démos (date de fin, plafond du jour) restent contrôlées par ImportControleur : elles n'ont pas d'abonnement.
  *
- * @phpstan-type Droit array{ouvert: bool, motif: null|'gratuit'|'retard'|'termine'|'quota', refus: ?string, abonnement: ?array<string, mixed>, restantes: ?int}
+ * Payé par Payrexx (docs/plans/2026-11-23_paiement-payrexx, SPEC B) : le sursis d'Équipe dicte comme un abonnement actif ;
+ * en attente du premier paiement ou refusé, la dictée se ferme une fois les offres gratuites faites ; fermée par Xavier,
+ * tout de suite (registre D-0100).
+ *
+ * @phpstan-type Droit array{ouvert: bool, motif: null|'gratuit'|'retard'|'termine'|'quota'|'attente'|'refuse'|'ferme', refus: ?string, abonnement: ?array<string, mixed>, restantes: ?int}
  */
 final class DroitDeDicter
 {
@@ -100,24 +105,53 @@ final class DroitDeDicter
         $abonnement = (new DepotAbonnements($this->base, $portee))->courant();
         $etat = $abonnement === null ? null : Abonnement::etat($abonnement, $maintenant);
         $vu = $abonnement === null ? null : $abonnement + ['etat' => $etat];
-        if ($abonnement !== null && $etat === 'actif') {
+        // Fermée par Xavier : tout de suite, offres gratuites restantes comprises (registre D-0100).
+        if ($etat === 'ferme') {
+            return self::droit(false, 'ferme', $this->textes->enClair('ab.refus.ferme'), $vu, 0);
+        }
+        if ($abonnement !== null && ($etat === 'actif' || $etat === 'sursis')) {
             $fenetre = Abonnement::fenetreDuMois($abonnement, $maintenant);
+            // Payrexx, échéance passée sans renouvellement (silence, sursis, ouverture par Xavier) : les offres comptent
+            // depuis le jour de l'échéance, jusqu'au renouvellement (revue justesse du 8 décembre, 2).
+            if ($abonnement['moyen'] === 'payrexx' && Abonnement::jour($maintenant)->format('Y-m-d') > $abonnement['fin']) {
+                $echeance = new \DateTimeImmutable($abonnement['fin'], new \DateTimeZone('Europe/Zurich'));
+                // Un mois de calendrier, ramené au dernier jour d'un mois court : « +1 month » de PHP menait du 31 janvier au 3 mars.
+                $fenetre = ['debut' => $echeance, 'suivante' => Abonnement::periode('mois', $echeance)['fin']];
+            }
             $demande = Dates::depuisBase($abonnement['demande_le']);
             $depuis = $demande > $fenetre['debut'] ? $demande : $fenetre['debut'];
             $faites = (new DepotEnregistrements($this->base, $portee))->recus($depuis, $fenetre['suivante']);
             $restantes = max(0, Abonnement::offres($abonnement['formule']) - $faites);
+            // Délai de grâce après un prélèvement refusé (registre D-0066) : 10 % des offres du mois au plus, comptées
+            // depuis le jour de l'échéance ; ensuite, la dictée attend le paiement.
+            if ($etat === 'sursis') {
+                $echeance = new \DateTimeImmutable($abonnement['fin'], new \DateTimeZone('Europe/Zurich'));
+                $graceFaites = (new DepotEnregistrements($this->base, $portee))->recus($echeance, $maintenant->modify('+1 day'));
+                $restantes = min($restantes, max(0, self::offresDeGrace($abonnement['formule']) - $graceFaites));
+                if ($restantes === 0) {
+                    return self::droit(false, 'refuse', $this->textes->enClair('ab.refus.refuse'), $vu, 0);
+                }
+            }
             if ($restantes > 0) {
                 return self::droit(true, null, null, $vu, $restantes);
             }
             // Au mois, et à l'année dans la dernière fenêtre (elle va jusqu'à la fin de la période) : rien ne repart, la
             // phrase dit la fin de l'abonnement (revue du 6 décembre, correction 8).
-            $refus = $abonnement['rythme'] === 'mois' || $fenetre['suivante']->format('Y-m-d') > $abonnement['fin']
-                ? $this->textes->enClair('ab.refus.quota.mois', ['fin' => Abonnement::dateEnClair($abonnement['fin'], $maintenant)])
-                : $this->textes->enClair('ab.refus.quota.an', ['date' => Abonnement::dateEnClair($fenetre['suivante'], $maintenant)]);
+            // Payrexx renouvelle seul : au bout du mois, le compteur repart au prochain prélèvement, rien ne se termine.
+            $derniere = $abonnement['rythme'] === 'mois' || $fenetre['suivante']->format('Y-m-d') > $abonnement['fin'];
+            $renouvele = $abonnement['moyen'] === 'payrexx' && !in_array($abonnement['payrexx_statut'], AccesPayrexx::FINIS, true);
+            $refus = match (true) {
+                !$derniere => $this->textes->enClair('ab.refus.quota.an', ['date' => Abonnement::dateEnClair($fenetre['suivante'], $maintenant)]),
+                $renouvele => $this->textes->enClair('ab.refus.quota.an', ['date' => Abonnement::dateEnClair($abonnement['fin'], $maintenant)]),
+                default => $this->textes->enClair('ab.refus.quota.mois', ['fin' => Abonnement::dateEnClair($abonnement['fin'], $maintenant)]),
+            };
             return self::droit(false, 'quota', $refus, $vu, 0);
         }
         if ($plafond === null || !$plafond->epuise()) {
             return self::droit(true, null, null, $vu, $plafond?->restantes);
+        }
+        if ($abonnement !== null && ($etat === 'attente' || $etat === 'refuse')) {
+            return self::droit(false, $etat, $this->textes->enClair('ab.refus.' . $etat), $vu, 0);
         }
         if ($abonnement !== null && $etat === 'retard') {
             $demandeLe = Abonnement::dateEnClair(Dates::depuisBase($abonnement['demande_le']), $maintenant);
@@ -127,8 +161,14 @@ final class DroitDeDicter
         return self::droit(false, $etat === 'termine' ? 'termine' : 'gratuit', $plafond->refus(), $vu, 0);
     }
 
+    /** Les offres du délai de grâce : 10 % du mois, au moins une (registre D-0066). */
+    public static function offresDeGrace(string $formule): int
+    {
+        return max(1, intdiv(Abonnement::offres($formule) + 9, 10));
+    }
+
     /**
-     * @param null|'gratuit'|'retard'|'termine'|'quota' $motif
+     * @param null|'gratuit'|'retard'|'termine'|'quota'|'attente'|'refuse'|'ferme' $motif
      * @param array<string, mixed>|null $abonnement
      * @return Droit
      */

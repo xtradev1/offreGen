@@ -17,7 +17,41 @@
 
 {% block contenu %}
   <div class="achat">
-  {% if abonnement is null %}
+  {% if payrexx ?? false %}
+    {# Payé par Payrexx (docs/plans/2026-11-23_paiement-payrexx, maquette validée, P3 ; D-0025, D-0026, D-0029). #}
+    {% if etat == 'attente' %}
+      <meta http-equiv="refresh" content="5">
+      <p class="alerte info" role="status">{{ texte('ab.ruban.attente') }}</p>
+    {% elseif etat == 'refuse' %}
+      <p class="alerte bad" role="alert">Paiement{% if refuse_le %} du {{ refuse_le }}{% endif %} refusé. La dictée est fermée, vos offres restent accessibles.</p>
+    {% elseif arrete %}
+      <p class="alerte info" role="status">Renouvellement arrêté. Dictée jusqu'au {{ fin }}.</p>
+    {% elseif etat == 'actif' %}
+      <p class="abonne" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>{{ texte('ab.ouvert', {offres: quota_mois}) }}</span></p>
+    {% endif %}
+    <div class="card etat-abonnement">
+      <b>Dicta Solo, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}</b>
+      {% if compteur %}<span>{{ compteur.dictees }} offre{{ compteur.dictees > 1 ? 's' : '' }} sur {{ compteur.quota }}, repart le {{ compteur.repart }}</span>{% endif %}
+      {% if etat == 'actif' and not arrete %}<span>Prochain paiement&nbsp;: {{ fin }}, {{ montant }}</span>{% endif %}
+    </div>
+    {% if etat == 'refuse' %}
+      <a class="btn primary large principal" href="/abonnement/carte">Changer de carte</a>
+    {% elseif etat == 'actif' and not arrete %}
+      <a class="btn large" href="/abonnement/carte">Changer de carte</a>
+      <details class="annuler-abonnement">
+        <summary class="lien">Arrêter le renouvellement</summary>
+        <p><b>Arrêter le renouvellement&nbsp;?</b></p>
+        <p>Vous dictez jusqu'au {{ fin }}, puis plus rien n'est prélevé.</p>
+        <form method="post" action="/abonnement/arreter">
+          <input type="hidden" name="_csrf" value="{{ csrf() }}">
+          <button class="btn large" type="submit">Arrêter</button>
+        </form>
+        <a class="btn primary large" href="/abonnement">Garder</a>
+      </details>
+    {% endif %}
+    {% if simule and etat in ['actif', 'refuse'] and not arrete %}<p class="liens"><a class="lien" href="/payrexx/simule/{{ abonnement.numero }}">Site de test&nbsp;: simuler le prochain prélèvement</a></p>{% endif %}
+    <p class="muted">Reçus par courriel, envoyés par Payrexx.</p>
+  {% elseif abonnement is null %}
     {% if epuise %}<p>{{ offres == 1 ? texte('ab.sans.un') : texte('ab.sans', {offres: offres}) }}</p>{% endif %}
     <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S'abonner</a>
   {% else %}
@@ -58,11 +92,18 @@
     {% endif %}
     <p class="muted">Pour demander un remboursement, écrivez-moi&nbsp;: <a href="mailto:{{ adresse }}">{{ adresse }}</a>.</p>
   {% endif %}
+  {# Les factures des prélèvements confirmés par Payrexx (registre D-0228) : elles restent là après la fin de l'abonnement. #}
+  {% if paiements ?? [] %}
+    <h3 class="titre-factures">Factures</h3>
+    <ul class="factures-abonnement">
+      {% for p in paiements %}<li><a href="/abonnement/paiements/{{ p.id }}/facture.pdf"><span>{{ p.date }}</span><b>{{ p.montant }}</b><span class="pdf">PDF</span></a></li>{% endfor %}
+    </ul>
+  {% endif %}
   </div>
 {% endblock %}
 
 {% block actions %}
-  {% if abonnement and not refus %}
+  {% if abonnement and not refus and (etat ?? '') != 'attente' %}
     <div class="actionbar"><button class="btn primary grand" type="button" data-enregistrer>Dicter une offre</button></div>
   {% endif %}
 {% endblock %}

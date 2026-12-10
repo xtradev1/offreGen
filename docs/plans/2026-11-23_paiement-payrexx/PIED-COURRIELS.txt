@@ -1,0 +1,9 @@
+Pied de page des courriels de Payrexx (Dicta)
+Où le coller : Payrexx, Settings, Notifications, « Custom e-mail footer », langue française.
+Lien à poser sur « Réglages, Abonnement » : https://dicta.ch/abonnement
+
+--- texte à coller ---
+Votre abonnement se trouve dans Dicta : Réglages, Abonnement.
+Une question ? Écrivez à info@xtradev.ch ou appelez le 078 893 46 26.
+XtraDev, Xavier Freléchoz, rue de la Fenaison 37, 2800 Delémont
+--- fin ---

@@ -1,116 +1,185 @@
-<!--@ lancement -->
-<div class="lancement"><div class="in"><p>5&nbsp;offres gratuites, puis Solo à 44&nbsp;francs par mois.</p><a href="#tarifs">Voir les tarifs</a></div></div>
+<!-- Maquette « dix blocs » (dictée et dix captures de Xavier, 2026-12-08). Le contenu de <main>, bloc par bloc.
+     Repris de la page en service par _controle/generer_blocs.py : bande, bouton du métier, réglages du simulateur,
+     formulaire de contact, pied, fenêtre de l'essai. -->
+<main class="bl">
 
-<!--@ nav -->
-<nav><a href="#dicter">Comment dicter</a><a href="#produit">Ce que fait Dicta</a><a href="#suisse">Vos données en Suisse</a><a href="#tarifs">Tarifs</a></nav>
-
-<!--@ bouton-bande -->
-<button type="button" class="btn" data-essai><span class="libelle-essai">Dicter ma première offre</span></button>
-
-<!--@ appels -->
-<div class="appels essai-direct"><button type="button" class="btn p g" data-essai><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="libelle-essai">Dicter ma première offre</span></button><p class="note equilibre">Gratuit, sans compte. 30&nbsp;secondes de dictée, votre offre en&nbsp;PDF.</p></div><p class="ou-appel"><a href="#appel">Ou réservez un appel avec Xavier</a></p>
-
-<!--@ gain -->
-<section id="gain" class="obs"><div class="in"><div class="gain-bloc">
-<div><h2>44&nbsp;francs par mois : moins qu'une heure de régie.</h2><p class="chapo">Un exemple. Mettez vos chiffres.</p></div>
-<div class="calculette" id="calculette">
-<div class="regle-c"><span id="l-offres">Offres par mois</span><span class="saisie-c" role="group" aria-labelledby="l-offres"><button type="button" class="pas-c" data-c="offres" data-pas="-5" aria-label="Moins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button><output id="c-offres" data-v="20" data-min="5" data-max="100" data-u="">20</output><button type="button" class="pas-c" data-c="offres" data-pas="5" aria-label="Plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button></span></div>
-<div class="regle-c"><span id="l-minutes">Temps gagné par offre</span><span class="saisie-c" role="group" aria-labelledby="l-minutes"><button type="button" class="pas-c" data-c="minutes" data-pas="-5" aria-label="Moins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button><output id="c-minutes" data-v="30" data-min="5" data-max="120" data-u="min">30&nbsp;min</output><button type="button" class="pas-c" data-c="minutes" data-pas="5" aria-label="Plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button></span></div>
-<div class="regle-c"><span id="l-heure">Votre heure</span><span class="saisie-c" role="group" aria-labelledby="l-heure"><button type="button" class="pas-c" data-c="heure" data-pas="-5" aria-label="Moins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button><output id="c-heure" data-v="70" data-min="40" data-max="200" data-u="francs">70&nbsp;francs</output><button type="button" class="pas-c" data-c="heure" data-pas="5" aria-label="Plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button></span></div>
-<div class="resultat" aria-live="polite"><p><b id="c-heures">10&nbsp;heures</b> <span id="c-gagne">gagnées par mois</span></p><p class="somme-c"><b id="c-francs">700&nbsp;francs</b> de votre temps</p><p class="face" id="c-face">Dicta Solo : 44&nbsp;francs par mois.</p></div>
+<!-- 1. Premier écran -->
+<div class="in"><div class="hero b-hero bl-hero"><div>
+<p class="surtitre"><!-- croix -->Conçue en Suisse pour les indépendants et les PME</p>
+<h1>Encore des offres à taper ce soir&nbsp;? <span class="cv-sol">Dictez-les plutôt.</span></h1>
+<p class="desc-c">Dicta transforme vos paroles en offre professionnelle avec vos prestations et vos prix. Vous vérifiez, vous envoyez.</p>
+<div class="appels essai-direct"><button type="button" class="btn p g bl-cta" data-essai><!-- mic --><span class="libelle-essai">Dicter ma première offre</span></button>
+<p class="rassure-c">Gratuit · Sans compte · Sans installation</p></div>
 </div>
-</div></div></section>
+<div class="bl-visuel" aria-label="Une dictée et l'offre qu'elle donne">
+<p class="bl-etq">Votre dictée</p>
+<div class="bl-onde" aria-hidden="true"><!-- mic --><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+<p class="bl-dit" data-bl="phrase">«&nbsp;Une installation, la préparation du matériel et trois heures de travail à nonante francs…&nbsp;»</p>
+<span class="bl-fleche" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>
+<div class="bl-offre">
+<p class="bl-offre-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><b>Offre prête</b><svg class="bl-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></p>
+<div class="bl-lignes" data-bl="lignes"><p><span>Installation</span><b>450.00</b></p><p><span>Préparation du matériel</span><b>120.00</b></p><p><span>Heures de travail, 3&nbsp;h à 90.00</span><b>270.00</b></p></div>
+<p class="bl-total"><span>Total</span><b data-bl="total">CHF&nbsp;840.00</b></p>
+</div>
+</div></div>
+</div>
 
-<!--@ dicter -->
-<section id="dicter" class="obs"><div class="in"><div class="tete"><h2>Décrivez les travaux comme à un collègue.</h2></div>
-<p class="chapo">Aucune commande à apprendre.</p>
-<div class="colonnes" aria-hidden="true"><p class="etq">Vous dites</p><p class="etq">Dicta écrit</p></div>
-<ol class="phrases">
-<li class="phrase z40 rv"><p class="dite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>« Offre pour Madame Lachat, à Delémont. »</p><span class="vers" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="ecrite"><p class="etq">Le client</p><p class="val">Madame Lachat, Delémont</p><p>Dicta retrouve sa fiche ou vous propose de la créer.</p></div></li>
-<li class="phrase z41 rv"><p class="dite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>« Salon. Trois murs de dix mètres carrés, rebouchage et ponçage. »</p><span class="vers" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="ecrite"><p class="etq">La pièce, la ligne et son calcul</p><div class="carte-ligne"><div class="ligne">Rebouchage et ponçage des murs<div class="q"><span>30&nbsp;m² × 9.00</span><b>270.00</b></div><div><span class="bulle">3 × 10&nbsp;m² = 30&nbsp;m²</span></div></div></div></div></li>
-<li class="phrase z68 rv"><p class="dite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>« Le plafond, vingt mètres carrés, deux couches. »</p><span class="vers" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><div class="ecrite"><p class="etq">La ligne de votre catalogue</p><div class="carte-ligne"><div class="ligne">Peinture des plafonds, 2 couches<div class="q"><span>20&nbsp;m² × 32.00</span><b>640.00</b></div></div></div></div></li>
+<!-- 2. On prouve que Dicta fonctionne -->
+<section id="marche" class="bl-bloc"><div class="in"><div class="bl-carte bl-sable">
+<h2>De vos paroles à votre offre.</h2>
+<p class="bl-sous">Trois gestes. Quelques minutes.</p>
+<div class="bl-metiers" role="group" aria-label="Votre métier"><button type="button" data-m="peintre" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="6" rx="1.5"/><path d="M17 7h3v5h-8v3"/><rect x="10.5" y="15" width="3" height="6" rx="1"/></svg>Peinture</button><button type="button" data-m="sanitaire" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>Sanitaire</button><button type="button" data-m="menuisier" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M14.5 12v.1"/></svg>Menuiserie</button><button type="button" data-m="paysagiste" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 13"/><path d="M5 19l7-7"/></svg>Jardin</button><button type="button" data-m="informatique" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Informatique</button><button type="button" data-m="conseil" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Conseil</button><button type="button" data-m="marketing" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4l10 4V6z"/><path d="M17 9.5a3.5 3.5 0 0 1 0 5M7 15v4"/></svg>Marketing</button><button type="button" class="bl-m-plus" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Autres métiers</button><button type="button" data-m="platrier" aria-pressed="false" class="bl-m-autre" hidden>Plâtrerie</button><button type="button" data-m="carreleur" aria-pressed="false" class="bl-m-autre" hidden>Carrelage</button><button type="button" data-m="macon" aria-pressed="false" class="bl-m-autre" hidden>Maçonnerie</button><button type="button" data-m="sols" aria-pressed="false" class="bl-m-autre" hidden>Sols</button><button type="button" data-m="autre" aria-pressed="false" class="bl-m-autre" hidden>Autre métier</button><button type="button" data-m="prestation" aria-pressed="false" class="bl-m-autre" hidden>Autre prestation</button></div>
+<div hidden><!-- metier --></div>
+<ol class="bl-gestes">
+<li><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>Dictez</h3><p>Décrivez vos prestations.</p></li><li class="bl-vers" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+<li><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 13l2 2 4-4.5"/></svg>Vérifiez</h3><p data-bl="geste2">Ajustez vos prix.</p></li><li class="bl-vers" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></li>
+<li><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>Envoyez</h3><p>Votre offre est prête.</p></li>
 </ol>
-<p class="conseil-seul">Dites vos prix si vous les avez en tête. Sinon, Dicta prend les prix de votre catalogue.</p>
-<div class="suite-essai"><button type="button" class="btn p g" data-essai><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="libelle-essai">Dicter ma première offre</span></button></div>
-</div></section>
-
-<!--@ tarifs -->
-<section id="tarifs" class="obs"><div class="in"><div class="tete"><h2>Vos 5&nbsp;premières offres sont gratuites.</h2></div>
-<p class="chapo">Toutes les fonctions, sans carte bancaire.</p>
-<div class="rythme-zone"><div class="rythme" role="group" aria-label="Rythme de paiement"><button type="button" data-rythme-choix="mois" aria-pressed="true">Au mois</button><button type="button" data-rythme-choix="an" aria-pressed="false">À l'année</button></div><p class="garde-prix">Prix de lancement, réservé aux 50&nbsp;premiers abonnés. Vous le gardez tant que vous restez abonné.</p></div>
-<div class="formules">
-<article class="formule vedette z40 rv"><h3>Solo</h3><p class="pour">Pour un artisan seul. Moins qu'une heure de régie.</p><p class="prix"><s><span class="au-mois">55</span><span class="a-l-an">44</span></s><b><span class="au-mois">44</span><span class="a-l-an">39</span></b><span>francs par mois</span></p><p class="facture"><span class="a-l-an">468&nbsp;francs par an, soit 60&nbsp;francs de moins qu'en payant au mois.</span></p><p class="quota"><b>20</b> offres par mois</p><ul class="inclus"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Un compte</li></ul><button type="button" class="btn p" data-essai><span class="libelle-essai">Dicter ma première offre</span></button></article>
-<article class="formule z41 rv"><h3>Équipe</h3><p class="pour">Pour une entreprise où plusieurs personnes dictent.</p><p class="prix"><s><span class="au-mois">110</span><span class="a-l-an">88</span></s><b><span class="au-mois">88</span><span class="a-l-an">79</span></b><span>francs par mois</span></p><p class="facture"><span class="a-l-an">948&nbsp;francs par an, soit 108&nbsp;francs de moins qu'en payant au mois.</span></p><p class="quota"><b>100</b> offres par mois</p><ul class="inclus"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>3&nbsp;comptes</li></ul><button type="button" class="btn s" data-essai><span class="libelle-essai">Dicter ma première offre</span></button></article>
-<article class="formule mesure z68 rv"><h3>Sur mesure</h3><p class="pour">Plus de 100 offres par mois, ou plusieurs équipes.</p><p class="prix"><b class="texte">Parlons-en</b></p><p class="quota">Le nombre d'offres qu'il vous faut</p><ul class="inclus"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Un appel avec Xavier pour fixer le prix</li></ul><a class="btn s" href="#appel">Réserver un appel</a></article>
+<div class="bl-exemple">
+<div class="bl-ex-dictee"><p class="bl-etq"><!-- mic -->Votre dictée</p><p class="bl-ex-texte" data-bl="dictee">«&nbsp;Offre pour Madame Lachat, à Delémont. Une installation. La préparation du matériel. Et trois heures de travail, à nonante francs l’heure.&nbsp;»</p><button type="button" class="bl-ex-tout" aria-expanded="false" hidden>Lire la dictée complète</button></div>
+<div class="bl-ex-offre"><p class="bl-offre-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><b>Votre offre</b><span class="bl-ex-qui" data-bl="qui">Exemple</span></p>
+<div class="bl-lignes" data-bl="lignes"><p><span>Installation</span><b>450.00</b></p><p><span>Préparation du matériel</span><b>120.00</b></p><p><span>Heures de travail, 3&nbsp;h à 90.00</span><b>270.00</b></p></div>
+<p class="bl-total"><span>Total</span><b data-bl="total">CHF&nbsp;840.00</b></p></div>
 </div>
-<p class="note">Au mois, sans engagement. En francs suisses, hors TVA.</p>
-<figure class="temoignage rv"><blockquote><p>« Je dicte l'offre dans la camionnette en sortant de chez le client. Elle part le jour même. »</p></blockquote><figcaption><b>David R.</b>, peintre à Delémont</figcaption><p class="note-maquette">Maquette : témoignage d'exemple, inventé. À remplacer par un vrai avant la mise en ligne.</p></figure>
-<div class="partout rv"><h3>Dans toutes les formules</h3><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Vos données en Suisse</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Dictée jusqu'à 30&nbsp;minutes</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Facture avec QR-facture</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Lignes et prix d'exemple pour votre métier</li></ul></div>
-</div></section>
+<button type="button" class="btn p g bl-cta bl-large" data-essai><span class="libelle-essai">Essayer avec ma propre dictée</span></button>
+</div></div></section>
 
-<!--@ appel -->
-<section id="appel" class="obs"><div class="in"><div class="rdv">
-<div><h2>Vous avez des questions&nbsp;?</h2><p class="chapo">Réservez un appel : Xavier Freléchoz, qui développe Dicta à Delémont, vous appelle et y répond.</p><p class="rdv-fait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>15&nbsp;minutes, par téléphone</p></div>
-<div class="carte-form agenda" id="agenda">
-<div class="voies" role="group" aria-label="Façon de prendre contact"><button type="button" data-onglet="moment" aria-pressed="true">Choisir un moment</button><button type="button" data-onglet="rappel" aria-pressed="false">Être rappelé</button></div>
-<form id="form-moment" novalidate><div class="champ"><span id="l-jour">Le jour</span><div class="jours" id="jours" role="group" aria-labelledby="l-jour"></div></div><div class="champ"><span id="l-heure">L'heure</span><div class="heures" id="heures" role="group" aria-labelledby="l-heure"></div><p class="reponse" id="heure-refus" role="alert" hidden>Choisissez une heure.</p></div><label class="champ"><span>Votre nom</span><input type="text" name="nom" autocomplete="name" required></label><label class="champ"><span>Votre téléphone</span><input type="tel" name="telephone" autocomplete="tel" inputmode="tel" placeholder="079 000 00 00" required></label><p class="reponse" id="moment-refus" role="alert" hidden></p><button class="btn p" type="submit">Réserver l'appel</button><p class="note">Votre numéro sert seulement à cet appel.</p></form>
-<form id="form-appel" novalidate hidden><label class="champ"><span>Votre nom</span><input type="text" name="nom" autocomplete="name" required></label><label class="champ"><span>Votre téléphone</span><input type="tel" name="telephone" autocomplete="tel" inputmode="tel" placeholder="079 000 00 00" required></label><div class="champ"><span id="l-moment">Quand vous joindre</span><div class="pastilles" role="group" aria-labelledby="l-moment"><button type="button" aria-pressed="true">Le matin</button><button type="button" aria-pressed="false">À midi</button><button type="button" aria-pressed="false">En fin de journée</button></div></div><p class="reponse" id="rappel-refus" role="alert" hidden></p><button class="btn p" type="submit">Demander un appel</button><p class="note">Votre numéro sert seulement à vous rappeler.</p></form>
-<p class="reponse ok" id="rdv-ok" role="status" hidden></p>
+<!-- 3. Le changement de vie -->
+<section id="benefices" class="bl-bloc"><div class="in"><div class="bl-carte">
+<h2>Plus de temps pour votre métier.</h2>
+<p class="bl-sous">Moins de temps pour la paperasse.</p>
+<ul class="bl-gains">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><div><h3>Retrouvez vos soirées.</h3><p>Préparez vos offres avant de rentrer chez vous.</p></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg><div><h3>Répondez plus vite.</h3><p>Envoyez vos offres sans attendre d’être de retour au bureau.</p></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><div><h3>Gardez la main.</h3><p>Vos prestations, vos tarifs, votre validation.</p></div></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><div><h3>Relancez au bon moment.</h3><p>Dicta vous rappelle les offres à relancer.</p></div></li>
+</ul>
+</div></div></section>
+
+<!-- 4. Un véritable outil de gestion -->
+<section id="suivi" class="bl-bloc"><div class="in"><div class="bl-carte bl-nuit">
+<p class="bl-chapeau">Bien plus qu'un outil de dictée</p>
+<h2>De la visite à la facture.</h2>
+<p class="bl-sous">Suivez l'offre de Madame Lachat, à Delémont.</p>
+<ol class="bl-suivi">
+<li><span class="bl-rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><div><p class="bl-quand">Mardi · 16&nbsp;h&nbsp;40</p><h3>Vous dictez votre visite.</h3><p>Dicta prépare les prestations et les calculs.</p></div></li>
+<li><span class="bl-rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></span><div><p class="bl-quand">Mardi · 16&nbsp;h&nbsp;45</p><h3>Votre offre est envoyée.</h3><p>Vous avez vérifié vos prix. Votre cliente reçoit son PDF.</p></div></li>
+<li><span class="bl-rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><div><p class="bl-quand">Mardi suivant</p><h3>Dicta vous rappelle de relancer.</h3><p>Votre message est déjà préparé.</p></div></li>
+<li class="bl-fort"><span class="bl-rond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h3v3H8zM14 8h2M14 11h2M8 15h8"/></svg></span><div><p class="bl-quand">Jeudi suivant</p><h3>Votre offre devient une facture.</h3><p>Votre cliente accepte. Vous générez la QR-facture.</p></div></li>
+</ol>
+<p class="bl-bandeau">Une seule dictée. Tout le suivi de votre offre.</p>
+</div></div></section>
+
+<!-- 5. On justifie le prix -->
+<section id="gain" class="bl-bloc"><div class="in"><div class="bl-carte bl-sable">
+<h2>Et si Dicta se rentabilisait dès votre première offre&nbsp;?</h2>
+<p class="bl-sous">Faites le calcul avec votre activité.</p>
+<div class="compte-v bl-calc" id="calculette">
+<div class="bl-reglages">
+<!-- regle:offres -->
+<!-- regle:minutes -->
+<!-- regle:heure -->
+</div>
+<div class="bl-resultat">
+<p class="bl-res-avant">Vous pourriez récupérer</p>
+<p class="bl-heures saute-f"><span data-v-out="heures-long">11&nbsp;heures 40</span></p>
+<p class="bl-res-apres">chaque mois.</p>
+<dl class="bl-deux">
+<div><dd><span data-v-out="temps-fr">875&nbsp;francs</span></dd><dt>Valeur de ce temps</dt></div>
+<div><dd><span data-v-out="abo">44</span>&nbsp;francs</dd><dt>Prix mensuel · <span data-v-out="abo-nom">Dicta Solo</span></dt></div>
+</dl>
+<p class="bl-rentable">Rentabilisé dès <span data-v-out="abo-min-long">35&nbsp;minutes</span> économisées par mois.</p>
+</div>
+<button type="button" class="btn p g bl-cta bl-large" data-essai><span class="libelle-essai">Tester gratuitement</span></button>
+<p class="bl-note">Simulation indicative. La valeur du temps économisé n'est pas un revenu garanti.</p>
+<details class="bl-relances">
+<summary><span><b>Et vos relances&nbsp;?</b> Estimez ce qu'elles peuvent rapporter.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary>
+<div class="bl-relances-corps">
+<div class="bl-reglages">
+<!-- regle:montant -->
+<!-- regle:sans -->
+<!-- regle:rappel -->
+<p class="bl-note">Les signatures après relance sont calculées parmi les offres sans réponse.</p>
+</div>
+<div class="bl-recup"><p>Vos relances peuvent rapporter</p><p class="bl-recup-n"><span data-v-out="recup">1’800&nbsp;francs</span></p><p>de chiffre d'affaires par mois. Une estimation&nbsp;: elle dépend de vos clients.</p></div>
+</div>
+</details>
+<p hidden><span id="c-heures"></span><span id="c-gagne"></span><span id="c-francs"></span><span id="c-heure-r"></span><span id="c-offres-r"></span><span id="c-recup"></span><span id="c-an"></span><span id="c-face"></span></p>
 </div>
 </div></div></section>
 
-<!--@ bouton-pouce -->
-<button type="button" class="btn p" data-essai><span class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="libelle-essai">Dicter ma première offre</span></button>
-
-<!--@ fenetre -->
-<dialog class="essai" id="essai" data-s="dicter" aria-labelledby="essai-titre">
-<header class="essai-tete"><h2 id="essai-titre">Votre première offre</h2>
-<ol class="essai-pas"><li><button type="button" data-aller="dicter" aria-current="step"><small><span>1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></small><span>Dicter</span></button></li><li><button type="button" data-aller="metier" disabled><small><span>2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></small><span>Métier</span></button></li><li><button type="button" data-aller="offre" disabled><small><span>3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></small><span>Vérifier</span></button></li><li><button type="button" data-aller="pdf" disabled><small><span>4</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></small><span>Recevoir</span></button></li></ol>
-<button type="button" class="fermer" data-fermer aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-<div class="essai-corps" tabindex="-1">
-
-<div class="ecr" data-s="dicter">
-<div class="rec on" id="rec">
-<div class="rec-haut"><p class="rec-etat"><i></i><span id="rec-etat">Enregistrement</span></p><h3>Dictez votre offre.</h3><p class="rec-quoi">Par exemple : « Madame Lachat, à Delémont. Salon, trois murs de dix mètres carrés, peinture deux couches. »</p></div>
-<div class="rec-milieu"><p class="rec-temps" id="rec-temps">0:00</p><div class="rec-onde" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-<div class="rec-bas"><div class="rec-limite"><div class="rec-jauge"><i id="rec-jauge"></i><span class="repere" aria-hidden="true"></span></div><div class="rec-bornes"><span>0:00</span><span class="mi">30&nbsp;secondes suffisent</span><span>1:00</span></div></div>
-<button type="button" class="rec-fin" id="rec-fin"><span class="carre" aria-hidden="true"></span>J'ai fini</button>
-<button type="button" class="rec-encore" id="rec-encore">Recommencer</button>
-<p class="note-maquette">Maquette : micro éteint, dictée jouée.</p></div>
+<!-- 6. Se projeter dans son entreprise -->
+<section id="image" class="bl-bloc"><div class="in"><div class="bl-carte">
+<h2>Vos offres. Votre entreprise.</h2>
+<p class="bl-sous">Votre logo, vos couleurs et une présentation professionnelle.</p>
+<div class="bl-modeles">
+<figure><button type="button" class="bl-feuille"><img src="../../../public/img/presentation/sobre.jpg" alt="Offre au modèle Sobre" width="560" height="792" loading="lazy"><i class="bl-teinte"></i></button><figcaption>Sobre</figcaption></figure>
+<figure><button type="button" class="bl-feuille"><img src="../../../public/img/presentation/atelier.jpg" alt="Offre au modèle Atelier" width="560" height="792" loading="lazy"><i class="bl-teinte"></i></button><figcaption>Atelier</figcaption></figure>
+<figure><button type="button" class="bl-feuille"><img src="../../../public/img/presentation/moderne.jpg" alt="Offre au modèle Moderne" width="560" height="792" loading="lazy"><i class="bl-teinte"></i></button><figcaption>Moderne</figcaption></figure>
+<figure><button type="button" class="bl-feuille"><img src="../../../public/img/presentation/bandeau.jpg" alt="Offre au modèle Bandeau" width="560" height="792" loading="lazy"><i class="bl-teinte"></i></button><figcaption>Bandeau</figcaption></figure>
+<figure><button type="button" class="bl-feuille"><img src="../../../public/img/presentation/lateral.jpg" alt="Offre au modèle Latéral" width="560" height="792" loading="lazy"><i class="bl-teinte"></i></button><figcaption>Latéral</figcaption></figure>
 </div>
-</div>
+<div class="bl-couleurs" role="group" aria-label="Votre couleur"><span>Votre couleur&nbsp;:</span><button type="button" data-t="" aria-pressed="true" aria-label="Couleur du modèle" class="bl-c0"></button><button type="button" data-t="#2B5F9E" aria-pressed="false" aria-label="Bleu" class="bl-c1"></button><button type="button" data-t="#A63A3A" aria-pressed="false" aria-label="Rouge" class="bl-c2"></button><button type="button" data-t="#8A5A2B" aria-pressed="false" aria-label="Brun" class="bl-c3"></button><button type="button" data-t="#C4552D" aria-pressed="false" aria-label="Terracotta" class="bl-c4"></button></div>
+<p class="bl-douze">12 modèles personnalisables inclus</p>
+<dialog class="bl-loupe" aria-label="Le modèle en grand"><button type="button" class="bl-loupe-x" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="bl-feuille"><img alt="" width="560" height="792"><i class="bl-teinte"></i></span><p></p></dialog>
+</div></div></section>
 
-<div class="ecr" data-s="metier">
-<div class="questions">
-<div class="recu-dictee" id="recu-dictee"><span class="temoin" aria-hidden="true"><svg class="mini-anneau" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/></svg><svg class="coche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><p role="status"><b id="recu-titre">Dicta transcrit votre dictée</b><span id="recu-detail"></span></p><button type="button" class="lien-refaire" id="refaire">Refaire la dictée</button></div>
-<div><h3><label for="entreprise">Votre entreprise</label> <small>(facultatif)</small></h3><div class="champ"><input type="text" id="entreprise" maxlength="40" autocomplete="organization" placeholder="Nom de votre entreprise"></div><p class="note">Son nom figure en tête de l'offre.</p></div>
-<div><h3 id="l-metier">Votre métier</h3><p class="note">Dicta part de prix d'exemple pour votre métier.</p><div class="metiers" id="metiers" role="group" aria-labelledby="l-metier"></div></div>
-</div>
-</div>
+<!-- 7. La confiance -->
+<section id="suisse" class="bl-bloc"><div class="in"><div class="bl-carte bl-sable">
+<h2 class="bl-croix"><!-- croix -->Suisse, jusque dans vos données.</h2>
+<ul class="bl-faits">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5v.1M8 16.5v.1"/></svg><b>Hébergée en Suisse</b><p>L'application et son IA, chez Infomaniak.</p></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>Vos dictées restent privées</b><p>Pas d'entraînement de l'IA sur vos dictées.</p></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><b>Développée à Delémont</b><p>Une entreprise suisse.</p></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14v-2a7 7 0 0 1 14 0v2"/><rect x="3.5" y="13" width="4" height="6" rx="1.5"/><rect x="16.5" y="13" width="4" height="6" rx="1.5"/></svg><b>Un interlocuteur direct</b><p>Une assistance par e-mail.</p></li>
+</ul>
+<div class="bl-xavier"><span class="bl-photo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><p><b>Xavier Freléchoz</b><span>Créateur de Dicta · XtraDev, Delémont</span><span>Une question&nbsp;? <a href="#appel" data-onglet-vers="question">Vous pouvez me contacter directement.</a></span></p></div>
+</div></div></section>
 
-<div class="ecr" data-s="attente"><div class="attente"><svg class="anneau" viewBox="0 0 120 120" aria-hidden="true"><circle class="fond" cx="60" cy="60" r="50"/><circle class="tour" cx="60" cy="60" r="50"/></svg><h3>Dicta rédige votre offre</h3><ol class="etapes-ia" id="etapes-ia"><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Lignes et prix d'exemple</li><li><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Mise en page</li></ol></div></div>
-
-<div class="ecr" data-s="limite"><div class="limite"><h3>Vous avez dicté vos deux offres d'essai du jour.</h3><p>Recevez la dernière par courriel, puis créez votre compte gratuit : 5&nbsp;offres de plus, avec vos prix et votre logo.</p><button type="button" class="btn p g" data-aller="offre">Reprendre mon offre</button><p>Ou <a href="#appel" data-vers-appel>posez-nous votre question</a>.</p><p class="note-maquette">Maquette : le compteur repart quand la page est rechargée.</p></div></div>
-
-<div class="ecr" data-s="offre">
-<div class="offre-carte"><p class="offre-de" id="o-entreprise"></p><div class="offre-tete"><b id="o-numero">Offre n°&nbsp;1</b><span id="o-client"></span></div><div class="piece"><span id="o-piece"></span><b id="o-sous"></b></div><div id="o-lignes"></div><p class="retiree" id="o-retiree" role="status" hidden><span>Ligne retirée : <span id="o-retiree-nom"></span>.</span><button type="button" class="lien-refaire" id="o-annuler">Annuler</button></p><div class="total"><span class="total-nom">Total hors TVA</span><b id="o-total"></b></div></div>
-<div class="a-cote"><div class="encart nuit" id="dit-bloc"><p class="etq">Vous avez dit</p><p class="dictee-lue" id="o-dit"></p><button type="button" class="dit-plus" id="dit-plus" aria-expanded="false" aria-controls="o-dit">Tout lire</button></div></div>
-<p class="note n-sous-offre">Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.</p>
+<!-- 8. La décision -->
+<section id="tarifs" class="bl-bloc tarifs-x" data-rythme="mois"><div class="in"><div class="bl-carte">
+<h2>Essayez d'abord. Décidez ensuite.</h2>
+<p class="bl-sous">Vos 5&nbsp;premières offres sont gratuites.</p>
+<p class="bl-garde">Prix de lancement garanti tant que vous restez abonné, pour les 50&nbsp;premiers clients.</p>
+<div class="rythme bl-rythme" role="group" aria-label="Rythme de paiement"><button type="button" data-rythme-choix="mois" aria-pressed="true">Au mois</button><button type="button" data-rythme-choix="an" aria-pressed="false">À l'année · Plus de&nbsp;10&nbsp;% d'économie</button></div>
+<div class="bl-formules">
+<article class="solo-f"><h3>Solo</h3><p class="bl-pour">Une personne pour gérer vos offres.</p>
+<p class="bl-prix"><b><span class="au-mois">44</span><span class="a-l-an">39</span></b> francs par mois</p>
+<p class="bl-fact"><span class="au-mois">Au mois, sans engagement.</span><span class="a-l-an">468&nbsp;francs facturés annuellement.</span></p>
+<ul><li>20&nbsp;offres par mois</li><li>1&nbsp;utilisateur</li><li>Toutes les fonctionnalités</li></ul></article>
+<article class="equipe-f"><h3>Équipe</h3><p class="bl-pour">Gérez vos offres à plusieurs.</p>
+<p class="bl-prix"><b><span class="au-mois">88</span><span class="a-l-an">79</span></b> francs par mois</p>
+<p class="bl-fact"><span class="au-mois">Au mois, sans engagement.</span><span class="a-l-an">948&nbsp;francs facturés annuellement.</span></p>
+<ul><li>100&nbsp;offres par mois</li><li>3&nbsp;utilisateurs</li><li>Toutes les fonctionnalités</li></ul></article>
 </div>
+<button type="button" class="btn p g bl-cta bl-large" data-essai><span class="libelle-essai">Créer mes 5&nbsp;offres gratuites</span></button>
+<p class="bl-note">Sans carte bancaire · Choisissez votre formule après l'essai</p>
+<p class="bl-garantie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4.500"/></svg>30&nbsp;jours satisfait ou remboursé après votre premier abonnement.</p>
+<p class="bl-plus">Plus de 100&nbsp;offres ou 3&nbsp;utilisateurs&nbsp;? <a href="#appel" data-onglet-vers="question">Contactez-nous</a></p>
+<p class="bl-tva">Prix en francs suisses. XtraDev n'est pas soumise à la TVA aujourd'hui&nbsp;; si elle le devient, la TVA s'ajoutera à ces prix.</p>
+</div></div></section>
 
-<div class="ecr" data-s="pdf">
-<div class="apercu" id="apercu"><p class="apercu-nom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><b id="pdf-nom"></b><span>PDF, 1&nbsp;page</span></p>
-<div class="feuille-pdf si-feuille" id="vis-page"><div class="vis-img"><img id="pdf-img" alt="" draggable="false" data-no-zoom><span class="loupe" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M8 10.5h5"/><path class="l-barre" d="M10.5 8v5"/></svg><span class="l-plus">Toucher pour agrandir</span><span class="l-moins">Glissez pour tout voir</span></span></div><div class="vis-garde" aria-hidden="true"></div><p class="feuille-suite"><span class="si-attend">Total, conditions et signature : dans le PDF complet.</span><span class="si-parti">PDF complet envoyé.</span></p></div>
-<p class="note-maquette si-feuille">Maquette : PDF d'exemple produit par Dicta. Le vôtre porte votre entreprise et vos changements.</p>
+<!-- 9. Les dernières objections -->
+<section id="questions" class="bl-bloc"><div class="in"><div class="bl-carte bl-sable">
+<h2>Vous vous posez peut-être ces questions.</h2>
+<div class="bl-faq">
+<details name="faq" open><summary>Dicta utilise-t-elle mes propres prix&nbsp;?</summary><p>Oui. Vous pouvez modifier les prix d'exemple et Dicta mémorise vos prix pour vos prochaines offres.</p></details>
+<details name="faq"><summary>Et si Dicta comprend mal ma dictée&nbsp;?</summary><p>Vous relisez chaque ligne avant l'envoi et vous corrigez ce qui ne va pas. Rien ne part sans votre accord.</p></details>
+<details name="faq"><summary>Dois-je installer une application&nbsp;?</summary><p>Non. Dicta s'ouvre dans le navigateur de votre téléphone ou de votre ordinateur.</p></details>
+<details name="faq"><summary>Que se passe-t-il après mes 5&nbsp;offres gratuites&nbsp;?</summary><p>Vous choisissez Solo ou Équipe, ou vous arrêtez là. Dicta n'a pas votre carte bancaire&nbsp;: rien n'est débité sans votre accord.</p></details>
+<details name="faq"><summary>Puis-je arrêter mon abonnement&nbsp;?</summary><p>Au mois, oui&nbsp;: l'abonnement est sans engagement. À l'année, vous payez douze mois d'avance. Satisfait ou remboursé pendant les 30&nbsp;premiers jours de votre premier abonnement.</p></details>
+<details name="faq"><summary>Où sont stockées mes données&nbsp;?</summary><p>Votre voix est transcrite en Suisse et vos offres y sont stockées.</p></details>
+<details name="faq"><summary>Puis-je créer une facture depuis une offre&nbsp;?</summary><p>Oui. Vous la faites depuis l'offre, avec la QR-facture&nbsp;: aucune ligne à retaper.</p></details>
 </div>
-<div class="recevoir">
-<form class="carte-form" id="form-recevoir" novalidate><h3 id="titre-recevoir">Où envoyer votre offre&nbsp;?</h3><ul class="raisons"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Le PDF complet de l'offre pour <span id="e-client"></span></span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ensuite, si vous voulez : 5&nbsp;offres gratuites de plus, avec vos prix</li></ul><label class="champ"><span>Votre courriel</span><input type="email" name="courriel" id="courriel" autocomplete="email" maxlength="254" required></label><p class="reponse" id="courriel-refus" role="alert" hidden>Ce courriel ne semble pas valide.</p><button class="btn p" type="submit">Recevoir mon offre</button><p class="note">Vous recevez votre offre en PDF à cette adresse.</p></form>
+</div></div></section>
 
-<div class="carte-form suite-compte" id="etat-envoye" tabindex="-1" hidden><p class="reponse ok" role="status">Votre offre arrive à <b id="envoye-courriel"></b>.</p><button type="button" class="lien-refaire" id="corriger">Corriger l'adresse</button><h3 id="compte-titre">Mettez vos prix et votre logo.</h3><p id="compte-texte">Votre compte gratuit reprend cette offre et vous en donne 5 de plus. Sans carte bancaire.</p><button type="button" class="btn p" id="creer-compte">Créer mon compte gratuit</button><p class="note">Un clic suffit : le compte s'ouvre avec cette adresse. Le mot de passe se choisit ensuite.</p><p class="note">Plus tard&nbsp;? Le même bouton est dans le courriel de l'offre.</p><p class="note-maquette">Maquette : <a id="voir-courriel" href="MAQUETTE-site-vente-courriel.html" target="_blank" rel="noopener">voir le courriel reçu</a>.</p></div>
-<div class="carte-form suite-compte" id="etat-compte" tabindex="-1" hidden><p class="reponse ok" role="status">Votre compte est créé. Un courriel part à <b id="compte-courriel"></b> pour confirmer votre adresse et choisir votre mot de passe.</p><p>Il vous reste 5&nbsp;offres gratuites. Ensuite : Solo, 44&nbsp;francs par mois. <a href="#tarifs" data-vers-appel>Voir les tarifs</a></p><button type="button" class="btn p" id="ouvrir-dicta">Ouvrir Dicta</button><p class="note-maquette" id="note-ouvrir" role="status" hidden>Maquette : ici s'ouvre l'application, sur votre offre.</p><p>Une question ? <a href="#appel" data-vers-appel>Écrivez à Xavier</a>.</p></div>
-</div>
-</div>
-
-</div>
-<footer class="essai-pied"><p class="note n-offre">Prix d'exemple pour votre métier. Mettez les vôtres directement sur l'offre.</p><p class="pied-total"><span>Total hors TVA</span><b id="p-total"></b></p><button type="button" class="btn p g vers-pdf" data-aller="pdf">Voir mon offre en PDF<svg class="fleche" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></footer>
-</dialog>
+<!-- 10. L'écho du premier écran -->
+<section id="appel" class="bl-bloc"><div class="in"><div class="bl-carte bl-nuit bl-fin">
+<h2>Et si votre prochaine offre était déjà prête&nbsp;?</h2>
+<p class="bl-sous">Essayez Dicta avec une véritable offre de votre entreprise.</p>
+<button type="button" class="btn p g bl-cta bl-large" data-essai><!-- mic --><span class="libelle-essai">Dicter ma première offre</span></button>
+<p class="bl-note">5&nbsp;offres gratuites · Sans carte bancaire · Sans engagement</p>
+<button type="button" class="bl-lien" data-onglet-vers="question">Une question, contactez-nous.</button>
+<!-- contact -->
+</div></div></section>
+</main>

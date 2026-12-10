@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OffreGen\Compte;
 
+use OffreGen\Paiement\AccesPayrexx;
+
 /**
  * Les règles de l'abonnement d'un compte gratuit (docs/plans/2026-12-06_parcours-achat/SPEC.md, section A), sans
  * base : formule et montant, période de date à date, échéance de paiement, état, fenêtre mensuelle du quota.
@@ -21,10 +23,12 @@ final class Abonnement
      * Les formules, montants en centimes (SPEC A, prix de lancement ; maquette du parcours, version retm) : au mois, à
      * l'année (le total facturé), le prix plein au mois (« au lieu de »). Solo porte aussi ses offres dictées par mois.
      * Seule source des prix et du quota, écrans et courriels compris (revue du 6 décembre, correction 7).
+     * Équipe : 100 offres par mois (registre D-0041). grace_jours : les jours de dictée laissés après un prélèvement
+     * refusé par Payrexx, au renouvellement seulement (docs/plans/2026-11-23_paiement-payrexx/SPEC.md B3, D-0045).
      */
     public const FORMULES = [
-        'solo' => ['mois' => 4400, 'an' => 46800, 'plein' => 5500, 'offres' => 20],
-        'equipe' => ['mois' => 8800, 'an' => 94800, 'plein' => 11000],
+        'solo' => ['mois' => 4400, 'an' => 46800, 'plein' => 5500, 'offres' => 20, 'grace_jours' => 0],
+        'equipe' => ['mois' => 8800, 'an' => 94800, 'plein' => 11000, 'offres' => 100, 'grace_jours' => 2],
     ];
 
     /** Les formules qui se prennent dans l'application ; Équipe reste sur appel (SPEC, hors périmètre). */
@@ -47,6 +51,30 @@ final class Abonnement
         $mois = self::MOIS[$rythme] ?? throw new \InvalidArgumentException("Rythme inconnu\u{00A0}: $rythme");
         $jour = self::jour($debut);
         return ['debut' => $jour, 'fin' => self::plusMois($jour, $mois)];
+    }
+
+    /**
+     * La période qui part de $debut et finit au premier anniversaire de $ancre (le jour du premier paiement) qui le suit :
+     * un abonnement pris le 31 janvier repasse le 28 février, puis le 31 mars, le 30 avril (comme Stripe). Sans ancre,
+     * le jour de $debut ne glisserait plus jamais en arrière (31 janvier, 28 février, 28 mars...).
+     *
+     * @return Periode
+     */
+    public static function periodeAncree(string $rythme, \DateTimeImmutable $ancre, \DateTimeImmutable $debut): array
+    {
+        $mois = self::MOIS[$rythme] ?? throw new \InvalidArgumentException("Rythme inconnu\u{00A0}: $rythme");
+        $jour = self::jour($debut);
+        $depart = self::jour($ancre);
+        if ($depart > $jour) {
+            return self::periode($rythme, $debut);
+        }
+        // Rang du mois de $jour depuis l'ancre, puis l'anniversaire suivant : au plus deux pas.
+        $k = intdiv(((int) $jour->format('Y') - (int) $depart->format('Y')) * 12 + (int) $jour->format('n') - (int) $depart->format('n'), $mois);
+        $fin = self::plusMois($depart, $k * $mois);
+        while ($fin <= $jour) {
+            $fin = self::plusMois($depart, ++$k * $mois);
+        }
+        return ['debut' => $jour, 'fin' => $fin];
     }
 
     /** Le dernier jour pour payer : le jour de la demande plus JOURS_POUR_PAYER jours, à minuit de Zurich. */
@@ -75,6 +103,21 @@ final class Abonnement
         };
     }
 
+    /**
+     * Un abonnement « court » tant qu'il n'est ni terminé ni annulé : un autre ne peut pas s'ouvrir à côté. QR-facture :
+     * actif ou retard ; Payrexx : aussi attente, sursis, refusé, fermé (on change de carte, on ne repart pas de zéro).
+     */
+    public static function court(string $etat): bool
+    {
+        return !in_array($etat, ['termine', 'annule'], true);
+    }
+
+    /** Les jours de dictée laissés après un prélèvement refusé (SPEC Payrexx B3) : Solo 0, Équipe 2. */
+    public static function graceJours(string $formule): int
+    {
+        return self::FORMULES[$formule]['grace_jours'] ?? throw new \InvalidArgumentException("Formule inconnue\u{00A0}: $formule");
+    }
+
     /** Les offres d'un mois d'abonnement de cette formule. */
     public static function offres(string $formule): int
     {
@@ -90,11 +133,16 @@ final class Abonnement
      * dictee_avant_paiement vaut 0 quand le compte a un abonnement antérieur resté sans paiement
      * (DepotAbonnements::dicteeAvantPaiement). Sans quoi annuler et redemander rouvrait le délai de paiement et 20 offres, sans fin.
      *
-     * @param array{statut: string, fin: string, echeance: string, dictee_avant_paiement: int|bool} $abonnement jours en AAAA-MM-JJ
-     * @return 'actif'|'retard'|'termine'|'annule'
+     * @param array<string, mixed> $abonnement statut, fin et echeance (jours en AAAA-MM-JJ), dictee_avant_paiement ; moyen
+     * @return 'actif'|'retard'|'termine'|'annule'|'attente'|'sursis'|'refuse'|'ferme'
      */
     public static function etat(array $abonnement, \DateTimeImmutable $maintenant): string
     {
+        // Payé par Payrexx : ses propres règles (docs/plans/2026-11-23_paiement-payrexx, SPEC B), états en plus :
+        // attente, sursis, refuse, ferme.
+        if (($abonnement['moyen'] ?? 'qr') === 'payrexx') {
+            return AccesPayrexx::etat($abonnement, $maintenant);
+        }
         $aujourdhui = self::jour($maintenant)->format('Y-m-d');
         return match (true) {
             $abonnement['statut'] === self::ANNULE => 'annule',

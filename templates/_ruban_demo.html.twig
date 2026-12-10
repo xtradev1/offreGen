@@ -5,7 +5,9 @@
 {% if demo_compte and not (sans_ruban ?? false) %}
   <link rel="stylesheet" href="{{ fichier('/css/demo.css') }}">
   <div class="ruban-demo" role="note">
-    <span><b>Démo</b> · {% if demo_compte.terminee %}terminée{% elseif demo_compte.avant_fin > 1 %}{{ demo_compte.avant_fin }} jours restants{% elseif demo_compte.avant_fin == 1 %}1 jour restant{% else %}dernier jour{% endif %}</span>
+    {# Le compte d'entraînement d'un membre se lit comme le compte gratuit d'un client (Xavier, 2026-12-07). #}
+    {% if retour_equipe() %}<span><b>Compte gratuit</b> · entraînement</span>{% else %}
+    <span><b>Démo</b> · {% if demo_compte.terminee %}terminée{% elseif demo_compte.avant_fin > 1 %}{{ demo_compte.avant_fin }} jours restants{% elseif demo_compte.avant_fin == 1 %}1 jour restant{% else %}dernier jour{% endif %}</span>{% endif %}
     {# La démo d'entraînement d'un membre, ouverte par lui (chantier onboarding, lot 8, O12 B) : le retour direct. #}
     {% if retour_equipe() %}
       <form method="post" action="/retour-espace"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit" data-retour-espace>Revenir à mon espace</button></form>
@@ -33,7 +35,18 @@
   {% set droit_ruban = droit_de_dicter() %}
   {% set alerte_ruban = gratuit_compte.restantes <= 2 %}
   <div class="ruban-demo ruban-gratuit{% if alerte_ruban %} ruban-alerte{% endif %}" role="note">
-    {% if droit_ruban.motif == 'retard' %}
+    {# Payrexx (docs/plans/2026-11-23_paiement-payrexx, maquette validée, P1 B et P2 B) : en attente, la page se relit
+       seule toutes les 5 s, seulement quand la dictée est fermée (aucune dictée en cours ne se coupe) ; refusé, « Payer »
+       mène au moyen de paiement ; fermé par Xavier, aucun bouton. #}
+    {% if droit_ruban.motif == 'attente' %}
+      {# La page se relit seule sur « Mes offres » seulement (accueil.html.twig) : ailleurs, une saisie en cours serait perdue. #}
+      <span>{{ texte('ab.ruban.attente') }}</span>
+    {% elseif droit_ruban.motif == 'refuse' %}
+      <span><b>{{ texte('ab.ruban.refuse') }}</b></span>
+      <a class="btn" href="/abonnement/refus" data-en-feuille data-ouvrir-seul="refus">{{ texte('ab.ruban.refuse.bouton') }}</a>
+    {% elseif droit_ruban.motif == 'ferme' %}
+      <span>{{ texte('ab.ruban.ferme') }}</span>
+    {% elseif droit_ruban.motif == 'retard' %}
       <span>{{ texte('ab.ruban.retard') }}</span>
       <a class="btn" href="/abonnement">{{ texte('ab.ruban.retard.bouton') }}</a>
     {% elseif droit_ruban.motif == 'termine' %}

@@ -78,6 +78,55 @@ final class CourrielsAbonnement
     }
 
     /**
+     * À Xavier : une demande « Sur mesure » (docs/plans/2026-11-23_paiement-payrexx, SPEC A7, D-0047). Il répond par
+     * courriel ; rien n'est promis à l'écran.
+     *
+     * @param array{offres: int, utilisateurs: int, entreprise: string, courriel: string, telephone: string} $demande
+     */
+    public function avertirSurMesure(array $demande, int $artisanId): void
+    {
+        (new Courriel(
+            'Sur mesure' . self::NB . ': ' . $demande['entreprise'],
+            'Sur mesure' . self::NB . ': ' . $demande['entreprise'],
+            $demande['entreprise'] . ' demande une offre sur mesure' . self::NB . ': environ ' . $demande['offres'] . ' offres par mois, '
+                . $demande['utilisateurs'] . ' utilisateur' . ($demande['utilisateurs'] > 1 ? 's' : '') . '. Courriel' . self::NB . ': ' . $demande['courriel']
+                . ($demande['telephone'] === '' ? '' : ', téléphone' . self::NB . ': ' . $demande['telephone']) . '.',
+            'Voir sa fiche',
+            $this->adresseApplication . '/admin/artisans/' . $artisanId,
+        ))->envoyer($this->messagerie, $this->contact, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /** À Xavier : une alerte du paiement par Payrexx (docs/plans/2026-11-23_paiement-payrexx, SPEC F). Interne. */
+    public function alerterPaiement(string $sorte, string $texte, int $cas): void
+    {
+        (new Courriel(
+            'Paiement' . self::NB . ": $sorte",
+            'Paiement' . self::NB . ": $sorte",
+            $texte . ($cas > 1 ? " ($cas cas depuis la dernière alerte.)" : ''),
+            "Ouvrir l'administration",
+            $this->adresseApplication . '/admin',
+        ))->envoyer($this->messagerie, $this->contact, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /**
+     * À Xavier : le récapitulatif des comptes et des abonnements (Compte\RecapitulatifAdmin, registre D-0084). Interne.
+     *
+     * @param list<string> $lignes
+     */
+    public function envoyerRecapitulatif(string $sujet, string $titre, string $texte, array $lignes): void
+    {
+        (new Courriel(
+            $sujet,
+            $titre,
+            $texte,
+            "Ouvrir l'administration",
+            $this->adresseApplication . '/admin',
+            $lignes,
+            'Ce récapitulatif part le matin, seulement s\'il y a du nouveau. Réglage RECAPITULATIF du .env' . self::NB . ': jour, semaine ou aucun.',
+        ))->envoyer($this->messagerie, $this->contact, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /**
      * À Xavier, le jour de la dernière offre gratuite d'un compte (SPEC E2) : le compte et son métier, jamais son
      * téléphone (il se lit dans l'administration, réservé à l'administrateur).
      */
