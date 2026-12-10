@@ -58,9 +58,9 @@ final class PayrexxTest extends TestCase
     /** Essai du 9 décembre : Payrexx ne décode pas le « + », le client lisait « Dicta+Solo,+au+mois ». */
     public function testLesEspacesDuLibellePartentEnPourCentVingt(): void
     {
-        $this->payrexx('{"status":"success","data":[{"id":1}]}')->creerPage(4400, 'test-DICTA-2026-0001', 'Dicta Solo, au mois', 'https://t/');
+        $this->payrexx('{"status":"success","data":[{"id":1}]}')->creerPage(4400, 'test-DICTA-2026-0001', 'Abonnement Dicta Solo, mensuel', 'https://t/');
         $corps = (string) $this->appels[0]['options']['body'];
-        self::assertStringContainsString('purpose=Dicta%20Solo%2C%20au%20mois', $corps);
+        self::assertStringContainsString('purpose=Abonnement%20Dicta%20Solo%2C%20mensuel', $corps);
         self::assertStringNotContainsString('+', $corps);
         self::assertContains('Content-Type: application/x-www-form-urlencoded', $this->appels[0]['options']['headers']);
     }
