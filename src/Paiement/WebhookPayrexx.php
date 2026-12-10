@@ -153,6 +153,23 @@ final class WebhookPayrexx
     }
 
     /**
+     * Le moyen de paiement d'une transaction, pour sa facture (registre D-0228) : la marque telle que Payrexx la donne
+     * (payment.brand : visa, mastercard, twint…) et, pour une carte, ses quatre derniers chiffres (payment.cardLast4).
+     * Champs relevés dans les webhooks du test le 10 décembre ; un champ absent ou d'une autre forme vaut null.
+     *
+     * @param array<mixed> $donnees
+     * @return array{marque: string|null, fin_carte: string|null}
+     */
+    public static function moyen(array $donnees): array
+    {
+        $t = $donnees['transaction'] ?? null;
+        $p = is_array($t) && is_array($t['payment'] ?? null) ? $t['payment'] : [];
+        $marque = is_string($p['brand'] ?? null) && preg_match('/^[a-z0-9 _-]{2,24}$/i', $p['brand']) === 1 ? strtolower($p['brand']) : null;
+        $fin = is_string($p['cardLast4'] ?? null) && preg_match('/^\d{4}$/', $p['cardLast4']) === 1 ? $p['cardLast4'] : null;
+        return ['marque' => $marque, 'fin_carte' => $marque === 'twint' ? null : $fin];
+    }
+
+    /**
      * Le calendrier de l'abonnement chez Payrexx, lu dans l'objet subscription (seul, ou porté par une transaction) :
      * valid_until (AAAA-MM-JJ) et paymentInterval (P1M, P1Y). Relevé dans les webhooks reçus du 8 au 9 décembre : au
      * premier paiement, valid_until est le jour du prélèvement suivant (payé le 9 décembre au mois : 2027-01-09) ; au
