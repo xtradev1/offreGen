@@ -52,8 +52,9 @@ final class LigneCatalogueTest extends TestCase
     {
         // 4a (2026-11-20) : une bande sous la ligne, plus deux boutons.
         $page = $this->page($this->offre);
-        self::assertStringContainsString("<a class=\"vers-catalogue\" href=\"{$this->offre}/lignes/{$this->libre}/catalogue\" data-en-feuille>", $page);
-        self::assertSame(1, substr_count($page, 'class="vers-catalogue"'), 'Une ligne déjà au catalogue ne la montre pas.');
+        // Refonte 2026-12 (D-0160) : la bande « Pas dans votre catalogue » devient « Pas dans mes prix · Ajouter » sous le nom.
+        self::assertStringContainsString("Pas dans mes prix · <a class=\"note-act\" href=\"{$this->offre}/lignes/{$this->libre}/catalogue\" data-en-feuille", $page);
+        self::assertSame(1, substr_count($page, 'Pas dans mes prix'), 'Une ligne déjà au catalogue ne la montre pas.');
         self::assertStringNotContainsString('Créer le produit</button>', $page);
         // 4b : sans produit proche, la fiche s'ouvre sur « Nouveau produit », nom, unité et prix repris.
         $fiche = $this->page("{$this->offre}/lignes/{$this->libre}/catalogue");
@@ -135,7 +136,7 @@ final class LigneCatalogueTest extends TestCase
         self::assertSame(303, $this->a->post("{$this->offre}/lignes/$ligne", ['designation' => $avant . 's'])->getStatusCode());
         $page = $this->page($this->offre);
         self::assertStringContainsString($question, $page);
-        self::assertStringContainsString('Mettre aussi ce nom au catalogue', $page);
+        self::assertStringContainsString('Mettre aussi ce nom dans mes prix&nbsp;?', $page);
         // Une quantité changée entre-temps ne retire pas la question.
         self::assertSame(303, $this->a->post("{$this->offre}/lignes/$ligne", ['quantite' => '4'])->getStatusCode());
         self::assertStringContainsString($question, $this->page($this->offre));
@@ -195,7 +196,7 @@ final class LigneCatalogueTest extends TestCase
         // Une ligne hors catalogue n'a pas ce lien : elle a « Mettre au catalogue ».
         $libre = $this->page("{$this->offre}/lignes/{$this->libre}");
         self::assertStringNotContainsString('Changer de produit', $libre);
-        self::assertStringContainsString("href=\"{$this->offre}/lignes/{$this->libre}/catalogue?onglet=existant\" data-en-feuille>Choisir un produit du catalogue</a>", $libre);
+        self::assertStringContainsString("href=\"{$this->offre}/lignes/{$this->libre}/catalogue?onglet=existant\" data-en-feuille>Choisir un produit de mes prix</a>", $libre);
         $liste = $this->page("{$this->offre}/lignes/$ligne/catalogue?onglet=existant");
         self::assertMatchesRegularExpression('#name="onglet_catalogue" value="existant" checked#', $liste);
         self::assertStringNotContainsString('devient un mot reconnu', $liste);

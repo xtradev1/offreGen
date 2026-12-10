@@ -19,6 +19,25 @@
   const partagerPuisNoter = async (form) => {
     const renvoi = form.hasAttribute('data-partager-envoi');
     const texte = form.dataset.texte || '';
+    // Sur PC (souris), l'envoi en un clic (refonte 2026-12, D-0119) : le PDF se télécharge et l'offre est notée envoyée
+    // (le serveur propose « Annuler »). Le partage du système reste pour le téléphone.
+    if (renvoi && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      try {
+        const r = await fetch(form.dataset.pdf, { credentials: 'same-origin' });
+        if (!r.ok) { window.location.assign(form.dataset.apercu); return false; }
+        const lien = document.createElement('a');
+        lien.href = URL.createObjectURL(await r.blob());
+        lien.download = form.dataset.fichier || 'offre.pdf';
+        document.body.append(lien); lien.click(); lien.remove();
+        setTimeout(() => URL.revokeObjectURL(lien.href), 10000);
+        return true;
+      } catch (e) { window.location.assign(form.dataset.apercu); return false; }
+    }
+    // Une relance sur PC : le texte est copié (à coller dans le courriel ou le SMS) et la relance notée.
+    if (!renvoi && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      try { await navigator.clipboard.writeText(texte); } catch (e) { /* le texte reste lisible dans la fenêtre */ }
+      return true;
+    }
     if (!navigator.share) {
       if (renvoi) { window.location.assign(form.dataset.apercu); return false; }
       try { await navigator.clipboard.writeText(texte); } catch (e) { /* le texte reste lisible dans la fenêtre */ }
@@ -47,11 +66,27 @@
     if (form.dataset.partage === '1') { delete form.dataset.partage; return; }
     e.preventDefault();
     e.stopPropagation();
-    partagerPuisNoter(form).then((ok) => {
-      if (!ok) return;
-      form.dataset.partage = '1';
-      if (form.requestSubmit) form.requestSubmit(); else form.submit();
-    });
+    // Un prix tapé juste avant (le champ quitté par ce toucher) est encore en route : il part d'abord. Sans cela, la
+    // question « 1 prix manque » se posait à tort, le PDF pouvait sortir sans ce prix, et la barre du bas, remplacée
+    // entre-temps par la réponse, emportait ce formulaire : l'offre partait sans être notée envoyée (testeurs à vue du
+    // 2026-12-10, deux sur trois au téléphone).
+    const action = form.getAttribute('action') || '';
+    const base = (/^\/(offres|factures)\/\d+/.exec(action) || [''])[0];
+    const enRoute = () => (base && window.fluide && window.fluide.enAttentePour ? window.fluide.enAttentePour(base).length : 0);
+    const vivant = () => (form.isConnected ? form
+      : [...document.querySelectorAll('form[data-partager-envoi], form[data-relance-message]')].filter((f) => f.getAttribute('action') === action).sort((x, y) => (y.offsetParent ? 1 : 0) - (x.offsetParent ? 1 : 0))[0] || null);
+    (async () => {
+      const fin = Date.now() + 8000;
+      while (enRoute() && Date.now() < fin) await new Promise((ok) => setTimeout(ok, 120));
+      let f = vivant();
+      if (!f) return;
+      // Un prix manque encore (data-confirmer, D-0202) : la question se pose ici, une fois, avant le partage.
+      if (f.dataset.confirmer && !(await window.demander(f.dataset.confirmer, { oui: f.dataset.confirmerOui, non: f.dataset.confirmerNon }))) return;
+      if (!(await partagerPuisNoter(f))) return;
+      f = vivant() || f;
+      f.dataset.partage = '1';
+      if (f.requestSubmit) f.requestSubmit(); else f.submit();
+    })();
   }, true);
 
   const SUIVI = /^\/offres\/\d+\/suivi$/;

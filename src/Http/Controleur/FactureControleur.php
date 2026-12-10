@@ -22,6 +22,7 @@ use OffreGen\Http\VersionsOffre;
 use OffreGen\Http\Conflit;
 use OffreGen\Http\Conteneur;
 use OffreGen\Http\Etag;
+use OffreGen\Facture\Periode;
 use OffreGen\Http\Flash;
 use OffreGen\Http\Formats;
 use OffreGen\Http\PageIntrouvable;
@@ -64,18 +65,99 @@ final class FactureControleur
         $r = $this->c->reglages($portee)->lire();
         $lignes = $depot->lignesDe(array_column($factures, 'id'));
         $aujourdhui = $this->aujourdhui()->format('Y-m-d');
+        // Refonte 2026-12 (D-0142) : la tuile « Payées » compte la période choisie.
+        $periode = Periode::nom($requete->query->getString('periode'));
+        [$debut, $fin] = Periode::depuis($periode, $this->aujourdhui());
         $rangees = [];
         foreach ($factures as $f) {
             $montants = Montants::de($f, $lignes[$f['id']] ?? [], $r, $f['statut'] === DepotFactures::BROUILLON ? $depot->dejaFacture($f['offre_id']) : 0);
             $localite = $f['client_localite'] !== null && $f['client_localite'] !== '' ? $f['client_localite'] : self::localite($f['client_adresse']);
+            $payee = $f['payee_le'] ?? null;
             $rangees[] = $f + [
                 'a_payer_vue' => $montants['a_payer'],
                 'localite' => $localite,
                 'etat' => self::etat($f, $aujourdhui),
                 'texte' => mb_strtolower($f['numero'] . ' ' . $f['client_nom'] . ' ' . $localite . ' ' . $f['titre']),
+                // Le groupe et la pastille du prototype : à encaisser (envoyée, en retard), payée, annulée. Un brouillon a
+                // son groupe : rangé sous « À encaisser 1 », il contredisait la tuile « 0 facture » (audit du 10.12).
+                'groupe' => match (true) {
+                    $f['statut'] === DepotFactures::ANNULEE => 'annulees',
+                    $f['statut'] === DepotFactures::BROUILLON => 'brouillons',
+                    $payee !== null => 'payees',
+                    default => 'encaisser',
+                },
+                'pastille' => match (true) {
+                    $f['statut'] === DepotFactures::ANNULEE => ['Annulée', 'annulee'],
+                    $f['statut'] === DepotFactures::BROUILLON => ['Brouillon', 'prete'],
+                    $payee !== null => ['Payée', 'acceptee'],
+                    $f['echeance'] < $aujourdhui => ['En retard', 'refusee'],
+                    $f['envoyee_le'] !== null => ['Envoyée', 'attente'],
+                    default => ['À envoyer', 'prete'],
+                },
+                'dans_periode' => $payee !== null && $payee >= $debut->format('Y-m-d') && $payee <= $fin->format('Y-m-d'),
             ];
         }
-        return new Response($this->c->twig()->render('factures.html.twig', ['factures' => $rangees]));
+        $encaisser = array_filter($rangees, static fn (array $x): bool => $x['groupe'] === 'encaisser' && $x['statut'] !== DepotFactures::BROUILLON);
+        $retard = array_filter($encaisser, static fn (array $x): bool => $x['echeance'] < $aujourdhui);
+        $payees = array_filter($rangees, static fn (array $x): bool => $x['dans_periode']);
+        // Les offres acceptées sans facture (hors annulées) : la quatrième tuile mène à « Nouvelle facture ».
+        $portee = $this->portee($requete);
+        $avecFacture = array_flip(array_column(array_filter($factures, static fn (array $f): bool => $f['statut'] !== DepotFactures::ANNULEE), 'offre_id'));
+        $aFacturer = array_values(array_filter($this->c->offres($portee)->liste(), static fn (array $o): bool => $o['acceptee_le'] !== null && !isset($avecFacture[$o['id']])));
+        $somme = static fn (array $l): int => array_sum(array_column($l, 'a_payer_vue'));
+        return new Response($this->c->twig()->render('factures.html.twig', [
+            'factures' => $rangees,
+            'periode' => $periode,
+            'periodes' => Periode::NOMS,
+            'tuiles' => [
+                'encaisser' => ['n' => count($encaisser), 'centimes' => $somme($encaisser)],
+                'retard' => ['n' => count($retard), 'centimes' => $somme($retard)],
+                'payees' => ['n' => count($payees), 'centimes' => $somme($payees)],
+                'a_facturer' => ['n' => count($aFacturer), 'offre' => $aFacturer[0]['id'] ?? null],
+            ],
+            'filtre' => in_array($requete->query->getString('filtre'), ['encaisser', 'retard', 'payees'], true) ? $requete->query->getString('filtre') : null,
+            'aujourdhui' => $aujourdhui,
+        ]));
+    }
+
+    /**
+     * « Marquer payée » (refonte 2026-12, PLAN.md lot 4) : la facture émise est payée aujourd'hui ; « Annuler » la remet.
+     *
+     * @param array<string, string> $parametres
+     */
+    public function payee(Request $requete, array $parametres): Response
+    {
+        $f = $this->facture($requete, $parametres);
+        if (!$this->c->factures($this->portee($requete))->marquerPayee($f['id'], $this->aujourdhui())) {
+            throw new Conflit('Seule une facture émise se marque payée.');
+        }
+        Flash::dire($requete, 'annuler', ['action' => '/factures/' . $f['id'] . '/a-encaisser', 'texte' => 'Facture ' . $f['numero'] . ' payée']);
+        return new RedirectResponse(self::retour($requete, $f), 303);
+    }
+
+    /**
+     * « Remettre à encaisser » : payée par erreur, la facture revient à encaisser.
+     *
+     * @param array<string, string> $parametres
+     */
+    public function aEncaisser(Request $requete, array $parametres): Response
+    {
+        $f = $this->facture($requete, $parametres);
+        if (!$this->c->factures($this->portee($requete))->remettreAEncaisser($f['id'])) {
+            throw new Conflit('Cette facture n\'est pas marquée payée.');
+        }
+        Flash::dire($requete, 'info', 'Facture ' . $f['numero'] . ' à encaisser');
+        return new RedirectResponse(self::retour($requete, $f), 303);
+    }
+
+    /**
+     * Où revenir après un geste sur l'état d'une facture : la liste si on en vient, sinon son aperçu.
+     *
+     * @param Facture $f
+     */
+    private static function retour(Request $requete, array $f): string
+    {
+        return $requete->request->getString('retour') === 'liste' ? '/factures' : '/factures/' . $f['id'] . '/apercu';
     }
 
     /**
@@ -572,7 +654,23 @@ final class FactureControleur
             throw new Conflit(OffreControleur::ENVOI_BLOQUE);
         }
         $this->c->factures($this->portee($requete))->marquerEnvoyee($f['id'], $this->c->horloge()->now());
-        Flash::dire($requete, 'info', 'Facture ' . $f['numero'] . ' envoyée');
+        // Premier envoi : « Annuler l'envoi » dans le message (S6 ; un testeur avait envoyé une facture par erreur, 09.12).
+        if ($f['envoyee_le'] === null) {
+            Flash::dire($requete, 'annuler', ['action' => '/factures/' . $f['id'] . '/pas-envoyee', 'bouton' => "Annuler l'envoi", 'texte' => 'Facture ' . $f['numero'] . ' envoyée']);
+        } else {
+            Flash::dire($requete, 'info', 'Facture ' . $f['numero'] . ' envoyée');
+        }
+        return new RedirectResponse('/factures/' . $f['id'] . '/apercu', 303);
+    }
+
+    /** @param array<string, string> $parametres */
+    public function pasEnvoyee(Request $requete, array $parametres): Response
+    {
+        $f = $this->facture($requete, $parametres);
+        if (!$this->c->factures($this->portee($requete))->retirerEnvoi($f['id'])) {
+            throw new Conflit("L'envoi de cette facture ne se retire plus.");
+        }
+        Flash::dire($requete, 'info', 'Envoi de la facture ' . $f['numero'] . ' annulé');
         return new RedirectResponse('/factures/' . $f['id'] . '/apercu', 303);
     }
 
@@ -850,6 +948,8 @@ final class FactureControleur
         return match (true) {
             $f['statut'] === DepotFactures::BROUILLON => ['texte' => 'Brouillon', 'classe' => 'pret'],
             $f['statut'] === DepotFactures::ANNULEE => ['texte' => 'Annulée', 'classe' => 'annulee'],
+            // Payée (refonte 2026-12) : « Émise » restait affiché après « Marquer payée » (campagne Haiku, 09.12).
+            ($f['payee_le'] ?? null) !== null => ['texte' => 'Payée le ' . self::jour((string) $f['payee_le']), 'classe' => 'relue'],
             $f['echeance'] < $aujourdhui => ['texte' => 'Échue le ' . self::jour($f['echeance']), 'classe' => 'echec'],
             default => ['texte' => 'Émise, payable jusqu\'au ' . self::jour($f['echeance']), 'classe' => 'relue'],
         };

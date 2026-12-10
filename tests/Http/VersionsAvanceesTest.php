@@ -129,7 +129,7 @@ final class VersionsAvanceesTest extends TestCase
         self::assertSame(['Peinture murale a', 12500, 'm²', 1850, $this->jeu->produit['a']], [$lignes[0]['designation'], $lignes[0]['quantite_milliemes'], $lignes[0]['unite'], $lignes[0]['prix_centimes'], $lignes[0]['produit_id']]);
         $page = $this->page($this->offre);
         self::assertStringContainsString('Version 1 reprise dans l', $page);
-        self::assertStringContainsString('class="status a-verifier">Modifications à envoyer</span>', $page);
+        self::assertStringContainsString('class="etat relance">À envoyer</span>', $page);
 
         // Renvoyée, elle fait une troisième version, au contenu de la première.
         $this->poster($this->offre . '/envoyee');
@@ -173,7 +173,7 @@ final class VersionsAvanceesTest extends TestCase
         $this->a->get($this->offre . '/suivi');
         self::assertSame(303, $this->a->post($this->offre . '/annuler/acceptee', [])->getStatusCode());
         self::assertCount(2, $this->versions());
-        self::assertStringContainsString('class="status a-verifier">Modifications à envoyer</span>', $this->page($this->offre));
+        self::assertStringContainsString('class="etat relance">À envoyer</span>', $this->page($this->offre));
         self::assertStringNotContainsString('Marquer comme envoyée', $this->page($this->offre . '/apercu'));
     }
 

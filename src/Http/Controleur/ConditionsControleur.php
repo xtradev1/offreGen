@@ -55,12 +55,33 @@ final class ConditionsControleur
             return $this->formulaire($offre, $champs, $erreurs, 422, '');
         }
         // Rien de changé : rien n'est écrit (l'offre continue de suivre le compte, et ne se dit pas modifiée depuis l'envoi).
-        if ($conditions == $this->c->reglages($this->portee($requete))->lire()->pourOffre($offre['conditions'])->conditions()) {
+        $avant = $this->c->reglages($this->portee($requete))->lire()->pourOffre($offre['conditions'])->conditions();
+        if ($conditions == $avant) {
             return new RedirectResponse('/offres/' . $offre['id'], 303);
         }
         $this->offres($requete)->changerConditions($offre['id'], $conditions, $this->c->horloge()->now());
-        Flash::dire($requete, 'info', 'Conditions de l\'offre enregistrées');
+        Flash::dire($requete, 'info', self::ceQuiChange($avant, $conditions));
         return new RedirectResponse('/offres/' . $offre['id'], 303);
+    }
+
+    /**
+     * Ce qu'un geste vient de changer, dit en clair (D-0207, Xavier, 2026-12-10) : un toucher sur « 60 j » part sans
+     * rechargement et ne laissait aucune trace ; touché par erreur, il passait inaperçu. Plusieurs changements à la fois
+     * (la fenêtre des conditions) : la phrase générale.
+     */
+    private static function ceQuiChange(Conditions $avant, Conditions $apres): string
+    {
+        $dits = [];
+        if ($apres->validiteJours !== $avant->validiteJours) {
+            $dits[] = "Validité\u{00A0}: {$apres->validiteJours} jours";
+        }
+        if ($apres->paiementType !== $avant->paiementType || $apres->paiementJours !== $avant->paiementJours || $apres->paiementAcomptes !== $avant->paiementAcomptes) {
+            $dits[] = 'Paiement ' . ($apres->paiementType === 'acomptes' ? 'par ' : '') . $apres->resumePaiement();
+        }
+        if ($apres->escomptePourDixMille !== $avant->escomptePourDixMille || $apres->escompteJours !== $avant->escompteJours) {
+            $dits[] = $apres->phraseEscompte() ?? 'Sans escompte';
+        }
+        return count($dits) === 1 ? $dits[0] : "Conditions de l'offre enregistrées";
     }
 
     /**

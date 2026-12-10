@@ -19,7 +19,7 @@ use OffreGen\Adresse\Adresse;
  * (client_rue… client_pays, pour la section de paiement). Une offre représentée (D10 C, 2026-11-21) : client_adresse
  * peut être « p.a. » le représentant ; les champs restent ceux du client, qui paie (« Payable par »).
  *
- * @phpstan-type Facture array{id: int, offre_id: int, offre_numero: int, offre_cree_le: string, numero: string|null, genre: string, acompte_rang: int|null, acompte_nombre: int|null, acompte_pourcent: int|null, statut: string, date_facture: string, echeance: string, titre: string, client_nom: string, client_adresse: string|null, client_rue: string|null, client_numero: string|null, client_npa: string|null, client_localite: string|null, client_pays: string|null, tva_pour_dix_mille: int|null, arrondi_cinq: int|null, iban: string|null, reference: string|null, ht: int|null, tva: int|null, arrondi: int|null, ttc: int|null, deja_facture: int|null, a_payer: int|null, cree_le: string, modifiee_le: string|null, emise_le: string|null, annulee_le: string|null, refaite_depuis: int|null, envoyee_le: string|null, rabais: string|null, representant_nom: string|null, libelle: string|null, escompte_pour_dix_mille: int, escompte_jours: int}
+ * @phpstan-type Facture array{id: int, offre_id: int, offre_numero: int, offre_cree_le: string, numero: string|null, genre: string, acompte_rang: int|null, acompte_nombre: int|null, acompte_pourcent: int|null, statut: string, date_facture: string, echeance: string, titre: string, client_nom: string, client_adresse: string|null, client_rue: string|null, client_numero: string|null, client_npa: string|null, client_localite: string|null, client_pays: string|null, tva_pour_dix_mille: int|null, arrondi_cinq: int|null, iban: string|null, reference: string|null, ht: int|null, tva: int|null, arrondi: int|null, ttc: int|null, deja_facture: int|null, a_payer: int|null, cree_le: string, modifiee_le: string|null, emise_le: string|null, annulee_le: string|null, refaite_depuis: int|null, envoyee_le: string|null, rabais: string|null, representant_nom: string|null, libelle: string|null, escompte_pour_dix_mille: int, escompte_jours: int, payee_le?: string|null}
  * @phpstan-type FactureLigne array{id: int, facture_id: int, rang: int, designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, offerte: int, a_verifier: int, entendu: null, produit_id: int|null, categorie: string|null, piece: string|null, tva_pour_dix_mille: int|null, tva_ligne: int|null}
  * @phpstan-type LigneACopier array{designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, categorie: string|null, produit_id: int|null, tva_pour_dix_mille?: int|null, offerte?: int, piece?: string|null}
  * @phpstan-type Entete array{offre_id: int, numero: string|null, genre: string, acompte_rang: int|null, acompte_nombre: int|null, acompte_pourcent: int|null, date_facture: \DateTimeImmutable, echeance: \DateTimeImmutable, titre: string, client_nom: string, client_adresse: string|null, client_postale: Adresse, refaite_depuis?: int|null, rabais?: string|null, representant_nom?: string|null, libelle?: string|null, escompte_pour_dix_mille?: int, escompte_jours?: int}
@@ -33,7 +33,7 @@ final class DepotFactures implements SupportLignes
     private const SELECT_FACTURE = 'SELECT f.id, f.offre_id, o.numero AS offre_numero, o.cree_le AS offre_cree_le, f.numero, f.genre,
             f.acompte_rang, f.acompte_nombre, f.acompte_pourcent, f.statut, f.date_facture, f.echeance, f.titre, f.client_nom,
             f.client_adresse, f.client_rue, f.client_numero, f.client_npa, f.client_localite, f.client_pays, f.tva_pour_dix_mille, f.arrondi_cinq, f.iban, f.reference, f.ht, f.tva, f.arrondi, f.ttc,
-            f.deja_facture, f.a_payer, f.cree_le, f.modifiee_le, f.emise_le, f.annulee_le, f.refaite_depuis, f.envoyee_le, f.rabais, f.representant_nom, f.libelle, f.escompte_pour_dix_mille, f.escompte_jours
+            f.deja_facture, f.a_payer, f.cree_le, f.modifiee_le, f.emise_le, f.annulee_le, f.refaite_depuis, f.envoyee_le, f.rabais, f.representant_nom, f.libelle, f.escompte_pour_dix_mille, f.escompte_jours, f.payee_le
          FROM facture f JOIN offre o ON o.id = f.offre_id AND o.artisan_id = f.artisan_id';
 
     private const COLONNES_LIGNE = 'l.id, l.facture_id, l.rang, l.designation, l.quantite_milliemes, l.unite, l.prix_centimes, l.offerte,
@@ -251,6 +251,27 @@ final class DepotFactures implements SupportLignes
         );
     }
 
+    /**
+     * Refonte 2026-12 (PLAN.md, lot 4) : la facture émise est payée, ce jour-là (noté à la main). Faux pour un
+     * brouillon, une facture annulée ou celle d'un autre artisan.
+     */
+    public function marquerPayee(int $id, \DateTimeImmutable $jour): bool
+    {
+        return $this->base->ecrire(
+            "UPDATE facture SET payee_le = :j WHERE id = :id AND artisan_id = :a AND statut = 'emise'",
+            ['j' => $jour->format('Y-m-d'), 'id' => $id, 'a' => $this->portee->artisanId],
+        ) === 1;
+    }
+
+    /** Payée par erreur : la facture revient à encaisser. Faux si elle n'était pas payée chez l'artisan. */
+    public function remettreAEncaisser(int $id): bool
+    {
+        return $this->base->ecrire(
+            "UPDATE facture SET payee_le = NULL WHERE id = :id AND artisan_id = :a AND statut = 'emise' AND payee_le IS NOT NULL",
+            ['id' => $id, 'a' => $this->portee->artisanId],
+        ) === 1;
+    }
+
     /** Le partage du PDF d'une facture émise a abouti (1 C) : la première fois seulement. */
     public function marquerEnvoyee(int $id, \DateTimeImmutable $quand): void
     {
@@ -258,6 +279,18 @@ final class DepotFactures implements SupportLignes
             "UPDATE facture SET envoyee_le = :q WHERE id = :id AND artisan_id = :a AND statut = 'emise' AND envoyee_le IS NULL",
             ['q' => Dates::versBase($quand), 'id' => $id, 'a' => $this->portee->artisanId],
         );
+    }
+
+    /**
+     * « Annuler l'envoi » du message qui suit l'envoi (règle de simplicité, S6, mesure du 10.12) : l'envoi noté à tort
+     * s'efface, tant que la facture n'est pas payée. Faux si rien n'était noté.
+     */
+    public function retirerEnvoi(int $id): bool
+    {
+        return $this->base->ecrire(
+            "UPDATE facture SET envoyee_le = NULL WHERE id = :id AND artisan_id = :a AND statut = 'emise' AND envoyee_le IS NOT NULL AND payee_le IS NULL",
+            ['id' => $id, 'a' => $this->portee->artisanId],
+        ) === 1;
     }
 
     /** Vrai si une facture finale émise de l'offre a déjà déduit ses acomptes. */

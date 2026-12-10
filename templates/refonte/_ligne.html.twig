@@ -1,0 +1,70 @@
+{# Une ligne d'offre, refonte 2026-12 (prototype docs/plans/2026-12-08_refonte-pc, D-0121, D-0138, D-0140, D-0160).
+   « r » : {l, total} ; « sorte » : ligne, remplacee, variante, option ; « ref » : la ligne qu'une variante remplace.
+   Les classes row, nm, tt, del et note restent : fluide.js et app.js s'en servent (estimation, morceaux, nom). #}
+{% set sorte = sorte ?? 'ligne' %}
+{% set l = r.l %}
+{% set lien = base ~ '/lignes/' ~ l.id %}
+{% set offerte = l.offerte ?? false %}
+{% set manque = l.prix_centimes == 0 and not offerte %}
+{% set choix = sorte == 'variante' or sorte == 'option' %}
+<div class="lg row{% if manque %} miss{% elseif l.a_verifier %} flag{% endif %}{% if sorte == 'variante' %} var{% elseif sorte == 'remplacee' %} remplacee{% elseif sorte == 'option' %} opt{% endif %}" id="l{{ l.id }}">
+  <div class="des">
+    {% if modifiable %}<a class="des-ta nm" href="{{ lien }}" data-en-feuille>{{ l.designation }}</a>{% else %}<span class="des-ta nm">{{ l.designation }}</span>{% endif %}
+    {# L'indication de prix, en texte sous le nom (D-0121) : jamais de bouton plein. #}
+    <span class="note-z">
+    {% if manque %}<small class="manque-tx">Prix manquant</small>
+    {% elseif modifiable and (ranger ?? false) and l.produit_id is null %}<small class="note-tx">Pas dans mes prix · <a class="note-act" href="{{ lien }}/catalogue" data-en-feuille aria-label="Ajouter « {{ l.designation }} » à mes prix">Ajouter</a></small>
+    {% elseif modifiable and (ranger ?? false) and l.produit_id is not null and not offerte and ((l.prix_catalogue ?? l.prix_centimes) != l.prix_centimes or (l.unite_catalogue ?? l.unite) != l.unite) %}
+      <form class="note-tx" method="post" action="{{ lien }}/prix/catalogue"><input type="hidden" name="_csrf" value="{{ csrf() }}">Mes prix&nbsp;: {{ l.prix_catalogue ? (l.prix_catalogue|montant ~ ' / ' ~ (l.unite_catalogue ?? l.unite)) : 'prix manquant' }} · <button class="note-act" type="submit" aria-label="Mettre à jour mes prix : {{ l.prix_centimes|montant }} pour « {{ l.designation }} »">Mettre à jour</button></form>
+    {% endif %}
+    </span>
+    <div class="des-meta">{% if sorte == 'option' %}<span class="option-tag">Option{% if l.piece is not null %} · {{ l.piece }}{% endif %}</span>{% elseif sorte == 'variante' %}<span class="option-tag">Variante</span>{% elseif sorte == 'remplacee' %}<span class="option-tag">Remplacée par la variante retenue</span>{% endif %}{% if offerte %}<span class="option-tag offert">Offert</span>{% endif %}</div>
+  </div>
+  {% if modifiable %}
+    <form class="champ-u qte q" method="post" action="{{ lien }}">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <input class="saisie" name="quantite" value="{{ l.quantite_milliemes|saisie_quantite }}" inputmode="decimal" autocomplete="off" required aria-label="Quantité, {{ l.designation }}" data-envoi-change>
+      <select name="unite" aria-label="Unité, {{ l.designation }}" data-envoi-change>{% for u in unites %}<option{% if u == l.unite %} selected{% endif %}>{{ u }}</option>{% endfor %}{% if l.unite not in unites %}<option selected>{{ l.unite }}</option>{% endif %}</select>
+    </form>
+    <form class="champ-u p{% if manque %} manque{% endif %}" method="post" action="{{ lien }}">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <input class="saisie{% if offerte and l.prix_centimes > 0 %} barre{% endif %}" name="prix" value="{{ l|saisie_prix_ligne }}" inputmode="decimal" autocomplete="off" placeholder="Prix" aria-label="Prix unitaire en francs, {{ l.designation }}" data-envoi-change><span>CHF</span>
+    </form>
+  {% else %}
+    <span class="champ-u qte fige"><span class="fige-v">{{ l.quantite_milliemes|quantite }}</span><span class="unite-fige">{{ l.unite }}</span></span>
+    <span class="champ-u p fige"><span class="fige-v">{% if not manque and not (offerte and l.prix_centimes == 0) %}{{ l.prix_centimes|montant }}{% endif %}</span><span>CHF</span></span>
+  {% endif %}
+  <div class="tot tt{% if offerte %} offert{% endif %}">{% if offerte %}Offert{% elseif not manque %}{{ r.total|montant }}{% if sorte == 'variante' and ref is defined and not (ref.l.prix_centimes == 0 and not (ref.l.offerte ?? false)) %}{% set ecart = r.total - ref.total %}<span class="ecart">{{ ecart > 0 ? '+' : (ecart < 0 ? '−' : '±') }}{{ (ecart < 0 ? -ecart : ecart)|montant }}</span>{% endif %}{% endif %}</div>
+  {% if modifiable %}
+    {# D-0198 (Xavier, 2026-12-10) : la corbeille seule, au téléphone comme sur PC ; plus de menu « Plus ». La ligne se
+       modifie en la touchant (sa fenêtre porte l'option et la variante). La ligne part au toucher, avec son « Annuler ». #}
+    <form class="suppr-ligne" method="post" action="{{ lien }}/supprimer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="del suppr-vu" type="submit" aria-label="Supprimer la ligne {{ l.designation }}"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg></button></form>
+  {% else %}<span></span>{% endif %}
+  {% if modifiable and choix %}
+    <form class="note choix" method="post" action="{{ lien }}/retenue" data-choix>
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <input type="hidden" name="retenue" value="0">
+      <label class="case"><input type="checkbox" name="retenue" value="1"{% if l.retenue %} checked{% endif %} data-envoi-change><span>{% if not l.retenue %}Retenue par le client{% elseif sorte == 'option' %}Retenue, dans le total{% else %}Retenue, à la place{% endif %}</span></label>
+      <button class="okbtn" type="submit" data-sans-js><span>Enregistrer</span></button>
+    </form>
+  {% endif %}
+  {% set dicte = l.prix_dicte_centimes ?? null %}
+  {% if modifiable and dicte is not null and l.produit_id is not null and l.prix_centimes != dicte %}
+    <form class="note prix-dit" method="post" action="{{ lien }}/prix-dicte">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <span>Prix dicté {{ dicte|montant }}, mes prix {{ (l.prix_catalogue ?? l.prix_centimes)|montant }} · </span><button class="note-act" type="submit">Prendre {{ dicte|montant }}</button>
+    </form>
+  {% endif %}
+  {% if modifiable and (l.nom_a_ranger ?? 0) and l.produit_id is not null %}
+    <form class="note prix-dit" method="post" action="{{ lien }}/nom/catalogue">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <span>Mettre aussi ce nom dans mes prix&nbsp;?</span><button class="note-act" type="submit" name="choix" value="oui">Oui</button><button class="note-act" type="submit" name="choix" value="non">Non</button>
+    </form>
+  {% endif %}
+  {% if modifiable and l.a_verifier and not manque %}
+    <form class="note warn" method="post" action="{{ lien }}/juste">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <span>À vérifier · </span><button class="note-act" type="submit">C'est juste</button>
+    </form>
+  {% endif %}
+</div>

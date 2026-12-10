@@ -47,6 +47,7 @@ use OffreGen\Http\Controleur\RepresentantControleur;
 use OffreGen\Http\Controleur\SanteControleur;
 use OffreGen\Http\Controleur\SuiviOffreControleur;
 use OffreGen\Http\Controleur\VosPrixControleur;
+use OffreGen\Donnees\Portee;
 use OffreGen\Http\Route;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -123,9 +124,21 @@ return static function (Conteneur $c): array {
             ['/mentions-legales', '/protection-des-donnees', '/conditions'],
             ['Mentions légales', 'Protection des données', 'Conditions générales']),
         // « Plus » (décision D2, 2026-11-15) : catalogue, réglages, import, et le compte avec sa déconnexion. Lecture seule.
-        new Route('plus', '/plus', ['GET'], static fn (Request $r): Response => new Response($c->twig()->render('plus.html.twig', [
-            'courriel' => $c->artisans()->parId($r->attributes->getInt('_artisan'))['courriel'] ?? '',
-        ])), Route::ARTISAN),
+        // « Plus » (refonte 2026-12, prototype) : Mes prix et Réglages portent ce qui reste à faire.
+        new Route('plus', '/plus', ['GET'], static function (Request $r) use ($c): Response {
+            $portee = new Portee($r->attributes->getInt('_artisan'));
+            $produits = $c->produits($portee)->tous();
+            $sommaire = ReglagesControleur::sommaire($c, $portee);
+            return new Response($c->twig()->render('plus.html.twig', [
+                'courriel' => $sommaire['courriel'],
+                'produits' => count($produits),
+                'sans_prix' => count(array_filter($produits, static fn (array $p): bool => $p['prix_centimes'] === 0)),
+                'a_completer' => count($sommaire['rubriques']) - $sommaire['completes'],
+                // D-0205 : l'onglet « Réglages » du téléphone montre chaque rubrique, sans étage intermédiaire.
+                'rubriques' => $sommaire['rubriques'],
+                'demo_compte' => $sommaire['demo'],
+            ]));
+        }, Route::ARTISAN),
         new Route('import', '/import', ['GET'], static fn (Request $r): Response => $import()->afficher($r), Route::ARTISAN),
         new Route('import_envoi', '/import', ['POST'], static fn (Request $r): Response => $import()->envoyer($r), Route::ARTISAN),
         // Envoi pendant la dictée (chantier envoi-reseau-faible, PLAN-C) : des tranches, jamais une dictée.
@@ -180,6 +193,8 @@ return static function (Conteneur $c): array {
         new Route('ligne_prix_dicte', '/offres/{id}/lignes/{ligne}/prix-dicte', ['POST'], static fn (Request $r, array $p): Response => (new LigneCatalogueControleur($c))->prendrePrixDicte($r, $p), Route::ARTISAN),
         new Route('ligne_prix_dicte_catalogue', '/offres/{id}/lignes/{ligne}/prix-dicte/catalogue', ['POST'], static fn (Request $r, array $p): Response => (new LigneCatalogueControleur($c))->prixDicteAuCatalogue($r, $p), Route::ARTISAN),
         // Nom d'une ligne rangée changé à la main (Xavier, 2026-12-04) : « Mettre aussi ce nom au catalogue ? ».
+        // « Mes prix : … · Mettre à jour » sous une ligne (refonte 2026-12, D-0121) : le produit prend le prix et l'unité de la ligne.
+        new Route('ligne_prix_catalogue', '/offres/{id}/lignes/{ligne}/prix/catalogue', ['POST'], static fn (Request $r, array $p): Response => (new LigneCatalogueControleur($c))->prixAuCatalogue($r, $p), Route::ARTISAN),
         new Route('ligne_nom_catalogue', '/offres/{id}/lignes/{ligne}/nom/catalogue', ['POST'], static fn (Request $r, array $p): Response => (new LigneCatalogueControleur($c))->nomAuCatalogue($r, $p), Route::ARTISAN),
         // « Générer l'offre » : le PDF dans l'application (décision D7 A, 2026-11-15). Lecture seule.
         new Route('offre_apercu', '/offres/{id}/apercu', ['GET'], static fn (Request $r, array $p): Response => (new OffreControleur($c))->apercu($r, $p), Route::ARTISAN),
@@ -212,6 +227,8 @@ return static function (Conteneur $c): array {
         new Route('produit_nouveau', '/catalogue/nouveau', ['GET'], static fn (Request $r): Response => $catalogue()->nouveau($r), Route::ARTISAN),
         new Route('produit', '/catalogue/{id}', ['GET'], static fn (Request $r, array $p): Response => $catalogue()->fiche($r, $p), Route::ARTISAN),
         new Route('produit_modifier', '/catalogue/{id}', ['POST'], static fn (Request $r, array $p): Response => $catalogue()->modifier($r, $p), Route::ARTISAN),
+        // Refonte 2026-12 : nom, catégorie, prix et unité corrigés sur place dans « Mes prix ».
+        new Route('produit_sur_place', '/catalogue/{id}/sur-place', ['POST'], static fn (Request $r, array $p): Response => $catalogue()->surPlace($r, $p), Route::ARTISAN),
         new Route('produit_suppression', '/catalogue/{id}/supprimer', ['GET'], static fn (Request $r, array $p): Response => $catalogue()->confirmerSuppression($r, $p), Route::ARTISAN),
         new Route('produit_supprimer', '/catalogue/{id}/supprimer', ['POST'], static fn (Request $r, array $p): Response => $catalogue()->supprimer($r, $p), Route::ARTISAN),
         // Le guide à anneau de l'artisan (chantier 2026-11-21_onboarding) : fini ou quitté.
@@ -250,6 +267,10 @@ return static function (Conteneur $c): array {
         new Route('facture_emettre', '/factures/{id}/emettre', ['POST'], static fn (Request $r, array $p): Response => $facture()->emettre($r, $p), Route::ARTISAN),
         new Route('facture_pdf', '/factures/{id}/pdf', ['GET'], static fn (Request $r, array $p): Response => $facture()->pdf($r, $p), Route::ARTISAN),
         new Route('facture_envoyee', '/factures/{id}/envoyee', ['POST'], static fn (Request $r, array $p): Response => $facture()->envoyee($r, $p), Route::ARTISAN),
+        new Route('facture_pas_envoyee', '/factures/{id}/pas-envoyee', ['POST'], static fn (Request $r, array $p): Response => $facture()->pasEnvoyee($r, $p), Route::ARTISAN),
+        // Refonte 2026-12 (PLAN.md, lot 4) : payée à la main, ou remise à encaisser.
+        new Route('facture_payee', '/factures/{id}/payee', ['POST'], static fn (Request $r, array $p): Response => $facture()->payee($r, $p), Route::ARTISAN),
+        new Route('facture_a_encaisser', '/factures/{id}/a-encaisser', ['POST'], static fn (Request $r, array $p): Response => $facture()->aEncaisser($r, $p), Route::ARTISAN),
         new Route('facture_annulation', '/factures/{id}/annuler', ['GET'], static fn (Request $r, array $p): Response => $facture()->confirmationAnnulation($r, $p), Route::ARTISAN),
         new Route('facture_annuler', '/factures/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $facture()->annuler($r, $p), Route::ARTISAN),
         new Route('facture_entete', '/factures/{id}/modifier', ['GET'], static fn (Request $r, array $p): Response => $facture()->entete($r, $p), Route::ARTISAN),

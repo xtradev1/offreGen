@@ -40,7 +40,7 @@
   {% if cible.base starts with '/offres' %}
     {% set suite_piece = pieces is not empty ? '&piece=' ~ piece_choisie|url_encode : '' %}
     <nav class="pieces-ajout nature-ajout" aria-label="Où va la ligne">
-      <span class="lbl">Elle va</span>
+      <span class="lbl">Cette ligne est</span>
       <div class="puces-liens">
         {% for v, lib in {'ligne': 'Dans le total', 'option': 'Option', 'variante': 'Variante'} %}
           <a class="puce-lien" href="{{ cible.base }}/ajouter?nature={{ v }}{{ suite_piece }}"{% if v == nature %} aria-current="true"{% endif %}>{{ lib }}</a>
@@ -108,7 +108,6 @@
 
   <details class="libre-detail"{% if erreurs is not empty %} open{% endif %}>
     <summary>Ligne libre avec unité et prix</summary>
-    <p class="muted petit">Pour une offre de fournisseur ou un travail ponctuel. Elle reste dans {{ cible.ce }}&nbsp;; le catalogue ne change que si vous cochez la case.</p>
     <form id="ajout-libre" method="post" action="{{ cible.base }}/lignes">
       <input type="hidden" name="_csrf" value="{{ csrf() }}">{% if base %}<input type="hidden" name="reprise" value="{{ reprise }}" data-quantite-reprise>{% endif %}
       <input type="hidden" name="reste" value="1">{% if pieces is not empty %}<input type="hidden" name="piece" value="{{ piece_choisie }}">{% endif %}{% if nature != 'ligne' %}<input type="hidden" name="nature" value="{{ nature }}">{% if base %}<input type="hidden" name="remplace" value="{{ base.id }}">{% endif %}{% endif %}
@@ -138,7 +137,7 @@
       </div>
       <div class="card">
         <label class="check"><input type="checkbox" name="garder" value="1"{% if erreurs.categorie is defined %} checked{% endif %}>
-          <span>Garder aussi dans le catalogue<small>L'IA la reconnaîtra dans les prochaines dictées.</small></span></label>
+          <span>Garder aussi dans mes prix</span></label>
         <div class="champ">
           <label for="libre-categorie">Catégorie</label>
           <select id="libre-categorie" name="categorie">

@@ -3,7 +3,7 @@
 
 {% set titre = p ? 'Modifier le produit' : 'Nouveau produit' %}
 {% block titre %}{{ titre }} · {{ nom_application }}{% endblock %}
-{% block retour %}<a class="back" href="/catalogue{% if p %}#p{{ p.id }}{% endif %}">Catalogue</a>{% endblock %}
+{% block retour %}<a class="back" href="/catalogue{% if p %}#p{{ p.id }}{% endif %}">Mes prix</a>{% endblock %}
 {% block entete %}{{ titre }}{% endblock %}
 
 {% macro erreur(erreurs, champ) %}{% if erreurs[champ] is defined %}<span class="err" id="err-{{ champ }}">{{ erreurs[champ] }}</span>{% endif %}{% endmacro %}
@@ -15,7 +15,7 @@
   <form id="produit" method="post" action="{{ p ? '/catalogue/' ~ p.id : '/catalogue' }}">
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
     <div class="champ">
-      <label for="designation">Désignation</label>
+      <label for="designation">Nom du produit</label>
       <input id="designation" name="designation" value="{{ champs.designation }}" maxlength="255" required{% if not p %} data-premier{% endif %}{{ f.invalide(erreurs, 'designation') }}>
       {{ f.erreur(erreurs, 'designation') }}
     </div>
@@ -52,7 +52,6 @@
         <label for="synonymes">Mots reconnus dans la dictée, séparés par des virgules</label>
         <input id="synonymes" name="synonymes" value="{{ champs.synonymes }}"{{ f.invalide(erreurs, 'synonymes') }}>
         {{ f.erreur(erreurs, 'synonymes') }}
-        <span class="muted petit">L'IA s'en sert pour reconnaître ce produit quand vous le dites autrement.</span>
       </div>
       {% if tva_entreprise > 0 or champs.tva != '' %}
         {% include '_tva_exception.html.twig' with {actuel: champs.tva, habituel: "Taux de l'entreprise (" ~ tva_entreprise|taux ~ ')'} %}
@@ -60,7 +59,7 @@
     </details>
   </form>
   {% if p %}
-    <p class="pied"><a class="lien" href="/catalogue/{{ p.id }}/supprimer">Supprimer ce produit du catalogue</a></p>
+    <p class="pied"><a class="lien" href="/catalogue/{{ p.id }}/supprimer">Supprimer ce produit de mes prix</a></p>
   {% endif %}
 {% endblock %}
 

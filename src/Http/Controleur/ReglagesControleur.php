@@ -65,12 +65,27 @@ final class ReglagesControleur
     {
     }
 
-    /** Le sommaire : une ligne par rubrique, son résumé, « à compléter » si un champ attendu manque. */
+    /**
+     * Refonte 2026-12 (prototype, Réglages) : la liste des rubriques et « Mon entreprise » à côté sur PC ; au téléphone,
+     * la liste seule.
+     */
     public function afficher(Request $requete): Response
     {
         $portee = $this->portee($requete);
         $r = $this->c->reglages($portee)->lire();
-        $m = $this->c->reglages($portee)->lireMarque();
+        return $this->page($portee, ['entreprise'], self::RUBRIQUES['entreprise'], $this->champsActuels($portee), $r->arrondiCinqCentimes, [], 200, '/reglages/entreprise', null, false);
+    }
+
+    /**
+     * Le sommaire : une ligne par rubrique, son résumé, « à compléter » si un champ attendu manque. Sert à la liste des
+     * rubriques de chaque écran des réglages (refonte/_reglages_liste.html.twig).
+     *
+     * @return array{rubriques: array<string, array{complete: bool, resume: string, titre: string}>, completes: int, courriel: string, courriels: string, demo: bool}
+     */
+    public static function sommaire(Conteneur $c, Portee $portee): array
+    {
+        $r = $c->reglages($portee)->lire();
+        $m = $c->reglages($portee)->lireMarque();
         // L'IBAN manque à la section de paiement des factures, pas aux offres (maquette 18, point réglé).
         $manque = array_merge($r->adresse->estVide() ? ['adresse'] : [], $r->tvaPourDixMille > 0 && $r->ide === '' ? ['IDE'] : [], $r->iban === '' ? ['IBAN'] : []);
         $rubriques = [
@@ -85,13 +100,15 @@ final class ReglagesControleur
         foreach ($rubriques as $cle => $x) {
             $rubriques[$cle]['titre'] = self::RUBRIQUES[$cle];
         }
-        $artisan = $this->c->artisans()->parId($portee->artisanId);
-        return new Response($this->c->twig()->render('reglages.html.twig', [
+        $artisan = $c->artisans()->parId($portee->artisanId);
+        return [
             'rubriques' => $rubriques,
             'completes' => count(array_filter($rubriques, static fn (array $x): bool => $x['complete'])),
             'courriel' => $artisan['courriel'] ?? '',
+            // Le résumé de « Courriels » dit le réglage : un texte fixe disait « Prévenu » même case décochée (campagne Haiku, 09.12).
+            'courriels' => $c->reglages($portee)->courrielOffrePrete() ? 'Prévenu quand une offre est prête' : 'Pas prévenu quand une offre est prête',
             'demo' => ($artisan['demo'] ?? 0) === 1,
-        ]));
+        ];
     }
 
     /** Une rubrique seule à l'écran ; chaque changement s'y enregistre seul (app.js). */
@@ -623,7 +640,7 @@ final class ReglagesControleur
      * @param array<string, string> $erreurs
      * @param string|null $etape l'étape de l'assistant, null dans les réglages
      */
-    private function page(Portee $portee, array $sections, string $titre, array $champs, bool $arrondi, array $erreurs, int $code, string $retour, ?string $etape): Response
+    private function page(Portee $portee, array $sections, string $titre, array $champs, bool $arrondi, array $erreurs, int $code, string $retour, ?string $etape, bool $choisi = true): Response
     {
         $marque = $this->c->reglages($portee)->lireMarque();
         $assistant = null;
@@ -657,6 +674,9 @@ final class ReglagesControleur
             'avis' => self::avisCouleur($champs),
             // Nom et IDE figés, repris du registre du commerce (R20).
             'registre' => $this->c->reglages($portee)->repriseDuRegistre(),
+            // La liste des rubriques à côté (refonte 2026-12) ; pas dans l'assistant du premier lancement.
+            'sommaire' => $etape === null ? self::sommaire($this->c, $portee) : null,
+            'choisi' => $choisi,
         ]), $code);
     }
 }

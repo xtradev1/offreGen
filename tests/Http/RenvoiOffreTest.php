@@ -50,9 +50,11 @@ final class RenvoiOffreTest extends TestCase
         $page = $this->page($this->offre);
         // Chantier 2026-12-05_audit-ux : le bandeau ne demande rien, et le bouton du bas redevient « Générer l'offre ».
         self::assertStringContainsString('<span>Modifications à envoyer. Votre offre précédente est conservée automatiquement.</span></div>', $page);
-        self::assertStringContainsString('class="status a-verifier">Modifications à envoyer</span>', $page);
-        self::assertMatchesRegularExpression('#<a class="btn primary grand" href="' . $this->offre . '/apercu"><span class="libelle-total"><span>Générer l\'offre</span>#', $page);
-        self::assertStringNotContainsString('<span>Facturer</span>', $page);
+        // Refonte 2026-12 (D-0160) : la pastille de l'en-tête dit « À envoyer » ; le bouton principal est « Envoyer au client ».
+        self::assertStringContainsString('<span id="etat-offre" class="etat relance">À envoyer</span>', $page);
+        self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi [^>]*data-apercu="' . $this->offre . '/apercu">.*?Envoyer au client</button>#s', $page);
+        self::assertStringNotContainsString('Facturer</a>', $page);
+        self::assertStringNotContainsString('Relancer</a>', $page);
         // Renvoyée : le bandeau part.
         $this->page($this->offre . '/apercu');
         self::assertSame(303, $this->a->post($this->offre . '/envoyee', [])->getStatusCode());

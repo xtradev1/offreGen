@@ -211,6 +211,27 @@ final class LigneCatalogueControleur
     }
 
     /**
+     * « Mes prix : 4.50 / m² · Mettre à jour » (refonte 2026-12, D-0121) : le produit de la ligne prend son prix et son
+     * unité. Une ligne sans produit, ou sans prix, n'a rien à mettre à jour.
+     *
+     * @param array<string, string> $parametres
+     */
+    public function prixAuCatalogue(Request $requete, array $parametres): Response
+    {
+        [$offre, $l] = $this->ligne($requete, $parametres);
+        $catalogue = $this->c->produits($this->portee($requete));
+        $p = $l['produit_id'] === null ? null : $catalogue->parId($l['produit_id']);
+        if ($p === null || $l['prix_centimes'] === 0) {
+            throw new Conflit('Cette ligne n\'a pas de prix à mettre dans vos prix.');
+        }
+        // Le produit entier repasse : modifier() remet à NULL ce qu'on ne lui donne pas.
+        $catalogue->modifier($p['id'], ['prix_centimes' => $l['prix_centimes'], 'unite' => $l['unite']] + $p);
+        $this->offres($requete)->oublierPrixDicte($offre['id'], $l['id']);
+        Flash::dire($requete, 'info', Flash::cite($p['designation']) . "\u{00A0}: " . Formats::montant($l['prix_centimes']) . ' / ' . $l['unite'] . ' dans vos prix');
+        return new RedirectResponse('/offres/' . $offre['id'] . '#l' . $l['id'], 303);
+    }
+
+    /**
      * « Mettre aussi ce nom au catalogue ? » (Xavier, 2026-12-04) : oui, le produit prend le nom de la ligne ; non, il
      * garde le sien et la ligne le sien. Dans les deux cas, la question disparaît.
      *

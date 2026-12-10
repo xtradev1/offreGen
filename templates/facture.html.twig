@@ -13,7 +13,7 @@
 {% block contenu %}
   <div class="ohead">
     <span class="who"><b>{{ f.client_nom }}</b>{% if f.client_adresse %}, {{ f.client_adresse|replace({"\n": ', '}) }}{% endif %}
-      · <a class="lien-offre" href="/offres/{{ f.offre_id }}">selon offre n°&nbsp;{{ f.offre_numero }}</a></span>
+      <span class="ensemble">· <a class="lien-offre" href="/offres/{{ f.offre_id }}">selon offre n°&nbsp;{{ f.offre_numero }}</a></span></span>
     <a class="t" href="/factures/{{ f.id }}/modifier">{{ f.titre }}</a>
     <span class="meta"><span class="status pret">{{ f.genre == 'acompte' ? 'Acompte' : 'Facture finale' }}, brouillon</span>
       <span class="muted">N°&nbsp;{{ f.numero ?? numero_prevu ~ ' à la création' }} · datée du {{ f.date_facture|jour }}, échéance le {{ f.echeance|jour }}</span>

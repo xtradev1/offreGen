@@ -69,6 +69,8 @@ final class OffreControleur
                 'totaux' => $totaux, 'textes' => AccueilControleur::textes($offres)],
             // La ligne de recherche au bas du tableau, sur PC (maquette 25, E7).
             'catalogue' => LigneControleur::catalogue($this->c, $portee),
+            // Le choix de l'unité sur la ligne (refonte 2026-12).
+            'unites' => \OffreGen\Offre\Saisie::UNITES,
             'fin_gratuite' => $vue ? $this->finGratuite($portee->artisanId) : null,
             'rappel_achat' => $vue ? $this->rappelAchat($portee, $offre['enregistrement_id'], $offre['cree_le']) : null,
             // La carte « Votre entreprise n'est pas sur vos offres » (lot 15, R23) ; rien au rendez-vous, dans une démo.
@@ -254,7 +256,7 @@ final class OffreControleur
             $offre['envoyee_le'] !== null => 'Renvoi noté. Sans réponse, Dicta vous la rappelle dans ' . SuiviOffre::RELANCE_JOURS . ' jours.',
             default => 'Envoi noté. Sans réponse, Dicta vous la rappelle dans ' . SuiviOffre::RELANCE_JOURS . ' jours.',
         };
-        Flash::dire($requete, 'annuler', ['action' => '/offres/' . $offre['id'] . '/annuler/envoi', 'bouton' => 'Pas envoyée', 'texte' => $texte]);
+        Flash::dire($requete, 'annuler', ['action' => '/offres/' . $offre['id'] . '/annuler/envoi', 'bouton' => "Annuler l'envoi", 'texte' => $texte]);
         // « Renvoyer l'offre » du panneau « Suivi » : on y reste.
         return new RedirectResponse('/offres/' . $offre['id'] . ($requete->request->getString('retour') === 'suivi' ? '/suivi' : ''), 303);
     }

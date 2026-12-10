@@ -205,10 +205,10 @@ final class ParcoursAchatTest extends TestCase
         $n = $this->connecte();
         $page = $this->page($n, '/');
         // L'offre du jeu, sans durée de dictée : le montant, au singulier, et aucune minute inventée.
-        self::assertStringContainsString('<div class="valeur">', $page);
+        self::assertStringContainsString('<div class="avis valeur">', $page);
         self::assertStringContainsString('<b>CHF 231 chiffrés en 1 offre</b>', $page);
         self::assertStringNotContainsString('de dictée.', $page);
-        self::assertStringContainsString('<a class="btn primary" href="/abonnement/nouveau" data-en-feuille>Continuer avec Solo · dès CHF 39 par mois</a>', $page);
+        self::assertStringContainsString('<a class="btn petit primary" href="/abonnement/nouveau" data-en-feuille>Continuer avec Solo · dès CHF 39 par mois</a>', $page);
         $this->dictee(150_000, 407_875);
         $this->dictee(170_000, 100_000);
         $page = $this->page($n, '/');
@@ -436,7 +436,8 @@ final class ParcoursAchatTest extends TestCase
         $this->dicter(4);
         $n = $this->connecte();
         $reglages = $this->page($n, '/reglages');
-        self::assertStringContainsString('<a class="rubrique" href="/abonnement">', $reglages);
+        // Refonte 2026-12 : la rubrique dans la liste des réglages (refonte/_reglages_liste.html.twig).
+        self::assertStringContainsString('<a class="rub" href="/abonnement" aria-current="false">', $reglages);
         self::assertStringContainsString('<b>Abonnement</b><small>Vous avez utilisé vos 5 offres gratuites.</small>', $reglages);
         $page = $this->page($n, '/abonnement');
         self::assertStringContainsString('Vous avez utilisé vos 5 offres gratuites.', $page);

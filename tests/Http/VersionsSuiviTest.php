@@ -63,17 +63,18 @@ final class VersionsSuiviTest extends TestCase
     {
         $this->poster($this->offre . '/envoyee');
         $page = $this->page($this->offre);
-        self::assertStringContainsString('class="status pret">Envoyée le', $page);
+        self::assertStringContainsString('class="etat attente">Envoyée</span>', $page);
         self::assertStringNotContainsString('data-renvoi', $page);
 
         $this->prix(3000);
         $page = $this->page($this->offre);
         self::assertStringContainsString('<span>Modifications à envoyer. Votre offre précédente est conservée automatiquement.</span></div>', $page);
-        self::assertStringContainsString('class="status a-verifier">Modifications à envoyer</span>', $page);
+        self::assertStringContainsString('class="etat relance">À envoyer</span>', $page);
         self::assertStringContainsString('<small class="etat-onglet">À envoyer</small>', $page);
-        self::assertMatchesRegularExpression('#<a class="btn primary grand" href="' . $this->offre . '/apercu"><span class="libelle-total"><span>Générer l\'offre</span>#', $page);
-        // La liste la range « À envoyer », en jaune.
-        self::assertMatchesRegularExpression('#<a class="ocard jaune" href="' . $this->offre . '">.*?<span class="p-bloc">Modifiée</span><span class="p-plat">Modifications à envoyer</span>#s', $this->page('/'));
+        // Refonte 2026-12 (D-0160) : « Générer l'offre » devient « Envoyer au client » (formulaire d'envoi, aperçu en data-apercu).
+        self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi [^>]*data-apercu="' . $this->offre . '/apercu">.*?Envoyer au client</button>#s', $page);
+        // La liste la range dans « À envoyer », pastille « Modifiée » (refonte 2026-12, D-0160).
+        self::assertMatchesRegularExpression('#data-groupe="a_envoyer".*?<tr class="ligne" id="o' . $this->id . '"[^>]*>.*?<span class="etat relance">Modifiée</span>#s', $this->page('/'));
         // Le suivi dit ce que le client a en main.
         $suivi = $this->page($this->offre . '/suivi');
         self::assertMatchesRegularExpression('#Votre client a l(?:\'|&\#039;)offre du \d\d\.\d\d\.\d{4}.*?Montant de cette offre&nbsp;: CHF[^<]*250\.00\. Vos modifications ne partent pas toutes seules#su', $suivi);
@@ -86,9 +87,10 @@ final class VersionsSuiviTest extends TestCase
         $this->prix(1850);
         $page = $this->page($this->offre);
         self::assertStringNotContainsString('data-renvoi', $page);
-        self::assertStringContainsString('class="status pret">Envoyée le', $page);
-        self::assertStringContainsString('<span>Facturer</span>', $page);
-        self::assertMatchesRegularExpression('#<a class="ocard" href="' . $this->offre . '">.*?<span class="status pret">Envoyée</span>#s', $this->page('/'));
+        self::assertStringContainsString('class="etat attente">Envoyée</span>', $page);
+        // Refonte 2026-12 (D-0160) : l'offre envoyée propose « Relancer » (plus « Facturer » avant l'acceptation).
+        self::assertMatchesRegularExpression('#<a class="btn primary garder " href="' . $this->offre . '/relancer" data-en-feuille>.*?Relancer</a>#s', $page);
+        self::assertMatchesRegularExpression('#<tr class="ligne" id="o' . $this->id . '"[^>]*>.*?<span class="etat attente">Envoyée</span>#s', $this->page('/'));
     }
 
     public function testLaRelanceJointLaVersionQueLeClientARecue(): void
@@ -133,12 +135,12 @@ final class VersionsSuiviTest extends TestCase
         $this->prix(3000);
         $this->poster($this->offre . '/versions');
         $page = $this->page($this->offre);
-        self::assertStringContainsString('class="status a-verifier">Modifications à envoyer</span>', $page);
-        self::assertMatchesRegularExpression('#<a class="ocard jaune" href="' . $this->offre . '">#', $this->page('/'));
+        self::assertStringContainsString('class="etat relance">À envoyer</span>', $page);
+        self::assertMatchesRegularExpression('#<tr class="ligne" id="o' . $this->id . '"[^>]*>.*?<span class="etat relance">Modifiée</span>#s', $this->page('/'));
         // L'aperçu propose de la marquer, et le PDF gardé dit qu'il remplace le précédent.
         self::assertStringContainsString('Marquer comme envoyée', $this->page($this->offre . '/apercu'));
         $this->poster($this->offre . '/envoyee');
-        self::assertStringContainsString('class="status pret">Envoyée le', $this->page($this->offre));
+        self::assertStringContainsString('class="etat attente">Envoyée</span>', $this->page($this->offre));
         self::assertSame(2, (int) BaseDeTest::ligne('SELECT COUNT(*) AS n FROM offre_version')['n']);
     }
 
@@ -148,10 +150,10 @@ final class VersionsSuiviTest extends TestCase
         $this->poster($this->offre . '/envoyee');
         $this->prix(3000);
         $this->poster($this->offre . '/envoyee');
-        self::assertStringContainsString('class="status pret">Envoyée le', $this->page($this->offre));
+        self::assertStringContainsString('class="etat attente">Envoyée</span>', $this->page($this->offre));
         $this->a->get($this->offre . '/suivi');
         self::assertSame(303, $this->a->post($this->offre . '/annuler/envoi', ['retour' => 'suivi'])->getStatusCode());
-        self::assertStringContainsString('class="status a-verifier">Modifications à envoyer</span>', $this->page($this->offre));
+        self::assertStringContainsString('class="etat relance">À envoyer</span>', $this->page($this->offre));
         $versions = BaseDeTest::pdo()->query("SELECT rang, envoyee_le IS NOT NULL AS envoyee FROM offre_version WHERE offre_id = {$this->id} ORDER BY rang");
         self::assertNotFalse($versions);
         self::assertSame([[1, 1], [2, 0]], array_map(static fn (array $v): array => [(int) $v['rang'], (int) $v['envoyee']], $versions->fetchAll(\PDO::FETCH_ASSOC)));

@@ -71,89 +71,61 @@ final class ListeSuiviTest extends TestCase
     /** @return list<string> les noms des offres, dans l'ordre de la page */
     private function ordre(string $page): array
     {
-        preg_match_all('#<b class="titre">Offre (\w+)</b>#', $page, $m);
+        preg_match_all('#<a class="o-t" href="/offres/\d+">Offre (\w+)</a>#', $page, $m);
         return $m[1];
     }
 
-    /** @return list<string> les blocs (« #nouvelles ») et les offres (« prete »), dans l'ordre de la page */
+    /** @return list<string> les groupes (« #a_envoyer ») et les offres (« prete »), dans l'ordre de la page */
     private function sequence(string $page): array
     {
-        preg_match_all('#data-groupe="(\w+)"|<b class="titre">Offre (\w+)</b>#', $page, $m, PREG_SET_ORDER);
+        preg_match_all('#data-groupe="(\w+)"|<a class="o-t" href="/offres/\d+">Offre (\w+)</a>#', $page, $m, PREG_SET_ORDER);
         return array_map(static fn (array $x): string => ($x[1] ?? '') !== '' ? '#' . $x[1] : ($x[2] ?? ''), $m);
     }
 
     /**
-     * Les blocs de la liste (Xavier, 2026-12-01, réponses L1 à L3) : les nouvelles en tête, puis à envoyer (jaune), à
-     * relancer (rouge), les autres ; dans chaque bloc, la dernière travaillée d'abord. Dans un bloc, la pastille dit depuis
-     * quand ; triée par client ou par montant, la liste perd ses blocs et la pastille redit l'état.
+     * Les groupes de la liste (refonte 2026-12, D-0160) : un par état, comme le prototype : à envoyer, à relancer, en
+     * attente, acceptées ; les refusées et les classées ne paraissent qu'avec « Voir les offres refusées ». Dans un groupe,
+     * la dernière travaillée d'abord.
      */
-    public function testLesNouvellesEnTetePuisLesBlocs(): void
+    public function testLesGroupesSuiventLesEtats(): void
     {
         $page = $this->page('/');
-        self::assertSame(['#nouvelles', 'prete', '#a_envoyer', 'a_renvoyer', 'a_envoyer', '#a_relancer', 'a_relancer', '#autres', 'refusee', 'acceptee', 'envoyee'], $this->sequence($page));
-        self::assertStringContainsString('<h5>Nouvelles</h5><span data-compte>1</span></div><span class="bloc-sous">Dictées aujourd\'hui ou hier, pas encore envoyées</span>', $page);
-        self::assertStringContainsString('<h5>À envoyer</h5><span data-compte>2</span></div><span class="bloc-sous">Pas encore chez le client</span>', $page);
-        self::assertStringContainsString('<h5>À relancer</h5><span data-compte>1</span></div><span class="bloc-sous">Sans réponse depuis 7 jours ou plus</span>', $page);
-        self::assertStringContainsString('<h5>Les autres</h5><span data-compte>3</span></div></div>', $page);
-        foreach (['a_envoyer' => ['jaune', 'Depuis 4 jours', 'À envoyer'], 'a_renvoyer' => ['jaune', 'Modifiée', 'Modifications à envoyer'], 'a_relancer' => ['rouge', 'Depuis 17 jours', 'À relancer']] as $nom => [$couleur, $bloc, $plat]) {
-            self::assertMatchesRegularExpression('#<a class="ocard ' . $couleur . '" href="/offres/' . $this->o[$nom] . '">\s*<span class="l1"><b class="titre">Offre ' . $nom . '</b>\s*<span class="status ' . $couleur . '"><span class="p-bloc">' . $bloc . '</span><span class="p-plat">' . $plat . '</span></span>#', $page, $nom);
+        // Refonte 2026-12 (D-0160) : plus de bloc « Nouvelles » ni « Les autres » ; les refusées sont cachées sans filtre.
+        self::assertSame(['#a_envoyer', 'prete', 'a_renvoyer', 'a_envoyer', '#a_relancer', 'a_relancer', '#attente', 'envoyee', '#acceptees', 'acceptee'], $this->sequence($page));
+        self::assertMatchesRegularExpression('#<tr class="groupe" data-groupe="a_envoyer" data-rang="0"><td colspan="4">À envoyer<span>Dictées, pas encore envoyées</span> <span class="cache-compte" data-compte hidden>3</span></td></tr>#', $page);
+        self::assertMatchesRegularExpression('#data-groupe="a_relancer"[^>]*><td colspan="4">À relancer<span>Sans réponse depuis plus d.une semaine</span> <span class="cache-compte" data-compte hidden>1</span>#', $page);
+        self::assertMatchesRegularExpression('#data-groupe="attente"[^>]*><td colspan="4">En attente<span>Envoyées récemment</span> <span class="cache-compte" data-compte hidden>1</span>#', $page);
+        self::assertMatchesRegularExpression('#data-groupe="acceptees"[^>]*><td colspan="4">Acceptées <span class="cache-compte" data-compte hidden>1</span>#', $page);
+        foreach (['prete' => ['prete', 'Prête'], 'a_envoyer' => ['prete', 'Prête'], 'a_renvoyer' => ['relance', 'Modifiée'], 'a_relancer' => ['relance', 'À relancer'], 'envoyee' => ['attente', 'Envoyée'], 'acceptee' => ['acceptee', 'Acceptée']] as $nom => [$classe, $libelle]) {
+            self::assertMatchesRegularExpression('#<tr class="ligne" id="o' . $this->o[$nom] . '"[^>]*>.*?<a class="o-t" href="/offres/' . $this->o[$nom] . '">Offre ' . $nom . '</a>.*?<span class="etat ' . $classe . '">' . $libelle . '</span>#s', $page, $nom);
         }
-        foreach (['prete' => 'relue">Prête', 'envoyee' => 'pret">Envoyée', 'acceptee' => 'relue">Acceptée', 'refusee' => 'annulee">Refusée'] as $nom => $pastille) {
-            self::assertMatchesRegularExpression('#<a class="ocard" href="/offres/' . $this->o[$nom] . '">\s*<span class="l1"><b class="titre">Offre ' . $nom . '</b>\s*<span class="status ' . $pastille . '</span>#', $page, $nom);
-        }
-        self::assertStringContainsString('<div id="liste-offres">', $page);
-        // Triée par client : les blocs restent dans la page, cachés par la feuille de style (data-a-plat).
-        $parClient = $this->page('/?tri=client');
-        self::assertStringContainsString('<div id="liste-offres" data-a-plat>', $parClient);
-        self::assertCount(11, $this->sequence($parClient));
+        // Les refusées : un lien, puis leur filtre.
+        self::assertStringNotContainsString('Offre refusee', $page);
+        self::assertStringContainsString('<a class="lien voir-ref" href="/?filtre=refusees">Voir les offres refusées</a>', $page);
+        self::assertSame(['#refusees', 'refusee'], $this->sequence($this->page('/?filtre=refusees')));
+        // Refonte 2026-12 (D-0160) : le tri visible (par client, par montant) n'existe plus ; l'assertion sur les groupes à plat
+        // (?tri=client) est retirée, le paramètre restant lu par le contrôleur.
     }
 
-    /**
-     * La colonne des offres sur PC, à côté d'une offre (Xavier, 2026-12-01 : « aligne aussi la colonne des offres sur
-     * PC ») : les mêmes blocs, dans le même ordre ; l'état dit depuis quand, avec le point jaune ou rouge.
-     */
-    public function testLaColonneDuPcSuitLesMemesBlocs(): void
-    {
-        $page = $this->page('/offres/' . $this->o['prete']);
-        self::assertSame(1, preg_match('#<aside class="colonne-liste".*?</aside>#s', $page, $m));
-        $colonne = $m[0] ?? '';
-        preg_match_all('#data-groupe="(\w+)"|<b>Offre (\w+)</b>#', $colonne, $x, PREG_SET_ORDER);
-        $sequence = array_map(static fn (array $e): string => ($e[1] ?? '') !== '' ? '#' . $e[1] : ($e[2] ?? ''), $x);
-        self::assertSame(['#nouvelles', 'prete', '#a_envoyer', 'a_renvoyer', 'a_envoyer', '#a_relancer', 'a_relancer', '#autres', 'refusee', 'acceptee', 'envoyee'], $sequence);
-        self::assertStringContainsString('<h5>À relancer</h5><span data-compte>1</span></div></div>', $colonne);
-        self::assertMatchesRegularExpression('#id="pc-' . $this->o['a_relancer'] . '"[^>]*>\s*<span class="l1"><b>Offre a_relancer</b>.*?</span>\s*<small><span class="point rouge"></span>[^<]*· Depuis 17 jours</small>#s', $colonne);
-        self::assertMatchesRegularExpression('#id="pc-' . $this->o['a_renvoyer'] . '"[^>]*>.*?<small><span class="point jaune"></span>[^<]*· Modifiée</small>#s', $colonne);
-        self::assertMatchesRegularExpression('#id="pc-' . $this->o['prete'] . '"[^>]*aria-current="page"[^>]*>.*?<small>[^<]*· Prête</small>#s', $colonne);
-    }
+    // Refonte 2026-12 (D-0160) : testLaColonneDuPcSuitLesMemesBlocs supprimé ; la colonne « liste des offres » à côté de
+    // l'offre n'existe plus (le prototype n'en a pas), et plus aucune page n'inclut _liste_offres_pc.
 
-    /** « Dictée aujourd'hui ou hier, pas encore envoyée, trois au plus » (L2) : la quatrième va avec les autres. */
-    public function testTroisNouvellesAuPlusDAujourdhuiOuDHier(): void
-    {
-        $depot = new DepotOffres($this->jeu->base, new Portee($this->jeu->a));
-        foreach ([1, 2, 3] as $i) {
-            $depot->creerExemple("Offre n$i", [new LigneExtraite('Travail', 1000, 'h', 10000, false, null)],
-                new \DateTimeImmutable("2026-11-07 09:1$i:00", new \DateTimeZone('UTC')), $this->jeu->client['a']);
-        }
-        $sequence = $this->sequence($this->page('/'));
-        self::assertSame(['#nouvelles', 'n3', 'n2', 'n1', '#a_envoyer'], array_slice($sequence, 0, 5));
-        self::assertSame(['#autres', 'refusee', 'acceptee', 'envoyee', 'prete'], array_slice($sequence, -5));
-        // Dictée hier : encore nouvelle ; avant-hier : à envoyer, en jaune.
-        BaseDeTest::pdo()->exec("UPDATE offre SET cree_le = '2026-11-06 08:00:00' WHERE titre IN ('Offre n2', 'Offre n3')");
-        BaseDeTest::pdo()->exec("UPDATE offre SET cree_le = '2026-11-05 08:00:00' WHERE titre = 'Offre n1'");
-        $sequence = $this->sequence($this->page('/'));
-        self::assertSame(['#nouvelles', 'prete', 'n3', 'n2', '#a_envoyer'], array_slice($sequence, 0, 5));
-        self::assertContains('n1', array_slice($sequence, 5, 3));
-    }
+    // Refonte 2026-12 (D-0160) : testTroisNouvellesAuPlusDAujourdhuiOuDHier supprimé ; le bloc « Nouvelles » et NOUVELLES_MAX n'existent plus.
 
     public function testLeFiltre(): void
     {
-        $page = $this->page('/');
-        self::assertStringContainsString('<span>À faire (3)</span>', $page);
+        // Le filtre « À faire » des courriels de rappel reste, nommé dans la ligne du filtre (refonte 2026-12).
+        self::assertStringContainsString('<span>À faire (3)</span>', $this->page('/?filtre=afaire'));
         self::assertEqualsCanonicalizing(['a_envoyer', 'a_renvoyer', 'a_relancer'], $this->ordre($this->page('/?filtre=afaire')));
-        self::assertEqualsCanonicalizing(['envoyee', 'a_relancer', 'a_renvoyer'], $this->ordre($this->page('/?filtre=attente')));
+        self::assertEqualsCanonicalizing(['prete', 'a_envoyer', 'a_renvoyer'], $this->ordre($this->page('/?filtre=a_envoyer')));
+        self::assertSame(['a_relancer'], $this->ordre($this->page('/?filtre=a_relancer')));
+        // « En attente » comme son groupe de la liste : une offre à relancer n'y est pas comptée une seconde fois (10.12).
+        self::assertEqualsCanonicalizing(['envoyee', 'a_renvoyer'], $this->ordre($this->page('/?filtre=attente')));
         self::assertSame(['acceptee'], $this->ordre($this->page('/?filtre=acceptees')));
         // Un filtre inconnu montre tout.
-        self::assertCount(7, $this->ordre($this->page('/?filtre=autre')));
+        // Refonte 2026-12 (D-0160) : sans filtre, les refusées sont cachées (6 offres sur 7).
+        self::assertCount(6, $this->ordre($this->page('/?filtre=autre')));
+        self::assertSame(['refusee'], $this->ordre($this->page('/?filtre=refusees')));
         BaseDeTest::pdo()->exec("UPDATE offre SET acceptee_le = NULL WHERE id = {$this->o['acceptee']}");
         BaseDeTest::pdo()->exec("UPDATE offre SET envoyee_le = '2026-11-05 08:00:00' WHERE id = {$this->o['acceptee']}");
         self::assertStringContainsString('Aucune offre ici.', $this->page('/?filtre=acceptees'));
@@ -163,7 +135,8 @@ final class ListeSuiviTest extends TestCase
     {
         $page = $this->page('/');
         self::assertStringNotContainsString('offres ce mois', $page);
-        self::assertMatchesRegularExpression('#<a class="apercu-chiffres" href="/chiffres" id="apercu-chiffres">\s*<span><small>Acceptées</small><b>CHF 108.10</b></span>\s*<span><small>En attente de réponse</small><b>CHF 324.30</b></span>\s*<span class="gain"><b>CHF 108.10 acceptés après une relance</b>#', $page);
+        // Refonte 2026-12 (D-0090) : les tuiles portent les montants ; l'aperçu devient le lien « Mes chiffres ».
+        self::assertStringContainsString('<a class="lien" href="/chiffres" id="apercu-chiffres">Mes chiffres</a>', $page);
         $chiffres = self::texte($this->page('/chiffres'));
         self::assertStringContainsString('Depuis le 1 er janvier 2026', $chiffres);
         self::assertStringContainsString('Acceptées après une relance CHF 108.10 1 offre', $chiffres);
@@ -174,11 +147,50 @@ final class ListeSuiviTest extends TestCase
         self::assertStringContainsString('href="/chiffres"', $this->page('/plus'));
     }
 
+    /**
+     * Les tuiles de l'accueil (refonte 2026-12, D-0090) : nombre et montant TTC par état ; un clic filtre, le second
+     * (la tuile allumée) rend la liste entière.
+     */
+    public function testLesTuilesComptentEtFiltrent(): void
+    {
+        $page = $this->page('/');
+        $sous = ['a_envoyer' => 'CHF 324.30', 'a_relancer' => 'sans réponse depuis 1 semaine', 'attente' => 'CHF 216.20', 'acceptees' => 'dont 1 ce mois, CHF 108.10'];
+        foreach (['a_envoyer' => ['À envoyer', 3], 'a_relancer' => ['À relancer', 1], 'attente' => ['En attente', 2], 'acceptees' => ['Acceptées', 1]] as $cle => [$libelle, $n]) {
+            self::assertMatchesRegularExpression('#<a class="kpi tuile-o t-' . $cle . '[^"]*" href="/\?filtre=' . $cle . '" aria-pressed="false"><span class="k-l"><i class="pt [a-z]+"></i>' . $libelle . '</span><span class="k-n num t-n">' . $n . '</span><span class="k-s">' . preg_quote($sous[$cle], '#') . '</span></a>#', $page, $cle);
+        }
+        // Refonte 2026-12 (D-0160) : la tuile allumée est marquée aria-pressed ; son lien rend la liste entière.
+        self::assertMatchesRegularExpression('#<a class="kpi tuile-o t-a_relancer[^"]*" href="/" aria-pressed="true">#', $this->page('/?filtre=a_relancer'));
+    }
+
+    /**
+     * Une liste longue reste courte (refonte 2026-12, D-0129) : cinq offres par bloc, les autres dans la page mais cachées,
+     * derrière « Voir les N autres » ; ce lien (sans JavaScript aussi) montre le bloc entier.
+     */
+    public function testUnBlocLongMontreCinqOffresPuisVoirLesAutres(): void
+    {
+        $depot = new DepotOffres($this->jeu->base, new Portee($this->jeu->a));
+        foreach (range(1, 6) as $i) {
+            $id = $depot->creerExemple("Offre x$i", [new LigneExtraite('Travail', 1000, 'h', 10000, false, null)],
+                new \DateTimeImmutable('2026-11-07 08:0' . $i . ':00', new \DateTimeZone('UTC')), $this->jeu->client['a']);
+            BaseDeTest::pdo()->exec("UPDATE offre SET cree_le = '2026-11-02 08:0$i:00' WHERE id = $id");
+        }
+        $page = $this->page('/');
+        // Groupe « À envoyer » : prete, a_envoyer, a_renvoyer et les six nouvelles, soit 9 ; 5 montrées, 4 cachées.
+        self::assertStringContainsString('<a class="lien voir-plus" href="/?tout=a_envoyer" data-voir-plus="a_envoyer"', $page);
+        self::assertStringContainsString('Voir les 4 autres</a>', $page);
+        self::assertSame(4, preg_match_all('#<tr class="ligne" id="o\d+" hidden data-plafond#', $page));
+        $tout = $this->page('/?tout=a_envoyer');
+        self::assertStringNotContainsString('data-voir-plus="a_envoyer"', $tout);
+        self::assertSame(0, preg_match_all('#hidden data-plafond#', $tout));
+    }
+
     public function testSansOffreEnvoyeeLeCompteurDuMoisReste(): void
     {
         BaseDeTest::pdo()->exec("UPDATE offre SET envoyee_le = NULL, acceptee_le = NULL, refusee_le = NULL WHERE artisan_id = {$this->jeu->a}");
         $page = $this->page('/');
-        self::assertStringContainsString('offres ce mois', $page);
+        // Refonte 2026-12 (D-0160) : le compteur « N offres ce mois » n'est plus affiché ; seul #compte-offres reste, caché.
+        self::assertStringNotContainsString('offres ce mois', $page);
+        self::assertStringContainsString('<span id="compte-offres" hidden>', $page);
         self::assertStringNotContainsString('apercu-chiffres', $page);
     }
 

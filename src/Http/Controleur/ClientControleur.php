@@ -7,6 +7,7 @@ namespace OffreGen\Http\Controleur;
 use OffreGen\Adresse\Adresse;
 use OffreGen\Client\Rapprochement;
 use OffreGen\Client\SaisieClient;
+use OffreGen\Client\Telephone;
 use OffreGen\Donnees\DepotClients;
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\Portee;
@@ -40,15 +41,77 @@ final class ClientControleur
 
     public function liste(Request $requete): Response
     {
-        $clients = $this->clients($requete)->tous();
+        // Refonte 2026-12 (prototype) : sur PC, la fiche du premier client s'ouvre à côté de la liste.
+        $premier = $this->clients($requete)->tous()[0] ?? null;
+        return $this->ecran($requete, $premier === null ? null : $this->clients($requete)->parId($premier['id']), false);
+    }
+
+    /**
+     * L'écran Clients de la refonte 2026-12 (prototype, ecranClients) : la liste, et la fiche du client $k à côté sur PC
+     * (seule au téléphone quand $choisi). Chaque client porte le montant de ses offres en cours (« proposé »).
+     *
+     * @param Client|null $k
+     * @param array<string, string>|null $champs les champs de la fiche, ceux de $k par défaut
+     * @param array<string, string> $erreurs
+     */
+    private function ecran(Request $requete, ?array $k, bool $choisi, ?array $champs = null, array $erreurs = [], int $code = 200): Response
+    {
+        $portee = self::portee($requete);
+        $enCours = $this->c->offres($portee)->liste();
+        [$totaux, $aRelire] = AccueilControleur::totauxEtARelire($this->c, $portee, $enCours);
+        $etats = SuiviOffreControleur::etats($this->c, $portee, $enCours, $aRelire);
+        $propose = [];
+        foreach ($enCours as $o) {
+            if ($o['client_id'] !== null) {
+                $propose[$o['client_id']] = ($propose[$o['client_id']] ?? 0) + (int) $totaux[$o['id']];
+            }
+        }
+        $clients = array_map(static fn (array $c): array => $c + [
+            'texte' => self::texte($c['nom'] . ' ' . self::localiteDe($c)),
+            'localite' => self::localiteDe($c),
+            'initiales' => self::initiales($c['nom']),
+            'propose' => $propose[$c['id']] ?? 0,
+        ], $this->clients($requete)->tous());
+        $offres = [];
+        $factures = [];
+        if ($k !== null) {
+            $a = DepotClients::adresse($k);
+            $champs ??= [
+                'nom' => $k['nom'], 'adresse_rue' => $a->rue, 'adresse_numero' => $a->numero, 'adresse_npa' => $a->npa,
+                'adresse_localite' => $a->localite, 'adresse_pays' => $a->pays,
+                'adresse_ancienne' => $a->estVide() ? ($k['adresse'] ?? '') : '',
+                'telephone' => Telephone::formater($k['telephone'] ?? ''), 'courriel' => $k['courriel'] ?? '',
+            ];
+            $libelles = ['a_relire' => ['À compléter', 'relance'], 'prete' => ['Prête', 'prete'], 'a_envoyer' => ['Prête', 'prete'],
+                'a_renvoyer' => ['Modifiée', 'relance'], 'envoyee' => ['Envoyée', 'attente'], 'relancee' => ['Relancée', 'attente'],
+                'a_relancer' => ['À relancer', 'relance'], 'acceptee' => ['Acceptée', 'acceptee'], 'refusee' => ['Refusée', 'refusee'],
+                'classee' => ['Classée', 'refusee']];
+            $leurs = $this->clients($requete)->offres($k['id']);
+            $r = $this->c->reglages($portee)->lire();
+            $lignes = $this->offres($requete)->lignesDe(array_column($leurs, 'id'));
+            foreach ($leurs as $o) {
+                $ro = $r->figesPour($o);
+                $offres[] = $o + [
+                    'total' => Totaux::calculer($lignes[$o['id']] ?? [], $ro->tvaPourDixMille, $ro->arrondiCinqCentimes, Rabais::liste($o['rabais']))['ttc'],
+                    'etat' => isset($etats[$o['id']]) ? ($libelles[$etats[$o['id']]->cle] ?? null) : null,
+                ];
+            }
+            $ids = array_column($leurs, 'id');
+            $factures = array_values(array_filter($this->c->factures($portee)->liste(), static fn (array $f): bool => in_array($f['offre_id'], $ids, true)));
+            $k += ['initiales' => self::initiales($k['nom']), 'localite' => $a->localite !== '' ? $a->localite : self::localiteDe($k), 'npa' => $a->npa];
+        }
         return new Response($this->c->twig()->render('clients.html.twig', [
-            'clients' => array_map(static fn (array $k): array => $k + [
-                'texte' => self::texte($k['nom'] . ' ' . self::localiteDe($k)),
-                'localite' => self::localiteDe($k),
-                'lettre' => mb_strtoupper(mb_substr(self::texte(Rapprochement::cleDeTri($k['nom'])), 0, 1)),
-                'initiales' => mb_strtoupper(mb_substr(Rapprochement::cleDeTri($k['nom']), 0, 2)),
-            ], $clients),
-        ]));
+            'clients' => $clients, 'k' => $k, 'choisi' => $choisi, 'champs' => $champs ?? [], 'erreurs' => $erreurs,
+            'offres' => $offres, 'factures' => $factures,
+        ]), $code);
+    }
+
+    /** Deux lettres pour la pastille : les initiales des deux premiers mots, civilités ignorées. */
+    private static function initiales(string $nom): string
+    {
+        $mots = array_values(array_filter(preg_split('/[\s,]+/u', Rapprochement::cleDeTri($nom)) ?: [], static fn (string $m): bool => $m !== ''));
+        $ini = implode('', array_map(static fn (string $m): string => mb_substr($m, 0, 1), array_slice($mots, 0, 2)));
+        return mb_strtoupper(mb_strlen($ini) >= 2 ? $ini : mb_substr(Rapprochement::cleDeTri($nom), 0, 2));
     }
 
     /**
@@ -134,15 +197,8 @@ final class ClientControleur
     /** @param array<string, string> $parametres */
     public function afficher(Request $requete, array $parametres): Response
     {
-        $k = $this->client($requete, $parametres);
-        $a = DepotClients::adresse($k);
-        return $this->fiche($requete, $k, [
-            'nom' => $k['nom'], 'adresse_rue' => $a->rue, 'adresse_numero' => $a->numero, 'adresse_npa' => $a->npa,
-            'adresse_localite' => $a->localite, 'adresse_pays' => $a->pays,
-            // Une fiche d'avant les champs séparés, que la migration n'a pas su découper : son texte, à reporter.
-            'adresse_ancienne' => $a->estVide() ? ($k['adresse'] ?? '') : '',
-            'telephone' => $k['telephone'] ?? '', 'courriel' => $k['courriel'] ?? '',
-        ], [], 200, null);
+        // Refonte 2026-12 : la fiche dans l'écran Clients (prototype), seule au téléphone.
+        return $this->ecran($requete, $this->client($requete, $parametres), true);
     }
 
     /**
@@ -158,14 +214,15 @@ final class ClientControleur
         try {
             $f = SaisieClient::lire($champs);
         } catch (SaisieRefusee $e) {
-            return $json ? new JsonResponse(['ok' => false, 'erreurs' => $e->erreurs], 422) : $this->fiche($requete, $k, $champs, $e->erreurs, 422, null);
+            return $json ? new JsonResponse(['ok' => false, 'erreurs' => $e->erreurs], 422) : $this->ecran($requete, $k, true, $champs, $e->erreurs, 422);
         }
         $this->clients($requete)->modifier($k['id'], $f, $this->c->horloge()->now());
         if ($json) {
-            return new JsonResponse(['ok' => true]);
+            // Le téléphone revient dans son format unique (D-0211) : le champ le montre aussitôt.
+            return new JsonResponse(['ok' => true, 'champs' => ['telephone' => $f['telephone'] ?? '']]);
         }
         Flash::dire($requete, 'info', 'Fiche ' . Flash::cite($f['nom']) . ' enregistrée');
-        return new RedirectResponse('/clients#k' . $k['id'], 303);
+        return new RedirectResponse('/clients/' . $k['id'], 303);
     }
 
     /** @param array<string, string> $parametres */

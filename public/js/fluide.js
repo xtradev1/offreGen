@@ -6,6 +6,47 @@
 // La CSP refuse le JavaScript en ligne : tout passe par les fichiers de public/js.
 'use strict';
 
+// D-0229 (5) : une question de Dicta se pose dans une fenêtre de Dicta, avec deux boutons qui disent ce qu'ils font
+// (avant : la boîte du navigateur, son adresse de site, « Annuler » et « OK »). Rend une promesse : vrai si la personne
+// confirme. Échap, un toucher à côté ou le bouton de gauche répondent non.
+// options : oui et non (libellés des boutons), detail (une phrase sous la question), danger (bouton rouge).
+window.demander = (question, options = {}) => new Promise((repondre) => {
+  const avant = document.activeElement;
+  const fond = document.createElement('div');
+  fond.className = 'feuille-fond question';
+  fond.innerHTML = '<div class="feuille cadre" role="alertdialog" aria-modal="true" aria-labelledby="question-titre" tabindex="-1">'
+    + '<div class="sh-h"><h2 id="question-titre"></h2></div><div class="sh-corps"><p class="question-detail" id="question-detail"></p></div>'
+    + '<div class="sh-pied"><div class="actionbar"><button class="btn" type="button" data-non></button><button class="btn primary" type="button" data-oui></button></div></div></div>';
+  const non = fond.querySelector('[data-non]');
+  const oui = fond.querySelector('[data-oui]');
+  fond.querySelector('h2').textContent = question;
+  const detail = fond.querySelector('.question-detail');
+  if (options.detail) { detail.textContent = options.detail; fond.firstChild.setAttribute('aria-describedby', 'question-detail'); } else detail.parentNode.remove();
+  non.textContent = options.non || 'Annuler';
+  oui.textContent = options.oui || 'Continuer';
+  if (options.danger) oui.className = 'btn danger';
+  let finie = false;
+  const clavier = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finir(false); }
+    else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === non ? oui : non).focus(); }
+  };
+  const finir = (reponse) => {
+    if (finie) return;
+    finie = true;
+    document.removeEventListener('keydown', clavier, true);
+    fond.classList.remove('ouvert');
+    setTimeout(() => fond.remove(), 260);
+    if (avant && avant.isConnected && avant.focus) avant.focus({ preventScroll: true });
+    repondre(reponse);
+  };
+  non.addEventListener('click', () => finir(false));
+  oui.addEventListener('click', () => finir(true));
+  fond.addEventListener('click', (e) => { if (e.target === fond) finir(false); });
+  document.addEventListener('keydown', clavier, true);
+  document.body.appendChild(fond);
+  requestAnimationFrame(() => { fond.classList.add('ouvert'); non.focus({ preventScroll: true }); });
+});
+
 const fluide = (() => {
   // Le script en cours, lu pendant son exécution : il porte l'adresse d'app.js (data-app, base.html.twig).
   const SCRIPT = document.currentScript;
@@ -108,7 +149,9 @@ const fluide = (() => {
     });
   const restaurerSaisies = (saisies) => saisies.forEach((s) => {
     const porteur = s.porteur && document.getElementById(s.porteur);
-    const c = porteur && s.nom ? porteur.querySelector('[name="' + s.nom + '"]:not([type=hidden])') : null;
+    // Un champ qui porte lui-même un id (le texte au-dessus des lignes) est son propre porteur.
+    const choix = '[name="' + s.nom + '"]:not([type=hidden])';
+    const c = porteur && s.nom ? (porteur.matches(choix) ? porteur : porteur.querySelector(choix)) : null;
     if (!c) return;
     if (s.change) c.value = s.valeur;
     if (s.focus) {
@@ -130,9 +173,12 @@ const fluide = (() => {
   const libre = () => { const a = document.activeElement; return !a || a === document.body || !a.matches('input, textarea, select'); };
 
   const appliquer = (html, options = {}) => {
-    const recu = new DOMParser().parseFromString('<!doctype html><body>' + html, 'text/html');
+    // Lu dans un <template> : un morceau de tableau (le <tbody> des offres de l'accueil, refonte 2026-12) y garde ses <tr> ;
+    // lu dans un <body>, le navigateur les jetait et la liste ne revenait pas après « Annuler » (recette de Xavier, 09.12).
+    const recu = document.createElement('template');
+    recu.innerHTML = html;
     const poses = [];
-    [...recu.body.children].forEach((neuf) => {
+    [...recu.content.children].forEach((neuf) => {
       if (neuf.matches('template[data-absent]')) {
         const id = neuf.dataset.absent;
         if (!(options.sauter && options.sauter(id))) { const vieux = document.getElementById(id); if (vieux) vieux.remove(); }
@@ -570,9 +616,14 @@ const fluide = (() => {
     sousTotal.dataset.ecart = String(Number(sousTotal.dataset.ecart || 0) + delta);
     const nouveau = base + Number(sousTotal.dataset.ecart);
     const estime = base > 0 ? arrondir(ttc * nouveau / base, 5) : arrondir(nouveau * (1 + 0.081), 5);
-    [fixe, document.querySelector('[data-total-bouton]')].forEach((el) => {
+    // Le récapitulatif de la page suit aussi (testeurs à vue du 2026-12-10 : la barre du bas disait 1'781.50 pendant que
+    // « Total TTC » restait à 2'447.40) : le total, et le sous-total ; la TVA attend le serveur, la carte est marquée provisoire.
+    [fixe, document.querySelector('[data-total-bouton]'), document.querySelector('#totaux [data-total]')].forEach((el) => {
       if (el) { el.textContent = 'CHF' + NB + montant(Math.max(0, estime)); el.classList.add('provisoire'); }
     });
+    sousTotal.textContent = 'CHF' + NB + montant(Math.max(0, nouveau));
+    const carte = document.getElementById('totaux');
+    if (carte) carte.classList.add('provisoire');
   };
   const estimer = (row, montantAvant) => {
     const tt = row.querySelector('.tt');
@@ -644,7 +695,7 @@ const fluide = (() => {
     if (caseACocher(champ)) champ.defaultChecked = champ.checked; else champ.defaultValue = champ.value;
     ligne(champ);
   };
-  document.addEventListener('change', (e) => { if (e.target.matches && e.target.matches('input[data-envoi-change]')) corriger(e.target); });
+  document.addEventListener('change', (e) => { if (e.target.matches && e.target.matches('input[data-envoi-change], select[data-envoi-change]')) corriger(e.target); });
   document.addEventListener('keydown', (e) => {
     if (!e.target.matches || !e.target.matches('input[data-envoi-change]')) return;
     // Entrée : enregistre, puis le même champ de la ligne suivante (PC, D12) ; sur la dernière ligne, on reste.
@@ -655,8 +706,17 @@ const fluide = (() => {
       const suivant = memes[memes.indexOf(e.target) + 1];
       if (suivant) suivant.focus(); else e.target.select();
     }
-    if (e.key === 'Escape') { e.target.value = e.target.defaultValue; e.target.blur(); }
+    if (e.key === 'Escape') { e.target.value = e.target.defaultValue; pendantLaFrappe(e.target); e.target.blur(); }
   });
+  // Le montant de la ligne et le total suivent la frappe (testeurs à vue du 2026-12-10 : « après avoir tapé 40, la ligne
+  // reste à 1'736.00 », ce qui faisait croire que la saisie n'avait pas pris). L'envoi part toujours à la sortie du champ.
+  const pendantLaFrappe = (champ) => {
+    const row = champ.closest && champ.closest('#lignes .row, #options .row');
+    if (!row || (champ.name !== 'quantite' && champ.name !== 'prix')) return;
+    const avant = montantDe(row);
+    estimer(row, avant === null ? 0 : avant);
+  };
+  document.addEventListener('input', (e) => { if (e.target.matches && e.target.matches('input[data-envoi-change]')) pendantLaFrappe(e.target); });
   document.addEventListener('focusin', (e) => { if (e.target.matches && e.target.matches('input[data-envoi-change]')) e.target.select(); });
   // Filet : un champ encore modifié quand la page s'en va part quand même.
   window.addEventListener('pagehide', () => {
@@ -771,11 +831,12 @@ const fluide = (() => {
     }
 
     // Liste des offres : archiver ou supprimer en glissant ; la carte part, « Annuler » à elle.
-    const carte = form.closest('.glisse[data-glisse]');
+    // Refonte 2026-12 (D-0201) : la rangée du tableau de l'accueil part de même (elle rechargeait la page).
+    const carte = form.closest('.glisse[data-glisse], #liste-offres tr.ligne');
     if (carte && /\/offres\/\d+\/(archiver|supprimer)$/.test(action)) {
       e.preventDefault();
       const remise = action.replace(/\/(archiver|supprimer)$/, '/restaurer');
-      const titre = carte.querySelector('.titre');
+      const titre = carte.querySelector('.titre, .o-t');
       const fait = /archiver$/.test(action) ? 'archivée' : 'supprimée';
       // La liste revient du serveur : le compte de chaque bloc, un bloc vidé, le message « aucune offre » (revue, C). Le
       // tri choisi et la recherche tapée se refont.
@@ -816,7 +877,26 @@ const fluide = (() => {
     if (form.closest('#vos-prix') && action === '/vos-prix/plus-tard') {
       e.preventDefault();
       envoyer(form, { morceaux: ['vos-prix'] });
+      return;
     }
+    // Tout autre geste d'un écran à morceaux part de même (D-0201, Xavier, 2026-12-10 : « tous les petits clics doivent
+    // être asynchrones ») : validité, délai de paiement, escompte, réponse du client, archiver. Le serveur renvoie les
+    // morceaux de l'écran (data-fenetre, plus ceux que nomme le formulaire : data-morceaux) ; une action qui mène à un
+    // autre écran y envoie le navigateur, comme avant. Restent en page entière : un envoi de fichier, un formulaire
+    // qui le demande (data-page-entiere), la déconnexion.
+    if (form.hasAttribute('data-page-entiere') || form.enctype === 'multipart/form-data' || form.target || action === '/deconnexion') return;
+    e.preventDefault();
+    const pousse = bouton && bouton.getAttribute('aria-pressed') !== null ? bouton : null;
+    envoyer(form, {
+      bouton,
+      morceaux: [...liste(ecran().dataset.fenetre), ...liste(form.dataset.morceaux)],
+      // Un bouton d'un groupe (15 j, 30 j) s'allume au toucher ; le morceau du serveur confirme.
+      anticiper: () => {
+        if (pousse) { pousse.parentNode.querySelectorAll('[aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', b === pousse ? 'true' : 'false')); } else form.setAttribute('aria-busy', 'true');
+      },
+      apres: () => { if (form.isConnected) form.removeAttribute('aria-busy'); },
+      refus: (err) => { if (form.isConnected) form.removeAttribute('aria-busy'); messages.dire('Non enregistré' + NB + ': ' + err.message, true); },
+    });
   });
 
   // Relecture : toutes les lignes à relire sont dans la page ; « C'est juste » montre la suivante au toucher, l'envoi
@@ -1035,8 +1115,12 @@ const fluide = (() => {
   document.addEventListener('submit', (e) => {
     const form = e.target;
     if (!(form instanceof HTMLFormElement) || form.getAttribute('action') !== '/deconnexion' || e.defaultPrevented) return;
-    if (file.length && !window.confirm((file.length > 1 ? file.length + ' changements attendent' : 'Un changement attend') + ' encore le réseau. Se déconnecter les perd. Se déconnecter quand même ?')) {
+    if (file.length) {
+      // La question se pose dans une fenêtre de Dicta (D-0229) : l'envoi attend la réponse, puis part sans repasser ici.
       e.preventDefault();
+      e.stopImmediatePropagation();
+      window.demander((file.length > 1 ? file.length + ' changements attendent' : 'Un changement attend') + ' encore le réseau', { detail: 'Se déconnecter les perd.', oui: 'Se déconnecter', non: 'Rester connecté', danger: true })
+        .then((ok) => { if (ok) { oublierTout(); form.submit(); } });
       return;
     }
     oublierTout();

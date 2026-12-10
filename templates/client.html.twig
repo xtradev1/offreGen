@@ -27,10 +27,10 @@
       {{ f.erreur(erreurs, 'nom') }}
     </div>
     {% include '_adresse.html.twig' with {p: 'adresse_', manque: false, ancienne: champs.adresse_ancienne ?? '', ancienne_texte: (dictee ?? false) ? 'Lieu entendu dans la dictée' : null} %}
-    <div class="duo">
+    <div class="duo tel-courriel">
       <div class="champ">
         <label for="telephone">Téléphone</label>
-        <input id="telephone" name="telephone" value="{{ champs.telephone }}" inputmode="tel" autocomplete="off"{{ f.invalide(erreurs, 'telephone') }}>
+        <input id="telephone" name="telephone" type="tel" value="{{ champs.telephone }}" inputmode="tel" autocomplete="off" placeholder="+41 79 000 00 00"{{ f.invalide(erreurs, 'telephone') }}>
         {{ f.erreur(erreurs, 'telephone') }}
       </div>
       <div class="champ">
@@ -52,7 +52,7 @@
       <p class="vide">Aucune offre pour ce client.</p>
     {% endfor %}
     {% if offres is empty %}
-      <form method="post" action="/clients/{{ k.id }}/supprimer" class="supprimer-fiche">
+      <form method="post" action="/clients/{{ k.id }}/supprimer" class="supprimer-fiche" data-confirmer="Supprimer la fiche de {{ k.nom }} ?" data-confirmer-oui="Supprimer" data-confirmer-non="Garder la fiche" data-confirmer-danger>
         <input type="hidden" name="_csrf" value="{{ csrf() }}">
         <button class="btn danger-texte" type="submit">Supprimer ce client</button>
       </form>

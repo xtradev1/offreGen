@@ -31,6 +31,8 @@ final class SaisieClient
         if ($telephone !== '' && preg_match('/^\+?[0-9 ().\/-]{6,40}$/', $telephone) !== 1) {
             $erreurs['telephone'] = 'Un numéro de téléphone, par exemple 079 555 00 00.';
         }
+        // Un seul format, quel que soit ce qui a été tapé (D-0211) : « +41 79 555 00 00 ».
+        $telephone = Telephone::formater($telephone);
         $courriel = trim($c('courriel'));
         if ($courriel !== '' && (mb_strlen($courriel) > 190 || filter_var($courriel, FILTER_VALIDATE_EMAIL) === false)) {
             $erreurs['courriel'] = 'Une adresse de courriel, par exemple nom@exemple.ch.';

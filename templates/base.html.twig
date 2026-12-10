@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="{{ fichier('/css/app.css') }}">
   {# Le parcours d'achat (ruban, carte, fenêtres, micro au cadenas, formules) : à part, app.css change avec d'autres chantiers. #}
   <link rel="stylesheet" href="{{ fichier('/css/achat.css') }}">
+  {# La refonte 2026-12 : la feuille du prototype (refonte.css, générée) puis ses raccords avec l'application. #}
+  <link rel="stylesheet" href="{{ fichier('/css/refonte.css') }}">
+  <link rel="stylesheet" href="{{ fichier('/css/refonte-app.css') }}">
   {# Les gestes sans rechargement (chantier 2026-11-23_sans-rechargement) prêts dès que la page paraît (recette du
      2026-11-24, SR-1). fluide.js sans defer : gardé dans le téléphone, il s'exécute aussitôt et n'écoute que le
      document. Il demande ensuite app.js (data-app) : téléchargés ensemble, après un déploiement qui les change, ils se
@@ -20,7 +23,9 @@
 </head>
 {# data-compte : le navigateur range les dictées à l'abri sous ce compte (sous-chantier 27). #}
 {% set compte_courant = compte() %}
-<body{% if compte_courant %} data-compte="{{ compte_courant }}"{% endif %}>
+{#- corps_classe : « rf », un écran refait d'après le prototype de la refonte (2026-12) ; refonte.css ne vaut que pour lui. -#}
+{% set corps_classe %}{% block corps_classe %}{% endblock %}{% endset %}
+<body{% if compte_courant %} data-compte="{{ compte_courant }}"{% endif %}{% if corps_classe|trim %} class="{{ corps_classe|trim }}"{% endif %}>
   {# Sur PC, une colonne à côté de l'écran (la liste des offres, D12) ; le téléphone ne la montre pas. #}
   {% block colonne %}{% endblock %}
   {# « app-seule » : connexion, mot de passe, erreur. Sur grand écran, la feuille connexion.css en fait une carte centrée. #}

@@ -22,6 +22,8 @@
     </div>
     {{ f.erreur(erreurs, 'paiement_type') }}
     <div class="choix si-delai">
+      {# Un titre aux pastilles : sans lui, on les lisait comme une suite d'« Acomptes » (campagne Haiku, 09.12). #}
+      <p class="lbl titre-delai">Délai de paiement</p>
       <div class="puces cinq">
         {% for j in delais %}<label class="puce"><input type="radio" name="paiement_jours_choix" value="{{ j }}"{% if champs.paiement_jours_choix == j ~ '' %} checked{% endif %}>{{ j }}&nbsp;j</label>{% endfor %}
         <label class="puce"><input type="radio" name="paiement_jours_choix" value="autre"{% if champs.paiement_jours_choix == 'autre' %} checked{% endif %}>Autre</label>

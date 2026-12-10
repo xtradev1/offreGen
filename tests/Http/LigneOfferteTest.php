@@ -65,8 +65,9 @@ final class LigneOfferteTest extends TestCase
         self::assertSame([0, 1], $this->enBase());
         $page = $this->page($this->offre);
         self::assertStringNotContainsString('Prix manquant', $page);
-        self::assertStringContainsString('<div class="tt offert">Offert</div>', $page);
-        self::assertStringNotContainsString('Relire 1 ligne', $page, 'une ligne offerte n\'est plus à relire');
+        self::assertStringContainsString('<div class="tot tt offert">Offert</div>', $page);
+        // Refonte 2026-12 (D-0160) : plus de « Relire N lignes » ; la pastille de l'offre ne réclame plus de prix.
+        self::assertStringNotContainsString('À compléter', $page, 'une ligne offerte n\'est plus à relire');
     }
 
     public function testUnPrixVideResteManquant(): void
@@ -75,7 +76,8 @@ final class LigneOfferteTest extends TestCase
         self::assertSame([0, 0], $this->enBase());
         $page = $this->page($this->offre);
         self::assertStringContainsString('Prix manquant', $page);
-        self::assertStringContainsString('Relire 1 ligne', $page);
+        // Refonte 2026-12 (D-0160) : plus de « Relire N lignes » ; la pastille de l'offre dit le prix à compléter.
+        self::assertStringContainsString('À compléter&nbsp;: 1 prix manque', $page);
     }
 
     public function testOfferteDepuisLaFenetreGardeLePrixBarre(): void
@@ -84,9 +86,9 @@ final class LigneOfferteTest extends TestCase
         self::assertSame([1850, 1], $this->enBase());
         $page = $this->page($this->offre);
         self::assertMatchesRegularExpression('#<input class="saisie barre" name="prix" value="18.50"#', $page);
-        self::assertStringContainsString('<div class="tt offert">Offert</div>', $page);
+        self::assertStringContainsString('<div class="tot tt offert">Offert</div>', $page);
         // Plus rien à payer : 0.00.
-        self::assertMatchesRegularExpression('#data-total-fixe><span>Total TTC</span><b>CHF\x{00A0}0.00</b>#u', $page);
+        self::assertMatchesRegularExpression('#data-total-fixe><small>Total TTC</small><b class="num" data-total-bouton>CHF\x{00A0}0.00</b>#u', $page);
     }
 
     public function testRepasserEnFactureeRendLePrix(): void

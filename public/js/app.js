@@ -107,13 +107,34 @@ function bandeaux() {
 // fermeture. Le retour du téléphone ferme le calque du dessus au lieu de quitter la page.
 const DUREE_ANIMATION = 330;
 const minuteries = new WeakMap();
+// Pendant qu'une fenêtre est ouverte, l'écran derrière dort (inert) : ni clic, ni frappe, ni lecteur d'écran. Sans cela,
+// la fiche du client affichée derrière « Nouveau client » recevait la saisie (campagne Haiku, 09.12 : un client existant
+// modifié, son adresse complétée par le registre). Chaque fenêtre ne réveille que ce qu'elle a endormi.
+const endormis = new WeakMap();
+const endormirAutour = (el) => {
+  const pris = [];
+  for (let n = el; n && n !== document.body && n.parentElement; n = n.parentElement) {
+    [...n.parentElement.children].forEach((frere) => {
+      if (frere === n || frere.inert || frere.tagName === 'SCRIPT') return;
+      frere.inert = true;
+      pris.push(frere);
+    });
+  }
+  endormis.set(el, pris);
+};
+const reveillerAutour = (el) => {
+  (endormis.get(el) || []).forEach((n) => { n.inert = false; });
+  endormis.delete(el);
+};
 const apparaitre = (el) => {
   clearTimeout(minuteries.get(el));
   el.hidden = false;
   void el.offsetWidth; // l'état de départ est posé avant la transition
   el.classList.add('ouvert');
+  if (!endormis.has(el)) endormirAutour(el);
 };
 const disparaitre = (el) => {
+  reveillerAutour(el);
   el.classList.remove('ouvert');
   clearTimeout(minuteries.get(el));
   minuteries.set(el, setTimeout(() => { el.hidden = true; }, DUREE_ANIMATION));
@@ -410,9 +431,11 @@ function nouvelleOffre() {
   let uuidSuivi = null; // l'enregistrement dont la fenêtre montre la préparation, tant qu'elle n'est ni prête ni en échec
   let duMicro = false; // le fichier en cours vient du micro : le fermer sans l'envoyer pourrait le perdre
   let copieAbri = false; // le fichier en cours est aussi gardé dans le navigateur
-  const perteAcceptee = () => !duMicro || window.confirm(copieAbri
-    ? 'Fermer sans envoyer ? La dictée reste sur ce téléphone et sera proposée à la prochaine ouverture.'
-    : 'Fermer sans envoyer ? L’enregistrement est perdu s’il n’est pas gardé dans un fichier.');
+  // D-0229 (5) : la question se pose dans une fenêtre de Dicta ; la réponse arrive plus tard, d'où la promesse.
+  const perteAcceptee = () => (!duMicro ? Promise.resolve(true) : window.demander('Fermer sans envoyer ?', {
+    detail: copieAbri ? 'La dictée reste sur ce téléphone et sera proposée à la prochaine ouverture.' : 'L’enregistrement est perdu s’il n’est pas gardé dans un fichier.',
+    oui: 'Fermer', non: 'Revenir', danger: !copieAbri }));
+  let perteDite = false; // la personne vient d'accepter de fermer : le retour suivant ferme sans redemander
   window.addEventListener('beforeunload', (e) => { if (occupe) e.preventDefault(); });
   // Retour sur une page gardée en mémoire par le navigateur : la liste a changé depuis.
   window.addEventListener('pageshow', (e) => { if (e.persisted) window.location.reload(); });
@@ -445,7 +468,12 @@ function nouvelleOffre() {
       if (annulerOuverture()) return false;
       // Après l'envoi, le traitement continue au serveur : la fenêtre peut se fermer.
       if (['choix', 'suivi', 'prete', 'court', 'long', 'refus', 'reprise'].includes(etatCourant)) return false;
-      if (etatCourant === 'echec') return !perteAcceptee();
+      if (etatCourant === 'echec') {
+        if (!duMicro || perteDite) { perteDite = false; return false; }
+        // La fenêtre reste le temps de la question ; « Fermer » la ferme alors par le même chemin.
+        perteAcceptee().then((ok) => { if (ok) { perteDite = true; calques.fermer(fenetre); } });
+        return true;
+      }
       return true;
     },
   };
@@ -519,7 +547,7 @@ function nouvelleOffre() {
   if (fermerX) fermerX.addEventListener('click', () => {
     // Pendant la préparation, l'audio est au serveur ; prête, l'offre est dans la liste : fermer ne perd rien.
     if (['reprise', 'suivi', 'prete'].includes(etatCourant)) { montrer('choix'); return; }
-    if (perteAcceptee()) montrer('choix');
+    perteAcceptee().then((ok) => { if (ok) montrer('choix'); });
   });
 
   // Quitter pour la page de préparation. Une entrée d'historique ajoutée par un calque est remplacée :
@@ -1290,18 +1318,21 @@ function nouvelleOffre() {
       return;
     }
     const rec = enregistreur;
-    if (!window.confirm(rec && rec.suite
-      ? 'Abandonner la dictée ? Elle ne sera pas gardée, début compris.'
-      : 'Abandonner l’enregistrement ? Il ne sera pas gardé.')) return;
-    occupe = false;
-    duMicro = false;
-    if (rec && !rec.arret) {
-      rec.arret = 'abandon';
-      // Supprimée après la dernière tranche, qui arrive avec l'arrêt.
-      if (rec.state !== 'inactive') rec.stop(); else abandonnerCopie(rec);
-    }
-    libererMicro();
-    montrer('choix');
+    // D-0229 (5) : fenêtre de Dicta ; l'enregistrement continue pendant la question.
+    window.demander(rec && rec.suite ? 'Abandonner la dictée ?' : 'Abandonner l’enregistrement ?', {
+      detail: rec && rec.suite ? 'Elle ne sera pas gardée, début compris.' : 'Il ne sera pas gardé.', oui: 'Abandonner', non: 'Continuer', danger: true,
+    }).then((ok) => {
+      if (!ok) return;
+      occupe = false;
+      duMicro = false;
+      if (rec && !rec.arret) {
+        rec.arret = 'abandon';
+        // Supprimée après la dernière tranche, qui arrive avec l'arrêt.
+        if (rec.state !== 'inactive') rec.stop(); else abandonnerCopie(rec);
+      }
+      libererMicro();
+      montrer('choix');
+    });
   });
 
   // Reprise (R1 B, Xavier, 2026-11-18) : à l'ouverture, une dictée restée sur ce téléphone sans être arrivée au
@@ -1420,7 +1451,7 @@ function nouvelleOffre() {
     }
   });
   el('[data-reprise-supprimer]').addEventListener('click', async () => {
-    if (!repriseCourante || !window.confirm('Supprimer cette dictée ? Elle ne pourra plus être envoyée.')) return;
+    if (!repriseCourante || !(await window.demander('Supprimer cette dictée ?', { detail: 'Elle ne pourra plus être envoyée.', oui: 'Supprimer', non: 'Garder', danger: true })) || !repriseCourante) return;
     await abri.supprimer(repriseCourante.id);
     repriseCourante = null;
     montrer('choix');
@@ -1761,7 +1792,11 @@ function fichesEnFenetre() {
       charger(a.href);
     }
   });
-  fond.addEventListener('click', (e) => { if (e.target === fond || e.target.closest('[data-fermer]')) fermer(); });
+  // Le fond ne ferme que si le geste y a commencé : un bouton de la fenêtre qui bouge sous le doigt donnait un clic sur
+  // le fond, et la fenêtre se fermait avec la saisie (campagne Haiku, 09.12).
+  let appuiSurFond = false;
+  fond.addEventListener('pointerdown', (e) => { appuiSurFond = e.target === fond; });
+  fond.addEventListener('click', (e) => { if ((e.target === fond && appuiSurFond) || e.target.closest('[data-fermer]')) fermer(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && calques.ouvert() === calque) fermer(); });
 
   fond.addEventListener('submit', (e) => {
@@ -1972,8 +2007,11 @@ const modificationSauvegardee = (() => {
   const montrer = (form) => {
     const m = preparer();
     const feuille = form.closest('.feuille');
-    const barre = document.querySelector('.app > header.bar');
-    const cadre = (feuille || barre || document.body).getBoundingClientRect();
+    // Sur un écran refait, la barre du haut est cachée : mesurée, elle donnait un centre à 0 et le message sortait à
+    // moitié de l'écran, à gauche (testeurs à vue du 2026-12-10). L'écran lui-même sert alors de repère.
+    const barreVue = document.querySelector('.app > header.bar');
+    const barre = barreVue && barreVue.getBoundingClientRect().width > 0 ? barreVue : null;
+    const cadre = (feuille || barre || document.querySelector('.app > main.screen') || document.body).getBoundingClientRect();
     const haut = feuille || !barre ? 0 : Math.max(0, barre.getBoundingClientRect().bottom);
     m.style.setProperty('--haut', Math.round(haut + 8) + 'px');
     m.style.setProperty('--centre', Math.round(cadre.left + cadre.width / 2) + 'px');
@@ -2074,6 +2112,11 @@ function brancherAuto(form) {
       if (r.ok && json && json.ok) {
         afficherErreurs({});
         rafraichirBadges();
+        // Une valeur que le serveur a mise en forme (le téléphone, D-0211) revient dans son champ, sauf pendant la frappe.
+        Object.entries(json.champs || {}).forEach(([nom, valeur]) => {
+          const champ = form.querySelector('[name="' + nom + '"]');
+          if (champ && champ !== document.activeElement && champ.value.trim() !== '' && champ.value !== valeur) champ.value = valeur;
+        });
         if (confirme) {
           dire('');
           modificationSauvegardee.montrer(form);
@@ -2145,6 +2188,12 @@ function brancherAuto(form) {
 // te dit oui, tu es ici ou pas »). Pendant la frappe de la rue, les adresses du registre officiel (swisstopo, par
 // notre serveur) ; le NPA remplit la localité (répertoire copié chez nous) ; en quittant l'adresse, trouvée ou pas.
 // Sans JavaScript ou sans registre, les champs se tapent et le serveur contrôle le NPA quand même.
+// Un doigt ou un bouton de souris encore appuyé (brancherAdresse attend qu'il se lève pour fermer sa liste).
+let appuiEnCours = false;
+document.addEventListener('pointerdown', () => { appuiEnCours = true; }, true);
+document.addEventListener('pointerup', () => { appuiEnCours = false; }, true);
+document.addEventListener('pointercancel', () => { appuiEnCours = false; }, true);
+
 function adresses() {
   document.querySelectorAll('fieldset[data-adresse]').forEach(brancherAdresse);
 }
@@ -2161,7 +2210,9 @@ function brancherAdresse(groupe) {
   const suisse = () => c.pays.value === 'CH' || c.pays.value === 'LI';
   const lire = (url) => fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
     .then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const TROUVEE = 'Adresse trouvée au registre officiel des bâtiments.';
+  // D-0210 (Xavier, 2026-12-10) : plus de phrase « Adresse trouvée au registre officiel des bâtiments » ; l'état reste
+  // marqué « ok » (sans texte) pour ne pas revérifier une adresse choisie dans la liste.
+  const TROUVEE = '';
 
   const fermer = () => { liste.hidden = true; liste.textContent = ''; };
   const choisir = (s) => {
@@ -2200,6 +2251,9 @@ function brancherAdresse(groupe) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = s.texte;
+      // Hors de la tabulation : Tab va du numéro au NPA ; Tab puis Entrée choisissait la première adresse proposée et
+      // remplaçait le NPA et la localité (campagne Haiku, 09.12). Les flèches les parcourent.
+      b.tabIndex = -1;
       // Le clic ne retire pas le curseur du champ : l'adresse ne part pas à moitié.
       b.addEventListener('mousedown', (e) => e.preventDefault());
       b.addEventListener('click', () => choisir(s));
@@ -2211,7 +2265,17 @@ function brancherAdresse(groupe) {
   const plusTard = () => { dire(''); clearTimeout(minuterie); minuterie = setTimeout(proposer, 350); };
   c.rue.addEventListener('input', plusTard);
   c.numero.addEventListener('input', plusTard);
-  groupe.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !liste.hidden) { e.preventDefault(); fermer(); } });
+  groupe.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !liste.hidden) { e.preventDefault(); fermer(); return; }
+    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || liste.hidden) return;
+    const choix = [...liste.querySelectorAll('button')];
+    if (!choix.length) return;
+    e.preventDefault();
+    const i = choix.indexOf(document.activeElement);
+    if (i < 0) { if (e.key === 'ArrowDown') choix[0].focus(); return; }
+    if (e.key === 'ArrowUp' && i === 0) { c.rue.focus(); return; }
+    choix[Math.max(0, Math.min(choix.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
+  });
 
   c.npa.addEventListener('input', async () => {
     dire('');
@@ -2234,7 +2298,12 @@ function brancherAdresse(groupe) {
     if (r.trouvee) dire(TROUVEE, 'ok');
     else dire("Adresse introuvable au registre officiel : vérifiez la rue et le numéro. Elle s'enregistre quand même.", 'warn');
   };
-  groupe.addEventListener('focusout', (e) => { if (!groupe.contains(e.relatedTarget)) verifier(); });
+  // Le curseur quitte l'adresse au moment où l'on appuie sur un bouton : fermée tout de suite, la liste faisait remonter
+  // ce bouton sous le doigt et le clic se perdait (« Ajouter » sans effet, campagne Haiku, 09.12). Elle se ferme une
+  // fois le geste fini. Même règle quand on passe au NPA ou à la localité, qu'elle repousse vers le bas.
+  const apresLeGeste = (f) => { if (appuiEnCours) document.addEventListener('pointerup', () => setTimeout(f, 0), { once: true }); else f(); };
+  groupe.addEventListener('focusout', (e) => { if (!groupe.contains(e.relatedTarget)) apresLeGeste(verifier); });
+  [c.npa, c.localite, c.pays].forEach((x) => x.addEventListener('focus', () => apresLeGeste(fermer)));
   groupe.addEventListener('input', () => { if (etat.classList.contains('ok')) dire(''); });
 }
 
@@ -2590,23 +2659,23 @@ function montantRelu() {
 // Textes avant et après les lignes (D5 A, 2026-11-21) : envoyés seuls quand le champ change, comme une quantité.
 // Sans JavaScript, leur bouton les envoie.
 function textesOffre() {
-  const formulaires = document.querySelectorAll('form[data-texte-offre]');
-  if (!formulaires.length) return;
   const etat = () => document.querySelector('[data-sauvegarde]');
-  formulaires.forEach((form) => {
-    form.querySelectorAll('[data-sans-js]').forEach((b) => { b.hidden = true; });
-    const champ = form.querySelector('textarea');
-    // Par la file de fluide.js (chantier sans rechargement) : l'état d'enregistrement et le bandeau de renvoi reviennent
-    // en morceaux ; sans réseau, le texte attend et part au retour du réseau.
-    const envoyer = () => {
-      if (champ.value === champ.defaultValue) return;
-      champ.defaultValue = champ.value;
-      if (etat()) etat().textContent = 'Enregistrement…';
-      fluide.texte(form);
-    };
-    champ.addEventListener('change', envoyer);
-    window.addEventListener('pagehide', envoyer);
-  });
+  const cacher = () => document.querySelectorAll('form[data-texte-offre] [data-sans-js]').forEach((b) => { b.hidden = true; });
+  cacher();
+  document.addEventListener('morceaux-poses', cacher);
+  // Par la file de fluide.js (chantier sans rechargement) : l'état d'enregistrement et le bandeau de renvoi reviennent
+  // en morceaux ; sans réseau, le texte attend et part au retour du réseau.
+  const envoyer = (champ) => {
+    if (!champ.form || champ.value === champ.defaultValue) return;
+    champ.defaultValue = champ.value;
+    if (etat()) etat().textContent = 'Enregistrement…';
+    fluide.texte(champ.form);
+  };
+  // Écouté sur la page entière : un geste asynchrone (validité, rabais, unité) remplace la carte des conditions, donc ces
+  // formulaires. Branché sur chaque formulaire au chargement, le texte tapé ensuite ne partait plus : il restait à
+  // l'écran, puis disparaissait, sans jamais être enregistré (testeurs à vue du 2026-12-10, trois sur trois).
+  document.addEventListener('change', (e) => { if (e.target.matches && e.target.matches('form[data-texte-offre] textarea')) envoyer(e.target); });
+  window.addEventListener('pagehide', () => document.querySelectorAll('form[data-texte-offre] textarea').forEach(envoyer));
 }
 
 // Les feuilles de style d'une page chargée à côté (document de facture, couleur de l'artisan) : ajoutées une fois.
@@ -2630,7 +2699,9 @@ function brancherFacturer(form) {
   form.dataset.branche = '1';
   const mini = form.querySelector('[data-apercu-mini]');
   const ouvrir = form.querySelector('[data-apercu-ouvrir]');
-  const bouton = () => document.querySelector('[data-bouton-creer]');
+  // Refonte 2026-12 : deux boutons « Créer la facture » (en tête sur PC, en bas au téléphone) ; tous deux suivent le montant.
+  const tous = () => document.querySelectorAll('[data-bouton-creer]');
+  const bouton = () => { const l = tous(); return l.length ? { set textContent(t) { l.forEach((b) => { b.lastChild.textContent = t; }); } } : null; };
   const blocs = { acompte: form.querySelector('[data-si-acompte]'), finale: form.querySelector('[data-si-finale]'), chf: form.querySelector('[data-si-chf]') };
   const valeur = (nom) => {
     const champ = form.querySelector(`input[type="radio"][name="${nom}"]:checked`) || form.querySelector(`[name="${nom}"]:not([type="radio"])`);
@@ -2690,6 +2761,13 @@ function brancherFacturer(form) {
       const genre = valeur('genre');
       const autre = genre === 'acompte' ? 'finale' : 'acompte';
       if (echeance.value === echeance.dataset[autre] && echeance.dataset[genre]) echeance.value = echeance.dataset[genre];
+    }
+    // Le résumé « N° · date · échéance » suit la saisie : resté à l'ancienne date, il faisait croire l'échéance perdue
+    // (campagne Haiku, 09.12).
+    const resume = form.querySelector('details.entete-facture > summary > span:first-child');
+    if (resume) {
+      const jour = (n) => { const v = valeur(n); const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); return m ? m[3] + '.' + m[2] + '.' + m[1] : v; };
+      resume.textContent = 'N° ' + valeur('numero') + ' · ' + jour('date');
     }
     recharger();
   });
@@ -2889,9 +2967,17 @@ function ajoutPc() {
 function hauteurDuBas() {
   const bas = document.querySelector('.app > .bas');
   if (!bas) return;
-  const poser = () => document.documentElement.style.setProperty('--bas', Math.round(bas.getBoundingClientRect().height) + 'px');
+  // Refonte 2026-12 : la barre du bas de l'offre au téléphone (.barre-bas) est fixée à l'écran et ne donne pas sa hauteur
+  // à .bas ; sans elle, un message se posait sur le total et le bouton (testeurs à vue du 2026-12-10).
+  const poser = () => {
+    const fixe = document.querySelector('.barre-bas');
+    const h = Math.max(bas.getBoundingClientRect().height, fixe ? fixe.getBoundingClientRect().height : 0);
+    document.documentElement.style.setProperty('--bas', Math.round(h) + 'px');
+  };
   poser();
   if ('ResizeObserver' in window) new ResizeObserver(poser).observe(bas);
+  document.addEventListener('morceaux-poses', poser);
+  window.addEventListener('resize', poser);
 }
 
 // iPhone et iPad : Safari agrandit la page à l'entrée dans un champ dont le texte fait moins de 16 px, et la laisse
@@ -3035,6 +3121,167 @@ function documentACote() {
   else if (garde !== '0' && troisVolets.matches) montrer(true, false);
 }
 
+// Refonte 2026-12 : le PDF de l'offre dans sa colonne, à droite sur grand écran (prototype). Chargé depuis
+// /offres/{id}/document et refait après chaque geste ; caché (téléphone), il ne se charge pas.
+function documentDansLaColonne() {
+  const cadre = document.querySelector('[data-doc-rf]');
+  if (!cadre) return;
+  let numero = 0;
+  const charger = () => {
+    if (!cadre.offsetParent) return;
+    const ce = ++numero;
+    fetch(cadre.dataset.docRf, { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+      .then((html) => {
+        if (ce !== numero) return;
+        const page = new DOMParser().parseFromString(html, 'text/html');
+        importerStyles(page);
+        const papier = page.querySelector('article.paper');
+        if (papier) cadre.replaceChildren(document.importNode(papier, true));
+      })
+      .catch(() => { if (ce === numero) cadre.textContent = 'Le PDF ne s’affiche pas : rechargez la page.'; });
+  };
+  charger();
+  document.addEventListener('offre-modifiee', charger);
+}
+
+// Refonte 2026-12 : une rangée du tableau des offres s'ouvre où qu'on la touche (prototype), sauf ses boutons et menus.
+function rangeesQuiOuvrent() {
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0) return;
+    const tr = e.target.closest && e.target.closest('tr[data-lien]');
+    if (!tr || e.target.closest('a, button, summary, details, form, input')) return;
+    window.location.assign(tr.dataset.lien);
+  });
+}
+
+// Règle de simplicité (S6, mesure du 10.12) : un geste sans retour possible (supprimer la fiche d'un client) demande
+// confirmation ; le formulaire porte la question dans data-confirmer. En capture, avant les envois de fenêtre et de fluide.
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  // Un envoi partagé pose sa question lui-même, avant le partage (suivi-offres.js).
+  if (!(form instanceof HTMLFormElement) || !form.dataset.confirmer || form.hasAttribute('data-partager-envoi')) return;
+  // D-0229 (5) : la question se pose dans une fenêtre de Dicta. L'envoi attend la réponse, puis repart une fois, marqué.
+  if (form.dataset.confirme === '1') { delete form.dataset.confirme; return; }
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const bouton = e.submitter;
+  window.demander(form.dataset.confirmer, { oui: form.dataset.confirmerOui, non: form.dataset.confirmerNon, detail: form.dataset.confirmerDetail, danger: form.hasAttribute('data-confirmer-danger') }).then((ok) => {
+    if (!ok || !form.isConnected) return;
+    form.dataset.confirme = '1';
+    if (form.requestSubmit) form.requestSubmit(bouton && bouton.isConnected ? bouton : undefined); else form.submit();
+  });
+}, true);
+
+// Refonte 2026-12 : un menu « ⋯ » ouvert se ferme quand on touche ailleurs, quand on en ouvre un autre, ou par Échap
+// (recette de Xavier, 09.12 : il restait ouvert).
+function menusQuiSeFerment() {
+  const ouverts = () => document.querySelectorAll('details.lg-act[open]');
+  document.addEventListener('click', (e) => {
+    // Un choix du menu touché le referme aussi (une fenêtre s'ouvre par-dessus, le menu ne reste pas derrière).
+    const choix = e.target.closest && e.target.closest('details.lg-act [role="menuitem"]');
+    ouverts().forEach((d) => { if (!d.contains(e.target) || (choix && d.contains(choix))) d.open = false; });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    ouverts().forEach((d) => { d.open = false; if (d.contains(document.activeElement)) d.querySelector('summary').focus(); });
+  });
+}
+
+// D-0230 : au téléphone, la carte d'une offre glissée vers la gauche découvre « Archiver » et « Supprimer » (le style
+// fait le mouvement, refonte-app.css) ; un toucher sur les trois points fait le même geste, un glissement vers la droite
+// ou un toucher ailleurs la referme. Le défilement vertical de la liste garde la priorité.
+function cartesQuiGlissent() {
+  // La carte glisse là où le style la dessine en carte : sous 1024 px de large (refonte-app.css).
+  const etroit = { get matches() { return window.innerWidth < 1024; } };
+  let depart = null;
+  document.addEventListener('touchstart', (e) => {
+    const tr = e.target.closest && e.target.closest('tr.ligne');
+    const menu = tr && tr.querySelector('details.lg-act');
+    depart = menu && etroit.matches && e.touches.length === 1 ? { menu, x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!depart) return;
+    const dx = e.touches[0].clientX - depart.x;
+    const dy = e.touches[0].clientY - depart.y;
+    if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { depart = null; return; }
+    if (Math.abs(dx) < 28 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    document.querySelectorAll('details.lg-act[open]').forEach((d) => { if (d !== depart.menu) d.open = false; });
+    depart.menu.open = dx < 0;
+    depart = null;
+  }, { passive: true });
+  document.addEventListener('touchend', () => { depart = null; }, { passive: true });
+  // Une carte ouverte, touchée ailleurs que sur ses gestes, se referme sans ouvrir l'offre.
+  document.addEventListener('click', (e) => {
+    if (!etroit.matches || !e.target.closest) return;
+    const tr = e.target.closest('tr.ligne');
+    const menu = tr && tr.querySelector('details.lg-act[open]');
+    if (!menu || menu.contains(e.target)) return;
+    menu.open = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+}
+
+// D-0198 : une ligne de l'offre se modifie en la touchant ; ses champs, sa corbeille et ses liens gardent leur geste.
+function ligneQuiSOuvre() {
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || !e.target.closest) return;
+    const row = e.target.closest('#lignes .lg.row, #options .lg.row');
+    if (!row || e.target.closest('a, button, input, select, textarea, label, form, summary')) return;
+    const lien = row.querySelector('a.nm[data-en-feuille]');
+    if (lien) lien.click();
+  });
+}
+
+// Refonte 2026-12 : « Mes prix » se corrige sur place ; chaque produit part au changement, sans recharger.
+function prixSurPlace() {
+  document.addEventListener('change', (e) => {
+    const form = e.target.closest && e.target.closest('form[data-prix-produit]');
+    if (!form) return;
+    const li = form.closest('li');
+    fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
+      .then(({ ok, j }) => {
+        if (!ok) { messageRefonte('Non enregistré : ' + Object.values(j.erreurs || {}).join(' '), true); return; }
+        const boite = form.querySelector('.prix-box');
+        if (boite) boite.classList.toggle('manque', !j.prix);
+        // Le prix revient au format de la liste : « 65 » restait sans décimales à côté de « 80.00 » (audit du 10.12).
+        const champPrix = form.querySelector('input[name="prix"]');
+        if (champPrix && typeof j.affiche === 'string') champPrix.value = j.affiche;
+        if (li) li.classList.toggle('sans', !j.prix);
+        // Le compte « Sans prix » suit (testeurs du 10.12 : il restait à 1 jusqu'au rechargement).
+        const n = document.querySelectorAll('#clist li.prod.sans').length;
+        document.querySelectorAll('a[href="/catalogue?cat=__sans"]').forEach((a) => {
+          const badge = a.querySelector('.badge');
+          if (badge) { badge.textContent = String(n); badge.classList.toggle('warn', n > 0); } else a.textContent = a.textContent.replace(/\d+\s*$/, String(n));
+        });
+        messageRefonte('Enregistré');
+      })
+      .catch(() => messageRefonte('Non enregistré : pas de réseau', true));
+  });
+}
+
+// Un message bref en bas de l'écran (refonte 2026-12), sur le modèle des messages du serveur (.snack).
+function messageRefonte(texte, erreur = false) {
+  const m = document.createElement('div');
+  m.className = 'snack' + (erreur ? ' bad' : '');
+  m.setAttribute('role', erreur ? 'alert' : 'status');
+  m.textContent = texte;
+  (document.querySelector('.app') || document.body).append(m);
+  setTimeout(() => m.remove(), erreur ? 6000 : 2500);
+}
+
+// Refonte 2026-12 : un interrupteur des conditions de l'offre (escompte) part dès qu'on le touche.
+function interrupteursQuiPartent() {
+  document.addEventListener('change', (e) => {
+    if (e.target.matches && e.target.matches('select[data-envoi-select]') && e.target.form) { e.target.form.submit(); return; }
+    const form = e.target.closest && e.target.closest('form[data-envoi-case]');
+    if (!form || e.target.type !== 'checkbox') return;
+    if (form.requestSubmit) form.requestSubmit(); else form.submit();
+  });
+}
+
 // Champs de quantité et de prix à la largeur de leur contenu (Xavier, 2026-11-19). app.css le fait par field-sizing ;
 // un navigateur qui ne le connaît pas (Safari) reçoit la même largeur en ch, recalculée à la frappe et quand les lignes
 // sont remplacées après un enregistrement. Minimum : 2 chiffres pour la quantité, 3 pour le prix.
@@ -3135,11 +3382,18 @@ const brancher = () => {
   premiereErreur();
   clavierPc();
   documentACote();
+  documentDansLaColonne();
+  interrupteursQuiPartent();
+  rangeesQuiOuvrent();
+  menusQuiSeFerment();
+  cartesQuiGlissent();
+  prixSurPlace();
   messagesDeRecherche();
   feuillesFacturer();
   hauteurDuBas();
   apresLeClavier();
   ajoutPc();
+  ligneQuiSOuvre();
   vignettesVivantes();
   avisCouleur();
   tournuresLettre();

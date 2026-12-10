@@ -25,7 +25,14 @@ final class SuiviOffre
     public const RELANCES_MAX = 2;
     public const CLASSEMENT_JOURS = 14;
 
-    public const MOTIFS = ['prix' => 'Trop cher', 'autre_artisan' => 'Un autre artisan', 'reporte' => 'Projet reporté'];
+    /**
+     * Les motifs d'un refus, dans l'ordre proposé (refonte 2026-12, D-0137 : Prix, Délai, Autre artisan, Projet
+     * abandonné) ; « reporte », proposé avant, reste lisible sur les offres refusées avec lui.
+     */
+    public const MOTIFS = ['prix' => 'Prix', 'delai' => 'Délai', 'autre_artisan' => 'Autre artisan', 'abandonne' => 'Projet abandonné', 'reporte' => 'Projet reporté'];
+
+    /** Les motifs proposés à l'écran du refus. */
+    public const MOTIFS_PROPOSES = ['prix', 'delai', 'autre_artisan', 'abandonne'];
 
     private const ZURICH = 'Europe/Zurich';
 

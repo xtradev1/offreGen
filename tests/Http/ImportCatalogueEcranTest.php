@@ -99,7 +99,8 @@ final class ImportCatalogueEcranTest extends TestCase
 
     public function testLePlusEtLeCatalogueMenentALImport(): void
     {
-        self::assertStringContainsString('href="/import-catalogue"', (string) $this->a->get('/plus')->getContent());
+        // Refonte 2026-12 (prototype) : l'import d'anciennes offres est le bouton « Importer » de « Mes prix » ; « Plus » ne
+        // le répète plus.
         self::assertStringContainsString('href="/import-catalogue"', (string) $this->a->get('/catalogue')->getContent());
     }
 

@@ -72,7 +72,9 @@ final class OptionsGestesTest extends TestCase
         self::assertStringContainsString('<legend>Cette ligne est</legend>', $page);
         self::assertStringContainsString('name="nature" value="ligne" checked', $page);
         self::assertStringContainsString("<option value=\"{$this->base}\" selected>Peinture murale a</option>", $page, 'la seule autre ligne du total, proposée');
-        self::assertStringContainsString("/ajouter?nature=variante&amp;remplace={$this->poncage}\">+ Variante de cette ligne</a>", $page);
+        // D-0199 : plus de « Variante de cette ligne » ; une variante est une ligne ajoutée, dite « Variante de » celle-là.
+        self::assertStringNotContainsString('Variante de cette ligne', $page);
+        self::assertStringContainsString('<label for="remplace">Variante de</label>', $page);
     }
 
     public function testPasserUneLigneEnOptionPuisLaRemettre(): void

@@ -12,12 +12,16 @@
 {% block titre %}{{ titre }} · PDF · {{ nom_application }}{% endblock %}
 {% block entete_html %}<script type="module" src="{{ fichier('/js/apercu-pdf.js') }}"></script>{% if envoi_bloque ?? false %}<link rel="stylesheet" href="{{ fichier('/css/avertissement-envoi.css') }}"><script src="{{ fichier('/js/avertissement-envoi.js') }}" defer></script>{% endif %}{% endblock %}
 {% block retour %}<a class="back" href="{{ retour.href }}">{{ retour.texte }}</a>{% endblock %}
-{% block entete %}{{ titre }} · PDF{% endblock %}
+{# Audit du 2026-12-10 : au téléphone le titre se coupait dans le numéro (« Facture 2026- » puis « 001 · PDF ») ; le trait
+   d'union du numéro est insécable (U+2011), et « · PDF » ne paraît que sur PC. #}
+{% block entete %}{{ titre|replace({'-': '‑'}) }}<span class="pc-seul"> · PDF</span>{% endblock %}
 {% block ecran_classe %} apercu-pdf{% endblock %}
 
 {% block contenu %}
   {% set fac = facture ?? null %}
   {% if fac and fac.f.statut == 'annulee' %}<p class="alerte bad">Facture annulée le {{ fac.f.annulee_le|jour }}. Son numéro n'est pas repris.</p>{% endif %}
+  {# D-0229 (2) : après un acompte, les testeurs du 10.12 cherchaient l'offre en haut de l'écran ; le lien du panneau est sous le PDF. #}
+  {% if fac %}<a class="vers-offre" href="/offres/{{ fac.f.offre_id }}">Revenir à l'offre n°&nbsp;{{ fac.f.offre_numero }}</a>{% endif %}
   <div class="pdf-zone">
     <div class="pdf-pages" data-pdf="{{ pdf }}" data-worker="{{ pdfjs }}/pdf.worker.min.js">
       <p class="pdf-attente" data-pdf-etat>Préparation du PDF…</p>
@@ -32,7 +36,8 @@
           {% if fac.f.envoyee_le %}<dt>Envoyée le</dt><dd>{{ fac.f.envoyee_le|jour }}</dd>{% endif %}
           <dt>Offre</dt><dd><a href="/offres/{{ fac.f.offre_id }}">n°&nbsp;{{ fac.f.offre_numero }}, {{ fac.f.titre }}</a></dd>
         </dl>
-        {% if fac.annuler %}<a class="lien-discret" href="{{ fac.annuler }}">Annuler la facture</a>{% endif %}
+        {# Facture émise : « Annuler la facture » est dans le bloc de paiement, sous le document (pas deux fois). #}
+        {% if fac.annuler and fac.f.statut != 'emise' %}<a class="lien-discret" href="{{ fac.annuler }}">Annuler la facture</a>{% endif %}
       </aside>
     {% endif %}
   </div>
@@ -113,6 +118,19 @@
         {{ icone_envoi }}{% if facture ?? null %}Envoyer{% else %}<span data-libelle-partage>Partager le PDF</span>{% endif %}</a>
     {% endif %}
   </div>
+  {# Refonte 2026-12 (PLAN.md, lot 4) : une facture émise se note payée à la main, ou revient à encaisser. D-0213
+     (Xavier, 2026-12-10) : sous le bouton « Envoyer », « Marquer payée » en bouton, « Annuler la facture » en lien discret. #}
+  {% if fac and fac.f.statut == 'emise' %}
+    <div class="paiement-facture" id="paiement-facture">
+      {% if fac.f.payee_le ?? null %}
+        <span class="etat-paye">Payée le {{ fac.f.payee_le|date('d.m.Y') }}</span>
+        <form method="post" action="/factures/{{ fac.f.id }}/a-encaisser"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lien" type="submit">Remettre à encaisser</button></form>
+      {% else %}
+        <form method="post" action="/factures/{{ fac.f.id }}/payee"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit">Marquer payée</button></form>
+        <a class="lien annuler-facture" href="/factures/{{ fac.f.id }}/annuler">Annuler la facture</a>
+      {% endif %}
+    </div>
+  {% endif %}
   {% endif %}
   {# Hors de la barre : remplacée en morceau, elle emporterait la fenêtre et ce qu'app.js y a branché. #}
   {% if facturer %}{% include '_feuille.html.twig' %}{% endif %}

@@ -62,7 +62,7 @@ final class RabaisEcranTest extends TestCase
     public function testLOffreProposePlusRabaisSousLeSousTotal(): void
     {
         $page = $this->page($this->offre);
-        self::assertStringContainsString('<a class="lien plus" href="' . $this->offre . '/rabais" data-en-feuille>+ Rabais</a>', $page);
+        self::assertStringContainsString('<a class="lien" href="' . $this->offre . '/rabais" data-en-feuille>+ Ajouter un rabais</a>', $page);
         $fenetre = $this->page($this->offre . '/rabais');
         self::assertStringContainsString('Nouveau rabais', $fenetre);
         self::assertStringContainsString('name="libelle" value="Rabais"', $fenetre);
@@ -75,11 +75,11 @@ final class RabaisEcranTest extends TestCase
         $this->envoyer($this->offre . '/rabais', ['libelle' => 'Rabais fidélité', 'choix' => '10', 'valeur' => '']);
         self::assertSame('[{"libelle":"Rabais fidélité","pour_dix_mille":1000,"centimes":null}]', $this->rabaisEnBase());
         $page = $this->page($this->offre);
-        self::assertStringContainsString('href="' . $this->offre . '/rabais/1" data-en-feuille><span>Rabais fidélité', $page);
+        self::assertStringContainsString('href="' . $this->offre . '/rabais/1" data-en-feuille>Rabais fidélité', $page);
         self::assertStringContainsString('−&nbsp;' . self::chf('23.13'), $page);
-        self::assertStringContainsString('<span>Total HT</span><span>' . self::chf('208.12') . '</span>', $page);
-        self::assertMatchesRegularExpression('#data-total-fixe><span>Total TTC</span><b>CHF\x{00A0}225.00</b>#u', $page);
-        // La liste des offres suit (totaux de la colonne PC et de l'accueil).
+        self::assertStringContainsString('<span>Total HT</span><span class="num">' . self::chf('208.12') . '</span>', $page);
+        self::assertMatchesRegularExpression('#data-total-fixe><small>Total TTC</small><b class="num" data-total-bouton>CHF\x{00A0}225.00</b>#u', $page);
+        // La liste des offres suit (total de l'accueil ; Refonte 2026-12, D-0160 : plus de colonne PC à côté de l'offre).
         self::assertStringContainsString(self::chf('225.00'), $this->page('/'));
     }
 
@@ -198,7 +198,7 @@ final class RabaisEcranTest extends TestCase
         // Retirer le rabais de l'offre ensuite ne change pas la facture émise : la liste la recalcule avec ses rabais à elle.
         $this->envoyer($this->offre . '/rabais/1/retirer', []);
         self::assertNotNull(BaseDeTest::ligne("SELECT rabais FROM facture WHERE id = {$f['id']}")['rabais']);
-        self::assertStringContainsString('<span class="montant">225.00</span>', $this->page('/factures'));
+        self::assertStringContainsString('<td class="c-mt r montant">225.00</td>', $this->page('/factures'));
     }
 
     public function testUnAcompteSeCompteSurLOffreApresRabais(): void

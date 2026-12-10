@@ -247,7 +247,8 @@ final class FacturesEcranTest extends TestCase
         self::assertStringContainsString('href="/factures/' . $id . '/apercu"', $page, 'Une facture émise s\'ouvre en PDF (E5).');
         self::assertStringContainsString('2026-001', $page);
         self::assertStringContainsString('Client a', $page);
-        self::assertStringContainsString('Émise', $page);
+        // Refonte 2026-12 (D-0160) : la pastille d'une facture émise, pas encore envoyée, dit « À envoyer » (plus « Émise »).
+        self::assertStringContainsString('<span class="etat prete">À envoyer</span>', $page);
         self::assertStringContainsString('250.00', $page, '231.25 + TVA 18.73 = 249.98, arrondi à 250.00.');
         self::assertMatchesRegularExpression('#<a href="/factures" aria-current="page">#', $page);
         foreach (['/', '/clients', '/catalogue', '/reglages'] as $onglet) {
@@ -364,7 +365,10 @@ final class FacturesEcranTest extends TestCase
     public function testAnnulerGardeLaFactureEtSonNumero(): void
     {
         $id = $this->creer();
-        self::assertStringContainsString('Annuler et refaire', $this->page("/factures/$id/annuler"));
+        // D-0229 (2) : au-dessus du PDF, le lien qui ramène à l'offre (celui du panneau est sous le PDF au téléphone).
+        self::assertMatchesRegularExpression('#<a class="vers-offre" href="/offres/\d+">Revenir à l\'offre n°&nbsp;\d+</a>\s*<div class="pdf-zone">#', $this->page("/factures/$id/apercu"));
+        // D-0229 (3) : le gros bouton fait ce que dit le titre de l'écran, « Annuler et refaire » vient dessous.
+        self::assertMatchesRegularExpression('#<button class="btn danger grand" type="submit" form="annulation">Annuler seulement</button>\s*<button class="btn danger-texte" type="submit" form="refaire">Annuler et refaire la facture</button>#', $this->page("/factures/$id/annuler"));
         $r = $this->a->post("/factures/$id/annuler", []);
         self::assertSame("/factures/$id/apercu", $r->headers->get('Location'));
         self::assertStringContainsString('Facture annulée le', $this->page("/factures/$id/apercu"));

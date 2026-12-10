@@ -32,6 +32,7 @@ final class ReglagesCourrielsControleur
             'dictee_echec' => $reglages->courrielDicteeEchec(),
             'suivi' => $reglages->courrielSuivi(),
             'rappels_gratuits' => $this->rappelsGratuits($id) ? $reglages->courrielRappelsGratuits() : null,
+            'sommaire' => ReglagesControleur::sommaire($this->c, new Portee($id)),
         ]));
     }
 

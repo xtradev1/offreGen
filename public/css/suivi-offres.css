@@ -143,3 +143,24 @@ section.suivi .btn.principal { width: 100%; min-height: 64px; gap: 10px; font-si
 .ecart-total small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
 .ecart-total > span:last-child { text-align: right; }
 .ecart-total b { font: 700 22px var(--titre); font-variant-numeric: tabular-nums; }
+
+/* Refonte 2026-12 (lot 2, D-0090, D-0129) : les tuiles qui filtrent, la ligne du filtre, « Voir les N autres ». */
+.tuiles-offres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 10px; }
+.tuile-o { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); text-decoration: none; min-height: 48px; }
+.tuile-o .t-l { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 550; color: var(--muted); }
+.tuile-o .t-l i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); flex: none; }
+.tuile-o.t-a_relancer .t-l i { background: var(--warn); }
+.tuile-o.t-attente .t-l i { background: var(--info); }
+.tuile-o.t-acceptees .t-l i { background: var(--ok); }
+.tuile-o .t-n { font: 700 26px/1.1 var(--titre); }
+.tuile-o.t-a_relancer .t-n { color: var(--warn); }
+.tuile-o .t-s { font-size: 13px; color: var(--muted); }
+.tuile-o[aria-current="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.tuile-o:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.filtre-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 2px 8px; font-size: 14px; color: var(--muted); }
+.filtre-ligne a { min-height: 44px; display: inline-flex; align-items: center; color: var(--ink); font-weight: 600; }
+.voir-plus { display: flex; justify-content: center; align-items: center; min-height: 48px; margin: 2px 0 10px; color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+@media (hover: hover) { .tuile-o:hover { border-color: var(--bord); } }
+@media (min-width: 700px) { .tuiles-offres { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tuile-o.t-vide .t-n, .tuile-o.t-vide .t-l i { color: var(--muted); }
+.tuile-o.t-vide .t-l i { background: var(--line); }

@@ -39,15 +39,18 @@ final class OffreLignesPlusHautTest extends TestCase
     public function testVidesLeRepresentantEtLeTexteSontDeuxLiensSurUneLigne(): void
     {
         $page = $this->page();
-        self::assertSame(1, preg_match('#<div id="avant-lignes">\s*<div class="ajouts-offre" id="ajouts-offre">(.*?)</div>\s*</div>\s*<div class="rows#s', $page, $m), 'la ligne des ajouts, juste avant les lignes');
-        $ajouts = $m[1] ?? '';
-        self::assertStringContainsString("<a class=\"lien\" href=\"{$this->offre}/representant\" data-en-feuille>+ Représentant</a>", $ajouts);
-        self::assertStringContainsString('<summary>+ Texte avant les lignes</summary>', $ajouts);
-        self::assertStringContainsString('<textarea id="texte-avant" name="texte"', $ajouts, 'le champ est dans le bloc replié');
-        self::assertStringNotContainsString('id="carte-representant"', $page);
+        // Refonte 2026-12 (D-0160) : la ligne des ajouts (#ajouts-offre) disparaît. Le représentant est un lien dans la carte
+        // client ; les textes sont dans un bloc replié « Textes au-dessus et en dessous », fermé tant qu'ils sont vides.
+        self::assertSame(1, preg_match('#<small id="carte-representant">(.*?)</small>#s', $page, $m), 'le représentant, dans la carte client');
+        // Sans représentant, la carte n'en dit rien ; il s'ajoute par un lien discret tout en bas de l'offre (D-0204).
+        self::assertSame('', $m[1] ?? null);
+        self::assertStringContainsString("<a href=\"{$this->offre}/representant\" data-en-feuille>Ajouter un représentant</a>", $page);
+        self::assertSame(1, preg_match('#<details class="textes-o" id="avant-lignes">\s*<summary>Textes au-dessus et en dessous</summary>(.*?)</details>#s', $page, $d), 'le bloc des textes, replié');
+        self::assertStringContainsString('<textarea class="message court" id="texte-avant" name="texte"', $d[1] ?? '', 'le champ est dans le bloc replié');
         self::assertStringNotContainsString('Ajouter une régie, un architecte', $page);
-        // Les fenêtres qui changent l'offre redemandent cette ligne avec le reste de l'en-tête.
+        // Les fenêtres qui changent l'offre redemandent ces morceaux avec le reste de l'en-tête.
         self::assertMatchesRegularExpression('#data-fenetre="[^"]*\bavant-lignes\b[^"]*"#', $page);
+        self::assertMatchesRegularExpression('#data-fenetre="[^"]*\bcarte-representant\b[^"]*"#', $page);
     }
 
     public function testRemplisIlsReprennentLeurPlace(): void
@@ -55,20 +58,15 @@ final class OffreLignesPlusHautTest extends TestCase
         $regie = (int) BaseDeTest::ligne("SELECT id FROM client WHERE artisan_id = {$this->jeu->a} LIMIT 1")['id'];
         BaseDeTest::pdo()->exec("UPDATE offre SET representant_id = $regie, texte_avant = 'Suite à notre visite.' WHERE id = {$this->jeu->offre['a']}");
         $page = $this->page();
-        self::assertMatchesRegularExpression('#<a class="rep carte-lien" id="carte-representant" data-apres="carte-client" href="' . $this->offre . '/representant" data-en-feuille>.*?<small>Représenté par</small><b>Client a</b>#s', $page);
-        self::assertMatchesRegularExpression('#<label for="texte-avant">Texte avant les lignes</label>\s*<textarea id="texte-avant" name="texte"[^>]*>Suite à notre visite\.</textarea>#', $page);
-        self::assertStringNotContainsString('+ Représentant', $page);
-        self::assertStringNotContainsString('<summary>+ Texte avant les lignes</summary>', $page);
-        // Revue du 2026-11-26 (I4) : le champ rempli et la ligne des liens sont dans le même morceau. Une fenêtre fermée
-        // (client, objet) le remplace entier ; le texte tapé dans le bloc replié reste à l'écran.
-        self::assertMatchesRegularExpression('#<div id="avant-lignes">\s*<form class="texte-offre".*?</form>\s*<div class="ajouts-offre" id="ajouts-offre" hidden>#s', $page);
+        self::assertStringContainsString('<small id="carte-representant"><a href="' . $this->offre . '/representant" data-en-feuille>Représenté par Client a</a></small>', $page);
+        self::assertMatchesRegularExpression('#<details class="textes-o" id="avant-lignes" open>.*?<label for="texte-avant">Au-dessus des lignes</label>\s*<textarea[^>]* id="texte-avant" name="texte"[^>]*>Suite à notre visite\.</textarea>#s', $page);
     }
 
     public function testUnSeulDesDeuxVideGardeSonLien(): void
     {
         BaseDeTest::pdo()->exec("UPDATE offre SET texte_avant = 'Suite à notre visite.' WHERE id = {$this->jeu->offre['a']}");
         $page = $this->page();
-        self::assertStringContainsString('+ Représentant', $page);
-        self::assertStringNotContainsString('<summary>+ Texte avant les lignes</summary>', $page);
+        self::assertStringContainsString('<small id="carte-representant"></small>', $page);
+        self::assertStringContainsString('<details class="textes-o" id="avant-lignes" open>', $page);
     }
 }

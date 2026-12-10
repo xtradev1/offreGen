@@ -67,10 +67,22 @@ final class EnvoyerFacturerTest extends TestCase
         self::assertSame(303, $r->getStatusCode());
         self::assertNotNull(BaseDeTest::ligne("SELECT envoyee_le FROM offre WHERE id = {$this->jeu->offre['a']}")['envoyee_le']);
         $offre = $this->page($this->offre);
-        self::assertMatchesRegularExpression('#<span id="etat-offre" class="status pret">Envoyée le \d{2}\.\d{2}\.\d{4}</span>#', $offre);
-        // E1 : « Facturer » ouvre la feuille par-dessus l'offre (la page seule sans JavaScript). Pas encore acceptée, la
-        // fenêtre « Cette offre n'est pas encore acceptée » vient d'abord (suivi des offres, W6).
-        self::assertMatchesRegularExpression("#<a class=\"btn primary grand\" href=\"{$this->offre}/facturer/accepter\" data-en-feuille><span class=\"libelle-total\"><span>Facturer</span>#", $offre);
+        // Refonte 2026-12 (D-0160) : la pastille dit « Envoyée », la date passe dans l'avis sous le titre.
+        self::assertMatchesRegularExpression('#<span id="etat-offre" class="etat attente">Envoyée</span>#', $offre);
+        self::assertMatchesRegularExpression('#<p class="avis-envoyee">Envoyée le \d{2}\.\d{2}\.\d{4}&nbsp;: une modification crée une nouvelle version\.</p>#', $offre);
+        // Refonte 2026-12 (D-0160) : l'offre envoyée propose « Relancer » ; « Facturer » n'est plus sur l'écran de l'offre avant son
+        // acceptation (il reste sur l'aperçu, qui ouvre d'abord « Cette offre n'est pas encore acceptée », W6).
+        self::assertMatchesRegularExpression("#<a class=\"btn primary garder \" href=\"{$this->offre}/relancer\" data-en-feuille>.*?Relancer</a>#s", $offre);
+        // D-0078 : « Elle est acceptée » note l'acceptation d'un geste, sans fenêtre (campagne Haiku, 09.12).
+        self::assertMatchesRegularExpression("#<form class=\"f-geste\" method=\"post\" action=\"{$this->offre}/reponse\">.*?name=\"reponse\" value=\"acceptee\"><button class=\"btn \" type=\"submit\">Elle est acceptée</button></form>#s", $offre);
+        // D-0229 (1) : la barre du bas du téléphone ne porte plus « Elle est acceptée » (touchée par erreur à la place d'un
+        // onglet) ; elle garde le total, l'œil du PDF et « Relancer ».
+        self::assertSame(1, preg_match('#<div class="barre-bas mobile-seul" id="actions-offre">(.*?)\n  </div>#s', $offre, $barre));
+        $barre = $barre[1] ?? '';
+        self::assertStringNotContainsString('Elle est acceptée', $barre);
+        self::assertStringContainsString('aria-label="Voir le PDF"', $barre);
+        self::assertStringContainsString('Relancer</a>', $barre);
+        self::assertStringContainsString("{$this->offre}/facturer/accepter", $this->page($this->offre . '/apercu'));
     }
 
     /** La feuille : l'acompte suivant choisi, les puces, le bouton qui dit le montant ; plus de « Vérifier avant d'émettre ». */
@@ -153,6 +165,29 @@ final class EnvoyerFacturerTest extends TestCase
         self::assertSame(422, $refus->getStatusCode());
         self::assertStringContainsString('reste à facturer', (string) $refus->getContent());
         self::assertSame(0, BaseDeTest::compter('facture'));
+    }
+
+    /**
+     * Audit du 10.12 : un brouillon de la finale n'est pas une facture créée. La liste le range sous « Brouillons » (il
+     * figurait sous « À encaisser 1 » à côté de la tuile « 0 facture ») ; « Facturer » le dit et y mène (l'écran disait
+     * « Cette offre est facturée en entier »).
+     */
+    public function testUnBrouillonSeDitBrouillonDansLaListeEtSurFacturer(): void
+    {
+        [$code, $vers] = $this->facturer(['genre' => 'finale', 'numero' => '2026-001', 'suite' => 'corriger']);
+        self::assertSame(303, $code, $vers);
+        $id = BaseDeTest::ligne('SELECT id FROM facture')['id'];
+
+        $liste = $this->page('/factures');
+        self::assertMatchesRegularExpression('#<tr class="groupe"><td colspan="3">Brouillons<span>1</span>#', $liste);
+        self::assertStringNotContainsString('<td colspan="3">À encaisser<span>', $liste);
+        // Filtrée sur « À encaisser », la liste ne montre pas le brouillon : la tuile ne le compte pas.
+        self::assertStringNotContainsString('<td colspan="3">Brouillons<span>', $this->page('/factures?filtre=encaisser'));
+
+        $facturer = $this->page($this->offre . '/facturer');
+        self::assertStringContainsString('Une facture en brouillon attend pour cette offre', $facturer);
+        self::assertStringContainsString('<a class="btn primary" href="/factures/' . $id . '" data-sortir>Reprendre le brouillon</a>', $facturer);
+        self::assertStringNotContainsString('facturée en entier', $facturer);
     }
 
     /** E5 : « Corriger des lignes » ouvre un brouillon de la finale, sans numéro ; un acompte n'en a pas besoin. */

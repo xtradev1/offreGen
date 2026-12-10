@@ -127,12 +127,14 @@ final class ArriveeDicteeTest extends TestCase
         $this->ligne(3200, 1);
         $this->ligne(0, 0);
         $liste = (string) $this->a->get('/')->getContent();
-        self::assertStringContainsString('<span class="status a-verifier">2 à relire</span>', $liste);
+        // Refonte 2026-12 (D-0160) : la rangée de la liste dit « À compléter » (plus « 2 à relire ») et marque data-relire.
+        self::assertMatchesRegularExpression('#<tr class="ligne" id="o' . $this->offre . '"[^>]* data-relire="1"[^>]*>.*?<span class="etat relance">À compléter</span>#s', $liste);
         self::assertStringNotContainsString('à vérifier</span>', $liste);
         $offre = (string) $this->a->get("/offres/{$this->offre}")->getContent();
-        self::assertStringContainsString('<span>Relire 2 lignes</span>', $offre);
-        self::assertSame(1, preg_match('#<aside class="colonne-liste".*?</aside>#s', $offre, $m));
-        self::assertStringContainsString('2 à relire', $m[0] ?? '');
+        // Refonte 2026-12 (D-0160) : plus de bouton « Relire N lignes » ni de colonne liste des offres à côté de l'offre ;
+        // la pastille de l'offre dit le prix à compléter et le bouton principal reste « Envoyer au client ».
+        self::assertStringContainsString('<span id="etat-offre" class="etat relance">À compléter&nbsp;: 1 prix manque</span>', $offre);
+        self::assertStringNotContainsString('Relire 2 lignes', $offre);
         self::assertStringContainsString('Encore 2 à relire', (string) $this->a->get("/offres/{$this->offre}/relire")->getContent());
     }
 
@@ -146,9 +148,9 @@ final class ArriveeDicteeTest extends TestCase
         $pdo = BaseDeTest::pdo();
         $pdo->exec("INSERT INTO offre (artisan_id, numero, titre, cree_le) VALUES ({$this->jeu->a}, 2, 'Volets', '2026-11-07 09:00:00')");
         $liste = (string) $this->a->get('/')->getContent();
-        self::assertStringContainsString('<input id="oq" name="q" type="search" placeholder="Chercher une offre, un client" autocomplete="off" aria-label="Chercher une offre ou un client" data-filtre="#liste-offres">', $liste);
-        self::assertMatchesRegularExpression('#<div class="glisse" id="o' . $this->offre . '" data-glisse[^>]* data-texte="facade cote rue client a 1"#', $liste);
-        self::assertStringContainsString('<p class="vide" data-aucun hidden>Aucune offre ne correspond.</p>', $liste);
+        self::assertStringContainsString('<input id="oq" name="q" type="search" placeholder="Chercher une offre" autocomplete="off" aria-label="Chercher une offre" data-filtre="#liste-offres">', $liste);
+        self::assertMatchesRegularExpression('#<tr class="ligne" id="o' . $this->offre . '"[^>]* data-texte="facade cote rue client a 1"#', $liste);
+        self::assertStringContainsString('<tr data-aucun hidden><td colspan="4" class="vide-liste">Aucune offre ne correspond.</td></tr>', $liste);
         // Une seule offre : rien à chercher, pas de champ.
         $pdo->exec("DELETE FROM offre WHERE artisan_id = {$this->jeu->a} AND titre = 'Volets'");
         self::assertStringNotContainsString('data-filtre="#liste-offres"', (string) $this->a->get('/')->getContent());

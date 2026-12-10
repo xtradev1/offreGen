@@ -154,6 +154,11 @@ final class MotDePasseControleur
     /** @param array<string, mixed> $vars */
     private function page(string $gabarit, array $vars, int $code = 200): Response
     {
+        // Les réglages (refonte 2026-12) : la liste des rubriques à côté de « Mot de passe ».
+        if ($gabarit === 'reglages_mot_de_passe.html.twig') {
+            $artisan = $this->c->garde()->artisanCourant();
+            $vars['sommaire'] = $artisan === null ? null : ReglagesControleur::sommaire($this->c, new Portee($artisan));
+        }
         $reponse = new Response($this->c->twig()->render($gabarit, $vars + ['longueur_min' => MotDePasse::LONGUEUR_MIN]), $code);
         // Le jeton est dans l'adresse de la page : pas de cache. Vers un autre site, la règle du noyau
         // (strict-origin-when-cross-origin) ne transmet que le domaine, et la page ne charge rien d'ailleurs.

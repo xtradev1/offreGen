@@ -53,7 +53,8 @@ final class VersionPcTest extends TestCase
         self::assertMatchesRegularExpression('#<a class="mobile-seul" href="/plus"#', $menu);
         self::assertMatchesRegularExpression('#data-enregistrer.*<b class="pc-seul">Dicter une offre</b>#s', $menu);
         self::assertMatchesRegularExpression('#<a class="pc-seul importer" href="/import" data-importer>#', $menu);
-        self::assertStringContainsString('<kbd>D</kbd>', $menu);
+        // Refonte 2026-12 (D-0160) : le raccourci clavier « D » n'est plus affiché sur « Dicter une offre ».
+        self::assertStringNotContainsString('<kbd', $menu);
         // Catalogue allume son entrée sur PC, et « Plus » sur le téléphone.
         $catalogue = self::menu($this->page('/catalogue'));
         self::assertStringContainsString('<a class="pc-seul" href="/catalogue" aria-current="page"', $catalogue);
@@ -69,13 +70,13 @@ final class VersionPcTest extends TestCase
             [new LigneExtraite('Crépi', 1000, 'm²', 0, true, null)], $this->jeu->maintenant);
 
         $page = $this->page('/offres/' . $this->jeu->offre['a']);
-        self::assertSame(1, preg_match('#<aside class="colonne-liste".*?</aside>#s', $page, $m));
-        $liste = $m[0] ?? '';
-        self::assertStringContainsString('<a class="lcard" id="pc-' . $this->jeu->offre['a'] . '" href="/offres/' . $this->jeu->offre['a'] . '" aria-current="page"', $liste);
-        self::assertStringContainsString('<a class="lcard" id="pc-' . $autre . '" href="/offres/' . $autre . '"', $liste);
+        // Refonte 2026-12 (D-0160) : la colonne « liste des offres » (aside.colonne-liste) n'est plus à côté de l'offre. Ce qui reste
+        // à prouver, la liste du compte seulement, l'est sur l'accueil.
+        self::assertStringNotContainsString('colonne-liste', $page);
+        $liste = $this->page('/');
+        self::assertStringContainsString('/offres/' . $this->jeu->offre['a'] . '"', $liste);
+        self::assertStringContainsString('/offres/' . $autre . '"', $liste);
         self::assertStringContainsString('Façade de la maison', $liste);
-        self::assertStringContainsString('1 à relire', $liste);
-        self::assertStringContainsString('data-filtre="#liste-pc"', $liste);
         // L'autre compte n'y paraît pas.
         self::assertStringNotContainsString('Offre b', $liste);
         self::assertStringNotContainsString('/offres/' . $this->jeu->offre['b'] . '"', $liste);
@@ -85,11 +86,12 @@ final class VersionPcTest extends TestCase
     {
         $id = $this->jeu->offre['a'];
         $page = $this->page("/offres/$id");
-        self::assertStringContainsString('data-doc-cote="/offres/' . $id . '/document"', $page);
-        self::assertStringContainsString('<p class="aide-clavier pc-seul">', $page);
-        foreach (['Tab', 'Entrée', 'J', 'Suppr'] as $touche) {
-            self::assertStringContainsString("<kbd>$touche</kbd>", $page);
-        }
+        // Refonte 2026-12 (D-0160) : le PDF se charge d'office dans la colonne de droite (data-doc-rf) ; plus de bouton
+        // « Document à côté » ni d'aide clavier (Tab, Entrée, J, Suppr).
+        self::assertStringContainsString('<aside class="col-d pc-seul"', $page);
+        self::assertStringContainsString('data-doc-rf="/offres/' . $id . '/document"', $page);
+        self::assertStringNotContainsString('aide-clavier', $page);
+        self::assertStringNotContainsString('<kbd', $page);
         // Le document que la colonne reprend porte son article.
         self::assertStringContainsString('<article class="paper">', $this->page("/offres/$id/document"));
     }
@@ -108,8 +110,8 @@ final class VersionPcTest extends TestCase
         self::assertSame(1, preg_match('#@media \(min-width: 700px\) and \(pointer: coarse\) \{\s*\.app \{ max-width: none; \}#', $css), 'toute la largeur');
         // La liste des offres, montrée à côté de l'offre en paysage, a ses styles hors du seul bloc PC.
         self::assertSame(1, preg_match('#^\.lcard \{#m', $css));
-        $o = '/offres/' . $this->jeu->offre['a'];
-        self::assertStringContainsString('<aside class="colonne-liste"', $this->page($o));
+        // Refonte 2026-12 (D-0160) : la colonne des offres n'est plus montrée à côté de l'offre en paysage ; ses styles
+        // (.lcard) restent dans le CSS tant qu'une autre vue peut les reprendre.
     }
 
     /**
