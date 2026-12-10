@@ -213,7 +213,8 @@ final class AbonnementControleur
         $requete->getSession()->set(self::JETON_RETOUR, $jeton);
         try {
             $donnees = $payrexx->creerPage($abonnement['montant_centimes'], $this->c->prefixePayrexx() . '-' . $abonnement['numero'],
-                'Abonnement Dicta Solo, ' . ($rythme === 'an' ? 'annuel' : 'mensuel'), $this->adresseDeRetour($requete) . '?t=' . $jeton, $this->periodicite($rythme));
+                'Abonnement Dicta Solo, ' . ($rythme === 'an' ? 'annuel' : 'mensuel'), $this->adresseDeRetour($requete) . '?t=' . $jeton, $this->periodicite($rythme), [],
+                $this->c->artisans()->parId($id)['courriel'] ?? null);
             $page = is_array($donnees[0] ?? null) ? $donnees[0] : $donnees;
             $lien = is_string($page['link'] ?? null) && self::chezPayrexx($page['link']) ? $page['link'] : throw new PayrexxRefus('Page de paiement sans lien chez Payrexx.');
         } catch (PayrexxRefus $e) {
