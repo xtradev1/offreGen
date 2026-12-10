@@ -164,7 +164,7 @@ final class FacturesEcranTest extends TestCase
         $this->page($this->facturer());
         $r = $this->a->post($this->facturer(), ['genre' => 'finale', 'numero' => '2026-002', 'date' => '2026-11-07', 'echeance' => '2026-11-01', 'suite' => 'creer']);
         self::assertSame(422, $r->getStatusCode());
-        self::assertStringContainsString('L&#039;échéance suit la date de la facture', (string) $r->getContent());
+        self::assertStringContainsString('L&#039;échéance ne peut pas être avant la date de la facture.', (string) $r->getContent());
         self::assertSame(1, BaseDeTest::compter('facture'));
     }
 
@@ -247,7 +247,8 @@ final class FacturesEcranTest extends TestCase
         self::assertStringContainsString('href="/factures/' . $id . '/apercu"', $page, 'Une facture émise s\'ouvre en PDF (E5).');
         self::assertStringContainsString('2026-001', $page);
         self::assertStringContainsString('Client a', $page);
-        self::assertStringContainsString('Émise', $page);
+        // Refonte 2026-12 (D-0160) : la pastille d'une facture émise, pas encore envoyée, dit « À envoyer » (plus « Émise »).
+        self::assertStringContainsString('<span class="etat prete">À envoyer</span>', $page);
         self::assertStringContainsString('250.00', $page, '231.25 + TVA 18.73 = 249.98, arrondi à 250.00.');
         self::assertMatchesRegularExpression('#<a href="/factures" aria-current="page">#', $page);
         foreach (['/', '/clients', '/catalogue', '/reglages'] as $onglet) {
@@ -278,6 +279,55 @@ final class FacturesEcranTest extends TestCase
         self::assertStringNotContainsString('Bon pour accord', $page, 'Une facture ne se signe pas.');
         self::assertStringNotContainsString('valable jusqu', $page);
         self::assertStringContainsString('href="/factures/' . $id . '"', $page, 'Retour aux lignes.');
+    }
+
+    /**
+     * Campagne du 10.12 (D-0238, D-0241) : après un acompte, l'offre reste « à facturer » (son solde est dû) et la tuile
+     * « À encaisser » dit que la facture n'est pas encore envoyée. Avant, l'offre sortait du compte dès l'acompte.
+     */
+    public function testLesTuilesApresUnAcompte(): void
+    {
+        $this->acomptes('50,50');
+        $acompte = $this->creer(['genre' => 'acompte']);
+        $page = $this->page('/factures');
+        self::assertMatchesRegularExpression('#Offres à facturer</span><span class="k-n num">1</span><span class="k-s">acceptées, à facturer</span>#', $page);
+        self::assertStringContainsString('1&nbsp;facture, pas encore envoyée</span>', $page);
+        self::assertMatchesRegularExpression('#<a class="btn primary garder" href="/offres/' . $this->jeu->offre['a'] . '/facturer" data-en-feuille>#', $page);
+        BaseDeTest::pdo()->exec("UPDATE facture SET envoyee_le = NOW() WHERE id = $acompte");
+        self::assertStringContainsString('1&nbsp;facture</span>', $this->page('/factures'));
+    }
+
+    /** Campagne du 10.12 (D-0238) : une facture envoyée le dit sous ses boutons, au téléphone comme sur PC. */
+    public function testLaFactureEnvoyeeLeDit(): void
+    {
+        $id = $this->creer(['genre' => 'finale']);
+        self::assertStringNotContainsString('class="etat-envoyee"', $this->page("/factures/$id/apercu"));
+        BaseDeTest::pdo()->exec("UPDATE facture SET envoyee_le = '2026-11-08 10:00:00' WHERE id = $id");
+        self::assertMatchesRegularExpression('#<div class="paiement-facture" id="paiement-facture">\s*<span class="etat-envoyee">Envoyée le 08\.11\.2026</span>#', $this->page("/factures/$id/apercu"));
+    }
+
+    /** Campagne du 10.12 (D-0238) : avec deux offres à facturer, « Nouvelle facture » demande laquelle. */
+    public function testNouvelleFactureDemandeQuelleOffre(): void
+    {
+        $offre = $this->jeu->offre['a'];
+        BaseDeTest::pdo()->exec("UPDATE offre SET acceptee_le = '2026-11-06 10:00:00' WHERE id = $offre");
+        $ligne = BaseDeTest::ligne("SELECT * FROM offre WHERE id = $offre");
+        unset($ligne['id']);
+        $ligne['numero'] = 77;
+        $ligne['titre'] = 'Seconde offre';
+        $ligne['enregistrement_id'] = null;
+        $colonnes = array_keys($ligne);
+        $requete = BaseDeTest::pdo()->prepare('INSERT INTO offre (' . implode(', ', $colonnes) . ') VALUES (' . implode(', ', array_map(static fn (string $c): string => ':' . $c, $colonnes)) . ')');
+        $requete->execute($ligne);
+        $seconde = (int) BaseDeTest::pdo()->lastInsertId();
+
+        $page = $this->page('/factures');
+        self::assertStringContainsString('<a class="btn primary garder" href="/factures?nouvelle=1" data-en-feuille>', $page);
+        self::assertMatchesRegularExpression('#<a class="kpi" href="/factures\?nouvelle=1" data-en-feuille>.*?<span class="k-n num">2</span>#s', $page);
+        $choix = $this->page('/factures?nouvelle=1');
+        self::assertStringContainsString('Quelle offre facturer ?', $choix);
+        self::assertStringContainsString('<a class="pick" href="/offres/' . $offre . '/facturer" data-en-feuille>', $choix);
+        self::assertMatchesRegularExpression('#<a class="pick" href="/offres/' . $seconde . '/facturer" data-en-feuille><b class="pn">Seconde offre<small>#', $choix);
     }
 
     public function testLeDocumentDeLaFinaleDeduitLesAcomptesEmis(): void
@@ -364,7 +414,10 @@ final class FacturesEcranTest extends TestCase
     public function testAnnulerGardeLaFactureEtSonNumero(): void
     {
         $id = $this->creer();
-        self::assertStringContainsString('Annuler et refaire', $this->page("/factures/$id/annuler"));
+        // D-0229 (2) : au-dessus du PDF, le lien qui ramène à l'offre (celui du panneau est sous le PDF au téléphone).
+        self::assertMatchesRegularExpression('#<a class="vers-offre" href="/offres/\d+">Revenir à l\'offre n°&nbsp;\d+</a>\s*<div class="pdf-zone">#', $this->page("/factures/$id/apercu"));
+        // D-0229 (3) : le gros bouton fait ce que dit le titre de l'écran, « Annuler et refaire » vient dessous.
+        self::assertMatchesRegularExpression('#<button class="btn danger grand" type="submit" form="annulation">Annuler seulement</button>\s*<button class="btn danger-texte" type="submit" form="refaire">Annuler et refaire la facture</button>#', $this->page("/factures/$id/annuler"));
         $r = $this->a->post("/factures/$id/annuler", []);
         self::assertSame("/factures/$id/apercu", $r->headers->get('Location'));
         self::assertStringContainsString('Facture annulée le', $this->page("/factures/$id/apercu"));

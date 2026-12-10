@@ -6,12 +6,21 @@
    sans JavaScript, le bouton Enregistrer envoie le formulaire. #}
 {# Ma marque : le document et sa couleur, pour les vignettes vivantes (2a). #}
 {% block entete_html %}{% if assistant or (registre and 'entreprise' in sections) %}<link rel="stylesheet" href="{{ fichier('/css/mise-en-route.css') }}">{% endif %}{% if 'marque' in sections %}<link rel="stylesheet" href="{{ fichier('/css/document.css') }}"><link rel="stylesheet" href="{{ fichier('/css/document-ecran.css') }}"><link rel="stylesheet" href="/reglages/marque.css?v={{ marque.version }}" data-marque-css>{% endif %}{% endblock %}
+{# Refonte 2026-12 : hors assistant, l'écran du prototype (liste des rubriques à gauche, la rubrique à droite). #}
+{% block corps_classe %}{{ assistant ? '' : 'rf' }}{% endblock %}
 {% block titre %}{{ titre }} · {{ nom_application }}{% endblock %}
 {% block retour %}{% if not assistant %}<a class="back" href="/reglages">Réglages</a>{% endif %}{% endblock %}
 {% block entete %}{{ assistant ? 'Bienvenue' : titre }}{% endblock %}
 {% block ecran_classe %} gris{% endblock %}
 
 {% block contenu %}
+  {% if not assistant %}<div class="page{{ choisi ? ' rub-ouverte' }}">
+  <header class="page-head tete-liste"><div class="t"><h1>Réglages</h1></div></header>
+  <header class="page-head tete-fiche mobile-seul"><div class="t"><a class="fil" href="/plus"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Réglages</a><h1>{{ titre }}</h1></div></header>
+  <div class="reglages">
+  {% include 'refonte/_reglages_liste.html.twig' with {actuelle: sections|first} %}
+  <section class="carte form-cote{{ choisi ? '' : ' cache-m' }}"><h2 class="pc-seul">{{ titre }}</h2>
+  {% endif %}
   {% if assistant %}
     {# « Passer » à chaque étape sauf la dernière, dans la barre du bas : un lien vers l'étape suivante, rien n'est
        enregistré (Xavier, 2026-12-04 ; « Plus tard », qui quittait toute la mise en route, n'existe plus). #}
@@ -31,10 +40,15 @@
     <form id="form-logo" method="post" action="/reglages/logo" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="retour" value="{{ assistant ? '/bienvenue/' ~ sections|first : '/reglages/marque' }}"></form>
     <form id="form-logo-retirer" method="post" action="/reglages/logo/retirer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="retour" value="{{ assistant ? '/bienvenue/' ~ sections|first : '/reglages/marque' }}"></form>
   {% endif %}
+  {% if not assistant %}
+    <div class="form-pied"><button class="btn primary" type="submit" form="reglages" data-sans-auto>Enregistrer</button></div>
+  </section></div>
+  {% include '_compte.html.twig' with {classe: 'pc-seul', courriel: sommaire.courriel} %}
+  </div>{% endif %}
 {% endblock %}
 
 {% block actions %}
-  <div class="actionbar">
+  {% if assistant %}<div class="actionbar">
     {% if assistant %}
       {# Les mots de la maquette validée : « Continuer » à l'étape 2, « Suivant » au logo et au modèle ; la cinquième n'a que
          « Terminer », « Importer mes anciennes offres » est dans la page. #}
@@ -44,10 +58,8 @@
         <a class="btn" href="/bienvenue/{{ assistant.suivante }}">{{ texte('e.passer') }}</a>
         <button class="btn primary" type="submit" form="reglages">{{ sections|first == 'joindre' ? 'Continuer' : 'Suivant' }}</button>
       {% endif %}
-    {% else %}
-      <button class="btn primary" type="submit" form="reglages" data-sans-auto>Enregistrer</button>
     {% endif %}
-  </div>
+  </div>{% endif %}
 {% endblock %}
 
 {% block onglets %}{% if not assistant %}{% include '_onglets.html.twig' with {actif: 'reglages'} %}{% endif %}{% endblock %}

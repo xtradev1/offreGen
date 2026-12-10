@@ -1,47 +1,91 @@
 {% extends 'base.html.twig' %}
 {% set feuille_propre = true %}
+{% set onglet = 'clients' %}
 
-{# Onglet Clients (maquette validée le 2026-11-12) : par ordre alphabétique, civilités ignorées ; recherche par
-   nom ou localité ; chaque ligne dit la localité, le nombre d'offres et la date de la dernière. #}
-{% block titre %}Clients · {{ nom_application }}{% endblock %}
+{# Refonte 2026-12 (docs/plans/2026-12-08_refonte-pc, D-0160) : l'écran Clients du prototype. Sur PC, la liste et la
+   fiche du client choisi côte à côte ; au téléphone, la liste, puis la fiche seule (/clients/{id}). La fiche
+   s'enregistre au fil de la saisie (app.js, data-auto), l'adresse se cherche dans le registre officiel (_adresse). #}
+{% import '_reglages_macros.html.twig' as f %}
+{% block corps_classe %}rf{% endblock %}
+{% block titre %}{{ k ? k.nom ~ ' · ' }}Clients · {{ nom_application }}{% endblock %}
 {% block entete %}Clients{% endblock %}
-{% block ecran_classe %} gris{% endblock %}
 {% block ecran_donnees %} data-fenetre="klist compte-clients"{% endblock %}
 
 {% block contenu %}
-  <form class="search" method="get" action="/clients" role="search">
-    <div class="box">
-      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="kq" name="q" type="search" placeholder="Chercher un nom, une localité" autocomplete="off" aria-label="Chercher un client" data-filtre="#klist">
+  <div class="page{% if k and choisi %} fiche-ouverte{% endif %}">
+  <header class="page-head tete-liste">
+    <div class="t"><h1>Clients</h1><p id="compte-clients">{{ clients|length }} client{{ clients|length > 1 ? 's' }}</p></div>
+    <div class="actions">
+      {% if clients|length > 1 %}<form class="recherche" method="get" action="/clients" role="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="kq" name="q" type="search" placeholder="Chercher un client" autocomplete="off" aria-label="Chercher un client" data-filtre="#klist"></form>{% endif %}
+      <a class="btn garder" href="/clients/nouveau" data-en-feuille><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouveau client</a>
     </div>
-  </form>
-  <p class="compteur" id="compte-clients">{{ clients|length }} client{{ clients|length > 1 ? 's' : '' }}</p>
+  </header>
+  {% if k %}
+  <header class="page-head tete-fiche mobile-seul">
+    <div class="t"><a class="fil" href="/clients"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Clients</a><h1>{{ k.nom }}</h1>{% if k.localite ?? null %}<p>{{ k.npa ?? '' }} {{ k.localite }}</p>{% endif %}</div>
+  </header>
+  {% endif %}
 
-  <div id="klist">
-    {% set lettre = '' %}
-    {% for k in clients %}
-      {% if k.lettre != lettre %}
-        {% set lettre = k.lettre %}
-        <div class="klettre" data-groupe><h5>{{ lettre }}</h5></div>
-      {% endif %}
-      <a class="krow" id="k{{ k.id }}" href="/clients/{{ k.id }}" data-en-feuille data-texte="{{ k.texte }}">
-        <span class="ini" aria-hidden="true">{{ k.initiales }}</span>
-        <span class="corps"><b>{{ k.nom }}</b>
-          <small>{% if k.localite %}{{ k.localite }} · {% endif %}{% if k.nb_offres > 0 %}{{ k.nb_offres }} offre{{ k.nb_offres > 1 ? 's' : '' }}, la dernière le {{ k.derniere|jour }}{% else %}aucune offre{% endif %}</small></span>
-        <span class="fl" aria-hidden="true">›</span>
-      </a>
-    {% else %}
-      <p class="vide">Aucun client pour l'instant. Une fiche naît quand vous confirmez le client d'une offre, ou avec «&nbsp;Nouveau client&nbsp;», en bas.</p>
-    {% endfor %}
-    <p class="vide" data-aucun hidden>Aucun client ne correspond.
-      <a class="lien" href="/clients/nouveau" data-en-feuille data-creer="/clients/nouveau?nom=">Créer ce client</a></p>
+  <div class="duo clients">
+    <section class="carte c-liste">
+      <ul id="klist">
+        {% for c in clients %}
+          <li data-texte="{{ c.texte }}"><a class="c-ligne" id="k{{ c.id }}" href="/clients/{{ c.id }}" aria-current="{{ k and k.id == c.id ? 'true' : 'false' }}"><span class="avatar">{{ c.initiales }}</span><span class="c-tx"><b>{{ c.nom }}</b><small>{% if c.localite %}{{ c.localite }}&nbsp;· {% endif %}{% if c.nb_offres > 0 %}{{ c.nb_offres }}&nbsp;offre{{ c.nb_offres > 1 ? 's' }}<span class="m-seul m-bloc">{{ c.propose|chf }} proposés</span>{% else %}aucune offre{% endif %}</small></span>{% if c.nb_offres > 0 %}<span class="num c-mt-pc">{{ c.propose|montant }}<small>proposé</small></span>{% endif %}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></li>
+        {% else %}
+          <li class="vide-liste">Aucun client pour l'instant. Une fiche naît quand vous confirmez le client d'une offre, ou avec « Nouveau client ».</li>
+        {% endfor %}
+        <li class="vide-liste" data-aucun hidden>Aucun client ne correspond. <a class="lien" href="/clients/nouveau" data-en-feuille data-creer="/clients/nouveau?nom=">Créer ce client</a></li>
+      </ul>
+    </section>
+
+    {% if k %}
+    <aside class="carte fiche">
+      <div class="fiche-c">
+        <div class="fiche-tete pc-seul"><span class="avatar grand">{{ k.initiales }}</span><div><h2>{{ k.nom }}</h2>{% if k.localite ?? null %}<p>{{ k.npa ?? '' }} {{ k.localite }}</p>{% endif %}</div></div>
+        <div class="fiche-act">
+          {% if k.telephone %}<a class="btn" href="tel:{{ k.telephone|replace({' ': ''}) }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Appeler</a>{% endif %}
+          {% if k.courriel %}<a class="btn" href="mailto:{{ k.courriel }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Écrire</a>{% endif %}
+          <button class="btn primary" type="button" data-enregistrer><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Nouvelle offre</button>
+        </div>
+        <section class="fiche-s">
+          <h3>Coordonnées</h3>
+          <form id="fiche-client" class="f-form" method="post" action="/clients/{{ k.id }}" data-auto>
+            <input type="hidden" name="_csrf" value="{{ csrf() }}">
+            <p class="auto-etat" data-auto-etat aria-live="polite"></p>
+            <div class="champ"><label for="fiche-nom">Nom <span class="obligatoire" aria-hidden="true">*</span></label><input id="fiche-nom" name="nom" value="{{ champs.nom }}" maxlength="190" aria-required="true" autocomplete="off"{{ f.invalide(erreurs, 'nom') }}>{{ f.erreur(erreurs, 'nom') }}</div>
+            {# Identifiants préfixés : la fenêtre « Nouveau client » ouverte par-dessus a son formulaire #client et ses champs #nom,
+               #adresse_rue… ; en double, son bouton « Ajouter » envoyait cette fiche-ci (campagne Haiku, 09.12). #}
+            {% include '_adresse.html.twig' with {p: 'adresse_', ident: 'fiche-', manque: false, ancienne: champs.adresse_ancienne ?? '', ancienne_texte: null} %}
+            <div class="champ"><label for="fiche-telephone">Téléphone</label><input id="fiche-telephone" name="telephone" type="tel" value="{{ champs.telephone }}" inputmode="tel" autocomplete="off" placeholder="+41 79 000 00 00"{{ f.invalide(erreurs, 'telephone') }}>{{ f.erreur(erreurs, 'telephone') }}</div>
+            <div class="champ"><label for="fiche-courriel">Courriel</label><input id="fiche-courriel" name="courriel" type="email" value="{{ champs.courriel }}" inputmode="email" autocomplete="off"{{ f.invalide(erreurs, 'courriel') }}>{{ f.erreur(erreurs, 'courriel') }}</div>
+            <button class="btn" type="submit" data-sans-auto>Enregistrer</button>
+          </form>
+        </section>
+        <section class="fiche-s">
+          <h3>Offres <small>{% if offres is empty %}aucune{% else %}{{ offres|length }}&nbsp;offre{{ offres|length > 1 ? 's' }}, {{ offres|reduce((t, o) => t + o.total, 0)|chf }}{% endif %}</small></h3>
+          {% for o in offres %}<a class="mini-l" href="/offres/{{ o.id }}"><span><b>{{ o.titre }}</b><small>N°&nbsp;{{ o.numero }}&nbsp;· {{ o.cree_le|jour }}{% if o.archivee_le %} · archivée{% endif %}</small></span>{% if o.etat ?? null %}<span class="etat {{ o.etat[1] }}">{{ o.etat[0] }}</span>{% endif %}<span class="num">{{ o.total|montant }}</span></a>{% else %}<p class="muted">Aucune offre.</p>{% endfor %}
+        </section>
+        {% if factures is not empty %}
+        <section class="fiche-s">
+          <h3>Factures</h3>
+          {% for fa in factures %}<a class="mini-l" href="/factures/{{ fa.id }}{{ fa.statut != 'brouillon' ? '/apercu' }}"><span><b>{{ fa.titre }}</b><small>N°&nbsp;{{ fa.numero ?? 'brouillon' }}{% if fa.echeance %}&nbsp;· échéance {{ fa.echeance|date('d.m.Y') }}{% endif %}</small></span>{% set pf = fa.statut == 'annulee' ? ['Annulée', 'annulee'] : (fa.statut == 'brouillon' ? ['Brouillon', 'prete'] : ((fa.payee_le ?? null) ? ['Payée', 'acceptee'] : (fa.echeance < 'now'|date('Y-m-d') ? ['En retard', 'refusee'] : (fa.envoyee_le ? ['Envoyée', 'attente'] : ['À envoyer', 'prete'])))) %}<span class="etat {{ pf[1] }}">{{ pf[0] }}</span><span class="num">{{ fa.ttc|montant }}</span></a>{% endfor %}
+        </section>
+        {% endif %}
+        {% if offres is not empty %}
+          <p class="supprimer-fiche"><button class="btn fantome" type="button" data-expliquer="{{ k.nom }} a {{ offres|length }}&nbsp;offre{{ offres|length > 1 ? 's' }}" data-expliquer-detail="Sa fiche reste tant qu'elle{{ offres|length > 1 ? 's existent' : ' existe' }}." data-expliquer-non="Garder la fiche">Supprimer ce client</button></p>
+        {% endif %}
+        {% if offres is empty %}
+          <form method="post" action="/clients/{{ k.id }}/supprimer" data-confirmer="Supprimer la fiche de {{ k.nom }} ?" data-confirmer-oui="Supprimer" data-confirmer-non="Garder la fiche" data-confirmer-danger><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn fantome" type="submit">Supprimer ce client</button></form>
+        {% endif %}
+      </div>
+    </aside>
+    {% endif %}
+  </div>
   </div>
 {% endblock %}
 
 {% block actions %}
-  {% include '_feuille.html.twig' with {options: {rafraichir: '#klist', lignes: '#klist .krow', prefixe: 'k', recherche: '#kq'}} %}
-  <div class="actionbar"><a class="btn primary" href="/clients/nouveau" data-en-feuille>
-    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouveau client</a></div>
+  {% include '_feuille.html.twig' with {options: {rafraichir: '#klist', lignes: '#klist .c-ligne', prefixe: 'k', recherche: '#kq'}} %}
 {% endblock %}
 
 {% block onglets %}{% include '_onglets.html.twig' with {actif: 'clients'} %}{% endblock %}

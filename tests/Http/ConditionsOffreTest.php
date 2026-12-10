@@ -68,7 +68,12 @@ final class ConditionsOffreTest extends TestCase
         self::assertStringContainsString('<input type="radio" name="validite_choix" value="30" checked>', $page);
         self::assertStringContainsString('<input type="radio" name="paiement_type" value="jours" checked>', $page);
         self::assertStringContainsString('name="escompte_pourcent" value=""', $page);
-        self::assertStringContainsString('href="' . $this->offre . '/conditions" data-en-feuille', $this->page($this->offre));
+        // Refonte 2026-12 (D-0160) : plus de lien « Modifier » vers la fenêtre ; la carte porte des boutons qui postent les conditions.
+        $carte = $this->page($this->offre);
+        self::assertStringContainsString('<section class="carte conditions" id="carte-conditions">', $carte);
+        self::assertStringContainsString('<form class="cond-l" method="post" action="' . $this->offre . '/conditions">', $carte);
+        self::assertStringContainsString('name="validite_jours" value="30" aria-pressed="true"', $carte);
+        self::assertStringContainsString('name="paiement_jours" value="30" aria-pressed="true"', $carte);
     }
 
     public function testDesConditionsPropresNeValentQuePourCetteOffre(): void
@@ -82,8 +87,11 @@ final class ConditionsOffreTest extends TestCase
         // Enregistrée le 7 novembre 2026 : valable 60 jours, jusqu'au 6 janvier 2027.
         self::assertStringContainsString("Offre valable jusqu'au 06.01.2027", $texte);
         $ecran = (string) preg_replace('/\s+/u', ' ', $this->page($this->offre));
-        self::assertStringContainsString('Valable 60 jours, paiement net à 10 jours', $ecran);
-        self::assertStringContainsString('Escompte 2 % à 10 jours</small>', $ecran, 'insécables ramenées à des espaces par \\s');
+        // Refonte 2026-12 (D-0160) : la phrase « Valable 60 jours, paiement net à 10 jours » devient des boutons pressés.
+        self::assertStringContainsString('name="validite_jours" value="60" aria-pressed="true"', $ecran);
+        self::assertStringContainsString('name="paiement_jours" value="10" aria-pressed="true"', $ecran);
+        self::assertStringNotContainsString('name="validite_jours" value="30" aria-pressed="true"', $ecran);
+        self::assertStringContainsString('checked><i></i>Escompte 2 % à 10 jours</label>', $ecran, 'insécables ramenées à des espaces par \\s');
         // La fenêtre se rouvre sur les conditions de l'offre.
         self::assertStringContainsString('<input type="radio" name="validite_choix" value="60" checked>', $this->page($this->offre . '/conditions'));
     }
@@ -164,6 +172,25 @@ final class ConditionsOffreTest extends TestCase
         $this->envoyer($this->offre . '/conditions', ['validite_choix' => '30', 'paiement_type' => 'jours', 'paiement_jours_choix' => '30',
             'escompte_pourcent' => '', 'escompte_jours' => '']);
         self::assertSame(1, BaseDeTest::compter('offre', "id = {$this->jeu->offre['a']} AND conditions IS NULL AND modifiee_le = '2026-11-01 08:00:00'"));
+    }
+
+    /** D-0207 (Xavier, 2026-12-10) : un toucher sur une condition dit ce qu'il a enregistré ; plusieurs à la fois, la phrase générale. */
+    public function testUnToucherDitLaConditionEnregistree(): void
+    {
+        $base = ['validite_choix' => 'autre', 'validite_jours' => '30', 'paiement_type' => 'jours', 'paiement_jours_choix' => 'autre',
+            'paiement_jours' => '30', 'escompte_pourcent' => '', 'escompte_jours' => ''];
+        $this->envoyer($this->offre . '/conditions', ['validite_jours' => '60'] + $base);
+        self::assertStringContainsString("Validité\u{00A0}: 60 jours", $this->page($this->offre));
+        $base['validite_jours'] = '60';
+        $this->envoyer($this->offre . '/conditions', ['paiement_jours' => '20'] + $base);
+        self::assertStringContainsString('Paiement à 20 jours', $this->page($this->offre));
+        $base['paiement_jours'] = '20';
+        $this->envoyer($this->offre . '/conditions', ['escompte_pourcent' => '2', 'escompte_jours' => '10'] + $base);
+        self::assertMatchesRegularExpression('#class="snack[^"]*"[^>]*>.*?Escompte 2\x{00A0}% à 10 jours#su', $this->page($this->offre));
+        $this->envoyer($this->offre . '/conditions', $base);
+        self::assertMatchesRegularExpression('#class="snack[^"]*"[^>]*>.*?Sans escompte#su', $this->page($this->offre));
+        $this->envoyer($this->offre . '/conditions', ['validite_jours' => '15', 'paiement_jours' => '10'] + $base);
+        self::assertStringContainsString('Conditions de l&#039;offre enregistrées', $this->page($this->offre));
     }
 
     public function testLEscompteDuCompteSeRegleDansReglages(): void

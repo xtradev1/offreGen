@@ -40,9 +40,9 @@ final class TvaNonDefinieTest extends TestCase
     public function testLOffreEstSansTvaEtLeDit(): void
     {
         $offre = (string) $this->a->get($this->o)->getContent();
-        self::assertStringContainsString('<span>Entreprise non définie, pas de TVA</span><a class="lien plus" href="' . $this->o . '/tva" data-en-feuille>+ TVA</a>', $offre);
+        self::assertStringContainsString('<span>Entreprise non définie, pas de TVA</span><a class="lien" href="' . $this->o . '/tva" data-en-feuille>+ TVA</a>', $offre);
         self::assertStringNotContainsString('TVA 8,1', $offre);
-        self::assertMatchesRegularExpression('#<span>Total</span><b>CHF\x{00A0}231\.25</b>#u', $offre);
+        self::assertMatchesRegularExpression('#<span>Total</span><span class="num" data-total>CHF\x{00A0}231\.25</span>#u', $offre);
         $document = (string) $this->a->get("$this->o/document")->getContent();
         self::assertStringNotContainsString('TVA', $document);
         self::assertStringNotContainsString('Entreprise non définie', $document);
@@ -69,7 +69,7 @@ final class TvaNonDefinieTest extends TestCase
         self::assertSame(810, $this->taux());
         $offre = (string) $this->a->get($this->o)->getContent();
         self::assertStringNotContainsString('Entreprise non définie', $offre);
-        self::assertMatchesRegularExpression('#TVA 8,1\x{00A0}%</span><span>CHF\x{00A0}18\.73#u', $offre);
+        self::assertMatchesRegularExpression('#TVA 8,1\x{00A0}%</span><span class="num">CHF\x{00A0}18\.73#u', $offre);
     }
 
     public function testNonAssujettiCompteCommeUnChoix(): void

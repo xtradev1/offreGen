@@ -22,6 +22,7 @@ use OffreGen\Http\VersionsOffre;
 use OffreGen\Http\Conflit;
 use OffreGen\Http\Conteneur;
 use OffreGen\Http\Etag;
+use OffreGen\Facture\Periode;
 use OffreGen\Http\Flash;
 use OffreGen\Http\Formats;
 use OffreGen\Http\PageIntrouvable;
@@ -64,18 +65,112 @@ final class FactureControleur
         $r = $this->c->reglages($portee)->lire();
         $lignes = $depot->lignesDe(array_column($factures, 'id'));
         $aujourdhui = $this->aujourdhui()->format('Y-m-d');
+        // Refonte 2026-12 (D-0142) : la tuile « Payées » compte la période choisie.
+        $periode = Periode::nom($requete->query->getString('periode'));
+        [$debut, $fin] = Periode::depuis($periode, $this->aujourdhui());
         $rangees = [];
         foreach ($factures as $f) {
             $montants = Montants::de($f, $lignes[$f['id']] ?? [], $r, $f['statut'] === DepotFactures::BROUILLON ? $depot->dejaFacture($f['offre_id']) : 0);
             $localite = $f['client_localite'] !== null && $f['client_localite'] !== '' ? $f['client_localite'] : self::localite($f['client_adresse']);
+            $payee = $f['payee_le'] ?? null;
             $rangees[] = $f + [
                 'a_payer_vue' => $montants['a_payer'],
                 'localite' => $localite,
                 'etat' => self::etat($f, $aujourdhui),
                 'texte' => mb_strtolower($f['numero'] . ' ' . $f['client_nom'] . ' ' . $localite . ' ' . $f['titre']),
+                // Le groupe et la pastille du prototype : à encaisser (envoyée, en retard), payée, annulée. Un brouillon a
+                // son groupe : rangé sous « À encaisser 1 », il contredisait la tuile « 0 facture » (audit du 10.12).
+                'groupe' => match (true) {
+                    $f['statut'] === DepotFactures::ANNULEE => 'annulees',
+                    $f['statut'] === DepotFactures::BROUILLON => 'brouillons',
+                    $payee !== null => 'payees',
+                    default => 'encaisser',
+                },
+                'pastille' => match (true) {
+                    $f['statut'] === DepotFactures::ANNULEE => ['Annulée', 'annulee'],
+                    $f['statut'] === DepotFactures::BROUILLON => ['Brouillon', 'prete'],
+                    $payee !== null => ['Payée', 'acceptee'],
+                    $f['echeance'] < $aujourdhui => ['En retard', 'refusee'],
+                    $f['envoyee_le'] !== null => ['Envoyée', 'attente'],
+                    default => ['À envoyer', 'prete'],
+                },
+                'dans_periode' => $payee !== null && $payee >= $debut->format('Y-m-d') && $payee <= $fin->format('Y-m-d'),
             ];
         }
-        return new Response($this->c->twig()->render('factures.html.twig', ['factures' => $rangees]));
+        $encaisser = array_filter($rangees, static fn (array $x): bool => $x['groupe'] === 'encaisser' && $x['statut'] !== DepotFactures::BROUILLON);
+        $retard = array_filter($encaisser, static fn (array $x): bool => $x['echeance'] < $aujourdhui);
+        $payees = array_filter($rangees, static fn (array $x): bool => $x['dans_periode']);
+        // Les offres acceptées qui ont encore quelque chose à facturer : sans facture finale (hors annulées). Une offre
+        // dont seul un acompte est fait y reste, son solde est dû (campagne du 10.12, D-0238). La quatrième tuile et
+        // « Nouvelle facture » y mènent ; à plusieurs, elles demandent laquelle.
+        $portee = $this->portee($requete);
+        $finales = array_flip(array_column(array_filter($factures, static fn (array $f): bool => $f['statut'] !== DepotFactures::ANNULEE && $f['genre'] === 'finale'), 'offre_id'));
+        $aFacturer = array_values(array_filter($this->c->offres($portee)->liste(), static fn (array $o): bool => $o['acceptee_le'] !== null && !isset($finales[$o['id']])));
+        if ($requete->query->getString('nouvelle') === '1' && count($aFacturer) > 1) {
+            return new Response($this->c->twig()->render('factures_choisir.html.twig', [
+                'offres' => $aFacturer,
+                'totaux' => AccueilControleur::totauxEtARelire($this->c, $portee, $aFacturer)[0],
+            ]));
+        }
+        $somme = static fn (array $l): int => array_sum(array_column($l, 'a_payer_vue'));
+        return new Response($this->c->twig()->render('factures.html.twig', [
+            'factures' => $rangees,
+            'periode' => $periode,
+            'periodes' => Periode::NOMS,
+            'tuiles' => [
+                'encaisser' => ['n' => count($encaisser), 'centimes' => $somme($encaisser),
+                    'pas_envoyees' => count(array_filter($encaisser, static fn (array $x): bool => $x['envoyee_le'] === null))],
+                'retard' => ['n' => count($retard), 'centimes' => $somme($retard)],
+                'payees' => ['n' => count($payees), 'centimes' => $somme($payees)],
+                'a_facturer' => ['n' => count($aFacturer), 'lien' => match (count($aFacturer)) {
+                    0 => null,
+                    1 => '/offres/' . $aFacturer[0]['id'] . '/facturer',
+                    default => '/factures?nouvelle=1',
+                }],
+            ],
+            'filtre' => in_array($requete->query->getString('filtre'), ['encaisser', 'retard', 'payees'], true) ? $requete->query->getString('filtre') : null,
+            'aujourdhui' => $aujourdhui,
+        ]));
+    }
+
+    /**
+     * « Marquer payée » (refonte 2026-12, PLAN.md lot 4) : la facture émise est payée aujourd'hui ; « Annuler » la remet.
+     *
+     * @param array<string, string> $parametres
+     */
+    public function payee(Request $requete, array $parametres): Response
+    {
+        $f = $this->facture($requete, $parametres);
+        if (!$this->c->factures($this->portee($requete))->marquerPayee($f['id'], $this->aujourdhui())) {
+            throw new Conflit('Seule une facture émise se marque payée.');
+        }
+        Flash::dire($requete, 'annuler', ['action' => '/factures/' . $f['id'] . '/a-encaisser', 'texte' => 'Facture ' . $f['numero'] . ' payée']);
+        return new RedirectResponse(self::retour($requete, $f), 303);
+    }
+
+    /**
+     * « Remettre à encaisser » : payée par erreur, la facture revient à encaisser.
+     *
+     * @param array<string, string> $parametres
+     */
+    public function aEncaisser(Request $requete, array $parametres): Response
+    {
+        $f = $this->facture($requete, $parametres);
+        if (!$this->c->factures($this->portee($requete))->remettreAEncaisser($f['id'])) {
+            throw new Conflit('Cette facture n\'est pas marquée payée.');
+        }
+        Flash::dire($requete, 'info', 'Facture ' . $f['numero'] . ' à encaisser');
+        return new RedirectResponse(self::retour($requete, $f), 303);
+    }
+
+    /**
+     * Où revenir après un geste sur l'état d'une facture : la liste si on en vient, sinon son aperçu.
+     *
+     * @param Facture $f
+     */
+    private static function retour(Request $requete, array $f): string
+    {
+        return $requete->request->getString('retour') === 'liste' ? '/factures' : '/factures/' . $f['id'] . '/apercu';
     }
 
     /**
@@ -104,7 +199,7 @@ final class FactureControleur
         $champs = array_merge($this->champsProposes($requete, $offre, $possibles), array_filter([
             'genre' => $q->getString('genre'), 'pourcent' => $q->getString('pourcent'), 'montant' => $q->getString('montant'),
             'numero' => $q->getString('numero'), 'date' => $q->getString('date'), 'echeance' => $q->getString('echeance'),
-            'libelle' => $q->getString('libelle'),
+            'libelle' => $q->getString('libelle'), 'montant_unite' => $q->getString('montant_unite'),
         ], static fn (string $v): bool => $v !== ''));
         if (!$q->has('montant')) {
             $champs['montant'] = '';
@@ -146,7 +241,7 @@ final class FactureControleur
         }
         $champs = ['genre' => $r->getString('genre'), 'pourcent' => $r->getString('pourcent'), 'montant' => $r->getString('montant'),
                    'numero' => $r->getString('numero'), 'date' => $r->getString('date'), 'echeance' => $r->getString('echeance'),
-                   'libelle' => $r->getString('libelle')];
+                   'libelle' => $r->getString('libelle'), 'montant_unite' => $r->getString('montant_unite')];
         $corriger = $r->getString('suite') === 'corriger';
         if (trim($champs['numero']) === '') {
             // Numéro laissé vide : le suivant, comme le propose la feuille.
@@ -282,6 +377,16 @@ final class FactureControleur
         $libelle = null;
         if ($choisi['genre'] === 'acompte') {
             $pourcent = trim($champs['pourcent'] ?? '');
+            // « Autre » (campagne du 10.12, D-0248) : la part tapée, en pour cent ou en francs. Sans unité (anciens liens,
+            // tests), des francs comme avant.
+            $autre = $pourcent === 'chf';
+            if ($autre && ($champs['montant_unite'] ?? '') === 'pourcent') {
+                $pourcent = trim($champs['montant'] ?? '');
+                if (preg_match('/^\d{1,3}$/', $pourcent) !== 1 || (int) $pourcent < 1 || (int) $pourcent > 100) {
+                    $erreurs['montant'] = 'Un pourcentage entier, de 1 à 100.';
+                    return [null, $erreurs];
+                }
+            }
             if ($pourcent === 'chf') {
                 // E4 : ce que le client paie, TVA comprise.
                 $montant = Saisie::centimes($champs['montant'] ?? '');
@@ -331,7 +436,7 @@ final class FactureControleur
             }
             $ttc = Totaux::calculer($lignes, $r->tvaPourDixMille, $r->arrondiCinqCentimes)['ttc'];
             if ($ttc > $reste) {
-                $erreurs[$pourcent === 'chf' ? 'montant' : 'pourcent'] = 'Plus que le reste à facturer sur cette offre (' . Formats::chf(max(0, $reste)) . ').';
+                $erreurs[$autre ? 'montant' : 'pourcent'] = 'Plus que le reste à facturer sur cette offre (' . Formats::chf(max(0, $reste)) . ').';
             }
         } else {
             // La finale copie le taux de chaque ligne, celui du produit compris : changer le catalogue ensuite ne la change pas.
@@ -508,6 +613,14 @@ final class FactureControleur
         if ($f['genre'] === 'acompte' && $depot->finaleEmise($f['offre_id'])) {
             return "la facture finale de cette offre est émise\u{00A0}: cet acompte ne se crée plus. Supprimez ce brouillon, ou annulez d'abord la finale.";
         }
+        // Campagne du 10.12, C10 : la ligne d'un acompte refait (« Annuler et refaire ») se réécrit dans le brouillon. La
+        // finale déduit sous le libellé de l'acompte émis, donc sous celui de sa ligne, pas sous celui de l'acompte annulé.
+        if ($f['genre'] === 'acompte') {
+            $libelle = self::libelleDesLignes($depot->lignes($f['id']));
+            if ($libelle !== null && $libelle !== $f['libelle']) {
+                $depot->changerLibelle($f['id'], $libelle);
+            }
+        }
         /** @var array{ht: int, tva: int, arrondi: int, ttc: int, taux: int, deja: int, a_payer: int} $montants */
         $montants = $d['montants'];
         $r = $this->c->reglages($portee)->lire();
@@ -572,7 +685,23 @@ final class FactureControleur
             throw new Conflit(OffreControleur::ENVOI_BLOQUE);
         }
         $this->c->factures($this->portee($requete))->marquerEnvoyee($f['id'], $this->c->horloge()->now());
-        Flash::dire($requete, 'info', 'Facture ' . $f['numero'] . ' envoyée');
+        // Premier envoi : « Annuler l'envoi » dans le message (S6 ; un testeur avait envoyé une facture par erreur, 09.12).
+        if ($f['envoyee_le'] === null) {
+            Flash::dire($requete, 'annuler', ['action' => '/factures/' . $f['id'] . '/pas-envoyee', 'bouton' => "Annuler l'envoi", 'texte' => 'Facture ' . $f['numero'] . ' envoyée']);
+        } else {
+            Flash::dire($requete, 'info', 'Facture ' . $f['numero'] . ' envoyée');
+        }
+        return new RedirectResponse('/factures/' . $f['id'] . '/apercu', 303);
+    }
+
+    /** @param array<string, string> $parametres */
+    public function pasEnvoyee(Request $requete, array $parametres): Response
+    {
+        $f = $this->facture($requete, $parametres);
+        if (!$this->c->factures($this->portee($requete))->retirerEnvoi($f['id'])) {
+            throw new Conflit("L'envoi de cette facture ne se retire plus.");
+        }
+        Flash::dire($requete, 'info', 'Envoi de la facture ' . $f['numero'] . ' annulé');
         return new RedirectResponse('/factures/' . $f['id'] . '/apercu', 303);
     }
 
@@ -626,6 +755,21 @@ final class FactureControleur
         ], $lignes, $quand);
         Flash::dire($requete, 'info', 'Facture ' . $f['numero'] . ' annulée ; corrigez la nouvelle, puis « Créer la facture »');
         return new RedirectResponse('/factures/' . $id, 303);
+    }
+
+    /**
+     * Le libellé d'un acompte d'après ses lignes : la désignation de la première, sans la précision du taux qu'un
+     * acompte à plusieurs taux de TVA ajoute à chacune (« , prestations à 8,1 % »).
+     *
+     * @param list<array{designation: string}> $lignes
+     */
+    private static function libelleDesLignes(array $lignes): ?string
+    {
+        if ($lignes === []) {
+            return null;
+        }
+        $premiere = $lignes[0]['designation'];
+        return count($lignes) > 1 ? (string) preg_replace('/, prestations à [^,]+$/u', '', $premiere) : $premiere;
     }
 
     /**
@@ -850,6 +994,8 @@ final class FactureControleur
         return match (true) {
             $f['statut'] === DepotFactures::BROUILLON => ['texte' => 'Brouillon', 'classe' => 'pret'],
             $f['statut'] === DepotFactures::ANNULEE => ['texte' => 'Annulée', 'classe' => 'annulee'],
+            // Payée (refonte 2026-12) : « Émise » restait affiché après « Marquer payée » (campagne Haiku, 09.12).
+            ($f['payee_le'] ?? null) !== null => ['texte' => 'Payée le ' . self::jour((string) $f['payee_le']), 'classe' => 'relue'],
             $f['echeance'] < $aujourdhui => ['texte' => 'Échue le ' . self::jour($f['echeance']), 'classe' => 'echec'],
             default => ['texte' => 'Émise, payable jusqu\'au ' . self::jour($f['echeance']), 'classe' => 'relue'],
         };
@@ -1023,7 +1169,7 @@ final class FactureControleur
         if ($echeance === null) {
             $erreurs['echeance'] = 'Une date, par exemple 13.12.2026.';
         } elseif ($date !== null && $echeance < $date) {
-            $erreurs['echeance'] = "L'échéance suit la date de la facture.";
+            $erreurs['echeance'] = "L'échéance ne peut pas être avant la date de la facture.";
         }
         if ($numero === null || $date === null || $echeance === null || $erreurs !== []) {
             return [null, $erreurs];
@@ -1058,6 +1204,18 @@ final class FactureControleur
             $choix[] = $p + ['titre' => $p['genre'] === 'acompte' ? 'Acompte ' . $p['rang'] . ($p['nombre'] === null ? '' : ' sur ' . $p['nombre']) : 'Facture finale'];
         }
         $plan = array_values(array_filter($possibles, static fn (array $p): bool => $p['genre'] === 'acompte'))[0]['pourcent'] ?? null;
+        // Ce qui est déjà facturé, en pour cent de l'offre : les parts qui dépassent le reste sont barrées (D-0248).
+        $r0 = $this->c->reglages($portee)->lire();
+        $total = Totaux::calculer($this->c->offres($portee)->lignes($offre['id']), $r0->tvaPourDixMille, $r0->arrondiCinqCentimes, Rabais::liste($offre['rabais']))['ttc'];
+        $deja = $this->c->factures($portee)->dejaFacture($offre['id']);
+        $dejaPourcent = $total > 0 ? (int) round($deja * 100 / $total) : 0;
+        $restePourcent = max(0, 100 - $dejaPourcent);
+        $pourcentages = PlanAcomptes::pourcentages($plan);
+        // La part proposée dépasse le reste : la plus grande qui tient, sinon « Autre ».
+        if ($deja > 0 && ctype_digit($champs['pourcent'] ?? '') && (int) $champs['pourcent'] > $restePourcent) {
+            $tiennent = array_filter($pourcentages, static fn (int $p): bool => $p <= $restePourcent);
+            $champs['pourcent'] = $tiennent === [] ? 'chf' : (string) max($tiennent);
+        }
         // L'aperçu des choix tels qu'ils sont, s'ils se lisent ; sinon la feuille montre les erreurs sans aperçu.
         $apercu = null;
         if ($offre['client_id'] !== null && $possibles !== []) {
@@ -1067,10 +1225,12 @@ final class FactureControleur
         return new Response($this->c->twig()->render('facturer.html.twig', [
             'offre' => $offre,
             'choix' => $choix,
-            'pourcentages' => PlanAcomptes::pourcentages($plan),
+            'pourcentages' => $pourcentages,
             'factures' => $this->c->factures($portee)->deOffre($offre['id']),
-            'deja' => $this->c->factures($portee)->dejaFacture($offre['id']),
-            'champs' => $champs + ['montant' => '', 'libelle' => ''],
+            'deja' => $deja,
+            'deja_pourcent' => $dejaPourcent,
+            'reste_pourcent' => $restePourcent,
+            'champs' => $champs + ['montant' => '', 'libelle' => '', 'montant_unite' => 'pourcent'],
             'erreurs' => $erreurs,
             'offre_numero' => $offre['numero'],
             'apercu' => $apercu,

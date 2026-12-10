@@ -86,18 +86,35 @@ final class EcransTest extends TestCase
 
     // Catalogue
 
+    public function testLePrixChangeSurPlaceRevientAuFormatDeLaListe(): void
+    {
+        // Audit du 10.12 (T16) : « 65 » restait sans décimales à côté de « 80.00 » jusqu'au rechargement.
+        $this->page('/catalogue');
+        $champs = ['designation' => 'Peinture murale a', 'categorie' => 'Peinture', 'unite' => 'm²'];
+        $r = $this->a->post('/catalogue/' . $this->jeu->produit['a'] . '/sur-place', $champs + ['prix' => '65'], json: true);
+        self::assertSame(200, $r->getStatusCode());
+        self::assertSame(['ok' => true, 'prix' => 6500, 'affiche' => '65.00'], json_decode((string) $r->getContent(), true));
+        self::assertStringContainsString('value="65.00"', $this->page('/catalogue'));
+        // Un prix vidé : le champ reste vide, il montre « Prix ? ».
+        $r = $this->a->post('/catalogue/' . $this->jeu->produit['a'] . '/sur-place', $champs + ['prix' => ''], json: true);
+        self::assertSame(['ok' => true, 'prix' => 0, 'affiche' => ''], json_decode((string) $r->getContent(), true));
+    }
+
     public function testCatalogueMontreLesProduitsEtLaRechercheMasqueLesAutres(): void
     {
         $page = $this->page('/catalogue');
-        // data-cat : la catégorie se choisit dans le navigateur (chantier sans rechargement, lot 3).
-        self::assertMatchesRegularExpression('/<a class="crow" id="p\d+" href="\/catalogue\/\d+" data-en-feuille data-texte="peinture murale a peinture" data-cat="Peinture">/', $page);
-        self::assertStringContainsString('18.50', $page);
+        // Refonte 2026-12 (D-0160) : « Mes prix » du prototype, chaque produit corrigé sur place (formulaire sur-place).
+        self::assertMatchesRegularExpression('/<li class="prod" id="p\d+" data-texte="peinture murale a peinture" data-cat="Peinture">/', $page);
+        self::assertMatchesRegularExpression('#<form class="prod-f" method="post" action="/catalogue/\d+/sur-place" data-prix-produit>#', $page);
+        self::assertStringContainsString('value="18.50"', $page);
         self::assertStringContainsString('aria-current="page">', $page);
+        // D-0218 : au téléphone, une rangée par produit ; le nom ouvre la fiche, la catégorie et l'unité se lisent dessous.
+        self::assertMatchesRegularExpression('#<a class="prod-ouvre" href="/catalogue/\d+" data-en-feuille><b>Peinture murale a</b><small>Peinture&nbsp;· par m²</small></a>#', $page);
         $cherche = $this->page('/catalogue?q=MURALE');
         self::assertMatchesRegularExpression('/data-texte="peinture murale a peinture" data-cat="Peinture">/', $cherche);
         $rien = $this->page('/catalogue?q=fa%C3%A7ade');
         self::assertMatchesRegularExpression('/data-texte="peinture murale a peinture" data-cat="Peinture" hidden>/', $rien);
-        self::assertMatchesRegularExpression('/<p class="vide" data-aucun>/', $rien);
+        self::assertMatchesRegularExpression('/<li class="vide-liste" data-aucun>/', $rien);
     }
 
     public function testCreerUnProduitPuisLeModifier(): void
@@ -113,7 +130,8 @@ final class EcransTest extends TestCase
         $this->page('/catalogue/' . $p['id']);
         self::assertSame(303, $this->a->post('/catalogue/' . $p['id'], ['prix' => ''] + $champs)->getStatusCode());
         self::assertSame(0, BaseDeTest::ligne("SELECT prix_centimes FROM produit WHERE id = {$p['id']}")['prix_centimes']);
-        self::assertStringContainsString('Prix&nbsp;?', $this->page('/catalogue'));
+        // Sans prix : le champ du prix est rouge et vide (« Prix ? » en indication).
+        self::assertMatchesRegularExpression('#<label class="prix-box manque"><span class="devise">CHF</span><input name="prix" inputmode="decimal" value="" placeholder="Prix \?"#', $this->page('/catalogue'));
     }
 
     public function testModifierUnProduitDExempleEnFaitCeluiDeLArtisan(): void
@@ -149,7 +167,7 @@ final class EcransTest extends TestCase
         // Sans produit, la ligne n'a plus de catégorie : son groupe n'a pas de titre (Xavier, 2026-11-23, « Hors catalogue »
         // sur les offres « c'est moche et sert à rien »).
         $page = $this->page($this->offre);
-        self::assertStringContainsString('<h5></h5>', $page);
+        self::assertStringContainsString('<h3></h3>', $page);
         self::assertStringNotContainsString('Hors catalogue', $page);
     }
 
@@ -159,7 +177,7 @@ final class EcransTest extends TestCase
     {
         BaseDeTest::pdo()->exec("UPDATE ligne SET entendu = 'les murs, douze et demi' WHERE id = {$this->ligne}");
         $page = $this->page($this->offre);
-        self::assertStringContainsString('<h5>Peinture</h5>', $page);
+        self::assertStringContainsString('<h3>Peinture</h3>', $page);
         self::assertStringContainsString('name="quantite" value="12.5"', $page);
         self::assertStringContainsString('name="prix" value="18.50"', $page);
         self::assertStringNotContainsString('douze et demi', $page);
@@ -237,7 +255,7 @@ final class EcransTest extends TestCase
     public function testAjouterGardeLaFeuilleOuverteEtProposeLeTexteTape(): void
     {
         $offre = $this->page($this->offre);
-        self::assertMatchesRegularExpression("#<a class=\"btn ajout\" href=\"{$this->offre}/ajouter\" aria-label=\"Ajouter une ligne\" data-en-feuille>#", $offre);
+        self::assertMatchesRegularExpression("#<a class=\"ajout mobile-seul\" href=\"{$this->offre}/ajouter\" data-en-feuille>#", $offre);
         self::assertMatchesRegularExpression("#<form class=\"ajout-pc pc-seul\" method=\"get\" action=\"{$this->offre}/ajouter\" role=\"search\" data-ajout-pc data-poste=\"{$this->offre}/lignes\" data-csrf=\"[^\"]+\">#", $offre);
         self::assertStringContainsString('<li role="option" data-id="' . $this->jeu->produit['a'] . '" data-texte="peinture murale a peinture', $offre);
 
@@ -273,7 +291,28 @@ final class EcransTest extends TestCase
         $p = BaseDeTest::ligne("SELECT id, categorie, prix_centimes FROM produit WHERE designation = 'Échafaudage roulant' AND artisan_id = {$this->jeu->a}");
         $l = BaseDeTest::ligne("SELECT produit_id, quantite_milliemes FROM ligne WHERE designation = 'Échafaudage roulant'");
         self::assertSame(['Location', 15000, $p['id'], 2000], [$p['categorie'], $p['prix_centimes'], $l['produit_id'], $l['quantite_milliemes']]);
-        self::assertStringContainsString('<h5>Location</h5>', $this->page($this->offre));
+        self::assertStringContainsString('<h3>Location</h3>', $this->page($this->offre));
+    }
+
+    /**
+     * Campagne du 10.12 (D-0238) : une remise tapée en prix négatif est refusée, et la fenêtre propose le rabais du même
+     * montant, avec le nom tapé ; la fenêtre du rabais s'ouvre préremplie.
+     */
+    public function testUnPrixNegatifProposeLeRabais(): void
+    {
+        $this->page("{$this->offre}/ajouter");
+        $r = $this->a->post("{$this->offre}/lignes", ['designation' => 'Remise fidélité', 'quantite' => '1', 'unite' => 'forfait', 'prix' => '-50', 'reste' => '1']);
+        self::assertSame(422, $r->getStatusCode());
+        $page = (string) $r->getContent();
+        self::assertMatchesRegularExpression('#<div class="alerte bad rabais-propose" role="alert">Un prix ne peut pas être négatif\.<a class="btn" href="' . $this->offre . '/rabais\?valeur=50(\.00)?&amp;libelle=Remise%20fid%C3%A9lit%C3%A9" data-en-feuille>Ajouter un rabais de CHF\x{00A0}50\.00</a></div>#u', $page);
+        self::assertStringNotContainsString('corrigez les champs signalés', $page);
+        self::assertSame(0, BaseDeTest::compter('ligne', "designation = 'Remise fidélité'"));
+        $rabais = $this->page("{$this->offre}/rabais?valeur=50&libelle=Remise%20fid%C3%A9lit%C3%A9");
+        self::assertMatchesRegularExpression('#name="valeur" value="50(\.00)?"#', $rabais);
+        self::assertStringContainsString('value="Remise fidélité"', $rabais);
+        // Un prix illisible garde le message d'avant.
+        $r = $this->a->post("{$this->offre}/lignes", ['designation' => 'Remise', 'quantite' => '1', 'unite' => 'forfait', 'prix' => 'abc', 'reste' => '1']);
+        self::assertStringContainsString('corrigez les champs signalés', (string) $r->getContent());
     }
 
     public function testLigneLibreSansPrixResteHorsCatalogue(): void
@@ -285,9 +324,9 @@ final class EcransTest extends TestCase
         self::assertSame(1, BaseDeTest::compter('produit', "artisan_id = {$this->jeu->a}"));
         $page = $this->page($this->offre);
         // Une ligne libre n'a pas de catégorie : son groupe, en dernier, n'a pas de titre (Xavier, 2026-11-23).
-        self::assertStringContainsString('<h5></h5>', $page);
+        self::assertStringContainsString('<h3></h3>', $page);
         self::assertStringNotContainsString('Hors catalogue', $page);
-        self::assertLessThan(strpos($page, '<h5></h5>'), strpos($page, '<h5>Peinture</h5>'), 'le groupe sans titre vient après les catégories');
+        self::assertLessThan(strpos($page, '<h3></h3>'), strpos($page, '<h3>Peinture</h3>'), 'le groupe sans titre vient après les catégories');
         self::assertStringContainsString('Prix manquant', $page);
     }
 
@@ -313,14 +352,30 @@ final class EcransTest extends TestCase
      * Décision D1 de Xavier (maquette 24, 2026-11-15), qui remplace la variante B du 2026-11-12 : le micro au centre
      * de la barre du bas, sur chaque écran qui a la barre ; Offres, Clients, micro, Factures, Plus (D2).
      */
+    /**
+     * Refonte PC (docs/plans/2026-12-08_refonte-pc, lot 1 ; D-0089, D-0092) : sur chaque écran du menu, le menu PC
+     * porte « Mes prix » et « Se déconnecter » (un formulaire protégé), sans attendre les Réglages.
+     */
+    public function testLeMenuPcPorteMesPrixEtLaSortie(): void
+    {
+        foreach (['/', '/clients', '/factures', '/catalogue', '/reglages'] as $chemin) {
+            $page = $this->page($chemin);
+            self::assertMatchesRegularExpression('#<a class="pc-seul" href="/catalogue"[^>]*>.*?Mes prix</a>#s', $page, $chemin);
+            // L'appel n'existe que pendant la démo et l'essai (DemandeAppelTest) : ce compte n'en a pas, le menu ne le montre pas.
+            self::assertMatchesRegularExpression('#<div class="menu-bas pc-seul">\s*<form method="post" action="/deconnexion"><input type="hidden" name="_csrf" value="[^"]+">#', $page, $chemin);
+            self::assertStringContainsString('Se déconnecter</button></form>', $page, $chemin);
+            self::assertStringNotContainsString('>Catalogue</a>', $page, $chemin);
+        }
+    }
+
     public function testLeMicroEstAuCentreDeLaBarreSurChaqueEcran(): void
     {
         foreach (['/', '/clients', '/factures', '/catalogue', '/reglages', $this->offre] as $chemin) {
             $page = $this->page($chemin);
-            // Au téléphone, les entrées pc-seul sont cachées : restent Offres, Clients, micro, Factures, Plus (D1, D2, D12).
-            self::assertMatchesRegularExpression('#<nav class="tabs" aria-label="Sections">\s*<a class="marque-pc pc-seul" href="/decouvrir" aria-label="Dicta, le site"><picture>.*</picture></a>\s*<a href="/"[^>]*>.*Offres</a>\s*<a href="/clients"[^>]*>.*Clients</a>\s*'
+            // Au téléphone, les entrées pc-seul sont cachées : restent Offres, Clients, micro, Factures, Réglages (D1, D2, D12 ; D-0197).
+            self::assertMatchesRegularExpression('#<nav class="tabs" aria-label="Sections">\s*<a class="marque-pc pc-seul" href="/decouvrir" aria-label="Dicta, le site"><img [^>]*></a>\s*<a href="/"[^>]*>.*Offres</a>\s*<a href="/clients"[^>]*>.*Clients</a>\s*'
                 . '<button class="micro-central" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer>.*</button>\s*<a href="/factures"[^>]*>.*Factures</a>\s*'
-                . '(?:<a class="pc-seul"[^>]*>.*?</a>\s*)*<a class="mobile-seul" href="/plus"[^>]*>.*Plus</a>\s*(?:<(a|small) class="pc-seul[^"]*"[^>]*>.*?</\1>\s*)*</nav>#s', $page, $chemin);
+                . '(?:<a class="pc-seul"[^>]*>.*?</a>\s*)*<a class="mobile-seul" href="/plus"[^>]*>.*Réglages</a>\s*(?:<(a|small) class="pc-seul[^"]*"[^>]*>.*?</\1>\s*)*(?:<div class="menu-bas pc-seul">.*?</div>\s*)?</nav>#s', $page, $chemin);
             // Une seule feuille de dictée et un seul formulaire d'envoi par écran.
             self::assertSame(1, substr_count($page, 'data-etat="enregistrement"'), $chemin);
             self::assertSame(1, substr_count($page, 'id="import"'), $chemin);
@@ -348,20 +403,28 @@ final class EcransTest extends TestCase
         $o = $this->jeu->offre['a'];
         BaseDeTest::pdo()->exec("INSERT INTO ligne (artisan_id, offre_id, rang, designation, quantite_milliemes, unite, prix_centimes, a_verifier) VALUES ({$this->jeu->a}, $o, 9, 'Crépi', 18000, 'm²', 0, 0)");
         $page = $this->page($this->offre);
-        self::assertMatchesRegularExpression('#<div class="totalbar" id="total-fixe" data-total-fixe><span>Total TTC</span><b>CHF\x{00A0}[0-9\'’.]+</b></div>#u', $page);
-        // 3 A (2026-11-20) : le même total sous le libellé du bouton principal (montré hors PC).
-        self::assertMatchesRegularExpression('#<span class="libelle-total"><span>[^<]+</span><small data-total-bouton>CHF\x{00A0}[0-9\'’.]+</small></span>#u', $page);
-        self::assertMatchesRegularExpression("#<a class=\"btn ajout\" href=\"{$this->offre}/ajouter\" aria-label=\"Ajouter une ligne\" data-en-feuille>#", $page);
-        self::assertMatchesRegularExpression("#<a class=\"btn primary grand\" href=\"{$this->offre}/relire\">.*Relire 2 lignes</span>#s", $page);
+        // Refonte 2026-12 (D-0160) : la totalbar devient #total-fixe (barre du bas au téléphone) ; plus de « Relire N lignes » :
+        // l'action principale reste « Envoyer au client », et la pastille dit ce qui manque.
+        self::assertMatchesRegularExpression('#<div class="t-tot" id="total-fixe" data-total-fixe><small>Total TTC</small><b class="num" data-total-bouton>CHF\x{00A0}[0-9\'’.]+</b></div>#u', $page);
+        self::assertMatchesRegularExpression("#<a class=\"ajout mobile-seul\" href=\"{$this->offre}/ajouter\" data-en-feuille>#", $page);
+        self::assertStringContainsString('À compléter&nbsp;: 1 prix manque', $page);
+        self::assertStringNotContainsString('Relire 2 lignes', $page);
         self::assertStringNotContainsString("href=\"{$this->offre}/apercu\"", $page, 'pas de génération tant que des lignes attendent');
 
-        BaseDeTest::pdo()->exec("UPDATE ligne SET a_verifier = 0, prix_centimes = 1500 WHERE offre_id = $o");
-        $page = $this->page($this->offre);
-        // Sans client confirmé, « Générer l'offre » le fait confirmer d'abord (maquette 25, E6) ; avec, le PDF.
-        self::assertMatchesRegularExpression("#<a class=\"btn primary grand\" href=\"{$this->offre}/client\?suite=apercu\" data-en-feuille><span class=\"libelle-total\"><span>Générer l'offre</span>#", $page);
+        // D-0202 : un prix manque et le client est confirmé ; l'envoi part quand même d'un geste, après une question.
         BaseDeTest::pdo()->exec("UPDATE offre SET client_id = {$this->jeu->client['a']} WHERE id = $o");
         $page = $this->page($this->offre);
-        self::assertMatchesRegularExpression("#<a class=\"btn primary grand\" href=\"{$this->offre}/apercu\"><span class=\"libelle-total\"><span>Générer l'offre</span>#", $page);
+        self::assertMatchesRegularExpression("#<form method=\"post\" action=\"{$this->offre}/envoyee\" data-partager-envoi data-confirmer=\"1 prix manque dans cette offre\" data-confirmer-oui=\"Envoyer quand même\" data-confirmer-non=\"Compléter le prix\"[^>]*>.*?Envoyer au client</button>#s", $page);
+        self::assertStringNotContainsString("href=\"{$this->offre}/apercu\">", $page);
+
+        BaseDeTest::pdo()->exec("UPDATE ligne SET a_verifier = 0, prix_centimes = 1500 WHERE offre_id = $o");
+        BaseDeTest::pdo()->exec("UPDATE offre SET client_id = NULL WHERE id = $o");
+        $page = $this->page($this->offre);
+        // Sans client confirmé, « Envoyer au client » le fait confirmer d'abord (maquette 25, E6) ; avec, l'envoi.
+        self::assertMatchesRegularExpression("#<a class=\"btn primary garder \" href=\"{$this->offre}/client\" data-en-feuille>.*?Envoyer au client</a>#s", $page);
+        BaseDeTest::pdo()->exec("UPDATE offre SET client_id = {$this->jeu->client['a']} WHERE id = $o");
+        $page = $this->page($this->offre);
+        self::assertMatchesRegularExpression("#<form method=\"post\" action=\"{$this->offre}/envoyee\" data-partager-envoi [^>]*data-apercu=\"{$this->offre}/apercu\">.*?Envoyer au client</button>#s", $page);
         self::assertStringNotContainsString('/relire"', $page);
     }
 
@@ -369,10 +432,18 @@ final class EcransTest extends TestCase
     public function testLEnTeteEnCartesEtLesLignesSeGlissent(): void
     {
         $page = $this->page($this->offre);
-        self::assertMatchesRegularExpression('#<a class="who carte-lien" id="carte-client" href="/offres/\d+/client" data-en-feuille aria-label="Client de l\'offre : chercher ou changer">#', $page);
-        // Chantier sans rechargement (2026-11-23) : l'objet s'ouvre en fenêtre au téléphone aussi, plus en page.
-        self::assertMatchesRegularExpression('#<a class="t carte-lien" id="carte-objet" href="/offres/\d+/modifier" data-en-feuille>#', $page);
-        self::assertMatchesRegularExpression("#<div class=\"row\" id=\"l{$this->ligne}\" data-glisse-ligne>#", $page);
+        // Refonte 2026-12 (D-0160) : la carte client du prototype, avec son bouton ; l'objet est le titre, un lien vers la fenêtre.
+        self::assertMatchesRegularExpression('#<section class="carte client" id="carte-client">.*?<a class="btn petit" href="/offres/\d+/client" data-en-feuille>Choisir le client</a>#s', $page);
+        // Règle de simplicité (mesure du 10.12) : le titre est du texte ; « Objet et chantier » est dans le menu « Plus ».
+        // D-0195 : le titre se touche aussi (crayon), pour l'objet et le chantier.
+        self::assertMatchesRegularExpression('#<h1 id="titre-offre"><a class="titre-lien" href="/offres/\d+/modifier" data-en-feuille#', $page);
+        // D-0200, D-0204 : plus de menu « Plus » en tête ; archiver et supprimer l'offre sont deux liens tout en bas.
+        self::assertStringNotContainsString('menu-offre', $page);
+        self::assertMatchesRegularExpression('#<div class="liens-offre" id="liens-offre">.*?<form method="post" action="/offres/\d+/archiver">.*?Archiver l\'offre</button></form>\s*<form method="post" action="/offres/\d+/supprimer">.*?Supprimer l\'offre</button></form>#s', $page);
+        // D-0198 : la corbeille seule sur la ligne, plus de menu « Plus ».
+        self::assertStringNotContainsString('<details class="lg-act">', $page);
+        // Refonte 2026-12 (D-0160) : plus de glissement de la ligne (data-glisse-ligne) ; le menu « ⋯ » porte la suppression.
+        self::assertMatchesRegularExpression("#<div class=\"lg row\" id=\"l{$this->ligne}\">#", $page);
         self::assertStringContainsString('aria-label="Supprimer la ligne Peinture murale a"', $page);
     }
 
@@ -381,12 +452,22 @@ final class EcransTest extends TestCase
     {
         $plus = $this->page('/plus');
         self::assertStringContainsString('href="/catalogue"', $plus);
-        self::assertStringContainsString('href="/reglages"', $plus);
+        // D-0205 : l'onglet « Réglages » ouvre tout de suite les rubriques, sans entrée « Réglages » intermédiaire.
+        self::assertStringNotContainsString('<a class="case-r" href="/reglages">', $plus);
+        foreach (['entreprise', 'marque', 'phrases', 'conditions', 'tva', 'courriels', 'mot-de-passe'] as $rubrique) {
+            self::assertStringContainsString('<a class="case-r" href="/reglages/' . $rubrique . '">', $plus);
+        }
+        self::assertStringContainsString('<h1>Réglages</h1>', $plus);
+        // D-0212 : un point jaune, sans texte, sur la case où il reste quelque chose à faire ; plus de « 1 sans prix ».
+        self::assertStringNotContainsString('sans prix</span>', $plus);
+        BaseDeTest::pdo()->exec("UPDATE produit SET prix_centimes = 0 WHERE artisan_id = {$this->jeu->a} LIMIT 1");
+        self::assertMatchesRegularExpression('#<a class="case-r" href="/catalogue">.*?<b>Mes prix</b><span class="point-a-faire" role="img" aria-label="1 prix manquant"></span></a>#s', $this->page('/plus'));
         self::assertMatchesRegularExpression('#<a [^>]*href="/import"[^>]*data-importer#', $plus);
         self::assertStringContainsString('action="/deconnexion"', $plus);
         // Analyse des parcours (Xavier, 2026-11-26) : « Se déconnecter » une seule fois au téléphone, en lien discret au
         // bas de « Plus », avec l'adresse du compte ; les Réglages ne le gardent que sur PC, où « Plus » n'existe pas.
-        self::assertMatchesRegularExpression('#<form class="compte" method="post" action="/deconnexion">.*?Compte&nbsp;: a@exemple\.ch.*?<button class="lien" type="submit">Se déconnecter</button>#s', $plus);
+        // Refonte 2026-12 (prototype, Plus) : « Se déconnecter » en bouton discret, l'adresse du compte dessous.
+        self::assertMatchesRegularExpression('#<form method="post" action="/deconnexion" class="plus-form">.*?<button class="case-r sortir" type="submit">.*?Se déconnecter</b></button></form>\s*</nav>\s*<p class="muted compte-m">a@exemple\.ch#s', $plus);
         self::assertStringNotContainsString('<button class="btn large" type="submit">Se déconnecter</button>', $plus);
         self::assertStringContainsString('<form class="compte pc-seul" method="post" action="/deconnexion">', $this->page('/reglages'));
         foreach (['/plus', '/catalogue', '/reglages', '/reglages/entreprise'] as $chemin) {
@@ -399,12 +480,15 @@ final class EcransTest extends TestCase
     {
         BaseDeTest::pdo()->exec("INSERT INTO produit (artisan_id, categorie, designation, unite, prix_centimes) VALUES ({$this->jeu->a}, 'Sols', 'Parquet', 'm²', 9000)");
         $liste = $this->page('/catalogue');
-        self::assertStringContainsString('<div class="feuille-fond" data-feuille-page hidden>', $liste);
-        self::assertMatchesRegularExpression('#<a class="crow" id="p\d+" href="/catalogue/\d+" data-en-feuille data-texte=#', $liste);
+        // La fermeture remet à jour la liste, les catégories et le compte des produits (campagne Haiku, 09.12).
+        self::assertStringContainsString('<div class="feuille-fond" data-feuille-page data-rafraichir="#clist,#categories,#compte-produits" hidden>', $liste);
+        // Refonte 2026-12 : la fiche entière s'ouvre par « reconnu par » / « mots reconnus ».
+        self::assertMatchesRegularExpression('#<a class="lien-doux" href="/catalogue/\d+" data-en-feuille>#', $liste);
         self::assertStringContainsString('href="/catalogue/nouveau" data-en-feuille>', $liste);
         // Catégorie choisie : les autres produits restent cachés même quand on tape dans la recherche.
         $sols = $this->page('/catalogue?cat=Sols');
         self::assertMatchesRegularExpression('#data-texte="[^"]*peinture[^"]*" data-cat="[^"]*" data-hors-cat hidden>#', $sols);
+        self::assertStringContainsString('<a href="/catalogue?cat=Sols" aria-current="true">', $sols);
         self::assertDoesNotMatchRegularExpression('#data-texte="parquet[^"]*" data-cat="[^"]*" data-hors-cat#', $sols);
         // La fiche garde quatre champs visibles ; le reste est replié.
         $fiche = $this->page('/catalogue/nouveau');
@@ -421,7 +505,10 @@ final class EcransTest extends TestCase
         $this->page($this->offre);
         $this->a->post("{$this->offre}/lignes/{$this->ligne}", ['quantite' => '3']);
         self::assertSame('2026-11-07 10:00:00', BaseDeTest::ligne("SELECT modifiee_le FROM offre WHERE id = {$this->jeu->offre['a']}")['modifiee_le']);
-        self::assertStringContainsString('modifiée le 07.11.2026 11:00', $this->page('/'));
+        // Refonte 2026-12 (D-0160) : la rangée de l'accueil porte la date de modification, sans le mot « modifiée ».
+        $accueil = $this->page('/');
+        self::assertStringContainsString('data-modifiee="2026-11-07 10:00:00"', $accueil);
+        self::assertStringContainsString('N°&nbsp;1&nbsp;· 07.11.2026 11:00', $accueil);
         self::assertStringContainsString('Enregistrée le 07.11.2026 11:00', $this->page($this->offre));
     }
 
@@ -429,7 +516,8 @@ final class EcransTest extends TestCase
     {
         $n = BaseDeTest::ligne("SELECT a.numero AS a, b.numero AS b FROM offre a, offre b WHERE a.id = {$this->jeu->offre['a']} AND b.id = {$this->jeu->offre['b']}");
         self::assertSame(['a' => 1, 'b' => 1], $n);
-        self::assertStringContainsString('<h1>Offre 1</h1>', $this->page($this->offre));
+        // Refonte 2026-12 (D-0160) : le numéro n'est plus le titre (« Offre 1 ») ; il suit le client dans la ligne d'état (« N° 1 »).
+        self::assertMatchesRegularExpression('#Client à choisir · N°&nbsp;1</span> <small#', $this->page($this->offre));
     }
 
     /** L'en-tête ne porte plus que l'objet : le client se choisit dans sa fenêtre (sous-chantier 17). */
@@ -471,8 +559,10 @@ final class EcransTest extends TestCase
     /** Les titres de la section « Offres », dans l'ordre de la page (archives exclues). */
     private function ordre(string $page): string
     {
-        $offres = explode('data-archives', $page)[0];
-        preg_match_all('#<b class="titre">([^<]+)</b>#', $offres, $m);
+        // Les offres que la liste montre : celles gardées pour la seule recherche (rangées, archives) viennent après le
+        // groupe « rangees » et ne comptent pas (campagne du 10.12).
+        $offres = explode('data-groupe="rangees"', explode('data-archives', $page)[0])[0];
+        preg_match_all('#<a class="o-t" href="/offres/\d+">([^<]+)</a>#', $offres, $m);
         return implode(', ', $m[1]);
     }
 
@@ -483,23 +573,65 @@ final class EcransTest extends TestCase
         // Client de A à Z, l'offre sans client à la fin.
         self::assertSame('Volets, Façade, Offre a', $this->ordre($this->page('/?tri=client')));
         self::assertStringStartsWith('Volets', $this->ordre($this->page('/?tri=relire')));
-        $page = $this->page('/?tri=montant');
-        self::assertStringContainsString('href="/?tri=montant" aria-current="true"', $page);
+        // Refonte 2026-12 (D-0160) : les boutons de tri (aria-current) n'existent plus ; le paramètre reste lu.
         // Tri inconnu : l'ordre par défaut, sans erreur.
-        self::assertStringContainsString('href="/" aria-current="true"', $this->page('/?tri=<script>'));
+        self::assertSame(200, $this->a->get('/?tri=<script>')->getStatusCode());
+        self::assertSame($this->ordre($this->page('/')), $this->ordre($this->page('/?tri=<script>')));
+    }
+
+    public function testLaCarteDUneOffrePorteTroisPointsEtLesQuestionsLeursBoutons(): void
+    {
+        // D-0230 : le mot « Plus » redevient trois points ; le menu (ou la carte glissée, au téléphone) propose « Archiver »
+        // et « Supprimer ».
+        $accueil = $this->page('/');
+        self::assertMatchesRegularExpression('#<details class="lg-act"><summary class="suppr menu-b" aria-label="Plus de gestes : [^"]+"><svg[^>]*>(<circle[^>]*/>){3}</svg></summary><div class="lg-menu" role="menu">#', $accueil);
+        self::assertStringNotContainsString('menu-mot', $accueil);
+        // Campagne du 10.12 (D-0237) : « Supprimer » demande confirmation dans une fenêtre de Dicta ; « Archiver » reste immédiat.
+        self::assertMatchesRegularExpression('#<form method="post" action="/offres/\d+/supprimer" data-confirmer="Supprimer «&nbsp;[^"]+&nbsp;»&nbsp;\?" data-confirmer-oui="Supprimer" data-confirmer-non="Garder l.offre" data-confirmer-danger><input type="hidden" name="_csrf" value="[^"]+"><button class="danger" type="submit" role="menuitem">Supprimer</button></form>#', $accueil);
+        self::assertMatchesRegularExpression('#<form method="post" action="/offres/\d+/archiver"><input type="hidden" name="_csrf" value="[^"]+"><button type="submit" role="menuitem">Archiver</button></form>#', $accueil);
+        // D-0229 (5) : la question d'une suppression porte les libellés de ses deux boutons (fenêtre de Dicta, fluide.js).
+        self::assertMatchesRegularExpression('#data-confirmer="Supprimer la fiche de [^"]+" data-confirmer-oui="Supprimer" data-confirmer-non="Garder la fiche" data-confirmer-danger#', $this->page('/clients'));
+    }
+
+    /**
+     * Campagne du 10.12 (D-0237) : « Restaurer » depuis les archives dit où l'offre est revenue, avec « Voir » ; une offre
+     * refusée revient sous « Refusées », hors de la liste qu'on a sous les yeux.
+     */
+    public function testRestaurerDitOuLOffreEstRevenue(): void
+    {
+        [$facade] = $this->deuxOffresDePlus();
+        $this->page('/');
+        $this->a->post("/offres/$facade/archiver", []);
+        $this->page('/');
+        self::assertSame(303, $this->a->post("/offres/$facade/restaurer", ['depuis' => 'archives'])->getStatusCode());
+        $page = $this->page('/');
+        self::assertMatchesRegularExpression('#<div class="snack" role="status"><span>«\x{00A0}Façade[^<]*\x{00A0}» restaurée\.</span><a href="/\#o' . $facade . '">Voir</a></div>#u', $page);
+
+        BaseDeTest::pdo()->exec("UPDATE offre SET envoyee_le = '2026-11-02 09:00:00', refusee_le = '2026-11-05 09:00:00' WHERE id = $facade");
+        $this->a->post("/offres/$facade/archiver", []);
+        $this->page('/');
+        $this->a->post("/offres/$facade/restaurer", ['depuis' => 'archives']);
+        $page = $this->page('/');
+        self::assertMatchesRegularExpression('#restaurée\x{00A0}: elle est sous «\x{00A0}Refusées\x{00A0}»\.</span><a href="/\?filtre=refusees\#o' . $facade . '">Voir</a>#u', $page);
+        // « Annuler » d'une suppression passe par la même adresse, sans ce message.
+        $this->a->post("/offres/$facade/archiver", []);
+        $this->page('/');
+        $this->a->post("/offres/$facade/restaurer", []);
+        self::assertStringNotContainsString('restaurée', $this->page('/'));
     }
 
     public function testArchiverEtSupprimerGardentLeCompteDuMois(): void
     {
         [$facade] = $this->deuxOffresDePlus();
-        self::assertStringContainsString('3 offres ce mois', $this->page('/'));
+        // Refonte 2026-12 (D-0160) : le compteur visible « N offres ce mois » est supprimé de l'accueil (seul #compte-offres,
+        // caché, reste) ; les assertions sur ce texte sont retirées, le reste (archives, restauration, suppression) demeure.
+        $this->page('/');
 
         self::assertSame(303, $this->a->post("/offres/$facade/archiver", [])->getStatusCode());
         $page = $this->page('/');
         self::assertStringNotContainsString('Façade', $this->ordre($page));
         self::assertMatchesRegularExpression('#data-archives.*Archives.*1.*Façade#s', $page);
         self::assertStringContainsString("action=\"/offres/$facade/restaurer\"", $page);
-        self::assertStringContainsString('3 offres ce mois', $page);
 
         $this->a->post("/offres/$facade/restaurer", []);
         self::assertStringContainsString('Façade', $this->ordre($this->page('/')));
@@ -507,7 +639,6 @@ final class EcransTest extends TestCase
         self::assertSame(303, $this->a->post("/offres/$facade/supprimer", [])->getStatusCode());
         $page = $this->page('/');
         self::assertStringNotContainsString('Façade</b>', $page);
-        self::assertStringContainsString('3 offres ce mois', $page);
         self::assertStringContainsString("«\u{00A0}Façade\u{00A0}» supprimée", $page);
         self::assertSame(404, $this->a->get("/offres/$facade")->getStatusCode());
         // « Annuler » la rend.
@@ -528,7 +659,8 @@ final class EcransTest extends TestCase
 
         $page = $this->page('/');
         self::assertSame(2, substr_count($page, 'Échec · ne compte pas dans vos offres'));
-        self::assertStringContainsString('1 offre ce mois', $page);
+        // Refonte 2026-12 (D-0160) : plus de texte « 1 offre ce mois » ; l'échec n'entre pas dans le compte caché non plus.
+        self::assertStringContainsString('<span id="compte-offres" hidden>1</span>', $page);
 
         self::assertSame(303, $this->a->post("/enregistrements/$muet/retirer", [])->getStatusCode());
         self::assertSame(1, substr_count($this->page('/'), 'Échec · ne compte pas dans vos offres'));

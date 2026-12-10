@@ -1,151 +1,139 @@
 {% extends 'base.html.twig' %}
 
-{% block titre %}Mes offres · {{ nom_application }}{% endblock %}
-{% block entete %}Mes offres{% endblock %}
-{% block ecran_classe %} gris avec-rond{% endblock %}
-{% block ecran_donnees %} data-resume="compte-offres archives"{% endblock %}
-{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}">{% if vos_prix.nombre > 0 %}<link rel="stylesheet" href="{{ fichier('/css/vos-prix.css') }}"><script src="{{ fichier('/js/vos-prix.js') }}" defer></script>{% endif %}{% endblock %}
+{# Refonte 2026-12 (docs/plans/2026-12-08_refonte-pc, D-0160) : l'accueil reprend le prototype à l'identique (tuiles
+   qui filtrent, tableau par état, cinq offres par groupe, panneau « À faire aujourd'hui » sur PC). #}
+{% block corps_classe %}rf{% endblock %}
+{% block titre %}Offres · {{ nom_application }}{% endblock %}
+{% block entete %}Offres{% endblock %}
+{# Les tuiles, « À faire » et le lien des refusées reviennent avec chaque geste (testeurs du 10.12 : après « Annuler », ils restaient d'avant). #}
+{% block ecran_donnees %} data-resume="compte-offres archives tuiles-offres rangees a-faire lien-refusees"{% endblock %}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}">{% endblock %}
 
 {% block contenu %}
   {# Payrexx : en attente du webhook du paiement, « Mes offres » se relit toutes les 5 s, 30 minutes au plus (AccesPayrexx). #}
   {% if (droit_de_dicter().motif ?? null) == 'attente' %}<meta http-equiv="refresh" content="5">{% endif %}
   {% set m = mots() %}
-  <p class="muted ent">{{ entreprise }}{% if demo %}{{ retour_equipe() ? " (compte gratuit d'entraînement)" : ' (compte de démonstration)' }}{% endif %}</p>
-  {# Un compte gratuit a son ruban (lot 13, R6) : un seul compteur à l'écran. Abonné (parcours d'achat), il n'a plus de
-     ruban, et son plafond gratuit ne se compte plus : abonnement() le dit. #}
-  {% set essai_compte = compte_gratuit() or abonnement() ? null : essai() %}{% if essai_compte %}<p class="muted ent">{{ demo ? essai_compte.reste|replace({"Compte d'essai": retour_equipe() ? 'Compte gratuit' : 'Démo'}) : essai_compte.reste }}</p>{% endif %}
-  {# Archivées et supprimées comprises ; un échec n'a pas donné d'offre et ne compte pas. #}
-  {# L'aperçu des chiffres (W3) dès qu'une offre est partie ; il mène à « Mes chiffres ». #}
-  {% if apercu %}
-    <a class="apercu-chiffres" href="/chiffres" id="apercu-chiffres">
-      <span><small>Acceptées</small><b>{{ apercu.acceptees.centimes|chf }}</b></span>
-      <span><small>En attente de réponse</small><b>{{ apercu.attente.centimes|chf }}</b></span>
-      {% if apercu.apres_relance.centimes > 0 %}<span class="gain"><b>{{ apercu.apres_relance.centimes|chf }} acceptés après une relance</b></span>{% endif %}
-    </a>
-  {% else %}
-    <p class="compteur">{{ du_mois }} offre{% if du_mois > 1 %}s{% endif %} ce mois</p>
-  {% endif %}
-  {# Ce que le compte gratuit a chiffré (parcours d'achat, SPEC C2 ; maquette, carte « mq-valeur ») : dès la première
-     offre, tant qu'il n'est pas abonné (AccueilControleur::bilan). Sans durée de dictée connue, pas de minutes. #}
-  {% if bilan %}
-    <div class="valeur">
-      <b>{{ bilan.offres == 1 ? texte('ab.carte.chiffre.un', {chf: bilan.centimes|chf_rond}) : texte('ab.carte.chiffre', {chf: bilan.centimes|chf_rond, n: bilan.offres}) }}</b>
-      {% if bilan.minutes > 0 %}<span>{{ bilan.minutes == 1 ? texte('ab.carte.minutes.un') : texte('ab.carte.minutes', {m: bilan.minutes}) }}</span>{% endif %}
-      <a class="btn primary" href="/abonnement/nouveau" data-en-feuille>{{ texte('ab.carte.bouton') }}</a>
+  {% set jours = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'] %}
+  {% set mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] %}
+  {% set lib = {a_relire: ['À compléter', 'relance'], prete: ['Prête', 'prete'], a_envoyer: ['Prête', 'prete'], a_renvoyer: ['Modifiée', 'relance'], envoyee: ['Envoyée', 'attente'], relancee: ['Relancée', 'attente'], a_relancer: ['À relancer', 'relance'], acceptee: ['Acceptée', 'acceptee'], refusee: ['Refusée', 'refusee'], classee: ['Sans réponse', 'refusee']} %}
+  {% set envoi = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-6.5 18-3.5-8-8-3.5Z"/><path d="M21 3 11 13"/></svg>' %}
+  {% set icf = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>' %}
+  <div class="page">
+  <header class="page-head">
+    <div class="t"><h1>Offres</h1><p>{{ jours['now'|date('w')] }} {{ 'now'|date('j') }} {{ mois['now'|date('n') - 1] }}{% if apercu %}<span class="pc-seul"> · <a class="lien" href="/chiffres" id="apercu-chiffres">Mes chiffres</a></span>{% endif %}</p>{# Le plafond d'un essai ou d'une démo (un compte gratuit a son ruban). #}{% set essai_compte = compte_gratuit() or abonnement() ? null : essai() %}{% if essai_compte %}<p class="essai-reste">{{ demo ? essai_compte.reste|replace({"Compte d'essai": retour_equipe() ? 'Compte gratuit' : 'Démo'}) : essai_compte.reste }}</p>{% endif %}</div>
+    <div class="actions">
+      {% if offres|length > 1 or filtre != 'toutes' %}<form class="recherche" method="get" action="/" role="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="oq" name="q" type="search" placeholder="{{ filtre == 'toutes' ? 'Chercher une offre' : 'Chercher dans « ' ~ filtres[filtre] ~ ' »' }}" autocomplete="off" aria-label="{{ filtre == 'toutes' ? 'Chercher une offre' : 'Chercher dans « ' ~ filtres[filtre] ~ ' »' }}" data-filtre="#liste-offres"></form>{% endif %}
+      <a class="btn" href="/import" data-importer data-importer-choix><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Importer un fichier</a>
     </div>
+  </header>
+
+  {% if toutes > 0 %}
+    {# Les tuiles (D-0090) : chacune filtre la liste, un second clic la rend entière. #}
+    <nav class="kpis tuiles-offres" id="tuiles-offres" aria-label="Filtrer les offres">
+      {% for cle, t in tuiles %}<a class="kpi tuile-o t-{{ cle }}{% if cle == 'a_relancer' and t.n > 0 %} chaud{% endif %}" href="{{ cle == filtre ? '/' : '/?filtre=' ~ cle }}" aria-pressed="{{ cle == filtre ? 'true' : 'false' }}"><span class="k-l"><i class="pt {{ {a_envoyer: 'prete', a_relancer: 'relance', attente: 'attente', acceptees: 'acceptee'}[cle] }}"></i>{{ t.libelle }}</span><span class="k-n num t-n">{{ t.n }}</span><span class="k-s">{% if cle == 'a_relancer' %}sans réponse depuis 1&nbsp;semaine{% elseif cle == 'acceptees' %}dont {{ t.ce_mois }} ce mois, {{ t.centimes_mois|chf }}{% else %}{{ t.centimes|chf }}{% endif %}</span></a>{% endfor %}
+    </nav>
+    {# Les offres rangées (campagne du 10.12, D-0237 et D-0242) : trois pastilles sur une ligne, chacune avec son nombre. #}
+    <nav class="rangees" id="rangees" aria-label="Offres rangées">{% if refusees > 0 or sans_reponse > 0 or archives is not empty %}
+      {% if refusees > 0 %}<a href="{{ filtre == 'refusees' ? '/' : '/?filtre=refusees' }}" aria-pressed="{{ filtre == 'refusees' ? 'true' : 'false' }}">Refusées <b>{{ refusees }}</b></a>{% endif %}
+      {% if sans_reponse > 0 %}<a href="{{ filtre == 'sans_reponse' ? '/' : '/?filtre=sans_reponse' }}" aria-pressed="{{ filtre == 'sans_reponse' ? 'true' : 'false' }}">Sans réponse <b>{{ sans_reponse }}</b></a>{% endif %}
+      {% if archives is not empty %}<a href="#archives" data-ouvrir-archives>Archives <b>{{ archives|length }}</b></a>{% endif %}
+    {% endif %}</nav>
+    {% if filtre == 'afaire' %}<p class="filtre-ligne"><span>{{ filtres[filtre] }} ({{ a_faire }})</span> <a class="lien" href="/">Toutes les offres</a></p>{% endif %}
   {% endif %}
 
-  {# « Vos prix » : les produits d'exemple d'un essai attendent leur prix (chantier des métiers, 2026-11-19). #}
-  <div id="vos-prix">{% if vos_prix.nombre > 0 %}
-    {% if vos_prix.reduit %}
-      <p class="vp-rappel"><span>{{ vos_prix.nombre }} produit{% if vos_prix.nombre > 1 %}s{% endif %} sans prix</span><a href="/vos-prix">Compléter</a></p>
-    {% else %}
-      <div class="vp-bandeau">
-        <b>{{ vos_prix.nombre }} {{ vos_prix.nombre > 1 ? 'produits attendent' : 'produit attend' }} votre prix</b>
-        <span>Deux minutes. Un prix par produit, et vous retirez ce que vous ne faites pas.</span>
-        <div class="vp-bandeau-gestes">
-          <a class="btn primary" href="/vos-prix">Mettre mes prix</a>
-          <form method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit">Plus tard</button></form>
-        </div>
-      </div>
-    {% endif %}
-  {% endif %}</div>
+  {# Ce que le compte gratuit a chiffré (parcours d'achat, SPEC C2) ; au téléphone, les produits sans prix (prototype, .avis). #}
+  {% if bilan %}
+    <div class="avis valeur"><div class="tx"><b>{{ bilan.offres == 1 ? texte('ab.carte.chiffre.un', {chf: bilan.centimes|chf_rond}) : texte('ab.carte.chiffre', {chf: bilan.centimes|chf_rond, n: bilan.offres}) }}</b>{% if bilan.minutes > 0 %}<span>{{ bilan.minutes == 1 ? texte('ab.carte.minutes.un') : texte('ab.carte.minutes', {m: bilan.minutes}) }}</span>{% endif %}</div><a class="btn petit primary" href="/abonnement/nouveau" data-en-feuille>{{ texte('ab.carte.bouton') }}</a></div>
+  {% endif %}
+  <div id="vos-prix">{% if vos_prix.nombre > 0 %}<div class="avis mobile-seul"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg></span><div class="tx"><b>{{ vos_prix.nombre }}&nbsp;produit{{ vos_prix.nombre > 1 ? 's' }} sans prix</b></div><a class="btn petit" href="/vos-prix">Mettre mes prix</a></div>{% endif %}</div>
 
   <div id="preparation">{% if en_preparation is not empty or echecs is not empty %}
-    <div class="cat liste"><h5>En préparation</h5></div>
-    {% for e in en_preparation %}
-      <a class="ocard" href="/enregistrements/{{ e.uuid }}">
-        <span class="l1"><b>{{ m.dictee_nom }} du {{ e.recu_le|date_locale }}</b>
-          <span class="status"><span class="tourne" aria-hidden="true"></span>{{ e.statut == 'transcrit' ? 'Création de l\'offre' : 'Transcription' }}</span></span>
-        <span class="l2"><span>{{ e.nom_origine }}</span></span>
-      </a>
-    {% endfor %}
-    {% for e in echecs %}
-      <div class="ocard echec">
-        <span class="l1"><b>{{ m.dictee_nom }} du {{ e.recu_le|date_locale }}</b></span>
-        <span class="l2"><span>Échec · ne compte pas dans vos offres</span></span>
-        <span class="act">
-          <form method="post" action="/enregistrements/{{ e.uuid }}/reessayer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="prim" type="submit">Réessayer</button></form>
-          <form method="post" action="/enregistrements/{{ e.uuid }}/retirer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button type="submit">Retirer</button></form>
-        </span>
-      </div>
-    {% endfor %}
+    <section class="carte preparation">
+      {% for e in en_preparation %}<a class="prep" href="/enregistrements/{{ e.uuid }}"><span><b>{{ m.dictee_nom }} du {{ e.recu_le|date_locale }}</b><small>{{ e.nom_origine }}</small></span><span class="etat prete"><span class="tourne" aria-hidden="true"></span>{{ e.statut == 'transcrit' ? 'Création de l\'offre' : 'Transcription' }}</span></a>{% endfor %}
+      {% for e in echecs %}<div class="prep echec"><span><b>{{ m.dictee_nom }} du {{ e.recu_le|date_locale }}</b><small>Échec · ne compte pas dans vos offres</small></span><span class="actions"><form method="post" action="/enregistrements/{{ e.uuid }}/reessayer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn petit primary" type="submit">Réessayer</button></form><form method="post" action="/enregistrements/{{ e.uuid }}/retirer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn petit" type="submit">Retirer</button></form></span></div>{% endfor %}
+    </section>
   {% endif %}</div>
 
-  <div class="cat liste"><h5>Offres</h5><span id="compte-offres">{{ offres|length }}</span></div>
-  {# Le filtre (SPEC, point 3) : « À faire » réunit le jaune, le rouge et les lignes à relire. #}
-  {% if toutes > 1 %}
-    <nav class="filtre-offres" aria-label="Filtrer les offres">
-      {% for cle, libelle in filtres %}<a href="{{ cle == 'toutes' ? '/' : '/?filtre=' ~ cle }}"{% if cle == filtre %} aria-current="true"{% endif %}><span>{{ libelle }}{% if cle == 'afaire' and a_faire > 0 %} ({{ a_faire }}){% endif %}</span></a>{% endfor %}
-    </nav>
-  {% endif %}
-  {# La recherche, comme dans Clients, Catalogue et Factures (analyse des parcours, Xavier, 2026-11-26) : à la frappe,
-     sur l'objet, le client et le numéro (app.js, brancherFiltre). Avec une seule offre, rien à chercher. #}
-  {% if offres|length > 1 %}
-    <form class="search" method="get" action="/" role="search">
-      <div class="box">
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="oq" name="q" type="search" placeholder="Chercher une offre, un client" autocomplete="off" aria-label="Chercher une offre ou un client" data-filtre="#liste-offres">
-      </div>
-    </form>
-  {% endif %}
-  {% if offres|length > 1 %}
-    <details class="trier"{% if tri != 'recent' %} open{% endif %}><summary>Trier</summary>
-    <nav class="fchips tri" aria-label="Trier les offres">
-      {% for cle, libelle in tris %}<a href="{{ cle == 'recent' ? '/' : '/?tri=' ~ cle }}"{% if cle == tri %} aria-current="true"{% endif %}><span>{{ libelle }}</span></a>{% endfor %}
-    </nav>
-    </details>
-  {% endif %}
-  {# Balayer une offre vers la gauche montre Archiver et Supprimer (app.js) ; au clavier, la touche
-     Tab les atteint et les fait apparaître. Les offres vont par blocs (Xavier, 2026-12-01, L1) ; triée par client ou par
-     montant, la liste est à plat : les titres des blocs restent, cachés (suivi-offres.css). #}
-  <div id="liste-offres"{% if a_plat %} data-a-plat{% endif %}>
-  {% for el in elements %}
-    {% if el.groupe is defined %}
-    <div class="bloc-offres {{ el.groupe }}" data-groupe="{{ el.groupe }}" data-rang="{{ el.rang }}"><div class="cat liste"><h5>{{ el.titre }}</h5><span data-compte>{{ el.n }}</span></div>{% if el.sous %}<span class="bloc-sous">{{ el.sous }}</span>{% endif %}</div>
-    {% else %}
-    {% set o = el.offre %}
-    <div class="glisse" id="o{{ o.id }}" data-glisse data-rang="{{ el.rang }}" data-client="{{ o.client_nom }}" data-montant="{{ totaux[o.id] }}" data-relire="{{ a_relire[o.id] > 0 ? 1 : 0 }}" data-modifiee="{{ o.modifiee_le ?? o.cree_le }}" data-texte="{{ textes[o.id] }}">
-      <div class="actions-glisse">
-        <form method="post" action="/offres/{{ o.id }}/archiver"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="arch" type="submit" data-t="Archiver"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg><span>Archiver</span></button></form>
-        <form method="post" action="/offres/{{ o.id }}/supprimer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="supp" type="submit" data-t="Supprimer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Supprimer</span></button></form>
-      </div>
-      {% set e = etats[o.id] %}
-      <a class="ocard{% if e.couleur %} {{ e.couleur }}{% endif %}" href="/offres/{{ o.id }}">
-        <span class="l1"><b class="titre">{{ o.titre }}</b>
-          {# Dans un bloc, la pastille dit depuis quand ; à plat, elle redit l'état (L3). #}
-          <span class="status {{ e.classe }}">{% if e.pastilleDeBloc != e.pastille %}<span class="p-bloc">{{ e.pastilleDeBloc }}</span><span class="p-plat">{{ e.pastille }}</span>{% else %}{{ e.pastille }}{% endif %}</span></span>
-        <span class="l2"><span>{% if o.client_nom %}{{ o.client_nom }} · {% endif %}Offre {{ o.numero }} · {% if o.modifiee_le %}modifiée le {{ o.modifiee_le|date_locale }}{% else %}{{ o.cree_le|date_locale }}{% endif %}</span><b>{{ totaux[o.id]|chf }}</b></span>
-      </a>
-    </div>
-    {% endif %}
-  {% else %}
-    {% if filtre != 'toutes' %}
-      <p class="vide">Aucune offre ici.</p>
-    {% elseif archives is not empty %}
-      <p class="vide">Aucune offre en cours&nbsp;: les autres sont dans les archives, en bas.</p>
-    {% else %}
-      <p class="vide">Aucune offre pour l'instant. Le micro, en bas, enregistre {{ m.dictee_objet }}&nbsp;; la flèche importe un fichier.</p>
-    {% endif %}
-  {% endfor %}
-  {% if offres is not empty %}<p class="vide" data-aucun hidden>Aucune offre ne correspond.</p>{% endif %}
+  <div class="duo">
+  <section class="carte liste">
+    <table class="t">
+      <thead><tr><th>Offre et client</th><th>État</th><th class="r">Montant CHF</th><th></th></tr></thead>
+      <tbody id="liste-offres">
+      {% for el in elements %}
+        {% if el.groupe is defined %}
+          <tr class="groupe" data-groupe="{{ el.groupe }}" data-rang="{{ el.rang }}"><td colspan="4">{{ el.titre }}{% if el.sous %}<span>{{ el.sous }}</span>{% endif %} <span class="cache-compte" data-compte hidden>{{ el.n }}</span></td></tr>
+        {% elseif el.plus is defined %}
+          <tr class="plus-g" data-rang="{{ el.rang }}"><td colspan="4"><a class="lien voir-plus" href="/?{{ filtre != 'toutes' ? 'filtre=' ~ filtre ~ '&' }}tout={{ el.plus }}" data-voir-plus="{{ el.plus }}">Voir les {{ el.n }} autres</a></td></tr>
+        {% else %}
+          {% set o = el.offre %}{% set e = etats[o.id] %}{% set l = lib[e.cle] ?? [e.pastille, 'prete'] %}
+          <tr class="ligne" id="o{{ o.id }}"{% if el.cache ?? false %} hidden data-plafond="{{ o.id }}"{% endif %} data-lien="/offres/{{ o.id }}" data-rang="{{ el.rang }}" data-client="{{ o.client_nom }}" data-montant="{{ totaux[o.id] }}" data-relire="{{ a_relire[o.id] > 0 ? 1 : 0 }}" data-modifiee="{{ o.modifiee_le ?? o.cree_le }}" data-texte="{{ textes[o.id] }}">
+            <td class="c-titre"><a class="o-t" href="/offres/{{ o.id }}">{{ o.titre }}</a><div class="o-c">{{ o.client_nom ?: 'Client à choisir' }}<span class="o-ref"><span class="sep"> · </span>N°&nbsp;{{ o.numero }}&nbsp;· {% if o.acceptee_le %}acceptée le {{ o.acceptee_le|date('d.m') }}{% elseif o.envoyee_le %}envoyée le {{ o.envoyee_le|date('d.m') }}{% else %}{{ (o.modifiee_le ?? o.cree_le)|date_locale }}{% endif %}</span></div></td>
+            <td class="c-etat"><span class="etat {{ l[1] }}">{{ l[0] }}</span></td>
+            <td class="c-mt r montant">{{ totaux[o.id]|montant }}</td>
+            <td class="c-act r">{% if e.cle == 'a_relancer' %}<a class="btn petit" href="/offres/{{ o.id }}/relancer" data-en-feuille>{{ envoi|raw }}Relancer</a>{% elseif e.cle == 'acceptee' and facturees[o.id] is not defined %}<a class="btn petit" href="/offres/{{ o.id }}/facturer" data-en-feuille>{{ icf|raw }}Facturer</a>{% elseif facturees[o.id] is defined %}<span class="quand">Facture {{ facturees[o.id] }}</span>{% endif %}
+              {# D-0230 : trois points en haut à droite de la carte (le mot « Plus » disparaît) ; au téléphone, la carte glisse vers la
+                 gauche et découvre « Archiver » et « Supprimer » (app.js, cartesQuiGlissent). #}
+              <details class="lg-act"><summary class="suppr menu-b" aria-label="Plus de gestes : {{ o.titre }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="lg-menu" role="menu">
+                <form method="post" action="/offres/{{ o.id }}/archiver"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button type="submit" role="menuitem">Archiver</button></form>
+                <form method="post" action="/offres/{{ o.id }}/supprimer" data-confirmer="Supprimer «&nbsp;{{ o.titre }}&nbsp;»&nbsp;?" data-confirmer-oui="Supprimer" data-confirmer-non="Garder l'offre" data-confirmer-danger><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="danger" type="submit" role="menuitem">Supprimer</button></form></div></details></td>
+          </tr>
+        {% endif %}
+      {% else %}
+        <tr><td colspan="4" class="vide-liste">{% if filtre != 'toutes' %}Aucune offre ici.{% elseif archives is not empty %}Aucune offre en cours&nbsp;: les autres sont dans les archives, en bas.{% else %}Aucune offre pour l'instant. « Dicter une offre » enregistre {{ m.dictee_objet }}&nbsp;; « Importer un fichier » en lit une.{% endif %}</td></tr>
+      {% endfor %}
+      {# La recherche trouve aussi ce que la vue ne montre pas : ces lignes restent cachées tant que rien n'est tapé (app.js, data-recherche). #}
+      {% if rangees is not empty or (filtre == 'toutes' and archives is not empty) %}
+        <tr class="groupe" data-groupe="rangees" data-rang="100000" hidden><td colspan="4">Refusées, sans réponse, archives <span class="cache-compte" data-compte hidden>0</span></td></tr>
+        {% for o in rangees %}{% set l = lib[etats[o.id].cle] ?? [etats[o.id].pastille, 'refusee'] %}
+          <tr class="ligne" id="o{{ o.id }}" hidden data-recherche data-lien="/offres/{{ o.id }}" data-rang="{{ 100001 + loop.index0 }}" data-texte="{{ textes[o.id] }}">
+            <td class="c-titre"><a class="o-t" href="/offres/{{ o.id }}">{{ o.titre }}</a><div class="o-c">{{ o.client_nom ?: 'Client à choisir' }}<span class="o-ref"><span class="sep"> · </span>N°&nbsp;{{ o.numero }}{% if o.envoyee_le %}&nbsp;· envoyée le {{ o.envoyee_le|date('d.m') }}{% endif %}</span></div></td>
+            <td class="c-etat"><span class="etat {{ l[1] }}">{{ l[0] }}</span></td>
+            <td class="c-mt r montant">{{ totaux[o.id]|montant }}</td>
+            <td class="c-act r"></td>
+          </tr>
+        {% endfor %}
+        {% if filtre == 'toutes' %}{% for o in archives %}
+          <tr class="ligne" hidden data-recherche data-lien="/offres/{{ o.id }}" data-rang="{{ 200001 + loop.index0 }}" data-texte="{{ textes[o.id] }}">
+            <td class="c-titre"><a class="o-t" href="/offres/{{ o.id }}">{{ o.titre }}</a><div class="o-c">{{ o.client_nom ?: 'Client à choisir' }}<span class="o-ref"><span class="sep"> · </span>N°&nbsp;{{ o.numero }}</span></div></td>
+            <td class="c-etat"><span class="etat prete">Archivée</span></td>
+            <td class="c-mt r montant">{{ totaux[o.id]|montant }}</td>
+            <td class="c-act r"></td>
+          </tr>
+        {% endfor %}{% endif %}
+      {% endif %}
+      {% if offres is not empty %}{# Une recherche faite depuis une vue filtrée ne cherche que dans cette vue : le champ le dit, et le message vide renvoie à toutes les offres (testeurs à vue du 2026-12-10 : « Willemin » ne montrait que l'offre refusée). #}<tr data-aucun hidden><td colspan="4" class="vide-liste">{% if filtre == 'toutes' %}Aucune offre ne correspond.{% else %}Aucune offre ne correspond dans «&nbsp;{{ filtres[filtre] }}&nbsp;». <a class="lien" href="/">Chercher dans toutes les offres</a>{% endif %}</td></tr>{% endif %}
+      </tbody>
+    </table>
+    <div id="lien-refusees">{% if filtre in ['refusees', 'sans_reponse'] %}<a class="lien voir-ref" href="/">Toutes les offres</a>{% endif %}</div>
+    <span id="compte-offres" hidden>{{ offres|length }}</span>
+  </section>
+
+  {# « À faire aujourd'hui » sur PC (prototype, afaire) : ce qui attend un geste, chacun avec son bouton. #}
+  <aside class="carte afaire" id="a-faire">
+    <h2>À faire aujourd’hui</h2>
+    {% if afaire is not empty or vos_prix.nombre > 0 %}
+    <ul>
+      {% if vos_prix.nombre > 0 %}<li><div><b>{{ vos_prix.nombre }}&nbsp;produit{{ vos_prix.nombre > 1 ? 's' }} sans prix</b><small>Mes prix</small></div><div class="actions"><a class="btn petit" href="/vos-prix">Mettre mes prix</a></div></li>{% endif %}
+      {% for f in afaire %}{% set o = f.offre %}
+        <li><div><a href="/offres/{{ o.id }}"><b>{{ o.titre }}</b></a><small>{{ o.client_nom ?: 'Client à choisir' }}&nbsp;· {% if f.geste == 'completer' %}{{ totaux[o.id]|chf }}&nbsp;· à compléter{% elseif f.geste == 'envoyer' %}{{ totaux[o.id]|chf }}&nbsp;· à envoyer{% elseif f.geste == 'relancer' %}envoyée le {{ o.envoyee_le|date('d.m') }}{% else %}acceptée, à facturer{% endif %}</small></div>
+          <div class="actions">{% if f.geste == 'completer' %}<a class="btn petit" href="/offres/{{ o.id }}">Compléter le prix</a>{% elseif f.geste == 'envoyer' %}<a class="btn petit" href="/offres/{{ o.id }}">{{ envoi|raw }}Envoyer au client</a>{% elseif f.geste == 'relancer' %}<a class="btn petit" href="/offres/{{ o.id }}/relancer" data-en-feuille>{{ envoi|raw }}Relancer</a>{% else %}<a class="btn petit" href="/offres/{{ o.id }}/facturer" data-en-feuille>{{ icf|raw }}Facturer</a>{% endif %}</div></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">Rien en attente. Bonne journée.</p>{% endif %}
+  </aside>
   </div>
 
   {# Toujours là, caché sans archive : archiver la première offre le fait paraître (morceau « archives »). #}
-    <details class="archives" id="archives" data-archives{% if archives is empty %} hidden{% endif %}>
-      <summary><span>Archives</span><span>{{ archives|length }}</span></summary>
-      {% for o in archives %}
-        <div class="archive" id="a{{ o.id }}">
-          <a class="ocard" href="/offres/{{ o.id }}">
-            <span class="l1"><b>{{ o.titre }}</b></span>
-            <span class="l2"><span>{% if o.client_nom %}{{ o.client_nom }} · {% endif %}Offre {{ o.numero }}</span><b>{{ totaux[o.id]|chf }}</b></span>
-          </a>
-          <form method="post" action="/offres/{{ o.id }}/restaurer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lien" type="submit">Restaurer</button></form>
-        </div>
-      {% endfor %}
-    </details>
-  {# Un compte gratuit au bout de ses offres n'a plus rien à dicter : le guide du micro ne se montre pas, il couvrirait
-     le micro devenu lien vers les formules (lot 13, parcours du 2026-11-29). #}
+  <details class="archives carte" id="archives" data-archives{% if archives is empty %} hidden{% endif %}>
+    <summary><span>Archives</span><span>{{ archives|length }}</span></summary>
+    {% for o in archives %}
+      <div class="archive" id="a{{ o.id }}">
+        <a href="/offres/{{ o.id }}"><b>{{ o.titre }}</b><small>{% if o.client_nom %}{{ o.client_nom }} · {% endif %}N°&nbsp;{{ o.numero }} · {{ totaux[o.id]|chf }}</small></a>
+        <form method="post" action="/offres/{{ o.id }}/restaurer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="depuis" value="archives"><button class="lien" type="submit">Restaurer</button></form>
+      </div>
+    {% endfor %}
+  </details>
+  </div>
   {% set gratuit_guide = compte_gratuit() %}
   {% if guide_artisan() and not (gratuit_guide and gratuit_guide.epuise) %}{% include '_guide_artisan.html.twig' with {page: 'offres'} %}{% endif %}
   {% set demo_fenetre = demo() %}

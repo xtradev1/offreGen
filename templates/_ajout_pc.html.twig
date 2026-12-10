@@ -5,6 +5,9 @@
 <form class="ajout-pc pc-seul" method="get" action="{{ base }}/ajouter" role="search" data-ajout-pc data-poste="{{ base }}/lignes" data-csrf="{{ csrf() }}">
   <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
   <input name="q" type="search" placeholder="Ajouter une ligne : tapez un produit, puis Entrée" autocomplete="off" aria-label="Ajouter une ligne" aria-autocomplete="list" aria-controls="ajout-pc-liste" aria-expanded="false">
+  {# Campagne du 10.12 (D-0245) : ce que sera la ligne ajoutée, comme au téléphone. « Variante » demande la ligne remplacée
+     (app.js, ajoutPc) ; après chaque ajout le choix revient à « Dans le total ». Une facture n'a que des lignes. #}
+  {% if base starts with '/offres' %}<select class="ajout-pc-nature" name="nature" aria-label="La ligne ajoutée est" data-ajout-nature><option value="ligne">Dans le total</option><option value="option">Option</option><option value="variante">Variante</option></select>{% endif %}
   <ul id="ajout-pc-liste" class="ajout-pc-liste" role="listbox" hidden>
     {% for p in catalogue %}<li role="option" data-id="{{ p.id }}" data-texte="{{ p.texte }}" hidden><span>{{ p.designation }}</span><small>{% if p.prix_centimes == 0 %}prix&nbsp;?{% else %}{{ p.prix_centimes|montant }}{% endif %} /&nbsp;{{ p.unite }}</small></li>{% endfor %}
     <li role="option" data-libre hidden><span data-libre-texte></span><small>ligne libre</small></li>

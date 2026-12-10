@@ -55,7 +55,7 @@
     {% elseif not envoyee and not etat.close %}
       {# Pas encore envoyée : le suivi commence à l'envoi (Xavier, 2026-12-01). Le bouton du bas y mène déjà. #}
       {{ s.icone('document') }}<b>{{ etat.phrase }}</b>
-      <span>Le suivi commence quand le PDF sort de Dicta&nbsp;: «&nbsp;Générer l'offre&nbsp;», puis partagez-le ou téléchargez-le. Dicta vous rappelle ensuite de la relancer.</span>
+      <span>Le suivi commence à l'envoi&nbsp;: «&nbsp;Envoyer au client&nbsp;». Dicta vous rappelle ensuite de la relancer.</span>
     {% elseif etat.cle == 'a_renvoyer' %}
       {# Ce que le client a en main, et ce qu'il reste à faire (chantier 2026-12-05_audit-ux, SPEC, point 16). #}
       {{ s.icone('modifie') }}<b>{{ etat.phrase }}</b>
@@ -89,7 +89,9 @@
   {# Des rangées à chevron : voir, renvoyer, ce qui n'a pas trouvé place plus haut, puis « Autres options ». #}
   <div class="suivi-rangees">
     <a class="rangee" href="/offres/{{ id }}/apercu?depuis=suivi">{{ s.icone('oeil') }}<span>{{ etat.cle in ['envoyee', 'relancee', 'a_relancer'] ? 'Voir l\'offre envoyée' : 'Voir l\'offre' }}</span>{{ s.icone('chevron') }}</a>
-    {% if envoyee and principale != 'renvoyer' %}
+    {# Règle de simplicité (S2, mesure du 10.12) : tant qu'on attend la réponse, « Renvoyer » est rare ; il passe dans
+       « Autres options ». #}
+    {% if envoyee and principale != 'renvoyer' and not attend %}
       {{ s.renvoyer(id, offre, envoi_bloque, 'rangee', s.icone('renvoyer') ~ '<span>Renvoyer l\'offre</span>' ~ s.icone('chevron')) }}
     {% endif %}
     {% if attend and principale != 'relancer' %}
@@ -97,7 +99,7 @@
     {% endif %}
     {% if etat.close %}
       <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="attente">
-        <button class="rangee" type="submit">{{ s.icone('attente') }}<span>Remettre en attente</span>{{ s.icone('chevron') }}</button></form>
+        <button class="rangee" type="submit">{{ s.icone('attente') }}<span>Annuler la réponse</span>{{ s.icone('chevron') }}</button></form>
     {% endif %}
     {# Chantier 2026-12-05_audit-ux (SPEC, point 19) : ce qui touche aux versions vit ici, fermé par défaut. L'artisan qui
        ne l'ouvre jamais n'a rien à comprendre ; celui qui en a besoin y trouve chaque PDF sorti. #}
@@ -107,6 +109,7 @@
         <summary class="rangee">{{ s.icone('options') }}<span>Autres options<small>{% if attend %}Versions, historique, classement{% elseif gardees > 0 %}{{ gardees }} version{{ gardees > 1 ? 's' }}, anciens PDF, historique{% else %}Historique{% endif %}</small></span>{{ s.icone('chevron') }}</summary>
         {% if attend or pas_envoyee %}
           <div class="suivi-gestes">
+            {% if attend and envoyee and principale != 'renvoyer' %}{{ s.renvoyer(id, offre, envoi_bloque, 'btn', 'Renvoyer l\'offre') }}{% endif %}
             {% if attend %}
               <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="classee">
                 <button class="btn" type="submit">Classer sans réponse</button></form>

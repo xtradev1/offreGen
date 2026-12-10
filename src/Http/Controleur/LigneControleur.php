@@ -302,6 +302,13 @@ final class LigneControleur
         $prix = Saisie::centimes($champs['prix']);
         if ($prix === null) {
             $erreurs['prix'] = "Prix en francs, par exemple 280 ou 280.50\u{00A0}; vide si vous ne le connaissez pas encore.";
+            // Campagne du 10.12 (D-0238) : une remise tapée en prix négatif ; la fenêtre propose le rabais, du même montant.
+            $remise = preg_match('/^\s*-\s*\d/', $champs['prix']) === 1 ? Saisie::centimes(ltrim(trim($champs['prix']), "- \t")) : null;
+            if ($remise !== null && $remise > 0) {
+                $erreurs['prix'] = 'Un prix ne peut pas être négatif.';
+                $erreurs['rabais'] = Formats::saisiePrix($remise);
+                $erreurs['rabais_chf'] = Formats::chf($remise);
+            }
         }
         $produit = null;
         if ($r->getString('garder') === '1' && $erreurs === []) {
@@ -607,10 +614,25 @@ final class LigneControleur
             }
         }
         $ligne = $ajoutee > 0 ? $this->support($requete)->ligne($cible['id'], $ajoutee) : null;
+        // Campagne du 10.12 (D-0236) : la ligne ajoutée se confirme avec ce qu'elle est (option, variante de telle ligne) ;
+        // « Elle remplace » attend un choix tant que la ligne remplacée n'a pas été donnée (avant, la dernière de l'offre).
+        $ajouteeEn = '';
+        if ($ligne !== null && $this->genre === self::OFFRE) {
+            $n = $this->natureActuelle($requete, $cible['id'], $ligne['id']);
+            if ($n['nature'] === Options::OPTION) {
+                $ajouteeEn = 'en option';
+            } elseif ($n['nature'] === Options::VARIANTE) {
+                $remplacee = $this->support($requete)->ligne($cible['id'], (int) $n['remplace']);
+                $ajouteeEn = $remplacee === null ? 'en variante' : 'en variante de ' . Flash::cite($remplacee['designation']);
+            }
+        }
+        $baseChoisie = $base !== null && (ctype_digit($requete->query->getString('remplace')) || ctype_digit($requete->request->getString('remplace')));
         $unites = $base !== null && !in_array($base['unite'], Saisie::UNITES, true) ? [...Saisie::UNITES, $base['unite']] : Saisie::UNITES;
         return new Response($this->c->twig()->render('ajout.html.twig', [
             'cible' => $cible,
             'ajoutee' => $ligne === null ? null : $ligne['designation'],
+            'ajoutee_en' => $ajouteeEn,
+            'base_choisie' => $baseChoisie,
             'q' => $q,
             'produits' => $produits,
             'trouves' => count($gardes),

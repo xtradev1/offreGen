@@ -10,40 +10,34 @@
 {% block contenu %}
   {% import _self as f %}
   {% if erreurs is not empty %}<p class="alerte bad" role="alert">La ligne n'est pas modifiée&nbsp;: corrigez les champs signalés.</p>{% endif %}
-  <form id="ligne" method="post" action="{{ cible.base }}/lignes/{{ l.id }}">
+  {# D-0199 (Xavier, 2026-12-10) : une fenêtre très légère. La désignation ; la quantité et l'unité dans une même zone,
+     le prix à côté ; « Facturée / Offerte » ; « Dans le total / Option / Variante » (la variante choisit la ligne qu'elle
+     remplace) ; la TVA. Plus de « Plus de réglages », de phrase d'explication ni de « Variante de cette ligne » : une
+     variante est une ligne ajoutée, dite « variante de celle-là ». Ranger la ligne dans mes prix se fait sous la ligne. #}
+  <form id="ligne" class="ligne-f" method="post" action="{{ cible.base }}/lignes/{{ l.id }}">
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
     <div class="champ">
-      <label for="designation">Désignation, telle qu'elle paraîtra sur {{ cible.document }}</label>
+      <label for="designation">Désignation</label>
       <input id="designation" name="designation" value="{{ champs.designation }}" maxlength="255" required{{ f.invalide(erreurs, 'designation') }}>
       {{ f.erreur(erreurs, 'designation') }}
     </div>
-    <div class="duo">
+    <div class="ligne-chiffres">
       <div class="champ">
-        <label for="quantite">Quantité</label>
-        <input id="quantite" name="quantite" value="{{ champs.quantite }}" inputmode="decimal" autocomplete="off" required{{ f.invalide(erreurs, 'quantite') }}>
-        {{ f.erreur(erreurs, 'quantite') }}
+        <label for="quantite">Quantité et unité</label>
+        <div class="champ-u qte">
+          <input id="quantite" name="quantite" value="{{ champs.quantite }}" inputmode="decimal" autocomplete="off" required{{ f.invalide(erreurs, 'quantite') }}>
+          <select id="unite" name="unite" aria-label="Unité"{{ f.invalide(erreurs, 'unite') }}>
+            {% for u in unites %}<option{% if u == champs.unite %} selected{% endif %}>{{ u }}</option>{% endfor %}{% if champs.unite not in unites %}<option selected>{{ champs.unite }}</option>{% endif %}
+          </select>
+        </div>
+        {{ f.erreur(erreurs, 'quantite') }}{{ f.erreur(erreurs, 'unite') }}
       </div>
       <div class="champ">
-        <label for="unite">Unité</label>
-        <select id="unite" name="unite"{{ f.invalide(erreurs, 'unite') }}>
-          {% for u in unites %}<option{% if u == champs.unite %} selected{% endif %}>{{ u }}</option>{% endfor %}
-        </select>
-        {{ f.erreur(erreurs, 'unite') }}
+        <label for="prix">Prix unitaire</label>
+        <div class="champ-u p"><input id="prix" name="prix" value="{{ champs.prix }}" inputmode="decimal" autocomplete="off" placeholder="Prix"{{ f.invalide(erreurs, 'prix') }}><span>CHF</span></div>
+        {{ f.erreur(erreurs, 'prix') }}
       </div>
     </div>
-    <div class="champ">
-      <label for="prix">Prix unitaire (CHF)</label>
-      <input id="prix" name="prix" value="{{ champs.prix }}" inputmode="decimal" autocomplete="off" placeholder="Prix"{{ f.invalide(erreurs, 'prix') }}>
-      {{ f.erreur(erreurs, 'prix') }}
-    </div>
-    {# Les réglages rares sous « Plus de réglages » (constat 6 de l'analyse des parcours, Xavier, 2026-11-26) : la
-       désignation, la quantité, l'unité et le prix restent devant. Ouverts d'office quand l'un d'eux sert déjà sur la
-       ligne (offerte, option ou variante, taux particulier, variantes) ou porte une erreur. Repliés, leurs champs
-       partent quand même avec le formulaire. #}
-    {% set reglages_ouverts = champs.offerte == 'offerte' or (champs.nature ?? 'ligne') != 'ligne' or (champs.tva ?? '') != ''
-      or (a_des_variantes ?? false) or erreurs.nature is defined or erreurs.tva is defined or erreurs.categorie is defined %}
-    <details class="libre-detail reglages-ligne"{% if reglages_ouverts %} open{% endif %}>
-      <summary>Plus de réglages</summary>
     {# Ligne offerte (D1, D17, 2026-11-21) : « Offerte » garde le prix, barré sur le document ; un 0 tapé donne « Offert » seul. #}
     <fieldset class="groupe choix">
       <legend>Prix de la ligne</legend>
@@ -51,7 +45,6 @@
         <label class="puce"><input type="radio" name="offerte" value="facturee"{% if champs.offerte != 'offerte' %} checked{% endif %}>Facturée</label>
         <label class="puce"><input type="radio" name="offerte" value="offerte"{% if champs.offerte == 'offerte' %} checked{% endif %}>Offerte</label>
       </div>
-      <p class="muted petit">Offerte&nbsp;: le prix reste sur {{ cible.document }}, barré. Pour «&nbsp;Offert&nbsp;» sans prix, tapez 0.</p>
     </fieldset>
     {# Options et variantes (O4, E3) : la nature de la ligne d'une offre ; une variante dit la ligne qu'elle remplace, la
        dernière ligne du total proposée. Une ligne qui a des variantes reste dans le total. Sans JavaScript, la liste
@@ -70,20 +63,16 @@
         {{ f.erreur(erreurs, 'nature') }}
         {% if bases is not empty %}
           <div class="champ" data-remplace{% if champs.nature != 'variante' %} hidden{% endif %}>
-            <label for="remplace">Elle remplace</label>
+            <label for="remplace">Variante de</label>
             <select id="remplace" name="remplace">
               {% for b in bases %}<option value="{{ b.id }}"{% if b.id ~ '' == remplace %} selected{% endif %}>{% if b.piece %}{{ b.piece }}, {% endif %}{{ b.designation }}</option>{% endfor %}
             </select>
           </div>
         {% endif %}
-        {% if champs.nature == 'ligne' and not (l.offerte ?? false) %}
-          <a class="lien" href="{{ cible.base }}/ajouter?nature=variante&amp;remplace={{ l.id }}">+ Variante de cette ligne</a>
-        {% endif %}
       </fieldset>
     {% endif %}
     {# Offre rangée par pièce (sous-chantier 28, P5) : la ligne se déplace d'une pièce à l'autre ; vide, « Général ».
-       Les pièces de l'offre en puces, celle de la ligne choisie, et « Autre pièce » à taper, qui l'emporte (recette du
-       2026-11-24, MP-A14, D3 A ; le même choix que les puces de « + Ligne »). Sans JavaScript, tout marche. #}
+       Les pièces de l'offre en puces, celle de la ligne choisie, et « Autre pièce » à taper, qui l'emporte. #}
     {% if pieces is not empty %}
       {% set groupe = mots().groupe %}
       {% set actuelle = (champs.piece ?? '')|lower %}
@@ -99,40 +88,22 @@
         </div>
       </fieldset>
     {% endif %}
+    {# Le taux de cette ligne (D11) : le taux habituel, ou un des taux suisses ; il ne vaut que pour ce document. #}
     {% if tva_habituelle %}
-      {% include '_tva_exception.html.twig' with {actuel: champs.tva ?? '', habituel: 'Taux ' ~ tva_habituelle.de ~ ' (' ~ tva_habituelle.taux|taux ~ ')'} %}
-    {% endif %}
-    {% if l.produit_id is null %}
-      {# Xavier, 2026-12-05 : une ligne hors catalogue se range aussi depuis sa fiche, sur un produit qui existe déjà
-         (la liste « Déjà au catalogue », la même que sous la ligne). #}
-      {% if cible.base starts with '/offres' %}<a class="lien" href="{{ cible.base }}/lignes/{{ l.id }}/catalogue?onglet=existant" data-en-feuille>Choisir un produit du catalogue</a>{% endif %}
-      <div class="card">
-        <label class="check"><input type="checkbox" name="garder" value="1"{% if erreurs.categorie is defined %} checked{% endif %}>
-          <span>Garder aussi dans le catalogue<small>L'IA la reconnaîtra dans les prochaines dictées.</small></span></label>
-        <div class="champ">
-          <label for="categorie">Catégorie</label>
-          <select id="categorie" name="categorie">
-            {% for c in categories %}<option{% if c == champs.categorie %} selected{% endif %}>{{ c }}</option>{% endfor %}
-          </select>
-        </div>
-        <div class="champ">
-          <label for="nouvelle_categorie">Ou une nouvelle catégorie</label>
-          <input id="nouvelle_categorie" name="nouvelle_categorie" value="{{ champs.nouvelle_categorie }}" maxlength="100"{{ f.invalide(erreurs, 'categorie') }}>
-          {{ f.erreur(erreurs, 'categorie') }}
-        </div>
+      {% set tva_actuelle = champs.tva ?? '' %}
+      <div class="champ tva-ligne">
+        <label for="tva">TVA</label>
+        <select id="tva" name="tva"{{ f.invalide(erreurs, 'tva') }}>
+          <option value=""{% if tva_actuelle == '' %} selected{% endif %}>Taux {{ tva_habituelle.de }} ({{ tva_habituelle.taux|taux }})</option>
+          {% for t, nom in taux_tva %}<option value="{{ t }}"{% if tva_actuelle == t ~ '' %} selected{% endif %}>{{ t|taux }}, {{ nom }}</option>{% endfor %}
+        </select>
+        <small class="muted">TVA appliquée uniquement sur {{ cible.ce }}</small>
+        {{ f.erreur(erreurs, 'tva') }}
       </div>
     {% endif %}
-    </details>
-    {% if l.produit_id is not null %}
-      <p class="muted petit">Corriger ici change {{ cible.ce }} seulement. Le prix du catalogue se change dans l'onglet Catalogue.</p>
-      {# Xavier, 2026-12-04 : l'IA a parfois pris le mauvais produit. La liste « Déjà au catalogue » donne le bon d'un
-         toucher : la ligne prend son nom, son unité et son prix, et garde sa quantité (LigneCatalogueControleur). #}
-      {% if cible.base starts with '/offres' %}<a class="lien" href="{{ cible.base }}/lignes/{{ l.id }}/catalogue?onglet=existant" data-en-feuille>Changer de produit</a>{% endif %}
-    {% endif %}
-  </form>
-  <form class="pied" method="post" action="{{ cible.base }}/lignes/{{ l.id }}/supprimer">
-    <input type="hidden" name="_csrf" value="{{ csrf() }}">
-    <button class="lien" type="submit">Supprimer la ligne</button>
+    {# Xavier, 2026-12-04 : l'IA a parfois pris le mauvais produit ; la liste « Déjà dans mes prix » donne le bon d'un
+       toucher (LigneCatalogueControleur). Une ligne hors de mes prix s'y range de la même façon (2026-12-05). #}
+    {% if cible.base starts with '/offres' %}<a class="lien lien-produit" href="{{ cible.base }}/lignes/{{ l.id }}/catalogue?onglet=existant" data-en-feuille>{{ l.produit_id is not null ? 'Changer de produit' : 'Choisir un produit de mes prix' }}</a>{% endif %}
   </form>
 {% endblock %}
 

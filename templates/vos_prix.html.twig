@@ -12,7 +12,7 @@
   {% if p %}
     <form class="vp-quitter" method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="back" type="submit">Plus tard</button></form>
   {% elseif not p %}
-    <a class="back" href="/catalogue">Catalogue</a>
+    <a class="back" href="/catalogue">Mes prix</a>
   {% endif %}
 {% endblock %}
 {% block entete %}Vos prix{% endblock %}
@@ -64,7 +64,7 @@
 {% block actions %}
   {% if not p %}
     <div class="actionbar">
-      <a class="btn grand" href="/catalogue">Catalogue</a>
+      <a class="btn grand" href="/catalogue">Mes prix</a>
       <a class="btn primary grand" href="/">Mes offres</a>
     </div>
   {% endif %}

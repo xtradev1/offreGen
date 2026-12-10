@@ -111,7 +111,7 @@ final class VosPrixControleur
                 $depot->supprimer($p['id']);
                 $etat['retires']++;
                 $etat['annulable'] = ['genre' => 'retire'] + array_diff_key($p, ['id' => 0]);
-                Flash::dire($requete, 'annuler', ['action' => '/vos-prix/annuler', 'texte' => $cite . ' retiré du catalogue']);
+                Flash::dire($requete, 'annuler', ['action' => '/vos-prix/annuler', 'texte' => $cite . ' retiré de mes prix']);
                 break;
             default:
                 return $this->carte($p, $etat, count($restants), $saisie, true, 422);

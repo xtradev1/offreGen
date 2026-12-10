@@ -25,7 +25,14 @@ final class SuiviOffre
     public const RELANCES_MAX = 2;
     public const CLASSEMENT_JOURS = 14;
 
-    public const MOTIFS = ['prix' => 'Trop cher', 'autre_artisan' => 'Un autre artisan', 'reporte' => 'Projet reporté'];
+    /**
+     * Les motifs d'un refus, dans l'ordre proposé (refonte 2026-12, D-0137 : Prix, Délai, Autre artisan, Projet
+     * abandonné) ; « reporte », proposé avant, reste lisible sur les offres refusées avec lui.
+     */
+    public const MOTIFS = ['prix' => 'Prix', 'delai' => 'Délai', 'autre_artisan' => 'Autre artisan', 'abandonne' => 'Projet abandonné', 'reporte' => 'Projet reporté'];
+
+    /** Les motifs proposés à l'écran du refus. */
+    public const MOTIFS_PROPOSES = ['prix', 'delai', 'autre_artisan', 'abandonne'];
 
     private const ZURICH = 'Europe/Zurich';
 
@@ -55,10 +62,10 @@ final class SuiviOffre
         }
         $classement = self::classement($offre, $validiteJours);
         if ($offre['classee_le'] !== null) {
-            return new EtatSuivi('classee', 'Classée', 'Classée sans réponse le ' . self::date($offre['classee_le']) . '.');
+            return new EtatSuivi('classee', 'Sans réponse', 'Classée sans réponse le ' . self::date($offre['classee_le']) . '.');
         }
         if ($aujourdhui >= $classement) {
-            return new EtatSuivi('classee', 'Classée', 'Classée sans réponse le ' . self::jourEnTexte($classement) . '.', classement: $classement->format('Y-m-d'));
+            return new EtatSuivi('classee', 'Sans réponse', 'Classée sans réponse le ' . self::jourEnTexte($classement) . '.', classement: $classement->format('Y-m-d'));
         }
         $range = 'Sans réponse, elle sera classée le ' . self::jourEnTexte($classement) . '.';
         // Changée depuis son dernier PDF sorti (chantier 2026-12-05_audit-ux) : le contenu le dit quand Dicta a gardé ce

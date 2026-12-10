@@ -6,6 +6,9 @@
    E5 : « Corriger des lignes » (finale seulement) ouvre un brouillon qui prendra son numéro à la création. Sur PC (E8) :
    réglages à gauche, facture à droite (data-feuille-large). #}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/document.css') }}"><link rel="stylesheet" href="{{ fichier('/css/document-ecran.css') }}"><link rel="stylesheet" href="/reglages/marque.css?v={{ m.version }}">{% endblock %}
+{# Refonte 2026-12 (prototype, Facturer) : étapes numérotées en cartes à gauche, la facture à droite, « Créer la facture »
+   en tête sur PC. #}
+{% block corps_classe %}rf{% endblock %}
 {% block titre %}Facturer l'offre {{ offre.numero }} · {{ nom_application }}{% endblock %}
 {% block retour %}<a class="back" href="/offres/{{ offre.id }}">Offre</a>{% endblock %}
 {% block entete %}Facturer l'offre {{ offre.numero }}{% endblock %}
@@ -15,13 +18,25 @@
 
 {% block contenu %}
   {% import _self as f %}
+  <div class="page facturer-p">
+  <header class="page-head tete-facturer">
+    <div class="t"><a class="fil" href="/offres/{{ offre.id }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>{{ offre.titre }}</a><h1>Facturer</h1><p>{{ offre.client_nom ?: 'Client à choisir' }} · {{ offre.acceptee_le ? 'offre acceptée' : 'offre n° ' ~ offre.numero }}</p></div>
+    {% if offre.client_id is not null and choix is not empty %}<div class="actions pc-seul"><button class="btn primary garder" type="submit" form="facturer" name="suite" value="creer" data-bouton-creer data-attente="Création…"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Créer la facture{% if apercu %} · {{ apercu.montants.a_payer|chf }}{% endif %}</button></div>{% endif %}
+  </header>
   {% set avec_acompte = choix|filter(c => c.genre == 'acompte')|length > 0 %}
   {% set avec_finale = choix|filter(c => c.genre == 'finale')|length > 0 %}
   {% if offre.client_id is null %}
     <p class="alerte warn" role="alert">Confirmez d'abord le client de l'offre&nbsp;: il sera copié sur la facture.
       <a href="/offres/{{ offre.id }}/client">Choisir le client</a></p>
   {% elseif choix is empty %}
-    <p class="alerte info">Cette offre est facturée en entier.</p>
+    {# Un brouillon de facture finale prend toute l'offre sans que rien soit créé : le dire, et y mener (audit du 10.12). #}
+    {% set brouillon = (factures ?? [])|filter(x => x.statut == 'brouillon')|first %}
+    {% if brouillon %}
+      <p class="alerte info">Une facture en brouillon attend pour cette offre&nbsp;: rien n'est encore créé.</p>
+      <p><a class="btn primary" href="/factures/{{ brouillon.id }}" data-sortir>Reprendre le brouillon</a></p>
+    {% else %}
+      <p class="alerte info">Cette offre est facturée en entier.</p>
+    {% endif %}
   {% else %}
     {% if erreurs.creation is defined %}
       <p class="alerte bad" role="alert">{{ erreurs.creation }}</p>
@@ -42,12 +57,15 @@
         <p class="muted petit">Les mêmes cases que sur l'offre. Ce qui est coché entre dans la facture.</p>
       </div>
     {% endif %}
+    {# Campagne du 10.12 (D-0238) : facturer une offre que le client n'a pas acceptée la note acceptée ; le dire avant. #}
+    {% if offre.acceptee_le is null %}<p class="alerte warn">Ce client n'a pas encore accepté cette offre. La facturer la note acceptée.</p>{% endif %}
     <form id="facturer" method="post" action="/offres/{{ offre.id }}/facturer" data-facturer data-apercu="/offres/{{ offre.id }}/facturer/apercu" data-sortir>
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
       {# Un double toucher ne crée qu'une facture (revue du 25) : le second envoi retrouve celle du premier. #}
       <input type="hidden" name="jeton" value="{{ jeton }}">
       <div class="facturer" data-feuille-large>
         <div class="facturer-reglages">
+          <section class="carte etape-f"><h2><span class="n">1</span>Que facturez-vous&nbsp;?</h2>
           {% if choix|length > 1 %}
             <fieldset class="segments">
               <legend class="sr">Facture à faire</legend>
@@ -63,19 +81,24 @@
             <div class="champ" data-si-acompte{% if champs.genre != 'acompte' %} hidden{% endif %}>
               <span class="etiquette-champ" id="part-titre">Part de l'offre</span>
               <div class="puces-part" role="radiogroup" aria-labelledby="part-titre">
-                {% for p in pourcentages %}<label class="part"><input type="radio" name="pourcent" value="{{ p }}"{% if champs.pourcent == p ~ '' %} checked{% endif %}><span>{{ p }}&nbsp;%</span></label>{% endfor %}
-                <label class="part"><input type="radio" name="pourcent" value="chf"{% if champs.pourcent == 'chf' %} checked{% endif %}><span>CHF</span></label>
+                {# D-0248 : une part plus grande que le reste est barrée et ne se choisit pas ; « Autre » pour taper la sienne. #}
+                {% for p in pourcentages %}{% set trop = deja > 0 and p > reste_pourcent %}<label class="part{{ trop ? ' trop' }}"><input type="radio" name="pourcent" value="{{ p }}"{% if champs.pourcent == p ~ '' and not trop %} checked{% endif %}{{ trop ? ' disabled' }}><span>{{ p }}&nbsp;%</span></label>{% endfor %}
+                <label class="part"><input type="radio" name="pourcent" value="chf"{% if champs.pourcent == 'chf' %} checked{% endif %}><span>Autre</span></label>
               </div>
+              {% if deja > 0 %}<p class="muted petit deja-facture">Déjà facturé&nbsp;: {{ deja_pourcent }}&nbsp;%. Il reste <b>{{ reste_pourcent }}&nbsp;%</b>.</p>{% endif %}
               {{ f.erreur(erreurs, 'pourcent') }}
               <div class="champ montant-chf" data-si-chf{% if champs.pourcent != 'chf' %} hidden{% endif %}>
-                <label for="montant">Montant, TVA comprise (CHF)</label>
-                <input id="montant" name="montant" value="{{ champs.montant }}" inputmode="decimal" autocomplete="off" placeholder="1500"{{ f.invalide(erreurs, 'montant') }}>
+                <label for="montant">Votre part</label>
+                <div class="champ-u qte part-autre">
+                  <input id="montant" name="montant" value="{{ champs.montant }}" inputmode="decimal" autocomplete="off"{{ f.invalide(erreurs, 'montant') }}>
+                  <select name="montant_unite" aria-label="Unité de la part"><option value="pourcent"{% if champs.montant_unite != 'chf' %} selected{% endif %}>%</option><option value="chf"{% if champs.montant_unite == 'chf' %} selected{% endif %}>CHF</option></select>
+                </div>
                 {{ f.erreur(erreurs, 'montant') }}
               </div>
               {# Libellé libre (D11 A, 2026-11-21) : vide, celui des conditions ; trois puces le remplissent d'un toucher. #}
               <div class="champ">
                 <label for="libelle">Libellé sur la facture</label>
-                <input id="libelle" name="libelle" value="{{ champs.libelle }}" maxlength="200" autocomplete="off" placeholder="Celui des conditions, par exemple «&nbsp;Acompte 1, selon offre n°&nbsp;{{ offre_numero }}&nbsp;»"{{ f.invalide(erreurs, 'libelle') }}>
+                <input id="libelle" name="libelle" value="{{ champs.libelle }}" maxlength="200" autocomplete="off" placeholder="Par exemple&nbsp;: Acompte 1"{{ f.invalide(erreurs, 'libelle') }}>
                 <div class="puces">
                   {# Les mots de l'activité du compte (Compte\Activite::dire) : « Au début de la prestation », « À mi-parcours ». #}
                   {% set a = activite() %}
@@ -92,32 +115,34 @@
             <div class="finale" data-si-finale{% if champs.genre != 'finale' %} hidden{% endif %}>
               <p class="muted petit">{% if choix_client is not empty %}Les lignes de l'offre et ce que le client a retenu{% else %}Toutes les lignes de l'offre{% endif %}{% if deja > 0 %}, moins les acomptes déjà facturés ({{ deja|chf }}){% endif %}.</p>
               <button class="btn" type="submit" name="suite" value="corriger">Corriger des lignes d'abord</button>
-              <p class="muted petit">Quantités réelles, {{ mots().travaux }} en plus&nbsp;: la facture prendra son numéro à la création.</p>
             </div>
           {% endif %}
 
-          <details class="entete-facture"{% if erreurs.numero is defined or erreurs.date is defined or erreurs.echeance is defined %} open{% endif %}>
-            <summary><span>N°&nbsp;{{ champs.numero }} · {{ champs.date|jour }} · échéance {{ champs.echeance|jour }}</span><span class="lien">Modifier</span></summary>
-            <div class="champ">
-              <label for="numero">Numéro</label>
-              <input id="numero" name="numero" value="{{ champs.numero }}" maxlength="20" required autocomplete="off" spellcheck="false"{{ f.invalide(erreurs, 'numero') }}>
-              <span class="muted petit">Le suivant de votre dernière facture&nbsp;; vous pouvez le changer.</span>
-              {{ f.erreur(erreurs, 'numero') }}
-            </div>
+          </section>
+          <section class="carte etape-f"><h2><span class="n">2</span>Quand doit-il payer&nbsp;?</h2>
+          {# D-0196 : l'échéance d'abord, sans « Modifier » (elle répond à « Quand doit-il payer ? ») ; numéro et date repliés. #}
+          <div class="champ echeance-f">
+            <label for="echeance">Échéance</label>
+            <input id="echeance" name="echeance" type="date" value="{{ champs.echeance }}" data-acompte="{{ echeances.acompte }}" data-finale="{{ echeances.finale }}" required{{ f.invalide(erreurs, 'echeance') }}>
+            {{ f.erreur(erreurs, 'echeance') }}
+          </div>
+          <details class="entete-facture"{% if erreurs.numero is defined or erreurs.date is defined %} open{% endif %}>
+            <summary><span>N°&nbsp;{{ champs.numero }} · {{ champs.date|jour }}</span><span class="lien">Modifier</span></summary>
             <div class="duo">
+              <div class="champ">
+                <label for="numero">Numéro</label>
+                <input id="numero" name="numero" value="{{ champs.numero }}" maxlength="20" required autocomplete="off" spellcheck="false"{{ f.invalide(erreurs, 'numero') }}>
+                {{ f.erreur(erreurs, 'numero') }}
+              </div>
               <div class="champ">
                 <label for="date">Date</label>
                 <input id="date" name="date" type="date" value="{{ champs.date }}" required{{ f.invalide(erreurs, 'date') }}>
                 {{ f.erreur(erreurs, 'date') }}
               </div>
-              <div class="champ">
-                <label for="echeance">Échéance</label>
-                <input id="echeance" name="echeance" type="date" value="{{ champs.echeance }}" data-acompte="{{ echeances.acompte }}" data-finale="{{ echeances.finale }}" required{{ f.invalide(erreurs, 'echeance') }}>
-                {{ f.erreur(erreurs, 'echeance') }}
-              </div>
             </div>
           </details>
           <p class="muted petit pour-client">Pour <b>{{ offre.client_nom }}</b>{% if offre.client_adresse %}, {{ offre.client_adresse|replace({"\n": ', '}) }}{% endif %}</p>
+          </section>
         </div>
 
         <div class="facturer-apercu">
@@ -126,21 +151,22 @@
           <div class="facture-mini" role="button" tabindex="0" data-apercu-ouvrir aria-label="Voir la facture en grand">
             <div data-apercu-mini>{% if apercu %}{% include '_apercu_facture.html.twig' with apercu only %}{% endif %}</div>
           </div>
-          <p class="muted petit legende">Aperçu&nbsp;: rien n'est encore créé.<span class="mobile-seul"> Touchez la facture pour la voir en grand.</span><span class="pc-seul"> Cliquez sur la facture pour la voir en grand.</span></p>
+          <p class="muted petit legende">Aperçu&nbsp;: rien n'est encore créé.</p>
         </div>
       </div>
     </form>
   {% endif %}
   {% if factures is not empty %}
-    <h2 class="sub">Déjà facturé sur cette offre</h2>
+    <h2 class="sub">Factures de cette offre</h2>
     <ul class="liste-factures">
       {% for x in factures %}<li><a href="/factures/{{ x.id }}" data-sortir{% if x.statut == 'annulee' %} class="annulee"{% endif %}>Facture {{ x.numero ?? '(brouillon)' }}</a> <span class="muted">{{ x.genre == 'acompte' ? 'acompte ' ~ x.acompte_rang : 'finale' }}{% if x.statut == 'brouillon' %}, brouillon{% elseif x.statut == 'annulee' %}, annulée{% endif %}</span></li>{% endfor %}
     </ul>
   {% endif %}
+  </div>
 {% endblock %}
 
 {% block actions %}
-  <div class="actionbar avec-phrase">
+  <div class="actionbar avec-phrase mobile-seul">
     {% if offre.client_id is not null and choix is not empty %}
       <button class="btn primary grand" type="submit" form="facturer" name="suite" value="creer" data-bouton-creer data-attente="Création…">Créer la facture{% if apercu %} · {{ apercu.montants.a_payer|chf }}{% endif %}</button>
       <p class="phrase">Elle devient définitive et numérotée&nbsp;; son PDF s'ouvre, prêt à envoyer.</p>

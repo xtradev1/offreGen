@@ -11,7 +11,7 @@
   <p>Pour la corriger, remettez-la en attente. Une fois corrigée, renvoyez-la à votre client.</p>
   <form method="post" action="/offres/{{ offre.id }}/reponse">
     <input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="attente"><input type="hidden" name="suite" value="modifier">
-    <button class="btn primary large" type="submit">Remettre en attente et modifier</button>
+    <button class="btn primary large" type="submit">Annuler la réponse et modifier</button>
   </form>
   <button class="lien" type="button" data-fermer>Laisser l'offre telle quelle</button>
 {% endblock %}

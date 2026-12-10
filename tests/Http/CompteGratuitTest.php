@@ -747,7 +747,8 @@ final class CompteGratuitTest extends TestCase
         $offres = (string) $nina->get('/')->getContent();
         // Ouvert, il se lit comme le compte gratuit d'un client (Xavier, 2026-12-07) : plus le mot « démo ».
         self::assertStringContainsString('<b>Compte gratuit</b> · entraînement', $offres);
-        self::assertStringContainsString("(compte gratuit d'entraînement)", str_replace('&#039;', "'", $offres));
+        // Assemblage avec la refonte (10.12) : l'accueil de la refonte n'a plus la ligne « entreprise (compte …) » (prototype,
+        // D-0160) ; le ruban ci-dessus dit seul « Compte gratuit · entraînement ».
         self::assertStringNotContainsString('<b>Démo</b>', $offres);
         self::assertStringContainsString('Revenir à mon espace', $offres);
         self::assertStringNotContainsString('ruban-gratuit', $offres);

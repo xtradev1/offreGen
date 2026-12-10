@@ -14,7 +14,9 @@
 
 {% block contenu %}
   {% import _self as f %}
-  {% if ajoutee %}<p class="ajoutee" role="status">«&nbsp;{{ ajoutee }}&nbsp;» ajoutée</p>{% endif %}
+  {% if ajoutee %}<p class="ajoutee" role="status"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>«&nbsp;{{ ajoutee }}&nbsp;» ajoutée{% if ajoutee_en %} {{ ajoutee_en }}{% endif %}</span></p>{% endif %}
+  {# Variante sans ligne remplacée choisie (campagne du 10.12, D-0236) : les ajouts attendent le choix. #}
+  {% set attend_base = nature == 'variante' and base and not base_choisie %}
   {# Offre rangée par pièce (sous-chantier 28, P4) : la pièce de la ligne. Des liens et un petit formulaire : sans
      JavaScript ; la pièce choisie part avec chaque ajout, en champ caché. #}
   {% if pieces is not empty %}
@@ -40,7 +42,7 @@
   {% if cible.base starts with '/offres' %}
     {% set suite_piece = pieces is not empty ? '&piece=' ~ piece_choisie|url_encode : '' %}
     <nav class="pieces-ajout nature-ajout" aria-label="Où va la ligne">
-      <span class="lbl">Elle va</span>
+      <span class="lbl">Cette ligne est</span>
       <div class="puces-liens">
         {% for v, lib in {'ligne': 'Dans le total', 'option': 'Option', 'variante': 'Variante'} %}
           <a class="puce-lien" href="{{ cible.base }}/ajouter?nature={{ v }}{{ suite_piece }}"{% if v == nature %} aria-current="true"{% endif %}>{{ lib }}</a>
@@ -50,13 +52,15 @@
         <form class="piece-autre remplace-choix" method="get" action="{{ cible.base }}/ajouter">
           <input type="hidden" name="nature" value="variante">{% if pieces is not empty %}<input type="hidden" name="piece" value="{{ piece_choisie }}">{% endif %}
           <label class="lbl" for="remplace-ajout">Elle remplace</label>
-          <select id="remplace-ajout" name="remplace" data-envoi-auto>
-            {% for b in bases %}<option value="{{ b.id }}"{% if b.id == base.id %} selected{% endif %}>{% if b.piece %}{{ b.piece }}, {% endif %}{{ b.designation }}</option>{% endfor %}
+          <select id="remplace-ajout" name="remplace" data-envoi-auto{% if attend_base %} class="a-choisir"{% endif %}>
+            {% if attend_base %}<option value="" selected disabled>Choisir la ligne à remplacer</option>{% endif %}
+            {% for b in bases %}<option value="{{ b.id }}"{% if b.id == base.id and not attend_base %} selected{% endif %}>{% if b.piece %}{{ b.piece }}, {% endif %}{{ b.designation }}</option>{% endfor %}
           </select>
           <button class="btn" type="submit" data-sans-js>Choisir</button>
         </form>
         {# V2 A (2026-11-24) : la quantité de la ligne remplacée, et son unité, changeables avant de toucher un produit ;
            app.js la recopie dans chaque ajout, sans JavaScript « OK » recharge la page avec elle. #}
+        {% if not attend_base %}
         <form class="piece-autre quantite-choix" method="get" action="{{ cible.base }}/ajouter">
           <input type="hidden" name="nature" value="variante"><input type="hidden" name="remplace" value="{{ base.id }}">{% if pieces is not empty %}<input type="hidden" name="piece" value="{{ piece_choisie }}">{% endif %}{% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
           <label class="lbl" for="quantite-reprise">Quantité</label>
@@ -65,6 +69,7 @@
           <button class="btn" type="submit" data-sans-js>OK</button>
           <small id="quantite-reprise-aide" class="muted petit">reprise de la ligne remplacée, à changer si besoin</small>
         </form>
+        {% endif %}
       {% endif %}
     </nav>
   {% endif %}
@@ -85,8 +90,8 @@
           {% if base %}<input type="hidden" name="reprise" value="{{ reprise }}" data-quantite-reprise>{% endif %}
           {# data-prix, data-unite : la ligne provisoire d'un ajout sans réseau (chantier sans rechargement, lot 4). En variante,
              un produit d'une autre unité prend celle de la ligne remplacée et passe dans « Relire » (V1 A) : il le dit. #}
-          <button class="pick" type="submit" name="produit" value="{{ p.id }}" data-prix="{{ p.prix_centimes }}" data-unite="{{ p.unite }}"><b class="pn">{{ p.designation }}</b>
-            <span>{% if p.prix_centimes == 0 %}prix&nbsp;?{% else %}{{ p.prix_centimes|montant }}{% endif %} /&nbsp;{{ p.unite }}{% if base and p.unite != base.unite %}<small class="a-relire"><span data-quantite-texte>{{ reprise }}</span>&nbsp;{{ base.unite }}, à relire</small>{% endif %}</span></button>
+          <button class="pick" type="submit" name="produit" value="{{ p.id }}" data-prix="{{ p.prix_centimes }}" data-unite="{{ p.unite }}"{{ attend_base ? ' disabled' }}><b class="pn">{{ p.designation }}</b>
+            <span>{% if p.prix_centimes == 0 %}prix&nbsp;?{% else %}{{ p.prix_centimes|montant }}{% endif %} /&nbsp;{{ p.unite }}{% if base and not attend_base and p.unite != base.unite %}<small class="a-relire"><span data-quantite-texte>{{ reprise }}</span>&nbsp;{{ base.unite }}, à relire</small>{% endif %}</span></button>
         </form>
       {% endfor %}
       {# Rien ne correspond : le texte tapé devient une ligne libre (quantité 1, forfait, prix à compléter). #}
@@ -98,17 +103,21 @@
         {% if base %}<input type="hidden" name="reprise" value="{{ reprise }}" data-quantite-reprise>{% else %}<input type="hidden" name="quantite" value="1">{% endif %}
         <input type="hidden" name="unite" value="{{ base ? base.unite : 'forfait' }}">
         <input type="hidden" name="prix" value="">
-        <button class="pick" type="submit"><b class="pn">Ajouter «&nbsp;<span id="rapide-texte">{{ q }}</span>&nbsp;»</b><span>ligne libre</span></button>
+        <button class="pick" type="submit"{{ attend_base ? ' disabled' }}><b class="pn">Ajouter «&nbsp;<span id="rapide-texte">{{ q }}</span>&nbsp;»</b><span>ligne libre</span></button>
       </form>
     </div>
   {% else %}
     {{ elle_va }}
-    <p class="alerte bad" role="alert">La ligne n'est pas ajoutée&nbsp;: corrigez les champs signalés.</p>
+    {% if erreurs.rabais is defined and cible.base starts with '/offres/' %}
+      <div class="alerte bad rabais-propose" role="alert">Un prix ne peut pas être négatif.<a class="btn" href="{{ cible.base }}/rabais?valeur={{ erreurs.rabais|url_encode }}&amp;libelle={{ champs.designation|url_encode }}" data-en-feuille>Ajouter un rabais de {{ erreurs.rabais_chf }}</a></div>
+    {% else %}
+      <p class="alerte bad" role="alert">La ligne n'est pas ajoutée&nbsp;: corrigez les champs signalés.</p>
+    {% endif %}
   {% endif %}
 
-  <details class="libre-detail"{% if erreurs is not empty %} open{% endif %}>
+  {# data-libre : le texte tapé dans la recherche est repris dans « Désignation » à l'ouverture (app.js, campagne du 10.12). #}
+  <details class="libre-detail" data-libre{% if erreurs is not empty %} open{% endif %}>
     <summary>Ligne libre avec unité et prix</summary>
-    <p class="muted petit">Pour une offre de fournisseur ou un travail ponctuel. Elle reste dans {{ cible.ce }}&nbsp;; le catalogue ne change que si vous cochez la case.</p>
     <form id="ajout-libre" method="post" action="{{ cible.base }}/lignes">
       <input type="hidden" name="_csrf" value="{{ csrf() }}">{% if base %}<input type="hidden" name="reprise" value="{{ reprise }}" data-quantite-reprise>{% endif %}
       <input type="hidden" name="reste" value="1">{% if pieces is not empty %}<input type="hidden" name="piece" value="{{ piece_choisie }}">{% endif %}{% if nature != 'ligne' %}<input type="hidden" name="nature" value="{{ nature }}">{% if base %}<input type="hidden" name="remplace" value="{{ base.id }}">{% endif %}{% endif %}
@@ -134,11 +143,11 @@
       <div class="champ">
         <label for="libre-prix">Prix unitaire (CHF)</label>
         <input id="libre-prix" name="prix" value="{{ champs.prix }}" inputmode="decimal" autocomplete="off" placeholder="Prix&nbsp;?"{{ f.invalide(erreurs, 'prix') }}>
-        {{ f.erreur(erreurs, 'prix') }}
+        {% if erreurs.rabais is not defined %}{{ f.erreur(erreurs, 'prix') }}{% endif %}
       </div>
       <div class="card">
         <label class="check"><input type="checkbox" name="garder" value="1"{% if erreurs.categorie is defined %} checked{% endif %}>
-          <span>Garder aussi dans le catalogue<small>L'IA la reconnaîtra dans les prochaines dictées.</small></span></label>
+          <span>Garder aussi dans mes prix</span></label>
         <div class="champ">
           <label for="libre-categorie">Catégorie</label>
           <select id="libre-categorie" name="categorie">
@@ -151,7 +160,7 @@
           {{ f.erreur(erreurs, 'categorie') }}
         </div>
       </div>
-      <button class="btn" type="submit">Ajouter la ligne</button>
+      <button class="btn" type="submit"{{ attend_base ? ' disabled' }}>Ajouter la ligne</button>
     </form>
   </details>
 {% endblock %}

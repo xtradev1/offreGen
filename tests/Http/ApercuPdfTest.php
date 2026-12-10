@@ -33,7 +33,8 @@ final class ApercuPdfTest extends TestCase
         // Client confirmé : « Générer l'offre » mène droit au PDF (sinon, d'abord « Pour qui est cette offre ? », E6).
         BaseDeTest::pdo()->exec("UPDATE offre SET client_id = {$this->jeu->client['a']} WHERE id = {$this->jeu->offre['a']}");
         $offre = (string) $this->a->get($this->offre)->getContent();
-        self::assertMatchesRegularExpression("#<a class=\"btn primary grand\" href=\"{$this->offre}/apercu\"><span class=\"libelle-total\"><span>Générer l'offre</span>#", $offre);
+        // Refonte 2026-12 (D-0160) : « Générer l'offre » devient « Envoyer au client » (formulaire d'envoi, l'aperçu en data-apercu).
+        self::assertMatchesRegularExpression("#<form method=\"post\" action=\"{$this->offre}/envoyee\" data-partager-envoi [^>]*data-apercu=\"{$this->offre}/apercu\">.*?Envoyer au client</button>#s", $offre);
 
         $r = $this->a->get($this->offre . '/apercu');
         self::assertSame(200, $r->getStatusCode());

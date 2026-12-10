@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% set onglet = 'factures' %}
+
+{# Plusieurs offres à facturer : « Nouvelle facture » demande laquelle (campagne du 10.12, D-0238 ; avant, la première
+   s'ouvrait d'office). Variables : offres (acceptées, sans facture finale), totaux. #}
+{% block titre %}Quelle offre facturer ? · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/factures">Factures</a>{% endblock %}
+{% block entete %}Quelle offre facturer ?{% endblock %}
+
+{% block contenu %}
+  <div class="res sobre choisir-offre">
+    {% for o in offres %}<a class="pick" href="/offres/{{ o.id }}/facturer" data-en-feuille><b class="pn">{{ o.titre }}<small>{{ o.client_nom ?: 'Client à choisir' }}</small></b><span>{{ totaux[o.id]|chf }}</span></a>{% endfor %}
+  </div>
+{% endblock %}

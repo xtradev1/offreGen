@@ -69,6 +69,8 @@ final class OffreControleur
                 'totaux' => $totaux, 'textes' => AccueilControleur::textes($offres)],
             // La ligne de recherche au bas du tableau, sur PC (maquette 25, E7).
             'catalogue' => LigneControleur::catalogue($this->c, $portee),
+            // Le choix de l'unité sur la ligne (refonte 2026-12).
+            'unites' => \OffreGen\Offre\Saisie::UNITES,
             'fin_gratuite' => $vue ? $this->finGratuite($portee->artisanId) : null,
             'rappel_achat' => $vue ? $this->rappelAchat($portee, $offre['enregistrement_id'], $offre['cree_le']) : null,
             // La carte « Votre entreprise n'est pas sur vos offres » (lot 15, R23) ; rien au rendez-vous, dans une démo.
@@ -249,12 +251,15 @@ final class OffreControleur
         $this->c->versions($portee)->noterEnvoi($offre['id'], $maintenant);
         // « Pas envoyée » dans le message (W4) : l'envoi noté à tort se retire, l'offre retrouve son état d'avant. Une offre
         // acceptée qu'on renvoie le reste (DepotSuiviOffres::noterEnvoi) : aucun rappel à annoncer.
+        // Sur PC le PDF est seulement téléchargé (D-0202) : le message le dit, l'envoi reste à faire (D-0241).
+        $telecharge = $requete->request->getString('telecharge') === '1';
         $texte = match (true) {
             $offre['acceptee_le'] !== null => 'Renvoi noté, l\'offre reste acceptée.',
             $offre['envoyee_le'] !== null => 'Renvoi noté. Sans réponse, Dicta vous la rappelle dans ' . SuiviOffre::RELANCE_JOURS . ' jours.',
+            $telecharge => "PDF téléchargé\u{00A0}: à vous de l'envoyer. Offre notée envoyée, rappel dans " . SuiviOffre::RELANCE_JOURS . ' jours.',
             default => 'Envoi noté. Sans réponse, Dicta vous la rappelle dans ' . SuiviOffre::RELANCE_JOURS . ' jours.',
         };
-        Flash::dire($requete, 'annuler', ['action' => '/offres/' . $offre['id'] . '/annuler/envoi', 'bouton' => 'Pas envoyée', 'texte' => $texte]);
+        Flash::dire($requete, 'annuler', ['action' => '/offres/' . $offre['id'] . '/annuler/envoi', 'bouton' => "Annuler l'envoi", 'texte' => $texte]);
         // « Renvoyer l'offre » du panneau « Suivi » : on y reste.
         return new RedirectResponse('/offres/' . $offre['id'] . ($requete->request->getString('retour') === 'suivi' ? '/suivi' : ''), 303);
     }

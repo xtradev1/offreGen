@@ -80,7 +80,7 @@ final class VerrouOffreTest extends TestCase
         foreach ($this->routesDeLOffre('GET') as $r) {
             $reponse = $this->a->get($this->chemin($r->chemin));
             self::assertSame(200, $reponse->getStatusCode(), $r->nom);
-            self::assertStringContainsString('Remettre en attente et modifier', (string) $reponse->getContent(), $r->nom);
+            self::assertStringContainsString('Annuler la réponse et modifier', (string) $reponse->getContent(), $r->nom);
         }
     }
 
@@ -88,8 +88,15 @@ final class VerrouOffreTest extends TestCase
     {
         $page = html_entity_decode((string) $this->a->get('/offres/' . $this->id)->getContent(), ENT_QUOTES);
         self::assertStringContainsString('Acceptée le 05.11.2026, verrouillée', $page);
-        self::assertStringContainsString('class="rows une figees"', $page);
+        // Refonte 2026-12 (D-0160) : plus de conteneur « rows une figees » ; chaque ligne porte ses valeurs figées en texte.
+        self::assertStringContainsString('<span class="champ-u qte fige">', $page);
+        self::assertStringContainsString('<span class="champ-u p fige">', $page);
         self::assertStringNotContainsString('name="quantite"', $page);
+        self::assertStringNotContainsString('name="prix"', $page);
+        self::assertStringNotContainsString('name="unite"', $page);
+        // Les textes au-dessus et en dessous restent en lecture seule.
+        self::assertMatchesRegularExpression('#<textarea[^>]* id="texte-avant"[^>]* readonly>#', $page);
+        self::assertMatchesRegularExpression('#<textarea[^>]* id="texte-apres"[^>]* readonly>#', $page);
     }
 
     public function testRemettreEnAttenteDeverrouille(): void

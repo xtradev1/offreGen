@@ -14,7 +14,7 @@ final class SaisieClientTest extends TestCase
     public function testUneFicheJusteEstNettoyee(): void
     {
         self::assertEquals(
-            ['nom' => 'Mme Rossi', 'adresse' => new Adresse('Rue du Stand', '3', '2800', 'Delémont'), 'telephone' => '079 555 44 10', 'courriel' => 'rossi@exemple.ch'],
+            ['nom' => 'Mme Rossi', 'adresse' => new Adresse('Rue du Stand', '3', '2800', 'Delémont'), 'telephone' => '+41 79 555 44 10', 'courriel' => 'rossi@exemple.ch'], // D-0211 : un seul format
             SaisieClient::lire(['nom' => '  Mme   Rossi ', 'adresse_rue' => ' Rue du  Stand', 'adresse_numero' => '3', 'adresse_npa' => '2800',
                                 'adresse_localite' => 'delemont', 'adresse_pays' => 'CH', 'telephone' => ' 079 555 44 10', 'courriel' => ' rossi@exemple.ch ']),
         );

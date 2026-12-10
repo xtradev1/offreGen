@@ -177,7 +177,7 @@ final class SuiviOffreControleur
      */
     public function refus(Request $requete, array $parametres): Response
     {
-        return new Response($this->c->twig()->render('suivi/refus.html.twig', ['offre' => $this->offreEnvoyee($requete, $parametres), 'motifs' => SuiviOffre::MOTIFS]));
+        return new Response($this->c->twig()->render('suivi/refus.html.twig', ['offre' => $this->offreEnvoyee($requete, $parametres), 'motifs' => array_intersect_key(SuiviOffre::MOTIFS, array_flip(SuiviOffre::MOTIFS_PROPOSES))]));
     }
 
     /**
@@ -251,7 +251,8 @@ final class SuiviOffreControleur
         $reponse = $requete->request->getString('reponse');
         $fait = match ($reponse) {
             'acceptee' => VersionsOffre::accepter($this->c, $this->portee($requete), $offre, $quand),
-            'refusee' => $suivi->refuser($offre['id'], $requete->request->getString('motif') ?: null, $quand),
+            // Un motif inconnu ne s'enregistre pas (la colonne garde 20 caractères) : le refus est noté sans motif.
+            'refusee' => $suivi->refuser($offre['id'], array_key_exists($requete->request->getString('motif'), SuiviOffre::MOTIFS) ? $requete->request->getString('motif') : null, $quand),
             'classee' => $suivi->classer($offre['id'], $quand),
             'attente' => $suivi->remettreEnAttente($offre['id'], $quand),
             default => throw new Conflit('Réponse inconnue.'),
@@ -263,7 +264,16 @@ final class SuiviOffreControleur
         if (isset($textes[$reponse])) {
             Flash::dire($requete, 'annuler', ['action' => '/offres/' . $offre['id'] . '/annuler/' . $reponse, 'texte' => $textes[$reponse]]);
         } else {
-            Flash::dire($requete, 'info', $offre['acceptee_le'] !== null ? "Offre remise en attente\u{00A0}: vous pouvez la modifier." : 'Offre remise en attente.');
+            // Envoyée il y a plus d'une semaine, elle revient dans « À relancer » : le message le dit, « remise en attente »
+            // seul contredisait le classement (campagne Haiku, 09.12).
+            $relue = $this->offre($requete, $parametres);
+            $cle = (self::etats($this->c, $this->portee($requete), [$relue], [])[$relue['id']] ?? null)?->cle;
+            Flash::dire($requete, 'info', match (true) {
+                // D-0190 : « Annuler la réponse » (anciennement « Remettre en attente »).
+                $offre['acceptee_le'] !== null => "Réponse annulée\u{00A0}: vous pouvez modifier l'offre.",
+                $cle === 'a_relancer' => "Réponse annulée. Envoyée il y a plus d'une semaine, l'offre est à relancer.",
+                default => "Réponse annulée\u{00A0}: l'offre attend la réponse du client.",
+            });
         }
         return $offre['acceptee_le'] !== null && $reponse === 'attente' && $requete->request->getString('suite') === 'modifier'
             ? new RedirectResponse('/offres/' . $offre['id'], 303)

@@ -14,7 +14,7 @@
 .ic-etat { margin: 0; font-weight: 600; }
 
 /* Zone de dépôt : un gros bouton au téléphone, une zone à pointillés sur PC. */
-.ic-depot { position: relative; display: grid; gap: 4px; place-items: center; align-content: center; text-align: center; min-height: 132px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--bord); cursor: pointer; }
+.ic-depot { position: relative; display: grid; gap: 4px; place-items: center; align-content: center; text-align: center; min-height: 190px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--bord); cursor: pointer; }
 .ic-depot input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .ic-depot b { font-family: var(--titre); font-size: 18px; font-weight: 600; }
 .ic-depot > span { font-size: 14px; color: var(--muted); }

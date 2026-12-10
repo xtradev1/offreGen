@@ -167,7 +167,7 @@ final class VersionsSortieTest extends TestCase
 
     public function testUneOffreSortieGardeSaTvaEtSonArrondi(): void
     {
-        $total = static fn (string $page): string => preg_match('#id="total-fixe"[^>]*><span>[^<]*</span><b>([^<]+)</b>#', $page, $m) === 1 ? $m[1] : '';
+        $total = static fn (string $page): string => preg_match('#id="total-fixe"[^>]*><small>[^<]*</small><b class="num" data-total-bouton>([^<]+)</b>#', $page, $m) === 1 ? $m[1] : '';
         $avant = $total((string) $this->a->get($this->offre)->getContent());
         self::assertNotSame('', $avant);
         $this->poster($this->offre . '/versions');

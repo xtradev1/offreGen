@@ -1,107 +1,174 @@
 {% extends 'base.html.twig' %}
 {% set feuille_propre = true %}
+{# Refonte 2026-12 (docs/plans/2026-12-08_refonte-pc, D-0160) : l'écran reprend le prototype à l'identique. La liste des
+   offres ne reste plus à côté (le prototype n'en a pas) ; le PDF se montre à droite sur grand écran. #}
+{% block corps_classe %}rf edition-m{% endblock %}
 
 {% block titre %}{{ offre.titre }} · {{ nom_application }}{% endblock %}
 {% block retour %}<a class="back" href="/">Offres</a>{% endblock %}
-{% block entete %}Offre {{ offre.numero }}{% endblock %}
-{% block ecran_donnees %} data-resume="etat-offre sauvegarde totaux options total-fixe renvoi actions-offre onglets-offre suivi-offre pc-{{ offre.id }}" data-fenetre="carte-client carte-representant carte-objet factures-offre onglets-offre suivi-offre avant-lignes carte-conditions lignes"{% endblock %}
+{% block entete %}{{ offre.titre }}{% endblock %}
+{% block ecran_donnees %} data-resume="etat-offre avis-offre sauvegarde totaux options total-fixe renvoi actions-offre actions-tete onglets-offre suivi-offre carte-conditions pc-{{ offre.id }}" data-fenetre="carte-client carte-representant titre-offre factures-offre onglets-offre suivi-offre avant-lignes carte-conditions lignes avis-offre liens-offre qui-offre"{% endblock %}
 {# « en-suivi » : l'onglet « Suivi » ouvert ; suivi-offres.js la pose et la retire au changement d'onglet. #}
 {% block ecran_classe %}{{ onglet == 'suivi' ? ' en-suivi' }}{% endblock %}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}"><script src="{{ fichier('/js/suivi-offres.js') }}" defer></script>{% if (carte_entreprise ?? false) or not r.tvaDefinie %}<link rel="stylesheet" href="{{ fichier('/css/mise-en-route.css') }}">{% endif %}{% endblock %}
 
-{% block colonne %}{% include '_liste_offres_pc.html.twig' with {liste: liste_pc, courante: offre.id} %}{% endblock %}
-
 {% macro texte(offre, ou, libelle, indice) %}
-  <form class="texte-offre" method="post" action="/offres/{{ offre.id }}/textes" data-texte-offre>
+  <form class="texte-offre champ" method="post" action="/offres/{{ offre.id }}/textes" data-texte-offre>
     <input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="ou" value="{{ ou }}">
     <label for="texte-{{ ou }}">{{ libelle }}</label>
-    <textarea id="texte-{{ ou }}" name="texte" rows="2" maxlength="1000" placeholder="{{ indice }}"{% if offre.acceptee_le %} readonly{% endif %}>{{ offre['texte_' ~ ou] }}</textarea>
+    <textarea class="message court" id="texte-{{ ou }}" name="texte" rows="2" maxlength="1000" placeholder="{{ indice }}"{% if offre.acceptee_le %} readonly{% endif %}>{{ offre['texte_' ~ ou] }}</textarea>
     <button class="lien" type="submit" data-sans-js>Enregistrer le texte</button>
   </form>
 {% endmacro %}
 
+{# L'action principale de l'offre, en tête sur PC et dans la barre du bas au téléphone (prototype, ecranOffre). #}
+{% macro cachees(ch, sauf) %}{% for k, v in ch %}{% if k not in sauf %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}{% endmacro %}
+
+{# barre : la barre du bas du téléphone. D-0229 (1) : « Elle est acceptée » n'y est plus (touchée par erreur à la place
+   de l'onglet « Clients », testeurs du 10.12) ; elle reste dans l'onglet « Suivi » et, sur PC, en tête. #}
+{% macro principale(offre, etat, a_relire, manque, envoi_bloque, classe, finale = null, barre = false) %}
+  {%- set icone_envoi = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-6.5 18-3.5-8-8-3.5Z"/><path d="M21 3 11 13"/></svg>' -%}
+  {%- if offre.acceptee_le and finale -%}
+    {# Facturée en entier : la facture finale, plus « Facturer » (campagne Haiku, 09.12). #}
+    <a class="btn garder {{ classe }}" href="/factures/{{ finale.id }}{{ finale.statut != 'brouillon' ? '/apercu' }}">Facture {{ finale.numero ?? 'en brouillon' }}</a>
+  {%- elseif offre.acceptee_le -%}
+    <a class="btn primary garder {{ classe }}" href="/offres/{{ offre.id }}/facturer" data-en-feuille><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Facturer</a>
+  {%- elseif offre.envoyee_le and etat.cle != 'a_renvoyer' -%}
+    {# D-0078 : « Acceptée » se note d'un geste, sans fenêtre ; elle passait par « Accepter et facturer » et faisait
+       craindre une facture (campagne Haiku, 09.12). Facturer vient ensuite, à la place de ce bouton. #}{% if not barre %}<form class="f-geste" method="post" action="/offres/{{ offre.id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="acceptee"><button class="btn {{ classe }}" type="submit">Elle est acceptée</button></form>{% endif %}<a class="btn primary garder {{ classe }}" href="/offres/{{ offre.id }}/relancer" data-en-feuille>{{ icone_envoi|raw }}Relancer</a>
+  {%- elseif offre.client_id is null -%}
+    {# D-0202 : le client choisi, on reste sur l'offre ; « Envoyer au client » l'envoie alors d'un geste. #}
+    <a class="btn primary garder {{ classe }}" href="/offres/{{ offre.id }}/client" data-en-feuille>{{ icone_envoi|raw }}Envoyer au client</a>
+  {%- elseif envoi_bloque -%}
+    <a class="btn primary garder {{ classe }}" href="/offres/{{ offre.id }}/apercu">{{ icone_envoi|raw }}Envoyer au client</a>
+  {%- else -%}
+    {# D-0202 : l'envoi part tout de suite (PDF téléchargé sur PC, partage au téléphone) ; un prix qui manque se dit dans
+       une petite fenêtre de confirmation, sans détour par l'aperçu. #}
+    <form method="post" action="/offres/{{ offre.id }}/envoyee" data-partager-envoi{% if manque > 0 %} data-confirmer="{{ manque }} prix manque{{ manque > 1 ? 'nt' }} dans cette offre" data-confirmer-oui="Envoyer quand même" data-confirmer-non="{{ manque > 1 ? 'Compléter les prix' : 'Compléter le prix' }}"{% endif %} data-pdf="/offres/{{ offre.id }}/pdf" data-fichier="Offre-{{ offre.numero }}.pdf" data-titre="Offre n° {{ offre.numero }} · {{ offre.titre }}" data-apercu="/offres/{{ offre.id }}/apercu"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn primary garder {{ classe }}" type="submit">{{ icone_envoi|raw }}Envoyer au client</button></form>
+  {%- endif -%}
+{% endmacro %}
+
 {% block contenu %}
+  {% import _self as o %}
+  {# Toutes les lignes, options et variantes comprises (vueDocument : manque et doute). #}{% set a_relire = manque + doute %}
+  {% set cls = {a_relire: 'relance', prete: 'prete', a_envoyer: 'prete', a_renvoyer: 'relance', envoyee: 'attente', relancee: 'attente', a_relancer: 'relance', acceptee: 'acceptee', refusee: 'refusee', classee: 'refusee'} %}
+  <div class="page avec-barre">
+  <header class="page-head">
+    <div class="t">
+      <a class="fil" href="/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Offres</a>
+      {# D-0195 : le titre se touche pour changer l'objet et le chantier ; le crayon le dit (les testeurs ne le trouvaient pas). #}<h1 id="titre-offre"><a class="titre-lien" href="/offres/{{ offre.id }}/modifier" data-en-feuille aria-label="{{ offre.titre }}, changer l'objet et le chantier">{{ offre.titre }}<svg class="i crayon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></a></h1>
+      <p><span id="etat-offre" class="etat {{ a_relire > 0 ? 'relance' : (cls[etat.cle] ?? 'prete') }}">{% if manque > 0 %}À compléter&nbsp;: {{ manque }} prix manque{{ manque > 1 ? 'nt' }}{% elseif doute > 0 %}À vérifier&nbsp;: {{ doute }} ligne{{ doute > 1 ? 's' }}{% else %}{{ etat.pastilleCourte }}{% endif %}</span> {# « qui-offre » revient avec la fenêtre du client : l'en-tête gardait l'ancien client (testeurs du 10.12). #}<span class="qui" id="qui-offre">{{ offre.client_nom ?: 'Client à choisir' }} · N°&nbsp;{{ offre.numero }}</span> <small class="muted" id="sauvegarde" data-sauvegarde>{% if offre.modifiee_le %}Enregistrée le {{ offre.modifiee_le|date_locale }}{% else %}Créée le {{ offre.cree_le|date_locale }}{% endif %}</small></p>
+    </div>
+    <div class="actions pc-seul" id="actions-tete">{{ o.principale(offre, etat, a_relire, manque, envoi_bloque, '', (factures ?? [])|filter(f => f.genre == 'finale' and f.statut != 'annulee')|first ?: null) }}</div>
+  </header>
   {% include 'suivi/_onglets_offre.html.twig' %}
   <div id="panneau-offre" data-panneau="offre"{% if onglet == 'suivi' %} hidden{% endif %}>
-  {# Tant que le nom, l'adresse ou la TVA de l'entreprise manquent, en tête de chaque offre (lot 15, R23 ; C-1 et P-3 de
-     Xavier). « Ajouter mon entreprise » ouvre la mise en route, qui ramène ici. #}
-  {% if carte_entreprise ?? false %}<div class="card carte-entreprise"><p><b>Votre entreprise n'est pas sur vos offres.</b></p><a class="btn primary" href="/bienvenue/entreprise?retour={{ ('/offres/' ~ offre.id)|url_encode }}">Ajouter mon entreprise</a></div>{% endif %}
-  {# Le client ouvre « Client de l'offre » par-dessus l'offre ; l'objet ouvre son écran. #}
-  {# Client et objet en cartes de 60 px, touchées pour les changer (décision D3, 2026-11-15). Le client dicté reste
-     « à confirmer », en orange ; la loupe dit qu'on y cherche une fiche (maquette 25, E6). #}
-  <div class="ohead">
-    <a class="who carte-lien" id="carte-client" href="/offres/{{ offre.id }}/client" data-en-feuille aria-label="Client de l'offre : chercher ou changer"><span>{% if offre.client_nom %}<b>{{ offre.client_nom }}</b>{% if offre.client_adresse %}<small>{{ offre.client_adresse|replace({"\n": ', '}) }}</small>{% endif %}{% if offre.client_id is null %}<span class="etiquette nouveau">à confirmer</span>{% endif %}{% else %}<span class="manque-client">Choisir le client</span>{% endif %}</span>
-      <svg class="i loupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
-    {# Représenté par (D8 A, 2026-11-21) : une régie, une gérance, un architecte ; à qui vont l'offre et les factures.
-       Sans représentant, pas de carte : un lien « + Représentant » sous l'en-tête (analyse des parcours, 2026-11-26).
-       data-apres : la carte, arrivée en morceau après le choix, se pose sous le client. #}
-    {% if offre.representant_nom %}<a class="rep carte-lien" id="carte-representant" data-apres="carte-client" href="/offres/{{ offre.id }}/representant" data-en-feuille><span><small>Représenté par</small><b>{{ offre.representant_nom }}</b><small>{{ offre.offre_adressee == 'client' ? "L'offre va au client" : "L'offre lui est adressée" }}</small></span></a>{% endif %}
-    <a class="t carte-lien" id="carte-objet" href="/offres/{{ offre.id }}/modifier" data-en-feuille><span><b>{{ offre.titre }}</b><small>Objet de l'offre</small></span></a>
-    {% if factures is not empty %}<span class="factures-offre" id="factures-offre" data-apres="carte-objet">{% for f in factures %}<a class="etiquette facture{% if f.statut == 'annulee' %} annulee{% endif %}" href="/factures/{{ f.id }}{{ f.statut != 'brouillon' ? '/apercu' }}">{{ f.numero ? 'Facture ' ~ f.numero : 'Brouillon de facture' }}</a>{% endfor %}</span>{% endif %}
-    {# Toutes les lignes, options et variantes comprises (vueDocument : manque et doute). #}{% set a_relire = manque + doute %}
-    <span class="meta"><span id="etat-offre" class="status {{ a_relire > 0 or etat.cle == 'a_renvoyer' ? 'a-verifier' : (offre.envoyee_le ? 'pret' : 'relue') }}">{% if a_relire > 0 %}À relire{% elseif etat.cle == 'a_renvoyer' %}Modifications à envoyer{% elseif offre.envoyee_le %}Envoyée le {{ offre.envoyee_le|date_locale|slice(0, 10) }}{% else %}Prête{% endif %}</span><span class="muted" id="sauvegarde" data-sauvegarde>{% if offre.modifiee_le %}Enregistrée le {{ offre.modifiee_le|date_locale }}{% else %}Créée le {{ offre.cree_le|date_locale }}{% endif %}</span>
-      {# Sur PC, le document à côté des lignes, qui suit chaque correction (D13). Sans JavaScript, le bouton reste caché. #}
-      <button class="btn pc-seul doc-cote" type="button" data-doc-cote="/offres/{{ offre.id }}/document" aria-pressed="false" hidden>Document à côté</button></span>
-  </div>
-
-  {# Revue du 2026-11-18 (A13) : des postes dictés au-delà du plafond de l'offre n'y sont pas ; l'artisan le sait. #}
-  {% if offre.postes_coupes > 0 %}<p class="alerte warn" role="alert">La dictée comptait {{ offre.postes_coupes }} poste{{ offre.postes_coupes > 1 ? 's' }} de plus que les 300 d'une offre : ils n'y sont pas. Dictez la suite dans une seconde offre.</p>{% endif %}
-
-  {# Textes avant et après les lignes (D5 A) ; dans Lettre, le texte avant remplace la phrase de Ma marque (D6 A), le
-     texte après se place avant la formule de politesse (D16 A). #}
-  {% import _self as o %}{% set lettre = m.modele == 'lettre' %}
-  {# Les lignes plus haut (constat 3 de l'analyse des parcours, Xavier, 2026-11-26) : tant qu'ils sont vides, le
-     représentant et le texte avant les lignes tiennent sur une ligne de deux liens. Le texte se déplie sur place, sans
-     JavaScript ; rempli, il reprend son champ au-dessus des lignes. Le champ et les liens sont dans un seul morceau
-     (avant-lignes), que les fenêtres de l'offre remplacent entier : le texte tapé dans le bloc replié reste à l'écran. #}
-  {% set texte_avant = o.texte(offre, 'avant', "Texte avant les lignes", lettre ? r.lettre.texte('offre_debut', offre.client_nom, activite()) : 'Facultatif') %}
-  {% set sans_representant = not offre.representant_nom %}
-  {% set sans_texte_avant = (offre.texte_avant ?? '') == '' %}
-  <div id="avant-lignes">
-  {# Acceptée, l'offre est verrouillée (W5) : le bandeau le dit, toucher une ligne ouvre la fenêtre du verrou. #}
-  {% if offre.acceptee_le %}<a class="bandeau-verrou" href="/offres/{{ offre.id }}/verrou" data-en-feuille data-verrou><span>Acceptée le {{ offre.acceptee_le|date_locale|slice(0, 10) }}, verrouillée</span><b>Modifier</b></a>{% endif %}
-  {% if not sans_texte_avant %}{{ texte_avant }}{% endif %}
-  <div class="ajouts-offre" id="ajouts-offre"{% if not (sans_representant or sans_texte_avant) %} hidden{% endif %}>
-    {% if sans_representant %}<a class="lien" href="/offres/{{ offre.id }}/representant" data-en-feuille>+ Représentant</a>{% endif %}
-    {% if sans_texte_avant %}<details><summary>+ Texte avant les lignes</summary>{{ texte_avant }}</details>{% endif %}
-  </div>
-  </div>
-  {% include '_lignes.html.twig' with {base: '/offres/' ~ offre.id, modifiable: not offre.acceptee_le, ranger: true, vide:"Aucun poste dans cette offre. « Ajouter », en bas, en ajoute un."} %}
-  {% include '_ajout_pc.html.twig' with {base: '/offres/' ~ offre.id} %}
-
-  {# La TVA par taux dès que l'offre en a plusieurs (D11, 2026-11-15). #}
-  {% set avec_tva = totaux.par_taux|filter(g => g.taux > 0)|length > 0 %}
-  {# 9a (2026-11-19) : le total est dans la barre du bas ; ici, le détail. Les rabais sous le sous-total, avant la TVA
-     (D4 B, D15 A, 2026-11-21) : chacun se touche pour le modifier, « + Rabais » en ajoute un. #}
-  <div class="totals" id="totaux">
-    <div class="r"><span>Sous-total{% if avec_tva and totaux.rabais is empty %} HT{% endif %}</span><span>{{ totaux.sous_total|chf }}</span></div>
-    {% for r in totaux.rabais %}<a class="r" href="/offres/{{ offre.id }}/rabais/{{ loop.index }}" data-en-feuille><span>{{ r.libelle }}{% if r.pour_dix_mille %}<span class="etiquette">{{ r.pour_dix_mille|taux }}</span>{% endif %}</span><span>−&nbsp;{{ r.montant|chf }}</span></a>{% endfor %}
-    <a class="lien plus" href="/offres/{{ offre.id }}/rabais" data-en-feuille>+ Rabais</a>
-    {% if totaux.rabais is not empty %}<div class="r"><span>Total{% if avec_tva %} HT{% endif %}</span><span>{{ totaux.ht|chf }}</span></div>{% endif %}
-    {% if totaux.par_taux|length > 1 %}{% for g in totaux.par_taux|filter(g => g.taux > 0) %}<div class="r"><span>TVA {{ g.taux|taux }} sur {{ g.ht|chf }}</span><span>{{ g.tva|chf }}</span></div>{% endfor %}{% elseif avec_tva %}<div class="r"><span>TVA {{ totaux.par_taux[0].taux|taux }}</span><span>{{ totaux.tva|chf }}</span></div>{% endif %}
-    {# TVA pas encore choisie (lot 15, R24, O-2 de Xavier) : l'offre est sans TVA et le dit ; « + TVA » la règle pour l'entreprise. #}
-    {% if not r.tvaDefinie %}<div class="r"><span>Entreprise non définie, pas de TVA</span><a class="lien plus" href="/offres/{{ offre.id }}/tva" data-en-feuille>+ TVA</a></div>{% endif %}
-    {% if totaux.arrondi != 0 %}<div class="r"><span>Arrondi</span><span>{{ totaux.arrondi|chf }}</span></div>{% endif %}
-  </div>
-  {# Options (O1, E2 A) : sous le total, hors de lui tant que le client ne les retient pas ; puis le total s'il les prend
-     toutes (point 4). Le conteneur reste vide sans option : app.js le remplace après chaque case cochée. #}
-  <div class="options" id="options" data-options>{% if options is not empty %}
-    <div class="rows une">
-      <div class="cat"><h5>Options <span class="st">hors du total</span></h5><span class="ch">Qté</span><span class="ch">Prix</span><span class="ch">Total</span><span></span></div>
-      {% for o in options %}{% include '_rangee.html.twig' with {r: o, sorte: 'option', base: '/offres/' ~ offre.id, modifiable: not offre.acceptee_le, ranger: true} %}{% endfor %}
+  {% if carte_entreprise ?? false %}<div class="carte carte-entreprise"><p><b>Votre entreprise n'est pas sur vos offres.</b></p><a class="btn primary" href="/bienvenue/entreprise?retour={{ ('/offres/' ~ offre.id)|url_encode }}">Ajouter mon entreprise</a></div>{% endif %}
+  {% if offre.postes_coupes > 0 %}<p class="alerte warn" role="alert">La dictée comptait {{ offre.postes_coupes }} poste{{ offre.postes_coupes > 1 ? 's' }} de plus que les 300 d'une offre : ils n'y sont pas. Dictez la suite dans une seconde offre.</p>{% endif %}
+  <div class="edition">
+  <div class="col-g">
+    {# « avis-offre » : toujours là, vide ou non ; il revient avec la réponse du client (D-0201). #}
+    <div id="avis-offre">{% if offre.acceptee_le %}<a class="bandeau-verrou avis-envoyee" href="/offres/{{ offre.id }}/verrou" data-en-feuille data-verrou><span>Acceptée le {{ offre.acceptee_le|date_locale|slice(0, 10) }}, verrouillée</span> <b>Modifier</b></a>
+    {% elseif offre.envoyee_le %}{% set jour_envoi = offre.envoyee_le|date_locale|slice(0, 10) %}
+      {# Campagne du 10.12. D-0241 : modifiée depuis l'envoi, le bandeau le dit au lieu de parler au futur ; sinon « Notée
+         envoyée », avec le retour en arrière qui ne disparaît plus. D-0237 : au téléphone, la réponse du client se note
+         aussi ici (sur PC, « Elle est acceptée » est en tête). #}
+      {% if etat.cle == 'a_renvoyer' %}<p class="avis-envoyee">Modifiée depuis l'envoi du {{ jour_envoi }}&nbsp;: votre client a l'ancienne version.</p>
+      {% else %}<div class="avis-envoyee"><span>Notée envoyée le {{ jour_envoi }}&nbsp;: une modification crée une nouvelle version.</span>{% if etat.cle == 'envoyee' %}<form method="post" action="/offres/{{ offre.id }}/annuler/envoi"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lien" type="submit">Pas encore partie&nbsp;?</button></form>{% endif %}</div>{% endif %}
+      {% if etat.enAttente %}
+        <div class="reponse-offre mobile-seul"><div class="suivi-reponse">
+          <p>Votre client a répondu&nbsp;?</p>
+          <form method="post" action="/offres/{{ offre.id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="acceptee">
+            <button class="btn accepter" type="submit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Offre acceptée</span></button></form>
+          <a class="btn refuser" href="/offres/{{ offre.id }}/refus" data-en-feuille><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg><span>Offre refusée</span></a>
+        </div></div>
+      {% endif %}
+    {% endif %}</div>
+    {# Le client, en carte (prototype) ; « Changer de client » ouvre la fenêtre du client de l'offre. #}
+    <section class="carte client" id="carte-client">
+      {% if offre.client_nom %}<span class="avatar">{{ offre.client_nom|split(' ')|filter(m => m != '')|map(m => m|first)|join|slice(0, 2)|upper }}</span>{% endif %}
+      <div class="tx">{% if offre.client_nom %}<b>{{ offre.client_nom }}</b>{% if offre.client_adresse %}<small>{{ offre.client_adresse|replace({"\n": ', '}) }}</small>{% endif %}{% if offre.client_id is null %}<small class="a-confirmer">Client dicté, à confirmer</small>{% endif %}{% else %}<b>Pas encore de client</b>{% endif %}
+        <small id="carte-representant">{% if offre.representant_nom %}<a href="/offres/{{ offre.id }}/representant" data-en-feuille>Représenté par {{ offre.representant_nom }}</a>{% endif %}</small></div>
+      <a class="btn petit" href="/offres/{{ offre.id }}/client" data-en-feuille>{{ offre.client_nom ? 'Changer de client' : 'Choisir le client' }}</a>
+    </section>
+    {% if factures is not empty %}<p class="factures-offre" id="factures-offre">{% for f in factures %}<a class="etat {{ f.statut == 'annulee' ? 'refusee' : 'acceptee' }}" href="/factures/{{ f.id }}{{ f.statut != 'brouillon' ? '/apercu' }}">{{ f.numero ? 'Facture ' ~ f.numero : 'Brouillon de facture' }}</a> {% endfor %}</p>{% endif %}
+    {# Les lignes, groupées par pièce (prototype, edition) : en-tête de colonnes, pièce et sous-total, puis l'ajout. #}
+    <section class="carte lignes">
+      <div class="lg tete" aria-hidden="true"><span>Désignation</span><span class="d">Quantité et unité</span><span class="d">Prix unitaire</span><span class="d">Montant</span><span></span></div>
+      {# « data-fige » : offre acceptée ; la zone d'ajout, toujours dans la page, se cache alors (refonte-app.css). #}
+      <div id="lignes"{% if offre.acceptee_le %} data-fige{% endif %}>
+      {% for g in groupes %}
+        <div class="piece cat"{% if g.id is defined %} id="{{ g.id }}"{% endif %}><h3>{{ g.nom }}{% if (g.par_piece ?? false) and not offre.acceptee_le and g.piece is not null %} <a class="renommer" href="/offres/{{ offre.id }}/pieces?nom={{ g.piece|url_encode }}" data-en-feuille>Renommer</a>{% endif %}</h3><span{% if g.par_piece ?? false %} class="st"{% endif %}>{% if g.par_piece ?? false %}{{ g.total|montant }}{% endif %}</span><i></i></div>
+        {% for r in g.lignes %}
+          {% include 'refonte/_ligne.html.twig' with {r: r, sorte: (r.remplacee ?? false) ? 'remplacee' : 'ligne', base: '/offres/' ~ offre.id, modifiable: not offre.acceptee_le, ranger: true} %}
+          {% for v in r.variantes ?? [] %}{% include 'refonte/_ligne.html.twig' with {r: v, sorte: 'variante', ref: r, base: '/offres/' ~ offre.id, modifiable: not offre.acceptee_le, ranger: true} %}{% endfor %}
+        {% endfor %}
+      {% else %}
+        <p class="vide">Aucun poste dans cette offre. Ajoutez-en un ci-dessous.</p>
+      {% endfor %}
+      </div>
+      {# Les options, dans le tableau, marquées « Option » (prototype) ; hors du total tant que le client ne les retient pas. #}
+      <div id="options" data-options>{% for op in options %}{% include 'refonte/_ligne.html.twig' with {r: op, sorte: 'option', base: '/offres/' ~ offre.id, modifiable: not offre.acceptee_le, ranger: true} %}{% endfor %}</div>
+        <div class="ajout-zone">{% include '_ajout_pc.html.twig' with {base: '/offres/' ~ offre.id} %}
+          <a class="ajout mobile-seul" href="/offres/{{ offre.id }}/ajouter" data-en-feuille><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une ligne</a></div>
+    </section>
+    {# La TVA par taux dès que l'offre en a plusieurs (D11, 2026-11-15). #}
+    {% set avec_tva = totaux.par_taux|filter(g => g.taux > 0)|length > 0 %}
+    <section class="carte totaux" id="totaux">
+      <div class="r"><span>Sous-total{% if avec_tva and totaux.rabais is empty %} HT{% endif %}</span><span class="num">{{ totaux.sous_total|chf }}</span></div>
+      {% for rb in totaux.rabais %}<div class="r"><a class="lien" href="/offres/{{ offre.id }}/rabais/{{ loop.index }}" data-en-feuille>{{ rb.libelle }}{% if rb.pour_dix_mille %} {{ rb.pour_dix_mille|taux }}{% endif %}</a><span class="num">−&nbsp;{{ rb.montant|chf }}</span></div>{% endfor %}
+      <div class="r"><a class="lien" href="/offres/{{ offre.id }}/rabais" data-en-feuille>+ Ajouter un rabais</a></div>
+      {% if totaux.rabais is not empty %}<div class="r"><span>Total{% if avec_tva %} HT{% endif %}</span><span class="num">{{ totaux.ht|chf }}</span></div>{% endif %}
+      {% if totaux.par_taux|length > 1 %}{% for g in totaux.par_taux|filter(g => g.taux > 0) %}<div class="r"><span>TVA {{ g.taux|taux }} sur {{ g.ht|chf }}</span><span class="num">{{ g.tva|chf }}</span></div>{% endfor %}{% elseif avec_tva %}<div class="r"><span>TVA {{ totaux.par_taux[0].taux|taux }}</span><span class="num">{{ totaux.tva|chf }}</span></div>{% endif %}
+      {% if not r.tvaDefinie %}<div class="r"><span>Entreprise non définie, pas de TVA</span><a class="lien" href="/offres/{{ offre.id }}/tva" data-en-feuille>+ TVA</a></div>{% endif %}
+      {% if totaux.arrondi != 0 %}<div class="r"><span>Arrondi</span><span class="num">{{ totaux.arrondi|chf }}</span></div>{% endif %}
+      <div class="r g"><span>Total{% if avec_tva %} TTC{% endif %}{% if options is not empty %} <small>hors option{{ options|length > 1 ? 's' }}</small>{% endif %}</span><span class="num" data-total>{{ totaux.ttc|chf }}</span></div>
+      {% if totaux.avec_options %}<div class="r muted"><span>Avec {{ options|length > 1 ? 'toutes les options' : "l'option" }}</span><span class="num">{{ totaux.avec_options.ttc|chf }}</span></div>{% endif %}
+    </section>
+    {# Les conditions en un toucher (prototype) : validité et délai de paiement en boutons, escompte en interrupteur. Chaque
+       formulaire renvoie toutes les conditions de l'offre (ConditionsControleur::enregistrer). Des acomptes : le délai se
+       règle dans la fenêtre des conditions. #}
+    {% set ch = r.conditions.versChamps() %}
+    <section class="carte conditions" id="carte-conditions">
+      <b>Conditions de cette offre</b>
+      {% if offre.acceptee_le %}
+        <p class="muted">Valable {{ r.validiteJours }} jours, paiement {{ r.conditions.paiementType == 'acomptes' ? 'par ' }}{{ r.conditions.resumePaiement }}. {{ r.phraseEscompte ?? "Pas d'escompte" }}.</p>
+      {% else %}
+      <form class="cond-l" method="post" action="/offres/{{ offre.id }}/conditions"><input type="hidden" name="_csrf" value="{{ csrf() }}">{{ o.cachees(ch, ['validite_choix', 'validite_jours']) }}<input type="hidden" name="validite_choix" value="autre">
+        <span>Valable</span><span class="seg" role="group" aria-label="Validité de l'offre">{% for j in [15, 30, 60, 90] %}<button type="submit" name="validite_jours" value="{{ j }}" aria-pressed="{{ r.validiteJours == j ? 'true' : 'false' }}">{{ j }}&nbsp;j</button>{% endfor %}</span>{% if r.validiteJours not in [15, 30, 60, 90] %} <span class="muted">{{ r.validiteJours }}&nbsp;j</span>{% endif %}</form>
+      {% if r.conditions.paiementType == 'acomptes' %}
+        <div class="cond-l"><span>Paiement</span><span>par {{ r.conditions.resumePaiement }} · <a class="lien" href="/offres/{{ offre.id }}/conditions" data-en-feuille>Changer</a></span></div>
+      {% else %}
+      <form class="cond-l" method="post" action="/offres/{{ offre.id }}/conditions"><input type="hidden" name="_csrf" value="{{ csrf() }}">{{ o.cachees(ch, ['paiement_jours_choix', 'paiement_jours']) }}<input type="hidden" name="paiement_jours_choix" value="autre">
+        <span>Paiement à</span><span class="seg" role="group" aria-label="Délai de paiement">{% for j in [10, 20, 30, 60] %}<button type="submit" name="paiement_jours" value="{{ j }}" aria-pressed="{{ r.conditions.paiementJours == j ? 'true' : 'false' }}">{{ j }}&nbsp;j</button>{% endfor %}</span>{% if r.conditions.paiementJours not in [10, 20, 30, 60] %} <span class="muted">{{ r.conditions.paiementJours }}&nbsp;j</span>{% endif %}</form>
+      {% endif %}
+      <form method="post" action="/offres/{{ offre.id }}/conditions" data-envoi-case><input type="hidden" name="_csrf" value="{{ csrf() }}">{{ o.cachees(ch, ['escompte_pourcent', 'escompte_jours']) }}
+        {% if r.conditions.aEscompte() %}<input type="hidden" name="escompte_pourcent" value=""><input type="hidden" name="escompte_jours" value="">{% else %}<input type="hidden" name="escompte_pourcent" value="2"><input type="hidden" name="escompte_jours" value="10">{% endif %}
+        <label class="interrupteur"><input type="checkbox"{% if r.conditions.aEscompte() %} checked{% endif %}><i></i>{% if r.conditions.aEscompte() %}{{ r.phraseEscompte }}{% else %}Escompte 2&nbsp;% à 10 jours{% endif %}</label>
+        <button class="lien" type="submit" data-sans-js>Enregistrer</button></form>
+      {% endif %}
+      {% set textes_remplis = (offre.texte_avant ?? '') != '' or (offre.texte_apres ?? '') != '' %}
+      {% set lettre = m.modele == 'lettre' %}
+      <details class="textes-o" id="avant-lignes"{% if textes_remplis %} open{% endif %}><summary>Textes au-dessus et en dessous</summary>
+        {{ o.texte(offre, 'avant', 'Au-dessus des lignes', lettre ? r.lettre.texte('offre_debut', offre.client_nom, activite()) : 'Facultatif') }}
+        {{ o.texte(offre, 'apres', 'En dessous du total', lettre ? 'Facultatif, avant la formule de politesse' : 'Facultatif') }}
+      </details>
+      {# Règle de simplicité (S4, mesure du 10.12) : un lien, plus une phrase. #}<small class="muted"><a href="/reglages/conditions">Conditions par défaut</a></small>
+    </section>
+    {# D-0204 : archiver et supprimer l'offre, deux liens discrets tout en bas (le « Plus » du haut a disparu, D-0200). #}
+    <div class="liens-offre" id="liens-offre">
+      {% if not offre.representant_nom %}<a href="/offres/{{ offre.id }}/representant" data-en-feuille>Ajouter un représentant</a>{% endif %}
+      <form method="post" action="/offres/{{ offre.id }}/archiver"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button type="submit">Archiver l'offre</button></form>
+      <form method="post" action="/offres/{{ offre.id }}/supprimer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="danger" type="submit">Supprimer l'offre</button></form>
     </div>
-    {% if totaux.avec_options %}<div class="totals"><div class="r avec"><span>Total avec toutes les options</span><span>{{ totaux.avec_options.ttc|chf }}</span></div></div>{% endif %}
-  {% endif %}</div>
-  <a class="carte-lien conditions" id="carte-conditions" href="/offres/{{ offre.id }}/conditions" data-en-feuille><span><small>Conditions</small><b>Valable {{ r.validiteJours }} jours, paiement {{ r.conditions.paiementType == 'acomptes' ? 'par ' }}{{ r.conditions.resumePaiement }}</b><small>{{ r.phraseEscompte ?? "Pas d'escompte" }}</small></span></a>
-  {{ o.texte(offre, 'apres', "Texte après les lignes", lettre ? 'Facultatif, avant la formule de politesse' : 'Facultatif') }}
-  {% if not offre.acceptee_le %}<p class="muted petit mobile-seul">Touchez une quantité ou un prix pour le corriger, une désignation pour la ligne entière.</p>{% endif %}
-  <p class="aide-clavier pc-seul"><kbd>Tab</kbd> champ suivant · <kbd>Entrée</kbd> ligne suivante · <kbd>J</kbd> c'est juste · <kbd>Suppr</kbd> retirer la ligne (avec Annuler) · <kbd>D</kbd> dicter une offre</p>
-  {# Les repères 1, 2, 3 du guide, sur une offre dictée, jamais sur une offre d'exemple (chantier onboarding, lot 3). #}
-  {# Une fenêtre du parcours d'achat ouverte par le serveur (dernière offre gratuite, rappel après l'offre) passe d'abord :
-     la bulle du guide la couvrait et prenait le toucher de « S'abonner ». Le guide revient à l'ouverture suivante. #}
+  </div>
+  {# Le PDF, tel que le client le recevra (prototype) : chargé depuis /offres/{id}/document et refait après chaque geste. #}
+  <aside class="col-d pc-seul" aria-label="Le PDF de l'offre"><div class="doc-outils"><span>Le PDF, tel que le client le recevra</span></div><div class="doc-cadre" data-doc-rf="/offres/{{ offre.id }}/document"></div></aside>
+  </div>
   {% if guide_artisan() and offre.enregistrement_id and not fin_gratuite and not (rappel_achat ?? false) %}{% include '_guide_artisan.html.twig' with {page: 'offre'} %}{% endif %}
   </div>
   {% include 'suivi/_panneau.html.twig' %}
+  </div>
 {% endblock %}
 
 {% block actions %}
@@ -137,39 +204,17 @@
       </div>
     </div>
   {% endif %}
-  {# Décision 3 A du chantier responsive (2026-11-20) : au téléphone et sur tablette, le total passe dans le bouton
-     principal (data-total-bouton) et la ligne du total se cache ; au PC, elle reste et le bouton garde son seul libellé. #}
-  {# Décision D3 (2026-11-15) : le total reste visible en bas ; l'action principale suit l'état de l'offre.
-     Une ligne à vérifier ou sans prix demande d'abord la relecture, une à la fois (D5). #}
-  {# Toutes les lignes, options et variantes comprises (vueDocument : manque et doute). #}{% set a_relire = manque + doute %}
+  {# La barre du bas au téléphone (prototype) : le total, le PDF, l'action principale. Cachée sur PC et sur l'onglet
+     « Suivi ». « total-fixe » : fluide.js y estime le total pendant la frappe. #}
+  {% set a_relire = manque + doute %}
   {% set avec_tva = totaux.par_taux|filter(g => g.taux > 0)|length > 0 %}
-  <div class="totalbar" id="total-fixe" data-total-fixe><span>Total{% if avec_tva %} TTC{% endif %}</span><b>{{ totaux.ttc|chf }}</b></div>
-  {# Une offre reste modifiable après l'envoi (Xavier, 2026-11-21) ; changée depuis, elle le dit, au-dessus des boutons, et
-     « Renvoyer » mène au PDF à jour et à « Envoyer ». Renvoyée, le bandeau part. #}
-  {# Chantier 2026-12-05_audit-ux : le bandeau ne demande rien. L'offre a changé depuis le PDF que le client a reçu, Dicta
-     garde ce PDF, et le bouton principal redevient « Générer l'offre » (plus de bouton « Renvoyer » dans le bandeau). #}
   {% if etat.cle == 'a_renvoyer' %}
-    <div class="bandeau-renvoi" id="renvoi" role="status" data-renvoi data-apres="total-fixe"><span>Modifications à envoyer. Votre offre précédente est conservée automatiquement.</span></div>
+    <div class="bandeau-renvoi mobile-seul" id="renvoi" role="status" data-renvoi><span>Modifications à envoyer. Votre offre précédente est conservée automatiquement.</span></div>
   {% endif %}
-  <div class="actionbar" id="actions-offre">
-    <a class="btn ajout" href="/offres/{{ offre.id }}/ajouter" aria-label="Ajouter une ligne" data-en-feuille>
-      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ligne</a>
-    {% if a_relire > 0 %}
-      <a class="btn primary grand" href="/offres/{{ offre.id }}/relire">
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="libelle-total"><span>Relire {{ a_relire }} ligne{{ a_relire > 1 ? 's' : '' }}</span><small data-total-bouton>{{ totaux.ttc|chf }}</small></span></a>
-    {% elseif offre.envoyee_le and etat.cle != 'a_renvoyer' %}
-      {# Envoyée : le geste suivant est de facturer (décision D3), dans une feuille par-dessus l'offre (maquette 25, E1).
-         Modifiée depuis, le geste suivant est d'envoyer la mise à jour : « Générer l'offre », plus bas. #}
-      <a class="btn primary grand" href="/offres/{{ offre.id }}/facturer{{ offre.acceptee_le ? '' : '/accepter' }}" data-en-feuille><span class="libelle-total"><span>Facturer</span><small data-total-bouton>{{ totaux.ttc|chf }}</small></span>
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-    {% elseif offre.client_id is null %}
-      {# E6 : le client se confirme avant le PDF (« Pour qui est cette offre ? »), plus jamais au moment de facturer. #}
-      <a class="btn primary grand" href="/offres/{{ offre.id }}/client?suite=apercu" data-en-feuille><span class="libelle-total"><span>Générer l'offre</span><small data-total-bouton>{{ totaux.ttc|chf }}</small></span>
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-    {% else %}
-      <a class="btn primary grand" href="/offres/{{ offre.id }}/apercu"><span class="libelle-total"><span>Générer l'offre</span><small data-total-bouton>{{ totaux.ttc|chf }}</small></span>
-        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-    {% endif %}
+  <div class="barre-bas mobile-seul" id="actions-offre">
+    <div class="t-tot" id="total-fixe" data-total-fixe><small>Total{% if avec_tva %} TTC{% endif %}</small><b class="num" data-total-bouton>{{ totaux.ttc|chf }}</b></div>
+    <a class="btn ic-seul" href="/offres/{{ offre.id }}/document" aria-label="Voir le PDF"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></a>
+    {% import _self as o %}{{ o.principale(offre, etat, a_relire, manque, envoi_bloque, '', (factures ?? [])|filter(f => f.genre == 'finale' and f.statut != 'annulee')|first ?: null, true) }}
   </div>
 {% endblock %}
 

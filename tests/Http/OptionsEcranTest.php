@@ -74,21 +74,25 @@ final class OptionsEcranTest extends TestCase
     {
         $page = $this->page($this->offre);
         $texte = self::texte($page);
-        // Dans l'ordre : la ligne, sa variante avec l'écart, le total, puis les options.
+        // Refonte 2026-12 (D-0160) : plus de rubrique « Options hors du total » ; l'option est dans le tableau (#options), marquée
+        // « Option », avant les totaux. Dans l'ordre : la ligne, sa variante avec l'écart, l'option, puis les totaux.
         $ligne = mb_strpos($texte, 'Peinture murale a');
         $variante = mb_strpos($texte, 'Peinture lessivable');
-        $options = mb_strpos($texte, 'Options hors du total');
         $portes = mb_strpos($texte, 'Laquage des portes');
+        $totaux = mb_strpos($texte, 'Sous-total');
         self::assertNotFalse($ligne);
         self::assertNotFalse($variante);
-        self::assertStringContainsString('<small class="sorte">Variante</small>Peinture lessivable', $page, 'la variante porte son étiquette');
-        self::assertNotFalse($options);
-        self::assertTrue($ligne < $variante && $variante < $options && $options < $portes, 'ligne, variante, total, options');
+        self::assertStringContainsString('<span class="option-tag">Variante</span>', $page, 'la variante porte son étiquette');
+        self::assertStringContainsString('<div id="options" data-options><div class="lg row opt"', $page);
+        self::assertStringContainsString('<span class="option-tag">Option</span>', $page, "l'option porte son étiquette");
+        self::assertNotFalse($portes);
+        self::assertNotFalse($totaux);
+        self::assertTrue($ligne < $variante && $variante < $portes && $portes < $totaux, 'ligne, variante, option, totaux');
         self::assertStringContainsString('275.00+43.75', str_replace(' ', '', $texte), 'montant de la variante et écart avec sa ligne');
         self::assertSame(2, substr_count($page, 'Retenue par le client'), 'une case par option et par variante');
         // Le total ne compte que la ligne ; avec l'option : 331.25 + TVA 26.83 = 358.08, soit 358.10.
-        self::assertStringContainsString('data-total-fixe><span>Total TTC</span><b>' . self::CHF . '250.00</b>', str_replace("\n", '', $page));
-        self::assertStringContainsString('Total avec toutes les options</span><span>' . self::CHF . '358.10</span>', $page);
+        self::assertStringContainsString('data-total-fixe><small>Total TTC</small><b class="num" data-total-bouton>' . self::CHF . '250.00</b>', str_replace("\n", '', $page));
+        self::assertStringContainsString('<span>Avec l\'option</span><span class="num">' . self::CHF . '358.10</span>', $page);
     }
 
     public function testRetenirLaVarianteLaMetALaPlaceDeLaLigne(): void
@@ -97,11 +101,11 @@ final class OptionsEcranTest extends TestCase
         self::assertSame(1, (int) BaseDeTest::ligne("SELECT retenue FROM ligne WHERE id = {$this->variante}")['retenue']);
         $page = $this->page($this->offre);
         // 275.00 + TVA 22.275 → 22.28 = 297.28, soit 297.30 ; avec l'option : 375.00 + 30.375 → 30.38 = 405.38, soit 405.40.
-        self::assertStringContainsString('<b>' . self::CHF . '297.30</b>', $page);
+        self::assertStringContainsString('data-total-bouton>' . self::CHF . '297.30</b>', $page);
         self::assertStringContainsString(self::CHF . '405.40', $page);
         self::assertStringContainsString('Remplacée par la variante retenue', $page);
         self::assertStringContainsString('Retenue, à la place', $page);
-        self::assertStringContainsString('class="row remplacee"', $page, 'la ligne de base reste visible (E5)');
+        self::assertStringContainsString('class="lg row remplacee"', $page, 'la ligne de base reste visible (E5)');
     }
 
     public function testUneSeuleVarianteRetenueParLigne(): void
@@ -118,11 +122,11 @@ final class OptionsEcranTest extends TestCase
         self::assertSame(303, $this->retenir($this->option, '1'));
         // 331.25 + 26.83 = 358.08 → 358.10 ; plus aucune option libre : plus de « Total avec toutes les options ».
         $page = $this->page($this->offre);
-        self::assertStringContainsString('<b>' . self::CHF . '358.10</b>', $page);
-        self::assertStringNotContainsString('Total avec toutes les options', $page);
+        self::assertStringContainsString('data-total-bouton>' . self::CHF . '358.10</b>', $page);
+        self::assertStringNotContainsString('Avec l\'option', $page);
         self::assertStringContainsString('Retenue, dans le total', $page);
         self::assertSame(303, $this->retenir($this->option, '0'));
-        self::assertStringContainsString('<b>' . self::CHF . '250.00</b>', $this->page($this->offre));
+        self::assertStringContainsString('data-total-bouton>' . self::CHF . '250.00</b>', $this->page($this->offre));
     }
 
     public function testUneLigneDuTotalNeSeRetientPas(): void
@@ -152,10 +156,11 @@ final class OptionsEcranTest extends TestCase
     public function testUneOptionAVerifierEstARelire(): void
     {
         // Tout est relu, sauf l'option ajoutée : la relecture n'a qu'elle à montrer.
+        // Refonte 2026-12 (D-0160) : plus de « Relire N lignes » ; la pastille de l'offre compte les lignes à vérifier.
         BaseDeTest::pdo()->exec('UPDATE ligne SET a_verifier = 0 WHERE offre_id = ' . $this->jeu->offre['a']);
-        self::assertStringNotContainsString('Relire 1 ligne', self::texte($this->page($this->offre)));
+        self::assertStringNotContainsString('À vérifier : 1 ligne', self::texte($this->page($this->offre)));
         $this->inserer($this->jeu->offre['a'], 'Plinthes', 26000, 'm', 1200, 'option', null, 1);
-        self::assertStringContainsString('Relire 1 ligne', self::texte($this->page($this->offre)));
+        self::assertStringContainsString('À vérifier : 1 ligne', self::texte($this->page($this->offre)));
         self::assertStringContainsString('Plinthes', $this->page("{$this->offre}/relire"), "la relecture passe par l'option à vérifier");
     }
 }

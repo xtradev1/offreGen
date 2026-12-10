@@ -1,0 +1,695 @@
+/* Refonte 2026-12 : raccords entre la feuille du prototype (refonte.css, générée) et l'application. Ne vaut que pour un
+   écran refait (body.rf). Ici : la coquille de l'application (barre, bas, menu), les classes que gardent fluide.js et
+   app.js (row, nm, tt, saisie, note), et les demandes de Xavier après l'essai du 09.12 (D-0160). */
+
+/* ---------- Coquille ---------- */
+body.rf .app > .bar { display: none; }
+body.rf .app { background: var(--bg); }
+body.rf main.screen { padding: 0; background: none; }
+body.rf .bas { background: none; }
+body.rf .page { margin: 0; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  body.rf { --menu: 252px; }
+  body.rf .app { max-width: none; margin-left: var(--menu); }
+}
+@media (max-width: 1023px) {
+  /* Le prototype cache la barre des onglets sur les écrans d'édition : la barre du bas de l'offre la remplace. */
+  body.rf.edition-m .bas > .tabs { display: none; }
+  body.rf .bas > :last-child { padding-bottom: 0; }
+}
+
+/* ---------- Communs ---------- */
+body.rf a.lien, body.rf button.lien { min-height: 0; padding: 0; font-size: inherit; color: var(--ink); font-weight: 600; text-underline-offset: 3px; display: inline; }
+body.rf [data-sans-js] { display: none !important; }
+body.rf .lg.tete .d { text-align: right; }
+body.rf .piece.cat { border: 0; }
+
+/* ---------- En-tête ---------- */
+body.rf .page-head .titre-lien { color: inherit; text-decoration: none; }
+body.rf .page-head .titre-lien:hover { text-decoration: underline; text-underline-offset: 4px; }
+body.rf .page-head p .etat { margin-right: 6px; }
+body.rf .page-head p small { margin-left: 8px; font-size: 12.5px; }
+body.rf .page-head .actions form:not(.recherche) { display: contents; }
+body.rf .fil svg.i { width: 18px; height: 18px; }
+body.rf .en-suivi #actions-tete, body.rf:has(.screen.en-suivi) .barre-bas { display: none !important; }
+
+/* ---------- Onglets Offre et Suivi (liens, suivi-offres.js) ---------- */
+body.rf .onglets-colles { position: static; margin: 0; padding: 0; background: none; border: 0; }
+body.rf .onglets.onglets-offre { display: inline-flex; gap: 0; padding: 4px; border-radius: 12px; background: var(--chip); margin: 0 0 18px; }
+body.rf .onglets.onglets-offre a { flex: none; min-height: 38px; padding: 0 18px; border-radius: 9px; font-weight: 600; color: var(--muted); box-shadow: none; }
+body.rf .onglets.onglets-offre a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: none; }
+body.rf .onglets.onglets-offre .etat-onglet { display: none; }
+
+/* ---------- Lignes : les classes de l'application sous celles du prototype ---------- */
+body.rf .lg.row { border-bottom: 0; box-shadow: none; margin-left: 0; scroll-margin: 90px 0 160px; }
+body.rf .lg.row.flag, body.rf .lg.row.miss, body.rf .lg.row.var, body.rf .lg.row.opt { box-shadow: none; margin-left: 0; padding-left: 18px; }
+body.rf .lg.row.var .des-ta { font-style: italic; }
+body.rf .lg.row.remplacee .des-ta, body.rf .lg.row.remplacee .tot { color: var(--muted); }
+body.rf .lg.row.remplacee .tot { text-decoration: line-through; }
+body.rf .lg form.champ-u { display: flex; }
+body.rf .lg a.nm, body.rf .lg span.nm { min-height: 0; padding: 6px 8px; font-size: inherit; line-height: 1.35; color: var(--ink); text-decoration: none; display: block; overflow-wrap: break-word; }
+body.rf .lg a.nm:hover { border-color: var(--line-fort); background: var(--surface); }
+body.rf .champ-u input.saisie { width: 100% !important; min-width: 0; max-width: none; min-height: 0; height: 100%; padding: 0 6px 0 8px; border: 0; border-radius: 0; outline: 0; background: none; font-size: inherit; text-align: right; field-sizing: fixed; }
+body.rf .champ-u input.saisie:focus { outline: 0; }
+body.rf .champ-u input.saisie.manque::placeholder { color: var(--bad); font-weight: 500; }
+body.rf .champ-u select { flex: none; width: 78px; }
+body.rf .champ-u.fige { border-color: transparent; background: none; }
+body.rf .champ-u .fige-v { flex: 1; text-align: right; padding: 0 6px; font-variant-numeric: tabular-nums; color: var(--ink); font-size: 15px; }
+body.rf .lg .tot.offert { color: var(--ok); }
+body.rf .lg .tot .ecart { display: block; font-size: 12.5px; color: var(--muted); }
+body.rf .note-tx form, body.rf form.note-tx { display: inline; }
+body.rf .option-tag.offert { background: var(--ok-soft); color: var(--ok); }
+body.rf .lg > .note { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: -2px 0 2px; padding: 0 0 0 0; font-size: 12.5px; }
+body.rf .lg > .note.warn { color: var(--warn); }
+body.rf .lg > .note.prix-dit { color: var(--muted); }
+body.rf .lg > .note.choix .case { min-height: 36px; font-size: 13.5px; }
+body.rf .lg > .note.choix input[type="checkbox"] { width: 22px; height: 22px; }
+body.rf .piece h3 .renommer { margin-left: 8px; font: 500 12.5px/1 "Inter", sans-serif; letter-spacing: 0; text-transform: none; color: var(--muted); }
+body.rf #lignes .vide { padding: 16px 18px; color: var(--muted); }
+
+/* Le menu « ⋯ » de la ligne, en details/summary (sans JavaScript) */
+body.rf .lg-act > summary { list-style: none; }
+body.rf .lg-act > summary::-webkit-details-marker { display: none; }
+body.rf .lg-act[open] > summary { opacity: 1; background: var(--chip); }
+body.rf .lg-menu form { display: contents; }
+body.rf .lg-menu a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; font-size: 14.5px; color: var(--ink); text-decoration: none; }
+body.rf .lg-menu a:hover, body.rf .lg-menu a:focus-visible { background: var(--chip); }
+body.rf .lg-menu button.del { opacity: 1; width: 100%; height: auto; }
+
+/* L'ajout d'une ligne (_ajout_pc.html.twig sur PC, lien au téléphone) au dessin du prototype */
+body.rf .ajout-zone .ajout-pc { margin: 0; min-height: 0; padding: 10px 12px; border: 1px dashed var(--line-fort); border-radius: 10px; }
+body.rf .ajout-zone .ajout-pc:focus-within { border-style: solid; border-color: var(--line-fort); outline: 3px solid var(--marque); outline-offset: -1px; }
+body.rf .ajout-zone .ajout-pc input { min-height: 0; font-size: inherit; }
+body.rf .ajout-zone a.ajout { margin: 0; text-decoration: none; }
+body.rf .ajout-zone { margin-bottom: 14px; }
+
+/* ---------- Totaux, conditions, textes ---------- */
+body.rf .totaux .r { min-height: 0; margin: 0; padding: 0; border: 0; }
+body.rf .totaux .r.g { padding-top: 10px; border-top: 1px solid var(--line); }
+body.rf .totaux .r.g > span { font: inherit; }
+body.rf .totaux .r.g > span small { font: 500 13px "Inter", sans-serif; color: var(--muted); }
+body.rf .totaux .r.muted { color: var(--muted); }
+body.rf .conditions form { margin: 0; }
+body.rf .conditions .seg button { cursor: pointer; }
+body.rf .conditions .interrupteur input { cursor: pointer; }
+/* Le + devient - quand les textes sont ouverts (Xavier, 09.12, D-0160) */
+body.rf details.textes-o > summary { list-style: none; display: flex; align-items: center; gap: 8px; }
+body.rf details.textes-o > summary::-webkit-details-marker { display: none; }
+body.rf details.textes-o > summary::before { content: "+"; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--chip); font-weight: 700; line-height: 1; }
+body.rf details.textes-o[open] > summary::before { content: "\2212"; }
+body.rf .texte-offre { display: grid; gap: 6px; margin-top: 10px; }
+body.rf .texte-offre label { font-weight: 600; font-size: 14px; }
+body.rf .texte-offre textarea { width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid var(--line-fort); border-radius: 10px; background: var(--surface); resize: vertical; }
+
+/* ---------- Client, avis ---------- */
+body.rf .carte.client .tx { flex: 1; min-width: 0; }
+body.rf .carte.client .tx small { display: block; }
+body.rf .carte.client .a-confirmer { color: var(--warn); font-weight: 600; }
+body.rf .carte.client #carte-representant { margin-top: 2px; }
+body.rf .factures-offre { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+body.rf .factures-offre a { text-decoration: none; }
+body.rf a.avis-envoyee { display: flex; justify-content: space-between; text-decoration: none; color: inherit; }
+
+/* ---------- Le PDF à côté ---------- */
+body.rf .doc-cadre .paper { margin: 0; }
+body.rf .doc-cadre:empty::before { content: "Le PDF se prépare…"; color: var(--muted); font-size: 13.5px; }
+
+/* ---------- Barre du bas au téléphone ---------- */
+body.rf .barre-bas form { display: contents; }
+body.rf .barre-bas .t-tot b.provisoire { opacity: 1; }
+body.rf .barre-bas .ic-seul { padding: 0 14px; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 1023px) {
+  body.rf .page-head #sauvegarde { display: none; }
+  body.rf .champ-u select { width: 64px; padding: 0 2px 0 6px; }
+  body.rf .lg.row.flag, body.rf .lg.row.miss, body.rf .lg.row.var, body.rf .lg.row.opt { padding-left: 14px; }
+}
+
+/* ---------- Accueil ---------- */
+body.rf .t td.c-titre a.o-t { display: block; color: var(--ink); text-decoration: none; font-weight: 650; }
+body.rf .t tr.ligne[data-lien] { cursor: pointer; }
+body.rf .t tr.ligne:hover a.o-t { text-decoration: underline; text-underline-offset: 3px; }
+body.rf .t td.c-act { position: relative; }
+body.rf .t td.c-act > * { vertical-align: middle; }
+body.rf .t td.c-act .lg-act { display: inline-block; margin-left: 4px; }
+body.rf .t tr.ligne:hover .suppr, body.rf .t .lg-act[open] .suppr { opacity: 1; }
+body.rf .t td.c-act .lg-menu { text-align: left; }
+body.rf .t tr.plus-g td { text-align: center; padding: 12px 16px; }
+body.rf .afaire li { grid-template-columns: minmax(0, 1fr); }
+body.rf .afaire .actions .btn { text-decoration: none; }
+body.rf .filtre-ligne { display: flex; gap: 12px; align-items: baseline; margin: -4px 0 14px; color: var(--muted); }
+body.rf .avis.valeur { background: var(--marque-soft); color: var(--ink); }
+body.rf .avis.valeur .tx span { display: block; font-size: 13.5px; color: var(--muted); }
+body.rf .preparation { display: grid; margin-bottom: 16px; }
+body.rf .prep { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+body.rf .prep:last-child { border-bottom: 0; }
+body.rf .prep small { display: block; color: var(--muted); font-size: 13px; }
+body.rf .prep.echec b { color: var(--bad); }
+body.rf .prep .actions form { display: contents; }
+body.rf .archives { margin-top: 16px; padding: 4px 16px; }
+body.rf .archives summary { display: flex; justify-content: space-between; min-height: 44px; align-items: center; cursor: pointer; font-weight: 650; }
+body.rf .archive { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+body.rf .archive a { color: inherit; text-decoration: none; }
+body.rf .archive small { display: block; color: var(--muted); font-size: 13px; }
+body.rf .recherche { display: flex; }
+body.rf .recherche input { font: inherit; }
+@media (max-width: 1023px) {
+  body.rf .t td.c-act .lg-act { display: inline-block; }
+  body.rf .t td.c-act .lg-act > summary { opacity: 1; }
+}
+
+/* ---------- Clients ---------- */
+body.rf .c-liste ul { list-style: none; margin: 0; padding: 6px; }
+body.rf a.c-ligne { color: inherit; text-decoration: none; }
+body.rf .fiche .f-form { display: grid; gap: 8px; }
+body.rf .fiche .champ, body.rf .fiche .adresse .champ { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 4px 12px; margin: 0; }
+body.rf .fiche .champ label { font: 500 14px/1.3 "Inter", sans-serif; color: var(--muted); }
+body.rf .fiche .champ input, body.rf .fiche .champ select { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--line-fort); border-radius: 10px; background: var(--surface); font: inherit; }
+body.rf .fiche .champ input:focus, body.rf .fiche .champ select:focus { outline: 3px solid var(--marque); outline-offset: -1px; }
+body.rf .fiche .champ .erreur { grid-column: 2; }
+body.rf .fiche fieldset.adresse { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+body.rf .fiche fieldset.adresse legend { display: none; }
+body.rf .fiche .rue-numero, body.rf .fiche .npa-localite { display: grid; gap: 8px; }
+body.rf .fiche .auto-etat { margin: 0; font-size: 12.5px; color: var(--muted); min-height: 0; }
+body.rf .fiche .auto-etat:empty { display: none; }
+body.rf .mini-l { text-decoration: none; color: inherit; }
+body.rf .fiche-act .btn { text-decoration: none; }
+@media (min-width: 1024px) {
+  body.rf .fiche-ouverte .tete-fiche { display: none; }
+}
+@media (max-width: 1023px) {
+  /* D-0189 : la liste seule, ou la fiche seule ; l'en-tête de la fiche paraissait au-dessus de la liste (recette de Xavier, 09.12). */
+  body.rf .page:not(.fiche-ouverte):not(.rub-ouverte) .fiche, body.rf .page:not(.fiche-ouverte):not(.rub-ouverte) .tete-fiche { display: none !important; }
+  body.rf .fiche-ouverte .tete-liste, body.rf .fiche-ouverte .c-liste { display: none; }
+  body.rf .fiche .champ, body.rf .fiche .adresse .champ { grid-template-columns: minmax(0, 1fr); }
+  body.rf .fiche .champ .erreur { grid-column: 1; }
+}
+
+/* ---------- Classes du prototype qui existent aussi dans app.css avec un autre sens ---------- */
+body.rf .num { font-size: inherit; text-align: inherit; }
+body.rf .pt { display: inline-block; flex: none; padding: 0; }
+body.rf .etat.prete, body.rf .etat.attente { flex-direction: row; align-items: center; text-align: left; }
+body.rf .duo { grid-template-rows: none; column-gap: 16px; }
+body.rf tr.groupe { border: 0; margin: 0; padding: 0; }
+body.rf .etat .tourne { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--accent-soft); border-top-color: var(--accent); animation: tourne 1s linear infinite; }
+body.rf .recherche svg { z-index: 1; pointer-events: none; }
+
+/* ---------- Fiche client : l'adresse du registre sur la grille de la fiche ---------- */
+body.rf .fiche .rue-numero { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto 72px; align-items: center; gap: 8px 12px; }
+body.rf .fiche .rue-numero > .champ { display: contents; }
+/* Audit du 2026-12-10 : NPA et Localité côte à côte dans la fiche, comme dans « Nouveau client » (ils s'empilaient). */
+body.rf .fiche .npa-localite { display: grid; grid-template-columns: 120px 96px auto minmax(0, 1fr); align-items: center; gap: 8px 12px; }
+body.rf .fiche .npa-localite > .champ { display: contents; }
+body.rf .fiche .suggestions { margin: 0 0 0 132px; }
+@media (max-width: 1023px) {
+  body.rf .fiche .rue-numero { grid-template-columns: minmax(0, 1fr) 72px; }
+  body.rf .fiche .rue-numero > .champ { display: grid; }
+  body.rf .fiche .suggestions { margin: 0; }
+}
+body.rf form.recherche { position: relative; }
+/* « .mobile-seul { display: revert } » du prototype défait les onglets du bas de l'application. */
+@media (max-width: 1023px) { body.rf .tabs a.mobile-seul { display: flex !important; } }
+
+/* ---------- Mes prix ---------- */
+body.rf .sous-nav a { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 9px; color: var(--muted); text-decoration: none; }
+body.rf .sous-nav a:hover { background: var(--chip); color: var(--ink); }
+body.rf .sous-nav a[aria-current="true"] { background: var(--accent-soft); color: var(--ink); font-weight: 650; }
+body.rf .prod-f { display: contents; }
+body.rf .prod .lien-doux { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+body.rf .unite-sel { display: inline-flex; align-items: center; gap: 4px; height: 44px; padding: 0 6px 0 12px; border: 1px solid var(--line-fort); border-radius: 12px; background: var(--surface); }
+body.rf .unite-sel .par { color: var(--muted); font-size: 14px; }
+body.rf .unite-sel select { border: 0; background: none; font: inherit; font-weight: 650; font-size: 14px; padding: 0 4px; cursor: pointer; }
+body.rf .unite-sel:focus-within { outline: 3px solid var(--marque); outline-offset: -1px; }
+body.rf a.puce { text-decoration: none; color: inherit; }
+@media (max-width: 1023px) {
+  body.rf .sous-nav a { flex: none; border: 1px solid var(--line-fort); border-radius: 17px; min-height: 34px; background: var(--surface); }
+  body.rf .sous-nav a[aria-current="true"] { background: var(--ink); color: var(--surface); }
+  body.rf .unite-sel { height: 50px; }
+}
+
+/* ---------- Réglages ---------- */
+body.rf .progres b.p0 { width: 0; } body.rf .progres b.p10 { width: 10%; } body.rf .progres b.p20 { width: 20%; } body.rf .progres b.p30 { width: 30%; }
+body.rf .progres b.p40 { width: 40%; } body.rf .progres b.p50 { width: 50%; } body.rf .progres b.p60 { width: 60%; } body.rf .progres b.p70 { width: 70%; }
+body.rf .progres b.p80 { width: 80%; } body.rf .progres b.p90 { width: 90%; } body.rf .progres b.p100 { width: 100%; }
+body.rf .liste-rub { padding: 8px; }
+body.rf .rub-tx { flex: 1; min-width: 0; }
+body.rf .rub-tx small { display: block; }
+body.rf .form-cote { padding: 24px; display: grid; gap: 14px; }
+body.rf .form-cote > h2 { margin: 0; font: 700 20px/1.2 var(--titre); }
+body.rf .form-pied { display: flex; justify-content: flex-end; }
+body.rf .form-cote .auto-etat:empty { display: none; }
+body.rf .compte.pc-seul { display: flex; justify-content: space-between; margin-top: 16px; color: var(--muted); }
+@media (min-width: 1024px) { body.rf .rub-ouverte .tete-fiche { display: none; } }
+@media (max-width: 1023px) {
+  body.rf .rub-ouverte .tete-liste, body.rf .liste-rub.cache-m { display: none; }
+  body.rf .form-cote.cache-m { display: none; }
+  body.rf .form-cote { padding: 18px 16px; }
+}
+/* Les choix des réglages (label.puce avec un bouton radio) : le choix coché en plein, comme une puce pressée du prototype. */
+body.rf label.puce { position: relative; }
+body.rf label.puce:has(input:checked) { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+body.rf label.puce:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- Aperçu d'une facture émise : payée, à encaisser (écran hors refonte, règle sans body.rf) ---------- */
+/* D-0213 : sous « Envoyer ». « Marquer payée » en bouton de la largeur de la barre au téléphone, « Annuler la facture »
+   en lien discret centré dessous. */
+.paiement-facture { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 16px; padding: 0 28px 12px; background: var(--surface); }
+.paiement-facture .annuler-facture { padding: 0; }
+.paiement-facture .annuler-facture, .paiement-facture button.lien { font-size: 13.5px; color: var(--muted); min-height: 40px; display: inline-flex; align-items: center; }
+@media (max-width: 1023px) {
+  .paiement-facture { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: center; gap: 2px; padding: 0 16px 8px; }
+  .paiement-facture form { width: 100%; }
+  .paiement-facture form .btn { width: 100%; min-height: 48px; }
+  .paiement-facture .etat-paye { margin: 4px 0; }
+}
+.paiement-facture form { margin: 0; }
+.paiement-facture .etat-paye { margin-right: auto; padding: 3px 10px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-weight: 650; font-size: 13.5px; }
+
+/* ---------- Plus ---------- */
+body.rf .plus-liste .pl-tx { flex: 1; min-width: 0; }
+body.rf .plus-liste .pl-tx small { display: block; color: var(--muted); font-size: 13.5px; }
+body.rf .plus-liste .carte { color: inherit; }
+body.rf .plus-liste .plus-form { display: contents; }
+body.rf .plus-liste button.carte { display: flex; align-items: center; gap: 14px; padding: 16px; width: 100%; font: inherit; text-align: left; cursor: pointer; }
+body.rf .compte-m { text-align: center; font-size: 13px; }
+
+/* ---------- Onglet Suivi : le panneau validé le 06.12 (image de Xavier), sur les cartes de la refonte ---------- */
+body.rf .suivi .suivi-tete { display: none; }
+body.rf section.suivi { display: grid; gap: 14px; max-width: 760px; }
+body.rf .suivi-carte { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin: 0; }
+body.rf .suivi-rangees { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 16px; }
+body.rf .suivi-reponse { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 20px; margin: 0; }
+body.rf .suivi-principale { margin: 0; }
+body.rf .suivi-principale .btn.principal { width: auto; min-height: 48px; }
+body.rf .suivi-factures { margin: 0; }
+
+/* ---------- Facturer ---------- */
+body.rf .facturer-p .facturer { display: grid; grid-template-columns: minmax(480px, 1fr) minmax(380px, .9fr); gap: 20px; align-items: start; }
+body.rf .facturer-p .facturer-reglages { display: grid; gap: 14px; min-width: 0; }
+body.rf .etape-f { padding: 20px 22px; display: grid; gap: 12px; }
+body.rf .etape-f > h2 { display: flex; align-items: center; gap: 10px; margin: 0; font: 700 18px/1.2 var(--titre); }
+body.rf .etape-f > h2 .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--surface); font: 700 14px/1 "Inter", sans-serif; }
+body.rf .facturer-p .facturer-apercu { position: sticky; top: 20px; display: grid; gap: 10px; }
+/* Le cadre beige est une bordure : app.js cale l'échelle de la facture sur la largeur intérieure (clientWidth), qui
+   compte un remplissage mais pas une bordure ; avec un remplissage, la facture dépassait de 40 px et se rognait à droite
+   (revue du 2026-12-10). */
+body.rf .facturer-p .facture-mini { box-sizing: content-box; background: #fff; border: 20px solid #E8E4DB; border-radius: 16px; padding: 0; }
+body.rf .facturer-p .entete-facture { border: 0; padding: 0; }
+@media (max-width: 1279px) { body.rf .facturer-p .facturer { grid-template-columns: minmax(0, 1fr); } body.rf .facturer-p .facturer-apercu { position: static; } }
+@media (max-width: 1023px) { body.rf .etape-f { padding: 16px; } }
+
+/* Le menu « ⋯ » d'une ligne se voit toujours (testeurs du 09.12 : invisible tant qu'on ne survolait pas la ligne). */
+body.rf .lg-act > summary.menu-b { opacity: .55; }
+body.rf .lg:hover .lg-act > summary.menu-b, body.rf .lg-act[open] > summary.menu-b, body.rf .lg-act > summary.menu-b:focus-visible { opacity: 1; }
+
+body.rf .page-head .menu-offre { align-self: center; }
+body.rf .page-head .menu-offre > summary.menu-b { opacity: 1; }
+body.rf .page-head .menu-offre .lg-menu { top: 40px; right: 0; }
+@media (max-width: 1023px) { body.rf .page-head .menu-offre { position: absolute; top: 14px; right: 16px; } body.rf .page-head { position: relative; } body.rf .page-head .menu-offre > summary { color: #fff; } }
+/* Recette de Xavier (09.12) : le contour général du prototype (body.rf :focus-visible) doublait le cadre des champs
+   qui montrent déjà le focus par leur boîte (recherche de l'ajout, champ unité). */
+body.rf .search input:focus-visible, body.rf .champ-u input.saisie:focus-visible { outline: none; }
+/* Recette de Xavier (09.12) : l'aperçu du PDF plus grand ; la colonne des lignes garde au moins 560 px. */
+/* Sans largeur minimale : à 1300 px, 600 + 400 px dépassaient la place et le PDF sortait de l'écran (revue du 10.12). */
+@media (min-width: 1280px) { body.rf .edition { grid-template-columns: minmax(0, 1.22fr) minmax(0, .78fr); } }
+@media (min-width: 1800px) { body.rf .edition { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); } }
+/* Réglages, conditions (campagne Haiku, 09.12) : la règle .champ du prototype montrait toujours les saisies « Autre » ;
+   on prenait le champ « de 1 à 120 » pour le délai de paiement. Elles ne paraissent qu'avec « Autre » choisi. */
+body.rf .si-autre { display: none; }
+body.rf .choix:has(> .puces input[value="autre"]:checked) > .si-autre,
+body.rf .choix:has(> .teintes input[value="autre"]:checked) > .si-autre { display: grid; margin: 10px 0 0; }
+/* Un geste en POST parmi les boutons d'en-tête (« Elle est acceptée ») : le formulaire ne compte pas dans la mise en page. */
+body.rf form.f-geste { display: contents; }
+body.rf .titre-delai { margin: 12px 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+body.rf .paiement .phrase { margin-top: 12px; }
+/* Au téléphone, la liste seule ne montre aucun client comme choisi : la fiche ouverte d'office sur PC n'y est pas (D-0189). */
+@media (max-width: 1023px) { body.rf .page:not(.fiche-ouverte) .c-ligne[aria-current="true"] { background: transparent; } }
+/* D-0230 (remplace D-0191) : le menu d'une offre à l'accueil est trois points, toujours visibles. */
+body.rf summary.menu-b { opacity: 1; color: var(--muted); }
+body.rf .t td.c-act .lg-act > summary.menu-b { opacity: 1; }
+body.rf summary.menu-b svg { width: 22px; height: 22px; fill: currentColor; stroke: none; }
+/* Téléphone (recette de Xavier, 09.12) : l'unité coupait « forfait » en « forfa ». La quantité et son unité prennent
+   plus de place que le prix ; l'unité garde 80 px. */
+@media (max-width: 1023px) {
+  body.rf .lg { grid-template-columns: minmax(0, 1.3fr) minmax(0, .9fr) 76px; }
+  body.rf .champ-u select { width: 80px; padding: 0 0 0 6px; }
+}
+/* Un message d'erreur vide ne prend pas de place : il ajoutait un trou sous chaque champ (revue au téléphone, 09.12). */
+body.rf .champ > .err:empty { display: none; }
+/* « .duo > .champ » d'app.css aligne deux champs côte à côte par une sous-grille ; au téléphone ils s'empilent et
+   chacun gardait quatre rangées : un trou sous Téléphone (fiche entreprise, nouveau client, nouveau produit). */
+@media (max-width: 1023px) { body.rf .duo > .champ { grid-row: auto; grid-template-rows: none; row-gap: 6px; } }
+/* Offre acceptée au téléphone (revue du 09.12) : sans corbeille, les cases figées glissaient d'une colonne ;
+   désignation sur sa ligne, puis quantité, prix et montant. */
+@media (max-width: 1023px) {
+  body.rf .lg:not(:has(.suppr-ligne)) > .des { grid-column: 1 / -1; grid-row: 1; }
+  body.rf .lg:not(:has(.suppr-ligne)) > .fige.qte { grid-column: 1; grid-row: 2; justify-self: start; }
+  body.rf .lg:not(:has(.suppr-ligne)) > .fige.p { grid-column: 2; grid-row: 2; justify-self: start; }
+  body.rf .lg:not(:has(.suppr-ligne)) > .tot { grid-column: 3; grid-row: 2; }
+}
+/* « .mobile-seul { display: revert } » du prototype remettait le lien d'ajout en ligne simple : l'icône remontait. */
+@media (max-width: 1023px) { body.rf a.ajout.mobile-seul { display: inline-flex !important; align-items: center; gap: 6px; } }
+/* Suivi au téléphone : « Offre acceptée » et « Offre refusée » sortaient de leur carte (texte sur une ligne imposé). */
+@media (max-width: 1023px) {
+  body.rf .suivi-reponse { padding: 14px; }
+  body.rf .suivi-reponse .btn { min-width: 0; white-space: normal; padding: 8px 6px; font-size: 14.5px; line-height: 1.25; }
+}
+@media (max-width: 1023px) {
+  /* Menu « Plus » ouvert dans l'en-tête sombre : le mot restait blanc sur un fond clair. */
+  body.rf .page-head .menu-offre[open] > summary { background: rgb(255 255 255 / .16); }
+  /* Facturer en fenêtre : le titre de la fenêtre suffit ; « Créer la facture » sur toute la largeur. */
+  body.rf .feuille .facturer-page .page-head, body.rf .feuille .page-head.tete-facturer { display: none; }
+  body.rf .actionbar.avec-phrase .btn.grand { width: 100%; }
+}
+/* Panneau Suivi posé dans une carte : la dernière rangée n'a pas de filet sous elle (il doublait le bord de la carte). */
+body.rf .suivi-rangees > :last-child, body.rf .suivi-rangees > :last-child > .rangee, body.rf .suivi-rangees > .suivi-avance:last-child:not([open]) > summary { border-bottom: 0; }
+/* D-0195 : le crayon du titre, discret, à la suite du dernier mot. */
+body.rf .page-head .titre-lien .crayon { width: .62em; height: .62em; margin-left: .3em; vertical-align: .05em; opacity: .6; }
+body.rf .page-head .titre-lien:hover .crayon, body.rf .page-head .titre-lien:focus-visible .crayon { opacity: 1; }
+
+/* ===== Retour de Xavier du 2026-12-10 (D-0197 à D-0205) ===== */
+
+/* Le focus : plus d'anneau orange (« tous ces petits trucs orange »), un trait fin de la couleur de l'encre. Les champs
+   qui montrent le focus par leur boîte gardent leur cadre. */
+body.rf { --focus: var(--ink); }
+body.rf :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+body.rf .champ-u:focus-within, body.rf .prix-box:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+body.rf .champ input:focus, body.rf .champ select:focus, body.rf .champ textarea:focus, body.rf .recherche input:focus, body.rf .message:focus, body.rf .ajout:focus-within,
+body.rf .lg .des input:focus, body.rf .rab-in input:focus, body.rf .cond-ligne select:focus, body.rf .rab-in select:focus, body.rf .des-in:focus,
+body.rf .chercher-f:focus, body.rf .f-num-in:focus, body.rf .f-champ input:focus, body.rf .des-ta:focus, body.rf .fiche .champ input:focus,
+body.rf .fiche .champ select:focus, body.rf .unite-sel:focus-within, body.rf .ajout-zone .ajout-pc:focus-within { outline: 2px solid var(--ink); outline-offset: -1px; }
+body.rf .champ-u select:focus, body.rf .champ-u input:focus { outline: 0; }
+body.rf .unite:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+body.rf .interrupteur input:focus-visible + i, body.rf label.puce:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* D-0198 : la corbeille seule au bout de la ligne, toujours visible ; la ligne se touche pour s'ouvrir ; lignes plus serrées. */
+body.rf .lg.row:has(a.nm) { cursor: pointer; }
+body.rf .lg.row input { cursor: text; }
+body.rf .lg > form.suppr-ligne { display: block; margin: 0; justify-self: end; align-self: center; }
+body.rf .suppr-ligne .suppr-vu { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; opacity: 1; }
+body.rf .suppr-ligne .suppr-vu .i { width: 19px; height: 19px; }
+body.rf .suppr-ligne .suppr-vu:hover, body.rf .suppr-ligne .suppr-vu:focus-visible { color: var(--bad); background: var(--bad-soft); }
+body.rf .lg.row { padding-top: 3px; padding-bottom: 3px; }
+body.rf .lg .des .note-z:not(:has(*)), body.rf .lg .des .des-meta:empty { display: none; }
+body.rf .piece.cat { padding-top: 14px; padding-bottom: 2px; }
+@media (max-width: 1023px) {
+  body.rf .lg.row { padding-top: 8px; padding-bottom: 8px; row-gap: 4px; }
+  body.rf .lg > form.suppr-ligne { grid-column: 3; grid-row: 1; align-self: start; }
+  body.rf .lg > .des { align-self: center; }
+}
+/* Offre acceptée : la zone d'ajout reste dans la page (elle revient si la réponse est annulée) et se cache. */
+body.rf .carte.lignes:has(#lignes[data-fige]) .ajout-zone { display: none; }
+body.rf .carte.client #carte-representant a { color: inherit; }
+/* Un geste parti attend sa réponse : le bouton s'estompe, sans bouger. */
+body.rf form[aria-busy="true"] button { opacity: .6; }
+
+/* D-0204 : archiver et supprimer l'offre, deux liens discrets tout en bas. */
+body.rf .liens-offre { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; margin: 2px 0 10px; }
+body.rf .liens-offre form { display: contents; }
+body.rf .liens-offre a, body.rf .liens-offre button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 13.5px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+body.rf .liens-offre a:hover, body.rf .liens-offre button:hover { color: var(--ink); }
+body.rf .liens-offre button.danger:hover { color: var(--bad); }
+
+/* D-0199 : la fenêtre d'une ligne, légère. Quantité et unité dans une même zone, le prix à côté. Ces règles ne
+   dépendent pas de body.rf : la fenêtre s'ouvre aussi en page seule. */
+.ligne-f .ligne-chiffres { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; }
+.ligne-f .champ { margin-bottom: 14px; }
+.ligne-f .champ .champ-u { display: flex; align-items: stretch; height: 48px; border: 1px solid var(--line-fort, var(--bord)); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.ligne-f .champ .champ-u input, .ligne-f .champ .champ-u input:focus { flex: 1 1 0; width: 100%; min-width: 0; min-height: 0; height: auto; padding: 0 10px; border: 0; border-radius: 0; background: none; font: inherit; font-size: 16px; font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; outline: 0; box-shadow: none; }
+.ligne-f .champ .champ-u select, .ligne-f .champ .champ-u select:focus { flex: none; align-self: stretch; width: auto; max-width: 58%; min-height: 0; height: 100%; padding: 0 6px 0 10px; border: 0; border-left: 1px solid var(--line, var(--bord)); border-radius: 0; background: var(--bg); color: var(--ink); font: inherit; font-size: 15px; outline: 0; cursor: pointer; }
+.ligne-f .champ-u > span { display: flex; align-items: center; padding: 0 12px 0 0; font-size: 13px; color: var(--muted); }
+.ligne-f .champ-u:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.ligne-f .champ-u:has([aria-invalid="true"]) { border-color: var(--bad); }
+.ligne-f .groupe { margin: 0 0 14px; }
+.ligne-f .groupe legend { margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.ligne-f .puces { gap: 6px; }
+.ligne-f .puce { min-height: 40px; padding: 6px 14px; }
+.ligne-f .groupe .champ { margin: 10px 0 0; }
+.ligne-f .tva-ligne small { font-size: 12.5px; }
+.ligne-f a.lien-produit { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 500; color: var(--muted); }
+@media (min-width: 1024px) { .ligne-f .champ .champ-u { height: 44px; } }
+/* Au doigt, le survol reste collé après un toucher : une puce non choisie garde son fond. */
+@media (hover: none) { body.rf label.puce:not(:has(input:checked)):hover { background: var(--surface); } }
+
+/* D-0197, D-0205 : l'onglet « Réglages » du téléphone, une grille qui tient sur un écran. */
+body.rf .cases-r { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+body.rf .cases-r .plus-form { display: contents; }
+body.rf .case-r { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 54px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+body.rf .case-r .i { flex: none; width: 20px; height: 20px; color: var(--muted); }
+body.rf .case-r b { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; line-height: 1.2; }
+body.rf .case-r .badge { position: absolute; top: -7px; right: 8px; padding: 1px 7px; font-size: 11px; line-height: 1.5; white-space: nowrap; }
+body.rf .case-r.sortir, body.rf .case-r.sortir .i { color: var(--muted); }
+body.rf .page-reglages-m .compte-m { margin: 12px 0 0; }
+/* La réserve de 150 px sous une page (barre du bas d'une offre) laissait ici une zone vide à faire défiler sur un petit
+   téléphone ; il suffit de la place du micro, qui dépasse de la barre d'onglets (D-0205 : sans défilement). */
+@media (max-width: 1023px) { body.rf .page.page-reglages-m { padding-bottom: 36px; } }
+@media (min-width: 1024px) { body.rf .cases-r { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 960px; } }
+/* En-tête de l'offre au téléphone : le client et le numéro passent ensemble à la ligne, sans laisser « · N° 3 » seul. */
+body.rf .page-head .t .qui { display: inline-block; }
+/* Barre du haut des écrans à l'ancienne (aperçu d'une facture, import) au téléphone : un titre long passe sur deux
+   lignes ; il était coupé par des points de suspension (« Facture 2026-001 · … », revue du 2026-12-10). */
+@media (max-width: 1023px) { .bar h1 { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; text-wrap: balance; } }
+/* Mes prix : la catégorie et « reconnu par » côte à côte ; faute de place, « reconnu par » passe entier à la ligne. */
+body.rf .prod small.cat-mots { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+/* Accueil : « Voir les offres refusées » collait au bord de la carte. */
+body.rf #lien-refusees .voir-ref { display: inline-block; margin: 10px 18px 12px; }
+
+/* ===== Largeurs intermédiaires, revue du 2026-12-10 (« il y a des trucs qui dépassent ») ===== */
+/* Un nom long passe à la ligne ; il était coupé par des points de suspension (clients, offres d'une fiche). */
+body.rf .c-tx b, body.rf .mini-l b { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+/* Le titre d'un groupe de lignes s'aligne sur les lignes : la dernière colonne est celle de la corbeille. */
+@media (min-width: 1024px) { body.rf .piece { grid-template-columns: minmax(0, 1fr) 156px 116px 92px 40px; } }
+/* Petit PC (1024 à 1279 px) : le PDF passe sous l'offre, la colonne des lignes a toute la largeur. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  /* Les lignes en tableau, comme sur grand écran : la quantité et le prix restaient loin l'un de l'autre. */
+  body.rf .lg { grid-template-columns: minmax(0, 1fr) 156px 116px 92px 40px; row-gap: 0; }
+  body.rf .lg > .des { grid-column: auto; }
+  body.rf .lg > .qte { justify-self: stretch; width: auto; }
+  body.rf .lg.tete { display: grid; }
+  body.rf .piece h3 { grid-column: 1 / 4; }
+  body.rf .piece span { grid-column: 4; }
+  body.rf .piece i { display: block; grid-column: 5; }
+  /* Mes prix : le nom du produit se coupait dans son champ ; il prend la largeur, le prix et l'unité dessous. */
+  body.rf .prod { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  /* Fiche d'un client : « Route de Bâle » se coupait ; l'étiquette prend moins de place, le numéro aussi. */
+  body.rf .fiche .champ, body.rf .fiche .adresse .champ { grid-template-columns: 84px minmax(0, 1fr); }
+  body.rf .fiche .rue-numero { grid-template-columns: 84px minmax(0, 1fr) auto 56px; }
+}
+/* PC moyen (1280 à 1439 px), le PDF à côté : désignation sur sa ligne, puis quantité et prix côte à côte, le montant à droite. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  body.rf .lg { grid-template-columns: 156px 116px minmax(0, 1fr) 40px; }
+  body.rf .piece { grid-template-columns: minmax(0, 1fr) auto 40px; }
+  body.rf .piece h3 { grid-column: 1; }
+  body.rf .piece span { grid-column: 2; }
+  body.rf .piece i { display: block; grid-column: 3; }
+}
+/* Total d'une offre avec option, au téléphone : « hors option » se serrait entre « Total TTC » et le montant ; il passe
+   sous le libellé (vu sur une capture du banc de test, 2026-12-10). */
+@media (max-width: 1023px) { body.rf .totaux .r.g > span:first-child small { display: block; font-size: 12.5px; font-weight: 500; line-height: 1.2; color: var(--muted); } }
+/* Accueil au téléphone : le menu « Plus » d'une offre s'ouvrait hors de l'écran, vide et rogné à gauche (trois testeurs
+   à vue, 2026-12-10) ; il s'ouvre sous le mot, vers la droite. */
+@media (max-width: 1023px) {
+  body.rf .t td.c-act .lg-act { position: relative; }
+  body.rf .t td.c-act .lg-menu { left: 0; right: auto; top: 40px; }
+}
+/* « Plus » n'est pas un geste dangereux : au survol (qui reste collé après un toucher au doigt), il ne passe plus au rouge. */
+body.rf summary.menu-b:hover { background: var(--chip); color: var(--ink); }
+
+/* ===== Retour de Xavier du 2026-12-10, après le tour 6 (D-0210 à D-0213) ===== */
+/* D-0210 : la liste des adresses suggérées passe par-dessus les champs suivants ; elle ne les décale plus. Quatre
+   adresses visibles, le reste défile. */
+[data-adresse] { position: relative; }
+[data-adresse] .suggestions { position: absolute; z-index: 25; left: 0; right: 0; margin: -8px 0 0; max-height: 208px; overflow-y: auto; }
+body.rf .fiche [data-adresse] .suggestions { left: 132px; margin: 0; }
+@media (min-width: 1024px) and (max-width: 1279px) { body.rf .fiche [data-adresse] .suggestions { left: 96px; } }
+@media (max-width: 1023px) { body.rf .fiche [data-adresse] .suggestions { left: 0; } }
+/* D-0211 : dans la fenêtre « Nouveau client », le téléphone a la place d'un numéro en +41 (151 px utiles avant). */
+/* La cause : « .duo » est aussi la mise en page de l'accueil du prototype (une colonne de 320 px au moins à droite) ;
+   dans un formulaire, deux champs côte à côte héritaient de ces colonnes. Un formulaire retrouve deux moitiés. */
+body.rf form .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+body.rf form .duo.tel-courriel, .duo.tel-courriel { grid-template-columns: minmax(196px, 2fr) minmax(0, 3fr); }
+@media (max-width: 1023px) { body.rf form .duo, body.rf form .duo.tel-courriel, .duo.tel-courriel { grid-template-columns: minmax(0, 1fr); } }
+/* D-0212 : sur l'écran Réglages du téléphone, un point jaune dit qu'il reste quelque chose à faire dans la case. */
+body.rf .case-r .point-a-faire { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #D49A00; box-shadow: 0 0 0 3px var(--warn-soft); }
+/* « Se déconnecter » prend toute la largeur. */
+body.rf .cases-r .case-r.sortir { grid-column: 1 / -1; justify-content: center; }
+body.rf .cases-r .case-r.sortir b { flex: none; }
+/* Le crayon du titre de l'offre, un peu plus visible (testeurs à vue : « un petit crayon sans libellé »). */
+body.rf .page-head .titre-lien .crayon { width: .7em; height: .7em; opacity: .85; }
+/* Le récapitulatif estimé pendant la frappe : estompé jusqu'à la réponse du serveur, qui remplace la carte. */
+/* D-0241 : plus de gris pendant l'enregistrement, les montants restent noirs et se mettent à jour. */
+body.rf #totaux.provisoire .num, body.rf #totaux .provisoire { opacity: 1; }
+
+/* ===== Audit UI du 2026-12-10 (agent Fable, AUDIT-ui.md) : défauts nets ===== */
+/* T1 : à 360 px, le total de la barre du bas de l'offre était coupé par le bouton œil (18 px de chevauchement). */
+@media (max-width: 1023px) { body.rf .barre-bas .t-tot { flex: none; } body.rf .barre-bas .btn.primary { flex: 1 1 auto; min-width: 0; } }
+@media (max-width: 379px) { body.rf .barre-bas .btn.primary .i { display: none; } body.rf .barre-bas .btn.primary { padding: 0 10px; font-size: 15px; } body.rf .barre-bas { gap: 8px; } }
+/* T2 : au téléphone, l'aperçu de l'écran Facturer était un cadre blanc vide ; retiré (le PDF s'ouvre à la création). */
+@media (max-width: 1023px) { body.rf .facturer-p .facturer-apercu { display: none; } }
+/* T8 : tuiles d'une même rangée, libellés et chiffres à la même hauteur quel que soit le sous-texte. */
+body.rf a.kpi { align-content: start; }
+/* T9 : au téléphone, le titre d'un groupe de lignes s'aligne sur les noms et les champs (35 px contre 31). */
+@media (max-width: 1023px) { body.rf .lignes .piece { padding-left: 14px; } }
+/* T15 : la flèche de la période « Ce mois » collée à son texte. */
+body.rf select.k-per { width: auto; field-sizing: content; }
+/* T12 et P6, au téléphone : NPA à gauche, Localité à droite, chacun sous son libellé. */
+@media (max-width: 1023px) {
+  body.rf .fiche .npa-localite { grid-template-columns: 96px minmax(0, 1fr); align-items: start; }
+  body.rf .fiche .npa-localite > .champ { display: grid; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { body.rf .fiche .npa-localite { grid-template-columns: 84px 96px auto minmax(0, 1fr); } }
+/* P1 : le menu de gauche faisait 252 px sur les écrans refaits et 232 px sur les autres (Relancer, PDF, Mes chiffres,
+   Importer) : il sautait de 20 px d'un écran à l'autre. */
+@media (min-width: 1024px) { body { --menu: 252px; } }
+/* P4 : la poignée d'une feuille du téléphone restait affichée en haut des fenêtres sur PC. */
+@media (min-width: 1024px) { .poignee { visibility: hidden; } }
+
+/* ===== Propositions de l'audit validées par Xavier (D-0218, 2026-12-10) ===== */
+/* Mes prix au téléphone : une rangée par produit (64 px contre 151). Le nom ouvre la fiche (catégorie, unité, mots
+   reconnus), le prix se change sur place. Sur PC, rien ne change : le nom, la catégorie et l'unité restent des champs. */
+body.rf .prod-ouvre { display: none; }
+@media (max-width: 1023px) {
+  body.rf .prod { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 10px 14px; align-items: center; }
+  body.rf .prod .des-in, body.rf .prod small.cat-mots, body.rf .prod .unite-sel { display: none; }
+  body.rf .prod-ouvre { display: grid; align-content: center; min-height: 44px; color: inherit; text-decoration: none; }
+  body.rf .prod-ouvre b { font-weight: 650; font-size: 15.5px; line-height: 1.25; overflow-wrap: anywhere; }
+  body.rf .prod-ouvre small { margin-top: 1px; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+  body.rf .prod-prix .prix-box { flex: none; width: 124px; height: 44px; }
+  body.rf .prod-prix .prix-box input { font-size: 16px !important; }
+}
+/* Accueil au téléphone (D-0230) : les trois points en haut à droite de la carte, à côté de la pastille d'état. La carte
+   glisse vers la gauche (un doigt, ou un toucher sur les points) et découvre « Archiver » et « Supprimer » à droite. */
+@media (max-width: 1023px) {
+  body.rf .t tbody tr.ligne:has(.lg-act) { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 6px; position: relative; overflow: hidden; touch-action: pan-y; }
+  body.rf .t td.c-act { display: contents; }
+  body.rf .t tr.ligne:has(.lg-act) td.c-mt { grid-column: 2 / 4; justify-self: end; }
+  body.rf .t td.c-act .lg-act { grid-column: 3; grid-row: 1; position: static; display: block; margin: 0 -4px 0 0; align-self: center; }
+  body.rf .t td.c-act .lg-act > summary.menu-b { position: relative; display: grid; place-items: center; width: 26px; min-width: 0; height: 24px; padding: 0; background: none; }
+  /* La cible du doigt déborde des points : 44 px, sans grandir la carte. */
+  body.rf .t td.c-act .lg-act > summary.menu-b::before { content: ""; position: absolute; inset: -10px -9px; }
+  body.rf .t tr.ligne:has(td.c-act > :is(.btn, .quand)) td.c-titre { grid-row: 1 / 3; }
+  body.rf .t td.c-act > .btn, body.rf .t td.c-act > .quand { grid-column: 1 / -1; grid-row: 3; justify-self: start; align-self: center; }
+  /* Le glissement : le contenu part de 168 px vers la gauche, les deux gestes prennent la place. */
+  body.rf .t tr.ligne:has(.lg-act) > td:not(.c-act), body.rf .t td.c-act > :is(.btn, .quand), body.rf .t td.c-act .lg-act > summary { transition: transform .22s ease; }
+  body.rf .t tr.ligne:has(.lg-act[open]) > td:not(.c-act), body.rf .t tr.ligne:has(.lg-act[open]) td.c-act > :is(.btn, .quand), body.rf .t td.c-act .lg-act[open] > summary { transform: translateX(-168px); }
+  body.rf .t td.c-act .lg-menu { position: absolute; inset: 0 0 0 auto; width: 168px; min-width: 0; display: flex; gap: 0; padding: 0; border: 0; border-radius: 0; background: none; transition: transform .22s ease; }
+  body.rf .t td.c-act .lg-menu button { flex: 1 1 0; width: auto; height: 100%; min-height: 0; justify-content: center; padding: 0 6px; border-radius: 0; font-size: 14.5px; font-weight: 650; background: var(--chip); color: var(--ink); }
+  body.rf .t td.c-act .lg-menu button.danger { background: var(--bad); color: var(--on-bad, #fff); }
+  body.rf .t td.c-act .lg-menu button:hover, body.rf .t td.c-act .lg-menu button:focus-visible { background: var(--chip); }
+  body.rf .t td.c-act .lg-menu button.danger:hover, body.rf .t td.c-act .lg-menu button.danger:focus-visible { background: var(--bad); }
+}
+/* Au doigt, le survol reste collé après un toucher : la carte touchée ne garde ni soulignement ni fond gris. */
+@media (hover: none) { body.rf .t tr.ligne:hover a.o-t { text-decoration: none; } body.rf .t tbody tr.ligne:hover { background: var(--surface); } }
+@media (max-width: 1023px) { @starting-style { body.rf .t td.c-act .lg-act[open] .lg-menu { transform: translateX(168px); } } }
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) { body.rf .t tr.ligne td, body.rf .t td.c-act > *, body.rf .t td.c-act .lg-act > summary, body.rf .t td.c-act .lg-menu { transition: none !important; } }
+
+/* ===== Audit UI du 2026-12-10, suite : défauts rejoués par de vrais touchers avant correction ===== */
+/* P7 : deux champs côte à côte (fiche d'un produit, d'un client) laissaient 48 px de vide dessous, et 12 px entre le
+   libellé et le champ au lieu de 6. La sous-grille d'app.css (quatre rangées) prenait trois fois l'écart de 16 px du
+   prototype ; ici un champ garde ses deux rangées, comme les champs seuls. */
+body.rf form .duo { row-gap: 0; }
+body.rf form .duo > .champ { grid-row: auto; grid-template-rows: none; row-gap: 0; }
+/* T14 : écran Facturer, un seul pas vertical (12 px, celui de la carte) entre les blocs d'une étape. Les marges des
+   blocs s'ajoutaient à l'écart de la grille : 42 px entre l'échéance et le numéro, 24 avant « Pour … ». */
+body.rf .facturer-p .etape-f > :is(.champ, .segments, details, p, .finale) { margin-top: 0; margin-bottom: 0; }
+/* T14, suite : « Libellé sur la facture » était collé aux puces de pourcentage (4 px). */
+body.rf .facturer-p .etape-f .champ > .champ { margin-top: 12px; margin-bottom: 0; }
+/* T4 : dans une fenêtre du téléphone, un lien seul en bas (« Passer », « Pas maintenant, rappel dans 3 jours ») était à
+   8 px du bord et faisait 23 px de haut ; la barre d'accueil d'un iPhone le recouvre. */
+@media (max-width: 1023px) {
+  body .feuille.cadre .sh-corps form > button.lien { min-height: 44px; }
+  body .feuille.cadre .sh-corps > form:last-child > button.lien:last-child { margin-bottom: calc(8px + env(safe-area-inset-bottom)); }
+}
+/* P3 : « Mes chiffres » s'étirait sur 1150 px sur PC, le libellé à gauche et le montant 1100 px plus loin. */
+@media (min-width: 1024px) { main.screen > dl.chiffres { max-width: 640px; } }
+/* T17 : à 360 px, « Offre acceptée » passait sur deux lignes à côté de « Offre refusée » sur une. */
+@media (max-width: 379px) { body.rf .suivi-reponse .btn, body.rf .reponse-client .btn { padding-left: 8px; padding-right: 8px; font-size: 14.5px; gap: 6px; white-space: nowrap; } }
+/* T18 et T11 : au téléphone, une rubrique des réglages était un cadre dans un cadre ; le second retirait 17 px de
+   chaque côté aux champs, et à 360 px les puces des conditions touchaient leur bord, « jours » passait à la ligne. */
+@media (max-width: 1023px) { body.rf .form-cote .card { border: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; } }
+/* T6 : en tête du brouillon de facture, le point médian restait seul en fin de ligne, « selon offre n° 7 » dessous. */
+.ensemble { white-space: nowrap; }
+/* D-0229 (2) : au téléphone, le lien vers l'offre au-dessus du PDF d'une facture (celui du panneau est sous le PDF). */
+.apercu-pdf .vers-offre { display: none; }
+@media (max-width: 699px) { .apercu-pdf .vers-offre { display: flex; align-items: center; min-height: 44px; margin: -6px 0 2px; padding: 0 2px; color: #fff; font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; } }
+/* D-0229 (4) : au téléphone, quantité et prix d'une ligne à 44 px de haut (38 avant). */
+@media (max-width: 1023px) { body.rf #lignes .champ-u, body.rf #options .champ-u { height: 44px; } }
+/* D-0229 (5) : la fenêtre d'une question (fluide.js, demander), au-dessus de toute autre fenêtre. */
+.feuille-fond.question { z-index: 80; }
+.feuille-fond.question .feuille { padding-top: 14px; }
+.feuille-fond.question .sh-h { min-height: 0; padding: 4px 0 6px; }
+.feuille-fond.question .sh-h h2 { font-size: 18px; line-height: 1.3; }
+.feuille-fond.question .sh-corps { flex: none; padding: 0 0 10px; }
+.feuille-fond.question .question-detail { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.feuille-fond.question .actionbar .btn { flex: 1 1 0; min-height: 48px; }
+/* PC : le cadre de la liste rognait le menu de sa dernière ligne, « Supprimer » y restait invisible (campagne du banc,
+   2026-12-10). Tant qu'un menu est ouvert, le cadre laisse dépasser. */
+@media (min-width: 1024px) { body.rf section.carte.liste:has(.lg-act[open]) { overflow: visible; } }
+
+/* Accueil : les offres rangées, trois pastilles sur une ligne sous les tuiles (campagne du 10.12, D-0237 et D-0242). */
+body.rf .rangees { display: flex; gap: 6px; margin: 12px 0 0; font-size: 13.5px; }
+body.rf .rangees:not(:has(a)) { display: none; }
+body.rf .rangees a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: inherit; text-decoration: none; white-space: nowrap; }
+body.rf .rangees a b { font-weight: 700; }
+body.rf .rangees a[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+@media (min-width: 1024px) { body.rf .rangees a { flex: none; padding: 0 16px; font-size: 14px; } }
+
+/* Factures : « Quelle offre facturer ? » (D-0238), la liste des offres en liens. */
+.choisir-offre a.pick { text-decoration: none; padding: 10px 2px; min-height: 56px; }
+.choisir-offre a.pick .pn { font-size: 15.5px; font-weight: 600; }
+.choisir-offre a.pick small { font-size: 13.5px; font-weight: 400; margin-top: 2px; }
+
+/* Facturer (campagne du 10.12, D-0248). Une part plus grande que le reste : barrée. « Autre » : un seul champ, le nombre
+   puis son unité, aux mêmes bords et à la même hauteur que les champs voisins. */
+body.rf .part.trop span { opacity: .38; text-decoration: line-through; }
+body.rf .part.trop input { cursor: default; }
+body.rf .deja-facture { margin: 10px 0 0; }
+body.rf .part-autre { height: 44px; }
+body.rf .part-autre input, body.rf .part-autre select { height: 100%; min-height: 0; }
+body.rf .part-autre input { border: 0; box-shadow: none; background: transparent; }
+/* Au téléphone, la feuille « Facturer » gardait la marge de la page puis ajoutait un cadre : le contenu commençait à 51 px
+   du bord, le titre de la feuille à 16. Plus de cadre dans la feuille : tout part du bord du titre, un trait entre les
+   deux parties. */
+@media (max-width: 1023px) {
+  body.rf .feuille .sh-corps:has(.facturer-p) { padding-left: 0; padding-right: 0; }
+  body.rf .feuille .facturer-p { padding-left: 0; padding-right: 0; }
+  body.rf .feuille .facturer-p .etape-f { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0; margin: 0; }
+  body.rf .feuille .facturer-p .etape-f + .etape-f { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 10px; }
+}
+
+/* Campagne du 10.12 : le bouton du rabais prend toute la largeur du cadre rouge (D-0238) ; l'étoile d'un champ
+   obligatoire (D-0239). */
+body.rf .rabais-propose .btn { display: flex; width: 100%; margin-top: 10px; }
+body.rf label .obligatoire { color: var(--bad); font-weight: 700; }
+body.rf .supprimer-fiche { margin: 14px 0 0; }
+
+/* Campagne du 10.12. Le bandeau d'une offre envoyée : sa phrase, et « Pas encore partie ? » à droite (D-0241). La réponse
+   du client sur l'onglet « Offre » au téléphone (D-0237). La facture envoyée (D-0238). */
+body.rf div.avis-envoyee { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+body.rf div.avis-envoyee form { margin: 0; }
+body.rf div.avis-envoyee span { flex: 1 1 auto; min-width: 0; }
+@media (min-width: 700px) { body.rf div.avis-envoyee { flex-wrap: nowrap; } }
+body.rf div.avis-envoyee button.lien { font: inherit; font-weight: 600; color: inherit; white-space: nowrap; min-height: 32px; }
+body.rf .reponse-offre { margin-top: 12px; }
+.paiement-facture .etat-envoyee { font-size: 13.5px; color: var(--muted); }
+
+/* « Importer un fichier » : deux choix, les titres seuls (campagne du 10.12, D-0236). */
+body.rf .feuille-fond.choisir .sh-corps { display: grid; gap: 12px; padding-bottom: 8px; }
+body.rf .choix-ligne { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+body.rf .choix-ligne .i { width: 24px; height: 24px; flex: none; }
+body.rf .choix-ligne b { font-size: 17px; font-weight: 700; }
+body.rf .choix-ligne:hover { background: var(--chip); }
+body.rf .choix-ligne:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Fenêtre d'ajout (campagne du 10.12, D-0236) : l'ajout se confirme en vert ; « Elle remplace » attend un choix, les
+   produits restent éteints jusque-là. */
+body.rf .ajoutee { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--ok-soft); color: var(--ok); font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+body.rf .ajoutee .i { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+body.rf select.a-choisir { outline: 2px solid var(--marque); outline-offset: 1px; }
+body.rf .pick:disabled { opacity: .45; cursor: default; }
+
+/* Ajout sur PC : ce que sera la ligne (campagne du 10.12, D-0245), un petit choix à droite du champ. */
+body.rf .ajout-pc .ajout-pc-nature { flex: none; height: 36px; padding: 0 30px 0 12px; border: 1px solid var(--line-fort); border-radius: 10px; background-color: var(--surface); font: inherit; font-size: 14px; font-weight: 600; font-style: normal; color: var(--ink); cursor: pointer; }
+body.rf .feuille-fond.choisir .choix-ligne:not(:has(.i)) { min-height: 52px; }
+body.rf .feuille-fond.choisir .choix-ligne:not(:has(.i)) b { font-size: 15.5px; font-weight: 600; }

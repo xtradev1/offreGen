@@ -48,7 +48,7 @@
      catalogue » (nouveau produit, ou produit déjà au catalogue). #}
   {% if modifiable and (ranger ?? false) and l.produit_id is null %}
     <a class="vers-catalogue" href="{{ lien }}/catalogue" data-en-feuille>
-      <span class="vc-ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2"/><path d="M12 7v6M9 10h6"/></svg></span><span class="vc-tx"><b>Pas dans votre catalogue</b><small>Ajoutez-le pour la prochaine dictée</small></span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+      <span class="vc-ic"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13v2"/><path d="M12 7v6M9 10h6"/></svg></span><span class="vc-tx"><b>Pas dans mes prix</b><small>Ajoutez-le pour la prochaine dictée</small></span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
   {% endif %}
   {# Prix dicté pour un produit du catalogue (Xavier, 2026-11-17) : le catalogue reste par défaut ; « Prendre » met le
      prix dicté, puis la question du catalogue. Les lignes de facture n'en ont pas. #}
@@ -71,7 +71,7 @@
   {% if modifiable and (l.nom_a_ranger ?? 0) and l.produit_id is not null %}
     <form class="note prix-dit" method="post" action="{{ lien }}/nom/catalogue">
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
-      <span>Mettre aussi ce nom au catalogue&nbsp;?</span><button class="okbtn" type="submit" name="choix" value="oui"><span>Oui</span></button><button class="okbtn" type="submit" name="choix" value="non"><span>Non</span></button>
+      <span>Mettre aussi ce nom dans mes prix&nbsp;?</span><button class="okbtn" type="submit" name="choix" value="oui"><span>Oui</span></button><button class="okbtn" type="submit" name="choix" value="non"><span>Non</span></button>
     </form>
   {% endif %}
   {% if manque %}
