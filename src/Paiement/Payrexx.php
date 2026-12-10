@@ -38,9 +38,10 @@ final class Payrexx
      *
      * @param array{intervalle: string, periode: string, preavis: string}|null $abonnement durées ISO 8601 (P1M, P1Y, P1D)
      * @param list<string> $moyens noms des moyens de paiement à montrer (vide : ceux du compte)
+     * @param string|null $courriel l'adresse du client, préremplie sur la page et reprise pour les courriels de Payrexx
      * @return array<mixed>
      */
-    public function creerPage(int $centimes, string $reference, string $libelle, string $retour, ?array $abonnement = null, array $moyens = []): array
+    public function creerPage(int $centimes, string $reference, string $libelle, string $retour, ?array $abonnement = null, array $moyens = [], ?string $courriel = null): array
     {
         $champs = [
             'amount' => $centimes,
@@ -56,6 +57,11 @@ final class Payrexx
         ];
         if ($moyens !== []) {
             $champs['pm'] = $moyens;
+        }
+        // L'adresse du compte part avec la page : payé par TWINT, le client ne la saisit nulle part et Payrexx ne lui
+        // envoie aucun courriel (essai du 10 décembre, contact vide dans le webhook).
+        if ($courriel !== null && $courriel !== '') {
+            $champs['fields'] = ['email' => ['value' => $courriel]];
         }
         if ($abonnement !== null) {
             $champs += [

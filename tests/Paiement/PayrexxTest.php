@@ -65,12 +65,21 @@ final class PayrexxTest extends TestCase
         self::assertContains('Content-Type: application/x-www-form-urlencoded', $this->appels[0]['options']['headers']);
     }
 
+    /** Essai du 10 décembre : payé par TWINT, Payrexx n'avait aucune adresse et n'a envoyé aucun courriel. */
+    public function testLAdresseDuClientPartAvecLaPage(): void
+    {
+        $this->payrexx('{"status":"success","data":[{"id":1}]}')->creerPage(4400, 'r', 'l', 'https://t/', null, [], 'artisan@exemple.ch');
+        parse_str((string) $this->appels[0]['options']['body'], $champs);
+        self::assertSame(['email' => ['value' => 'artisan@exemple.ch']], $champs['fields']);
+    }
+
     public function testUnePageUniqueNOuvreAucunAbonnement(): void
     {
         $this->payrexx('{"status":"success","data":[{"id":1}]}')->creerPage(100, 'r', 'l', 'https://t/');
         parse_str((string) $this->appels[0]['options']['body'], $champs);
         self::assertArrayNotHasKey('subscriptionState', $champs);
         self::assertArrayNotHasKey('pm', $champs);
+        self::assertArrayNotHasKey('fields', $champs);
     }
 
     public function testModifierEtResilierVisentLAbonnement(): void
