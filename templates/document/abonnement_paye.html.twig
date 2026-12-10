@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+  <meta charset="utf-8">
+  <title>Facture {{ numero }}, {{ creancier }}</title>
+  {# La facture d'un prélèvement confirmé par Payrexx (registre D-0228), rendue par DocumentPdf. Elle reprend
+     abonnement.html.twig (mêmes styles « ab- ») sans la section de paiement : l'échéance devient la ligne « Paiement ». #}
+  <style>{{ css|raw }}
+    .ab-feuille { padding: 0 20mm; font: 11pt/1.4 Roboto, Arial, sans-serif; color: #1b1f24; }
+    .ab-haut { width: 100%; border-collapse: collapse; margin-bottom: 14mm; }
+    .ab-haut td { vertical-align: top; padding: 0; }
+    .ab-creancier b { font-size: 14pt; }
+    .ab-debiteur { padding-top: 10mm; }
+    .ab-titre { font-size: 18pt; font-weight: 700; margin: 0 0 4mm; }
+    .ab-infos { border-collapse: collapse; margin-bottom: 10mm; }
+    .ab-infos td { padding: 1mm 6mm 1mm 0; }
+    .ab-lignes { width: 100%; border-collapse: collapse; }
+    .ab-lignes th { text-align: left; border-bottom: 1px solid #1b1f24; padding: 2mm 0; }
+    .ab-lignes td { padding: 2mm 0; border-bottom: 1px solid #d0d4d9; }
+    .ab-lignes .ab-n { text-align: right; white-space: nowrap; }
+    .ab-total td { font-weight: 700; border-bottom: 0; padding-top: 3mm; }
+    .ab-mention { margin-top: 6mm; }
+  </style>
+</head>
+<body class="pdf">
+  <div class="ab-feuille">
+    <table class="ab-haut"><tr>
+      <td class="ab-creancier"><b>{{ creancier }}</b>{% if creancier_adresse %}<br>{{ creancier_adresse|nl2br }}{% endif %}</td>
+      <td class="ab-debiteur">{{ debiteur }}{% if debiteur_adresse %}<br>{{ debiteur_adresse|nl2br }}{% endif %}</td>
+    </tr></table>
+    <p class="ab-titre">Facture</p>
+    <table class="ab-infos">
+      <tr><td>N°</td><td>{{ numero }}</td></tr>
+      <tr><td>Date</td><td>{{ date }}</td></tr>
+      <tr><td>Paiement</td><td>{{ paiement }}</td></tr>
+    </table>
+    <table class="ab-lignes">
+      <tr><th>Désignation</th><th class="ab-n">Montant CHF</th></tr>
+      <tr><td>{{ ligne }}</td><td class="ab-n">{{ montant|montant }}</td></tr>
+      <tr class="ab-total"><td>Total</td><td class="ab-n">CHF&nbsp;{{ montant|montant }}</td></tr>
+    </table>
+    <p class="ab-mention">TVA&nbsp;: non assujettie</p>
+  </div>
+</body>
+</html>

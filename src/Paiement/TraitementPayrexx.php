@@ -60,6 +60,7 @@ final class TraitementPayrexx
         $abonnementPayrexx = WebhookPayrexx::abonnementPayrexx($donnees);
         $paiement = WebhookPayrexx::paiement($donnees);
         $calendrier = WebhookPayrexx::calendrier($donnees);
+        $moyen = WebhookPayrexx::moyen($donnees);
         $note =['objet' => $resume['objet'], 'id' => $id, 'statut' => $resume['statut'], 'reference' => $resume['reference']];
         // L'empreinte d'un envoi (revue sécurité du 8 décembre, 3) : une transaction par son identifiant ; un statut
         // d'abonnement par jour (un second « overdue » d'un autre cycle n'est pas un rejeu) ; sans identifiant, le corps.
@@ -81,12 +82,16 @@ final class TraitementPayrexx
         }
         // Noter l'envoi, l'appliquer et noter le résultat ensemble (revue sécurité, 4) : un échec annule tout, et le renvoi
         // de Payrexx est traité, pas classé « rejoue ».
-        $resultat = $this->depot->enTransaction(function () use ($cle, $note, $ligne, $resume, $abonnementPayrexx, $paiement, $calendrier, $recu): string {
+        $resultat = $this->depot->enTransaction(function () use ($cle, $note, $ligne, $resume, $id, $abonnementPayrexx, $paiement, $moyen, $calendrier, $recu): string {
             $evenement = $this->depot->enregistrerEvenement($cle, $note, $ligne['id'] ?? null, $recu);
             if ($evenement === null) {
                 return 'rejoue';
             }
             $resultat = $ligne === null ? 'inconnu' : $this->appliquer($ligne, $resume['objet'], (string) $resume['statut'], $abonnementPayrexx, $paiement, $calendrier['jusqu_au'], $recu);
+            // La facture de ce prélèvement (registre D-0228) : notée avec la période que le paiement vient d'ouvrir.
+            if ($ligne !== null && $id !== null && $paiement['montant'] !== null && ($resultat === 'ouvert' || $resultat === 'renouvele')) {
+                $this->depot->noterPaiement($ligne['id'], $id, $paiement['montant'], $recu, $moyen['marque'], $moyen['fin_carte']);
+            }
             $this->depot->noterResultat($evenement, $resultat);
             return $resultat;
         });

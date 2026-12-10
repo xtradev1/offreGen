@@ -121,7 +121,8 @@ final class AbonnementControleur
         $abonnement = $this->enCours($id);
         if ($abonnement === null) {
             $gratuit = $this->c->etatCompteGratuit($id);
-            return $this->page('abonnement.html.twig', ['abonnement' => null, 'epuise' => $gratuit !== null && $gratuit['epuise'], 'offres' => $gratuit['offres'] ?? 0]);
+            return $this->page('abonnement.html.twig', ['abonnement' => null, 'epuise' => $gratuit !== null && $gratuit['epuise'], 'offres' => $gratuit['offres'] ?? 0,
+                'paiements' => $this->paiementsVus($portee)]);
         }
         $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
         $droit = $this->c->droitDeDicter()->pour($id);
@@ -136,7 +137,7 @@ final class AbonnementControleur
                 'jusqu' => Abonnement::dateEnClair(Abonnement::fenetreDuMois($abonnement, $maintenant)['suivante']->modify('-1 day'), $maintenant)];
         }
         if ($abonnement['moyen'] === 'payrexx') {
-            return $this->page('abonnement.html.twig', $this->vuePayrexx($abonnement, $etat, $droit, $maintenant));
+            return $this->page('abonnement.html.twig', $this->vuePayrexx($abonnement, $etat, $droit, $maintenant) + ['paiements' => $this->paiementsVus($portee)]);
         }
         return $this->page('abonnement.html.twig', [
             'abonnement' => $abonnement,
@@ -163,6 +164,34 @@ final class AbonnementControleur
                 ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store']);
         }
         return self::reponsePdf($abonnement['numero'], $this->c->factureAbonnement()->pdf($abonnement, $this->c->reglages($portee)->lire()));
+    }
+
+    /**
+     * La facture d'un prélèvement confirmé par Payrexx, en PDF (registre D-0228). Le paiement d'un autre compte
+     * n'existe pas (404).
+     *
+     * @param array<string, string> $parametres
+     */
+    public function facturePayee(Request $requete, array $parametres): Response
+    {
+        $portee = new Portee($requete->attributes->getInt('_artisan'));
+        $paiement = $this->c->abonnements($portee)->paiement(Parametres::id($parametres, 'id')) ?? throw new PageIntrouvable();
+        if (!$this->noterPdf($requete)) {
+            return new Response("Trop de téléchargements de la facture\u{00A0}: réessayez dans une heure.", 429,
+                ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store']);
+        }
+        return self::reponsePdf($paiement['numero'], $this->c->factureAbonnement()->pdfPayee($paiement, $this->c->reglages($portee)->lire()));
+    }
+
+    /**
+     * Les factures du compte pour l'écran Abonnement : le jour du paiement, le montant, le lien du PDF.
+     *
+     * @return list<array{id: int, date: string, montant: string}>
+     */
+    private function paiementsVus(Portee $portee): array
+    {
+        return array_map(static fn (array $p): array => ['id' => $p['id'], 'date' => \OffreGen\Http\Formats::dateLongue($p['paye_le']),
+            'montant' => 'CHF' . "\u{00A0}" . \OffreGen\Http\Formats::montant($p['montant_centimes'])], $this->c->abonnements($portee)->paiements());
     }
 
     /**
@@ -270,7 +299,7 @@ final class AbonnementControleur
                 $jusquAu = $renouvellement ? $ligne['fin'] : Abonnement::periode($ligne['rythme'], $maintenant)['fin']->format('Y-m-d');
                 $this->c->traitementPayrexx()->traiter(['transaction' => [
                     'id' => random_int(1_000_000, 9_999_999), 'status' => $issue === 'accepte' ? 'confirmed' : 'declined',
-                    'amount' => $ligne['montant_centimes'], 'currency' => 'CHF',
+                    'amount' => $ligne['montant_centimes'], 'currency' => 'CHF', 'payment' => ['brand' => 'visa', 'cardLast4' => '4242'],
                     'invoice' => ['referenceId' => $this->c->prefixePayrexx() . '-' . $ligne['numero']],
                     'subscription' => ['id' => 900_000 + $ligne['id'], 'valid_until' => $jusquAu, 'paymentInterval' => $ligne['rythme'] === 'an' ? 'P1Y' : 'P1M'],
                 ]], $maintenant);

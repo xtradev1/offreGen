@@ -147,6 +147,24 @@ final class DepotPayrexx
     }
 
     /**
+     * La facture d'un prélèvement confirmé (registre D-0228) : son montant, son jour, la période qu'il vient d'ouvrir
+     * (lue après confirmerPremier ou renouveler) et le moyen de paiement. Le premier paiement porte le numéro de
+     * l'abonnement, les suivants ce numéro et leur rang (« DICTA-2026-0010-02 »). Une transaction ne se note qu'une fois.
+     * Appelé dans la transaction du webhook : deux prélèvements du même abonnement ne se traitent pas au même instant.
+     */
+    public function noterPaiement(int $id, int $transaction, int $centimes, \DateTimeImmutable $quand, ?string $marque, ?string $finCarte): void
+    {
+        $ligne = $this->ligne($id) ?? throw new \LogicException("Abonnement Payrexx introuvable\u{00A0}: $id");
+        $rang = (int) $this->base->valeur('SELECT COUNT(*) FROM paiement_abonnement WHERE abonnement_id = :a', ['a' => $id]) + 1;
+        $this->base->ecrire(
+            'INSERT IGNORE INTO paiement_abonnement (abonnement_id, transaction_id, numero, montant_centimes, paye_le, debut, fin, marque, fin_carte)
+             VALUES (:a, :t, :n, :m, :q, :de, :fi, :ma, :fc)',
+            ['a' => $id, 't' => $transaction, 'n' => $rang === 1 ? $ligne['numero'] : sprintf('%s-%02d', $ligne['numero'], $rang), 'm' => $centimes,
+             'q' => Dates::versBase($quand), 'de' => $ligne['debut'], 'fi' => $ligne['fin'], 'ma' => $marque, 'fc' => $finCarte],
+        );
+    }
+
+    /**
      * Prélèvement refusé (SPEC B3) : la date du premier refus reste ; les tentatives suivantes de Payrexx ne rallongent
      * pas le délai d'Équipe.
      */

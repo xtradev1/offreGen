@@ -92,6 +92,13 @@
     {% endif %}
     <p class="muted">Pour demander un remboursement, écrivez-moi&nbsp;: <a href="mailto:{{ adresse }}">{{ adresse }}</a>.</p>
   {% endif %}
+  {# Les factures des prélèvements confirmés par Payrexx (registre D-0228) : elles restent là après la fin de l'abonnement. #}
+  {% if paiements ?? [] %}
+    <h3 class="titre-factures">Factures</h3>
+    <ul class="factures-abonnement">
+      {% for p in paiements %}<li><a href="/abonnement/paiements/{{ p.id }}/facture.pdf"><span>{{ p.date }}</span><b>{{ p.montant }}</b><span class="pdf">PDF</span></a></li>{% endfor %}
+    </ul>
+  {% endif %}
   </div>
 {% endblock %}
 

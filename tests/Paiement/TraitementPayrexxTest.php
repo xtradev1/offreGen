@@ -66,6 +66,37 @@ final class TraitementPayrexxTest extends TestCase
         self::assertSame(1, $this->oublis, 'le droit de dicter est recalculé');
     }
 
+    /** Registre D-0228 : chaque prélèvement confirmé laisse de quoi faire sa facture, une seule fois. */
+    public function testChaquePrelevementConfirmeLaisseSaFacture(): void
+    {
+        $premier = $this->transaction(1001, 'confirmed');
+        $premier['transaction']['payment'] = ['brand' => 'visa', 'cardLast4' => '4242'];
+        $this->traitement->traiter($premier, self::a('2026-12-07 09:02:00'));
+        $this->traitement->traiter($premier, self::a('2026-12-07 09:03:00'));
+        $suivant = ['transaction' => ['id' => 1002, 'status' => 'confirmed', 'amount' => 4400, 'subscription' => ['id' => 77], 'payment' => ['brand' => 'twint', 'cardLast4' => '0000']]];
+        $this->traitement->traiter($suivant, self::a('2027-01-07 03:10:00'));
+        $numero = $this->abonnement['numero'];
+        $requete = BaseDeTest::pdo()->query('SELECT numero, transaction_id, montant_centimes, paye_le, debut, fin, marque, fin_carte FROM paiement_abonnement ORDER BY id');
+        self::assertNotFalse($requete);
+        /** @var list<array<string, mixed>> $lignes */
+        $lignes = $requete->fetchAll(\PDO::FETCH_ASSOC);
+        self::assertSame([
+            ['transaction_id' => 1001, 'montant_centimes' => 4400, 'numero' => $numero, 'paye_le' => '2026-12-07 09:02:00', 'debut' => '2026-12-07', 'fin' => '2027-01-07', 'marque' => 'visa', 'fin_carte' => '4242'],
+            ['transaction_id' => 1002, 'montant_centimes' => 4400, 'numero' => $numero . '-02', 'paye_le' => '2027-01-07 03:10:00', 'debut' => '2027-01-07', 'fin' => '2027-02-07', 'marque' => 'twint', 'fin_carte' => null],
+        ], array_map(static fn (array $l): array => ['transaction_id' => (int) $l['transaction_id'], 'montant_centimes' => (int) $l['montant_centimes']] + $l,
+            $lignes));
+    }
+
+    /** Un paiement refusé ou d'un autre montant ne fait aucune facture. */
+    public function testUnPaiementQuiNOuvreRienNeFaitPasDeFacture(): void
+    {
+        $this->traitement->traiter($this->transaction(1001, 'declined'), self::a('2026-12-07 09:02:00'));
+        $faux = $this->transaction(1003, 'confirmed');
+        $faux['transaction']['amount'] = 100;
+        self::assertSame('montant_faux', $this->traitement->traiter($faux, self::a('2026-12-07 09:04:00')));
+        self::assertSame(0, BaseDeTest::compter('paiement_abonnement'));
+    }
+
     /** SPEC A5 : Payrexx renvoie le même webhook ; il ne compte qu'une fois. */
     public function testUnWebhookRejoueNeCompteQuUneFois(): void
     {

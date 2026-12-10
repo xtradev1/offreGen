@@ -82,6 +82,41 @@ final class FactureAbonnement
         return $this->documentPdf->rendre($html);
     }
 
+    /**
+     * Le PDF de la facture d'un prélèvement confirmé par Payrexx (registre D-0228) : même en-tête, la ligne « Dicta
+     * Solo, du … au … », le total, « TVA : non assujettie », et à la place de l'échéance le jour et le moyen du paiement.
+     *
+     * @param array{numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string} $paiement
+     */
+    public function pdfPayee(array $paiement, Reglages $debiteur): string
+    {
+        $jour = Formats::dateLongue($paiement['paye_le']);
+        $html = $this->twig->render('document/abonnement_paye.html.twig', [
+            'css' => $this->documentPdf->policesCss() . (string) file_get_contents($this->feuille),
+            'creancier' => trim($this->vente['creancier']),
+            'creancier_adresse' => $this->adresse()->lignes(),
+            'debiteur' => $debiteur->entreprise,
+            'debiteur_adresse' => $debiteur->adresse->lignes(),
+            'numero' => $paiement['numero'],
+            'date' => $jour,
+            'paiement' => "Payée le $jour" . self::moyen($paiement['marque'], $paiement['fin_carte']),
+            'ligne' => 'Dicta ' . ucfirst($paiement['formule']) . ', du ' . Formats::dateLongue($paiement['debut']) . ' au ' . Formats::dateLongue($paiement['fin']),
+            'montant' => $paiement['montant_centimes'],
+            'pdf' => true,
+        ]);
+        return $this->documentPdf->rendre($html);
+    }
+
+    /** « par Visa, carte finissant par 4242 », « par TWINT », ou rien quand Payrexx n'a pas donné le moyen. */
+    public static function moyen(?string $marque, ?string $finCarte): string
+    {
+        if ($marque === null || $marque === '') {
+            return '';
+        }
+        $nom = ['twint' => 'TWINT', 'visa' => 'Visa', 'mastercard' => 'Mastercard', 'american-express' => 'American Express', 'postfinance-card' => 'PostFinance Card'][$marque] ?? ucfirst($marque);
+        return " par $nom" . ($finCarte === null || $finCarte === '' ? '' : ", carte finissant par $finCarte");
+    }
+
     /** L'IBAN du .env, sans espaces ; vide s'il manque ou ne passe pas le contrôle. */
     public function iban(): string
     {
