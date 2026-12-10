@@ -118,6 +118,16 @@ final class DroitDeDicterPayrexxTest extends TestCase
         self::assertSame([true, null, null], $this->droit());
     }
 
+    /** D-0100 : « Fermer la dictée » coupe tout de suite, même s'il reste des offres gratuites. */
+    public function testFermerCoupeMemeAvecDesOffresGratuites(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE artisan SET offres_max = 50, dictee_fermee_le = '2026-12-20 09:00:00' WHERE id = {$this->jeu->a}");
+        $this->poser("statut = 'attente', paye_le = NULL, demande_le = '2026-12-20 08:00:00'");
+        self::assertSame([false, 'ferme'], array_slice($this->droit(), 0, 2));
+        BaseDeTest::pdo()->exec("UPDATE artisan SET dictee_fermee_le = NULL WHERE id = {$this->jeu->a}");
+        self::assertSame([true, null], array_slice($this->droit(), 0, 2));
+    }
+
     public function testXavierFermeOuOuvreLaDictee(): void
     {
         BaseDeTest::pdo()->exec("UPDATE artisan SET dictee_fermee_le = '2026-12-20 09:00:00' WHERE id = {$this->jeu->a}");

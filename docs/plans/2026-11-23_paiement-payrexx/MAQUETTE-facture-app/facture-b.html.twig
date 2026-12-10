@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+  <meta charset="utf-8">
+  <title>Facture {{ numero }}, {{ creancier }}</title>
+  {# Maquette B, « bandeau » : en-tête sombre aux couleurs de l'application, carte du montant payé. #}
+  <style>{{ css|raw }}
+    @page { margin: 0; }
+    body.pdf { font-family: Roboto, Arial, sans-serif; font-size: 14px; line-height: 1; color: #23272D; }
+    table { border-collapse: collapse; }
+    td, th { padding: 0; vertical-align: top; }
+    .b-bande { background: #23272D; color: #fff; padding: 13mm 22mm 12mm; }
+    .b-bande table { width: 100%; }
+    .b-bande td { vertical-align: middle; }
+    .b-logo { width: 40mm; }
+    .b-droite { text-align: right; }
+    .b-titre { font: 800 24pt/1 Archivo, Arial, sans-serif; letter-spacing: -.3pt; }
+    .b-num { color: #B4B9C0; margin-top: 2.2mm; }
+    .b-filet { height: 1.6mm; background: #C4552D; }
+    .b-corps { padding: 15mm 22mm 0; }
+    .b-parties { width: 100%; margin-bottom: 14mm; }
+    .b-et { font: 600 7.5pt/1 Archivo, Arial, sans-serif; letter-spacing: .9pt; text-transform: uppercase; color: #5F6671; margin-bottom: 2mm; }
+    .b-nom { font-weight: 700; font-size: 11.5pt; }
+    .b-carte { width: 74mm; }
+    .b-carte-in { background: #F4F1EA; border-radius: 3mm; padding: 5.5mm 6mm 5mm; }
+    .b-montant { font: 800 25pt/1 Archivo, Arial, sans-serif; margin: 1mm 0 3.5mm; }
+    .b-paye { color: #13553A; font-size: 9.5pt; line-height: 1; }
+    .b-paye b { font: 700 9.5pt/1 Archivo, Arial, sans-serif; letter-spacing: .5pt; text-transform: uppercase; }
+    .b-lignes { width: 100%; }
+    .b-lignes th { font: 600 7.5pt/1 Archivo, Arial, sans-serif; letter-spacing: .9pt; text-transform: uppercase; color: #5F6671; text-align: left; padding: 0 0 2.5mm; border-bottom: .5mm solid #23272D; }
+    .b-lignes td { padding: 4.5mm 0; border-bottom: .25mm solid #DDD8CC; }
+    .b-lignes .n { text-align: right; white-space: nowrap; }
+    .b-produit { font-weight: 700; font-size: 11.5pt; }
+    .b-sous { color: #5F6671; }
+    .b-lignes .b-tot td { border-bottom: 0; font-weight: 700; font-size: 11.5pt; padding-top: 5mm; }
+    .b-tva { color: #5F6671; font-size: 9.5pt; margin-top: 1mm; }
+    .b-pied { position: fixed; left: 0; right: 0; bottom: 0; }
+    .b-pied-in { padding: 0 22mm 5mm; color: #5F6671; font-size: 8.5pt; }
+    .b-pied table { width: 100%; }
+    .b-pied .d { text-align: right; }
+    .b-socle { height: 3mm; background: #23272D; }
+  </style>
+</head>
+<body class="pdf">
+  <div class="b-bande"><table><tr>
+    <td><img class="b-logo" src="{{ logo_sombre }}" alt="Dicta"></td>
+    <td class="b-droite"><div class="b-titre">Facture</div><div class="b-num">{{ numero }}</div></td>
+  </tr></table></div>
+  <div class="b-filet"></div>
+  <div class="b-corps">
+    <table class="b-parties"><tr>
+      <td>
+        <div class="b-et">Facturé à</div>
+        <div class="b-nom">{{ debiteur }}</div>
+        {% if debiteur_adresse %}{{ debiteur_adresse|nl2br }}{% endif %}
+        <div class="b-et" style="margin-top: 7mm">Date</div>
+        {{ date }}
+      </td>
+      <td class="b-carte"><div class="b-carte-in">
+        <div class="b-et">Montant payé</div>
+        <div class="b-montant">CHF&nbsp;{{ montant|montant }}</div>
+        <div class="b-paye"><b>Payée</b> {{ paiement }}</div>
+      </div></td>
+    </tr></table>
+    <table class="b-lignes">
+      <tr><th>Désignation</th><th>Période</th><th class="n">Montant CHF</th></tr>
+      <tr><td><span class="b-produit">{{ produit }}</span><br><span class="b-sous">{{ rythme }}</span></td><td>{{ periode }}</td><td class="n">{{ montant|montant }}</td></tr>
+      <tr class="b-tot"><td colspan="2">Total</td><td class="n">CHF&nbsp;{{ montant|montant }}</td></tr>
+    </table>
+    <div class="b-tva">TVA&nbsp;: non assujettie</div>
+  </div>
+  <div class="b-pied">
+    <div class="b-pied-in"><table><tr>
+      <td>{{ creancier }}</td>
+      <td class="d">{{ creancier_ligne }}</td>
+    </tr></table></div>
+    <div class="b-socle"></div>
+  </div>
+</body>
+</html>

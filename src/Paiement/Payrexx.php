@@ -38,21 +38,30 @@ final class Payrexx
      *
      * @param array{intervalle: string, periode: string, preavis: string}|null $abonnement durées ISO 8601 (P1M, P1Y, P1D)
      * @param list<string> $moyens noms des moyens de paiement à montrer (vide : ceux du compte)
+     * @param string|null $courriel l'adresse du client, préremplie sur la page et reprise pour les courriels de Payrexx
      * @return array<mixed>
      */
-    public function creerPage(int $centimes, string $reference, string $libelle, string $retour, ?array $abonnement = null, array $moyens = []): array
+    public function creerPage(int $centimes, string $reference, string $libelle, string $retour, ?array $abonnement = null, array $moyens = [], ?string $courriel = null): array
     {
         $champs = [
             'amount' => $centimes,
             'currency' => 'CHF',
             'purpose' => $libelle,
             'referenceId' => $reference,
+            // La page et le courriel de confirmation suivent la langue de la page : sans ce champ, le premier courriel
+            // reçu à l'essai du 9 décembre était en anglais (transaction « lang: en »).
+            'language' => 'fr',
             'successRedirectUrl' => $retour . (str_contains($retour, '?') ? '&' : '?') . 'payrexx=paye',
             'failedRedirectUrl' => $retour . (str_contains($retour, '?') ? '&' : '?') . 'payrexx=echec',
             'cancelRedirectUrl' => $retour . (str_contains($retour, '?') ? '&' : '?') . 'payrexx=abandon',
         ];
         if ($moyens !== []) {
             $champs['pm'] = $moyens;
+        }
+        // L'adresse du compte part avec la page : payé par TWINT, le client ne la saisit nulle part et Payrexx ne lui
+        // envoie aucun courriel (essai du 10 décembre, contact vide dans le webhook).
+        if ($courriel !== null && $courriel !== '') {
+            $champs['fields'] = ['email' => ['value' => $courriel]];
         }
         if ($abonnement !== null) {
             $champs += [
@@ -119,7 +128,10 @@ final class Payrexx
             'max_duration' => 30,
         ];
         if ($champs !== []) {
-            $options['body'] = $champs;
+            // Les espaces partent en %20 : Payrexx ne décode pas le « + », et le client lisait « Dicta+Solo,+au+mois » sur
+            // sa page de paiement et dans son courriel (essai du 9 décembre). Un tableau laissé au client HTTP part en « + ».
+            $options['headers']['Content-Type'] = 'application/x-www-form-urlencoded';
+            $options['body'] = http_build_query($champs, '', '&', \PHP_QUERY_RFC3986);
         }
         try {
             $reponse = $this->http->request($verbe, $this->url . $objet . '/' . ($id !== null ? $id . '/' : ''), $options);

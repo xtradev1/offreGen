@@ -49,7 +49,7 @@ final class DepotPayrexx
         /** @var list<array{recu_le: string, resultat: string}> */
         return $this->base->lire(
             "SELECT recu_le, resultat FROM payrexx_evenement WHERE abonnement_id = :a
-             AND resultat IN ('ouvert', 'renouvele', 'refuse', 'failed', 'montant_faux', 'paye_apres_abandon') ORDER BY id DESC LIMIT " . max(1, min(50, $nombre)),
+             AND resultat IN ('ouvert', 'renouvele', 'refuse', 'premier_refuse', 'failed', 'montant_faux', 'paye_apres_abandon') ORDER BY id DESC LIMIT " . max(1, min(50, $nombre)),
             ['a' => $abonnementId],
         );
     }
@@ -93,14 +93,21 @@ final class DepotPayrexx
     /**
      * Premier paiement confirmé (SPEC A4) : la période part de ce paiement. Vrai si l'abonnement attendait encore ; un
      * second webhook du même paiement ne change rien.
+     *
+     * $prochainPayrexx : le jour du prélèvement suivant selon Payrexx (valid_until). La période finit ce jour-là, pour que
+     * Dicta et Payrexx tiennent le même calendrier (registre D-0177) ; sans date, ou une date qui ne suit pas le paiement,
+     * Dicta compte lui-même (Regles::periode).
      */
-    public function confirmerPremier(int $id, ?int $payrexxId, \DateTimeImmutable $quand): bool
+    public function confirmerPremier(int $id, ?int $payrexxId, \DateTimeImmutable $quand, ?string $prochainPayrexx = null): bool
     {
         $ligne = $this->ligne($id);
         if ($ligne === null || $ligne['statut'] !== Regles::ATTENTE) {
             return false;
         }
         $periode = Regles::periode($ligne['rythme'], $quand);
+        if ($prochainPayrexx !== null && $prochainPayrexx > $periode['debut']->format('Y-m-d')) {
+            $periode['fin'] = new \DateTimeImmutable($prochainPayrexx, new \DateTimeZone('Europe/Zurich'));
+        }
         return $this->base->ecrire(
             "UPDATE abonnement SET statut = :paye, paye_le = :q, debut = :de, fin = :fi, nouvelle_le = :q2,
                     payrexx_abonnement_id = COALESCE(:p, payrexx_abonnement_id), payrexx_statut = COALESCE(payrexx_statut, 'active')
@@ -114,19 +121,46 @@ final class DepotPayrexx
      * Prélèvement de renouvellement confirmé (SPEC B2) : la nouvelle période part du jour d'échéance, même payée quelques
      * jours plus tard (registre D-0067) ; payée plus d'une période après, elle part du paiement. Le refus est effacé, le
      * compteur d'offres repart (il compte depuis debut).
+     *
+     * $echeancePayrexx : le jour de ce prélèvement selon Payrexx (valid_until du webhook de renouvellement, qui porte
+     * encore le jour en cours). La nouvelle période en part, à la place de notre fin : chaque prélèvement recale Dicta
+     * sur Payrexx (registre D-0177). Ignoré s'il ne tombe pas après le début de la période en cours.
+     *
+     * La période finit au prochain anniversaire du premier paiement (paye_le), ramené au dernier jour d'un mois court :
+     * pris le 31 janvier, l'abonnement repasse le 28 février, puis le 31 mars (Regles::periodeAncree).
      */
-    public function renouveler(int $id, \DateTimeImmutable $quand): void
+    public function renouveler(int $id, \DateTimeImmutable $quand, ?string $echeancePayrexx = null): void
     {
         $ligne = $this->ligne($id) ?? throw new \LogicException("Abonnement Payrexx introuvable\u{00A0}: $id");
-        $echeance = new \DateTimeImmutable($ligne['fin'], new \DateTimeZone('Europe/Zurich'));
-        $periode = Regles::periode($ligne['rythme'], $echeance);
+        $jourEcheance = $echeancePayrexx !== null && $echeancePayrexx > $ligne['debut'] ? $echeancePayrexx : $ligne['fin'];
+        $echeance = new \DateTimeImmutable($jourEcheance, new \DateTimeZone('Europe/Zurich'));
+        $ancre = $ligne['paye_le'] === null ? $echeance : Dates::depuisBase($ligne['paye_le']);
+        $periode = Regles::periodeAncree($ligne['rythme'], $ancre, $echeance);
         if (Regles::jour($quand) > $periode['fin']) {
-            $periode = Regles::periode($ligne['rythme'], $quand);
+            $periode = Regles::periodeAncree($ligne['rythme'], $ancre, $quand);
         }
         $this->base->ecrire(
             "UPDATE abonnement SET debut = :de, fin = :fi, refuse_le = NULL, verifie_le = NULL, nouvelle_le = :q, payrexx_statut = 'active'
              WHERE id = :id AND statut = :paye AND moyen = 'payrexx'",
             ['de' => $periode['debut']->format('Y-m-d'), 'fi' => $periode['fin']->format('Y-m-d'), 'q' => Dates::versBase($quand), 'id' => $id, 'paye' => Regles::PAYE],
+        );
+    }
+
+    /**
+     * La facture d'un prélèvement confirmé (registre D-0228) : son montant, son jour, la période qu'il vient d'ouvrir
+     * (lue après confirmerPremier ou renouveler) et le moyen de paiement. Le premier paiement porte le numéro de
+     * l'abonnement, les suivants ce numéro et leur rang (« DICTA-2026-0010-02 »). Une transaction ne se note qu'une fois.
+     * Appelé dans la transaction du webhook : deux prélèvements du même abonnement ne se traitent pas au même instant.
+     */
+    public function noterPaiement(int $id, int $transaction, int $centimes, \DateTimeImmutable $quand, ?string $marque, ?string $finCarte): void
+    {
+        $ligne = $this->ligne($id) ?? throw new \LogicException("Abonnement Payrexx introuvable\u{00A0}: $id");
+        $rang = (int) $this->base->valeur('SELECT COUNT(*) FROM paiement_abonnement WHERE abonnement_id = :a', ['a' => $id]) + 1;
+        $this->base->ecrire(
+            'INSERT IGNORE INTO paiement_abonnement (abonnement_id, transaction_id, numero, montant_centimes, paye_le, debut, fin, marque, fin_carte)
+             VALUES (:a, :t, :n, :m, :q, :de, :fi, :ma, :fc)',
+            ['a' => $id, 't' => $transaction, 'n' => $rang === 1 ? $ligne['numero'] : sprintf('%s-%02d', $ligne['numero'], $rang), 'm' => $centimes,
+             'q' => Dates::versBase($quand), 'de' => $ligne['debut'], 'fi' => $ligne['fin'], 'ma' => $marque, 'fc' => $finCarte],
         );
     }
 

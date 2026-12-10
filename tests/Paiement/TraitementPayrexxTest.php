@@ -23,6 +23,8 @@ final class TraitementPayrexxTest extends TestCase
     private int $oublis = 0;
     /** @var array<string, mixed> */
     private array $abonnement;
+    /** @var list<array{string, string}> les alertes à Xavier : sorte, détail */
+    private array $alertes = [];
 
     protected function setUp(): void
     {
@@ -62,6 +64,37 @@ final class TraitementPayrexxTest extends TestCase
         $l = $this->ligne();
         self::assertSame(['paye', '2026-12-07 09:02:00', 77], [$l['statut'], $l['paye_le'], (int) $l['payrexx_abonnement_id']]);
         self::assertSame(1, $this->oublis, 'le droit de dicter est recalculé');
+    }
+
+    /** Registre D-0228 : chaque prélèvement confirmé laisse de quoi faire sa facture, une seule fois. */
+    public function testChaquePrelevementConfirmeLaisseSaFacture(): void
+    {
+        $premier = $this->transaction(1001, 'confirmed');
+        $premier['transaction']['payment'] = ['brand' => 'visa', 'cardLast4' => '4242'];
+        $this->traitement->traiter($premier, self::a('2026-12-07 09:02:00'));
+        $this->traitement->traiter($premier, self::a('2026-12-07 09:03:00'));
+        $suivant = ['transaction' => ['id' => 1002, 'status' => 'confirmed', 'amount' => 4400, 'subscription' => ['id' => 77], 'payment' => ['brand' => 'twint', 'cardLast4' => '0000']]];
+        $this->traitement->traiter($suivant, self::a('2027-01-07 03:10:00'));
+        $numero = $this->abonnement['numero'];
+        $requete = BaseDeTest::pdo()->query('SELECT numero, transaction_id, montant_centimes, paye_le, debut, fin, marque, fin_carte FROM paiement_abonnement ORDER BY id');
+        self::assertNotFalse($requete);
+        /** @var list<array<string, mixed>> $lignes */
+        $lignes = $requete->fetchAll(\PDO::FETCH_ASSOC);
+        self::assertSame([
+            ['transaction_id' => 1001, 'montant_centimes' => 4400, 'numero' => $numero, 'paye_le' => '2026-12-07 09:02:00', 'debut' => '2026-12-07', 'fin' => '2027-01-07', 'marque' => 'visa', 'fin_carte' => '4242'],
+            ['transaction_id' => 1002, 'montant_centimes' => 4400, 'numero' => $numero . '-02', 'paye_le' => '2027-01-07 03:10:00', 'debut' => '2027-01-07', 'fin' => '2027-02-07', 'marque' => 'twint', 'fin_carte' => null],
+        ], array_map(static fn (array $l): array => ['transaction_id' => (int) $l['transaction_id'], 'montant_centimes' => (int) $l['montant_centimes']] + $l,
+            $lignes));
+    }
+
+    /** Un paiement refusé ou d'un autre montant ne fait aucune facture. */
+    public function testUnPaiementQuiNOuvreRienNeFaitPasDeFacture(): void
+    {
+        $this->traitement->traiter($this->transaction(1001, 'declined'), self::a('2026-12-07 09:02:00'));
+        $faux = $this->transaction(1003, 'confirmed');
+        $faux['transaction']['amount'] = 100;
+        self::assertSame('montant_faux', $this->traitement->traiter($faux, self::a('2026-12-07 09:04:00')));
+        self::assertSame(0, BaseDeTest::compter('paiement_abonnement'));
     }
 
     /** SPEC A5 : Payrexx renvoie le même webhook ; il ne compte qu'une fois. */
@@ -152,6 +185,115 @@ final class TraitementPayrexxTest extends TestCase
         self::assertSame('autre_site', $this->traitement->traiter($this->transaction(1002, 'confirmed', 'essai-mois-2026-12-07'), self::a('2026-12-07 09:02:00')));
         self::assertSame('attente', $this->ligne()['statut']);
         self::assertSame(0, $this->oublis);
+    }
+
+    /**
+     * Une transaction comme celles reçues le 9 décembre : l'objet subscription porte valid_until et paymentInterval.
+     *
+     * @return array<mixed>
+     */
+    private function avecCalendrier(int $id, ?string $jusquAu, string $intervalle = 'P1M'): array
+    {
+        $t = $this->transaction($id, 'confirmed');
+        $t['transaction']['subscription'] = ['id' => 77, 'status' => 'active', 'paymentInterval' => $intervalle] + ($jusquAu === null ? [] : ['valid_until' => $jusquAu]);
+        return $t;
+    }
+
+    /** Un traitement dont les alertes à Xavier sont gardées dans $this->alertes. */
+    private function traitementQuiAlerte(?string $intervalleTest = null): TraitementPayrexx
+    {
+        return new TraitementPayrexx(new DepotPayrexx($this->jeu->base), 'test', static function (): void {
+        }, function (string $sorte, string $detail): void {
+            $this->alertes[] = [$sorte, $detail];
+        }, $intervalleTest);
+    }
+
+    /** Registre D-0177 : la fin de la période est le jour du prochain prélèvement donné par Payrexx. */
+    public function testLePremierPaiementPrendLaDateDePayrexx(): void
+    {
+        $t = $this->traitementQuiAlerte();
+        self::assertSame('ouvert', $t->traiter($this->avecCalendrier(1001, '2027-01-07'), self::a('2026-12-07 09:02:00')));
+        self::assertSame(['2026-12-07', '2027-01-07'], [$this->ligne()['debut'], $this->ligne()['fin']]);
+        self::assertSame([], $this->alertes);
+    }
+
+    /** D-0177 : Payrexx annonce deux mois au lieu d'un ; rien ne bloque, Dicta suit Payrexx, Xavier est alerté. */
+    public function testUneDateDePayrexxEloigneeAlerteSansBloquer(): void
+    {
+        $t = $this->traitementQuiAlerte();
+        self::assertSame('ouvert', $t->traiter($this->avecCalendrier(1001, '2027-02-07'), self::a('2026-12-07 09:02:00')));
+        self::assertSame(['paye', '2027-02-07'], [$this->ligne()['statut'], $this->ligne()['fin']]);
+        self::assertCount(1, $this->alertes);
+        self::assertSame('date', $this->alertes[0][0]);
+        self::assertStringContainsString($this->abonnement['numero'], $this->alertes[0][1]);
+        self::assertStringContainsString('07.02.2027 chez Payrexx, Dicta l\'attendait le 07.01.2027 (31 jours', $this->alertes[0][1]);
+    }
+
+    /** D-0177 : un autre rythme chez Payrexx, ou pas de date du tout, alerte aussi ; sans date, Dicta compte seul. */
+    public function testUnRythmeInattenduOuUneDateAbsenteAlertent(): void
+    {
+        $t = $this->traitementQuiAlerte();
+        self::assertSame('ouvert', $t->traiter($this->avecCalendrier(1001, null, 'P2M'), self::a('2026-12-07 09:02:00')));
+        self::assertSame('2027-01-07', $this->ligne()['fin']);
+        self::assertSame('date', $this->alertes[0][0]);
+        self::assertStringContainsString('rythme P2M chez Payrexx au lieu de P1M', $this->alertes[0][1]);
+        self::assertStringContainsString('ne donne pas la date du prochain prélèvement', $this->alertes[0][1]);
+    }
+
+    /** L'essai au jour (PAYREXX_INTERVALLE_TEST) s'écarte exprès : la date de Payrexx est prise, sans alerte. */
+    public function testLEssaiAuJourNAlertePas(): void
+    {
+        $t = $this->traitementQuiAlerte('P1D');
+        self::assertSame('ouvert', $t->traiter($this->avecCalendrier(1001, '2026-12-08', 'P1D'), self::a('2026-12-07 09:02:00')));
+        self::assertSame('2026-12-08', $this->ligne()['fin']);
+        self::assertSame([], $this->alertes);
+    }
+
+    /**
+     * Fins de mois, sur quatre prélèvements : pris le 31 janvier, Payrexx annonce le 28 février ; chaque renouvellement
+     * porte encore le jour en cours (relevé du 9 décembre). Dicta revient au 31 dès que le mois l'a.
+     */
+    public function testLesFinsDeMoisSuiventLeJourDuPremierPaiement(): void
+    {
+        $this->abonnement = (new DepotAbonnements($this->jeu->base, new Portee($this->jeu->a)))->ouvrirPayrexx('solo', 'mois', self::a('2027-01-31 09:00:00'));
+        $t = $this->traitementQuiAlerte();
+        $t->traiter($this->avecCalendrier(2001, '2027-02-28'), self::a('2027-01-31 09:02:00'));
+        self::assertSame(['2027-01-31', '2027-02-28'], [$this->ligne()['debut'], $this->ligne()['fin']]);
+        $suite = [[2002, '2027-02-28', '2027-03-31'], [2003, '2027-03-31', '2027-04-30'], [2004, '2027-04-30', '2027-05-31']];
+        foreach ($suite as [$id, $jour, $fin]) {
+            self::assertSame('renouvele', $t->traiter($this->avecCalendrier($id, $jour), self::a($jour . ' 00:45:00')));
+            self::assertSame([$jour, $fin], [$this->ligne()['debut'], $this->ligne()['fin']], "Prélevé le $jour");
+        }
+        self::assertSame([], $this->alertes);
+    }
+
+    /**
+     * Si Payrexx compte comme PHP (31 janvier + 1 mois = 3 mars, puis 3 avril) : 3 jours d'écart à chaque fois, tolérés ;
+     * Dicta suit chaque prélèvement de Payrexx. Un écart d'une semaine, lui, alerte.
+     */
+    public function testPayrexxAuTroisMarsEstTolerePuisUneSemaineAlerte(): void
+    {
+        $this->abonnement = (new DepotAbonnements($this->jeu->base, new Portee($this->jeu->a)))->ouvrirPayrexx('solo', 'mois', self::a('2027-01-31 09:00:00'));
+        $t = $this->traitementQuiAlerte();
+        $t->traiter($this->avecCalendrier(3001, '2027-03-03'), self::a('2027-01-31 09:02:00'));
+        self::assertSame('2027-03-03', $this->ligne()['fin']);
+        self::assertSame([], $this->alertes, '3 jours : toléré');
+        $t->traiter($this->avecCalendrier(3002, '2027-03-03'), self::a('2027-03-03 00:45:00'));
+        self::assertSame(['2027-03-03', '2027-03-31'], [$this->ligne()['debut'], $this->ligne()['fin']]);
+        self::assertSame([], $this->alertes);
+        $t->traiter($this->avecCalendrier(3003, '2027-04-03'), self::a('2027-04-03 00:45:00'));
+        self::assertSame(['2027-04-03', '2027-04-30'], [$this->ligne()['debut'], $this->ligne()['fin']], 'Dicta suit le prélèvement de Payrexx');
+        self::assertSame([], $this->alertes, '3 avril contre 31 mars : toléré');
+        $t->traiter($this->avecCalendrier(3004, '2027-05-07'), self::a('2027-05-07 00:45:00'));
+        self::assertSame(['2027-05-07', '2027-05-31'], [$this->ligne()['debut'], $this->ligne()['fin']]);
+        self::assertCount(1, $this->alertes);
+        self::assertStringContainsString('07.05.2027 chez Payrexx, Dicta l\'attendait le 30.04.2027 (7 jours', $this->derniereAlerte());
+    }
+
+    /** Le détail de la dernière alerte, vide s'il n'y en a pas (lu à part : l'analyse statique croit la liste vide après un assertSame([])). */
+    private function derniereAlerte(): string
+    {
+        return $this->alertes === [] ? '' : $this->alertes[array_key_last($this->alertes)][1];
     }
 
     public function testUneReferenceInconnueEstNoteeSansRienChanger(): void

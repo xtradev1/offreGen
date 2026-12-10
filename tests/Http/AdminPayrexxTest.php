@@ -79,6 +79,26 @@ final class AdminPayrexxTest extends TestCase
         self::assertStringNotContainsString('DICTA-2026-', self::lisible((string) $this->navigateur()->get('/admin/artisans?type=paiements')->getContent()));
     }
 
+    /** Essais du 8 décembre : un abonné n'est pas « Compte gratuit » dans la liste ; un premier paiement refusé se dit. */
+    public function testLaListeDitAbonneEtLaFicheDitLePremierRefus(): void
+    {
+        // L'étiquette lit le jour de la base (CURDATE) : la fin se pose par rapport à aujourd'hui, pas à l'horloge simulée.
+        $fin = (new \DateTimeImmutable('+1 month'))->format('Y-m-d');
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET fin = '$fin', refuse_le = NULL WHERE id = {$this->abonnement}");
+        $n = $this->navigateur();
+        $liste = self::lisible((string) $n->get('/admin/artisans')->getContent());
+        self::assertMatchesRegularExpression('/badge role">Abonné</', $liste);
+        // Un premier paiement refusé : l'abonnement est annulé sans rien prélever.
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'annule', paye_le = NULL, annule_le = '2027-01-08 09:00:00' WHERE id = {$this->abonnement}");
+        BaseDeTest::pdo()->exec("INSERT INTO payrexx_evenement (cle, objet, objet_id, statut, reference, abonnement_id, recu_le, resultat)
+            VALUES ('essai-premier-refus', 'transaction', 1, 'declined', 'x', {$this->abonnement}, '2027-01-08 09:00:00', 'premier_refuse')");
+        $fiche = self::lisible((string) $n->get('/admin/artisans/' . $this->jeu->a)->getContent());
+        self::assertStringContainsString('Premier paiement refusé le 08.01.2027, rien de prélevé', $fiche);
+        self::assertStringContainsString('Paiements : 08.01.2027 premier paiement refusé', $fiche);
+        self::assertStringNotContainsString('u00a0', $fiche);
+        self::assertStringNotContainsString('badge role">Abonné<', self::lisible((string) $n->get('/admin/artisans')->getContent()));
+    }
+
     /** « Marquer payé » envoyé quand même à un abonnement Payrexx : refusé (409), rien ne change. */
     public function testMarquerPayeRefusePourPayrexx(): void
     {

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facture d'abonnement : trois propositions</title>
+<style>
+  :root { --ink: #23272D; --bg: #F4F1EA; --surface: #FFFFFF; --line: #DDD8CC; --muted: #5F6671; --accent: #C4552D; --ok: #13553A; --ok-soft: #E1EFE6;
+    --mk-ink: var(--ink); --mk-bg: var(--bg); --mk-surface: var(--surface); --mk-line: var(--line); --mk-accent: var(--accent); }
+  [data-theme="dark"] { --ink: #ECEAE6; --bg: #15171A; --surface: #1E2125; --line: #33373D; --muted: #B4B9C0; --ok: #7DD3A8; --ok-soft: #183126; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #ECEAE6; --bg: #15171A; --surface: #1E2125; --line: #33373D; --muted: #B4B9C0; --ok: #7DD3A8; --ok-soft: #183126; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 80px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 8px 0 6px; }
+  h2 { font-size: 20px; margin: 40px 0 10px; }
+  p { margin: 0 0 12px; max-width: 72ch; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .planche { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 16px 0; }
+  .planche.deux { grid-template-columns: 1fr; max-width: 340px; }
+  figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; cursor: zoom-in; }
+  figcaption { padding: 10px 4px 2px; font-size: 14px; }
+  figcaption b { font-size: 16px; }
+  figcaption a { color: var(--accent); }
+  .choix { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0 0; }
+  .choix h3 { margin: 0 0 10px; font-size: 16px; }
+  .boutons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .boutons button { font: inherit; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); cursor: pointer; }
+  .boutons button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  textarea { width: 100%; min-height: 64px; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+  .copier { font: inherit; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; cursor: pointer; }
+  #recap { white-space: pre-wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 12px 0; font-size: 14px; }
+  ul { margin: 0 0 12px; padding-left: 20px; max-width: 72ch; }
+  li { margin-bottom: 6px; }
+  @media (max-width: 760px) { .planche, .planche.deux { grid-template-columns: 1fr; } }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <nav id="mk-toc"></nav>
+  <h1>Facture d'abonnement : trois propositions</h1>
+  <p>Les images viennent de vrais PDF, rendus par le moteur de Dicta avec les polices et le logo de l'application. Ce que tu vois est ce que le client téléchargera. Clique une image pour l'agrandir.</p>
+
+  <h2 id="avant">En ligne aujourd'hui</h2>
+  <div class="planche deux">
+    <figure><img src="MAQUETTE-facture-app/facture-avant-visa.jpg" alt="Facture en ligne aujourd'hui, payée par Visa"><figcaption><b>Avant</b><br>Aucun logo, aucune couleur, le montant noyé dans le tableau. <a href="MAQUETTE-facture-app/facture-avant-visa.pdf">Le PDF</a></figcaption></figure>
+  </div>
+
+  <h2 id="propositions">Les trois propositions</h2>
+  <div class="planche">
+    <figure><img src="MAQUETTE-facture-app/facture-a-visa.jpg" alt="Proposition A, papier : feuille blanche, logo, total en grand, bandeau vert Payée"><figcaption><b>A, papier</b><br>Feuille blanche, sobre. Le total en grand, la preuve de paiement dans un bandeau vert. <a href="MAQUETTE-facture-app/facture-a-visa.pdf">Le PDF</a></figcaption></figure>
+    <figure><img src="MAQUETTE-facture-app/facture-b-visa.jpg" alt="Proposition B, bandeau : en-tête sombre, filet orange, carte du montant payé"><figcaption><b>B, bandeau</b><br>En-tête sombre aux couleurs de l'application, le montant payé dans une carte à droite. <a href="MAQUETTE-facture-app/facture-b-visa.pdf">Le PDF</a></figcaption></figure>
+    <figure><img src="MAQUETTE-facture-app/facture-c-visa.jpg" alt="Proposition C, carte : fond crème, facture dans une carte blanche, montant en orange"><figcaption><b>C, carte</b><br>Le fond crème et la carte blanche de l'application, le montant en orange, « Payée » en pastille. <a href="MAQUETTE-facture-app/facture-c-visa.pdf">Le PDF</a></figcaption></figure>
+  </div>
+  <div class="choix" data-q="Facture, proposition retenue">
+    <h3>Laquelle on garde&nbsp;?</h3>
+    <div class="boutons"><button data-r="A, papier">A, papier</button><button data-r="B, bandeau">B, bandeau</button><button data-r="C, carte">C, carte</button><button data-r="Aucune, encore plus de style">Aucune</button></div>
+    <textarea placeholder="Ce que tu veux changer, ou mélanger entre les trois"></textarea>
+  </div>
+
+  <h2 id="twint">Avec TWINT</h2>
+  <p>Seule la ligne du paiement change&nbsp;: « par TWINT », sans numéro de carte.</p>
+  <div class="planche">
+    <figure><img src="MAQUETTE-facture-app/facture-a-twint.jpg" alt="Proposition A payée par TWINT"><figcaption><b>A</b>, TWINT</figcaption></figure>
+    <figure><img src="MAQUETTE-facture-app/facture-b-twint.jpg" alt="Proposition B payée par TWINT"><figcaption><b>B</b>, TWINT</figcaption></figure>
+    <figure><img src="MAQUETTE-facture-app/facture-c-twint.jpg" alt="Proposition C payée par TWINT"><figcaption><b>C</b>, TWINT</figcaption></figure>
+  </div>
+
+  <h2 id="contenu">Ce qui change dans le contenu</h2>
+  <p>Les trois propositions changent le contenu de la même façon. Dis-le si un point te gêne.</p>
+  <ul>
+    <li>Le logo de Dicta prend la place du nom « XtraDev, Xavier Freléchoz » en haut. Ton nom et ton adresse passent au pied de la page, en petit.</li>
+    <li>La ligne « Dicta Solo, du … au … » devient trois informations&nbsp;: le produit, « Abonnement mensuel » (ou annuel), la période.</li>
+    <li>« Payée le … par Visa, carte finissant par 4242 » est mise en avant, en vert.</li>
+    <li>Le bas de la page reste vide&nbsp;: une facture d'abonnement a une seule ligne.</li>
+  </ul>
+  <div class="choix" data-q="Ton nom et ton adresse au pied de la page">
+    <h3>Ton nom et ton adresse au pied de la page, en petit&nbsp;?</h3>
+    <div class="boutons"><button data-r="Valider">Valider</button><button data-r="Pas valider, les garder en haut">Pas valider</button></div>
+    <textarea placeholder="Commentaire"></textarea>
+  </div>
+
+  <h2 id="reponses">Tes réponses</h2>
+  <div id="recap"></div>
+  <button class="copier" id="copier">Copier le texte</button>
+</main>
+<script>
+(function () {
+  var cle = 'maquette-facture-abonnement', etat = {};
+  try { etat = JSON.parse(localStorage.getItem(cle) || '{}'); } catch (e) { etat = {}; }
+  function garder() { try { localStorage.setItem(cle, JSON.stringify(etat)); } catch (e) {} }
+  function recap() {
+    var lignes = [];
+    document.querySelectorAll('.choix').forEach(function (c) {
+      var q = c.getAttribute('data-q'), v = etat[q] || {};
+      lignes.push(q + ' : ' + (v.r || 'pas de réponse') + (v.c ? ' (' + v.c + ')' : ''));
+    });
+    document.getElementById('recap').textContent = lignes.join('\n');
+  }
+  document.querySelectorAll('.choix').forEach(function (c) {
+    var q = c.getAttribute('data-q'), zone = c.querySelector('textarea');
+    etat[q] = etat[q] || {};
+    zone.value = etat[q].c || '';
+    c.querySelectorAll('button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(etat[q].r === b.getAttribute('data-r')));
+      b.addEventListener('click', function () {
+        etat[q].r = b.getAttribute('data-r');
+        c.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        garder(); recap();
+      });
+    });
+    zone.addEventListener('input', function () { etat[q].c = zone.value.trim(); garder(); recap(); });
+  });
+  document.getElementById('copier').addEventListener('click', function () {
+    var texte = document.getElementById('recap').textContent, b = this;
+    function fait() { b.textContent = 'Copié'; setTimeout(function () { b.textContent = 'Copier le texte'; }, 1600); }
+    if (navigator.clipboard) { navigator.clipboard.writeText(texte).then(fait); } else { fait(); }
+  });
+  recap();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

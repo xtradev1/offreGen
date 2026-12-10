@@ -9,7 +9,7 @@ namespace OffreGen\Donnees;
  * nature : ces lectures traversent les comptes. Elles ne servent que des routes réservées à l'équipe.
  *
  * @phpstan-type Membre array{id: int, courriel: string, entreprise: string, role: string, offres_max: int|null, acces_en_attente: int, artisans: int, invite_le: string|null, dispense: int}
- * @phpstan-type Compte array{id: int, courriel: string, entreprise: string, demo: int, offres_max: int|null, offres_offertes: int, demo_fin: string|null, essai_fin: string|null, cree_par: int|null, apporte_par: int|null, cree_le: string, createur: string|null, apporteur: string|null, metier: string|null, metier_saisi: string|null, courriel_saisi: string|null, dictees: int, derniere: string|null}
+ * @phpstan-type Compte array{id: int, courriel: string, entreprise: string, demo: int, offres_max: int|null, offres_offertes: int, demo_fin: string|null, essai_fin: string|null, cree_par: int|null, apporte_par: int|null, cree_le: string, createur: string|null, apporteur: string|null, metier: string|null, metier_saisi: string|null, courriel_saisi: string|null, dictees: int, derniere: string|null, abonne: int}
  * @phpstan-type Evenement array{quand: string, sorte: string, detail: string|null, precision: string|null, acteur: string|null}
  */
 final class DepotEquipe
@@ -28,7 +28,9 @@ final class DepotEquipe
     private const COMPTES = "SELECT a.id, a.courriel, a.entreprise, a.demo, a.offres_max, a.offres_offertes, a.demo_fin, a.essai_fin, a.cree_par, a.apporte_par, a.cree_le, a.metier, a.metier_saisi, a.courriel_saisi,
                 c.entreprise AS createur, ap.entreprise AS apporteur,
                 (SELECT COUNT(*) FROM enregistrement e WHERE e.artisan_id = a.id) AS dictees,
-                (SELECT MAX(e.recu_le) FROM enregistrement e WHERE e.artisan_id = a.id) AS derniere
+                (SELECT MAX(e.recu_le) FROM enregistrement e WHERE e.artisan_id = a.id) AS derniere,
+                -- L'étiquette « Abonné » de la liste : au jour de la base, à quelques heures près autour de minuit.
+                EXISTS (SELECT 1 FROM abonnement b WHERE b.artisan_id = a.id AND b.statut = 'paye' AND b.fin >= CURDATE()) AS abonne
          FROM artisan a LEFT JOIN artisan c ON c.id = a.cree_par LEFT JOIN artisan ap ON ap.id = a.apporte_par
          WHERE a.administrateur = 0 AND a.role IS NULL AND (:tout = 1 OR a.cree_par = :acteur)";
 

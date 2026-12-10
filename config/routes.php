@@ -360,6 +360,8 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('payrexx_simule', '/payrexx/simule/{numero}', ['GET', 'POST'], static fn (Request $r, array $p): Response => $abonnement()->simule($r, $p), Route::ARTISAN);
     // Son PDF et son annulation : l'abonnement d'un autre compte n'existe pas (404).
     $routes[] = new Route('abonnement_facture', '/abonnement/{id}/facture.pdf', ['GET'], static fn (Request $r, array $p): Response => $abonnement()->pdf($r, $p), Route::ARTISAN);
+    // La facture d'un prélèvement confirmé par Payrexx (registre D-0228) : celle d'un autre compte n'existe pas (404).
+    $routes[] = new Route('abonnement_paiement_facture', '/abonnement/paiements/{id}/facture.pdf', ['GET'], static fn (Request $r, array $p): Response => $abonnement()->facturePayee($r, $p), Route::ARTISAN);
     $routes[] = new Route('abonnement_annuler', '/abonnement/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $abonnement()->annuler($r, $p), Route::ARTISAN);
     // Prospects (docs/plans/2026-11-24_prospects) : le catalogue que l'équipe se partage. Qui lit quoi et qui écrit
     // se décide dans Compte\Prospects ; seule la fusion est réservée à l'administrateur par sa route.

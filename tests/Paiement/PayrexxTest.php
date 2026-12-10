@@ -52,6 +52,25 @@ final class PayrexxTest extends TestCase
         self::assertSame('P0D', $champs['subscriptionCancellationInterval']);
         self::assertSame(['visa', 'twint'], $champs['pm']);
         self::assertSame('https://test.exemple/?payrexx=paye', $champs['successRedirectUrl']);
+        self::assertSame('fr', $champs['language']);
+    }
+
+    /** Essai du 9 décembre : Payrexx ne décode pas le « + », le client lisait « Dicta+Solo,+au+mois ». */
+    public function testLesEspacesDuLibellePartentEnPourCentVingt(): void
+    {
+        $this->payrexx('{"status":"success","data":[{"id":1}]}')->creerPage(4400, 'test-DICTA-2026-0001', 'Abonnement Dicta Solo, mensuel', 'https://t/');
+        $corps = (string) $this->appels[0]['options']['body'];
+        self::assertStringContainsString('purpose=Abonnement%20Dicta%20Solo%2C%20mensuel', $corps);
+        self::assertStringNotContainsString('+', $corps);
+        self::assertContains('Content-Type: application/x-www-form-urlencoded', $this->appels[0]['options']['headers']);
+    }
+
+    /** Essai du 10 décembre : payé par TWINT, Payrexx n'avait aucune adresse et n'a envoyé aucun courriel. */
+    public function testLAdresseDuClientPartAvecLaPage(): void
+    {
+        $this->payrexx('{"status":"success","data":[{"id":1}]}')->creerPage(4400, 'r', 'l', 'https://t/', null, [], 'artisan@exemple.ch');
+        parse_str((string) $this->appels[0]['options']['body'], $champs);
+        self::assertSame(['email' => ['value' => 'artisan@exemple.ch']], $champs['fields']);
     }
 
     public function testUnePageUniqueNOuvreAucunAbonnement(): void
@@ -60,6 +79,7 @@ final class PayrexxTest extends TestCase
         parse_str((string) $this->appels[0]['options']['body'], $champs);
         self::assertArrayNotHasKey('subscriptionState', $champs);
         self::assertArrayNotHasKey('pm', $champs);
+        self::assertArrayNotHasKey('fields', $champs);
     }
 
     public function testModifierEtResilierVisentLAbonnement(): void

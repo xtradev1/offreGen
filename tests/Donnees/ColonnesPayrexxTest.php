@@ -78,6 +78,25 @@ final class ColonnesPayrexxTest extends TestCase
             "TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'payrexx_evenement' AND COLUMN_NAME = 'cle' AND NON_UNIQUE = 0"));
     }
 
+    /** Registre D-0228 : une ligne par prélèvement confirmé, une transaction et un numéro de facture ne servent qu'une fois. */
+    public function testChaquePrelevementASaLigneDeFacture(): void
+    {
+        self::assertSame([
+            'abonnement_id' => ['int(10) unsigned', 'NO', null],
+            'debut' => ['date', 'NO', null],
+            'fin' => ['date', 'NO', null],
+            'fin_carte' => ['char(4)', 'YES', 'NULL'],
+            'id' => ['int(10) unsigned', 'NO', null],
+            'marque' => ['varchar(24)', 'YES', 'NULL'],
+            'montant_centimes' => ['int(10) unsigned', 'NO', null],
+            'numero' => ['varchar(24)', 'NO', null],
+            'paye_le' => ['datetime', 'NO', null],
+            'transaction_id' => ['int(10) unsigned', 'NO', null],
+        ], self::colonnes('paiement_abonnement'));
+        self::assertSame(2, BaseDeTest::compter('information_schema.STATISTICS',
+            "TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'paiement_abonnement' AND COLUMN_NAME IN ('transaction_id', 'numero') AND NON_UNIQUE = 0"));
+    }
+
     /** SPEC F : un courriel par sorte et par heure, qui compte les cas. */
     public function testLesAlertesSeComptentParSorte(): void
     {

@@ -503,7 +503,7 @@ final class Conteneur
     {
         return $this->une(FactureAbonnement::class, fn (): FactureAbonnement => new FactureAbonnement(
             ['iban' => $this->parametre('VENTE_IBAN'), 'creancier' => $this->parametre('VENTE_CREANCIER'), 'rue' => $this->parametre('VENTE_RUE'),
-             'npa' => $this->parametre('VENTE_NPA'), 'localite' => $this->parametre('VENTE_LOCALITE')],
+             'npa' => $this->parametre('VENTE_NPA'), 'localite' => $this->parametre('VENTE_LOCALITE'), 'ide' => $this->parametre('VENTE_IDE')],
             $this->documentPdf(),
             $this->twig(),
             $this->racine . '/public/css/document.css',
@@ -564,7 +564,7 @@ final class Conteneur
                 $this->droitDeDicter()->oublier();
             }, function (string $sorte, string $detail): void {
                 $this->alertesPayrexx()->signaler($sorte, $detail, \DateTimeImmutable::createFromInterface($this->horloge()->now()));
-            }));
+            }, $this->parametre('PAYREXX_MODE') === 'test' ? $this->parametre('PAYREXX_INTERVALLE_TEST') : null));
     }
 
     /** Les alertes du paiement à Xavier (SPEC F) : un courriel par sorte et par heure. */

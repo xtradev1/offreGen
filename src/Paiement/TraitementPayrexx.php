@@ -18,6 +18,8 @@ use OffreGen\Donnees\DepotPayrexx;
  * - Transaction confirmée : premier paiement (la dictée s'ouvre) ou renouvellement (nouvelle période, compteur à zéro).
  * - Transaction refusée : au renouvellement, le refus est daté ; au premier paiement, rien ne change (A4).
  * - Abonnement : son statut est noté ; overdue et failed valent refus.
+ * - Calendrier (registre D-0177) : les dates de la période suivent celles de Payrexx. Si elles s'écartent de ce que
+ *   Dicta attend (un mois ou un an), rien n'est bloqué : Xavier reçoit l'alerte « date » et enquête.
  */
 final class TraitementPayrexx
 {
@@ -25,28 +27,41 @@ final class TraitementPayrexx
     public const REFUS = ['declined', 'error', 'failed'];
 
     /**
+     * L'écart toléré entre la date de Payrexx et la nôtre, en jours : Payrexx ne documente pas ses fins de mois ; s'il
+     * compte comme PHP, un abonnement pris le 31 janvier repasse le 3 mars au lieu du 28 février (3 jours). Au-delà, alerte.
+     */
+    public const ECART_TOLERE_JOURS = 3;
+
+    /**
      * @param \Closure(): void $apres ce qui suit un changement de droit (DroitDeDicter::oublier)
      * @param (\Closure(string, string): void)|null $alerter une alerte à Xavier (AlertesPayrexx::signaler), SPEC F
+     * @param string|null $intervalleTest le rythme d'essai demandé à Payrexx (PAYREXX_INTERVALLE_TEST, mode test) : les
+     *                                    dates s'écartent alors exprès, aucune alerte « date »
      */
     public function __construct(
         private readonly DepotPayrexx $depot,
         private readonly string $prefixe,
         private readonly \Closure $apres,
         private readonly ?\Closure $alerter = null,
+        private readonly ?string $intervalleTest = null,
     ) {
     }
 
     /**
      * @param array<mixed> $donnees le corps du webhook, lu (WebhookPayrexx::lire)
+     * @param bool $webhook faux pour une transaction relue par l'API (RattrapagePayrexx) : elle ne porte pas forcément le
+     *                      calendrier de l'abonnement, son absence n'alerte pas
      * @return 'ouvert'|'renouvele'|'refuse'|'premier_refuse'|'paye_apres_abandon'|'montant_faux'|'statut'|'failed'|'note'|'rejoue'|'autre_site'|'inconnu'
      */
-    public function traiter(array $donnees, \DateTimeImmutable $recu): string
+    public function traiter(array $donnees, \DateTimeImmutable $recu, bool $webhook = true): string
     {
         $resume = WebhookPayrexx::resume($donnees);
         $id = WebhookPayrexx::entier($resume['id']);
         $abonnementPayrexx = WebhookPayrexx::abonnementPayrexx($donnees);
         $paiement = WebhookPayrexx::paiement($donnees);
-        $note = ['objet' => $resume['objet'], 'id' => $id, 'statut' => $resume['statut'], 'reference' => $resume['reference']];
+        $calendrier = WebhookPayrexx::calendrier($donnees);
+        $moyen = WebhookPayrexx::moyen($donnees);
+        $note =['objet' => $resume['objet'], 'id' => $id, 'statut' => $resume['statut'], 'reference' => $resume['reference']];
         // L'empreinte d'un envoi (revue sécurité du 8 décembre, 3) : une transaction par son identifiant ; un statut
         // d'abonnement par jour (un second « overdue » d'un autre cycle n'est pas un rejeu) ; sans identifiant, le corps.
         $cle = hash('sha256', implode('|', [$resume['objet'], (string) $id, (string) $resume['statut'], (string) $abonnementPayrexx,
@@ -67,12 +82,16 @@ final class TraitementPayrexx
         }
         // Noter l'envoi, l'appliquer et noter le résultat ensemble (revue sécurité, 4) : un échec annule tout, et le renvoi
         // de Payrexx est traité, pas classé « rejoue ».
-        $resultat = $this->depot->enTransaction(function () use ($cle, $note, $ligne, $resume, $abonnementPayrexx, $paiement, $recu): string {
+        $resultat = $this->depot->enTransaction(function () use ($cle, $note, $ligne, $resume, $id, $abonnementPayrexx, $paiement, $moyen, $calendrier, $recu): string {
             $evenement = $this->depot->enregistrerEvenement($cle, $note, $ligne['id'] ?? null, $recu);
             if ($evenement === null) {
                 return 'rejoue';
             }
-            $resultat = $ligne === null ? 'inconnu' : $this->appliquer($ligne, $resume['objet'], (string) $resume['statut'], $abonnementPayrexx, $paiement, $recu);
+            $resultat = $ligne === null ? 'inconnu' : $this->appliquer($ligne, $resume['objet'], (string) $resume['statut'], $abonnementPayrexx, $paiement, $calendrier['jusqu_au'], $recu);
+            // La facture de ce prélèvement (registre D-0228) : notée avec la période que le paiement vient d'ouvrir.
+            if ($ligne !== null && $id !== null && $paiement['montant'] !== null && ($resultat === 'ouvert' || $resultat === 'renouvele')) {
+                $this->depot->noterPaiement($ligne['id'], $id, $paiement['montant'], $recu, $moyen['marque'], $moyen['fin_carte']);
+            }
             $this->depot->noterResultat($evenement, $resultat);
             return $resultat;
         });
@@ -83,15 +102,57 @@ final class TraitementPayrexx
         if ($sorte !== null && $this->alerter !== null) {
             ($this->alerter)($sorte, $resume['objet'] . ' ' . (string) $id . ', référence ' . (string) $resume['reference'] . ($ligne === null ? '' : ', abonnement ' . $ligne['numero']));
         }
+        if ($ligne !== null && ($resultat === 'ouvert' || $resultat === 'renouvele') && $this->alerter !== null) {
+            $ecart = $this->ecartDeCalendrier($ligne, $resultat, $calendrier, $recu, $webhook);
+            if ($ecart !== null) {
+                ($this->alerter)('date', 'abonnement ' . $ligne['numero'] . ' (transaction ' . (string) $id . ') : ' . $ecart);
+            }
+        }
         return $resultat;
+    }
+
+    /**
+     * Ce qui ne colle pas entre le calendrier de Payrexx et celui que Dicta attend, en clair, ou null. Au premier
+     * paiement, Payrexx donne le jour du prélèvement suivant : attendu un mois (un an) après le paiement. Au
+     * renouvellement, il donne le jour du prélèvement en cours : attendu notre fin de période d'avant.
+     *
+     * @param array{rythme: string, fin: string} $ligne la ligne lue avant le paiement
+     * @param array{jusqu_au: string|null, intervalle: string|null} $calendrier
+     */
+    private function ecartDeCalendrier(array $ligne, string $resultat, array $calendrier, \DateTimeImmutable $recu, bool $webhook): ?string
+    {
+        if ($this->intervalleTest !== null && $this->intervalleTest !== '') {
+            return null;
+        }
+        $premier = $resultat === 'ouvert';
+        $attendu = $premier ? Abonnement::periode($ligne['rythme'], $recu)['fin'] : new \DateTimeImmutable($ligne['fin'], new \DateTimeZone('Europe/Zurich'));
+        $quoi = $premier ? 'prochain prélèvement' : 'prélèvement de ce jour';
+        $ecarts = [];
+        $rythme = $ligne['rythme'] === 'an' ? 'P1Y' : 'P1M';
+        if ($calendrier['intervalle'] !== null && $calendrier['intervalle'] !== $rythme) {
+            $ecarts[] = "rythme {$calendrier['intervalle']} chez Payrexx au lieu de $rythme";
+        }
+        if ($calendrier['jusqu_au'] === null && !$webhook) {
+            // Relu par l'API : pas de calendrier, Dicta compte seul jusqu'au prochain prélèvement, qui le recale.
+        } elseif ($calendrier['jusqu_au'] === null) {
+            $ecarts[] ="Payrexx ne donne pas la date du $quoi (Dicta l'attendait le {$attendu->format('d.m.Y')}, il compte seul)";
+        } else {
+            $annonce = new \DateTimeImmutable($calendrier['jusqu_au'], new \DateTimeZone('Europe/Zurich'));
+            $jours = (int) $attendu->diff($annonce)->days;
+            if ($jours > self::ECART_TOLERE_JOURS) {
+                $ecarts[] = "date du $quoi le {$annonce->format('d.m.Y')} chez Payrexx, Dicta l'attendait le {$attendu->format('d.m.Y')} ($jours jours d'écart ; Dicta suit Payrexx)";
+            }
+        }
+        return $ecarts === [] ? null : implode(' ; ', $ecarts);
     }
 
     /**
      * @param array{id: int, statut: string, numero: string, fin: string, montant_centimes: int, payrexx_page_id: int|null} $ligne
      * @param array{montant: int|null, devise: string|null, page: int|null} $paiement
+     * @param string|null $jusquAu valid_until de Payrexx (WebhookPayrexx::calendrier)
      * @return 'ouvert'|'renouvele'|'refuse'|'premier_refuse'|'paye_apres_abandon'|'montant_faux'|'statut'|'failed'|'note'
      */
-    private function appliquer(array $ligne, string $objet, string $statut, ?int $abonnementPayrexx, array $paiement, \DateTimeImmutable $recu): string
+    private function appliquer(array $ligne, string $objet, string $statut, ?int $abonnementPayrexx, array $paiement, ?string $jusquAu, \DateTimeImmutable $recu): string
     {
         $paye = $ligne['statut'] === Abonnement::PAYE;
         if ($objet === 'transaction' && $statut === 'confirmed') {
@@ -103,10 +164,10 @@ final class TraitementPayrexx
                 return 'montant_faux';
             }
             if ($ligne['statut'] === Abonnement::ATTENTE) {
-                return $this->depot->confirmerPremier($ligne['id'], $abonnementPayrexx, $recu) ? 'ouvert' : 'note';
+                return $this->depot->confirmerPremier($ligne['id'], $abonnementPayrexx, $recu, $jusquAu) ? 'ouvert' : 'note';
             }
             if ($paye) {
-                $this->depot->renouveler($ligne['id'], $recu);
+                $this->depot->renouveler($ligne['id'], $recu, $jusquAu);
                 return 'renouvele';
             }
             // Payé sur une tentative que l'artisan a quittée (retour « abandon ») : rien ne s'ouvre seul, Xavier tranche (F).
