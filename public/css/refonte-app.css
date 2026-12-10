@@ -622,3 +622,6 @@ body.rf .facturer-p .etape-f .champ > .champ { margin-top: 12px; margin-bottom: 
 .feuille-fond.question .sh-corps { flex: none; padding: 0 0 10px; }
 .feuille-fond.question .question-detail { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
 .feuille-fond.question .actionbar .btn { flex: 1 1 0; min-height: 48px; }
+/* PC : le cadre de la liste rognait le menu de sa dernière ligne, « Supprimer » y restait invisible (campagne du banc,
+   2026-12-10). Tant qu'un menu est ouvert, le cadre laisse dépasser. */
+@media (min-width: 1024px) { body.rf section.carte.liste:has(.lg-act[open]) { overflow: visible; } }

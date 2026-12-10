@@ -177,8 +177,18 @@ const fluide = (() => {
     // lu dans un <body>, le navigateur les jetait et la liste ne revenait pas après « Annuler » (recette de Xavier, 09.12).
     const recu = document.createElement('template');
     recu.innerHTML = html;
+    // Mais après un morceau de tableau, le <template> lit les morceaux suivants « dans un tableau » : chaque <form> y
+    // est créé vide, ses champs et son bouton posés à côté (règle du langage). Les archives revenaient ainsi après
+    // « Archiver » ou « Supprimer », et « Restaurer » ne faisait plus rien (campagne du banc, 2026-12-10). Les morceaux qui
+    // ne sont pas du tableau sont donc relus à part, dans un <div>, où un formulaire garde son contenu.
+    const horsTableau = document.createElement('div');
+    if (/<t(body|r|head|foot)\b/i.test(html) && /<form\b/i.test(html)) horsTableau.innerHTML = html;
+    const entier = (neuf) => {
+      if (!neuf.id || /^(TBODY|THEAD|TFOOT|TR|TD|TH)$/.test(neuf.tagName)) return neuf;
+      return horsTableau.querySelector(':scope > #' + CSS.escape(neuf.id)) || neuf;
+    };
     const poses = [];
-    [...recu.content.children].forEach((neuf) => {
+    [...recu.content.children].map(entier).forEach((neuf) => {
       if (neuf.matches('template[data-absent]')) {
         const id = neuf.dataset.absent;
         if (!(options.sauter && options.sauter(id))) { const vieux = document.getElementById(id); if (vieux) vieux.remove(); }
