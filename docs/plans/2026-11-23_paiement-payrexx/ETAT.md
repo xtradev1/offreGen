@@ -312,3 +312,4 @@ Clé acceptée par l'instance « xtradev ».
 $ curl -X POST https://easy-offres.xtradev.ch/payrexx/webhook
 401
 ```
+- 2026-12-10 (nuit) : facture d'un prélèvement refaite, proposition C de MAQUETTE-facture.html (D-0235, D-0240) : fond crème, carte blanche, logo, numéro IDE par `VENTE_IDE` (posé dans le `.env` du test). Commit 4952d4a, test 182b60b, sonde verte. Preuve : 13 tests ciblés verts, phpstan propre, trois PDF rendus par `MAQUETTE-facture-app/reel.php` et regardés. PDF non regardé sur le site de test lui-même. « Fusionner les branches » : question posée à Xavier, rien fusionné.
