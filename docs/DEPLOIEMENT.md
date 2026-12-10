@@ -156,6 +156,7 @@ Coupé ou rallumé par SQL, l'effet vaut à la connexion suivante, sans déploie
 ## Parcours d'achat (chantier du 2026-12-06)
 
 - Migrations `Version20261206100001` (table `abonnement` ; sur `artisan`, les dates des rappels, de l'avis et de la fenêtre après l'offre) et `Version20261206170001` (case « Rappels de fin d'offres gratuites », cochée par défaut) : additives, l'ancienne version les ignore. **Retour arrière** : l'ancien code ne lit pas la table `abonnement` ; un abonné au plafond de ses offres gratuites voit sa dictée refusée, ses offres restent corrigeables et envoyables.
+- Réglage `VENTE_IDE` dans `partage/.env` : le numéro IDE du créancier, au pied de la facture d'un prélèvement (registre D-0240). Vide : la facture s'en passe.
 - Réglages `VENTE_IBAN`, `VENTE_CREANCIER`, `VENTE_RUE`, `VENTE_NPA`, `VENTE_LOCALITE` dans `partage/.env` : sans eux, la vente reste fermée, la fenêtre d'abonnement propose un appel et aucun rappel de fin d'offres gratuites ne part ni n'est noté. Les remplir ouvre la vente : seulement sur l'accord de Xavier.
 - Sixième ligne de cron : `bin/rappeler-gratuits` toutes les dix minutes, posée par `outils/deployer-test.sh` et `outils/deployer-production.sh` (garde `test -f`) ; détail dans la section du site de test.
 

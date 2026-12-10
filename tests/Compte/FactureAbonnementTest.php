@@ -126,6 +126,31 @@ final class FactureAbonnementTest extends TestCase
         self::assertDoesNotMatchRegularExpression('/[\x{2014}\x{2013}]/u', $texte);
     }
 
+    /** La facture d'un prélèvement confirmé (registre D-0240) : une page, la période, le moyen de paiement, le numéro IDE s'il est réglé. */
+    public function testLaFacturePayeePorteLeMoyenLaPeriodeEtLeNumeroIde(): void
+    {
+        $paiement = ['id' => 4, 'numero' => 'DICTA-2026-0001-02', 'montant_centimes' => 46800, 'paye_le' => '2026-12-10 21:04:00', 'debut' => '2026-12-10',
+            'fin' => '2027-12-09', 'marque' => 'visa', 'fin_carte' => '4242', 'formule' => 'solo', 'rythme' => 'an'];
+        $pdf = self::facture(['VENTE_IDE' => 'CHE-123.456.789'] + self::VENTE)->pdfPayee($paiement, self::debiteur());
+        $pages = TextePdf::pages($pdf);
+        self::assertCount(1, $pages, 'Une seule page A4.');
+        $texte = str_replace("\u{00A0}", ' ', $pages[0]);
+        foreach (['DICTA-2026-0001-02', 'Peinture Morel Sàrl', 'Dicta Solo', 'Abonnement annuel', 'du 10 décembre 2026', 'au 9 décembre 2027', '468.00',
+                     'Payée le 10 décembre 2026 par Visa, carte finissant par 4242', 'TVA : non assujettie', 'Créancier Exemple, IDE CHE-123.456.789',
+                     "Rue de l'Essai 4, 2800 Delémont"] as $attendu) {
+            self::assertStringContainsString($attendu, $texte, $attendu);
+        }
+        self::assertDoesNotMatchRegularExpression('/[\x{2014}\x{2013}]/u', $texte);
+
+        $sansIde = TextePdf::pages(self::facture()->pdfPayee(['marque' => null, 'fin_carte' => null, 'rythme' => 'mois'] + $paiement, self::debiteur()));
+        self::assertCount(1, $sansIde);
+        $texte = str_replace("\u{00A0}", ' ', $sansIde[0]);
+        self::assertStringNotContainsString('IDE', $texte, 'Sans VENTE_IDE, le pied ne porte que le nom et l\'adresse.');
+        self::assertStringContainsString('Abonnement mensuel', $texte);
+        self::assertStringContainsString('Payée le 10 décembre 2026', $texte);
+        self::assertStringNotContainsString(' par ', $texte, 'Un paiement repris du passé ne connaît pas son moyen.');
+    }
+
     public function testUneFactureAnnuleeNAPlusDeSection(): void
     {
         $texte = str_replace("\u{00A0}", ' ', implode('', TextePdf::pages(self::facture()->pdf(['annule_le' => '2026-12-08 09:00:00'] + self::abonnement('annule'), self::debiteur()))));
