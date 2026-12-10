@@ -250,6 +250,9 @@ final class IsolationRoutesTest extends TestCase
     private const PARAMETRE_SANS_RESSOURCE = [
         // {cle} est choisie par le téléphone ; les tranches se rangent sous l'artisan connecté, jamais sous un autre.
         'dictee_tranches' => ImportProgressifTest::class . '::testLesTranchesDUnArtisanNeServentPasAUnAutre',
+        // Page du mode simulé de Payrexx : 404 pour tous hors PAYREXX_MODE=simule (ce test-ci), d'où un cas ici sans effet ;
+        // en mode simulé, la page d'un autre compte répond 404 :
+        'payrexx_simule' => PayrexxSimuleTest::class . '::testLaPageDUnAutreCompteEstIntrouvable',
     ];
 
     public function testChaqueRouteAParametreAUnCas(): void

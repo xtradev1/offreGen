@@ -55,7 +55,7 @@
    "régie",
    "échafaudage"
   ],
-  "parle": "Alors, au salon. Trois murs de dix mètres carrés, on rebouche et on ponce, puis deux couches à vingt-six francs. Le plafond, vingt mètres carrés, deux couches aussi. Et en option, le laquage des plinthes, dix-huit mètres."
+  "parle": "Alors, au salon. Trois murs de dix mètres carrés, on rebouche et on ponce, puis deux couches à vingt-six francs. En variante, une peinture lessivable. Et en option, le laquage des plinthes, dix-huit mètres."
  },
  "platrier": {
   "pl": "plâtriers",
@@ -226,7 +226,7 @@
    "chape",
    "gravats"
   ],
-  "parle": "Dans la cuisine, on démolit la cloison, trois mètres sur trois. Crépi des murs, douze mètres carrés, à trente francs. Il faut une benne pour les gravats. En option, une chape ciment, neuf mètres carrés."
+  "parle": "Dans la cuisine, on démolit la cloison, trois mètres sur trois. Crépi des murs, douze mètres carrés, à trente francs. En variante, un enduit à la chaux. En option, une chape ciment, neuf mètres carrés."
  },
  "sanitaire": {
   "pl": "installateurs sanitaires",
@@ -234,20 +234,20 @@
   "cta": "d'installateur sanitaire",
   "phr": [
    [
-    "Salle de bains. Deux mitigeurs.",
-    2
+    "Salle de bains. On pose un WC suspendu avec le bâti.",
+    0
    ],
    [
     "Le lavabo avec son meuble, à trois cents francs.",
-    1
+    2
    ]
   ],
   "calc": [
-   "Deux mitigeurs.",
+   "Un WC suspendu avec le bâti.",
    null,
-   2,
+   1,
    "pce",
-   2
+   0
   ],
   "cat": [
    [
@@ -283,7 +283,7 @@
    "multicouche",
    "monteur"
   ],
-  "parle": "Salle de bains. On pose un WC suspendu avec le bâti. Le lavabo avec son meuble, à trois cents francs. Deux mitigeurs. En option, un boiler de deux cents litres, l'ancien est fatigué."
+  "parle": "Salle de bains. On pose un WC suspendu avec le bâti. En variante, un WC au sol. Le lavabo avec son meuble, à trois cents francs. En option, un chauffe-eau de cent litres."
  },
  "menuisier": {
   "pl": "menuisiers",
@@ -340,7 +340,7 @@
    "baie",
    "rayonnage"
   ],
-  "parle": "Le couloir. On dépose les trois anciennes portes et on met trois portes intérieures complètes, posées, à huit cent vingt francs. Deux portes à ajuster. En option, deux mètres d'étagère sur mesure."
+  "parle": "Le couloir. On dépose les trois anciennes portes et on met trois portes intérieures complètes, posées, à huit cent vingt francs. En variante, des portes vitrées. En option, deux mètres d'étagère sur mesure."
  },
  "sols": {
   "pl": "poseurs de sols",
@@ -405,12 +405,12 @@
   "cta": "de jardinier",
   "phr": [
    [
-    "Six arbustes à tailler aussi.",
-    2
+    "Le gazon devant, quarante mètres carrés, en semis.",
+    1
    ],
    [
     "Deux haies de dix-neuf mètres à tailler, à quatorze francs.",
-    1
+    0
    ]
   ],
   "calc": [
@@ -418,7 +418,7 @@
    "2 × 19 m =",
    38,
    "m",
-   1
+   0
   ],
   "cat": [
    [
@@ -454,7 +454,7 @@
    "gravier",
    "déchetterie"
   ],
-  "parle": "Au jardin. Tonte du gazon, deux cents mètres carrés. Deux haies de dix-neuf mètres à tailler, à quatorze francs. Six arbustes à tailler aussi. En option, trois arbustes à planter le long de la clôture."
+  "parle": "Au jardin. Deux haies de dix-neuf mètres à tailler, à quatorze francs. Le gazon devant, quarante mètres carrés, en semis. En variante, du gazon en rouleau. En option, trois arbustes à planter le long de la clôture."
  },
  "autre": {
   "pl": "artisans",
@@ -519,20 +519,20 @@
   "cta": "d'informaticien",
   "phr": [
    [
-    "Alors, trois postes de travail à installer.",
-    0
+    "Maintenance et mises à jour, douze mois.",
+    1
    ],
    [
     "On migre la messagerie, trois boîtes, à quatre-vingts francs la boîte.",
-    1
+    0
    ]
   ],
   "calc": [
-   "Trois postes de travail.",
+   "Maintenance, douze mois.",
    null,
-   3,
-   "pce",
-   0
+   12,
+   "mois",
+   1
   ],
   "cat": [
    [
@@ -568,7 +568,7 @@
    "boîte",
    "domaine"
   ],
-  "parle": "Alors, trois postes de travail à installer. On migre la messagerie, trois boîtes, à quatre-vingts francs la boîte. Maintenance et mises à jour, douze mois. En option, la sauvegarde externalisée, douze mois aussi."
+  "parle": "On migre la messagerie, trois boîtes, à quatre-vingts francs la boîte. Maintenance et mises à jour, douze mois. En variante, des interventions à l'heure, dix heures. En option, la sauvegarde externalisée, douze mois aussi."
  },
  "conseil": {
   "pl": "consultants",
@@ -576,12 +576,12 @@
   "cta": "de consultant",
   "phr": [
    [
-    "Ensuite l'état des lieux avec le rapport.",
-    1
+    "Pour commencer, un entretien de cadrage.",
+    0
    ],
    [
     "Puis trois demi-journées de conseil, à sept cent cinquante francs.",
-    2
+    1
    ]
   ],
   "calc": [
@@ -589,7 +589,7 @@
    null,
    3,
    "pce",
-   2
+   1
   ],
   "cat": [
    [
@@ -625,7 +625,7 @@
    "demi-journée",
    "cadrage"
   ],
-  "parle": "Pour commencer, un entretien de cadrage. Ensuite l'état des lieux avec le rapport. Puis trois demi-journées de conseil, à sept cent cinquante francs. Et en option, une présentation à la direction."
+  "parle": "Pour commencer, un entretien de cadrage. Puis trois demi-journées de conseil, à sept cent cinquante francs. En variante, deux journées complètes. Et en option, une présentation à la direction."
  },
  "marketing": {
   "pl": "indépendants du marketing",
@@ -633,7 +633,7 @@
   "cta": "du marketing",
   "phr": [
    [
-    "On part sur le logo et l'identité visuelle.",
+    "Un flyer pour l'ouverture.",
     0
    ],
    [
@@ -682,7 +682,7 @@
    "post",
    "campagne"
   ],
-  "parle": "On part sur le logo et l'identité visuelle. Un flyer pour l'ouverture. La gestion des réseaux sociaux pendant trois mois, à mille deux cents francs. En option, deux articles pour le blog."
+  "parle": "Un flyer pour l'ouverture. En variante, une lettre d'information. La gestion des réseaux sociaux pendant trois mois, à mille deux cents francs. En option, deux articles pour le blog."
  },
  "prestation": {
   "pl": "services",

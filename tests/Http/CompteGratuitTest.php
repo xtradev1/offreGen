@@ -582,13 +582,13 @@ final class CompteGratuitTest extends TestCase
         $page = self::lisible((string) $reponse->getContent());
         foreach ([
             '<h1>Les formules</h1>', '<h2 class="formules-titre">Choisissez votre formule</h2>', 'Moins de temps sur vos offres. Plus de temps pour votre métier.',
-            'Prix de lancement · -20 %*', '<b>Au mois</b><small>Sans engagement</small>', "<b>À l'année</b><small>Facturation annuelle</small>",
-            'Dicta Solo', 'Pour les artisans indépendants.', '<s>CHF 55</s>', '<b>CHF 44</b> <span>/ mois</span>', 'CHF 132 économisés par an', '20 offres / mois', '1 utilisateur',
-            "Moins d'une heure de régie par mois.",
-            'Dicta Équipe', 'Pour les entreprises et leurs collaborateurs.', '<s>CHF 110</s>', '<b>CHF 88</b> <span>/ mois</span>', 'CHF 264 économisés par an', '100 offres / mois', '3 utilisateurs',
+            'Prix de lancement*', '<b>Au mois</b><small>Sans engagement</small>', "<b>À l'année</b><small>Facturation annuelle</small>",
+            '>Solo</h3>', 'Une personne pour gérer vos offres.', '<b>44</b> <span>francs par mois</span>', 'Au mois, sans engagement.', '20 offres par mois', '1 utilisateur',
+            "Moins cher qu'une heure de votre temps.",
+            '>Équipe</h3>', 'Gérez vos offres à plusieurs.', '<b>88</b> <span>francs par mois</span>', '100 offres par mois', '3 utilisateurs',
             'Réserver un appel', "Bientôt disponible.", 'Inclus dans toutes les formules',
             'Besoin de plus ?', 'Plus de 100 offres par mois ou davantage de collaborateurs ?', 'Parlons-en',
-            '* Prix de lancement réservé aux 50 premiers abonnés, conservé tant que votre abonnement reste actif.', "Prix en CHF. TVA en sus dès l'assujettissement.",
+            '* Prix de lancement réservé aux 50 premiers clients, conservé tant que votre abonnement reste actif.', "Prix en CHF. TVA en sus dès l'assujettissement.",
             'href="/demander-un-appel"', 'Voir mes offres',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
@@ -614,7 +614,7 @@ final class CompteGratuitTest extends TestCase
         $page = self::lisible((string) $client->get('/formules')->getContent());
         self::assertStringContainsString('<h2 class="formules-titre">Vous avez utilisé vos 5 offres gratuites</h2>', $page);
         self::assertStringContainsString("Elles restent dans votre compte : vous pouvez toujours les corriger et les envoyer. Pour continuer à dicter vos offres comme jusqu'ici, choisissez votre formule.", $page);
-        self::assertStringContainsString('Dicta Solo', $page);
+        self::assertStringContainsString('<h3 id="formule-solo">Solo</h3>', $page);
 
         // Le micro de la barre, au cadenas, ouvre la fenêtre d'abonnement (parcours d'achat, lot 5) ; l'envoi d'une
         // dictée est refusé avec la phrase du fichier des textes.
@@ -669,7 +669,7 @@ final class CompteGratuitTest extends TestCase
         foreach ([
             "C'était votre dernière offre gratuite",
             'Vos 5 offres restent dans votre compte : vous pouvez les corriger et les envoyer. Pour dicter la suivante, choisissez votre formule.',
-            'Solo, CHF 44 par mois au lieu de CHF 55.', 'Prix de lancement, réservé aux 50 premiers abonnés.',
+            'Solo, CHF 44 par mois.', 'Prix de lancement, réservé aux 50 premiers clients.',
             "S'abonner à Solo", '30 jours satisfait ou remboursé.', 'href="/formules"', 'Voir les formules', "href=\"/offres/$offre\"", 'Plus tard',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
@@ -722,15 +722,17 @@ final class CompteGratuitTest extends TestCase
         $nina->get('/admin/bienvenue?ecran=5');
         self::assertSame(303, $nina->post('/admin/bienvenue/vue', ['suite' => 'guide'])->getStatusCode());
         $formulaire = self::lisible((string) $nina->get('/admin/demos/nouvelle')->getContent());
-        self::assertStringContainsString('Nouvelle démo', $formulaire);
-        self::assertStringContainsString('Créer la démo', $formulaire);
+        // D-0063 : le compte d'entraînement, avec les mots du vrai formulaire.
+        self::assertStringContainsString("Compte d'entraînement", $formulaire);
+        self::assertStringContainsString('Préparer le compte', $formulaire);
+        self::assertStringNotContainsString('démo', $formulaire);
         self::assertSame(303, $nina->post('/admin/demos', ['metier' => 'peintre', 'metier_saisi' => '', 'entreprise' => '', 'courriel' => '', 'entrainement' => '1'])->getStatusCode());
         $id = (int) BaseDeTest::ligne('SELECT id FROM artisan WHERE demo = 1 ORDER BY id DESC LIMIT 1')['id'];
         $adresse = $this->compte($id)['courriel'];
         self::assertSame([1, Demos::OFFRES], [$this->compte($id)['entrainement'], $this->compte($id)['offres_max']]);
         $qr = self::lisible((string) $nina->get("/admin/artisans/$id/qr")->getContent());
-        self::assertStringContainsString('Démo · Peintre', $qr);
-        self::assertStringContainsString('Ouvrir la démo sur cet appareil', $qr);
+        self::assertStringContainsString("Compte d'entraînement · Peintre", $qr);
+        self::assertStringContainsString('Ouvrir le compte sur cet appareil', $qr);
         self::assertSame(1, preg_match('#action="(/d/[A-Za-z0-9_-]{43})"#', $qr, $m));
         $entree = $m[1] ?? '';
         // L'écran d'entrée d'un autre appareil reste celui de la démo.
@@ -743,7 +745,10 @@ final class CompteGratuitTest extends TestCase
         self::assertSame([1, $adresse, 0], [$this->compte($id)['demo'], $this->compte($id)['courriel'], $this->compte($id)['acces_en_attente']]);
         self::assertSame(0, (int) BaseDeTest::ligne("SELECT COUNT(*) AS n FROM journal_admin WHERE geste = 'compte_gratuit_cree'")['n']);
         $offres = (string) $nina->get('/')->getContent();
-        self::assertStringContainsString('<b>Démo</b>', $offres);
+        // Ouvert, il se lit comme le compte gratuit d'un client (Xavier, 2026-12-07) : plus le mot « démo ».
+        self::assertStringContainsString('<b>Compte gratuit</b> · entraînement', $offres);
+        self::assertStringContainsString("(compte gratuit d'entraînement)", str_replace('&#039;', "'", $offres));
+        self::assertStringNotContainsString('<b>Démo</b>', $offres);
         self::assertStringContainsString('Revenir à mon espace', $offres);
         self::assertStringNotContainsString('ruban-gratuit', $offres);
         // Hors du suivi et des clients.

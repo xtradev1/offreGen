@@ -93,7 +93,7 @@ final class TraiteurTest extends TestCase
     {
         self::assertSame(Statut::PRET, $this->traiteur()->avancer(self::UUID));
         $e = $this->etat();
-        self::assertSame([Statut::PRET, 0, null, '2026-11-07 10:00:00', '2026-12-07 10:00:00'],
+        self::assertSame([Statut::PRET, 0, null, '2026-11-07 10:00:00', '2026-11-21 10:00:00'], // 14 jours (Xavier, 2026-12-07)
             [$e['statut'], $e['tentatives'], $e['verrou_jeton'], $e['pret_le'], $e['supprimer_apres']]);
         self::assertSame(1, $this->offresDeLEnregistrement());
         // Le catalogue de A compte un produit : une ligne, prise chez A.

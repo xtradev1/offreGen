@@ -66,6 +66,29 @@ final class AccueilControleur
             $requete->getSession()->set(self::FIN_VUE, true);
             return new RedirectResponse('/fin-de-demo', 303);
         }
+        // Le filet de Payrexx (SPEC B4) : 24 heures après l'échéance sans nouvelle, une question à Payrexx, au plus une par
+        // heure ; sans réponse, personne n'est bloqué et Xavier est alerté.
+        $courant = $this->c->droitDeDicter()->pour($portee->artisanId)['abonnement'];
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
+        if ($courant !== null && ($courant['moyen'] ?? null) === 'payrexx' && \OffreGen\Paiement\AccesPayrexx::aVerifier($courant, $maintenant)) {
+            $this->c->verificationPayrexx()->verifier($courant, $maintenant);
+            $this->c->droitDeDicter()->oublier();
+        }
+        // Le premier paiement dont le webhook s'est perdu (essai B1 du 8 décembre) : Payrexx dit si la page a été payée.
+        if ($courant !== null && \OffreGen\Paiement\RattrapagePayrexx::aDemander($courant, $maintenant)
+            && $this->c->rattrapagePayrexx()->rattraper($courant, $maintenant) === \OffreGen\Paiement\RattrapagePayrexx::OUVERT) {
+            $this->c->droitDeDicter()->oublier();
+            $requete->getSession()->set('payrexx_attendu', true);
+        }
+        // Payrexx (maquette validée, P1 B) : revenu de la page de paiement, « Abonnement ouvert » dès que le webhook a ouvert
+        // l'abonnement ; d'ici là, le ruban dit « Paiement en cours de confirmation. » (docs/plans/2026-11-23_paiement-payrexx).
+        if ($requete->getSession()->get('payrexx_attendu') === true) {
+            $vu = $this->c->droitDeDicter()->pour($portee->artisanId)['abonnement'] ?? null;
+            if (($vu['etat'] ?? null) === 'actif') {
+                $requete->getSession()->remove('payrexx_attendu');
+                \OffreGen\Http\Flash::dire($requete, 'info', $this->c->textes()->enClair('ab.ouvert', ['offres' => \OffreGen\Compte\Abonnement::offres((string) $vu['formule'])]));
+            }
+        }
         $depot = $this->c->offres($portee);
         $offres = $depot->liste();
         $archives = $depot->archives();
@@ -131,7 +154,8 @@ final class AccueilControleur
     private function bilan(Portee $portee): ?array
     {
         if ($this->c->etatCompteGratuit($portee->artisanId) === null
-            || ($this->c->droitDeDicter()->pour($portee->artisanId)['abonnement']['etat'] ?? null) === 'retard') {
+            // Payrexx : un abonnement en attente, refusé ou fermé n'a plus rien à vendre non plus (son ruban le dit).
+            || in_array($this->c->droitDeDicter()->pour($portee->artisanId)['abonnement']['etat'] ?? null, ['retard', 'attente', 'sursis', 'refuse', 'ferme'], true)) {
             return null;
         }
         $bilan = BilanGratuit::calculer($this->c->offres($portee), $this->c->reglages($portee), $this->c->enregistrements($portee));

@@ -77,7 +77,7 @@ final class AnimationDemoTest extends TestCase
     public static function libelles(): iterable
     {
         $gabarit = [
-            'Créer une démo' => 'templates/admin/suivi.html.twig',
+            'Nouveau compte gratuit' => 'templates/admin/suivi.html.twig',
             // Le compte gratuit du lot 13 (R8) : « 1 offre sur 5, la dernière le … ».
             'la dernière le' => 'templates/admin/_offres_gratuites.html.twig',
             'Envoyer par message' => 'templates/admin/demo_prete.html.twig',

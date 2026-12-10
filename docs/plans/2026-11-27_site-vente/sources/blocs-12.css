@@ -1,0 +1,453 @@
+/* Maquette « dix blocs » (2026-12-08). Chargée après site.css et vente.css. Pensée téléphone d'abord.
+   bl- : ce qui est neuf. mq- : outils de la maquette. Contrastes mesurés par le parcours cliqué. */
+.mq-barre{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding:8px 14px;background:var(--av-f);color:var(--av);font:500 14px/1.3 "Inter",system-ui,sans-serif;text-align:center}
+.mq-barre b{font-weight:700}
+.mq-barre a{color:var(--av);font-weight:700;text-underline-offset:3px}
+.mq-note{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:90;margin:0;padding:10px 16px;border-radius:999px;background:var(--anth);color:#fff;font-size:15px;box-shadow:0 8px 24px rgba(35,39,45,.28);width:max-content;max-width:calc(100vw - 32px);text-align:center}
+
+/* Terracotta du texte et des boutons : #963B1C et #A8441F (celui du logo ne tient pas le seuil avec du blanc). */
+.cv-sol{display:block;color:#963B1C}
+.bl .btn.bl-cta{background:#A8441F;color:#fff;font-weight:700;font-size:19px;gap:10px}
+.bl .btn.bl-cta[data-essai]:hover{background:#963B1C}
+.bl .btn.bl-cta svg{width:22px;height:22px;flex:none}
+.bl .btn.bl-large{width:100%;margin-top:20px}
+.bl :is(#marche,#gain,#tarifs) .btn.bl-large{min-height:54px}
+.bl h2{font-size:clamp(24px,3.2vw,34px);line-height:1.12;letter-spacing:-.5px;text-align:center;text-wrap:balance;margin:0}
+.bl h3{margin:0;font:700 18px/1.25 "Archivo",system-ui,sans-serif}
+.bl-sous{margin:8px 0 20px;text-align:center;color:var(--doux)}
+.bl-note{margin:10px 0 0;text-align:center;color:var(--doux);font-size:14.5px}
+.bl-etq{margin:0 0 8px;font:700 12.5px "Archivo",system-ui,sans-serif;letter-spacing:.9px;text-transform:uppercase}
+
+/* Les blocs : une carte par écran, peu d'air entre eux. */
+section.bl-bloc{padding:14px 0;border-top:0}
+.bl-carte{background:var(--blanc);border:1px solid var(--trait);border-radius:20px;padding:20px 18px}
+.bl-carte.bl-sable{background:#EFEBE2}
+.bl-carte.bl-nuit{background:var(--anth);border-color:var(--anth);color:#fff}
+.bl-nuit .bl-sous,.bl-nuit .bl-note{color:var(--bande-doux)}
+
+/* 1. Premier écran */
+.bl-hero.hero{padding:22px 0 14px;gap:18px}
+.bl-hero .surtitre{font:600 15px/1.3 "Archivo",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--doux);margin-bottom:10px}
+.bl-hero .surtitre .croix{width:20px;height:20px}
+.bl-hero h1{font-size:clamp(31px,4.4vw,52px)}
+.bl-hero h1{margin-bottom:0}
+.bl-hero .desc-c{margin-top:8px}
+.bl-hero .appels{display:grid;gap:10px;margin-top:20px}
+.bl-hero .rassure-c{margin:0;text-align:center;color:var(--doux);font-size:15px}
+.bl-visuel{background:var(--anth);color:#fff;border-radius:20px;padding:18px 16px 16px;display:grid;gap:8px;min-width:0}
+.bl-visuel .bl-etq{color:var(--bande-doux);margin:0}
+.bl-onde{display:flex;align-items:center;gap:12px;color:#E0714A}
+.bl-onde svg{width:20px;height:20px;flex:none}
+.bl-onde span{display:flex;align-items:center;gap:3px;height:30px}
+.bl-onde i{width:3px;border-radius:2px;background:#E0714A;height:40%}
+.bl-onde i:nth-child(3n){height:100%}.bl-onde i:nth-child(3n+1){height:65%}.bl-onde i:nth-child(5n){height:30%}
+.bl-dit{margin:0;font-weight:600;font-size:16px;line-height:1.4}
+.bl-fleche{justify-self:center;color:#E0714A;height:20px}
+.bl-fleche svg{width:20px;height:20px}
+.bl-offre{background:var(--blanc);color:var(--anth);border-radius:14px;padding:14px 16px}
+.bl-offre-t{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:700 17px "Archivo",system-ui,sans-serif}
+.bl-offre-t b,.bl-total b,.bl-recup-n span{font-weight:inherit}
+.bl-offre-t svg{width:20px;height:20px;color:#963B1C}
+.bl-offre-t .bl-ok{margin-left:auto;color:var(--ok)}
+.bl-lignes p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:5px 0;font-size:14.5px}
+.bl-lignes b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bl-total{display:flex;justify-content:space-between;gap:12px;margin:8px 0 0;padding-top:10px;border-top:1px solid var(--trait);font:700 17px "Archivo",system-ui,sans-serif}
+
+/* 2. Trois gestes : le métier en boutons, la dictée en retrait, l'offre en avant */
+.bl-metiers{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin:0 0 20px}
+.bl-metiers button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:8px 6px;border:1px solid var(--filet);border-radius:12px;background:var(--blanc);color:var(--anth);font:600 12px/1.15 "Archivo",system-ui,sans-serif;cursor:pointer}
+.bl-metiers button[hidden]{display:none}
+.bl-metiers svg{width:22px;height:22px;flex:none;color:#963B1C}
+.bl-metiers button[aria-pressed="true"]{background:var(--anth);border-color:var(--anth);color:#fff}
+.bl-metiers button[aria-pressed="true"] svg{color:#F0A183}
+.bl-gestes{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:4px;text-align:center}
+.bl-gestes h3{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;margin:0 0 2px}
+.bl-gestes h3 svg{width:24px;height:24px;color:#963B1C}
+.bl-gestes p{margin:0;color:var(--doux);font-size:13.5px;text-wrap:balance}
+.bl-vers{color:var(--doux);padding-top:4px}
+.bl-vers svg{width:16px;height:16px}
+.bl-exemple{display:grid;gap:10px}
+.bl-ex-dictee{background:#F7E6DD;border-radius:14px;padding:14px 16px}
+.bl-ex-dictee .bl-etq{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:#7E3015;font-size:15px;letter-spacing:0;text-transform:none}
+.bl-ex-dictee .bl-etq svg{width:18px;height:18px;flex:none}
+.bl-ex-texte{margin:0;font-style:italic;font-size:15px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bl-ex-dictee.ouverte .bl-ex-texte{display:block}
+.bl-ex-tout{min-height:44px;margin:2px 0 -8px;padding:0;border:0;background:none;color:#7E3015;font:600 14.5px "Archivo",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bl-ex-offre{background:var(--blanc);border:1px solid var(--trait);border-radius:14px;padding:16px;box-shadow:0 8px 24px rgba(35,39,45,.08)}
+.bl-ex-qui{margin-left:auto;color:var(--doux);font:400 13.5px "Inter",system-ui,sans-serif}
+
+/* 3. Bénéfices : le pictogramme à côté du texte, sans cadre */
+.bl-gains{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.bl-gains li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;align-items:start}
+.bl-gains svg{width:28px;height:28px;color:#963B1C}
+.bl-gains h3{margin:1px 0 4px}
+.bl-gains p{margin:0;color:var(--doux);font-size:15px}
+
+/* 4. De la visite à la facture */
+.bl-chapeau{margin:0 0 8px;text-align:center;font:700 12.5px "Archivo",system-ui,sans-serif;letter-spacing:.9px;text-transform:uppercase;color:#F0A183}
+.bl-suivi{list-style:none;margin:0;padding:0;display:grid}
+.bl-suivi li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid rgba(255,255,255,.16)}
+.bl-suivi li:first-child{border-top:0}
+.bl-rond{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--nuit-2);color:#F0A183}
+.bl-rond svg{width:20px;height:20px}
+.bl-quand{margin:0 0 3px;color:#F0A183;font:600 13px "Archivo",system-ui,sans-serif}
+.bl-suivi h3{font-size:17px}
+.bl-suivi li>div>p:last-child{margin:4px 0 0;color:var(--bande-doux);font-size:14.5px}
+.bl-fort .bl-rond{background:#A8441F;color:#fff}
+.bl-bandeau{margin:14px 0 0;padding:14px;border-radius:12px;background:var(--nuit-2);text-align:center;font-weight:600}
+
+/* 5. Simulateur */
+.bl-reglages{background:var(--blanc);border-radius:14px;padding:6px 16px}
+.bl-reglages .regle-c{padding:10px 0;border-top:1px solid var(--trait)}
+.bl-reglages .regle-c:first-child{border-top:0}
+.bl-resultat{margin-top:10px;background:var(--anth);color:#fff;border-radius:14px;padding:20px 16px 16px;text-align:center}
+.bl-res-avant,.bl-res-apres{margin:0;font-size:15px}
+.bl-heures{margin:4px 0;font:700 clamp(40px,7vw,56px)/1.05 "Archivo",system-ui,sans-serif;color:#F0A183}
+.bl-deux{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0;padding:14px 0;border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18)}
+.bl-deux dd{margin:0;font:700 20px "Archivo",system-ui,sans-serif}
+.bl-deux dt{margin-top:4px;color:var(--bande-doux);font-size:13.5px}
+.bl-rentable{margin:14px 0 0;font-weight:600}
+.bl-relances{margin-top:14px;background:var(--blanc);border:1px solid var(--trait);border-radius:14px}
+.bl-relances summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 16px;cursor:pointer;font-size:15.5px}
+.bl-relances summary::-webkit-details-marker{display:none}
+.bl-relances summary svg{flex:none;width:18px;height:18px}
+.bl-relances[open] summary svg{transform:rotate(180deg)}
+.bl-relances-corps{display:grid;gap:10px;padding:0 16px 16px}
+.bl-relances .bl-reglages{padding:0}
+.bl-relances .bl-note{text-align:left}
+.bl-recup{background:var(--ok-l);border:1px solid var(--ok);border-radius:12px;padding:14px 16px;color:var(--ok)}
+.bl-recup p{margin:0;font-size:15px}
+.bl-recup-n{font:700 32px/1.1 "Archivo",system-ui,sans-serif;margin:4px 0!important}
+
+/* 6. Modèles : cinq feuilles, en bande à faire glisser au téléphone ; un toucher les agrandit */
+.bl-modeles{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 8px}
+.bl-modeles figure{flex:0 0 44%;scroll-snap-align:center;margin:0;padding:8px 8px 6px;border-radius:12px;background:#EFEBE2;text-align:center}
+.bl-feuille{position:relative;display:block;width:100%;padding:0;border:1px solid var(--trait);background:#fff;overflow:hidden}
+button.bl-feuille{cursor:zoom-in}
+.bl-feuille img{display:block;width:100%;height:auto}
+.bl-teinte{position:absolute;inset:0;mix-blend-mode:hue;opacity:0;pointer-events:none}
+.bl-teinte.on{opacity:1}
+.bl-modeles figcaption{margin-top:6px;font:600 14px "Archivo",system-ui,sans-serif}
+.bl-loupe{width:min(92vw,520px);max-height:92vh;padding:14px;border:0;border-radius:16px;background:var(--blanc);color:var(--anth);overflow:auto}
+.bl-loupe::backdrop{background:rgba(35,39,45,.72)}
+.bl-loupe p{margin:10px 0 0;text-align:center;font:600 16px "Archivo",system-ui,sans-serif}
+.bl-loupe-x{position:absolute;top:6px;right:6px;z-index:1;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--anth);color:#fff;cursor:pointer}
+.bl-loupe-x svg{width:18px;height:18px}
+.bl-couleurs{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 6px;font-size:14.5px}
+.bl-couleurs button{width:32px;height:32px;border-radius:9px;border:2px solid transparent;cursor:pointer;padding:0;background-clip:padding-box}
+.bl-couleurs button[aria-pressed="true"]{border-color:var(--anth);box-shadow:0 0 0 2px #fff inset}
+.bl-c0{background:#2F7D32}.bl-c1{background:#2B5F9E}.bl-c2{background:#A63A3A}.bl-c3{background:#8A5A2B}.bl-c4{background:#C4552D}
+.bl-douze{margin:0;text-align:center;color:#963B1C;font:600 14.5px "Archivo",system-ui,sans-serif}
+
+/* 7. Confiance */
+.bl h2.bl-croix{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:16px}
+.bl-croix .croix{width:32px;height:32px;flex:none;color:var(--terra)}
+.bl-faits{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.bl-faits li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 10px}
+.bl-faits svg{width:22px;height:22px;color:#963B1C;grid-row:span 2}
+.bl-faits b{font:700 16px/1.3 "Archivo",system-ui,sans-serif}
+.bl-faits p{margin:0;grid-column:2;color:var(--doux);font-size:14.5px}
+.bl-xavier{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--trait)}
+.bl-photo{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#DDD8CC;color:var(--doux)}
+.bl-photo svg{width:26px;height:26px}
+.bl-xavier p{margin:0;display:grid;gap:2px;font-size:14.5px;color:var(--doux)}
+.bl-xavier b{font:700 16px "Archivo",system-ui,sans-serif;color:var(--anth)}
+.bl-xavier a,.bl-plus a{color:var(--anth);font-weight:600;text-underline-offset:3px}
+
+/* 8. Tarifs */
+.bl-garde{margin:-8px 0 14px;text-align:center;color:var(--doux);font-size:14px;text-wrap:balance}
+.bl-rythme.rythme{display:grid;margin:0 auto 14px;width:max-content;max-width:100%}
+.bl-rythme.rythme button{min-height:44px;padding:0 14px;font-size:14.5px;white-space:normal}
+.bl-formules{display:grid;gap:12px}
+.bl-formules article{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 12px;background:#F6F3EC;border:1px solid var(--trait);border-radius:14px;padding:18px 16px}
+.bl-formules article>*{grid-column:1/-1}
+.bl-formules h3{grid-column:1;font-size:21px}
+.bl-formules .bl-prix{grid-column:2;grid-row:1}
+.bl-formules .solo-f{box-shadow:0 0 0 2px #A8441F;border-color:transparent}
+.bl-pour{margin:6px 0 8px;color:var(--doux);font-size:14.5px}
+.bl-prix{margin:0;font-size:14.5px}
+.bl-prix b{font:700 30px/1 "Archivo",system-ui,sans-serif;margin-right:4px}
+.bl-fact{margin:0 0 12px;color:var(--doux);font-size:14px}
+.bl-formules ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+.bl-formules li::before{content:"✓";margin-right:7px;color:#963B1C}
+.bl-garantie{display:flex;align-items:flex-start;justify-content:center;gap:8px;margin:12px 0 0;color:var(--ok);font:600 14.5px/1.35 "Archivo",system-ui,sans-serif}
+.bl-garantie svg{flex:none;width:19px;height:19px}
+.bl-plus{margin:14px 0 0;text-align:center;font-size:14.5px}
+.bl-tva{margin:10px 0 0;text-align:center;color:var(--doux);font-size:12.5px}
+
+/* 9. Questions */
+.bl-faq{margin-top:14px}
+.bl-faq details{border-top:1px solid var(--trait)}
+.bl-faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 0;cursor:pointer;font:600 15.5px/1.3 "Archivo",system-ui,sans-serif}
+.bl-faq summary::-webkit-details-marker{display:none}
+.bl-faq summary::after{content:"+";flex:none;color:#963B1C;font:400 22px/1 "Inter",system-ui,sans-serif}
+.bl-faq details[open] summary::after{content:"−"}
+.bl-faq details p{margin:0 0 14px;color:var(--doux);font-size:15px}
+.bl-faq details p a{color:var(--anth);font-weight:600;text-underline-offset:3px;display:inline-block;padding:12px 0;margin:-12px 0}
+
+/* 10. Dernier bloc */
+.bl-fin{text-align:center}
+.bl-lien{min-height:52px;margin-top:14px;padding:0 8px;border:0;background:none;color:#fff;font:600 15.5px "Archivo",system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.bl-fin .fin-form{margin-top:12px;text-align:left;color:var(--anth)}
+.bl :is(.bl-lien,.bl-metiers button,.bl-ex-tout,button.bl-feuille,.bl-loupe-x,.bl-couleurs button,.bl-faq summary,.bl-relances summary):focus-visible{outline:3px solid #E0714A;outline-offset:2px}
+
+@media (min-width:861px){
+  section.bl-bloc{padding:36px 0}
+  .bl-carte{padding:44px}
+  .bl-sous{margin:12px 0 32px}
+  .bl .btn.bl-large{margin-top:30px}
+  .bl :is(#marche,#gain,#tarifs) .btn.bl-large{min-height:50px}
+  .bl-hero.hero{padding:48px 0 36px;gap:56px;align-items:center}
+  .bl-hero .desc-c{margin-top:12px}
+  .bl-hero .appels{width:max-content;max-width:100%;margin-top:28px}
+  .bl-visuel{padding:24px}
+  .bl-dit{font-size:18px}
+  .bl-metiers{display:flex;flex-wrap:wrap;justify-content:center;margin-bottom:32px}
+  .bl-metiers button{flex-direction:row;gap:7px;min-height:40px;padding:0 12px;border-radius:999px;font-size:14px}
+  .bl-metiers svg{width:18px;height:18px}
+  .bl-gestes{gap:16px;max-width:860px;margin:0 auto 32px}
+  .bl-gestes h3{flex-direction:row;justify-content:center;gap:8px;font-size:19px}
+  .bl-gestes p{font-size:15.5px}
+  .bl-vers svg{width:18px;height:18px}
+  .bl-exemple{grid-template-columns:2fr 3fr;gap:16px;max-width:860px;margin:0 auto}
+  .bl-ex-texte{-webkit-line-clamp:5}
+  .bl-gains{grid-template-columns:1fr 1fr;gap:32px 56px;max-width:860px;margin:0 auto}
+  .bl-suivi{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .bl-suivi li{grid-template-columns:minmax(0,1fr);border-top:0;padding:8px 0}
+  .bl-calc{max-width:760px;margin:0 auto}
+  .bl-relances-corps{grid-template-columns:1fr 1fr;gap:18px}
+  .bl-modeles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;overflow:visible;margin:0;padding:0}
+  .bl-faits{grid-template-columns:1fr 1fr;gap:16px 40px}
+  .bl-formules{grid-template-columns:1fr 1fr;gap:16px;max-width:760px;margin:0 auto}
+  .bl-formules article{display:block;padding:24px}
+  .bl-formules h3{font-size:22px}
+  .bl-pour{min-height:2.9em}
+  .bl-prix{margin-bottom:4px}
+  .bl #tarifs .btn.bl-large,.bl #marche .btn.bl-large{max-width:520px;margin-left:auto;margin-right:auto;display:flex}
+  .bl-faq{max-width:760px;margin-left:auto;margin-right:auto}
+  .bl-fin .btn.bl-large{max-width:520px;margin-left:auto;margin-right:auto;display:flex}
+  .bl-fin .fin-form{max-width:520px;margin-left:auto;margin-right:auto}
+}
+
+/* Variante 9 : retours des deux juges (2026-12-08). */
+.bl-metiers{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bl-metiers button{font-size:13.5px}
+.bl-detail p{align-items:flex-start}
+.bl-detail small{display:block;margin-top:1px;color:var(--doux);font-size:13px;font-variant-numeric:tabular-nums}
+.bl-detail .bl-opt{margin-top:4px;padding-top:9px;border-top:1px dashed var(--trait)}
+.bl-detail .bl-opt b{font-weight:400;color:var(--doux)}
+.bl .pas-c{width:44px;height:44px}
+.bl-couleurs{flex-wrap:wrap;gap:6px}
+.bl-couleurs span{flex:0 0 100%;text-align:center}
+.bl-couleurs button{flex:none;width:44px;height:44px;border-radius:12px;border-width:6px;border-color:transparent}
+.bl-couleurs button[aria-pressed="true"]{border-color:transparent;box-shadow:0 0 0 2px var(--anth)}
+.bl-plus a,.bl-xavier a{display:inline-block;padding:12px 0}
+.bl-plus{margin-top:4px}
+.bl-loupe{width:96vw;max-width:620px;padding:10px}
+.bl-loupe span.bl-feuille{cursor:zoom-in}
+.bl-loupe.grand span.bl-feuille{width:220%;cursor:zoom-out}
+.bl-loupe p::after{content:" · touchez la feuille pour l'agrandir";font-weight:400;color:var(--doux);font-size:14px}
+.bl-ex-prix{margin:10px 0 0;color:var(--doux);font-size:13.5px}
+footer.pied-c a{display:inline-flex;align-items:center;min-height:44px}
+@media (min-width:861px){
+  .bl-couleurs span{flex:none}
+  .bl-metiers button{font-size:14px}
+}
+.bl-ex-offre .bl-offre-t b{white-space:nowrap}
+.bl-ex-qui{text-align:right}
+@media (max-width:860px){.bl-metiers .bl-m-autre:last-child{grid-column:1/-1;min-height:48px}}
+
+/* Second passage des juges : une seule couleur pour l'essai, pied dégagé de la barre fixe, premier écran plus court. */
+.pouce .btn.p[data-essai],.bande .btn[data-essai]{background:#A8441F;color:#fff}
+.pouce .btn.p[data-essai] .mic{background:rgba(255,255,255,.18)}
+.bl-xavier{grid-template-columns:minmax(0,1fr)}
+.pas-c:disabled{opacity:.35;cursor:default}
+@media (max-width:860px){
+  footer.pied-c{padding-bottom:110px}
+  .bl-visuel .bl-onde,.bl-visuel .bl-fleche{display:none}
+  .bl-visuel{padding:14px;gap:6px}
+  .bl-visuel .bl-dit{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .bl-visuel .bl-offre{padding:12px 14px}
+  .bl-visuel .bl-lignes p{padding:3px 0}
+}
+
+/* Troisième tour : calculs visibles, liste des métiers au téléphone, formules détaillées, témoignages, cadres allégés. */
+.bl-carte.bl-nue{background:none;border-color:transparent;padding-left:0;padding-right:0}
+.bl-m-select{display:block;width:100%;min-height:52px;margin:0 0 16px;padding:0 14px;border:1px solid var(--filet);border-radius:12px;background:var(--blanc);color:var(--anth);font:600 16px "Archivo",system-ui,sans-serif}
+.bl-detail .ligne{padding:10px 0;font-size:15.5px;border-bottom:1px solid var(--trait)}
+.bl-detail .ligne:last-child{border-bottom:0}
+.bl-detail .bulle{margin-top:9px;font-size:13.5px;padding:6px 10px}
+.bl-detail .rem{font-size:13.5px}
+.bl-detail .ligne.bl-opt .q b{color:var(--doux);font-weight:400}
+.bl-detail .mt-nat{font-size:13px}
+.bl-attente{margin:8px 0 20px;text-align:center;color:var(--doux);font-size:13.5px}
+.bl-avis{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.bl-avis li{background:var(--blanc);border:1px solid var(--trait);border-radius:14px;padding:16px}
+.bl-avis blockquote{margin:0 0 10px;font-size:16px;line-height:1.45}
+.bl-avis p{margin:0;color:var(--doux);font-size:14px}
+.bl-avis b{display:block;color:var(--anth);font:700 15px "Archivo",system-ui,sans-serif}
+.bl-inclus{margin-top:12px;padding:16px;border-radius:14px;background:#F6F3EC;border:1px solid var(--trait)}
+.bl-inclus p{margin:0 0 10px;font:700 15.5px "Archivo",system-ui,sans-serif}
+.bl-inclus ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:14.5px}
+.bl-inclus li::before{content:"✓";margin-right:7px;color:#963B1C}
+.bl-c0{background:conic-gradient(#2F7D32 0 33%,#A63A3A 33% 66%,#2B5F9E 66%)}
+header .btn[data-essai],.bande .btn[data-essai]{background:#A8441F!important;color:#fff!important}
+@media (max-width:860px){
+  .bl-metiers{display:none}
+  .bl-gestes p{display:none}
+  .bl-gestes{margin-bottom:14px}
+}
+@media (min-width:861px){
+  .bl-m-select{display:none}
+  .bl-avis{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .bl-inclus{max-width:760px;margin:16px auto 0;padding:20px 24px}
+  .bl-inclus ul{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:860px){
+  .bl-avis{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px 8px}
+  .bl-avis li{flex:0 0 84%;scroll-snap-align:center}
+}
+
+/* Quatrième tour : trois faits sous la dictée, inclus à pictogrammes. */
+.bl-ex-gauche{display:grid;gap:14px;align-content:start;min-width:0}
+.bl-ex-fait{list-style:none;margin:0;padding:0 4px;display:grid;gap:12px}
+.bl-ex-fait li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
+.bl-ex-fait svg{width:22px;height:22px;color:#963B1C}
+.bl-ex-fait b{display:block;font:700 15.5px/1.3 "Archivo",system-ui,sans-serif}
+.bl-ex-fait p{margin:2px 0 0;color:var(--doux);font-size:14px;font-variant-numeric:tabular-nums}
+.bl-inclus li{display:flex;align-items:center;gap:8px}
+.bl-inclus li::before{content:none}
+.bl-inclus svg{width:19px;height:19px;flex:none;color:#963B1C}
+.bl-rentable span[data-bl="rentable"]{display:block;margin-top:2px;color:#F0A183}
+@media (max-width:860px){
+  .bl-ex-fait{grid-template-columns:1fr;margin-bottom:4px}
+}
+
+/* Cinquième tour : finitions mesurées par les auditeurs. */
+#avis h2{margin-bottom:20px}
+.bl-suivi li{align-content:start}
+@media (max-width:860px){
+  .bl-visuel .bl-dit{-webkit-line-clamp:3}
+}
+@media (min-width:861px){
+  #avis h2{margin-bottom:32px}
+}
+
+/* Version courte (blocs-10). */
+.bl-resume{margin:0;color:var(--doux);font-size:14.5px}
+.bl-m-lab{display:block;margin:0 0 6px;font:600 14px "Archivo",system-ui,sans-serif;color:var(--doux)}
+.bl-gain{margin:6px 0 0!important;color:#F0A183!important;font:700 15px "Archivo",system-ui,sans-serif!important}
+.bl-droits{margin:16px 0 0;font-size:14.5px;color:var(--doux)}
+.bl-xavier{grid-template-columns:minmax(0,1fr);gap:8px}
+.bl-xavier blockquote{margin:0;font:600 17px/1.4 "Archivo",system-ui,sans-serif;color:var(--anth)}
+.bl-regler summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 16px;border-radius:14px;background:var(--blanc);cursor:pointer;font-size:14.5px;line-height:1.35}
+.bl-regler summary::-webkit-details-marker{display:none}
+.bl-regler summary b{flex:none;color:#963B1C;font:700 14.5px "Archivo",system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.bl-regler[open] summary{display:none}
+.bl-regler summary:focus-visible{outline:3px solid #E0714A;outline-offset:2px}
+@media (max-width:860px){
+  .bl-gestes{display:none}
+  footer.pied-c{padding-bottom:96px}
+  .bl-inclus{padding:14px}
+  .bl-inclus ul{font-size:13.5px;gap:8px 8px}
+}
+@media (min-width:861px){
+  .bl-m-lab{display:none}
+  .bl-faits,.bl-droits,.bl-xavier{max-width:860px;margin-left:auto;margin-right:auto}
+}
+
+/* Version 12. */
+.bl-ex-vers{display:grid;place-items:center;height:22px;color:#A8441F}
+.bl-ex-vers svg{width:20px;height:20px}
+.bl-detail .ligne{display:grid;gap:3px}
+.bl-l-tete{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bl-l-tete b{flex:none;font:700 16px "Archivo",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bl-l-q,.bl-l-calc,.bl-l-prix{font-size:13.5px;line-height:1.35;font-variant-numeric:tabular-nums}
+.bl-l-q{color:var(--doux)}
+.bl-l-calc{color:#1F6B4A;font-weight:600}
+.bl-l-prix{color:#1F6B4A;font-weight:600}
+.bl-detail .ligne.bl-opt .bl-l-tete,.bl-detail .ligne.bl-opt .bl-l-tete b{color:var(--doux);font-weight:400}
+.bl-suivi{grid-template-columns:minmax(0,1fr);gap:0}
+.bl-suivi li{position:relative;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:0 0 22px;border-top:0}
+.bl-suivi li:last-child{padding-bottom:0}
+.bl-suivi li:not(:last-child)::before{content:"";position:absolute;left:21px;top:50px;bottom:6px;width:2px;border-radius:1px;background:rgba(255,255,255,.22)}
+.bl-xavier{margin-top:20px;padding:22px 20px;border-top:0;border-radius:16px;background:var(--anth);gap:14px}
+.bl-xavier blockquote{color:#fff;font:600 16px/1.5 "Archivo",system-ui,sans-serif;text-wrap:pretty}
+.bl-xavier p{color:#C9CDD3}
+.bl-xavier b{color:#fff}
+.bl-xavier a{color:#F0A183}
+.bl-formules article{padding:24px 20px}
+.bl-formules h3{font-size:23px}
+.bl-formules ul{gap:9px;margin-top:6px;font-size:15.5px}
+.bl-suivi h3{font-size:16.5px;line-height:1.25}
+.bl-suivi li>div>p:last-child{font-size:14px}
+.bl-bandeau{margin-top:20px}
+.bl-regler summary svg{flex:none;width:22px;height:22px;color:#963B1C}
+@media (max-width:860px){
+  .bl-m-lab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #marche .bl-sous{display:none}
+  #marche h2{margin-bottom:14px}
+  .bl-ex-texte{-webkit-line-clamp:2}
+  .bl-ex-fait,.bl-ex-prix{display:none}
+  .bl-exemple{gap:6px}
+  .bl-regler[open] summary{display:flex;margin-bottom:8px}
+  .bl-regler summary{font-size:13.5px;min-width:0}
+  .bl-resultat{padding:16px 14px 14px}
+  .bl-heures{font-size:40px}
+  .bl-deux{margin-top:10px;padding:10px 0}
+  .bl-rentable{margin-top:10px;font-size:14.5px}
+}
+@media (min-width:861px){
+  .bl-ex-vers{display:none}
+  .bl-suivi{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .bl-suivi li{grid-template-columns:minmax(0,1fr);gap:8px;padding:0}
+  .bl-suivi li:not(:last-child)::before{display:none}
+  .bl .btn.bl-large{display:flex;width:max-content;max-width:100%;padding-left:32px;padding-right:32px;margin-left:auto;margin-right:auto}
+  .bl-xavier{padding:36px 44px;text-align:center}
+  .bl-xavier blockquote{font-size:19px;max-width:640px;margin:0 auto}
+  .bl-regler summary{display:none}
+  .bl-calc{max-width:980px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+  .bl-calc>*{grid-column:1/-1}
+  .bl-calc>.bl-regler{grid-column:1}
+  .bl-calc>.bl-resultat{grid-column:2;margin-top:0;display:grid;align-content:center}
+  .bl-calc>.bl-regler .regle-c{padding:25px 0}
+  .bl-calc>.bl-regler .bl-reglages{overflow:hidden}
+  .bl-calc>.bl-regler .bl-reglages>:last-child{margin-bottom:-1px}
+}
+
+/* Premier écran : emplacement de la vidéo (Xavier, 2026-12-08 au soir), en attendant le fichier. */
+.bl-visuel.bl-video{aspect-ratio:16/9;padding:16px;display:grid;place-items:center;align-content:center;gap:12px;text-align:center}
+.bl-video-jouer{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff}
+.bl-video-jouer svg{width:30px;height:30px;margin-left:3px}
+.bl-video p{margin:0;font:600 15px "Inter",system-ui,sans-serif;color:#C9CDD3}
+
+/* Fenêtre de l'essai (retour d'audit, 2026-12-08) : pendant la question du navigateur sur le micro, ou après un
+   refus, « J'ai fini » n'a rien à finir. Il apparaît quand l'enregistrement tourne. */
+.essai .rec:not(.on) .rec-fin{display:none}
+/* « Commencer l'enregistrement » : visible tant que la dictée attend ; « Recommencer » n'a alors rien à reprendre. */
+.essai .rec-go{display:none;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:0 36px;margin-top:18px;border:0;border-radius:999px;background:#A8441F;color:#fff;font:700 19px "Archivo",system-ui,sans-serif;cursor:pointer}
+.essai .rec-go .mic{display:inline-flex}
+.essai .rec-go svg{width:22px;height:22px}
+.essai .rec-go:hover{background:#8F3A1A}
+.essai .rec-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.essai .rec.pret .rec-go{display:inline-flex}
+.essai .rec.pret .rec-encore{display:none}
+@media (max-width:860px){.essai .rec-go{width:100%;margin-top:14px;padding:0 16px;gap:10px;font-size:17.5px;white-space:nowrap}}
+/* Citation en deux temps */
+.bl-xavier blockquote p{display:block;margin:0;font:inherit;color:inherit}
+.bl-xavier blockquote p+p{margin-top:10px;font:400 15px/1.55 "Inter",system-ui,sans-serif;color:#E3E5E8}
+@media (min-width:861px){
+  .bl-xavier blockquote p+p{font-size:16.5px;margin-top:12px}
+}
+/* Tarifs repliés et ligne du micro */
+.bl-detail-tarifs{max-width:760px;margin:14px auto 0}
+.bl-detail-corps{display:grid;gap:10px;padding:0 16px 16px}
+.bl-detail-tarifs .bl-inclus{border:0;background:none;padding:0;margin:0}
+.bl-detail-tarifs .bl-plus,.bl-detail-tarifs .bl-tva{margin:0;text-align:left}
+.essai .rec-aide{display:none;margin:10px 0 0;font-size:14px;line-height:1.4;color:#A9ADB5;text-align:center}
+.essai .rec.pret .rec-aide{display:block}
+.essai .rec.pret.micro-ok .rec-aide{display:none}
+/* Option et variante : le mot dans une étiquette de couleur (D-0134) */
+.bl-nat{display:inline-block;margin-left:2px;padding:1px 8px;border-radius:999px;font:600 12.5px/1.5 "Inter",system-ui,sans-serif;font-style:normal;vertical-align:1px;white-space:nowrap}
+.bl-nat-opt{background:#F6E7DC;color:#8A3A1A}
+.bl-nat-var{background:#E2E9F3;color:#2E4A6E}

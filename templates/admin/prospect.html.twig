@@ -28,7 +28,7 @@
       <p class="muted">Cette liste informe, elle ne réserve aucun artisan. La commission revient à celui dont le code est tapé à l'inscription.</p>
     {% else %}
       {% if p.compte_nom %}
-        <div class="card"><h2 class="carte-titre">{{ p.compte == 'demo' ? 'Démo en cours' : (p.compte == 'essai' ? 'Mois gratuit' : 'Client') }}</h2>
+        <div class="card"><h2 class="carte-titre">{{ p.compte == 'demo' ? 'Compte préparé' : (p.compte == 'essai' ? 'Mois gratuit' : 'Client') }}</h2>
           <p class="muted">{{ p.c_dictees }} offre{{ p.c_dictees > 1 ? 's' : '' }} dictée{{ p.c_dictees > 1 ? 's' : '' }}{% if p.c_derniere %}, la dernière le {{ p.c_derniere|jour }}{% endif %}{% if p.compte == 'demo' and p.c_demo_fin %} · jusqu'au {{ p.c_demo_fin|jour }}{% endif %}</p>
           {% if p.a_moi or tout_voir %}<a class="lien-texte" href="/admin/artisans/{{ p.compte_id }}">Voir le compte</a>{% endif %}
           <p class="muted">L'état se lit sur le compte de l'artisan&nbsp;: il change seul.</p></div>
@@ -81,7 +81,7 @@
         {% if not p.compte_nom %}
           <form id="demo" method="post" action="/admin/prospects/{{ p.id }}/demo">
             <input type="hidden" name="_csrf" value="{{ csrf() }}">
-            <button class="btn primary large pc-seul" type="submit">Créer une démo</button>
+            <button class="btn primary large pc-seul" type="submit">Nouveau compte gratuit</button>
           </form>
         {% endif %}
       {% elseif p.telephone or p.courriel %}
@@ -124,7 +124,7 @@
 
 {% block actions %}
   {% if p.entiere and p.ecrit and not p.compte_nom %}
-    <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="demo">Créer une démo</button></div>
+    <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="demo">Nouveau compte gratuit</button></div>
   {% elseif p.entiere and p.tenue == 0 %}
     <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="prendre">Je prends</button></div>
   {% endif %}

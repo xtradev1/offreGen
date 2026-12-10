@@ -1763,10 +1763,22 @@ function fichesEnFenetre() {
   });
   fond.addEventListener('click', (e) => { if (e.target === fond || e.target.closest('[data-fermer]')) fermer(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && calques.ouvert() === calque) fermer(); });
+  // data-ouvrir-seul : la fenêtre de ce lien s'ouvre d'elle-même, une fois par onglet (prélèvement refusé, maquette
+  // validée P2 B, docs/plans/2026-11-23_paiement-payrexx). « Plus tard » la ferme ; le lien la rouvre.
+  const ouvrirSeul = document.querySelector('a[data-en-feuille][data-ouvrir-seul]');
+  if (ouvrirSeul) {
+    const cle = 'dicta.ouvert.' + ouvrirSeul.dataset.ouvrirSeul;
+    let vu = '1';
+    try { vu = sessionStorage.getItem(cle); sessionStorage.setItem(cle, '1'); } catch (_) { /* stockage fermé : rien ne s'ouvre seul */ }
+    if (!vu) { declencheur = ouvrirSeul; charger(ouvrirSeul.href); }
+  }
 
   fond.addEventListener('submit', (e) => {
     // Déjà pris en main (enregistrement automatique d'une fiche) : rien à envoyer en plus.
     if (e.defaultPrevented) return;
+    // data-natif : le navigateur envoie lui-même et quitte la page. « S'abonner » redirige vers la page de paiement de
+    // Payrexx, qu'un fetch ne peut pas suivre (autre origine) (docs/plans/2026-11-23_paiement-payrexx, lot 7).
+    if (e.target.hasAttribute('data-natif')) return;
     e.preventDefault();
     const form = e.target;
     // Un choix en GET dans la fenêtre (autre pièce, ligne remplacée) s'y charge ; il partait en POST (405).

@@ -76,7 +76,7 @@ final class ArriveeCommercialTest extends TestCase
         $un = (string) $nina->get('/admin/bienvenue')->getContent();
         self::assertStringContainsString("Bienvenue dans l'équipe, Nina", $un);
         self::assertStringContainsString('Ce que votre client y gagne', (string) $nina->get('/admin/bienvenue?ecran=3')->getContent());
-        self::assertStringContainsString('Faire ma démo d\'entraînement', (string) $nina->get('/admin/bienvenue?ecran=5')->getContent());
+        self::assertStringContainsString("Commencer l'entraînement", (string) $nina->get('/admin/bienvenue?ecran=5')->getContent());
         self::assertSame('/admin/suivi?guide=depart', $nina->post('/admin/bienvenue/vue', ['suite' => 'guide'])->headers->get('Location'));
         self::assertNotNull(BaseDeTest::ligne("SELECT guide_equipe_le FROM artisan WHERE id = {$this->jeu->a}")['guide_equipe_le']);
         self::assertSame('/admin/suivi', $nina->get('/admin')->headers->get('Location'));
@@ -91,7 +91,7 @@ final class ArriveeCommercialTest extends TestCase
         self::assertSame('/admin/tableau', $this->navigateur('b@exemple.ch')->get('/admin')->headers->get('Location'));
     }
 
-    public function testLaDemoDEntrainementEstHorsLimiteEtSansApporteur(): void
+    public function testLeCompteDEntrainementEstSansApporteur(): void
     {
         $nina = $this->navigateur();
         [$id] = $this->demo($nina, true);
@@ -101,34 +101,28 @@ final class ArriveeCommercialTest extends TestCase
         // Ni dans « Mes clients » : la liste ne la montre pas, sa page du code reste ouverte à Nina.
         self::assertStringNotContainsString("/admin/artisans/$id\"", (string) $nina->get('/admin/artisans')->getContent());
         self::assertSame(200, $nina->get("/admin/artisans/$id/qr")->getStatusCode());
-        // Les trois d'arrivée, pas une de plus ce mois-ci.
-        $this->demo($nina, true);
-        $this->demo($nina, true);
-        $nina->get('/admin/bienvenue?ecran=5');
-        $nina->post('/admin/bienvenue/vue', ['suite' => 'guide']);
-        $nina->get('/admin/demos/nouvelle');
-        $refus = $nina->post('/admin/demos', ['metier' => 'peintre', 'metier_saisi' => '', 'entreprise' => '', 'courriel' => '', 'entrainement' => '1']);
-        self::assertSame(429, $refus->getStatusCode());
-        self::assertStringContainsString('Vous avez fait vos trois démos d&#039;entraînement. Ensuite, vous avez droit à une démo d&#039;entraînement par mois', (string) $refus->getContent());
-        self::assertSame(Demos::ENTRAINEMENTS_D_ARRIVEE, (int) BaseDeTest::ligne("SELECT COUNT(*) AS n FROM artisan WHERE entrainement = 1 AND cree_par = {$this->jeu->a}")['n']);
     }
 
-    /** E5 de Xavier (2026-11-23) : trois démos d'entraînement, puis une par mois civil, heure de Zurich. */
-    public function testTroisDemosDEntrainementPuisUneParMois(): void
+    /**
+     * D-0063 (Xavier, 2026-12-07 : « on dit 10 par jour, puis c'est réglé ») : le compte d'entraînement compte dans les
+     * dix comptes par 24 heures d'un commercial ; il n'a plus de limite à part.
+     */
+    public function testLeCompteDEntrainementCompteDansLesDixParJour(): void
     {
         $horloge = new MockClock('2026-11-23 11:00:00', 'UTC');
-        BaseDeTest::pdo()->exec("INSERT INTO journal_admin (acteur_id, geste, quand) VALUES ({$this->jeu->a}, 'demo_entrainement', '2026-09-10 08:00:00'), ({$this->jeu->a}, 'demo_entrainement', '2026-09-10 09:00:00'), ({$this->jeu->a}, 'demo_entrainement', '2026-09-11 08:00:00')");
+        $valeurs = implode(', ', array_fill(0, 9, "({$this->jeu->a}, 'demo_creee', '2026-11-23 08:00:00')"));
+        BaseDeTest::pdo()->exec("INSERT INTO journal_admin (acteur_id, geste, quand) VALUES $valeurs");
         $nina = $this->navigateur('a@exemple.ch', '127.0.0.1', $horloge);
-        // Les trois d'arrivée datent de septembre : une en novembre.
+        // Neuf comptes préparés ce matin : l'entraînement est le dixième.
         $this->demo($nina, true);
         $nina->get('/admin/bienvenue?ecran=5');
         $nina->post('/admin/bienvenue/vue', ['suite' => 'guide']);
         $nina->get('/admin/demos/nouvelle');
         $refus = $nina->post('/admin/demos', ['metier' => 'peintre', 'metier_saisi' => '', 'entreprise' => '', 'courriel' => '', 'entrainement' => '1']);
         self::assertSame(429, $refus->getStatusCode());
-        self::assertStringContainsString('démo d&#039;entraînement du mois. La prochaine sera possible le 1er décembre 2026.', (string) $refus->getContent());
-        // Le 1er décembre à 0 h 30 à Zurich (23 h 30 UTC la veille) : de nouveau une.
-        $horloge->modify('2026-11-30 23:30:00');
+        self::assertStringContainsString('Vous avez préparé 10 comptes en 24 heures', (string) $refus->getContent());
+        // 24 heures plus tard, de nouveau possible.
+        $horloge->modify('2026-11-24 11:30:00');
         $this->demo($this->navigateur('a@exemple.ch', '127.0.0.2', $horloge), true);
         self::assertSame(2, (int) BaseDeTest::ligne("SELECT COUNT(*) AS n FROM artisan WHERE entrainement = 1 AND cree_par = {$this->jeu->a}")['n']);
     }

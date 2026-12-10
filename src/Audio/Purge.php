@@ -10,8 +10,8 @@ use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * Supprime l'audio des enregistrements dont la date de suppression est passée (30 jours après l'offre
- * prête ou l'échec). L'offre et la transcription restent.
+ * Supprime l'audio des enregistrements dont la date de suppression est passée (Traiteur::CONSERVATION_AUDIO_JOURS,
+ * 14 jours depuis le 2026-12-07, après l'offre prête ou l'échec). L'offre et la transcription restent.
  *
  * Éteinte tant que PURGE_AUDIO ne vaut pas 1 : décision Q1 de Xavier (2026-11-18), « audio effacé 30 jours après
  * l'offre, texte gardé, mais pour l'instant désactivé, sera activé en production quand je déciderai ».

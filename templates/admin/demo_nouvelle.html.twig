@@ -37,16 +37,16 @@
         <input id="entreprise" name="entreprise" type="text" maxlength="120" autocomplete="off" value="{{ saisie.entreprise }}">
       </div>
       <div class="champ">
-        <label for="courriel">{{ guide ? 'Courriel du prospect' : texte('cg.e.courriel') }} <span class="facultatif">facultatif</span></label>
+        <label for="courriel">{{ texte('cg.e.courriel') }} <span class="facultatif">facultatif</span></label>
         <input id="courriel" name="courriel" type="email" inputmode="email" autocomplete="off" maxlength="190" value="{{ saisie.courriel }}">
-        <small class="muted">{{ guide ? 'Sinon, il le tape lui-même en ouvrant sa démo.' : texte('cg.e.courriel.aide') }}</small>
+        <small class="muted">{{ texte('cg.e.courriel.aide') }}</small>
       </div>
-      <button class="btn primary pc-seul" type="submit">{{ guide ? 'Créer la démo' : texte('cg.e.bouton') }}</button>
+      <button class="btn primary pc-seul" type="submit">{{ texte('cg.e.bouton') }}</button>
     </form>
   </div>
   {% if guide %}{% include 'admin/_guide_equipe.html.twig' with {page: 'nouvelle'} %}{% endif %}
 {% endblock %}
 
 {% block actions %}
-  <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="demo">{{ guide ? 'Créer la démo' : texte('cg.e.bouton') }}</button></div>
+  <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="demo">{{ texte('cg.e.bouton') }}</button></div>
 {% endblock %}

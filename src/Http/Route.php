@@ -17,6 +17,11 @@ final readonly class Route
     public const MODERATION = 'moderation';
     /** Administrateur, modérateur ou commercial ; 404 pour tout autre. */
     public const EQUIPE = 'equipe';
+    /**
+     * Un service tiers qui nous appelle (webhook de Payrexx) : ni session ni jeton CSRF, que ce service ne peut pas
+     * avoir. Le contrôleur vérifie lui-même la signature du corps avant de lire quoi que ce soit.
+     */
+    public const SERVICE = 'service';
     /** Les droits des pages d'administration : elles n'existent pour personne d'autre. */
     public const RESERVES = [self::ADMIN, self::MODERATION, self::EQUIPE];
 

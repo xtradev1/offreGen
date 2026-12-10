@@ -516,6 +516,80 @@ final class Conteneur
         return $this->une(DepotAbonnementsEquipe::class, fn (): DepotAbonnementsEquipe => new DepotAbonnementsEquipe($this->base()));
     }
 
+    /** Les abonnements payés par Payrexx, vus du webhook (docs/plans/2026-11-23_paiement-payrexx, lot 3). */
+    public function depotPayrexx(): \OffreGen\Donnees\DepotPayrexx
+    {
+        return $this->une(\OffreGen\Donnees\DepotPayrexx::class, fn (): \OffreGen\Donnees\DepotPayrexx => new \OffreGen\Donnees\DepotPayrexx($this->base()));
+    }
+
+    /**
+     * Le préfixe des références envoyées à Payrexx, propre au site (SPEC E2) : PAYREXX_PREFIXE, sinon « dicta » en
+     * production et « test » ailleurs. Un webhook d'un autre préfixe est ignoré.
+     */
+    public function prefixePayrexx(): string
+    {
+        $prefixe = $this->parametre('PAYREXX_PREFIXE');
+        return $prefixe !== '' ? $prefixe : ($this->parametre('APP_ENV') === 'prod' ? 'dicta' : 'test');
+    }
+
+    /**
+     * L'API de Payrexx, ou null : la vente par Payrexx est fermée (SPEC A1). Elle s'ouvre avec PAYREXX_INSTANCE,
+     * PAYREXX_CLE et PAYREXX_MODE à « test » (compte Payrexx en mode test) ou « live ». Sans eux, QR-facture ou appel.
+     */
+    public function payrexx(): ?\OffreGen\Paiement\Payrexx
+    {
+        $instance = $this->parametre('PAYREXX_INSTANCE');
+        $cle = $this->parametre('PAYREXX_CLE');
+        if ($instance === '' || $cle === '' || !in_array($this->parametre('PAYREXX_MODE'), ['test', 'live'], true)) {
+            return null;
+        }
+        return $this->une(\OffreGen\Paiement\Payrexx::class, fn (): \OffreGen\Paiement\Payrexx => new \OffreGen\Paiement\Payrexx($this->http(), $instance, $cle));
+    }
+
+    /**
+     * Le mode simulé (SPEC E4) : PAYREXX_MODE=simule, jamais en production. Une page imitée par Dicta remplace celle de
+     * Payrexx et passe par le même traitement que ses webhooks.
+     */
+    public function payrexxSimule(): bool
+    {
+        // APP_ENV absent vaut production (environnement()) : le mode simulé ne s'ouvre qu'en dev ou en test (revue du 8 décembre, 5).
+        return $this->parametre('PAYREXX_MODE') === 'simule' && in_array($this->environnement(), ['dev', 'test'], true);
+    }
+
+    /** Ce qu'un webhook signé de Payrexx change dans Dicta (docs/plans/2026-11-23_paiement-payrexx, lot 4). */
+    public function traitementPayrexx(): \OffreGen\Paiement\TraitementPayrexx
+    {
+        return $this->une(\OffreGen\Paiement\TraitementPayrexx::class, fn (): \OffreGen\Paiement\TraitementPayrexx => new \OffreGen\Paiement\TraitementPayrexx(
+            $this->depotPayrexx(), $this->prefixePayrexx(), function (): void {
+                $this->droitDeDicter()->oublier();
+            }, function (string $sorte, string $detail): void {
+                $this->alertesPayrexx()->signaler($sorte, $detail, \DateTimeImmutable::createFromInterface($this->horloge()->now()));
+            }));
+    }
+
+    /** Les alertes du paiement à Xavier (SPEC F) : un courriel par sorte et par heure. */
+    public function alertesPayrexx(): \OffreGen\Paiement\AlertesPayrexx
+    {
+        return $this->une(\OffreGen\Paiement\AlertesPayrexx::class, fn (): \OffreGen\Paiement\AlertesPayrexx => new \OffreGen\Paiement\AlertesPayrexx(
+            $this->depotPayrexx(), function (string $sorte, string $texte, int $cas): void {
+                $this->courrielsAbonnement()->alerterPaiement($sorte, $texte, $cas);
+            }, $this->journal()));
+    }
+
+    /** Le filet des 24 heures (SPEC B4). */
+    public function verificationPayrexx(): \OffreGen\Paiement\VerificationPayrexx
+    {
+        return $this->une(\OffreGen\Paiement\VerificationPayrexx::class, fn (): \OffreGen\Paiement\VerificationPayrexx => new \OffreGen\Paiement\VerificationPayrexx(
+            $this->depotPayrexx(), $this->payrexx(), $this->alertesPayrexx()));
+    }
+
+    /** Le premier paiement dont le webhook s'est perdu (essai B1 du 8 décembre). */
+    public function rattrapagePayrexx(): \OffreGen\Paiement\RattrapagePayrexx
+    {
+        return $this->une(\OffreGen\Paiement\RattrapagePayrexx::class, fn (): \OffreGen\Paiement\RattrapagePayrexx => new \OffreGen\Paiement\RattrapagePayrexx(
+            $this->depotPayrexx(), $this->payrexx(), $this->traitementPayrexx(), $this->alertesPayrexx()));
+    }
+
     /** L'avis à Xavier le jour de la dernière offre gratuite d'un compte (parcours d'achat, SPEC E2). */
     public function avisPlafond(): AvisPlafond
     {
@@ -523,6 +597,13 @@ final class Conteneur
     }
 
     /** Les courriels de l'abonnement : la facture à l'artisan, l'avis à l'adresse de contact, « Paiement reçu ». */
+    /** Le récapitulatif de Xavier (bin/recapituler, registre D-0084). */
+    public function recapitulatifAdmin(): \OffreGen\Compte\RecapitulatifAdmin
+    {
+        return new \OffreGen\Compte\RecapitulatifAdmin(new \OffreGen\Donnees\DepotRecapitulatif($this->base()), $this->courrielsAbonnement(),
+            $this->horloge(), $this->parametre('RECAPITULATIF', 'jour'));
+    }
+
     public function courrielsAbonnement(): CourrielsAbonnement
     {
         return $this->une(CourrielsAbonnement::class, fn (): CourrielsAbonnement => new CourrielsAbonnement(

@@ -115,7 +115,7 @@ final class EquipeTest extends TestCase
         // Tant que l'accès n'est pas ouvert, la ligne dit la date de l'invitation ; ici, Nina a choisi son mot de passe.
         BaseDeTest::pdo()->exec("UPDATE artisan SET acces_en_attente = 0 WHERE id = $nina");
         $page = (string) $admin->get('/admin/equipe')->getContent();
-        foreach (['Vous et 1 personne', 'Ils créent des démos et ne voient que leurs artisans.', 'Nina Rey', '1 artisan ·', 'Entreprise A', 'Ajouter un membre'] as $texte) {
+        foreach (['Vous et 1 personne', 'Ils préparent des comptes gratuits et ne voient que leurs clients.', 'Nina Rey', '1 artisan ·', 'Entreprise A', 'Ajouter un membre'] as $texte) {
             self::assertStringContainsString($texte, $page, $texte);
         }
         // Aucun modérateur : pas de groupe vide.
