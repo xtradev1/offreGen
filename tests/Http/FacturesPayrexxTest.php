@@ -62,6 +62,18 @@ final class FacturesPayrexxTest extends TestCase
         self::assertStringContainsString('Facture-' . $paiement['numero'] . '.pdf', (string) $r->headers->get('Content-Disposition'));
     }
 
+    /** Les paiements repris du passé n'ont pas été écrits dans l'ordre : la liste suit le jour du paiement. */
+    public function testLaListeVaDuPlusRecentAuPlusAncien(): void
+    {
+        $n = $this->connecte();
+        $this->abonne($n);
+        $abonnement = (int) BaseDeTest::ligne('SELECT abonnement_id FROM paiement_abonnement')['abonnement_id'];
+        BaseDeTest::pdo()->exec("INSERT INTO paiement_abonnement (abonnement_id, transaction_id, numero, montant_centimes, paye_le, debut, fin)
+            VALUES ($abonnement, 555, 'DICTA-AVANT', 4400, '2026-11-07 09:00:00', '2026-11-07', '2026-12-07')");
+        $html = (string) $n->get('/abonnement')->getContent();
+        self::assertLessThan(strpos($html, '7 novembre 2026'), strpos($html, '7 décembre 2026'));
+    }
+
     public function testLaFactureDUnAutreCompteNExistePas(): void
     {
         $this->abonne($this->connecte());

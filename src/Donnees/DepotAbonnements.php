@@ -170,7 +170,7 @@ final class DepotAbonnements
     public function paiements(int $nombre = 36): array
     {
         /** @var list<LignePaiement> */
-        return $this->base->lire(self::PAIEMENTS . ' ORDER BY p.id DESC LIMIT ' . max(1, min(120, $nombre)), ['a' => $this->portee->artisanId]);
+        return $this->base->lire(self::PAIEMENTS . ' ORDER BY p.paye_le DESC, p.id DESC LIMIT ' . max(1, min(120, $nombre)), ['a' => $this->portee->artisanId]);
     }
 
     /** @return LignePaiement|null le paiement d'un autre compte n'existe pas ici */
