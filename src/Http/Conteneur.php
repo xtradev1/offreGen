@@ -503,7 +503,7 @@ final class Conteneur
     {
         return $this->une(FactureAbonnement::class, fn (): FactureAbonnement => new FactureAbonnement(
             ['iban' => $this->parametre('VENTE_IBAN'), 'creancier' => $this->parametre('VENTE_CREANCIER'), 'rue' => $this->parametre('VENTE_RUE'),
-             'npa' => $this->parametre('VENTE_NPA'), 'localite' => $this->parametre('VENTE_LOCALITE')],
+             'npa' => $this->parametre('VENTE_NPA'), 'localite' => $this->parametre('VENTE_LOCALITE'), 'ide' => $this->parametre('VENTE_IDE')],
             $this->documentPdf(),
             $this->twig(),
             $this->racine . '/public/css/document.css',

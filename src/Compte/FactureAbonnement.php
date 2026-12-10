@@ -22,7 +22,7 @@ use Twig\Environment;
 final class FactureAbonnement
 {
     /**
-     * @param array{iban: string, creancier: string, rue: string, npa: string, localite: string} $vente
+     * @param array{iban: string, creancier: string, rue: string, npa: string, localite: string, ide?: string} $vente
      * @param string $feuille le chemin de public/css/document.css (styles de la section de paiement)
      */
     public function __construct(
@@ -86,7 +86,7 @@ final class FactureAbonnement
      * Le PDF de la facture d'un prélèvement confirmé par Payrexx (registre D-0228) : même en-tête, la ligne « Dicta
      * Solo, du … au … », le total, « TVA : non assujettie », et à la place de l'échéance le jour et le moyen du paiement.
      *
-     * @param array{numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string} $paiement
+     * @param array{numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string} $paiement
      */
     public function pdfPayee(array $paiement, Reglages $debiteur): string
     {
@@ -94,13 +94,18 @@ final class FactureAbonnement
         $html = $this->twig->render('document/abonnement_paye.html.twig', [
             'css' => $this->documentPdf->policesCss() . (string) file_get_contents($this->feuille),
             'creancier' => trim($this->vente['creancier']),
-            'creancier_adresse' => $this->adresse()->lignes(),
+            'creancier_ligne' => implode(', ', array_filter([trim($this->vente['rue']), trim($this->vente['npa'] . ' ' . $this->vente['localite'])])),
             'debiteur' => $debiteur->entreprise,
             'debiteur_adresse' => $debiteur->adresse->lignes(),
             'numero' => $paiement['numero'],
             'date' => $jour,
             'paiement' => "Payée le $jour" . self::moyen($paiement['marque'], $paiement['fin_carte']),
-            'ligne' => 'Dicta ' . ucfirst($paiement['formule']) . ', du ' . Formats::dateLongue($paiement['debut']) . ' au ' . Formats::dateLongue($paiement['fin']),
+            'produit' => 'Dicta ' . ucfirst($paiement['formule']),
+            'rythme' => 'Abonnement ' . ($paiement['rythme'] === 'an' ? 'annuel' : 'mensuel'),
+            'periode_1' => 'du ' . Formats::dateLongue($paiement['debut']),
+            'periode_2' => 'au ' . Formats::dateLongue($paiement['fin']),
+            'ide' => trim($this->vente['ide'] ?? ''),
+            'logo_clair' => 'data:image/svg+xml;base64,' . base64_encode((string) file_get_contents(dirname($this->feuille, 2) . '/img/dicta-logo-clair.svg')),
             'montant' => $paiement['montant_centimes'],
             'pdf' => true,
         ]);
