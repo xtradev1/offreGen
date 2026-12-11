@@ -72,14 +72,14 @@ final class VersionsSuiviTest extends TestCase
         self::assertStringContainsString('class="etat relance">À envoyer</span>', $page);
         self::assertStringContainsString('<small class="etat-onglet">À envoyer</small>', $page);
         // Refonte 2026-12 (D-0160) : « Générer l'offre » devient « Envoyer au client » (formulaire d'envoi, aperçu en data-apercu).
-        self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi [^>]*data-apercu="' . $this->offre . '/apercu">.*?Envoyer au client</button>#s', $page);
+        self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi [^>]*data-apercu="' . $this->offre . '/apercu">.*?Envoyer au client</span></button>#s', $page);
         // La liste la range dans « À envoyer », pastille « Modifiée » (refonte 2026-12, D-0160).
         self::assertMatchesRegularExpression('#data-groupe="a_envoyer".*?<tr class="ligne" id="o' . $this->id . '"[^>]*>.*?<span class="etat relance">Modifiée</span>#s', $this->page('/'));
         // Le suivi dit ce que le client a en main.
         $suivi = $this->page($this->offre . '/suivi');
         self::assertMatchesRegularExpression('#Votre client a l(?:\'|&\#039;)offre du \d\d\.\d\d\.\d{4}.*?Montant de cette offre&nbsp;: CHF[^<]*250\.00\. Vos modifications ne partent pas toutes seules#su', $suivi);
         // Des modifications attendent : « Renvoyer l'offre » devient l'action principale, « Relancer le client » une rangée.
-        self::assertMatchesRegularExpression('#<div class="suivi-principale">\s*<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi[^>]*>.*?<button class="btn primary principal" type="submit"><svg[^>]*>.*?</svg><span>Renvoyer l(?:\'|&\#039;)offre</span></button>#s', $suivi);
+        self::assertMatchesRegularExpression('#<div class="suivi-principale">\s*<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi[^>]*>.*?<button class="btn primary principal" type="submit"><svg[^>]*>.*?</svg><span data-libelle-pc="Télécharger le PDF">Renvoyer l(?:\'|&\#039;)offre</span></button>#s', $suivi);
         self::assertStringContainsString('<a class="rangee" href="' . $this->offre . '/relancer" data-en-feuille>', $suivi);
         self::assertStringContainsString('<span class="status jaune">Modifications à envoyer</span>', $suivi);
 
