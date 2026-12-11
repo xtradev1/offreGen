@@ -1,17 +1,9 @@
-{% extends 'base.html.twig' %}
-
-{# L'écran de l'onglet « Réglages » du téléphone (l'ancien « Plus », décision D2 du 2026-11-15, renommé le 2026-12-10). #}
-{% block corps_classe %}rf{% endblock %}
-{% block titre %}Réglages · {{ nom_application }}{% endblock %}
-{% block entete %}Réglages{% endblock %}
-{% block entete_html %}{% if guide_possible() %}<link rel="stylesheet" href="{{ fichier('/css/guide.css') }}">{% endif %}{% endblock %}
-
-{# D-0197, D-0205 (Xavier, 2026-12-10) : l'onglet « Réglages » du téléphone ouvre tout de suite la liste, Mes prix en
-   tête, sans entrée « Réglages » intermédiaire ; tout tient sur un écran, sans défilement : une grille de deux colonnes,
-   une case par rubrique, sans phrase. Un point jaune, sans texte, dit qu'il reste quelque chose à faire dans la case
-   (D-0212) ; « Se déconnecter » prend toute la largeur. #}
+{# L'écran « Réglages » du téléphone (D-0197, D-0205, Xavier, 2026-12-10) : une grille de deux colonnes, une case par
+   rubrique, Mes prix en tête, tout sur un écran sans défilement. Un point jaune, sans texte, dit qu'il reste quelque
+   chose à faire dans la case (D-0212) ; « Se déconnecter » prend toute la largeur. C'était l'écran « Plus » : il est
+   servi par /reglages depuis le 2026-12-11. « sommaire » : ReglagesControleur::sommaire ; « sans_prix » : le nombre
+   de produits sans prix. #}
 {% macro case(lien, icone, titre, marque, attributs) %}<a class="case-r" href="{{ lien }}"{{ attributs|raw }}><svg class="i" viewBox="0 0 24 24" aria-hidden="true">{{ icone|raw }}</svg><b>{{ titre }}</b>{% if marque %}<span class="point-a-faire" role="img" aria-label="{{ marque }}"></span>{% endif %}</a>{% endmacro %}
-{% block contenu %}
   {% import _self as c %}
   {% set ic = {
     prix: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
@@ -26,18 +18,16 @@
     chiffres: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     importer: '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',
     aide: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
-    guide: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>',
     equipe: '<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
     sortir: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'
   } %}
   {% set courts = {entreprise: 'Mon entreprise', marque: 'Ma marque', phrases: 'Phrases', conditions: 'Conditions', tva: 'TVA et arrondi'} %}
   {% set role = role_equipe() %}
-  <div class="page page-reglages-m">
-  <header class="page-head"><div class="t"><h1>Réglages</h1></div></header>
+  <div class="mobile-seul">
   <nav class="cases-r" aria-label="Réglages">
     {{ c.case('/catalogue', ic.prix, 'Mes prix', sans_prix ? (sans_prix > 1 ? sans_prix ~ ' prix manquants' : '1 prix manquant') : '', '') }}
-    {% for cle, x in rubriques %}{{ c.case('/reglages/' ~ cle, ic[cle], courts[cle] ?? x.titre, x.complete ? '' : 'à compléter', '') }}{% endfor %}
-    {% if not demo_compte %}
+    {% for cle, x in sommaire.rubriques %}{{ c.case('/reglages/' ~ cle, ic[cle], courts[cle] ?? x.titre, x.complete ? '' : 'à compléter', '') }}{% endfor %}
+    {% if not sommaire.demo %}
       {% if compte_gratuit() or abonnement() %}{{ c.case('/abonnement', ic.abonnement, 'Abonnement', '', '') }}{% endif %}
       {{ c.case('/reglages/courriels', ic.courriels, 'Courriels', '', '') }}
       {{ c.case('/reglages/mot-de-passe', ic.passe, 'Mot de passe', '', '') }}
@@ -45,12 +35,8 @@
     {{ c.case('/chiffres', ic.chiffres, 'Mes chiffres', '', '') }}
     {{ c.case('/import', ic.importer, 'Importer un fichier', '', ' data-importer data-importer-choix') }}
     {% if not role and (demo() or essai()) %}{{ c.case('/demander-un-appel', ic.aide, 'Aide et contact', '', '') }}{% endif %}
-    {% if guide_possible() %}<form method="post" action="/guide/revoir" class="plus-form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="case-r" type="submit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">{{ ic.guide|raw }}</svg><b>Revoir le guide</b></button></form>{% endif %}
     {% if role %}{{ c.case('/admin', ic.equipe, role.espace, '', '') }}{% endif %}
     <form method="post" action="/deconnexion" class="plus-form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="case-r sortir" type="submit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">{{ ic.sortir|raw }}</svg><b>Se déconnecter</b></button></form>
   </nav>
-  <p class="muted compte-m">{{ courriel }}{% if demo() %} (démonstration){% endif %}</p>
+  <p class="muted compte-m">{{ sommaire.courriel }}{% if demo() %} (démonstration){% endif %}</p>
   </div>
-{% endblock %}
-
-{% block onglets %}{% include '_onglets.html.twig' with {actif: 'plus'} %}{% endblock %}

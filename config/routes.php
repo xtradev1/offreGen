@@ -50,6 +50,7 @@ use OffreGen\Http\Controleur\SuiviOffreControleur;
 use OffreGen\Http\Controleur\VosPrixControleur;
 use OffreGen\Donnees\Portee;
 use OffreGen\Http\Route;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -125,22 +126,9 @@ return static function (Conteneur $c): array {
             ['mentions_legales', 'protection_donnees', 'conditions'],
             ['/mentions-legales', '/protection-des-donnees', '/conditions'],
             ['Mentions légales', 'Protection des données', 'Conditions générales']),
-        // « Plus » (décision D2, 2026-11-15) : catalogue, réglages, import, et le compte avec sa déconnexion. Lecture seule.
-        // « Plus » (refonte 2026-12, prototype) : Mes prix et Réglages portent ce qui reste à faire.
-        new Route('plus', '/plus', ['GET'], static function (Request $r) use ($c): Response {
-            $portee = new Portee($r->attributes->getInt('_artisan'));
-            $produits = $c->produits($portee)->tous();
-            $sommaire = ReglagesControleur::sommaire($c, $portee);
-            return new Response($c->twig()->render('plus.html.twig', [
-                'courriel' => $sommaire['courriel'],
-                'produits' => count($produits),
-                'sans_prix' => count(array_filter($produits, static fn (array $p): bool => $p['prix_centimes'] === 0)),
-                'a_completer' => count($sommaire['rubriques']) - $sommaire['completes'],
-                // D-0205 : l'onglet « Réglages » du téléphone montre chaque rubrique, sans étage intermédiaire.
-                'rubriques' => $sommaire['rubriques'],
-                'demo_compte' => $sommaire['demo'],
-            ]));
-        }, Route::ARTISAN),
+        // « Plus » n'existe plus (Xavier, 2026-12-11) : l'onglet « Réglages » du téléphone ouvre /reglages. L'ancienne
+        // adresse y renvoie, pour un écran resté ouvert ou un favori.
+        new Route('plus', '/plus', ['GET'], static fn (): Response => new RedirectResponse('/reglages', 301), Route::ARTISAN),
         new Route('import', '/import', ['GET'], static fn (Request $r): Response => $import()->afficher($r), Route::ARTISAN),
         new Route('import_envoi', '/import', ['POST'], static fn (Request $r): Response => $import()->envoyer($r), Route::ARTISAN),
         // Envoi pendant la dictée (chantier envoi-reseau-faible, PLAN-C) : des tranches, jamais une dictée.
@@ -235,7 +223,6 @@ return static function (Conteneur $c): array {
         new Route('produit_supprimer', '/catalogue/{id}/supprimer', ['POST'], static fn (Request $r, array $p): Response => $catalogue()->supprimer($r, $p), Route::ARTISAN),
         // Le guide à anneau de l'artisan (chantier 2026-11-21_onboarding) : fini ou quitté.
         new Route('guide_fini', '/guide/fini', ['POST'], static fn (Request $r): Response => (new GuideControleur($c))->fini($r), Route::ARTISAN),
-        new Route('guide_revoir', '/guide/revoir', ['POST'], static fn (Request $r): Response => (new GuideControleur($c))->revoir($r), Route::ARTISAN),
         // « Vos prix » : les produits sans prix, un à la fois (chantier des métiers, 2026-11-19). Chemins fixes d'abord.
         new Route('vos_prix', '/vos-prix', ['GET'], static fn (Request $r): Response => (new VosPrixControleur($c))->afficher($r), Route::ARTISAN),
         new Route('vos_prix_annuler', '/vos-prix/annuler', ['POST'], static fn (Request $r): Response => (new VosPrixControleur($c))->annuler($r), Route::ARTISAN),

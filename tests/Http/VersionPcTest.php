@@ -50,7 +50,7 @@ final class VersionPcTest extends TestCase
         $menu = self::menu($this->page('/clients'));
         self::assertStringContainsString('<a class="pc-seul" href="/catalogue"', $menu);
         self::assertStringContainsString('<a class="pc-seul" href="/reglages"', $menu);
-        self::assertMatchesRegularExpression('#<a class="mobile-seul" href="/plus"#', $menu);
+        self::assertMatchesRegularExpression('#<a class="mobile-seul" href="/reglages"#', $menu);
         self::assertMatchesRegularExpression('#data-enregistrer.*<b class="pc-seul">Dicter une offre</b>#s', $menu);
         // Campagne du 10.12 (D-0236) : « Importer un fichier » demande ce qu'on importe (data-importer-choix, app.js).
         self::assertMatchesRegularExpression('#<a class="pc-seul importer" href="/import" data-importer data-importer-choix>#', $menu);
@@ -59,7 +59,7 @@ final class VersionPcTest extends TestCase
         // Catalogue allume son entrée sur PC, et « Plus » sur le téléphone.
         $catalogue = self::menu($this->page('/catalogue'));
         self::assertStringContainsString('<a class="pc-seul" href="/catalogue" aria-current="page"', $catalogue);
-        self::assertStringContainsString('<a class="mobile-seul" href="/plus" aria-current="page"', $catalogue);
+        self::assertStringContainsString('<a class="mobile-seul" href="/reglages" aria-current="page"', $catalogue);
     }
 
     public function testLOffreMontreLaListeDesOffresDuCompteSeulement(): void

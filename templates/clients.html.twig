@@ -68,7 +68,7 @@
         {% if factures is not empty %}
         <section class="fiche-s">
           <h3>Factures</h3>
-          {% for fa in factures %}<a class="mini-l" href="/factures/{{ fa.id }}{{ fa.statut != 'brouillon' ? '/apercu' }}"><span><b>{{ fa.titre }}</b><small>N°&nbsp;{{ fa.numero ?? 'brouillon' }}{% if fa.echeance %}&nbsp;· échéance {{ fa.echeance|date('d.m.Y') }}{% endif %}</small></span>{% set pf = fa.statut == 'annulee' ? ['Annulée', 'annulee'] : (fa.statut == 'brouillon' ? ['Brouillon', 'prete'] : ((fa.payee_le ?? null) ? ['Payée', 'acceptee'] : (fa.echeance < 'now'|date('Y-m-d') ? ['En retard', 'refusee'] : (fa.envoyee_le ? ['Envoyée', 'attente'] : ['À envoyer', 'prete'])))) %}<span class="etat {{ pf[1] }}">{{ pf[0] }}</span><span class="num">{{ fa.ttc|montant }}</span></a>{% endfor %}
+          {% for fa in factures %}<a class="mini-l" href="/factures/{{ fa.id }}{{ fa.statut != 'brouillon' ? '/apercu' }}"><span><b>{{ fa.titre }}</b><small>N°&nbsp;{{ fa.numero ?? 'brouillon' }}{% if fa.echeance %}&nbsp;· échéance {{ fa.echeance|date('d.m.Y') }}{% endif %}</small></span>{% set pf = fa.statut == 'annulee' ? ['Annulée', 'annulee'] : (fa.statut == 'brouillon' ? ['Brouillon', 'prete'] : ((fa.payee_le ?? null) ? ['Payée', 'acceptee'] : (fa.echeance < 'now'|date('Y-m-d') ? ['En retard', 'refusee'] : (fa.envoyee_le ? ['Envoyée', 'attente'] : ['À envoyer', 'prete'])))) %}<span class="etat {{ pf[1] }}">{{ pf[0] }}</span><span class="num">{{ fa.a_payer_vue|montant }}</span></a>{% endfor %}
         </section>
         {% endif %}
         {% if offres is not empty %}

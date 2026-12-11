@@ -146,6 +146,7 @@ const fluide = (() => {
       if (action && annulees.has(action)) return null;
       if (action && [...app.querySelectorAll(':scope > .snack, .bas > .snack')].some((s) => s.getAttribute('action') === action)) return null;
       app.append(el);
+      if (typeof plafonnerMessages === 'function') plafonnerMessages();
       messages.empiler();
       setTimeout(() => { el.remove(); messages.empiler(); }, duree || (el.hasAttribute('data-disparait') ? 8000 : 4000));
       if (typeof bandeauDansLeTotal === 'function') bandeauDansLeTotal();

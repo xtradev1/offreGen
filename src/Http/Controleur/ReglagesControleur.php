@@ -677,6 +677,8 @@ final class ReglagesControleur
             // La liste des rubriques à côté (refonte 2026-12) ; pas dans l'assistant du premier lancement.
             'sommaire' => $etape === null ? self::sommaire($this->c, $portee) : null,
             'choisi' => $choisi,
+            // La grille du téléphone (refonte/_reglages_cases.html.twig) : le point jaune de « Mes prix ».
+            'sans_prix' => $choisi ? 0 : count(array_filter($this->c->produits($portee)->tous(), static fn (array $p): bool => $p['prix_centimes'] === 0)),
         ]), $code);
     }
 }

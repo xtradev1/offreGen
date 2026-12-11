@@ -68,6 +68,20 @@ final class FacturesEcranTest extends TestCase
         return $id;
     }
 
+    /**
+     * Erreur 500 du 2026-12-11 sur le test : la fiche d'un client dont une facture est en brouillon. Un brouillon n'a pas
+     * de montant figé ; la fiche montre ce qui reste à payer.
+     */
+    public function testLaFicheDuClientMontreUneFactureEnBrouillon(): void
+    {
+        $client = $this->jeu->client['a'];
+        BaseDeTest::pdo()->exec("UPDATE offre SET client_id = $client WHERE id = {$this->jeu->offre['a']}");
+        $this->brouillon();
+        self::assertNull(BaseDeTest::ligne('SELECT ttc AS t FROM facture ORDER BY id DESC LIMIT 1')['t'], 'un brouillon sans montant figé');
+        $page = $this->page("/clients/$client");
+        self::assertMatchesRegularExpression('#<span class="etat prete">Brouillon</span><span class="num">[0-9\x{2019}\']+\.[0-9]{2}</span>#u', $page);
+    }
+
     private function acomptes(string $tranches): void
     {
         BaseDeTest::pdo()->exec("UPDATE artisan SET paiement_type = 'acomptes', paiement_acomptes = '$tranches' WHERE id = {$this->jeu->a}");

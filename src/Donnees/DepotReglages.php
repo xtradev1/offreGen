@@ -117,7 +117,7 @@ final class DepotReglages
         return $this->guidePossible() && $this->base->valeur('SELECT 1 FROM artisan WHERE id = :a AND guide_artisan_le IS NULL', ['a' => $this->portee->artisanId]) !== false;
     }
 
-    /** Le compte a un guide : une démo de l'équipe ou un essai, jamais un membre de l'équipe (« Revoir le guide »). */
+    /** Le compte peut porter le guide : une démo de l'équipe ou un essai, jamais un membre de l'équipe. */
     public function guidePossible(): bool
     {
         return $this->base->valeur(
@@ -131,12 +131,6 @@ final class DepotReglages
     public function guideFini(\DateTimeImmutable $quand): void
     {
         $this->base->ecrire('UPDATE artisan SET guide_artisan_le = COALESCE(guide_artisan_le, :q) WHERE id = :a', ['q' => Dates::versBase($quand), 'a' => $this->portee->artisanId]);
-    }
-
-    /** « Revoir le guide », dans « Plus ». */
-    public function revoirGuide(): void
-    {
-        $this->base->ecrire('UPDATE artisan SET guide_artisan_le = NULL WHERE id = :a', ['a' => $this->portee->artisanId]);
     }
 
     public function lireMarque(): Marque

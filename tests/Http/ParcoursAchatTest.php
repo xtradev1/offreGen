@@ -236,12 +236,8 @@ final class ParcoursAchatTest extends TestCase
         self::assertStringContainsString('<a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S\'abonner · dès CHF 39 par mois</a>', $page);
         self::assertStringContainsString("<a class=\"btn large\" href=\"/offres/$troisieme\">Continuer</a>", $page);
         self::assertSame(3, (int) BaseDeTest::ligne("SELECT rappel_offre_vu AS r FROM artisan WHERE id = {$this->jeu->a}")['r']);
-        // Le guide de l'offre attend : sa bulle couvrait la fenêtre et prenait le toucher de « S'abonner » (vu au
-        // navigateur, 390 px). Il revient à l'ouverture suivante.
-        self::assertStringNotContainsString('data-guide="artisan"', $page);
         $suivante = $this->page($n, "/offres/$troisieme");
         self::assertStringNotContainsString('data-rappel-achat', $suivante, 'Une seule fois.');
-        self::assertStringContainsString('data-guide="artisan"', $suivante);
         $page = $this->page($n, "/offres/$quatrieme");
         self::assertStringContainsString('data-rappel-achat', $page);
         self::assertSame(4, (int) BaseDeTest::ligne("SELECT rappel_offre_vu AS r FROM artisan WHERE id = {$this->jeu->a}")['r']);
@@ -304,7 +300,6 @@ final class ParcoursAchatTest extends TestCase
         $page = $this->page($this->connecte(), "/offres/$derniere");
         self::assertStringNotContainsString('data-rappel-achat', $page, 'La dernière : la fenêtre de fin, seule.');
         self::assertStringContainsString("C'était votre dernière offre gratuite", $page);
-        self::assertStringNotContainsString('data-guide="artisan"', $page, 'Le guide ne couvre pas la fenêtre.');
         self::assertSame(1, preg_match('#<div class="feuille-fond ouvert" data-fin-gratuite>(.*?)</div>\s*</div>#s', $page, $m));
         $fenetre = $m[1] ?? '';
         $ordre = ['<a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S\'abonner à Solo</a>',

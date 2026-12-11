@@ -351,6 +351,15 @@ final class Conteneur
     }
 
     /** Le retour direct d'un membre depuis sa démo d'entraînement (chantier onboarding, lot 8). */
+    /**
+     * Le guide à anneau se montre : la session est celle d'un commercial dans sa démo d'entraînement, et il ne l'a ni
+     * fini ni quitté. Un artisan (démo, essai, compte gratuit) n'a plus de guide : Xavier, 2026-12-11.
+     */
+    public function guideSeMontre(\Symfony\Component\HttpFoundation\Request $requete, int $artisanId): bool
+    {
+        return $this->retourEquipe()->present($requete, $artisanId) && $this->reglages(new Portee($artisanId))->guideAMontrer();
+    }
+
     public function retourEquipe(): \OffreGen\Compte\RetourEquipe
     {
         return new \OffreGen\Compte\RetourEquipe($this->artisans(), $this->depotEquipe(), $this->horloge());
@@ -777,15 +786,12 @@ final class Conteneur
                 $requete = $this->garde()->requeteCourante();
                 return $id !== null && $requete !== null && $this->retourEquipe()->present($requete, $id);
             }));
-            // « Revoir le guide », dans « Plus » : les comptes qui ont un guide.
-            $twig->addFunction(new TwigFunction('guide_possible', function (): bool {
-                $id = $this->garde()->artisanCourant();
-                return $id !== null && $this->reglages(new Portee($id))->guidePossible();
-            }));
-            // Le guide à anneau de l'artisan (chantier 2026-11-21_onboarding) : démo de l'équipe ou essai, pas encore fini.
+            // Le guide à anneau : seulement pour le commercial dans sa démo d'entraînement (lot 8). Celui de l'artisan
+            // (démo, essai) est retiré : Xavier, 2026-12-11.
             $twig->addFunction(new TwigFunction('guide_artisan', function (): bool {
                 $id = $this->garde()->artisanCourant();
-                return $id !== null && $this->reglages(new Portee($id))->guideAMontrer();
+                $requete = $this->garde()->requeteCourante();
+                return $id !== null && $requete !== null && $this->guideSeMontre($requete, $id);
             }));
             $twig->addExtension(new Formats());
             // « 16 décembre », « 6 décembre 2027 » : l'année se dit quand elle n'est pas celle d'aujourd'hui (parcours d'achat).

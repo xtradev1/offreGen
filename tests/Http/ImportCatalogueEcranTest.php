@@ -108,7 +108,7 @@ final class ImportCatalogueEcranTest extends TestCase
         // Campagne du 10.12 (D-0236) : « Importer un fichier » (accueil, réglages) demande ce qu'on importe ; le second choix
         // mène ici (app.js, window.choisir).
         self::assertMatchesRegularExpression('#<a class="btn" href="/import" data-importer data-importer-choix>#', (string) $this->a->get('/')->getContent());
-        self::assertMatchesRegularExpression('#href="/import"[^>]* data-importer data-importer-choix#', (string) $this->a->get('/plus')->getContent());
+        self::assertMatchesRegularExpression('#href="/import"[^>]* data-importer data-importer-choix#', (string) $this->a->get('/reglages')->getContent());
         $script = (string) file_get_contents(dirname(__DIR__, 2) . '/public/js/app.js');
         self::assertStringContainsString("window.location.assign('/import-catalogue')", $script);
         self::assertStringContainsString("{ libelle: \"D'anciennes offres en PDF\", icone: 'document' }", $script);

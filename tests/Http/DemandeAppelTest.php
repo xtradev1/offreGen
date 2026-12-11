@@ -167,13 +167,13 @@ final class DemandeAppelTest extends TestCase
 
     public function testLeLienDansPlusPendantLaDemoEtLEssaiSeulementEt404PourLEquipe(): void
     {
-        self::assertStringContainsString('href="/demander-un-appel"', (string) $this->connecte('b@exemple.ch')->get('/plus')->getContent());
+        self::assertStringContainsString('href="/demander-un-appel"', (string) $this->connecte('b@exemple.ch')->get('/reglages')->getContent());
         BaseDeTest::pdo()->exec("UPDATE artisan SET demo = 0, demo_fin = NULL, offres_max = 10 WHERE id = {$this->jeu->b}");
-        self::assertStringContainsString('href="/demander-un-appel"', (string) $this->connecte('b@exemple.ch')->get('/plus')->getContent());
+        self::assertStringContainsString('href="/demander-un-appel"', (string) $this->connecte('b@exemple.ch')->get('/reglages')->getContent());
         BaseDeTest::pdo()->exec("UPDATE artisan SET offres_max = NULL WHERE id = {$this->jeu->b}");
-        self::assertStringNotContainsString('href="/demander-un-appel"', (string) $this->connecte('b@exemple.ch')->get('/plus')->getContent());
+        self::assertStringNotContainsString('href="/demander-un-appel"', (string) $this->connecte('b@exemple.ch')->get('/reglages')->getContent());
         $nina = $this->connecte('a@exemple.ch');
-        self::assertStringNotContainsString('href="/demander-un-appel"', (string) $nina->get('/plus')->getContent());
+        self::assertStringNotContainsString('href="/demander-un-appel"', (string) $nina->get('/reglages')->getContent());
         self::assertSame(404, $nina->get('/demander-un-appel')->getStatusCode());
     }
 

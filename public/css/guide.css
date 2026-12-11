@@ -57,8 +57,3 @@
   .guide-accord, .guide-conseils-liste li::before { background: #3B4048; }
   .guide-commencer { background: #F4F1EA; color: #23272D; }
 }
-
-/* « Revoir le guide », un bouton à l'allure d'une ligne de « Plus » (templates/plus.html.twig). */
-.plus-form { display: contents; }
-.plus-form .plus-ligne { width: 100%; font: inherit; text-align: left; cursor: pointer; }
-.plus-form .plus-ligne b { font-weight: 700; }

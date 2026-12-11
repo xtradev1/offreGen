@@ -385,7 +385,7 @@ final class DemosTest extends TestCase
     {
         $b = $this->navigateur('b@exemple.ch', '198.51.100.30');
         self::assertSame(404, $b->get('/admin/demos/nouvelle')->getStatusCode());
-        $b->get('/plus');
+        $b->get('/reglages');
         self::assertSame(404, $b->post('/admin/demos', ['metier' => 'peintre'])->getStatusCode());
         self::assertSame(0, $this->compter('SELECT COUNT(*) AS n FROM artisan WHERE demo = 1'));
     }

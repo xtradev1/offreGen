@@ -158,11 +158,11 @@ final class ConnexionTest extends TestCase
         $n->connecter('a@exemple.ch');
         $n->session->set('laisse_par_a', 'titre de l\'offre de A');
         // Connecté, /connexion renvoie aux offres : le jeton vient d'une page de A, il sert au POST qui suit.
-        $n->get('/plus');
+        $n->get('/reglages');
         $jetonAvant = $n->jeton();
         $n->post('/connexion', ['courriel' => 'b@exemple.ch', 'mot_de_passe' => Jeu::MOT_DE_PASSE]);
         self::assertFalse($n->session->has('laisse_par_a'));
-        $page = $n->get('/plus');
+        $page = $n->get('/reglages');
         self::assertSame(200, $page->getStatusCode(), (string) $page->headers->get('Location'));
         self::assertNotSame($jetonAvant, $n->jeton());
     }

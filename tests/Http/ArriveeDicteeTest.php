@@ -98,19 +98,14 @@ final class ArriveeDicteeTest extends TestCase
     }
 
     /**
-     * Revue du 2026-11-26 (I2) : le guide de la démo et de l'essai finit sur la page de l'offre (repères, « Revenir à mon
-     * espace »). Tant qu'il se montre, la dictée y mène comme avant, même propre, même avec des lignes à relire.
+     * Le guide de l'artisan est retiré (Xavier, 2026-12-11) : un essai qui ne l'a jamais fini suit la règle d'arrivée,
+     * comme tout le monde.
      */
-    public function testTantQueLeGuideSeMontreLaDicteeMeneALOffre(): void
+    public function testUnEssaiSansGuideSuitLaRegleDArrivee(): void
     {
         $this->prete();
         BaseDeTest::pdo()->exec("UPDATE offre SET client_id = {$this->jeu->client['a']} WHERE id = {$this->offre}");
         BaseDeTest::pdo()->exec("UPDATE artisan SET demo = 0, offres_max = 5, guide_artisan_le = NULL WHERE id = {$this->jeu->a}");
-        $etat = $this->etat();
-        self::assertSame("/offres/{$this->offre}", $etat['suite']);
-        self::assertSame(0, $etat['a_relire'], 'pas d\'écran « Offre prête » : le guide attend l\'offre');
-        // Le guide fini, la règle d'arrivée reprend.
-        BaseDeTest::pdo()->exec("UPDATE artisan SET guide_artisan_le = '2026-11-07 10:00:00' WHERE id = {$this->jeu->a}");
         self::assertSame("/offres/{$this->offre}/apercu", $this->etat()['suite']);
     }
 
