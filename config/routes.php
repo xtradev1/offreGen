@@ -28,6 +28,7 @@ use OffreGen\Http\Controleur\CompteDirectControleur;
 use OffreGen\Http\Controleur\ContactControleur;
 use OffreGen\Http\Controleur\DemoControleur;
 use OffreGen\Http\Controleur\EnregistrementControleur;
+use OffreGen\Http\Controleur\AffichesControleur;
 use OffreGen\Http\Controleur\EssaiControleur;
 use OffreGen\Http\Controleur\PresentationControleur;
 use OffreGen\Http\Controleur\FactureControleur;
@@ -435,6 +436,23 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('essai_offre', '/essai/offre', ['POST'], static fn (Request $r): Response => $essai()->offre($r), Route::PUBLIC);
     $routes[] = new Route('essai_apercu', '/essai/apercu.pdf', ['GET'], static fn (Request $r): Response => $essai()->apercu($r), Route::PUBLIC);
     $routes[] = new Route('essai_courriel', '/essai/courriel', ['POST'], static fn (Request $r): Response => $essai()->courriel($r), Route::PUBLIC);
+    // Le suivi des affiches (chantier 2026-12-11_affiches-qr) : le code de chaque affiche mène à /a/{code} ; la page de vente
+    // signale les étapes d'une visite à /affiches/etape ; le suivi se lit dans l'administration.
+    $affiches = static fn (): AffichesControleur => new AffichesControleur($c);
+    $routes[] = new Route('affiche_scan', '/a/{code}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->ouvrir($r, $p), Route::PUBLIC);
+    // Le code QR porte l'adresse en capitales (« HTTPS://DICTA.CH/A/K7F3Q », 25 modules au lieu de 29) : le routage
+    // distingue les casses, d'où une seconde route.
+    $routes[] = new Route('affiche_scan_capitales', '/A/{code}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->ouvrir($r, $p), Route::PUBLIC);
+    $routes[] = new Route('affiche_remettre', '/a/{code}/remise', ['POST'], static fn (Request $r, array $p): Response => $affiches()->remettre($r, $p), Route::EQUIPE);
+    $routes[] = new Route('affiche_annuler', '/a/{code}/remise/{remise}/annuler', ['POST'], static fn (Request $r, array $p): Response => $affiches()->annuler($r, $p), Route::EQUIPE);
+    $routes[] = new Route('affiche_etape', '/affiches/etape', ['POST'], static fn (Request $r): Response => $affiches()->etape($r), Route::PUBLIC);
+    $routes[] = new Route('admin_affiches', '/admin/affiches', ['GET'], static fn (): Response => $affiches()->tableau(), Route::ADMIN);
+    $routes[] = new Route('admin_affiches_lieu', '/admin/affiches/lieux/{id}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->lieu($p), Route::ADMIN);
+    $routes[] = new Route('admin_affiches_parcours', '/admin/affiches/parcours/{id}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->parcours($p), Route::ADMIN);
+    $routes[] = new Route('admin_affiches_lots', '/admin/affiches/lots', ['GET'], static fn (): Response => $affiches()->lots(), Route::ADMIN);
+    $routes[] = new Route('admin_affiches_preparer', '/admin/affiches/lots', ['POST'], static fn (Request $r): Response => $affiches()->preparer($r), Route::ADMIN);
+    $routes[] = new Route('admin_affiches_lot', '/admin/affiches/lots/{id}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->lot($p), Route::ADMIN);
+    $routes[] = new Route('admin_affiches_pdf', '/admin/affiches/lots/{id}/affiches.pdf', ['GET'], static fn (Request $r, array $p): Response => $affiches()->pdf($p), Route::ADMIN);
     // Le compte gratuit sans passer par l'essai (Xavier, 2026-12-05) : le courriel et le métier, puis un lien par courriel.
     $compteDirect = static fn (): CompteDirectControleur => new CompteDirectControleur($c);
     $routes[] = new Route('compte_direct', '/compte-gratuit', ['GET'], static fn (Request $r): Response => $compteDirect()->formulaire($r), Route::PUBLIC);

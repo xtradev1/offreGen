@@ -1,0 +1,46 @@
+{% extends 'admin/base.html.twig' %}
+
+{# Remettre une affiche (docs/plans/2026-12-11_affiches-qr ; variante B validée par Xavier, D-0262) : l'appareil photo d'un
+   membre de l'équipe ouvre /a/{code} ; un toucher sur le lieu remet l'affiche, « Annuler » rattrape une erreur. #}
+{% block sous %}
+  {% if nouveau %}<p>Nouveau lieu</p>
+  {% elseif actuel %}<p>Chez {{ actuel.nom }}, {{ actuel.localite }}, depuis le {{ (actuel.remise_le|date_locale)|slice(0, 5) }}.</p>
+  {% else %}<p>Où la remettez-vous&nbsp;?</p>{% endif %}
+{% endblock %}
+{% block retour %}{% if nouveau %}<a class="back" href="/a/{{ code }}">Lieux</a>{% else %}{{ parent() }}{% endif %}{% endblock %}
+
+{% block contenu %}
+  {% set epingle %}<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>{% endset %}
+  {% if nouveau %}
+    <div class="carte-admin">
+      {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
+      <form id="lieu" method="post" action="/a/{{ code }}/remise">
+        <input type="hidden" name="_csrf" value="{{ csrf() }}">
+        <div class="champ">
+          <label for="nom">Nom du lieu</label>
+          <input id="nom" name="nom" type="text" maxlength="{{ max_nom }}" autocomplete="organization" required value="{{ saisie.nom }}">
+        </div>
+        <div class="champ">
+          <label for="localite">Localité</label>
+          <input id="localite" name="localite" type="text" maxlength="{{ max_localite }}" autocomplete="address-level2" required value="{{ saisie.localite }}">
+        </div>
+        <button class="btn primary pc-seul" type="submit">Remettre ici</button>
+      </form>
+    </div>
+  {% else %}
+    <div class="affiches-lieux">
+      {% for l in lieux %}
+        <form method="post" action="/a/{{ code }}/remise">
+          <input type="hidden" name="_csrf" value="{{ csrf() }}">
+          <input type="hidden" name="lieu" value="{{ l.id }}">
+          <button type="submit" class="plus-ligne{% if actuel and actuel.lieu == l.id %} affiches-ici{% endif %}">{{ epingle }}<span><b>{{ l.nom }}</b><small>{{ l.localite }}{% if actuel and actuel.lieu == l.id %}, ici maintenant{% endif %}</small></span></button>
+        </form>
+      {% endfor %}
+      <a class="plus-ligne" href="/a/{{ code }}?nouveau=1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span><b>Nouveau lieu</b></span></a>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block actions %}
+  {% if nouveau %}<div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="lieu">Remettre ici</button></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'admin/base.html.twig' %}
+
+{# Un parcours (docs/plans/2026-12-11_affiches-qr, D-0259) : chaque étape, son heure, le temps depuis la précédente ; un
+   tableau à l'ordinateur, une frise au téléphone. #}
+{% block retour %}{% if lieu %}<a class="back" href="/admin/affiches/lieux/{{ lieu.id }}">{{ lieu.nom }}</a>{% else %}<a class="back" href="/admin/affiches">Affiches</a>{% endif %}{% endblock %}
+{% block sous %}<p>{% if lieu %}{{ lieu.nom }}, {{ lieu.localite }}{% else %}Affiche pas encore remise{% endif %}{% if frise.code %}, affiche {{ frise.code }}{% endif %}{% if frise.courriel and titre != frise.courriel %}<br>{{ frise.courriel }}{% endif %}</p>{% endblock %}
+
+{% block contenu %}
+  {% if resume %}<p class="muted">Du scan à «&nbsp;{{ resume.jusqua }}&nbsp;»&nbsp;: {{ resume.duree }}.</p>{% endif %}
+  <div class="dictees-defile pc-seul affiches-large">
+    <table class="table-admin">
+      <thead><tr><th>Étape</th><th>Quand</th><th class="n">Depuis la précédente</th></tr></thead>
+      <tbody>
+        {% for l in lignes %}
+          <tr><th>{{ l.libelle }}{% if l.detail %} ({{ l.detail }}){% endif %}</th><td>{{ (l.le|date_locale)|slice(0, 5) }} à {{ (l.le|date_locale)|slice(11, 5) }}</td>
+            <td class="n muted">{% if l.ecart %}{{ l.ecart == 'même minute' ? l.ecart : '+ ' ~ l.ecart }}{% endif %}</td></tr>
+        {% endfor %}
+        {% for r in reste %}<tr class="affiches-gris"><th>{{ r }}</th><td>Pas encore</td><td></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <ol class="affiches-frise mobile-seul">
+    {% set jour = '' %}
+    {% for l in lignes %}
+      {% set j = (l.le|date_locale)|slice(0, 5) %}
+      <li><span class="affiches-heure">{% if j != jour %}{{ j }} {% endif %}{{ (l.le|date_locale)|slice(11, 5) }}</span>
+        <span><b>{{ l.libelle }}{% if l.detail %} ({{ l.detail }}){% endif %}</b>{% if l.ecart %}<small>{{ l.ecart == 'même minute' ? l.ecart : '+ ' ~ l.ecart }}</small>{% endif %}</span></li>
+      {% set jour = j %}
+    {% endfor %}
+    {% for r in reste %}<li class="affiches-pas"><span class="affiches-heure"></span><span><b>{{ r }}</b><small>pas encore</small></span></li>{% endfor %}
+  </ol>
+{% endblock %}

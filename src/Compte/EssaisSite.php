@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Compte;
 
+use OffreGen\Affiche\Parcours;
 use OffreGen\Audio\AudioRefuse;
 use OffreGen\Audio\StockageAudio;
 use OffreGen\Audio\Uuid;
@@ -89,6 +90,8 @@ final class EssaisSite
         private readonly LiensAcces $liens,
         private readonly DepotEquipe $equipe,
         private readonly ClockInterface $horloge,
+        /** Le suivi des affiches (docs/plans/2026-12-11_affiches-qr) : chaque étape d'un essai venu d'une affiche est datée. */
+        private readonly ?Parcours $parcours = null,
     ) {
     }
 
@@ -120,7 +123,7 @@ final class EssaisSite
      * @throws LimiteEssai trop d'envois aujourd'hui
      * @throws AudioRefuse fichier vide, trop gros ou qui n'est pas un enregistrement
      */
-    public function recevoir(string $navigateur, string $ip, UploadedFile $audio, ?string $metier, ?int $dureeMs, ?string $agent): string
+    public function recevoir(string $navigateur, string $ip, UploadedFile $audio, ?string $metier, ?int $dureeMs, ?string $agent, ?string $parcours = null): string
     {
         $maintenant = $this->maintenant();
         // Les offres d'essai du jour sont déjà dictées : inutile de transcrire une dictée que le choix du métier refuserait.
@@ -151,6 +154,7 @@ final class EssaisSite
             $this->essais->oublier($essaiId);
             throw $e;
         }
+        $this->parcours?->rattacherEssai($parcours, $navigateur, $essaiId, $dureeMs);
         return $uuid;
     }
 
@@ -198,6 +202,7 @@ final class EssaisSite
             throw $e;
         }
         $this->nommer($artisanId, $entreprise);
+        $this->parcours?->noterDepuisEssai($essai['id'], 'metier', CatalogueFictif::libelles()[$metier]);
         return $uuid;
     }
 
@@ -392,6 +397,7 @@ final class EssaisSite
                 $this->liens->fermerLiensDuSite($artisanId);
             }
         });
+        $this->parcours?->noterDepuisEssai($visiteur['essai'], 'courriel', $courriel);
         return $courriel;
     }
 
@@ -428,6 +434,7 @@ final class EssaisSite
     public function compteCree(int $artisanId): void
     {
         $this->essais->noterCompte($artisanId, $this->maintenant());
+        $this->parcours?->noterCompte($artisanId);
     }
 
     /**
