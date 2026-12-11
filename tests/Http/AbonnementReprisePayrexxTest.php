@@ -201,6 +201,41 @@ final class AbonnementReprisePayrexxTest extends TestCase
         self::assertSame('cancelled', $this->ligne($ancien)['payrexx_statut']);
     }
 
+    /**
+     * Registre D-0270 : pendant 30 jours après le refus, « Payer » garde le prix de l'abonné (son prix de lancement lui
+     * reste acquis), ou le prix du jour s'il est plus bas ; ensuite, le prix du jour. Le bouton dit ce que la page demande.
+     */
+    public function testPayerGardeLePrixDeLAbonneTrenteJours(): void
+    {
+        $n = $this->connecte();
+        $ancien = $this->refuse($n);
+        $duJour = (int) $this->ligne($ancien)['montant_centimes'];
+
+        // Un prix de lancement plus bas que le prix du jour : gardé.
+        BaseDeTest::pdo()->exec('UPDATE abonnement SET montant_centimes = 3000 WHERE id = ' . $ancien);
+        $n->c->droitDeDicter()->oublier();
+        self::assertStringContainsString('Payer · CHF 30', self::lisible((string) $n->get('/abonnement')->getContent()));
+        self::assertStringContainsString('Payer · CHF 30', self::lisible((string) $n->get('/abonnement/refus')->getContent()));
+        $n->post('/abonnement/payer', []);
+        self::assertSame(['3000', 3000], [$this->appels[0]['champs']['amount'], (int) $this->dernier()['montant_centimes']]);
+
+        // Un prix plus haut que le prix du jour : le prix du jour.
+        $n->get(substr((string) $this->appels[0]['champs']['cancelRedirectUrl'], strlen('https://easy-offres.xtradev.ch')));
+        BaseDeTest::pdo()->exec('UPDATE abonnement SET montant_centimes = 9900 WHERE id = ' . $ancien);
+        $n->c->droitDeDicter()->oublier();
+        $n->get('/abonnement');
+        $n->post('/abonnement/payer', []);
+        self::assertSame((string) $duJour, $this->appels[1]['champs']['amount']);
+
+        // Plus de 30 jours après le refus : le prix du jour, même si l'ancien était plus bas.
+        $n->get(substr((string) $this->appels[1]['champs']['cancelRedirectUrl'], strlen('https://easy-offres.xtradev.ch')));
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET montant_centimes = 3000, refuse_le = '2026-12-01 03:00:00' WHERE id = " . $ancien);
+        $n->c->droitDeDicter()->oublier();
+        self::assertStringContainsString('Payer · CHF ' . intdiv($duJour, 100), self::lisible((string) $n->get('/abonnement')->getContent()));
+        $n->post('/abonnement/payer', []);
+        self::assertSame((string) $duJour, $this->appels[2]['champs']['amount']);
+    }
+
     /** Sans prélèvement refusé, « Payer » ne crée rien : aucune page, aucun abonnement. */
     public function testSansRefusPayerNeFaitRien(): void
     {
