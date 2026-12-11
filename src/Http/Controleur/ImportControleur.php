@@ -36,9 +36,13 @@ final class ImportControleur
     {
     }
 
+    /**
+     * L'écran « Nouvelle offre » est retiré (D-0290) : la dictée et l'import s'ouvrent sur place, dans la fenêtre du
+     * menu. L'adresse mène aux offres.
+     */
     public function afficher(Request $requete): Response
     {
-        return $this->page(null, 200);
+        return new RedirectResponse('/', 303);
     }
 
     public function envoyer(Request $requete): Response
@@ -304,12 +308,11 @@ final class ImportControleur
             ->setTimezone(new \DateTimeZone('UTC'));
     }
 
-    private function page(?string $erreur, int $code): Response
+    /** Un envoi refusé : son message, lu par app.js (.alerte) ; sans JavaScript, il s'affiche seul. */
+    private function page(string $erreur, int $code): Response
     {
         return new Response($this->c->twig()->render('import.html.twig', [
             'erreur' => $erreur,
-            'formats' => ValidateurAudio::FORMATS,
-            'taille_max_mo' => intdiv(ValidateurAudio::TAILLE_MAX, 1024 * 1024),
         ]), $code);
     }
 }

@@ -623,7 +623,7 @@ final class CompteGratuitTest extends TestCase
         self::assertStringNotContainsString('<button class="micro-central"', $offres);
         $refus = 'Vous avez utilisé vos 5 offres gratuites. Pour continuer, choisissez votre formule.';
         self::assertStringContainsString('data-epuise="' . $refus . '"', self::lisible($offres));
-        $client->get('/import');
+        $client->get('/');
         $import = $client->post('/import', []);
         self::assertSame(429, $import->getStatusCode());
         self::assertStringContainsString($refus, self::lisible((string) $import->getContent()));

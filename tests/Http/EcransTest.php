@@ -386,11 +386,10 @@ final class EcransTest extends TestCase
         self::assertStringNotContainsString('demandez son accord', $accueil);
         self::assertStringContainsString('<div class="feuille-fond" data-feuille hidden>', $accueil);
         self::assertStringNotContainsString('<noscript>', $accueil);
-        // Sans JavaScript, l'import mène à la page d'import, qui marche seule.
-        $import = $this->page('/import');
-        self::assertStringContainsString('<noscript>', $import);
-        self::assertStringContainsString('<label class="rond" for="audio">', $import);
-        self::assertSame(1, substr_count($import, 'data-etat="enregistrement"'));
+        // L'écran « Nouvelle offre » est retiré (D-0290) : son adresse mène aux offres.
+        $import = $this->a->get('/import');
+        self::assertSame(303, $import->getStatusCode());
+        self::assertSame('/', $import->headers->get('Location'));
     }
 
     /**
