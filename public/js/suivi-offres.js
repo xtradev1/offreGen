@@ -88,7 +88,12 @@
       let f = vivant();
       if (!f) return;
       // Un prix manque encore (data-confirmer, D-0202) : la question se pose ici, une fois, avant le partage.
-      if (f.dataset.confirmer && !(await window.demander(f.dataset.confirmer, { oui: f.dataset.confirmerOui, non: f.dataset.confirmerNon }))) return;
+      // « Compléter le prix » mène au premier prix manquant (il fermait seulement la fenêtre, visite du 2026-12-11).
+      const versLePrix = () => {
+        const champ = [...document.querySelectorAll('.champ-u.manque input, .prix-box.manque input')].filter((c) => c.offsetParent)[0];
+        if (champ) { champ.scrollIntoView({ block: 'center' }); champ.focus({ preventScroll: true }); }
+      };
+      if (f.dataset.confirmer && !(await window.demander(f.dataset.confirmer, { oui: f.dataset.confirmerOui, non: f.dataset.confirmerNon, surNon: versLePrix }))) return;
       if (!(await partagerPuisNoter(f))) return;
       f = vivant() || f;
       f.dataset.partage = '1';

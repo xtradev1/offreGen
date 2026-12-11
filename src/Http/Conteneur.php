@@ -581,7 +581,17 @@ final class Conteneur
             }, $this->parametre('PAYREXX_MODE') === 'test' ? $this->parametre('PAYREXX_INTERVALLE_TEST') : null,
             function (string $sorte, int $abonnementId, ?int $transaction): void {
                 $this->avisAbonnement()->envoyer($sorte, $abonnementId, $transaction);
+            },
+            function (int $abonnementId, \DateTimeImmutable $quand): void {
+                $this->reprisePayrexx()->apresOuverture($abonnementId, $quand);
             }));
+    }
+
+    /** Un compte, un seul abonnement prélevé : à l'ouverture d'un abonnement, les autres sont résiliés (registre D-0270). */
+    public function reprisePayrexx(): \OffreGen\Paiement\ReprisePayrexx
+    {
+        return $this->une(\OffreGen\Paiement\ReprisePayrexx::class, fn (): \OffreGen\Paiement\ReprisePayrexx => new \OffreGen\Paiement\ReprisePayrexx(
+            $this->depotPayrexx(), $this->payrexx(), $this->alertesPayrexx(), $this->payrexxSimule()));
     }
 
     /** Les courriels au client d'un abonnement payé par Payrexx, facture jointe (registre D-0268). */

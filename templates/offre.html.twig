@@ -48,7 +48,7 @@
   {%- else -%}
     {# D-0202 : l'envoi part tout de suite (PDF téléchargé sur PC, partage au téléphone) ; un prix qui manque se dit dans
        une petite fenêtre de confirmation, sans détour par l'aperçu. #}
-    <form method="post" action="/offres/{{ offre.id }}/envoyee" data-partager-envoi{% if manque > 0 %} data-confirmer="{{ manque }} prix manque{{ manque > 1 ? 'nt' }} dans cette offre" data-confirmer-oui="Envoyer quand même" data-confirmer-non="{{ manque > 1 ? 'Compléter les prix' : 'Compléter le prix' }}"{% endif %} data-pdf="/offres/{{ offre.id }}/pdf" data-fichier="Offre-{{ offre.numero }}.pdf" data-titre="Offre n° {{ offre.numero }} · {{ offre.titre }}" data-apercu="/offres/{{ offre.id }}/apercu"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn primary garder {{ classe }}" type="submit">{{ icone_envoi|raw }}Envoyer au client</button></form>
+    <form method="post" action="/offres/{{ offre.id }}/envoyee" data-partager-envoi{% if manque > 0 %} data-confirmer="{{ manque }} prix manque{{ manque > 1 ? 'nt' }} dans cette offre" data-confirmer-oui="Envoyer quand même" data-confirmer-non="{{ manque > 1 ? 'Compléter les prix' : 'Compléter le prix' }}"{% endif %} data-pdf="/offres/{{ offre.id }}/pdf" data-fichier="Offre-{{ offre.numero }}.pdf" data-titre="Offre n° {{ offre.numero }} · {{ offre.titre }}" data-apercu="/offres/{{ offre.id }}/apercu"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn primary garder {{ classe }}" type="submit">{{ icone_envoi|raw }}<span data-libelle-pc="Télécharger le PDF">Envoyer au client</span></button></form>
   {%- endif -%}
 {% endmacro %}
 

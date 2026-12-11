@@ -34,8 +34,13 @@
       {% if compteur %}<span>{{ compteur.dictees }} offre{{ compteur.dictees > 1 ? 's' : '' }} sur {{ compteur.quota }}, repart le {{ compteur.repart }}</span>{% endif %}
       {% if etat == 'actif' and not arrete %}<span>Prochain paiement&nbsp;: {{ fin }}, {{ montant }}</span>{% endif %}
     </div>
-    {% if etat == 'refuse' %}
-      <a class="btn primary large principal" href="/abonnement/carte">Changer de carte</a>
+    {% if etat == 'refuse' or (reprise ?? false) %}
+      {# « Payer » après un prélèvement refusé (registre D-0270) : une nouvelle page de paiement, carte ou TWINT au choix. #}
+      <form method="post" action="/abonnement/payer" data-natif>
+        <input type="hidden" name="_csrf" value="{{ csrf() }}">
+        <button class="btn primary large principal" type="submit">Payer · {{ montant }}</button>
+      </form>
+      <p class="muted centre">Carte ou TWINT, celui de votre choix.</p>
     {% elseif etat == 'actif' and not arrete %}
       <a class="btn large" href="/abonnement/carte">Changer de carte</a>
       <details class="annuler-abonnement">

@@ -59,7 +59,7 @@
     {% endif %}
     {# Campagne du 10.12 (D-0238) : facturer une offre que le client n'a pas acceptée la note acceptée ; le dire avant. #}
     {% if offre.acceptee_le is null %}<p class="alerte warn">Ce client n'a pas encore accepté cette offre. La facturer la note acceptée.</p>{% endif %}
-    <form id="facturer" method="post" action="/offres/{{ offre.id }}/facturer" data-facturer data-apercu="/offres/{{ offre.id }}/facturer/apercu" data-sortir>
+    <form id="facturer" method="post" action="/offres/{{ offre.id }}/facturer"{% if sans_iban ?? false %} data-sans-iban{% endif %} data-facturer data-apercu="/offres/{{ offre.id }}/facturer/apercu" data-sortir>
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
       {# Un double toucher ne crée qu'une facture (revue du 25) : le second envoi retrouve celle du premier. #}
       <input type="hidden" name="jeton" value="{{ jeton }}">

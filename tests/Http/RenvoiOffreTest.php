@@ -52,7 +52,7 @@ final class RenvoiOffreTest extends TestCase
         self::assertStringContainsString('<span>Modifications à envoyer. Votre offre précédente est conservée automatiquement.</span></div>', $page);
         // Refonte 2026-12 (D-0160) : la pastille de l'en-tête dit « À envoyer » ; le bouton principal est « Envoyer au client ».
         self::assertStringContainsString('<span id="etat-offre" class="etat relance">À envoyer</span>', $page);
-        self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi [^>]*data-apercu="' . $this->offre . '/apercu">.*?Envoyer au client</button>#s', $page);
+        self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi [^>]*data-apercu="' . $this->offre . '/apercu">.*?Envoyer au client</span></button>#s', $page);
         self::assertStringNotContainsString('Facturer</a>', $page);
         self::assertStringNotContainsString('Relancer</a>', $page);
         // Renvoyée : le bandeau part.

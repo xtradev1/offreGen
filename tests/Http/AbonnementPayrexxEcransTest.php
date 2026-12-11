@@ -119,14 +119,21 @@ final class AbonnementPayrexxEcransTest extends TestCase
         $accueil = self::lisible((string) $n->get('/')->getContent());
         self::assertStringContainsString('Paiement refusé', $accueil);
         self::assertStringContainsString('href="/abonnement/refus" data-en-feuille data-ouvrir-seul="refus"', $accueil);
-        self::assertStringContainsString('href="/abonnement/carte"', $accueil, 'le micro mène au paiement');
+        self::assertStringContainsString('class="micro-central verrou" href="/abonnement/refus" data-en-feuille', $accueil, 'le micro mène au paiement');
         self::assertStringNotContainsString('chiffrés en', $accueil, 'un abonné refusé ne voit pas la carte de vente (recette du 7 décembre)');
         $feuille = self::lisible((string) $n->get('/abonnement/refus')->getContent());
         self::assertStringContainsString('La dictée est fermée. Vos offres restent accessibles.', $feuille);
-        self::assertStringContainsString('Changer de carte', $feuille);
+        // Registre D-0270 : un seul bouton, « Payer », avec le montant ; carte ou TWINT au choix.
+        self::assertStringContainsString('action="/abonnement/payer"', $feuille);
+        self::assertStringContainsString('Payer · CHF 44', $feuille);
+        self::assertStringContainsString('Carte ou TWINT, celui de votre choix.', $feuille);
+        self::assertStringNotContainsString('Changer de carte', $feuille);
         self::assertStringContainsString('Plus tard', $feuille);
-        // Mode simulé : « Changer de carte » mène à la page imitée, qui simule le prélèvement suivant.
-        self::assertStringStartsWith('/payrexx/simule/DICTA-2026-', (string) $n->get('/abonnement/carte')->headers->get('Location'));
+        // « Changer de carte » d'avant renvoie à l'écran Abonnement, qui porte « Payer ».
+        self::assertSame('/abonnement', $n->get('/abonnement/carte')->headers->get('Location'));
+        // Mode simulé : « Payer » ouvre une nouvelle tentative, sur la page de paiement imitée.
+        $n->get('/abonnement/refus');
+        self::assertStringStartsWith('/payrexx/simule/DICTA-2027-', (string) $n->post('/abonnement/payer', [])->headers->get('Location'));
     }
 
     /** P1 B : de retour de Payrexx, « Abonnement ouvert » dès que l'abonnement l'est. */

@@ -89,6 +89,11 @@ final class EnvoyerFacturerTest extends TestCase
     public function testLaFeuilleFacturer(): void
     {
         $page = $this->page($this->offre . '/facturer');
+        // D-0276 : sans IBAN dans les réglages, le formulaire le porte, et une fenêtre prévient avant de créer (app.js).
+        self::assertSame('', (string) BaseDeTest::ligne("SELECT COALESCE(iban, '') AS i FROM artisan WHERE id = {$this->jeu->a}")['i']);
+        self::assertMatchesRegularExpression('#<form id="facturer" method="post" action="' . $this->offre . '/facturer" data-sans-iban data-facturer data-apercu="' . $this->offre . '/facturer/apercu" data-sortir>#', $page);
+        BaseDeTest::pdo()->exec("UPDATE artisan SET iban = 'CH9300762011623852957' WHERE id = {$this->jeu->a}");
+        $page = $this->page($this->offre . '/facturer');
         self::assertMatchesRegularExpression('#<form id="facturer" method="post" action="' . $this->offre . '/facturer" data-facturer data-apercu="' . $this->offre . '/facturer/apercu" data-sortir>#', $page);
         foreach (['20', '30', '40', '50', 'chf'] as $v) {
             self::assertMatchesRegularExpression('#<input type="radio" name="pourcent" value="' . $v . '"' . ($v === '30' ? ' checked' : '') . '>#', $page, $v);

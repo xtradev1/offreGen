@@ -3557,3 +3557,36 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   if (libre.requestSubmit) libre.requestSubmit(); else libre.submit();
 }, true);
+
+// D-0276 (Xavier, 2026-12-11) : une facture créée sans IBAN n'a pas de QR-facture. Rien ne bloque : une fenêtre le dit
+// avant de créer, « Ajouter mon IBAN » mène au champ, « Créer sans QR-facture » continue.
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-sans-iban')) return;
+  const bouton = e.submitter;
+  if (bouton && bouton.name === 'suite' && bouton.value !== 'creer') return;
+  if (form.dataset.ibanVu === '1') { delete form.dataset.ibanVu; return; }
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  window.demander("Pas d'IBAN dans vos réglages", {
+    detail: 'La facture sera créée sans QR-facture.',
+    oui: 'Ajouter mon IBAN',
+    non: 'Créer sans QR-facture',
+    surNon: () => {
+      if (!form.isConnected) return;
+      form.dataset.ibanVu = '1';
+      if (form.requestSubmit) form.requestSubmit(bouton && bouton.isConnected ? bouton : undefined); else form.submit();
+    },
+  }).then((ajouter) => { if (ajouter) window.location.href = '/reglages/entreprise#iban'; });
+}, true);
+
+// D-0277 (Xavier, 2026-12-11) : sur PC, l'offre ne part pas d'ici, son PDF se télécharge. Le bouton le dit.
+(() => {
+  const pc = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
+  const poser = () => {
+    if (!pc.matches) return;
+    document.querySelectorAll('[data-libelle-pc]').forEach((e) => { if (e.textContent !== e.dataset.libellePc) e.textContent = e.dataset.libellePc; });
+  };
+  poser();
+  new MutationObserver(poser).observe(document.documentElement, { childList: true, subtree: true });
+})();

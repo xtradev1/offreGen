@@ -1223,6 +1223,8 @@ final class FactureControleur
             $apercu = $pret === null ? null : $this->vueApercu($requete, $offre, $pret);
         }
         return new Response($this->c->twig()->render('facturer.html.twig', [
+            // D-0276 : sans IBAN, une fenêtre prévient que la facture n'aura pas de QR-facture.
+            'sans_iban' => $this->c->reglages($portee)->lire()->iban === '',
             'offre' => $offre,
             'choix' => $choix,
             'pourcentages' => $pourcentages,

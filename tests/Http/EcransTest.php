@@ -414,7 +414,7 @@ final class EcransTest extends TestCase
         // D-0202 : un prix manque et le client est confirmé ; l'envoi part quand même d'un geste, après une question.
         BaseDeTest::pdo()->exec("UPDATE offre SET client_id = {$this->jeu->client['a']} WHERE id = $o");
         $page = $this->page($this->offre);
-        self::assertMatchesRegularExpression("#<form method=\"post\" action=\"{$this->offre}/envoyee\" data-partager-envoi data-confirmer=\"1 prix manque dans cette offre\" data-confirmer-oui=\"Envoyer quand même\" data-confirmer-non=\"Compléter le prix\"[^>]*>.*?Envoyer au client</button>#s", $page);
+        self::assertMatchesRegularExpression("#<form method=\"post\" action=\"{$this->offre}/envoyee\" data-partager-envoi data-confirmer=\"1 prix manque dans cette offre\" data-confirmer-oui=\"Envoyer quand même\" data-confirmer-non=\"Compléter le prix\"[^>]*>.*?Envoyer au client</span></button>#s", $page);
         self::assertStringNotContainsString("href=\"{$this->offre}/apercu\">", $page);
 
         BaseDeTest::pdo()->exec("UPDATE ligne SET a_verifier = 0, prix_centimes = 1500 WHERE offre_id = $o");
@@ -424,7 +424,7 @@ final class EcransTest extends TestCase
         self::assertMatchesRegularExpression("#<a class=\"btn primary garder \" href=\"{$this->offre}/client\" data-en-feuille>.*?Envoyer au client</a>#s", $page);
         BaseDeTest::pdo()->exec("UPDATE offre SET client_id = {$this->jeu->client['a']} WHERE id = $o");
         $page = $this->page($this->offre);
-        self::assertMatchesRegularExpression("#<form method=\"post\" action=\"{$this->offre}/envoyee\" data-partager-envoi [^>]*data-apercu=\"{$this->offre}/apercu\">.*?Envoyer au client</button>#s", $page);
+        self::assertMatchesRegularExpression("#<form method=\"post\" action=\"{$this->offre}/envoyee\" data-partager-envoi [^>]*data-apercu=\"{$this->offre}/apercu\">.*?Envoyer au client</span></button>#s", $page);
         self::assertStringNotContainsString('/relire"', $page);
     }
 
