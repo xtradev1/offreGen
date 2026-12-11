@@ -8,7 +8,7 @@
    formulaire, celui que la touche Entrée envoie ; le retrait vient en dernier.
    data-zone : ce que vos-prix.js remplace quand le produit suivant arrive sans recharger la page. #}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/vos-prix.css') }}"><script src="{{ fichier('/js/vos-prix.js') }}" defer></script>{% endblock %}
-{% block titre %}Vos prix · {{ nom_application }}{% endblock %}
+{% block titre %}Mes prix · {{ nom_application }}{% endblock %}
 {% block retour %}
   {% if p %}
     <form class="vp-quitter" method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="back" type="submit">Plus tard</button></form>
@@ -16,7 +16,7 @@
     <a class="back" href="/catalogue">Mes prix</a>
   {% endif %}
 {% endblock %}
-{% block entete %}Vos prix{% endblock %}
+{# D-0286 : « Mes prix », le nom de l'écran partout ailleurs. #}{% block entete %}Mes prix{% endblock %}
 {% block ecran_classe %} vos-prix etroit{% endblock %}
 
 {% block contenu %}

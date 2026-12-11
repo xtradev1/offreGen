@@ -12,7 +12,7 @@
 {% block contenu %}
   <div class="page">
   <header class="page-head">
-    <div class="t"><h1>Mes prix</h1><p id="compte-produits">{{ nombre }}&nbsp;produit{{ nombre > 1 ? 's' }}, lus pendant la dictée</p></div>
+    <div class="t"><h1>Mes prix</h1><p id="compte-produits">{{ nombre }}&nbsp;produit{{ nombre > 1 ? 's' }}</p></div>
     <div class="actions">
       {% if nombre > 1 %}<form class="recherche" method="get" action="/catalogue" role="search">{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cq" name="q" type="search" value="{{ q }}" placeholder="Chercher un produit" autocomplete="off" aria-label="Chercher un produit" data-filtre="#clist"></form>{% endif %}
       <a class="btn garder" href="/import-catalogue"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Importer</a>
