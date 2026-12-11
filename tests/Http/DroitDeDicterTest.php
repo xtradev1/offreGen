@@ -21,7 +21,7 @@ use Symfony\Component\Clock\MockClock;
 /**
  * Le droit de dicter d'un compte gratuit (docs/plans/2026-12-06_parcours-achat/SPEC.md, A2 à A6) : dès la demande
  * d'abonnement, la dictée rouvre ; elle se referme passé l'échéance sans paiement, au terme de la période, à
- * l'annulation, et au quota de 20 offres par mois. Chaque point d'entrée d'une dictée le consulte : l'envoi du
+ * l'annulation, et au quota de 25 offres par mois. Chaque point d'entrée d'une dictée le consulte : l'envoi du
  * fichier, les tranches envoyées pendant qu'on parle, la relance d'un échec ; le micro de la barre et la feuille
  * de dictée le montrent.
  *
@@ -111,7 +111,7 @@ final class DroitDeDicterTest extends TestCase
         $n = $this->connecte();
         $this->assertOuvert($n);
         $droit = $n->c->droitDeDicter()->pour($this->jeu->a);
-        self::assertSame([true, null, 20], [$droit['ouvert'], $droit['motif'], $droit['restantes']]);
+        self::assertSame([true, null, 25], [$droit['ouvert'], $droit['motif'], $droit['restantes']]);
         self::assertSame('actif', $droit['abonnement']['etat'] ?? null);
         // Le micro de la barre dicte au lieu de mener aux formules, la feuille de dictée ne refuse plus.
         $page = (string) $n->get('/')->getContent();
@@ -164,14 +164,14 @@ final class DroitDeDicterTest extends TestCase
         $this->abonner();
         $n = $this->connecte();
         // Dictées avant la demande : elles ne comptent pas dans le mois d'abonnement.
-        $this->dicter(19, '2026-12-08 08:00:00');
+        $this->dicter(24, '2026-12-08 08:00:00');
         $this->dicter(1, '2026-12-08 09:00:00');
         BaseDeTest::pdo()->exec("UPDATE enregistrement SET statut = '" . Statut::ECHEC . "' WHERE artisan_id = {$this->jeu->a} AND recu_le = '2026-12-08 09:00:00'");
         $this->horloge->modify('2026-12-10 10:00:00');
         self::assertSame(1, $n->c->droitDeDicter()->pour($this->jeu->a)['restantes'], 'Un échec ne compte pas.');
         $this->assertOuvert($n);
         $this->dicter(1, '2026-12-10 09:00:00');
-        $this->assertRefuse($n, 'Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le 6 janvier 2027.');
+        $this->assertRefuse($n, 'Vous avez dicté vos 25 offres de ce mois. Votre abonnement se termine le 6 janvier 2027.');
         self::assertSame('quota', $n->c->droitDeDicter()->pour($this->jeu->a)['motif']);
     }
 
@@ -180,17 +180,17 @@ final class DroitDeDicterTest extends TestCase
         $this->abonner('an');
         BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'paye', paye_le = '2026-12-08 08:00:00' WHERE artisan_id = {$this->jeu->a}");
         $n = $this->connecte();
-        $this->dicter(20, '2026-12-20 08:00:00');
+        $this->dicter(25, '2026-12-20 08:00:00');
         $this->horloge->modify('2027-01-05 10:00:00');
-        $this->assertRefuse($n, 'Vous avez dicté vos 20 offres de ce mois. Le compteur repart le 6 janvier.');
+        $this->assertRefuse($n, 'Vous avez dicté vos 25 offres de ce mois. Le compteur repart le 6 janvier.');
         $this->horloge->modify('2027-01-05 23:00:00');
         $this->assertOuvert($n);
-        self::assertSame(20, $n->c->droitDeDicter()->pour($this->jeu->a)['restantes']);
+        self::assertSame(25, $n->c->droitDeDicter()->pour($this->jeu->a)['restantes']);
     }
 
     /**
      * Revue du 6 décembre, correction 1 : un abonnement arrivé à son terme sans paiement a déjà donné sa dictée avant
-     * paiement ; le suivant attend le sien, et le paiement ouvre ses 20 offres.
+     * paiement ; le suivant attend le sien, et le paiement ouvre ses 25 offres.
      */
     public function testApresUnAbonnementTermineSansPaiementLeSuivantAttendSonPaiement(): void
     {
@@ -202,7 +202,7 @@ final class DroitDeDicterTest extends TestCase
         self::assertSame('retard', $n->c->droitDeDicter()->pour($this->jeu->a)['motif']);
         BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'paye', paye_le = '2027-01-08 11:00:00' WHERE artisan_id = {$this->jeu->a} AND debut = '2027-01-08'");
         $this->assertOuvert($n);
-        self::assertSame(20, $n->c->droitDeDicter()->pour($this->jeu->a)['restantes']);
+        self::assertSame(25, $n->c->droitDeDicter()->pour($this->jeu->a)['restantes']);
     }
 
     /** Un abonnement payé puis annulé par l'administration (remboursé) a été payé : il ne retire pas la dictée avant paiement. */
@@ -240,12 +240,12 @@ final class DroitDeDicterTest extends TestCase
         $this->abonner('an');
         BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'paye', paye_le = '2026-12-08 08:00:00' WHERE artisan_id = {$this->jeu->a}");
         $n = $this->connecte();
-        $this->dicter(20, '2027-11-10 08:00:00');
+        $this->dicter(25, '2027-11-10 08:00:00');
         $this->horloge->modify('2027-11-20 10:00:00');
-        $this->assertRefuse($n, 'Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le 6 décembre.');
+        $this->assertRefuse($n, 'Vous avez dicté vos 25 offres de ce mois. Votre abonnement se termine le 6 décembre.');
         $this->horloge->modify('2027-10-20 10:00:00');
-        $this->dicter(20, '2027-10-10 08:00:00');
-        $this->assertRefuse($n, 'Vous avez dicté vos 20 offres de ce mois. Le compteur repart le 6 novembre.');
+        $this->dicter(25, '2027-10-10 08:00:00');
+        $this->assertRefuse($n, 'Vous avez dicté vos 25 offres de ce mois. Le compteur repart le 6 novembre.');
     }
 
     /** Les tranches envoyées pendant qu'on parle passent par le même droit. */

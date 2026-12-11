@@ -583,7 +583,7 @@ final class CompteGratuitTest extends TestCase
         foreach ([
             '<h1>Les formules</h1>', '<h2 class="formules-titre">Choisissez votre formule</h2>', 'Moins de temps sur vos offres. Plus de temps pour votre métier.',
             'Prix de lancement*', '<b>Au mois</b><small>Sans engagement</small>', "<b>À l'année</b><small>Facturation annuelle</small>",
-            '>Solo</h3>', 'Une personne pour gérer vos offres.', '<b>39</b> <span>francs par mois</span>', 'Au mois, sans engagement.', '20 offres par mois', '1 utilisateur',
+            '>Solo</h3>', 'Une personne pour gérer vos offres.', '<b>39</b> <span>francs par mois</span>', 'Au mois, sans engagement.', '25 offres par mois', '1 utilisateur',
             "Moins cher qu'une heure de votre temps.",
             '>Équipe</h3>', 'Gérez vos offres à plusieurs.', '<b>79</b> <span>francs par mois</span>', '100 offres par mois', '3 utilisateurs',
             'Réserver un appel', "Bientôt disponible.", 'Inclus dans toutes les formules',

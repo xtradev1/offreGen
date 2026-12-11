@@ -94,10 +94,10 @@ final class AccesPayrexxTest extends TestCase
         self::assertNull(AccesPayrexx::finDuSursis(self::abonnement(['formule' => 'equipe'])), 'pas de refus');
     }
 
-    /** D-0041 et SPEC B3 : Équipe, 100 offres et 2 jours ; Solo, 20 offres et aucun jour. */
+    /** D-0041 et SPEC B3 : Équipe, 100 offres et 2 jours ; Solo, 25 offres et aucun jour. */
     public function testLesReglagesDesFormules(): void
     {
-        self::assertSame([20, 0], [Abonnement::offres('solo'), Abonnement::graceJours('solo')]);
+        self::assertSame([25, 0], [Abonnement::offres('solo'), Abonnement::graceJours('solo')]);
         self::assertSame([100, 2], [Abonnement::offres('equipe'), Abonnement::graceJours('equipe')]);
     }
 }

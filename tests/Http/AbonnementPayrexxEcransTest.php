@@ -67,7 +67,7 @@ final class AbonnementPayrexxEcransTest extends TestCase
     {
         $n = $this->connecte();
         $mois = self::lisible((string) $n->get('/abonnement/nouveau')->getContent());
-        foreach (['Vos prochaines offres, en quelques minutes', '20 offres par mois', 'Sans engagement', 'CHF 48 économisés par an', 'Prix hors TVA.',
+        foreach (['Vos prochaines offres, en quelques minutes', '25 offres par mois', 'Sans engagement', 'CHF 48 économisés par an', 'Prix hors TVA.',
                   "S'abonner · CHF 39 / mois", 'Carte ou TWINT · Résiliable à tout moment', '30 jours satisfait ou remboursé', 'Sur mesure'] as $texte) {
             self::assertStringContainsString($texte, $mois);
         }
@@ -89,7 +89,7 @@ final class AbonnementPayrexxEcransTest extends TestCase
     {
         $this->abonne();
         $page = self::lisible((string) $this->connecte()->get('/abonnement')->getContent());
-        foreach (['Abonnement ouvert. 20 offres par mois.', 'Dicta Solo, au mois', 'repart le 7 janvier 2027', 'Prochain paiement : 7 janvier 2027, CHF 39',
+        foreach (['Abonnement ouvert. 25 offres par mois.', 'Dicta Solo, au mois', 'repart le 7 janvier 2027', 'Prochain paiement : 7 janvier 2027, CHF 39',
                   'Arrêter le renouvellement'] as $texte) {
             self::assertStringContainsString($texte, $page);
         }
@@ -142,7 +142,7 @@ final class AbonnementPayrexxEcransTest extends TestCase
         self::assertStringNotContainsString('Abonnement ouvert', self::lisible((string) $n->get('/')->getContent()), 'pas encore confirmé');
         $this->abonne();
         $n->c->droitDeDicter()->oublier();
-        self::assertStringContainsString('Abonnement ouvert. 20 offres par mois.', self::lisible((string) $n->get('/')->getContent()));
+        self::assertStringContainsString('Abonnement ouvert. 25 offres par mois.', self::lisible((string) $n->get('/')->getContent()));
         self::assertStringNotContainsString('Abonnement ouvert', self::lisible((string) $n->get('/')->getContent()), 'une seule fois');
     }
 
