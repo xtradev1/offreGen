@@ -327,7 +327,9 @@ final class SuiviOffreGestesTest extends TestCase
             'Prochain rappel le 14 novembre', 'Dicta vous rappellera de relancer votre client.',
             'Relancer le client',
             "Votre client a répondu\u{00A0}?", 'Offre acceptée', 'Offre refusée',
-            'Voir l\'offre envoyée', 'Autres options', 'Versions, historique, classement', 'Renvoyer l\'offre',
+            // D-0281 : « Classer sans réponse » et « Je ne l'ai pas envoyée » sont de vrais boutons, hors du tiroir.
+            'Classer sans réponse', 'Je ne l\'ai pas envoyée',
+            'Voir l\'offre envoyée', 'Autres options', 'Versions, historique', 'Renvoyer l\'offre',
         ], self::texte($panneau));
         // Règle de simplicité (S2, mesure du 10.12) : pendant l'attente, « Renvoyer l'offre » est dans « Autres options ».
         self::assertSame(1, preg_match('#<details class="suivi-avance"[^>]*>.*?Renvoyer l\'offre.*?</details>#s', $panneau));
@@ -355,11 +357,11 @@ final class SuiviOffreGestesTest extends TestCase
     {
         $this->envoyer();
         $panneau = $this->panneau();
-        self::assertSame(['Relancer le client', 'Offre acceptée', 'Offre refusée', 'Voir l\'offre envoyée', 'Autres options · Versions, historique, classement'], self::gestes($panneau));
-        self::assertSame(['Classer sans réponse', 'Je ne l\'ai pas envoyée'], array_slice(self::gestes($panneau, false), 6, 2));
+        self::assertSame(['Relancer le client', 'Offre acceptée', 'Offre refusée', 'Classer sans réponse', 'Je ne l\'ai pas envoyée', 'Voir l\'offre envoyée', 'Autres options · Versions, historique'], self::gestes($panneau));
+        self::assertSame(1, preg_match('#<div class="suivi-autres">.*?Classer sans réponse.*?Je ne l\'ai pas envoyée.*?</div>\s*</div>\s*<div class="suivi-rangees">#s', $panneau), 'hors du tiroir, dans le cadre de l\'état');
         self::assertStringNotContainsString('class="lien"', $panneau);
         self::assertStringNotContainsString('Réactualiser', $panneau);
-        self::assertStringContainsString('<a class="rangee" href="' . $this->offre . '/apercu?depuis=suivi">', $panneau);
+        self::assertStringContainsString('<a class="rangee" href="' . $this->offre . '/apercu?depuis=suivi" data-suivi-voir>', $panneau);
         // « Renvoyer l'offre » confie le PDF au partage du téléphone (suivi-offres.js), puis note le renvoi.
         self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi data-pdf="' . $this->offre . '/pdf" data-fichier="Offre-\d+\.pdf" data-titre="[^"]+" data-apercu="' . $this->offre . '/apercu\?depuis=suivi">.*?<button class="btn" type="submit"><span data-libelle-pc="Télécharger le PDF">Renvoyer l\'offre</span></button>#s', $panneau);
         // Relancée : « Je ne l'ai pas envoyée » s'en va ; le rappel suivant se dit dans la carte.
@@ -387,7 +389,7 @@ final class SuiviOffreGestesTest extends TestCase
         $panneau = $this->panneau();
         self::assertStringContainsString('<span class="status rouge">À relancer</span>', $panneau);
         self::assertStringContainsString('<b>Envoyée le 07.11.2026, sans réponse depuis 8 jours.</b>', $panneau);
-        self::assertSame(['Relancer le client', 'Offre acceptée', 'Offre refusée', 'Voir l\'offre envoyée', 'Autres options · Versions, historique, classement'], self::gestes($panneau));
+        self::assertSame(['Relancer le client', 'Offre acceptée', 'Offre refusée', 'Classer sans réponse', 'Je ne l\'ai pas envoyée', 'Voir l\'offre envoyée', 'Autres options · Versions, historique'], self::gestes($panneau));
     }
 
     /** Refusée : la carte dit le motif ; « Annuler la réponse » en rangée, aucune action principale. */

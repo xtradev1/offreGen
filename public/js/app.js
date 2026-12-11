@@ -3208,22 +3208,35 @@ function documentDansLaColonne() {
   const cadre = document.querySelector('[data-doc-rf]');
   if (!cadre) return;
   let numero = 0;
-  const charger = () => {
+  // D-0292 (Xavier, 2026-12-11) : après un rafraîchissement, le PDF manquait parfois. Un chargement raté se relance
+  // tout seul (trois fois), et une colonne restée vide se remplit dès que la page revient, se redimensionne ou a fini
+  // de charger (la colonne, encore cachée au premier passage, ne demandait rien).
+  const charger = (essai = 0) => {
     if (!cadre.offsetParent) return;
     const ce = ++numero;
-    fetch(cadre.dataset.docRf, { credentials: 'same-origin' })
+    const relancer = () => {
+      if (ce !== numero) return;
+      if (essai < 3) setTimeout(() => { if (ce === numero) charger(essai + 1); }, 700 * (essai + 1));
+      else cadre.textContent = 'Le PDF ne s’affiche pas : rechargez la page.';
+    };
+    fetch(cadre.dataset.docRf, { credentials: 'same-origin', cache: 'no-store' })
       .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
       .then((html) => {
         if (ce !== numero) return;
         const page = new DOMParser().parseFromString(html, 'text/html');
         importerStyles(page);
         const papier = page.querySelector('article.paper');
-        if (papier) cadre.replaceChildren(document.importNode(papier, true));
+        if (papier) cadre.replaceChildren(document.importNode(papier, true)); else relancer();
       })
-      .catch(() => { if (ce === numero) cadre.textContent = 'Le PDF ne s’affiche pas : rechargez la page.'; });
+      .catch(relancer);
   };
+  const siVide = () => { if (!cadre.querySelector('article.paper')) charger(); };
+  window.addEventListener('load', siVide);
+  window.addEventListener('pageshow', siVide);
+  window.addEventListener('resize', siVide);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) siVide(); });
   charger();
-  document.addEventListener('offre-modifiee', charger);
+  document.addEventListener('offre-modifiee', () => charger());
 }
 
 // Refonte 2026-12 : une rangée du tableau des offres s'ouvre où qu'on la touche (prototype), sauf ses boutons et menus.
@@ -3590,3 +3603,31 @@ document.addEventListener('submit', (e) => {
   poser();
   new MutationObserver(poser).observe(document.documentElement, { childList: true, subtree: true });
 })();
+
+// D-0291 (Xavier, 2026-12-11) : sur PC, « Voir l'offre envoyée » ouvre le PDF à droite du suivi. Écran étroit ou
+// chargement raté : le lien mène à l'aperçu, comme avant.
+document.addEventListener('click', (e) => {
+  if (!(e.target instanceof Element)) return;
+  const section = document.getElementById('suivi-offre');
+  const volet = section ? section.querySelector('.suivi-doc') : null;
+  if (!volet) return;
+  if (e.target.closest('[data-suivi-doc-fermer]')) { volet.hidden = true; section.classList.remove('avec-doc'); return; }
+  const lien = e.target.closest('a[data-suivi-voir]');
+  if (!lien || !window.matchMedia('(min-width: 1200px) and (hover: hover) and (pointer: fine)').matches) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (!volet.hidden) { volet.hidden = true; section.classList.remove('avec-doc'); return; }
+  const cadre = volet.querySelector('[data-suivi-doc]');
+  volet.hidden = false;
+  section.classList.add('avec-doc');
+  fetch(cadre.dataset.suiviDoc, { credentials: 'same-origin', cache: 'no-store' })
+    .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+    .then((html) => {
+      const page = new DOMParser().parseFromString(html, 'text/html');
+      importerStyles(page);
+      const papier = page.querySelector('article.paper');
+      if (!papier) throw new Error('document absent');
+      cadre.replaceChildren(document.importNode(papier, true));
+    })
+    .catch(() => { window.location.assign(lien.href); });
+}, true);

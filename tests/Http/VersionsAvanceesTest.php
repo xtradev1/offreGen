@@ -76,7 +76,7 @@ final class VersionsAvanceesTest extends TestCase
         $this->poster($this->offre . '/envoyee');
         $suivi = $this->page($this->offre . '/suivi');
         self::assertStringContainsString('<details class="suivi-avance" id="options-avancees">', $suivi);
-        self::assertStringContainsString('<span>Autres options<small>Versions, historique, classement</small></span>', $suivi);
+        self::assertStringContainsString('<span>Autres options<small>Versions, historique</small></span>', $suivi);
         self::assertMatchesRegularExpression('#<b>Version envoyée</b><small>Réf\. 1 · CHF[^<]*250\.00 · envoyée le \d\d\.\d\d\.\d{4}</small>#u', $suivi);
         self::assertStringNotContainsString('Ce qui a changé', $suivi);
 
