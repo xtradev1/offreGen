@@ -4,7 +4,7 @@ Bonjour,
 
 Je vends Dicta, une application par abonnement pour les artisans : CHF 44 par mois ou CHF 468 par an. Mon instance est « xtradev ». L'abonnement passe par votre API : je crée un Gateway avec les paramètres subscription, et mon site suit les webhooks. Tout fonctionne en mode test, par carte et par TWINT.
 
-J'ai six questions.
+J'ai sept questions.
 
 Abonnement en cours
 
@@ -16,11 +16,13 @@ Abonnement en cours
 
 4. Je change le montant d'un abonnement en cours par PUT Subscription/{id} (amount). L'essai a réussi. Votre documentation classe cet appel comme expérimental. Puis-je m'appuyer dessus en production ?
 
-Période offerte
+Période offerte et réductions
 
 5. En mode test, j'ai créé un Gateway avec preAuthorization=1 et amount=0. Le client a enregistré sa carte, puis j'ai prélevé deux fois CHF 44 par POST Transaction/{id}. Le même essai a réussi avec TWINT. Est-ce la tokenisation décrite dans votre documentation, prévue pour des prélèvements répétés pendant des années ? En production, que voit le client TWINT au moment d'enregistrer son moyen de paiement, et combien de temps son accord reste-t-il valable ?
 
 6. Un abonnement peut-il commencer par une période gratuite, ou par un premier prélèvement à une date choisie ? Un Gateway d'abonnement à CHF 0 est refusé (« Creation of Gateway requires amount »).
+
+7. La page de paiement par défaut de mon instance propose un champ « Code de réduction ». Ce champ n'apparaît pas sur un Gateway créé par l'API, et le bloc invoice.discount de mes webhooks reste vide. Un code de réduction peut-il s'appliquer à un Gateway ou à un abonnement créés par l'API ?
 
 Je peux vous envoyer les numéros des transactions d'essai si cela vous aide.
 

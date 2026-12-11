@@ -137,7 +137,12 @@ final class AbonnementControleur
                 'jusqu' => Abonnement::dateEnClair(Abonnement::fenetreDuMois($abonnement, $maintenant)['suivante']->modify('-1 day'), $maintenant)];
         }
         if ($abonnement['moyen'] === 'payrexx') {
-            return $this->page('abonnement.html.twig', $this->vuePayrexx($abonnement, $etat, $droit, $maintenant) + ['paiements' => $this->paiementsVus($portee)]);
+            // Une tentative de paiement posée sur un abonnement refusé (« Payer », registre D-0270) : l'artisan revenu sans
+            // payer peut réessayer tout de suite.
+            $ancien = $etat === 'attente' ? $this->c->abonnements($portee)->dernierPaye() : null;
+            $reprise = $ancien !== null && Abonnement::etat($ancien, $maintenant) === 'refuse';
+            return $this->page('abonnement.html.twig', $this->vuePayrexx($abonnement, $etat, $droit, $maintenant)
+                + ['paiements' => $this->paiementsVus($portee), 'reprise' => $reprise]);
         }
         return $this->page('abonnement.html.twig', [
             'abonnement' => $abonnement,
@@ -199,13 +204,13 @@ final class AbonnementControleur
      * page de paiement Payrexx se crée à sa référence (préfixe du site et numéro), l'artisan y part. La dictée ne s'ouvre
      * qu'au webhook du paiement (A4). Payrexx injoignable : la tentative s'annule, l'artisan peut réessayer.
      */
-    private function creerPayrexx(Request $requete, int $id, string $rythme, Payrexx $payrexx): Response
+    private function creerPayrexx(Request $requete, int $id, string $rythme, Payrexx $payrexx, bool $reprise = false): Response
     {
         $portee = new Portee($id);
         $depot = $this->c->abonnements($portee);
         $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
         if ($depot->demandesDepuis($maintenant->modify('-24 hours')) >= self::TENTATIVES_PAYREXX_PAR_JOUR) {
-            return $this->fenetre($rythme, "Trop de tentatives de paiement en un jour\u{00A0}: réessayez demain.", 429);
+            return $this->refusDePayer($requete, $reprise, $rythme, "Trop de tentatives de paiement en un jour\u{00A0}: réessayez demain.", 429);
         }
         // Jamais deux paiements (essai B1 du 8 décembre) : la tentative précédente a peut-être été payée sans que le webhook
         // arrive. Payrexx le dit avant qu'une nouvelle page s'ouvre.
@@ -219,10 +224,10 @@ final class AbonnementControleur
                 return new RedirectResponse('/', 303);
             }
             if ($issue === RattrapagePayrexx::PAYE_SANS_OUVRIR) {
-                return $this->fenetre($rythme, "Un paiement a déjà été reçu. Nous vérifions et vous recontactons rapidement.", 409);
+                return $this->refusDePayer($requete, $reprise, $rythme, "Un paiement a déjà été reçu. Nous vérifions et vous recontactons rapidement.", 409);
             }
             if ($issue !== RattrapagePayrexx::NON_PAYE) {
-                return $this->fenetre($rythme, "Votre paiement précédent est en cours de vérification. Réessayez dans quelques minutes.", 409);
+                return $this->refusDePayer($requete, $reprise, $rythme, "Votre paiement précédent est en cours de vérification. Réessayez dans quelques minutes.", 409);
             }
             // Pas payée : la page de l'ancienne tentative est retirée, un onglet resté ouvert ne peut plus la payer.
             try {
@@ -232,7 +237,7 @@ final class AbonnementControleur
             }
         }
         try {
-            $abonnement = $depot->ouvrirPayrexx('solo', $rythme, $maintenant);
+            $abonnement = $depot->ouvrirPayrexx('solo', $rythme, $maintenant, $reprise);
         } catch (\DomainException) {
             return new RedirectResponse('/abonnement', 303);
         }
@@ -250,7 +255,7 @@ final class AbonnementControleur
             $depot->annuler($abonnement['id'], $maintenant);
             $this->c->journal()->error('Payrexx : page de paiement refusée (' . $e->getCode() . ') : ' . $e->getMessage());
             $this->c->alertesPayrexx()->signaler('api', 'page de paiement : ' . $e->getMessage(), $maintenant);
-            return $this->fenetre($rythme, "Le paiement est indisponible pour le moment. Réessayez dans quelques minutes.", 503);
+            return $this->refusDePayer($requete, $reprise, $rythme, "Le paiement est indisponible pour le moment. Réessayez dans quelques minutes.", 503);
         }
         $pageId = \OffreGen\Paiement\WebhookPayrexx::entier($page['id'] ?? null);
         if ($pageId !== null) {
@@ -259,11 +264,41 @@ final class AbonnementControleur
         return new RedirectResponse($lien, 303);
     }
 
+    /** Le refus d'ouvrir une page de paiement : dans la fenêtre d'abonnement, ou sur l'écran Abonnement après un prélèvement refusé. */
+    private function refusDePayer(Request $requete, bool $reprise, string $rythme, string $message, int $code): Response
+    {
+        if (!$reprise) {
+            return $this->fenetre($rythme, $message, $code);
+        }
+        Flash::dire($requete, 'info', $message);
+        return new RedirectResponse('/abonnement', 303);
+    }
+
+    /**
+     * « Payer » après un prélèvement refusé (registre D-0270, prototype validé le 11 décembre 2026) : une nouvelle page de
+     * paiement, donc un nouvel abonnement chez Payrexx, avec la carte ou le TWINT que l'artisan choisit. L'abonnement
+     * refusé ne bouge pas tant que ce paiement n'est pas confirmé ; il est alors résilié (Paiement\ReprisePayrexx).
+     */
+    public function payer(Request $requete): Response
+    {
+        $id = $requete->attributes->getInt('_artisan');
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
+        $refuse = $this->c->abonnements(new Portee($id))->dernierPaye();
+        if ($refuse === null || $refuse['moyen'] !== 'payrexx' || Abonnement::etat($refuse, $maintenant) !== 'refuse' || !$this->gratuit($id)) {
+            return new RedirectResponse('/abonnement', 303);
+        }
+        if ($this->c->payrexxSimule()) {
+            return $this->creerSimule($id, $refuse['rythme'], true);
+        }
+        $payrexx = $this->c->payrexx();
+        return $payrexx === null ? new RedirectResponse('/abonnement', 303) : $this->creerPayrexx($requete, $id, $refuse['rythme'], $payrexx, true);
+    }
+
     /** Mode simulé (SPEC E4) : la tentative s'ouvre comme avec Payrexx, la page de paiement est celle de Dicta. */
-    private function creerSimule(int $id, string $rythme): Response
+    private function creerSimule(int $id, string $rythme, bool $reprise = false): Response
     {
         try {
-            $abonnement = $this->c->abonnements(new Portee($id))->ouvrirPayrexx('solo', $rythme, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
+            $abonnement = $this->c->abonnements(new Portee($id))->ouvrirPayrexx('solo', $rythme, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()), $reprise);
         } catch (\DomainException) {
             return new RedirectResponse('/abonnement', 303);
         }
@@ -389,6 +424,10 @@ final class AbonnementControleur
         if ($abonnement === null || $abonnement['moyen'] !== 'payrexx') {
             return new RedirectResponse('/abonnement', 303);
         }
+        // Prélèvement refusé : l'écran Abonnement porte « Payer » (registre D-0270).
+        if (Abonnement::etat($abonnement, \DateTimeImmutable::createFromInterface($this->c->horloge()->now())) === 'refuse') {
+            return new RedirectResponse('/abonnement', 303);
+        }
         if ($this->c->payrexxSimule()) {
             return new RedirectResponse('/payrexx/simule/' . $abonnement['numero'], 303);
         }
@@ -418,7 +457,7 @@ final class AbonnementControleur
         if ($droit['motif'] !== 'refuse') {
             return new RedirectResponse('/abonnement', 303);
         }
-        return $this->page('abonnement_refus.html.twig', []);
+        return $this->page('abonnement_refus.html.twig', ['montant' => Abonnement::prix((int) ($droit['abonnement']['montant_centimes'] ?? 0))]);
     }
 
     /** La fenêtre « Sur mesure » (SPEC A7, D-0047) : entreprise et courriel préremplis par le compte. */
@@ -581,9 +620,9 @@ final class AbonnementControleur
      */
     private function enCours(int $id): ?array
     {
-        $abonnement = $this->c->abonnements(new Portee($id))->courant();
-        return $abonnement !== null && Abonnement::court(Abonnement::etat($abonnement, \DateTimeImmutable::createFromInterface($this->c->horloge()->now())))
-            ? $abonnement : null;
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
+        $abonnement = $this->c->abonnements(new Portee($id))->enVigueur($maintenant);
+        return $abonnement !== null && Abonnement::court(Abonnement::etat($abonnement, $maintenant)) ? $abonnement : null;
     }
 
     private function fenetre(string $rythme, ?string $erreur, int $code): Response

@@ -23,8 +23,8 @@
   {% if ferme_onglets in ['gratuit', 'termine'] %}
   <a class="micro-central verrou" href="/abonnement/nouveau" data-en-feuille aria-label="{{ texte('ab.micro') }}">{{ cadenas }}<em class="bulle mobile-seul">{{ texte('ab.micro') }}</em><b class="pc-seul">{{ texte('ab.micro') }}</b></a>
   {% elseif ferme_onglets == 'refuse' %}
-  {# Payrexx, prélèvement refusé (maquette validée) : le micro mène au moyen de paiement. #}
-  <a class="micro-central verrou" href="/abonnement/carte" aria-label="{{ texte('ab.micro.payer') }}">{{ cadenas }}<em class="bulle mobile-seul">{{ texte('ab.micro.payer') }}</em><b class="pc-seul">{{ texte('ab.micro.payer') }}</b></a>
+  {# Payrexx, prélèvement refusé (maquette validée ; registre D-0270) : le micro ouvre la fenêtre de refus et son bouton « Payer ». #}
+  <a class="micro-central verrou" href="/abonnement/refus" data-en-feuille aria-label="{{ texte('ab.micro.payer') }}">{{ cadenas }}<em class="bulle mobile-seul">{{ texte('ab.micro.payer') }}</em><b class="pc-seul">{{ texte('ab.micro.payer') }}</b></a>
   {% elseif ferme_onglets in ['attente', 'ferme'] %}
   <a class="micro-central verrou" href="/abonnement" aria-label="Dicter une offre">{{ cadenas }}<b class="pc-seul">Dicter une offre</b></a>
   {% elseif ferme_onglets == 'retard' %}
