@@ -96,15 +96,15 @@ final class AbonnementTest extends TestCase
         $n = $this->connecte();
         $page = self::lisible((string) $n->get('/abonnement/nouveau')->getContent());
         // Les cartes de la maquette (lot 5) : le prix, puis sa ligne d'explication.
-        foreach (['Dicta Solo', '20 offres par mois, 1 utilisateur.', '<span>CHF 44 par mois</span><small>Sans engagement</small>',
-                     '<span>CHF 39 par mois</span><small>CHF 468 facturés annuellement</small>',
-                     "S'abonner · CHF 44", "Vous recevez une QR-facture, à payer dans les 5 jours. Le paiement par carte et par TWINT arrive très prochainement.",
+        foreach (['Dicta Solo', '20 offres par mois, 1 utilisateur.', '<span>CHF 39 par mois</span><small>Sans engagement</small>',
+                     '<span>CHF 35 par mois</span><small>CHF 420 facturés annuellement</small>',
+                     "S'abonner · CHF 39", "Vous recevez une QR-facture, à payer dans les 5 jours. Le paiement par carte et par TWINT arrive très prochainement.",
                      '30 jours satisfait ou remboursé. Au mois, sans engagement.', 'Équipe ou sur mesure', 'action="/abonnement"', 'name="rythme" value="mois"'] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
         }
         self::assertStringContainsString('href="/formules"', $page);
         $an = self::lisible((string) $n->get('/abonnement/nouveau?rythme=an')->getContent());
-        self::assertStringContainsString("S'abonner · CHF 468", $an);
+        self::assertStringContainsString("S'abonner · CHF 420", $an);
         self::assertStringContainsString('name="rythme" value="an"', $an);
         self::assertStringContainsString('name="rythme" value="mois"', self::lisible((string) $n->get('/abonnement/nouveau?rythme=semaine')->getContent()), 'Rythme inconnu : au mois.');
     }
@@ -115,7 +115,7 @@ final class AbonnementTest extends TestCase
         self::assertFalse($n->c->droitDeDicter()->pour($this->jeu->a)['ouvert']);
         self::assertSame('/abonnement', $this->demander($n, 'an'));
         $a = $this->abonnementDe($this->jeu->a);
-        self::assertSame(['solo', 'an', 46800, 'DICTA-2026-0001', '2026-12-06', '2027-12-06', '2026-12-11', 'attente', '2026-12-06 10:00:00'],
+        self::assertSame(['solo', 'an', 42000, 'DICTA-2026-0001', '2026-12-06', '2027-12-06', '2026-12-11', 'attente', '2026-12-06 10:00:00'],
             [$a['formule'], $a['rythme'], $a['montant_centimes'], $a['numero'], $a['debut'], $a['fin'], $a['echeance'], $a['statut'], $a['demande_le']]);
         self::assertMatchesRegularExpression('/^RF\d{2}DICTA20260001$/', (string) $a['reference']);
         // La dictée, fermée au plafond, rouvre aussitôt (critère de succès 1).
@@ -129,13 +129,13 @@ final class AbonnementTest extends TestCase
         self::assertSame(['a@exemple.ch', 'contact@exemple.ch'], $destinataires);
         $facture = $courriels['a@exemple.ch'];
         foreach (["Votre facture Dicta Solo\n", 'Votre abonnement Dicta Solo est ouvert.',
-                     "Vous pouvez dicter dès maintenant : 20 offres par mois. La QR-facture de CHF 468 est jointe, à payer d'ici le 11 décembre.",
+                     "Vous pouvez dicter dès maintenant : 20 offres par mois. La QR-facture de CHF 420 est jointe, à payer d'ici le 11 décembre.",
                      'Si Dicta ne vous convient pas dans les 30 jours, je vous rembourse.', 'https://dicta.exemple.ch/abonnement',
                      'Reply-To: contact@exemple.ch', 'Content-Type: application/pdf; name="Facture-DICTA-2026-0001.pdf"'] as $attendu) {
             self::assertStringContainsString($attendu, $facture, $attendu);
         }
         $avis = $courriels['contact@exemple.ch'];
-        self::assertStringContainsString("Entreprise A (a@exemple.ch) a demandé Dicta Solo, à l'année. Facture DICTA-2026-0001, CHF 468, à payer d'ici le 11 décembre.", $avis);
+        self::assertStringContainsString("Entreprise A (a@exemple.ch) a demandé Dicta Solo, à l'année. Facture DICTA-2026-0001, CHF 420, à payer d'ici le 11 décembre.", $avis);
         self::assertStringContainsString('https://dicta.exemple.ch/admin/artisans/' . $this->jeu->a, $avis);
     }
 
@@ -150,7 +150,7 @@ final class AbonnementTest extends TestCase
                      'Télécharger la facture (PDF)', "href=\"/abonnement/$id/facture.pdf\"", 'La facture est aussi partie à votre adresse, a@exemple.ch.',
                      'Dicter une offre', 'Annuler cet abonnement', 'Annuler votre abonnement ?',
                      'La facture est annulée et la dictée se referme. Vos offres restent dans votre compte.', "action=\"/abonnement/$id/annuler\"",
-                     "Annuler l'abonnement", 'Le garder', 'Section paiement', 'CH93 0076 2011 6238 5295 7', 'Créancier Exemple', '44.00'] as $attendu) {
+                     "Annuler l'abonnement", 'Le garder', 'Section paiement', 'CH93 0076 2011 6238 5295 7', 'Créancier Exemple', '39.00'] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
         }
     }
@@ -233,7 +233,7 @@ final class AbonnementTest extends TestCase
         self::assertSame(429, $n->post('/import', [])->getStatusCode());
         $n->c->apresReponse()->executer();
         $courriel = $this->courriels()['a@exemple.ch'];
-        self::assertStringContainsString("Vous pourrez dicter une fois votre paiement reçu. La QR-facture de CHF 44 est jointe, à payer d'ici le 12 décembre.", $courriel);
+        self::assertStringContainsString("Vous pourrez dicter une fois votre paiement reçu. La QR-facture de CHF 39 est jointe, à payer d'ici le 12 décembre.", $courriel);
         self::assertStringNotContainsString('dès maintenant', $courriel);
         self::assertStringStartsWith("Votre facture Dicta Solo\n", $courriel);
         self::assertStringNotContainsString('est ouvert', $courriel, 'Un abonnement qui attend son paiement ne se dit pas ouvert.');
@@ -323,22 +323,22 @@ final class AbonnementTest extends TestCase
             $source = (string) file_get_contents("$racine/$fichier");
             // Sans les commentaires (Twig, PHP) : ils citent la SPEC.
             $code = (string) preg_replace(['/\{#.*?#\}/s', '#/\*.*?\*/#s', '#^\s*//.*$#m'], '', $source);
-            self::assertDoesNotMatchRegularExpression('/(CHF(&nbsp;|\s)*\d|\b(44|55|39|468|88|110|79|948)\b|\b20 offres)/u', $code, $fichier);
+            self::assertDoesNotMatchRegularExpression('/(CHF(&nbsp;|\s)*\d|\b(39|49|35|420|79|99|71|852)\b|\b20 offres)/u', $code, $fichier);
         }
         // Les écrans rendent toujours les montants de la formule.
         $n = $this->connecte();
         $an = self::lisible((string) $n->get('/abonnement/nouveau?rythme=an')->getContent());
-        foreach (['20 offres par mois, 1 utilisateur.', '<span>CHF 44 par mois</span><small>Sans engagement</small>',
-                     '<span>CHF 39 par mois</span><small>CHF 468 facturés annuellement</small>', "S'abonner · CHF 468"] as $attendu) {
+        foreach (['20 offres par mois, 1 utilisateur.', '<span>CHF 39 par mois</span><small>Sans engagement</small>',
+                     '<span>CHF 35 par mois</span><small>CHF 420 facturés annuellement</small>', "S'abonner · CHF 420"] as $attendu) {
             self::assertStringContainsString($attendu, $an, $attendu);
         }
         $formules = self::lisible((string) $n->get('/formules?rythme=an')->getContent());
-        foreach (['<b>39</b> <span>francs par mois</span>', '468 francs facturés annuellement.', 'Économisez 60 francs par an', '<b>79</b> <span>francs par mois</span>',
-                     '948 francs facturés annuellement.', 'Économisez 108 francs par an', 'Prix de lancement*'] as $attendu) {
+        foreach (['<b>35</b> <span>francs par mois</span>', '420 francs facturés annuellement.', 'Économisez 48 francs par an', '<b>71</b> <span>francs par mois</span>',
+                     '852 francs facturés annuellement.', 'Économisez 96 francs par an', 'Prix de lancement*'] as $attendu) {
             self::assertStringContainsString($attendu, $formules, $attendu);
         }
         $mois = self::lisible((string) $n->get('/formules')->getContent());
-        foreach (['<b>44</b> <span>francs par mois</span>', '<b>88</b> <span>francs par mois</span>', 'Au mois, sans engagement.'] as $attendu) {
+        foreach (['<b>39</b> <span>francs par mois</span>', '<b>79</b> <span>francs par mois</span>', 'Au mois, sans engagement.'] as $attendu) {
             self::assertStringContainsString($attendu, $mois, $attendu);
         }
     }

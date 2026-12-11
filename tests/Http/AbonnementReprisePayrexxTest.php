@@ -97,7 +97,7 @@ final class AbonnementReprisePayrexxTest extends TestCase
     /** @return array<mixed> le webhook d'un paiement confirmé sur cet abonnement de Dicta */
     private static function confirme(int $transaction, string $numero, int $abonnementPayrexx): array
     {
-        return ['transaction' => ['id' => $transaction, 'status' => 'confirmed', 'amount' => 4400,
+        return ['transaction' => ['id' => $transaction, 'status' => 'confirmed', 'amount' => 3900,
             'invoice' => ['referenceId' => 'test-' . $numero, 'currency' => 'CHF'], 'subscription' => ['id' => $abonnementPayrexx]]];
     }
 
@@ -114,7 +114,7 @@ final class AbonnementReprisePayrexxTest extends TestCase
         $traitement = $n->c->traitementPayrexx();
         self::assertSame('ouvert', $traitement->traiter(self::confirme(1001, (string) $a['numero'], 77), self::a('2026-12-07 09:02:00')));
         if ($refus) {
-            self::assertSame('refuse', $traitement->traiter(['transaction' => ['id' => 1002, 'status' => 'declined', 'amount' => 4400, 'subscription' => ['id' => 77]]],
+            self::assertSame('refuse', $traitement->traiter(['transaction' => ['id' => 1002, 'status' => 'declined', 'amount' => 3900, 'subscription' => ['id' => 77]]],
                 self::a('2027-01-07 03:10:00')));
             $this->horloge->modify('2027-01-08 10:00:00');
         }
@@ -130,7 +130,7 @@ final class AbonnementReprisePayrexxTest extends TestCase
 
         $page = self::lisible((string) $n->get('/abonnement')->getContent());
         self::assertStringContainsString('action="/abonnement/payer"', $page);
-        self::assertStringContainsString('Payer · CHF 44', $page);
+        self::assertStringContainsString('Payer · CHF 39', $page);
         self::assertStringContainsString('Carte ou TWINT, celui de votre choix.', $page);
         self::assertStringNotContainsString('Changer de carte', $page);
 
@@ -138,11 +138,13 @@ final class AbonnementReprisePayrexxTest extends TestCase
         self::assertSame(['303', 'https://dicta-test.payrexx.com/?payment=p2'], [(string) $r->getStatusCode(), $r->headers->get('Location')]);
         $nouveau = $this->dernier();
         self::assertNotSame($ancien, (int) $nouveau['id']);
-        self::assertSame(['payrexx', 'attente', 'mois', 4400], [$nouveau['moyen'], $nouveau['statut'], $nouveau['rythme'], (int) $nouveau['montant_centimes']]);
+        self::assertSame(['payrexx', 'attente', 'mois', 3900], [$nouveau['moyen'], $nouveau['statut'], $nouveau['rythme'], (int) $nouveau['montant_centimes']]);
         self::assertSame(['POST Gateway/'], $this->verbes());
-        self::assertSame(['4400', 'test-' . $nouveau['numero'], 'P1M'],
+        self::assertSame(['3900', 'test-' . $nouveau['numero'], 'P1M'],
             [$this->appels[0]['champs']['amount'], $this->appels[0]['champs']['referenceId'], $this->appels[0]['champs']['subscriptionInterval']]);
         self::assertSame('paye', $this->ligne($ancien)['statut'], "l'abonnement refusé ne bouge pas avant le paiement");
+        $attente = $n->c->droitDeDicter()->pour($this->jeu->a);
+        self::assertSame([false, 'attente'], [$attente['ouvert'], $attente['motif']], 'tentative en cours sur un refus : toujours bloqué');
         self::assertNotNull($this->ligne($ancien)['refuse_le']);
 
         // Le paiement confirmé ouvre le nouvel abonnement et résilie l'ancien chez Payrexx, qui le retenterait sinon.
@@ -174,7 +176,7 @@ final class AbonnementReprisePayrexxTest extends TestCase
         self::assertSame('annule', $this->ligne($tentative)['statut']);
         $n->c->droitDeDicter()->oublier();
         $droit = $n->c->droitDeDicter()->pour($this->jeu->a);
-        self::assertSame(['refuse', $ancien], [$droit['abonnement']['etat'] ?? null, (int) ($droit['abonnement']['id'] ?? 0)]);
+        self::assertSame([false, 'refuse', $ancien], [$droit['ouvert'], $droit['motif'], (int) ($droit['abonnement']['id'] ?? 0)], 'refusé : bloqué, offres gratuites comprises');
         self::assertStringContainsString('action="/abonnement/payer"', (string) $n->get('/abonnement')->getContent());
     }
 
@@ -189,7 +191,7 @@ final class AbonnementReprisePayrexxTest extends TestCase
         BaseDeTest::pdo()->exec("UPDATE abonnement SET demande_le = '2027-01-08 09:20:00' WHERE id = " . (int) $tentative['id']);
         $n->c->droitDeDicter()->oublier();
         $droit = $n->c->droitDeDicter()->pour($this->jeu->a);
-        self::assertSame(['refuse', $ancien], [$droit['abonnement']['etat'] ?? null, (int) ($droit['abonnement']['id'] ?? 0)]);
+        self::assertSame([false, 'refuse', $ancien], [$droit['ouvert'], $droit['motif'], (int) ($droit['abonnement']['id'] ?? 0)], 'refusé : bloqué, offres gratuites comprises');
         $page = self::lisible((string) $n->get('/abonnement')->getContent());
         self::assertStringContainsString('Paiement du 7 janvier refusé', $page);
         self::assertStringContainsString('action="/abonnement/payer"', $page);

@@ -362,7 +362,6 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('abonnement_retour', '/abonnement/retour', ['GET'], static fn (Request $r): Response => $abonnement()->retour($r), Route::ARTISAN);
     // Payrexx (lot 7) : arrêter le renouvellement, changer de carte, la demande « Sur mesure ».
     $routes[] = new Route('abonnement_arreter', '/abonnement/arreter', ['POST'], static fn (Request $r): Response => $abonnement()->arreter($r), Route::ARTISAN);
-    $routes[] = new Route('abonnement_carte', '/abonnement/carte', ['GET'], static fn (Request $r): Response => $abonnement()->carte($r), Route::ARTISAN);
     // « Payer » après un prélèvement refusé (registre D-0270) : une nouvelle page de paiement, l'ancien abonnement résilié au paiement confirmé.
     $routes[] = new Route('abonnement_payer', '/abonnement/payer', ['POST'], static fn (Request $r): Response => $abonnement()->payer($r), Route::ARTISAN);
     $routes[] = new Route('abonnement_refus', '/abonnement/refus', ['GET'], static fn (Request $r): Response => $abonnement()->refus($r), Route::ARTISAN);

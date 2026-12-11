@@ -133,7 +133,7 @@ final class AdminAbonnementsTest extends TestCase
         $abonnement = $this->abonner($this->jeu->a);
         $n = $this->navigateur('administrateur');
         $page = self::lisible((string) $n->get('/admin/artisans?type=paiements')->getContent());
-        foreach (['Entreprise A', 'DICTA-2026-0001', 'CHF 44', "à payer d'ici le 11 décembre", "href=\"/admin/artisans/{$this->jeu->a}\""] as $attendu) {
+        foreach (['Entreprise A', 'DICTA-2026-0001', 'CHF 39', "à payer d'ici le 11 décembre", "href=\"/admin/artisans/{$this->jeu->a}\""] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
         }
         $fiche = self::lisible((string) $n->get("/admin/artisans/{$this->jeu->a}")->getContent());
@@ -160,7 +160,7 @@ final class AdminAbonnementsTest extends TestCase
         $courriel = str_replace("\u{00A0}", ' ', (string) file_get_contents($courriels[0]));
         self::assertStringContainsString('To: a@exemple.ch', $courriel);
         self::assertStringContainsString('Subject: =?UTF-8?B?' . base64_encode('Paiement reçu, merci') . '?=', $courriel);
-        self::assertStringContainsString("Votre paiement de CHF 44 est arrivé. Votre abonnement Dicta Solo court jusqu'au 6 janvier 2027.", $courriel);
+        self::assertStringContainsString("Votre paiement de CHF 39 est arrivé. Votre abonnement Dicta Solo court jusqu'au 6 janvier 2027.", $courriel);
         // Une seconde fois : déjà payé, rien ne change, aucun courriel.
         $n->get("/admin/artisans/{$this->jeu->a}");
         self::assertSame(409, $n->post("/admin/abonnements/{$abonnement['id']}/paye", [])->getStatusCode());

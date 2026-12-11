@@ -583,9 +583,9 @@ final class CompteGratuitTest extends TestCase
         foreach ([
             '<h1>Les formules</h1>', '<h2 class="formules-titre">Choisissez votre formule</h2>', 'Moins de temps sur vos offres. Plus de temps pour votre métier.',
             'Prix de lancement*', '<b>Au mois</b><small>Sans engagement</small>', "<b>À l'année</b><small>Facturation annuelle</small>",
-            '>Solo</h3>', 'Une personne pour gérer vos offres.', '<b>44</b> <span>francs par mois</span>', 'Au mois, sans engagement.', '20 offres par mois', '1 utilisateur',
+            '>Solo</h3>', 'Une personne pour gérer vos offres.', '<b>39</b> <span>francs par mois</span>', 'Au mois, sans engagement.', '20 offres par mois', '1 utilisateur',
             "Moins cher qu'une heure de votre temps.",
-            '>Équipe</h3>', 'Gérez vos offres à plusieurs.', '<b>88</b> <span>francs par mois</span>', '100 offres par mois', '3 utilisateurs',
+            '>Équipe</h3>', 'Gérez vos offres à plusieurs.', '<b>79</b> <span>francs par mois</span>', '100 offres par mois', '3 utilisateurs',
             'Réserver un appel', "Bientôt disponible.", 'Inclus dans toutes les formules',
             'Besoin de plus ?', 'Plus de 100 offres par mois ou davantage de collaborateurs ?', 'Parlons-en',
             '* Prix de lancement réservé aux 50 premiers clients, conservé tant que votre abonnement reste actif.', "Prix en CHF. TVA en sus dès l'assujettissement.",
@@ -657,7 +657,7 @@ final class CompteGratuitTest extends TestCase
         foreach ([
             "C'était votre dernière offre gratuite",
             'Vos 5 offres restent dans votre compte : vous pouvez les corriger et les envoyer. Pour dicter la suivante, choisissez votre formule.',
-            'Solo, CHF 44 par mois.', 'Prix de lancement, réservé aux 50 premiers clients.',
+            'Solo, CHF 39 par mois.', 'Prix de lancement, réservé aux 50 premiers clients.',
             "S'abonner à Solo", '30 jours satisfait ou remboursé.', 'href="/formules"', 'Voir les formules', "href=\"/offres/$offre\"", 'Plus tard',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);

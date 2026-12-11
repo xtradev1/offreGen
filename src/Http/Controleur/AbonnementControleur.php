@@ -414,42 +414,6 @@ final class AbonnementControleur
         return new RedirectResponse('/abonnement', 303);
     }
 
-    /**
-     * « Changer de carte » et « Payer » (D-0029) : l'espace de l'abonnement chez Payrexx. Le lien vient de l'API ; son nom
-     * n'est pas documenté (PLAN, décision fragile 3, essai C7) : sans lien, l'artisan est renvoyé au courriel de Payrexx.
-     */
-    public function carte(Request $requete): Response
-    {
-        $abonnement = $this->enCours($requete->attributes->getInt('_artisan'));
-        if ($abonnement === null || $abonnement['moyen'] !== 'payrexx') {
-            return new RedirectResponse('/abonnement', 303);
-        }
-        // Prélèvement refusé : l'écran Abonnement porte « Payer » (registre D-0270).
-        if (Abonnement::etat($abonnement, \DateTimeImmutable::createFromInterface($this->c->horloge()->now())) === 'refuse') {
-            return new RedirectResponse('/abonnement', 303);
-        }
-        if ($this->c->payrexxSimule()) {
-            return new RedirectResponse('/payrexx/simule/' . $abonnement['numero'], 303);
-        }
-        $payrexx = $this->c->payrexx();
-        if ($payrexx !== null && $abonnement['payrexx_abonnement_id'] !== null) {
-            try {
-                $donnees = $payrexx->abonnement($abonnement['payrexx_abonnement_id']);
-                $ligne = is_array($donnees[0] ?? null) ? $donnees[0] : $donnees;
-                foreach (['link', 'customerPortalLink', 'manageLink'] as $cle) {
-                    if (is_string($ligne[$cle] ?? null) && self::chezPayrexx($ligne[$cle])) {
-                        return new RedirectResponse($ligne[$cle], 303);
-                    }
-                }
-            } catch (PayrexxRefus $e) {
-                $this->c->journal()->error('Payrexx : lecture de l\'abonnement refusée (' . $e->getCode() . ') : ' . $e->getMessage());
-                $this->c->alertesPayrexx()->signaler('api', 'lecture de ' . $abonnement['numero'] . ' : ' . $e->getMessage(), \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
-            }
-        }
-        Flash::dire($requete, 'info', "Ouvrez le lien « Gérer l'abonnement » du dernier courriel de Payrexx.");
-        return new RedirectResponse('/abonnement', 303);
-    }
-
     /** La fenêtre du prélèvement refusé (maquette validée P2 B) ; sans refus, l'écran Abonnement. */
     public function refus(Request $requete): Response
     {

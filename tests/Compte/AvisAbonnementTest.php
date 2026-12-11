@@ -70,7 +70,7 @@ final class AvisAbonnementTest extends TestCase
 
     private function payer(int $transaction, string $quand, bool $premier): void
     {
-        $corps = ['transaction' => ['id' => $transaction, 'status' => 'confirmed', 'amount' => 4400, 'subscription' => ['id' => 77]]];
+        $corps = ['transaction' => ['id' => $transaction, 'status' => 'confirmed', 'amount' => 3900, 'subscription' => ['id' => 77]]];
         if ($premier) {
             $corps['transaction']['invoice'] = ['referenceId' => 'test-' . $this->abonnement['numero'], 'currency' => 'CHF'];
         }
@@ -115,14 +115,14 @@ final class AvisAbonnementTest extends TestCase
     public function testLePrelevementRefuseDitLeMontantEtLeJour(): void
     {
         $this->payer(1001, '2026-12-07 09:02:00', true);
-        $this->traitement->traiter(['transaction' => ['id' => 1003, 'status' => 'declined', 'amount' => 4400, 'subscription' => ['id' => 77]]], self::a('2027-01-07 03:10:00'));
+        $this->traitement->traiter(['transaction' => ['id' => 1003, 'status' => 'declined', 'amount' => 3900, 'subscription' => ['id' => 77]]], self::a('2027-01-07 03:10:00'));
         $this->avis->envoyer('refuse', $this->id(), 1003);
 
         self::assertCount(1, $this->messagerie->recus);
         $c = $this->messagerie->recus[0];
         self::assertSame("Votre paiement Dicta n'a pas abouti", $c['sujet']);
         self::assertStringContainsString('Paiement refusé', $c['texte']);
-        self::assertStringContainsString('Le prélèvement de CHF' . self::NB . '44 du 7 janvier 2027 a été refusé.', $c['texte']);
+        self::assertStringContainsString('Le prélèvement de CHF' . self::NB . '39 du 7 janvier 2027 a été refusé.', $c['texte']);
         self::assertStringContainsString('La dictée est fermée. Vos offres restent accessibles.', $c['texte']);
         self::assertStringContainsString('https://dicta.exemple/abonnement', $c['texte']);
         self::assertStringContainsString('Une question' . self::NB . '? Répondez simplement à ce courriel.', $c['texte']);
