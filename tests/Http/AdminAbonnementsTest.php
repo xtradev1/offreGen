@@ -228,7 +228,7 @@ final class AdminAbonnementsTest extends TestCase
         $n = new Navigateur(Monde::conteneur($this->horloge, $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0', 'DUREE_MIN_SECONDES' => '0',
             'COURRIELS_REPONSE_A' => 'contact@exemple.ch', 'APP_URL' => 'https://dicta.exemple.ch']));
         $n->connecter('a@exemple.ch');
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
         $n->c->apresReponse()->executer();
         $courriels = $this->dossiers->courriels();
@@ -241,7 +241,7 @@ final class AdminAbonnementsTest extends TestCase
         self::assertSame('2026-12-06 10:00:00', BaseDeTest::ligne("SELECT avis_plafond_le FROM artisan WHERE id = {$this->jeu->a}")['avis_plafond_le']);
         // Une offre rendue (échec) puis redictée ne renvoie pas l'avis.
         BaseDeTest::pdo()->exec("UPDATE enregistrement SET statut = 'echec' WHERE artisan_id = {$this->jeu->a} ORDER BY id DESC LIMIT 1");
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
         $n->c->apresReponse()->executer();
         self::assertCount(1, $this->dossiers->courriels());
@@ -284,7 +284,7 @@ final class AdminAbonnementsTest extends TestCase
     {
         $n = new Navigateur(Monde::conteneur($this->horloge, $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0', 'DUREE_MIN_SECONDES' => '0']));
         $n->connecter('b@exemple.ch');
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
         self::assertSame(0, $n->c->apresReponse()->nombre());
         self::assertNull(BaseDeTest::ligne("SELECT avis_plafond_le FROM artisan WHERE id = {$this->jeu->b}")['avis_plafond_le']);

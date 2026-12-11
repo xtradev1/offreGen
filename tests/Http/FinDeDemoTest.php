@@ -50,7 +50,8 @@ final class FinDeDemoTest extends TestCase
     {
         $this->demoFinissantLe('2026-11-07 09:59:00');
         $n = $this->connecte();
-        $n->get('/import');
+        // Une démo terminée n'a plus que cet écran : le jeton s'y prend.
+        $n->get('/fin-de-demo');
         $avant = (int) BaseDeTest::ligne("SELECT COUNT(*) AS n FROM enregistrement WHERE artisan_id = {$this->jeu->a}")['n'];
         $r = $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')]);
         self::assertSame(410, $r->getStatusCode());
@@ -79,7 +80,7 @@ final class FinDeDemoTest extends TestCase
     {
         $this->demoFinissantLe('2026-11-07 10:01:00');
         $n = $this->connecte();
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
     }
 
@@ -87,7 +88,7 @@ final class FinDeDemoTest extends TestCase
     {
         BaseDeTest::pdo()->exec("UPDATE artisan SET demo = 0, demo_fin = NULL, offres_max = 10 WHERE id = {$this->jeu->a}");
         $n = $this->connecte();
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
     }
 
@@ -148,7 +149,7 @@ final class FinDeDemoTest extends TestCase
     {
         $this->demoFinissantLe('2026-11-14 10:00:00');
         $n = $this->connecte();
-        $n->get('/import');
+        $n->get('/');
         $r = $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')]);
         $page = (string) $n->get((string) $r->headers->get('Location'))->getContent();
         self::assertStringNotContainsString('courriel vous préviendra', $page);

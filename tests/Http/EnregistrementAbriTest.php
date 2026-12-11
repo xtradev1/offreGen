@@ -42,7 +42,7 @@ final class EnregistrementAbriTest extends TestCase
     {
         $n = new Navigateur(Monde::conteneur());
         $n->connecter('a@exemple.ch');
-        foreach (['/', '/clients', '/factures', '/reglages', '/import'] as $page) {
+        foreach (['/', '/clients', '/factures', '/reglages'] as $page) {
             $html = (string) $n->get($page)->getContent();
             self::assertStringContainsString('data-etat="reprise"', $html, $page);
             self::assertStringContainsString('data-reprise-envoyer', $html, $page);

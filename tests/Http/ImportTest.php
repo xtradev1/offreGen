@@ -36,7 +36,7 @@ final class ImportTest extends TestCase
     {
         $n = new Navigateur(Monde::conteneur(env: $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => $immediat, 'DUREE_MIN_SECONDES' => $dureeMin]));
         self::assertSame(303, $n->connecter('a@exemple.ch')->getStatusCode());
-        self::assertSame(200, $n->get('/import')->getStatusCode());
+        self::assertSame(200, $n->get('/')->getStatusCode());
         return $n;
     }
 
@@ -63,7 +63,7 @@ final class ImportTest extends TestCase
         // Règle de Xavier (2026-11-12), avec le minimum par défaut de l'application.
         $n = new Navigateur(Monde::conteneur(env: $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0']));
         $n->connecter('a@exemple.ch');
-        $n->get('/import');
+        $n->get('/');
         $avant = BaseDeTest::compter('enregistrement');
 
         $court = $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')]);
@@ -72,11 +72,11 @@ final class ImportTest extends TestCase
         self::assertSame($avant, BaseDeTest::compter('enregistrement'));
         self::assertSame([], glob($this->dossiers->env()['AUDIO_DOSSIER'] . '/*/*') ?: []);
         // Le WebM du navigateur, sans durée annoncée, est mesuré quand même.
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(422, $n->post('/import', [], ['audio' => $this->dossiers->envoi('court-sans-duree.webm')])->getStatusCode());
         self::assertSame($avant, BaseDeTest::compter('enregistrement'));
 
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('dictee-peintre.ogg')])->getStatusCode());
         self::assertSame($avant + 1, BaseDeTest::compter('enregistrement'));
     }
@@ -86,7 +86,7 @@ final class ImportTest extends TestCase
         // Règle de Xavier (2026-11-17) : une heure au plus. Ici le maximum est ramené à 5 secondes pour un fichier de test.
         $n = new Navigateur(Monde::conteneur(env: $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0', 'DUREE_MAX_SECONDES' => '5']));
         $n->connecter('a@exemple.ch');
-        $n->get('/import');
+        $n->get('/');
         $avant = BaseDeTest::compter('enregistrement');
 
         $long = $n->post('/import', [], ['audio' => $this->dossiers->envoi('dictee-peintre.ogg')]);
@@ -100,10 +100,10 @@ final class ImportTest extends TestCase
     {
         $n = new Navigateur(Monde::conteneur(env: $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0']));
         $n->connecter('a@exemple.ch');
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('dictee-peintre.ogg')])->getStatusCode());
         // La page porte la limite que le navigateur applique à l'enregistrement.
-        self::assertStringContainsString('data-duree-max="1800"', (string) $n->get('/import')->getContent());
+        self::assertStringContainsString('data-duree-max="1800"', (string) $n->get('/')->getContent());
     }
 
     public function testFauxAudioRefuse422SansRienGarder(): void

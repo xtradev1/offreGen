@@ -79,7 +79,7 @@ final class DroitDeDicterTest extends TestCase
      */
     private function envoyer(Navigateur $n): array
     {
-        $n->get('/import');
+        $n->get('/');
         $r = $n->post('/import', []);
         return [$r->getStatusCode(), self::lisible((string) $r->getContent())];
     }

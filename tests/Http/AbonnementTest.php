@@ -229,7 +229,7 @@ final class AbonnementTest extends TestCase
         self::assertStringNotContainsString('data-enregistrer', $facture, 'Pas de « Dicter une offre ».');
         self::assertStringContainsString("Votre QR-facture, à payer d'ici le 12 décembre", $facture);
         self::assertStringContainsString('<span><b>Paiement en attente</b> · dictée fermée</span>', self::lisible((string) $n->get('/')->getContent()));
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(429, $n->post('/import', [])->getStatusCode());
         $n->c->apresReponse()->executer();
         $courriel = $this->courriels()['a@exemple.ch'];

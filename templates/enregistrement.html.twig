@@ -33,7 +33,7 @@
     {% elseif echec %}
       {# Le bouton du courriel d'échec mène ici (Courriel::dicteeEchouee) : la relance est à un geste. #}
       <form id="reessayer" method="post" action="/enregistrements/{{ e.uuid }}/reessayer"><input type="hidden" name="_csrf" value="{{ csrf() }}"></form>
-      <a class="btn" href="/import">Importer à nouveau</a>
+      <a class="btn" href="/" data-importer>Importer à nouveau</a>
       <button class="btn primary" type="submit" form="reessayer">Réessayer maintenant</button>
     {% else %}
       <a class="btn" href="/">Revenir aux offres</a>
