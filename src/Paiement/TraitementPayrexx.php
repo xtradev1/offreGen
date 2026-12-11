@@ -32,11 +32,17 @@ final class TraitementPayrexx
      */
     public const ECART_TOLERE_JOURS = 3;
 
+    /** Ce traitement vient de noter le premier refus de la période, ou l'arrêt du renouvellement : le client est averti. */
+    private bool $premierRefus = false;
+    private bool $vientDArreter = false;
+
     /**
      * @param \Closure(): void $apres ce qui suit un changement de droit (DroitDeDicter::oublier)
      * @param (\Closure(string, string): void)|null $alerter une alerte à Xavier (AlertesPayrexx::signaler), SPEC F
      * @param string|null $intervalleTest le rythme d'essai demandé à Payrexx (PAYREXX_INTERVALLE_TEST, mode test) : les
      *                                    dates s'écartent alors exprès, aucune alerte « date »
+     * @param (\Closure(string, int, int|null): void)|null $avertir un courriel au client (Compte\AvisAbonnement, registre
+     *                                    D-0268) : la sorte (ouvert, renouvele, refuse, arrete), l'abonnement, la transaction
      */
     public function __construct(
         private readonly DepotPayrexx $depot,
@@ -44,6 +50,7 @@ final class TraitementPayrexx
         private readonly \Closure $apres,
         private readonly ?\Closure $alerter = null,
         private readonly ?string $intervalleTest = null,
+        private readonly ?\Closure $avertir = null,
     ) {
     }
 
@@ -55,6 +62,8 @@ final class TraitementPayrexx
      */
     public function traiter(array $donnees, \DateTimeImmutable $recu, bool $webhook = true): string
     {
+        $this->premierRefus = false;
+        $this->vientDArreter = false;
         $resume = WebhookPayrexx::resume($donnees);
         $id = WebhookPayrexx::entier($resume['id']);
         $abonnementPayrexx = WebhookPayrexx::abonnementPayrexx($donnees);
@@ -97,6 +106,18 @@ final class TraitementPayrexx
         });
         if (in_array($resultat, ['ouvert', 'renouvele', 'refuse', 'statut', 'failed'], true)) {
             ($this->apres)();
+        }
+        // Un courriel au client par événement (registre D-0268) : premier paiement, renouvellement, premier refus de la
+        // période, renouvellement arrêté chez Payrexx. Après la transaction : un webhook rejoué n'écrit pas deux fois.
+        $avis = match (true) {
+            $ligne === null => null,
+            $resultat === 'ouvert', $resultat === 'renouvele' => $resultat,
+            ($resultat === 'refuse' || $resultat === 'failed') && $this->premierRefus => 'refuse',
+            $resultat === 'statut' && $this->vientDArreter => 'arrete',
+            default => null,
+        };
+        if ($avis !== null && $ligne !== null && $this->avertir !== null) {
+            ($this->avertir)($avis, $ligne['id'], $resume['objet'] === 'transaction' ? $id : null);
         }
         $sorte = ['failed' => 'failed', 'inconnu' => 'inconnu', 'paye_apres_abandon' => 'abandon', 'montant_faux' => 'montant'][$resultat] ?? null;
         if ($sorte !== null && $this->alerter !== null) {
@@ -147,7 +168,7 @@ final class TraitementPayrexx
     }
 
     /**
-     * @param array{id: int, statut: string, numero: string, fin: string, montant_centimes: int, payrexx_page_id: int|null} $ligne
+     * @param array{id: int, statut: string, numero: string, fin: string, montant_centimes: int, payrexx_page_id: int|null, refuse_le: string|null} $ligne
      * @param array{montant: int|null, devise: string|null, page: int|null} $paiement
      * @param string|null $jusquAu valid_until de Payrexx (WebhookPayrexx::calendrier)
      * @return 'ouvert'|'renouvele'|'refuse'|'premier_refuse'|'paye_apres_abandon'|'montant_faux'|'statut'|'failed'|'note'
@@ -183,15 +204,18 @@ final class TraitementPayrexx
             if ($avantEcheance) {
                 return 'note';
             }
-            $this->depot->refuser($ligne['id'], $recu);
+            $this->premierRefus = $this->depot->refuser($ligne['id'], $recu);
             return 'refuse';
         }
         if ($objet === 'subscription' && $statut !== '') {
-            $this->depot->noterStatut($ligne['id'], $statut, $recu);
+            $change = $this->depot->noterStatut($ligne['id'], $statut, $recu);
             if ($paye && !$avantEcheance && ($statut === 'overdue' || $statut === 'failed')) {
-                $this->depot->refuser($ligne['id'], $recu);
+                $this->premierRefus = $this->depot->refuser($ligne['id'], $recu);
                 return $statut === 'failed' ? 'failed' : 'refuse';
             }
+            // Résilié chez Payrexx, sur un abonnement payé et sans refus en cours : le client apprend que son renouvellement
+            // est arrêté. Quand Dicta a résilié lui-même, il a déjà noté ce statut : rien ne change ici, rien ne part.
+            $this->vientDArreter = $change && $statut === 'cancelled' && $paye && $ligne['refuse_le'] === null;
             return 'statut';
         }
         return 'note';
