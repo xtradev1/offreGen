@@ -1,0 +1,141 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// L'essai de Payrexx en mode test (docs/plans/2026-11-23_paiement-payrexx/ESSAI.md). Lit PAYREXX_* dans le .env.
+//
+//   bin/payrexx verifier                    la clé et l'instance vont-elles ensemble ?
+//   bin/payrexx page <rythme> [centimes]    une page de paiement ; rythme : mois, an, jour (abonnement), unique
+//   bin/payrexx lire-page <id>              une page de paiement et ses transactions
+//   bin/payrexx abonnements                 les abonnements de l'instance
+//   bin/payrexx abonnement <id>             un abonnement
+//   bin/payrexx montant <id> <centimes>     change le montant du prochain prélèvement
+//   bin/payrexx resilier <id>               résilie un abonnement
+//   bin/payrexx webhooks [nombre]           les derniers webhooks reçus par ce site (10 par défaut)
+//   bin/payrexx resilier-essais [--oui]     les abonnements d'essai encore ouverts (test-, essai-) ; --oui les résilie
+//                                           (avant de passer le compte en Live, SPEC E3)
+//
+// page, montant et resilier exigent PAYREXX_MODE=test : sans cette ligne, rien ne s'écrit chez Payrexx.
+
+use OffreGen\Compte\Abonnement;
+use OffreGen\Http\Conteneur;
+use OffreGen\Http\Controleur\PayrexxControleur;
+use OffreGen\Paiement\Payrexx;
+use OffreGen\Paiement\PayrexxRefus;
+use OffreGen\Paiement\WebhookPayrexx;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$c = Conteneur::depuisEnvironnement(dirname(__DIR__));
+$commande = $argv[1] ?? '';
+$args = array_slice($argv, 2);
+
+$sortir = static function (string $message, int $code = 1): never {
+    fwrite($code === 0 ? STDOUT : STDERR, $message . "\n");
+    exit($code);
+};
+$montrer = static function (mixed $donnees): void {
+    echo json_encode($donnees, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), "\n";
+};
+$entier = static function (?string $texte, string $nom) use ($sortir): int {
+    if ($texte === null || preg_match('/^\d+$/', $texte) !== 1) {
+        $sortir("{$nom} attendu (nombre entier).");
+    }
+    return (int) $texte;
+};
+
+if ($commande === 'webhooks') {
+    $fichier = PayrexxControleur::dossier($c) . '/' . WebhookPayrexx::FICHIER;
+    if (!is_file($fichier)) {
+        $sortir("Aucun webhook reçu ({$fichier} n'existe pas).", 0);
+    }
+    $lignes = file($fichier, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+    foreach (array_slice($lignes, -max(1, (int) ($args[0] ?? 10))) as $ligne) {
+        $l = json_decode($ligne, true);
+        if (!is_array($l)) {
+            continue;
+        }
+        printf("%s  %-10s  %-12s  id %-8s  %-12s  réf. %s\n", $l['recu_le'] ?? '?', $l['signature'] ?? '?', $l['objet'] ?? '-',
+            (string) ($l['id'] ?? '-'), $l['statut'] ?? '-', $l['reference'] ?? '-');
+    }
+    echo count($lignes), " ligne(s) au journal : {$fichier}\n";
+    exit(0);
+}
+
+$instance = $c->parametre('PAYREXX_INSTANCE');
+$cle = $c->parametre('PAYREXX_CLE');
+if ($instance === '' || $cle === '') {
+    $sortir('PAYREXX_INSTANCE et PAYREXX_CLE manquent dans le .env (voir .env.example).');
+}
+$payrexx = new Payrexx($c->http(), $instance, $cle);
+$ecrit = in_array($commande, ['page', 'montant', 'resilier', 'resilier-essais'], true);
+if ($ecrit && $c->parametre('PAYREXX_MODE') !== 'test') {
+    $sortir("« {$commande} » écrit chez Payrexx : ajoutez PAYREXX_MODE=test au .env, après avoir vérifié que l'instance « {$instance} » est en mode test.");
+}
+
+try {
+    switch ($commande) {
+        case 'resilier-essais':
+            $essais = \OffreGen\Paiement\EssaisPayrexx::aResilier($payrexx->abonnements());
+            foreach ($essais as $e) {
+                printf("%-8d %-12s %s\n", $e['id'], $e['statut'], $e['reference']);
+            }
+            if (($args[0] ?? '') !== '--oui') {
+                echo count($essais), " abonnement(s) d'essai ouvert(s). Ajoutez --oui pour les résilier.\n";
+                break;
+            }
+            foreach ($essais as $e) {
+                $payrexx->resilier($e['id']);
+            }
+            echo count($essais), " abonnement(s) d'essai résilié(s).\n";
+            break;
+        case 'verifier':
+            $payrexx->verifierCle();
+            echo "Clé acceptée par l'instance « {$instance} ».\n";
+            break;
+        case 'page':
+            $rythme = $args[0] ?? '';
+            // jour : un abonnement de CHF 1 prélevé chaque jour, pour voir un renouvellement sans attendre un mois.
+            $abonnement = match ($rythme) {
+                'mois' => ['intervalle' => 'P1M', 'periode' => 'P1M', 'preavis' => 'P0D'],
+                'an' => ['intervalle' => 'P1Y', 'periode' => 'P1Y', 'preavis' => 'P0D'],
+                'jour' => ['intervalle' => 'P1D', 'periode' => 'P1D', 'preavis' => 'P0D'],
+                'unique' => null,
+                default => $sortir('Rythme attendu : mois, an, jour ou unique.'),
+            };
+            $centimes = isset($args[1]) ? $entier($args[1], 'Montant en centimes') : (in_array($rythme, ['mois', 'an'], true) ? Abonnement::montant('solo', $rythme) : 100);
+            $reference = 'essai-' . $rythme . '-' . gmdate('Ymd-His');
+            $retour = rtrim($c->parametre('PAYREXX_RETOUR_URL', $c->parametre('APP_URL')), '/') . '/';
+            $donnees = $payrexx->creerPage($centimes, $reference, 'Dicta, essai ' . $rythme, $retour, $abonnement);
+            $page = is_array($donnees[0] ?? null) ? $donnees[0] : $donnees;
+            echo 'Page ', $page['id'] ?? '?', ', référence ', $reference, ', CHF ', number_format($centimes / 100, 2, '.', ''), "\n";
+            echo 'À ouvrir : ', $page['link'] ?? '(pas de lien dans la réponse, voir ci-dessous)', "\n";
+            if (!isset($page['link'])) {
+                $montrer($donnees);
+            }
+            break;
+        case 'lire-page':
+            $montrer($payrexx->page($entier($args[0] ?? null, 'Identifiant de la page')));
+            break;
+        case 'abonnements':
+            $montrer($payrexx->abonnements());
+            break;
+        case 'abonnement':
+            $montrer($payrexx->abonnement($entier($args[0] ?? null, "Identifiant de l'abonnement")));
+            break;
+        case 'montant':
+            $montrer($payrexx->modifierMontant($entier($args[0] ?? null, "Identifiant de l'abonnement"), $entier($args[1] ?? null, 'Montant en centimes')));
+            break;
+        case 'resilier':
+            $montrer($payrexx->resilier($entier($args[0] ?? null, "Identifiant de l'abonnement")));
+            break;
+        default:
+            $sortir('Commandes : verifier, page, lire-page, abonnements, abonnement, montant, resilier, webhooks (voir l\'en-tête de bin/payrexx).');
+    }
+} catch (PayrexxRefus $e) {
+    $sortir($e->getMessage());
+}

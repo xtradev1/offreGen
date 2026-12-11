@@ -10,6 +10,8 @@
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}">{% endblock %}
 
 {% block contenu %}
+  {# Payrexx : en attente du webhook du paiement, « Mes offres » se relit toutes les 5 s, 30 minutes au plus (AccesPayrexx). #}
+  {% if (droit_de_dicter().motif ?? null) == 'attente' %}<meta http-equiv="refresh" content="5">{% endif %}
   {% set m = mots() %}
   {% set jours = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'] %}
   {% set mois = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'] %}
@@ -18,7 +20,7 @@
   {% set icf = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>' %}
   <div class="page">
   <header class="page-head">
-    <div class="t"><h1>Offres</h1><p>{{ jours['now'|date('w')] }} {{ 'now'|date('j') }} {{ mois['now'|date('n') - 1] }}{% if apercu %}<span class="pc-seul"> · <a class="lien" href="/chiffres" id="apercu-chiffres">Mes chiffres</a></span>{% endif %}</p>{# Le plafond d'un essai ou d'une démo (un compte gratuit a son ruban). #}{% set essai_compte = compte_gratuit() or abonnement() ? null : essai() %}{% if essai_compte %}<p class="essai-reste">{{ demo ? essai_compte.reste|replace({"Compte d'essai": 'Démo'}) : essai_compte.reste }}</p>{% endif %}</div>
+    <div class="t"><h1>Offres</h1><p>{{ jours['now'|date('w')] }} {{ 'now'|date('j') }} {{ mois['now'|date('n') - 1] }}{% if apercu %}<span class="pc-seul"> · <a class="lien" href="/chiffres" id="apercu-chiffres">Mes chiffres</a></span>{% endif %}</p>{# Le plafond d'un essai ou d'une démo (un compte gratuit a son ruban). #}{% set essai_compte = compte_gratuit() or abonnement() ? null : essai() %}{% if essai_compte %}<p class="essai-reste">{{ demo ? essai_compte.reste|replace({"Compte d'essai": retour_equipe() ? 'Compte gratuit' : 'Démo'}) : essai_compte.reste }}</p>{% endif %}</div>
     <div class="actions">
       {% if offres|length > 1 or filtre != 'toutes' %}<form class="recherche" method="get" action="/" role="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="oq" name="q" type="search" placeholder="{{ filtre == 'toutes' ? 'Chercher une offre' : 'Chercher dans « ' ~ filtres[filtre] ~ ' »' }}" autocomplete="off" aria-label="{{ filtre == 'toutes' ? 'Chercher une offre' : 'Chercher dans « ' ~ filtres[filtre] ~ ' »' }}" data-filtre="#liste-offres"></form>{% endif %}
       <a class="btn" href="/import" data-importer data-importer-choix><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Importer un fichier</a>

@@ -9,7 +9,7 @@ namespace OffreGen\Donnees;
  * nature : ces lectures traversent les comptes. Elles ne servent que des routes réservées à l'équipe.
  *
  * @phpstan-type Membre array{id: int, courriel: string, entreprise: string, role: string, offres_max: int|null, acces_en_attente: int, artisans: int, invite_le: string|null, dispense: int}
- * @phpstan-type Compte array{id: int, courriel: string, entreprise: string, demo: int, offres_max: int|null, offres_offertes: int, demo_fin: string|null, essai_fin: string|null, cree_par: int|null, apporte_par: int|null, cree_le: string, createur: string|null, apporteur: string|null, metier: string|null, metier_saisi: string|null, courriel_saisi: string|null, dictees: int, derniere: string|null}
+ * @phpstan-type Compte array{id: int, courriel: string, entreprise: string, demo: int, offres_max: int|null, offres_offertes: int, demo_fin: string|null, essai_fin: string|null, cree_par: int|null, apporte_par: int|null, cree_le: string, createur: string|null, apporteur: string|null, metier: string|null, metier_saisi: string|null, courriel_saisi: string|null, dictees: int, derniere: string|null, abonne: int}
  * @phpstan-type Evenement array{quand: string, sorte: string, detail: string|null, precision: string|null, acteur: string|null}
  */
 final class DepotEquipe
@@ -28,7 +28,9 @@ final class DepotEquipe
     private const COMPTES = "SELECT a.id, a.courriel, a.entreprise, a.demo, a.offres_max, a.offres_offertes, a.demo_fin, a.essai_fin, a.cree_par, a.apporte_par, a.cree_le, a.metier, a.metier_saisi, a.courriel_saisi,
                 c.entreprise AS createur, ap.entreprise AS apporteur,
                 (SELECT COUNT(*) FROM enregistrement e WHERE e.artisan_id = a.id) AS dictees,
-                (SELECT MAX(e.recu_le) FROM enregistrement e WHERE e.artisan_id = a.id) AS derniere
+                (SELECT MAX(e.recu_le) FROM enregistrement e WHERE e.artisan_id = a.id) AS derniere,
+                -- L'étiquette « Abonné » de la liste : au jour de la base, à quelques heures près autour de minuit.
+                EXISTS (SELECT 1 FROM abonnement b WHERE b.artisan_id = a.id AND b.statut = 'paye' AND b.fin >= CURDATE()) AS abonne
          FROM artisan a LEFT JOIN artisan c ON c.id = a.cree_par LEFT JOIN artisan ap ON ap.id = a.apporte_par
          WHERE a.administrateur = 0 AND a.role IS NULL AND (:tout = 1 OR a.cree_par = :acteur)";
 
@@ -352,7 +354,8 @@ final class DepotEquipe
     public function demosCreees(int $acteur, \DateTimeImmutable $depuis): int
     {
         return (int) $this->base->valeur(
-            "SELECT COUNT(*) FROM journal_admin WHERE acteur_id = :a AND geste = 'demo_creee' AND quand > :d",
+            // Le compte d'entraînement compte dans les dix (D-0063, 2026-12-07).
+            "SELECT COUNT(*) FROM journal_admin WHERE acteur_id = :a AND geste IN ('demo_creee', 'demo_entrainement') AND quand > :d",
             ['a' => $acteur, 'd' => Dates::versBase($depuis)],
         );
     }
@@ -442,6 +445,30 @@ final class DepotEquipe
      * La fenêtre de la dernière offre gratuite (lot 13 b, R13) se montre une fois : vrai pour le premier affichage
      * seulement, deux onglets ouverts en même temps compris.
      */
+    /**
+     * Les prix que ce membre a vus en dernier, et ceux qu'il voit maintenant (Xavier, 2026-12-07) : rend les anciens
+     * quand ils diffèrent, null sinon (jamais vus : rien à annoncer). Le changement s'écrit à la première page qui le
+     * montre : la fenêtre « Les prix ont évolué » ne revient pas.
+     *
+     * @param array<string, int> $prix
+     * @return array<string, int>|null
+     */
+    public function prixChanges(int $id, array $prix): ?array
+    {
+        $actuels = (string) json_encode($prix);
+        $lignes = $this->base->lire('SELECT prix_vus FROM artisan WHERE id = :id', ['id' => $id]);
+        $vus = $lignes[0]['prix_vus'] ?? null;
+        if ($vus === $actuels) {
+            return null;
+        }
+        $this->base->ecrire('UPDATE artisan SET prix_vus = :p WHERE id = :id', ['p' => $actuels, 'id' => $id]);
+        if (!is_string($vus)) {
+            return null;
+        }
+        $avant = json_decode($vus, true);
+        return is_array($avant) ? array_map('intval', $avant) : null;
+    }
+
     public function noterFinGratuiteVue(int $id, \DateTimeImmutable $quand): bool
     {
         return $this->base->ecrire(

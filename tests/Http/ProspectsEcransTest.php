@@ -97,7 +97,7 @@ final class ProspectsEcransTest extends TestCase
         $fiche = $nina->get("/admin/prospects/$id");
         self::assertSame(200, $fiche->getStatusCode());
         self::assertStringContainsString('no-store', (string) $fiche->headers->get('Cache-Control'));
-        foreach (['Peinture Roux Sàrl', '2800 Delémont', 'Peintre', '079 555 01 42', 'Quatre à cinq offres', 'Créer une démo', 'Je lâche ce prospect', 'aria-pressed="true">À contacter'] as $attendu) {
+        foreach (['Peinture Roux Sàrl', '2800 Delémont', 'Peintre', '079 555 01 42', 'Quatre à cinq offres', 'Nouveau compte gratuit', 'Je lâche ce prospect', 'aria-pressed="true">À contacter'] as $attendu) {
             self::assertStringContainsString($attendu, (string) $fiche->getContent());
         }
         // La recherche retrouve la fiche dans n'importe quel ordre de mots, sans la forme juridique.
@@ -302,7 +302,7 @@ final class ProspectsEcransTest extends TestCase
         self::assertSame("/admin/artisans/$compte/qr", $reponse->headers->get('Location'));
         self::assertSame(200, $nina->get("/admin/artisans/$compte/qr")->getStatusCode());
         $fiche = (string) $nina->get("/admin/prospects/$id")->getContent();
-        self::assertStringContainsString('Démo en cours', $fiche);
+        self::assertStringContainsString('Compte préparé', $fiche);
         self::assertStringContainsString("/admin/artisans/$compte", $fiche);
         self::assertStringNotContainsString("/admin/prospects/$id/demo", $fiche);
         self::assertStringNotContainsString('Je lâche', $fiche);

@@ -1,0 +1,880 @@
+<!DOCTYPE html><html lang="fr-CH" style="--bas: 73px;"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="../css/mise-en-route.css"><link rel="stylesheet" href="../css/document.css"><link rel="stylesheet" href="../css/document-ecran.css"><style>.doc .c-texte, .pdf .c-texte { color: #1D4E89 !important; }
+.doc .c-fond, .pdf .c-fond { background-color: #1D4E89 !important; color: #FFFFFF !important; }
+.doc.c-filet, .doc .c-filet, .pdf .c-filet { border-color: #1D4E89 !important; }
+.doc .c-bord-gauche { border-left-color: #1D4E89 !important; }
+.doc .c-teinte, .pdf .c-teinte { background-color: #E8EDF3 !important; }
+.doc .c-teinte-forte { background-color: #D6DFEA !important; }
+.doc .c-teinte.c-texte { color: #1D4E89 !important; }
+</style>  <title>Modèle et couleur · Dicta</title>
+  <meta name="theme-color" content="#23272D">
+  
+  
+  <link rel="stylesheet" href="../css/app.css">
+    <link rel="stylesheet" href="../css/achat.css">
+    
+<link rel="stylesheet" href="../colle.css"></head>
+<body data-compte="4">
+        <div class="app">
+    <header class="bar"><h1>Bienvenue</h1><a class="vers-site mobile-seul" href="/decouvrir" aria-label="Dicta, le site"><img class="logo" src="../img/dicta-logo-sombre.svg" alt="" width="177" height="64"></a></header>
+      <link rel="stylesheet" href="../css/demo.css">
+      <div class="ruban-demo ruban-gratuit" role="note">
+          <span><b>Plus que 4 offres gratuites</b><span class="jauge-offres" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span>
+      <a class="btn primary" href="/abonnement/nouveau" data-en-feuille="">S'abonner</a>
+      </div>
+<main class="screen gris">          <div class="progression" aria-hidden="true"><i class="fait"></i><i class="fait"></i><i class="fait"></i><i class="fait"></i><i></i></div>
+<p class="muted petit">Étape 4 sur 5</p>
+<h2 class="etape-titre">Modèle et couleur</h2>
+<p class="etape-sous">Touchez une couleur, puis un modèle. Les modèles s'affichent aussitôt dans votre couleur.</p>
+      <form id="reglages" class="etape-marque" method="post" action="/bienvenue/marque">
+    <input type="hidden" name="_csrf" value="072254f994364d4f2784.k2GazaKe7kKAwzaBW6hZVbL9xt48V7h9Dt305XLLaEE._ib1vNSrmTfLqlHGCsI8DeW2trRdA-g5QeS8sSubOynSUcuU-9qvcvi0fw">
+    <input type="hidden" name="retour" value="">
+            <div class="card" id="marque">
+      <fieldset class="groupe choix">
+    <legend>Votre couleur</legend>
+    <div class="teintes">
+              <label class="teinte" title="#1D4E89"><input type="radio" name="couleur_choix" value="#1D4E89" checked="">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#1D4E89"></circle></svg><span class="cache">Couleur #1D4E89</span></label>
+              <label class="teinte" title="#246227"><input type="radio" name="couleur_choix" value="#246227">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#246227"></circle></svg><span class="cache">Couleur #246227</span></label>
+              <label class="teinte" title="#973127"><input type="radio" name="couleur_choix" value="#973127">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#973127"></circle></svg><span class="cache">Couleur #973127</span></label>
+              <label class="teinte" title="#754C25"><input type="radio" name="couleur_choix" value="#754C25">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#754C25"></circle></svg><span class="cache">Couleur #754C25</span></label>
+              <label class="teinte" title="#0C616D"><input type="radio" name="couleur_choix" value="#0C616D">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#0C616D"></circle></svg><span class="cache">Couleur #0C616D</span></label>
+              <label class="teinte" title="#3B3F46"><input type="radio" name="couleur_choix" value="#3B3F46">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#3B3F46"></circle></svg><span class="cache">Couleur #3B3F46</span></label>
+            <label class="puce teinte-autre"><input type="radio" name="couleur_choix" value="autre">Autre</label>
+    </div>
+    <div class="champ si-autre">
+      <label for="couleur">Votre couleur</label>
+      <input id="couleur" name="couleur" type="color" value="#1d4e89" aria-describedby="err-couleur">
+    </div>
+    <span class="err" id="err-couleur" data-erreur="couleur" hidden=""></span>
+        <div class="avis-couleur" data-avis-couleur="" data-teintes="#1D4E89,#246227,#973127,#754C25,#0C616D,#3B3F46" aria-live="polite" hidden="">
+      <p><b data-avis-titre="">Cette couleur se lit mal sur le papier blanc</b> (contraste <span data-avis-contraste=""></span>:1).<span data-avis-pale=""> Vos documents l'emploient foncée juste assez pour rester lisible.</span></p>
+      <p>Prenez une version plus foncée de la même teinte&nbsp;:</p>
+              <button class="choix-couleur" type="submit" name="couleur_prise" value="" data-niveau="bien">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#FFFFFF"></circle></svg>
+          <span><b>Bien visible</b><small><span data-hex=""></span> · contraste <span data-rapport=""></span>:1</small></span></button>
+              <button class="choix-couleur" type="submit" name="couleur_prise" value="" data-niveau="visible">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#FFFFFF"></circle></svg>
+          <span><b>Visible</b><small><span data-hex=""></span> · contraste <span data-rapport=""></span>:1</small></span></button>
+          </div>
+  </fieldset>
+  <fieldset class="groupe">
+    <legend>Votre modèle</legend>
+            <h3 class="famille">Classiques</h3>
+    <div class="modeles">
+                      <div class="modele-case">
+          <label class="modele"><input type="radio" name="modele" value="sobre">
+            <span class="vignette" data-vignette="sobre" style="--echelle: 0.10365853658536585;"><article class="paper vignette-papier" aria-hidden="true" style="--feuille: 1.0327455919395465;"><div class="doc m-sobre" data-feuille="" style="margin-bottom: 37px;">
+    <div class="doc-in">
+    <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
+    <div class="doc-filet c-fond"></div>
+    <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
+    <div class="doc-titre c-texte">Offre n°&nbsp;1</div>
+    <div class="doc-objet">Chambre et couloir à repeindre</div>
+    
+                          <table class="doc-infos"><tbody><tr><td class=""><div class="doc-lab">Date</div>07.12.2026</td><td class=""><div class="doc-lab">Valable jusqu'au</div>06.01.2027</td><td class=""><div class="doc-lab">Votre contact</div>Luc Morel</td></tr></tbody></table>
+
+                
+  
+            <table class="doc-lig">
+    <thead><tr>
+            <th class="c-texte c-filet">Désignation</th><th class="n c-texte c-filet">Quantité</th><th class="n c-texte c-filet">Prix unit.</th><th class="n c-texte c-filet">Montant</th>
+    </tr></thead>
+    <tbody>
+                                                                                      <tr>
+                                    <td class="">Protection des sols et des meubles</td>
+            <td class="n">1&nbsp;forfait</td>
+                        <td class="n">180.00</td>
+            <td class="n">180.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture des murs, deux couches</td>
+            <td class="n">54&nbsp;m²</td>
+                        <td class="n">28.00</td>
+            <td class="n">1’512.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture du plafond</td>
+            <td class="n">18&nbsp;m²</td>
+                        <td class="n">26.00</td>
+            <td class="n">468.00</td>
+          </tr>
+                                            </tbody>
+  </table>
+
+                        <table class="doc-totaux">
+    <tbody><tr class="doc-av"><td>Sous-total</td><td class="n">2’160.00</td></tr>    <tr class="doc-tt"><td class="c-filet">Total</td><td class="n c-filet">CHF&nbsp;2’160.00</td></tr>
+          </tbody></table>
+
+        
+        
+    <div class="doc-fin">
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+      
+      
+            <table class="doc-sign"><tbody><tr>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
+      <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
+    </tr></tbody></table>
+  
+    </div>
+  </div>
+  <table class="doc-pied"><tbody><tr><td>Peinture Morelet Sàrl</td><td class="n"></td></tr></tbody></table></div>
+</article>
+</span><span>Sobre</span></label>
+          <a class="voir" href="/reglages/modeles/sobre?depuis=bienvenue" data-grand="/img/modeles/grand/sobre.jpg?v=8338203005e1" data-cle="sobre" data-nom="Sobre" aria-label="Voir le modèle Sobre en grand">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
+        </div>
+                      <div class="modele-case">
+          <label class="modele"><input type="radio" name="modele" value="lettre">
+            <span class="vignette" data-vignette="lettre" style="--echelle: 0.10365853658536585;"><article class="paper vignette-papier" aria-hidden="true" style="--feuille: 1.0327455919395465;"><div class="doc m-lettre" data-feuille="" style="margin-bottom: 37px;">
+    <div class="doc-in">
+    <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
+    <table class="doc-env"><tbody><tr>
+      <td><div class="doc-exp">Peinture Morelet Sàrl · Rue du Stand 12 · 2800 Delémont</div><div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div></td>
+      <td class="doc-lieu">Delémont, le 7 décembre 2026</td>
+    </tr></tbody></table>
+    <div class="doc-concerne"><span class="c-texte">Offre n°&nbsp;1</span>&nbsp;: Chambre et couloir à repeindre</div>
+    
+        <div class="doc-txt">Madame, Monsieur,</div>
+                            <div class="doc-txt">Nous vous remettons notre offre pour les travaux suivants.</div>
+                <table class="doc-lig">
+    <thead><tr>
+            <th class="">Désignation</th><th class="n ">Quantité</th><th class="n ">Prix unit.</th><th class="n ">Montant</th>
+    </tr></thead>
+    <tbody>
+                                                                                      <tr>
+                                    <td class="">Protection des sols et des meubles</td>
+            <td class="n">1&nbsp;forfait</td>
+                        <td class="n">180.00</td>
+            <td class="n">180.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture des murs, deux couches</td>
+            <td class="n">54&nbsp;m²</td>
+                        <td class="n">28.00</td>
+            <td class="n">1’512.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture du plafond</td>
+            <td class="n">18&nbsp;m²</td>
+                        <td class="n">26.00</td>
+            <td class="n">468.00</td>
+          </tr>
+                                            </tbody>
+  </table>
+
+                        <table class="doc-totaux">
+    <tbody><tr class="doc-av"><td>Sous-total</td><td class="n">2’160.00</td></tr>    <tr class="doc-tt"><td class="">Total</td><td class="n ">CHF&nbsp;2’160.00</td></tr>
+          </tbody></table>
+
+        
+    <div class="doc-fin">
+              <div class="doc-txt doc-apres">Paiement&nbsp;: à 30 jours dès la fin des travaux. Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</div>
+                        <div class="doc-txt">Nous restons à votre disposition pour toute question et vous adressons, Madame, Monsieur, nos salutations les meilleures.</div>
+            <table class="doc-sign"><tbody><tr>
+        <td>Peinture Morelet Sàrl<div class="doc-sig-nom">Luc Morel</div></td>
+        <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
+      </tr></tbody></table>
+    </div>
+  </div>
+  <table class="doc-pied"><tbody><tr><td>Peinture Morelet Sàrl</td><td class="n"></td></tr></tbody></table></div>
+</article>
+</span><span>Lettre</span></label>
+          <a class="voir" href="/reglages/modeles/lettre?depuis=bienvenue" data-grand="/img/modeles/grand/lettre.jpg?v=93a323da448d" data-cle="lettre" data-nom="Lettre" aria-label="Voir le modèle Lettre en grand">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
+        </div>
+                      <div class="modele-case">
+          <label class="modele"><input type="radio" name="modele" value="atelier">
+            <span class="vignette" data-vignette="atelier" style="--echelle: 0.10365853658536585;"><article class="paper vignette-papier" aria-hidden="true" style="--feuille: 1.0327455919395465;"><div class="doc m-atelier" data-feuille="" style="margin-bottom: 37px;">
+    <div class="doc-in">
+    <div class="doc-haut">
+      <div class="doc-centre"><span class="doc-nom">Peinture Morelet Sàrl</span></div>
+      <div class="doc-coord-ligne">Rue du Stand 12 · 2800 Delémont · 032 422 00 00 · luc@peinture-morelet.example</div>
+    </div>
+    <div class="doc-double c-filet"></div>
+    <table class="doc-tetiere"><tbody><tr>
+      <td><div class="doc-titre c-texte">Offre</div><div class="doc-num">n°&nbsp;1</div></td>
+      <td><div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div></td>
+    </tr></tbody></table>
+    <div class="doc-objet">Chambre et couloir à repeindre</div>
+    <div class="doc-meta">Delémont, le 07.12.2026 · valable jusqu'au 06.01.2027</div>
+    
+                
+  
+            <table class="doc-lig">
+    <thead><tr>
+            <th class="c-filet">Désignation</th><th class="n c-filet">Quantité</th><th class="n c-filet">Prix unit.</th><th class="n c-filet">Montant</th>
+    </tr></thead>
+    <tbody>
+                                                                                      <tr>
+                                    <td class="">Protection des sols et des meubles</td>
+            <td class="n">1&nbsp;forfait</td>
+                        <td class="n">180.00</td>
+            <td class="n">180.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture des murs, deux couches</td>
+            <td class="n">54&nbsp;m²</td>
+                        <td class="n">28.00</td>
+            <td class="n">1’512.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture du plafond</td>
+            <td class="n">18&nbsp;m²</td>
+                        <td class="n">26.00</td>
+            <td class="n">468.00</td>
+          </tr>
+                                            </tbody>
+  </table>
+
+                        <table class="doc-totaux">
+    <tbody><tr class="doc-av"><td>Sous-total</td><td class="n">2’160.00</td></tr>    <tr class="doc-tt"><td class="c-filet">Total</td><td class="n c-filet">CHF&nbsp;2’160.00</td></tr>
+          </tbody></table>
+
+        
+        
+    <div class="doc-fin">
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+      
+      
+            <table class="doc-sign"><tbody><tr>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
+      <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
+    </tr></tbody></table>
+  
+    </div>
+  </div>
+  <table class="doc-pied"><tbody><tr><td>Peinture Morelet Sàrl</td><td class="n"></td></tr></tbody></table></div>
+</article>
+</span><span>Atelier</span></label>
+          <a class="voir" href="/reglages/modeles/atelier?depuis=bienvenue" data-grand="/img/modeles/grand/atelier.jpg?v=02f695e48253" data-cle="atelier" data-nom="Atelier" aria-label="Voir le modèle Atelier en grand">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
+        </div>
+          </div>
+        <h3 class="famille">Couleur</h3>
+    <div class="modeles">
+                      <div class="modele-case">
+          <label class="modele"><input type="radio" name="modele" value="bandeau">
+            <span class="vignette" data-vignette="bandeau" style="--echelle: 0.10365853658536585;"><article class="paper vignette-papier" aria-hidden="true" style="--feuille: 1.0327455919395465;"><div class="doc m-bandeau" data-feuille="" style="margin-bottom: 37px;">
+    <div class="doc-bande c-fond">
+    <div class="doc-carte c-filet"><span class="doc-nom">Peinture Morelet Sàrl</span></div>
+    <div class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</div>
+  </div>
+  <div class="doc-in">
+    <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
+    <div class="doc-sur c-texte">Offre <span>n°&nbsp;1</span></div>
+    <div class="doc-objet">Chambre et couloir à repeindre</div>
+    
+                          <table class="doc-infos"><tbody><tr><td class="c-bord-gauche"><div class="doc-lab">Date</div>07.12.2026</td><td class="c-bord-gauche"><div class="doc-lab">Valable jusqu'au</div>06.01.2027</td><td class="c-bord-gauche"><div class="doc-lab">Votre contact</div>Luc Morel</td></tr></tbody></table>
+
+                
+  
+            <table class="doc-lig">
+    <thead><tr>
+            <th class="c-fond">Désignation</th><th class="n c-fond">Quantité</th><th class="n c-fond">Prix unit.</th><th class="n c-fond">Montant</th>
+    </tr></thead>
+    <tbody>
+                                                                                      <tr>
+                                    <td class="">Protection des sols et des meubles</td>
+            <td class="n">1&nbsp;forfait</td>
+                        <td class="n">180.00</td>
+            <td class="n">180.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture des murs, deux couches</td>
+            <td class="n">54&nbsp;m²</td>
+                        <td class="n">28.00</td>
+            <td class="n">1’512.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture du plafond</td>
+            <td class="n">18&nbsp;m²</td>
+                        <td class="n">26.00</td>
+            <td class="n">468.00</td>
+          </tr>
+                                            </tbody>
+  </table>
+
+                        <table class="doc-totaux">
+    <tbody><tr class="doc-av"><td>Sous-total</td><td class="n">2’160.00</td></tr>    <tr class="doc-tt"><td class="c-fond">Total</td><td class="n c-fond">CHF&nbsp;2’160.00</td></tr>
+          </tbody></table>
+
+        
+        
+    <div class="doc-fin">
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+      
+      
+            <table class="doc-sign"><tbody><tr>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
+      <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
+    </tr></tbody></table>
+  
+    </div>
+  </div>
+    <table class="doc-bas c-fond"><tbody><tr><td>Peinture Morelet Sàrl</td><td class="n"></td></tr></tbody></table>
+</div>
+</article>
+</span><span>Bandeau</span></label>
+          <a class="voir" href="/reglages/modeles/bandeau?depuis=bienvenue" data-grand="/img/modeles/grand/bandeau.jpg?v=07a4c4ff9573" data-cle="bandeau" data-nom="Bandeau" aria-label="Voir le modèle Bandeau en grand">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
+        </div>
+                      <div class="modele-case">
+          <label class="modele"><input type="radio" name="modele" value="moderne">
+            <span class="vignette" data-vignette="moderne" style="--echelle: 0.10365853658536585;"><article class="paper vignette-papier" aria-hidden="true" style="--feuille: 1.0327455919395465;"><div class="doc m-moderne" data-feuille="" style="margin-bottom: 37px;">
+    <div class="doc-in">
+    <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
+    <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
+    <div class="doc-titre">Offre</div>
+    <div class="doc-objet c-texte">Chambre et couloir à repeindre</div>
+    
+                          <table class="doc-infos"><tbody><tr><td class="c-teinte"><div class="doc-lab">N°</div>1</td><td class="c-teinte"><div class="doc-lab">Date</div>07.12.2026</td><td class="c-teinte"><div class="doc-lab">Valable jusqu'au</div>06.01.2027</td><td class="c-teinte"><div class="doc-lab">Votre contact</div>Luc Morel</td></tr></tbody></table>
+
+                
+  
+            <table class="doc-lig">
+    <thead><tr>
+            <th class="">Désignation</th><th class="n ">Quantité</th><th class="n ">Prix unit.</th><th class="n ">Montant</th>
+    </tr></thead>
+    <tbody>
+                                                                                      <tr>
+                                    <td class="c-teinte">Protection des sols et des meubles</td>
+            <td class="n c-teinte">1&nbsp;forfait</td>
+                        <td class="n c-teinte">180.00</td>
+            <td class="n c-teinte">180.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture des murs, deux couches</td>
+            <td class="n">54&nbsp;m²</td>
+                        <td class="n">28.00</td>
+            <td class="n">1’512.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="c-teinte">Peinture du plafond</td>
+            <td class="n c-teinte">18&nbsp;m²</td>
+                        <td class="n c-teinte">26.00</td>
+            <td class="n c-teinte">468.00</td>
+          </tr>
+                                            </tbody>
+  </table>
+
+                        <table class="doc-totaux">
+    <tbody><tr class="doc-av"><td>Sous-total</td><td class="n">2’160.00</td></tr>    <tr class="doc-tt"><td class="c-teinte-forte">Total</td><td class="n c-teinte-forte">CHF&nbsp;2’160.00</td></tr>
+          </tbody></table>
+
+        
+        
+    <div class="doc-fin">
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+      
+      
+            <table class="doc-sign"><tbody><tr>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
+      <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
+    </tr></tbody></table>
+  
+    </div>
+  </div>
+  <table class="doc-pied"><tbody><tr><td>Peinture Morelet Sàrl</td><td class="n"></td></tr></tbody></table></div>
+</article>
+</span><span>Moderne</span></label>
+          <a class="voir" href="/reglages/modeles/moderne?depuis=bienvenue" data-grand="/img/modeles/grand/moderne.jpg?v=34186d1b6f32" data-cle="moderne" data-nom="Moderne" aria-label="Voir le modèle Moderne en grand">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
+        </div>
+                      <div class="modele-case">
+          <label class="modele"><input type="radio" name="modele" value="lateral">
+            <span class="vignette" data-vignette="lateral" style="--echelle: 0.10365853658536585;"><article class="paper vignette-papier" aria-hidden="true" style="--feuille: 1.0327455919395465;"><div class="doc m-lateral" data-feuille="" style="margin-bottom: 37px;">
+    <div class="doc-in">
+    <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
+    <div class="doc-titre">Chambre et couloir à repeindre</div>
+    
+                
+  
+            <table class="doc-lig">
+    <thead><tr>
+            <th class="">Désignation</th><th class="n ">Quantité</th><th class="n ">Prix unit.</th><th class="n ">Montant</th>
+    </tr></thead>
+    <tbody>
+                                                                                      <tr>
+                                    <td class="">Protection des sols et des meubles</td>
+            <td class="n">1&nbsp;forfait</td>
+                        <td class="n">180.00</td>
+            <td class="n">180.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture des murs, deux couches</td>
+            <td class="n">54&nbsp;m²</td>
+                        <td class="n">28.00</td>
+            <td class="n">1’512.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture du plafond</td>
+            <td class="n">18&nbsp;m²</td>
+                        <td class="n">26.00</td>
+            <td class="n">468.00</td>
+          </tr>
+                                            </tbody>
+  </table>
+
+                        <table class="doc-totaux">
+    <tbody><tr class="doc-av"><td>Sous-total</td><td class="n">2’160.00</td></tr>    <tr class="doc-tt"><td class="c-filet">Total</td><td class="n c-filet">CHF&nbsp;2’160.00</td></tr>
+          </tbody></table>
+
+        
+        
+    <div class="doc-fin">
+                      <div class="doc-condp"><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></div>
+      
+      
+            <table class="doc-sign"><tbody><tr>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
+      <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
+    </tr></tbody></table>
+  
+    </div>
+  </div>
+    <div class="doc-colonne c-fond">
+    <div class="doc-carte"><span class="doc-nom">Peinture Morelet Sàrl</span></div>
+    <div class="doc-bloc"><div class="doc-lab">Offre</div><div class="doc-gros">1</div></div>
+    <div class="doc-bloc"><div class="doc-lab">Date</div>07.12.2026</div>
+    <div class="doc-bloc"><div class="doc-lab">Valable jusqu'au</div>06.01.2027</div>
+            <div class="doc-bloc"><div class="doc-lab">Votre contact</div>Luc Morel<br>032 422 00 00<br>luc@peinture-morelet.example</div>    <div class="doc-fond"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont</div>
+  </div>
+  <table class="doc-pied"><tbody><tr><td>&nbsp;</td><td class="n"></td></tr></tbody></table>
+</div>
+</article>
+</span><span>Latéral</span></label>
+          <a class="voir" href="/reglages/modeles/lateral?depuis=bienvenue" data-grand="/img/modeles/grand/lateral.jpg?v=d9e60fccb1e8" data-cle="lateral" data-nom="Latéral" aria-label="Voir le modèle Latéral en grand">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
+        </div>
+                      <div class="modele-case">
+          <label class="modele"><input type="radio" name="modele" value="enseigne">
+            <span class="vignette" data-vignette="enseigne" style="--echelle: 0.10365853658536585;"><article class="paper vignette-papier" aria-hidden="true" style="--feuille: 1.0327455919395465;"><div class="doc m-enseigne" data-feuille="" style="margin-bottom: 37px;">
+                      <div class="doc-in">
+    <div class="doc-haut">
+      <div class="doc-enseigne c-texte t46">Peinture Morelet Sàrl</div>
+      <div class="doc-enseigne-s">Delémont</div>      <div class="doc-barre c-fond"></div>
+      <div class="doc-enseigne-c">Rue du Stand 12 · 2800 Delémont · 032 422 00 00 · luc@peinture-morelet.example</div>
+    </div>
+    <table class="doc-duo"><tbody><tr>
+      <td><table class="doc-ref"><tbody><tr><td>Offre n°</td><td><b>1</b></td></tr><tr><td>Date</td><td>07.12.2026</td></tr><tr><td>Valable jusqu'au</td><td>06.01.2027</td></tr><tr><td>Votre contact</td><td>Luc Morel</td></tr></tbody></table></td>
+      <td><div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div></td>
+    </tr></tbody></table>
+    <div class="doc-titre">Chambre et couloir à repeindre</div>
+    
+                
+  
+            <table class="doc-lig">
+    <thead><tr>
+            <th class="">Désignation</th><th class="n ">Quantité</th><th class="n ">Prix unit.</th><th class="n ">Montant</th>
+    </tr></thead>
+    <tbody>
+                                                                                      <tr>
+                                    <td class="">Protection des sols et des meubles</td>
+            <td class="n">1&nbsp;forfait</td>
+                        <td class="n">180.00</td>
+            <td class="n">180.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture des murs, deux couches</td>
+            <td class="n">54&nbsp;m²</td>
+                        <td class="n">28.00</td>
+            <td class="n">1’512.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture du plafond</td>
+            <td class="n">18&nbsp;m²</td>
+                        <td class="n">26.00</td>
+            <td class="n">468.00</td>
+          </tr>
+                                            </tbody>
+  </table>
+
+                        <table class="doc-totaux">
+    <tbody><tr class="doc-av"><td>Sous-total</td><td class="n">2’160.00</td></tr>    <tr class="doc-tt"><td class="c-filet">Total</td><td class="n c-filet">CHF&nbsp;2’160.00</td></tr>
+          </tbody></table>
+
+        
+        
+    <div class="doc-fin">
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+      
+      
+            <table class="doc-sign"><tbody><tr>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
+      <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
+    </tr></tbody></table>
+  
+    </div>
+  </div>
+  <table class="doc-pied"><tbody><tr><td>Peinture Morelet Sàrl</td><td class="n"></td></tr></tbody></table></div>
+</article>
+</span><span>Enseigne</span></label>
+          <a class="voir" href="/reglages/modeles/enseigne?depuis=bienvenue" data-grand="/img/modeles/grand/enseigne.jpg?v=c72980e79ca2" data-cle="enseigne" data-nom="Enseigne" aria-label="Voir le modèle Enseigne en grand">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
+        </div>
+          </div>
+        <h3 class="famille">Détaillés</h3>
+    <div class="modeles">
+                      <div class="modele-case">
+          <label class="modele"><input type="radio" name="modele" value="technique">
+            <span class="vignette" data-vignette="technique" style="--echelle: 0.10365853658536585;"><article class="paper vignette-papier" aria-hidden="true" style="--feuille: 1.0327455919395465;"><div class="doc m-technique" data-feuille="" style="margin-bottom: 37px;">
+                      <div class="doc-in">
+    <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
+    <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
+    <table class="doc-cart">
+      <tbody><tr><td colspan="4" class="doc-gros"><b class="c-texte">OFFRE</b>&nbsp;&nbsp; Chambre et couloir à repeindre</td></tr>
+      <tr><td><div class="doc-lab">N°</div>1</td><td><div class="doc-lab">Date</div>07.12.2026</td><td><div class="doc-lab">Valable jusqu'au</div>06.01.2027</td><td><div class="doc-lab">Contact</div>Luc Morel</td></tr>
+    </tbody></table>
+    
+                
+  
+            <table class="doc-lig">
+    <thead><tr>
+      <th class="doc-pos ">Pos.</th>      <th class="">Désignation</th><th class="n ">Quantité</th><th class="doc-u ">Un.</th><th class="n ">Prix unit.</th><th class="n ">Montant</th>
+    </tr></thead>
+    <tbody>
+                                                                                      <tr>
+            <td class="doc-pos">1.1</td>                        <td class="">Protection des sols et des meubles</td>
+            <td class="n">1</td>
+            <td class="doc-u">forfait</td>            <td class="n">180.00</td>
+            <td class="n">180.00</td>
+          </tr>
+                                                          <tr>
+            <td class="doc-pos">1.2</td>                        <td class="">Peinture des murs, deux couches</td>
+            <td class="n">54</td>
+            <td class="doc-u">m²</td>            <td class="n">28.00</td>
+            <td class="n">1’512.00</td>
+          </tr>
+                                                          <tr>
+            <td class="doc-pos">1.3</td>                        <td class="">Peinture du plafond</td>
+            <td class="n">18</td>
+            <td class="doc-u">m²</td>            <td class="n">26.00</td>
+            <td class="n">468.00</td>
+          </tr>
+                                            </tbody>
+  </table>
+
+                        <table class="doc-totaux">
+    <tbody><tr class="doc-av"><td>Sous-total</td><td class="n">2’160.00</td></tr>    <tr class="doc-tt"><td class="">Total</td><td class="n ">CHF&nbsp;2’160.00</td></tr>
+          </tbody></table>
+
+        
+        
+    <div class="doc-fin">
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+      
+      
+            <table class="doc-sign"><tbody><tr>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
+      <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
+    </tr></tbody></table>
+  
+    </div>
+  </div>
+  <table class="doc-pied"><tbody><tr><td>Peinture Morelet Sàrl</td><td class="n"></td></tr></tbody></table></div>
+</article>
+</span><span>Technique</span></label>
+          <a class="voir" href="/reglages/modeles/technique?depuis=bienvenue" data-grand="/img/modeles/grand/technique.jpg?v=9d6a0c055e63" data-cle="technique" data-nom="Technique" aria-label="Voir le modèle Technique en grand">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
+        </div>
+                      <div class="modele-case">
+          <label class="modele"><input type="radio" name="modele" value="recap">
+            <span class="vignette" data-vignette="recap" style="--echelle: 0.10365853658536585;"><article class="paper vignette-papier" aria-hidden="true" style="--feuille: 1.0327455919395465;"><div class="doc m-recap" data-feuille="" style="margin-bottom: 37px;">
+    <div class="doc-in">
+    <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
+    <div class="doc-filet"></div>
+    <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
+    <div class="doc-titre"><span class="c-texte">Offre n°&nbsp;1</span> · Chambre et couloir à repeindre</div>
+    <div class="doc-meta">07.12.2026 · valable jusqu'au 06.01.2027 · votre contact&nbsp;: Luc Morel</div>
+    
+                
+  
+    <table class="doc-duo2"><tbody><tr>
+      <td class="doc-g">
+        <div class="doc-h2">Récapitulatif</div>
+        <table class="doc-rec"><tbody><tr><td class="doc-let"><table class="doc-pas"><tbody><tr><td class="c-fond">A</td></tr></tbody></table></td><td>Autres postes</td><td class="n">2’160.00</td></tr></tbody></table>
+      </td>
+      <td><div class="doc-h2">&nbsp;</div>                    <table class="doc-bloc-tot c-teinte">
+    <tbody><tr class="doc-av"><td>Sous-total</td><td class="n">2’160.00</td></tr>    <tr class="doc-tt"><td class="">Total</td><td class="n ">CHF&nbsp;2’160.00</td></tr>
+          </tbody></table>
+</td>
+    </tr></tbody></table>
+    <div class="doc-h2 doc-detail">Détail des travaux</div>
+            <table class="doc-lig">
+    <thead><tr>
+            <th class="">Désignation</th><th class="n ">Quantité</th><th class="n ">Prix unit.</th><th class="n ">Montant</th>
+    </tr></thead>
+    <tbody>
+                                      <tr class="doc-grp"><td class="c-texte" colspan="4">A&nbsp;·&nbsp;Autres postes</td></tr>                                                <tr>
+                                    <td class="">Protection des sols et des meubles</td>
+            <td class="n">1&nbsp;forfait</td>
+                        <td class="n">180.00</td>
+            <td class="n">180.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture des murs, deux couches</td>
+            <td class="n">54&nbsp;m²</td>
+                        <td class="n">28.00</td>
+            <td class="n">1’512.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture du plafond</td>
+            <td class="n">18&nbsp;m²</td>
+                        <td class="n">26.00</td>
+            <td class="n">468.00</td>
+          </tr>
+                                            </tbody>
+  </table>
+
+        
+        
+    <div class="doc-fin">
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+      
+      
+            <table class="doc-sign"><tbody><tr>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
+      <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
+    </tr></tbody></table>
+  
+    </div>
+  </div>
+  <table class="doc-pied"><tbody><tr><td>Peinture Morelet Sàrl</td><td class="n"></td></tr></tbody></table></div>
+</article>
+</span><span>Récapitulatif</span></label>
+          <a class="voir" href="/reglages/modeles/recap?depuis=bienvenue" data-grand="/img/modeles/grand/recap.jpg?v=317088724cd6" data-cle="recap" data-nom="Récapitulatif" aria-label="Voir le modèle Récapitulatif en grand">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
+        </div>
+                      <div class="modele-case">
+          <label class="modele"><input type="radio" name="modele" value="chantier">
+            <span class="vignette" data-vignette="chantier" style="--echelle: 0.10365853658536585;"><article class="paper vignette-papier" aria-hidden="true" style="--feuille: 1.0327455919395465;"><div class="doc m-chantier" data-feuille="" style="margin-bottom: 37px;">
+                                                                              <div class="doc-in">
+    <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
+    <div class="doc-barre c-fond"></div>
+    <table class="doc-duo"><tbody><tr>
+      <td>
+        <table class="doc-fiche c-filet">
+          <tbody><tr><th colspan="2" class="c-fond">Références</th></tr>
+          <tr><td class="c-teinte">Offre n°</td><td>1</td></tr><tr><td class="c-teinte">Date</td><td>07.12.2026</td></tr><tr><td class="c-teinte">Valable jusqu'au</td><td>06.01.2027</td></tr><tr><td class="c-teinte">Votre contact</td><td>Luc Morel</td></tr>        </tbody></table>
+      </td>
+      <td>
+        <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
+              </td>
+    </tr></tbody></table>
+    <div class="doc-titre"><span class="c-texte">Offre</span> · Chambre et couloir à repeindre</div>
+    
+                
+  
+            <table class="doc-lig">
+    <thead><tr>
+            <th class="">Désignation</th><th class="n ">Quantité</th><th class="n ">Prix unit.</th><th class="n ">Montant</th>
+    </tr></thead>
+    <tbody>
+                                                                                      <tr>
+                                    <td class="">Protection des sols et des meubles</td>
+            <td class="n">1&nbsp;forfait</td>
+                        <td class="n">180.00</td>
+            <td class="n">180.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture des murs, deux couches</td>
+            <td class="n">54&nbsp;m²</td>
+                        <td class="n">28.00</td>
+            <td class="n">1’512.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture du plafond</td>
+            <td class="n">18&nbsp;m²</td>
+                        <td class="n">26.00</td>
+            <td class="n">468.00</td>
+          </tr>
+                                            </tbody>
+  </table>
+
+                        <table class="doc-totaux">
+    <tbody><tr class="doc-av"><td>Sous-total</td><td class="n">2’160.00</td></tr>    <tr class="doc-tt"><td class="">Total</td><td class="n ">CHF&nbsp;2’160.00</td></tr>
+          </tbody></table>
+
+        
+        
+    <div class="doc-fin">
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+      
+      
+            <table class="doc-sign"><tbody><tr>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
+      <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
+    </tr></tbody></table>
+  
+    </div>
+  </div>
+  <table class="doc-pied"><tbody><tr><td>Peinture Morelet Sàrl</td><td class="n"></td></tr></tbody></table></div>
+</article>
+</span><span>Chantier</span></label>
+          <a class="voir" href="/reglages/modeles/chantier?depuis=bienvenue" data-grand="/img/modeles/grand/chantier.jpg?v=67547ca20537" data-cle="chantier" data-nom="Chantier" aria-label="Voir le modèle Chantier en grand">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
+        </div>
+          </div>
+        <h3 class="famille">Simples</h3>
+    <div class="modeles">
+                      <div class="modele-case">
+          <label class="modele"><input type="radio" name="modele" value="epure">
+            <span class="vignette" data-vignette="epure" style="--echelle: 0.10365853658536585;"><article class="paper vignette-papier" aria-hidden="true" style="--feuille: 1.0327455919395465;"><div class="doc m-epure" data-feuille="" style="margin-bottom: 37px;">
+    <div class="doc-in">
+    <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
+    <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
+    <div class="doc-trait c-fond"></div>
+    <div class="doc-titre">Offre n°&nbsp;1</div>
+    <div class="doc-objet">Chambre et couloir à repeindre</div>
+    <div class="doc-meta">07.12.2026 · valable jusqu'au 06.01.2027 · votre contact&nbsp;: Luc Morel</div>
+    
+                
+  
+            <table class="doc-lig">
+    <thead><tr>
+            <th class="">Désignation</th><th class="n ">Quantité</th><th class="n ">Prix unit.</th><th class="n ">Montant</th>
+    </tr></thead>
+    <tbody>
+                                                                                      <tr>
+                                    <td class="">Protection des sols et des meubles</td>
+            <td class="n">1&nbsp;forfait</td>
+                        <td class="n">180.00</td>
+            <td class="n">180.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture des murs, deux couches</td>
+            <td class="n">54&nbsp;m²</td>
+                        <td class="n">28.00</td>
+            <td class="n">1’512.00</td>
+          </tr>
+                                                          <tr>
+                                    <td class="">Peinture du plafond</td>
+            <td class="n">18&nbsp;m²</td>
+                        <td class="n">26.00</td>
+            <td class="n">468.00</td>
+          </tr>
+                                            </tbody>
+  </table>
+
+                        <table class="doc-totaux">
+    <tbody><tr class="doc-av"><td>Sous-total</td><td class="n">2’160.00</td></tr>    <tr class="doc-tt"><td class="">Total</td><td class="n ">CHF&nbsp;2’160.00</td></tr>
+          </tbody></table>
+
+        
+        
+    <div class="doc-fin">
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+      
+      
+            <table class="doc-sign"><tbody><tr>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
+      <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
+    </tr></tbody></table>
+  
+    </div>
+  </div>
+  <table class="doc-pied"><tbody><tr><td>Peinture Morelet Sàrl</td><td class="n"></td></tr></tbody></table></div>
+</article>
+</span><span>Épuré</span></label>
+          <a class="voir" href="/reglages/modeles/epure?depuis=bienvenue" data-grand="/img/modeles/grand/epure.jpg?v=6e2ec5e67e7a" data-cle="epure" data-nom="Épuré" aria-label="Voir le modèle Épuré en grand">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
+        </div>
+                      <div class="modele-case">
+          <label class="modele"><input type="radio" name="modele" value="marge" checked="">
+            <span class="vignette" data-vignette="marge" style="--echelle: 0.10365853658536585;"><article class="paper vignette-papier" aria-hidden="true" style="--feuille: 1.0327455919395465;"><div class="doc m-marge" data-feuille="" style="margin-bottom: 37px;">
+    <div class="doc-in">
+    <div class="doc-haut"><table class="doc-tete"><tbody><tr><td><span class="doc-nom">Peinture Morelet Sàrl</span></td><td class="doc-coord"><b>Peinture Morelet Sàrl</b><br>Rue du Stand 12<br>2800 Delémont<br>032 422 00 00<br>luc@peinture-morelet.example</td></tr></tbody></table></div>
+    <div class="doc-filet"></div>
+    <div class="doc-adresse">Madame Rochat<br>Rue des Granges 4, 2800 Delémont</div>
+    <div class="doc-titre"><span class="c-texte">Offre n°&nbsp;1</span> · Chambre et couloir à repeindre</div>
+    
+                          <table class="doc-infos"><tbody><tr><td class=""><div class="doc-lab">Date</div>07.12.2026</td><td class=""><div class="doc-lab">Valable jusqu'au</div>06.01.2027</td><td class=""><div class="doc-lab">Votre contact</div>Luc Morel</td></tr></tbody></table>
+
+                
+  
+      <table class="doc-lig">
+    <thead><tr><th class="doc-po">Poste</th><th>Désignation</th><th class="n">Quantité</th><th class="n">Prix unit.</th><th class="n">Montant</th></tr></thead>
+    <tbody>
+                                          <tr class="doc-prem">
+            <td class="doc-po"><b class="c-texte"></b></td>
+            <td>Protection des sols et des meubles</td>
+            <td class="n">1&nbsp;forfait</td>
+            <td class="n">180.00</td>
+            <td class="n">180.00</td>
+          </tr>
+                                      <tr class="">
+            <td class="doc-po"></td>
+            <td>Peinture des murs, deux couches</td>
+            <td class="n">54&nbsp;m²</td>
+            <td class="n">28.00</td>
+            <td class="n">1’512.00</td>
+          </tr>
+                                      <tr class=" doc-der">
+            <td class="doc-po"></td>
+            <td>Peinture du plafond</td>
+            <td class="n">18&nbsp;m²</td>
+            <td class="n">26.00</td>
+            <td class="n">468.00</td>
+          </tr>
+                            </tbody>
+  </table>
+
+                        <table class="doc-totaux">
+    <tbody><tr class="doc-av"><td>Sous-total</td><td class="n">2’160.00</td></tr>    <tr class="doc-tt"><td class="">Total</td><td class="n ">CHF&nbsp;2’160.00</td></tr>
+          </tbody></table>
+
+        
+        
+    <div class="doc-fin">
+                      <table class="doc-cond"><tbody><tr><td><div class="doc-lab">Conditions</div><ul><li>Paiement&nbsp;: à 30 jours dès la fin des travaux.</li><li>Offre valable jusqu'au 06.01.2027. Prix en francs suisses.</li></ul></td></tr></tbody></table>
+      
+      
+            <table class="doc-sign"><tbody><tr>
+      <td><div class="doc-lab">L'entreprise</div><div class="doc-sig-nom">Luc Morel</div><div class="doc-sig-l"></div><div class="doc-sig-s">Peinture Morelet Sàrl, Delémont, le 07.12.2026</div></td>
+      <td><div class="doc-lab">Bon pour accord</div><div class="doc-sig-esp"></div><div class="doc-sig-l"></div><div class="doc-sig-s">Lieu, date et signature du client</div></td>
+    </tr></tbody></table>
+  
+    </div>
+  </div>
+  <table class="doc-pied"><tbody><tr><td>Peinture Morelet Sàrl</td><td class="n"></td></tr></tbody></table></div>
+</article>
+</span><span>Marge</span><span class="badge propose">Proposé pour votre métier</span></label>
+          <a class="voir" href="/reglages/modeles/marge?depuis=bienvenue" data-grand="/img/modeles/grand/marge.jpg?v=86be2664d2ae" data-cle="marge" data-nom="Marge" aria-label="Voir le modèle Marge en grand">
+            <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Voir en grand</a>
+        </div>
+          </div>
+      </fieldset>
+</div>
+  </form>
+          <form id="form-logo" method="post" action="/reglages/logo" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="072254f994364d4f2784.k2GazaKe7kKAwzaBW6hZVbL9xt48V7h9Dt305XLLaEE._ib1vNSrmTfLqlHGCsI8DeW2trRdA-g5QeS8sSubOynSUcuU-9qvcvi0fw"><input type="hidden" name="retour" value="/bienvenue/marque"></form>
+    <form id="form-logo-retirer" method="post" action="/reglages/logo/retirer"><input type="hidden" name="_csrf" value="072254f994364d4f2784.k2GazaKe7kKAwzaBW6hZVbL9xt48V7h9Dt305XLLaEE._ib1vNSrmTfLqlHGCsI8DeW2trRdA-g5QeS8sSubOynSUcuU-9qvcvi0fw"><input type="hidden" name="retour" value="/bienvenue/marque"></form>
+  </main>
+                            <div class="bas">
+        <div class="actionbar">
+                        <a class="btn" href="/bienvenue/catalogue">Passer</a>
+        <button class="btn primary" type="submit" form="reglages">Suivant</button>
+            </div>
+                </div>
+        <div class="feuille-fond" data-feuille-page="" hidden="">
+  <div class="feuille cadre" role="dialog" aria-modal="true" aria-labelledby="titre-fiche" tabindex="-1">
+    <div class="poignee" aria-hidden="true"></div>
+    <div class="sh-h"><h2 id="titre-fiche" data-feuille-titre=""></h2>
+      <button class="x" type="button" data-fermer="" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+    <div class="sh-corps" data-feuille-corps=""></div>
+    <div class="sh-pied" data-feuille-pied=""></div>
+  </div>
+</div>
+  </div>
+
+
+<div class="agrandi" hidden="" role="dialog" aria-modal="true"><div class="agrandi-haut"><b data-titre=""></b><button type="button" class="agrandi-x" data-fermer="" aria-label="Fermer">×</button></div><div class="agrandi-image" data-fond=""><img alt=""></div><div class="agrandi-bas"><button type="button" class="btn" data-pas="-1" aria-label="Modèle précédent">‹</button><button type="button" class="btn primary" data-choisir="">Choisir ce modèle</button><button type="button" class="btn" data-pas="1" aria-label="Modèle suivant">›</button></div></div><script>window.ECRAN={"id": "e4", "clic": ".actionbar button.primary", "auto": null, "defile": 0};</script><script src="../textes.js"></script><script src="../colle.js"></script></body></html>

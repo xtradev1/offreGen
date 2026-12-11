@@ -12,6 +12,12 @@ faire, `[x]` fait et prouvé par une commande ou une capture citée sur la ligne
 - [ ] Erreurs détaillées et mode debug coupés hors du poste de développement.
 - [ ] Un environnement de test est protégé dès sa création : authentification en amont, indexation bloquée, courriels bloqués ou redirigés.
 
+- **Webhook de Payrexx** (chantier `2026-11-23_paiement-payrexx`) : `/payrexx/webhook` est la seule route au droit
+  `SERVICE` (sans session ni CSRF, test `PayrexxWebhookTest`) ; 404 sans clé ; corps signé (HMAC SHA-256) exigé, 64 Ko au
+  plus ; une référence d'un autre site est ignorée ; un webhook rejoué ne compte qu'une fois. La CSP `form-action` ajoute
+  `https://*.payrexx.com`, seul site vers lequel un formulaire peut mener. La page simulée (`/payrexx/simule/…`) répond 404
+  en production.
+
 ## 2. Moindre privilège
 - [ ] Base de données : un utilisateur par environnement. L'application n'a que les droits lecture et écriture. Les droits de structure sont réservés à un second utilisateur, utilisé uniquement pendant une migration.
 - [ ] Le mot de passe de ce second utilisateur reste dans les secrets du déploiement, jamais sur le serveur.

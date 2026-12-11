@@ -288,7 +288,7 @@ final class ReglagesControleur
             'mode' => $mode,
             'champs' => $champs ?? $actuels,
             'erreurs' => $erreurs,
-            // Le nom tapé au rendez-vous ; le nom provisoire d'une démo (« Démo Peintre ») ne se cherche pas.
+            // Le nom tapé au rendez-vous ; le nom provisoire d'un compte préparé (« Peintre ») ne se cherche pas.
             'q' => $q->has('q') ? $q->getString('q') : ($provisoire ? '' : $actuels['entreprise']),
             'resultats' => $resultats,
             'panne' => $panne,

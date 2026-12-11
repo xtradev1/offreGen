@@ -1,3 +1,66 @@
+---
+chantier: Paiement de l'abonnement par Payrexx
+slug: 2026-11-23_paiement-payrexx
+phase: 8
+statut: en_cours
+gate_attendu: prod
+profil: .claude/atoz-profile.md
+---
+
+## Prochaine action
+
+D-0227 (10.12 soir) : lancement avec le prix par défaut seul, par l'abonnement Payrexx actuel ; avantages, codes et parrainage après la réponse du support de Payrexx (`COURRIEL-support-payrexx.txt`, à envoyer par Xavier). Suite : réponses de Xavier à `MAQUETTE-courriels.html` (second passage, facture jointe, questions E1 et E2), puis coder les courriels 1, 4, 6, 7 et la facture payée ; lire le prélèvement de la nuit du 10 au 11.12 sur l'abonnement 70239 (2200) ; reste de `INVENTAIRE.md`, `RECETTE.md`, gate prod.
+
+## En attente de toi
+
+- Répondre à `MAQUETTE-courriels.html` (sept courriels au client).
+- Profil d'apparence de Payrexx : le nom « Payrexx » paraît dans le courriel de confirmation (« la commande suivante de Payrexx ») ; logo et couleurs de Dicta à poser, profil à mettre par défaut.
+- Recoller `PIED-COURRIELS-a.html` par le bouton « source » de l'éditeur de Payrexx.
+- Supprimer le webhook « Normal » chez Payrexx (garder le JSON).
+- Dire si le paiement normal part en production sans les essais qui manquent (refus au renouvellement, remboursement, iPhone).
+
+## Journal (format du chantier)
+
+- 2026-12-10 (nuit) : factures des prélèvements (D-0228). Table `paiement_abonnement` (migration `Version20261210200001`, reprise des événements déjà notés), `WebhookPayrexx::moyen`, `DepotPayrexx::noterPaiement` dans la transaction du webhook, `DepotAbonnements::paiements` et `paiement` (portés par compte), `FactureAbonnement::pdfPayee`, route `abonnement_paiement_facture`, bloc « Factures » de l'écran Abonnement. Tests : traitement, schéma, écran et PDF, isolation (404 pour un autre compte) ; suite 2418 verts, phpstan propre ; écran regardé à 390 et 1440 px, PDF lu. Défaut trouvé après le premier déploiement : liste triée par ordre d'écriture, fausse pour les paiements repris ; triée par jour de paiement (`74755e2`). `payrexx-essai` 2e5c46e puis 74755e2, test `fd0335c`, sonde verte ; 14 factures reprises sur le test. Limite : période des factures reprises comptée depuis le jour du paiement (fausse pour les abonnements d'essai au jour).
+- 2026-12-10 (soir) : réponses de Xavier à `MAQUETTE-avantages.html` (D-0220 à D-0223), puis recul : D-0227, prix par défaut seul au lancement, questions au support de Payrexx (`COURRIEL-support-payrexx.txt`). Courriels refaits plus courts sur ses consignes (D-0225), relus « Prêt » au troisième tour ; trois factures rendues par `DocumentPdf` depuis `MAQUETTE-courriels-app/facture-payee.html.twig` (normale, réduite, offerte à CHF 0). Équipe bloquée dès le refus : dit par Xavier, contredit D-0045 et D-0066, question E1 posée dans la maquette, rien de changé dans le code.
+- 2026-12-10 : journée d'essais avec Xavier, tout en mode test. Reçu en vrai : alerte « date » (DICTA-2026-0010, P1D au lieu de P1M) et récapitulatif du matin ; TWINT au premier paiement (DICTA-2026-0019). Libellé « Abonnement Dicta Solo, mensuel » ou « annuel » (D-0192, `576dedd`), adresse du compte transmise à la page (`fields[email]`, `4f5814f`) ; test `6639269`, sonde verte. Français activé par Xavier chez Payrexx : courriel de confirmation en français, envoyé à l'adresse transmise. Webhooks relus (29) : `invoice.discount` (code, amount, percentage) et `originalAmount` existent, toujours vides ; rien ne les remplit depuis Gateway. Essais d'API : abonnement à 0 refusé (« Creation of Gateway requires amount ») ; page `preAuthorization=1` à 0 acceptée ; carte Visa d'essai enregistrée par Xavier (transaction 44908498, `authorized`), puis deux `POST Transaction/44908498` de 4400 confirmés (44908517, 44908523), webhooks reçus avec `preAuthorizationId` ; même essai en TWINT (44914396, puis 44914524 et 44914527 confirmés ; en mode test TWINT ne demande rien, l'accord dans l'application TWINT reste à voir en réel). Payrexx n'envoie aucun courriel au client pour ces prélèvements, et affiche 30 ct de frais sur l'enregistrement à 0. C5 lancé : `bin/payrexx montant 70239 2200` accepté, preuve au prélèvement de la nuit. Doc de Payrexx : pages « tokenization » et « charge » introuvables (404), `PUT Subscription` (amount, purpose, vatRate) marqué expérimental. Décisions D-0219 à D-0223 : courriels envoyés par Dicta ; avantages posés sur la fiche ou par un lien, délai choisi à chaque fois, réduction valable aussi sur la première année, aucun rappel avant le premier prélèvement mais un remerciement après, avantage perdu si le client arrête ; codes de promotion à saisir (foire). Maquettes : `MAQUETTE-avantages.html` (cliquable, jouée par Playwright, validée A1 et A2), `MAQUETTE-courriels.html` (rendus par `Systeme\Courriel`, `MAQUETTE-courriels-app/generer.php`). Rien de codé pour les avantages ni les courriels.
+- 2026-12-09 (soir, suite) : premiers courriels de Payrexx vus (compte 120, DICTA-2026-0018, captures de Xavier). Constats : confirmation de paiement en anglais (transaction `lang: en`) ; libellé « Dicta+Solo,+au+mois » ; le pied personnalisé paraît sur la confirmation, pas sur « Subscription cancelled » ; aucun lien de gestion dans la confirmation ; le courriel de résiliation renvoie au compte client `https://xtradev.payrexx.com` (piste pour changer de carte, non ouverte) ; résiliation depuis l'administration : expiration le jour même chez Payrexx, Dicta garde la fin payée (2027-01-09, D-0044). Corrigé et déployé (payrexx-essai 844e811, test 67cce07, sonde verte) : corps des appels en RFC 3986 (espaces en %20), page créée avec `language=fr`. Vérifié par deux pages d'essai créées puis supprimées (39766255, 39766274) : Payrexx enregistre `language: fr` et rend un lien `/fr/`, mais sert `/en/` même à un navigateur français : le français n'est sans doute pas activé sur l'instance. Libellé : non vérifié chez Payrexx, à lire au prochain paiement. Pied en HTML : `PIED-COURRIELS-a.html` (tableau, styles en ligne), `PIED-COURRIELS-b.html` (balises de l'éditeur), rendu contrôlé à 524 et 390 px. Compte n° 7 créé pour le paiement suivant.
+- 2026-12-09 (soir) : compte d'essai n° 6 créé sur le test (`essai-payrexx-6@exemple.ch`, sans courriel d'accès) pour voir les courriels de Payrexx. Constat dans `Payrexx::creerPage` : Dicta n'envoie pas l'adresse du compte à Payrexx, le client la retape sur la page de paiement (à préremplir, champ `fields` de la doc, non vérifié). Pied de page des courriels écrit et relu (`PIED-COURRIELS.txt`, verdict « Prêt »). Codes de réduction, doc relue : chez Payrexx, Pages et Terminal seulement, aucun paramètre dans Gateway ni Subscription ; ils se tiennent donc dans Dicta (montant fixé à la création de la page ; « réduit puis plein » par `modifierMontant` après le premier paiement, essai C5 jamais fait).
+- 2026-12-09 : fins de mois (D-0177). Constat dans les webhooks du test : au premier paiement, `valid_until` est le jour du prélèvement suivant (compte 92 : 2027-01-09) ; au renouvellement, il porte encore le jour du prélèvement en cours (renouvelés le 09.12 à 01 h 45 : 2026-12-09). Donc : premier paiement, fin = date de Payrexx ; renouvellement, la période repart de la date de Payrexx et finit au prochain anniversaire du premier paiement (`Abonnement::periodeAncree`, dernier jour des mois courts). Contrôle sans blocage : plus de 3 jours d'écart, autre rythme ou date absente d'un webhook : alerte « date » (`TraitementPayrexx::ecartDeCalendrier`) ; rien pendant un essai au jour ni pour une transaction relue par l'API. `DroitDeDicter` : « +1 month » remplacé. Suite 2409 verts, phpstan propre. `2a6c168` sur `payrexx-essai`, `2a65614` sur `test-payrexx` (avec `accueil-blocs` 324062d, que l'autre chat avait déployé seul), test déployé, sonde verte. `PAYREXX_INTERVALLE_TEST` commenté dans le `.env` du test (copie `.env.avant-mois-reel-*`) : les trois abonnements au jour restants feront partir l'alerte « date » à leur prochain prélèvement. Webhook « Normal » : 6 refus le 09.12, signature fausse avec les deux clés et six formes du corps ; doc muette, exemple PHP de Payrexx sans contrôle de signature : à supprimer chez Payrexx. Courriels de Payrexx non reçus par Xavier : voir ESSAI.md, étape 5 (adresse à ajouter aux « Test Transactions »). Compte 92 (adresse de Xavier) abonné au vrai mois. `INVENTAIRE.md` écrit à sa demande.
+
+- 2026-12-08 : jamais deux paiements (demande de Xavier). `RattrapagePayrexx` : lit chez Payrexx la page d'une tentative restée en attente et passe chaque transaction confirmée au traitement des webhooks (mêmes contrôles, même empreinte : le vrai webhook arrivé après est « rejoue ») ; issues ouvert, non_paye, en_cours (waiting, authorized…), paye_sans_ouvrir (alerte), injoignable (alerte). Branché avant toute nouvelle page de paiement (aucune seconde page sauf « non payée », l'ancienne page est alors retirée par DELETE Gateway, appel documenté non encore vu à l'essai) et à l'ouverture de « Mes offres » (2 minutes après la demande, une question par 10 minutes, 3 jours au plus). Forme de la page imitée d'après le relevé réel (Gateway 39715069). 10 tests ajoutés, vus rouges par mutation (8 échecs), suite 2390 verts, phpstan propre. Journal des webhooks dans `partage/var/payrexx` (deux scripts de déploiement). `DEPLOIEMENT.md` et `.env.example` : la clé de signature du webhook est obligatoire. Écart connu : un paiement rattrapé fait partir la période du moment du rattrapage, pas du paiement (quelques minutes à heures de plus pour le client).
+
+- 2026-12-08 : B1 vert de bout en bout. Payrexx signe avec la clé du webhook (64 caractères, distincte de la clé d'API) : posée par Xavier, recopiée dans le `.env` du test (copie `.env.avant-webhook-cle-*`). Webhook renvoyé à 12:22:16 : signature « cle webhook », objet transaction 44808043 confirmed, résultat `ouvert` (montant 4400 contrôlé), DICTA-2026-0009 payé, `payrexx_abonnement_id` 70225. Xavier résilie chez Payrexx : webhook subscription cancelled à 12:22:58, résultat `statut`, `payrexx_statut` cancelled, fin locale 2027-01-08 gardée (D-0044) ; chez Payrexx `end` 2026-12-08, `valid_until` null. Aucune alerte. Reste à corriger : double paiement après webhook perdu (lire la tentative en attente chez Payrexx avant d'en ouvrir une autre et à l'ouverture de « Mes offres ») ; journal des webhooks à mettre dans `partage`.
+
+- 2026-12-08 : premier vrai paiement (B1, Xavier, carte 4242) : confirmé chez Payrexx (transaction 44808043, 4400, abonnement Payrexx 70225, référence `test-DICTA-2026-0009`), DICTA-2026-0009 resté en attente : webhook pas encore réglé. Trois trouvailles. (1) Un premier paiement dont le webhook se perd n'est jamais rattrapé : le filet B4 ne vise que le renouvellement ; à corriger (lire la page de paiement d'une tentative en attente). (2) Webhooks renvoyés en formulaire : signature refusée avec la clé d'API (`PAYREXX_WEBHOOK_CLE` vide) ; cause non prouvée, à relire en JSON. (3) En JSON, 413 : `Noyau::corpsPerdu` prenait tout POST sans champ de formulaire pour un corps jeté par PHP ; les tests n'envoyaient pas `CONTENT_LENGTH`. Corrigé (`e9ad524`, contrôle réservé aux formulaires, tests vus rouges puis verts, 2380 verts, phpstan propre), reporté sur `test-payrexx` (`3047fb6`), déployé sur le test avec l'accord de Xavier, sonde verte. Piège : le journal des webhooks vit dans `releases/<commit>/var/payrexx`, il repart vide à chaque déploiement (à mettre dans `partage`).
+
+- 2026-12-08 : règles de Xavier (D-0065 à D-0068) : quota mensuel toujours compté ; délai de grâce à 10 % des offres du mois ; renouvellement à la date d'échéance ; suivi des paiements sur la fiche. Tests ajoutés, 2380 verts. Essai A1 vert (instance « xtradev »). Commits `344fb70` et `df71c62` (migration renommée `Version20261208090001` : le lot 14 a déjà une `Version20261207100001`). Assemblage `test-payrexx` (`397c437`) = lot 14 (`31674c8`) + `payrexx-essai`, deux conflits d'ajouts résolus, 2387 verts ; branches poussées (accord de Xavier : « on peut mettre la branche payrex »). Test déployé : `397c437`, migration jouée, sonde verte ; `PAYREXX_*` ajoutées au `.env` du test depuis `~/.offregen-test-payrexx` (copie `.env.avant-payrexx-*` sur le serveur) ; A1 vert depuis le serveur ; webhook 401 sans signature.
+- 2026-12-08 : phase 7, revue par deux agents Opus (justesse, sécurité), constats relus dans le code : 4 bloquants et 5 importants corrigés, 3 mineurs corrigés, 3 laissés avec leur raison (`REVUE.md`). Suite 2379 verts, phpstan propre. Fichier `~/.offregen-test-payrexx` créé vide (droits 600) et ouvert dans VS Code pour Xavier.
+- 2026-12-07 : lot 10 fait. `EssaisPayrexx::aResilier` (références test- et essai-, jamais dicta-) et `bin/payrexx resilier-essais [--oui]` (mode test exigé) ; `.env.example` (PAYREXX_MODE test, live, simule ; PAYREXX_PREFIXE ; PAYREXX_INTERVALLE_TEST) ; `docs/DEPLOIEMENT.md`, section « Paiement par Payrexx » et liste « Ouvrir Payrexx en production » ; `docs/SECURITE.md`, webhook et CSP. Mon script de typographie avait touché 34 lignes d'autres chantiers dans ces deux docs : restaurées, seuls mes ajouts restent. Phase 5 finie : les 10 lots, suite 2375 verts, phpstan propre, aucun tiret long ni BOM dans les 71 fichiers touchés. Rien de commité, rien de déployé.
+- 2026-12-07 : lot 9 fait. Fiche d'un compte : ce que dit Payrexx (statut, refus, dernier signe), « Ouvrir la dictée jusqu'au » (90 jours au plus, retirable), « Fermer la dictée » / « Rouvrir » ; « Payrexx en panne » sur « Paiements à vérifier » ; gestes `dictee_ouverte`, `dictee_fermee`, `payrexx_panne` au journal ; routes ADMIN avec CSRF (404 pour un commercial) ; « Marquer payé » et « Paiements à vérifier » réservés à la QR-facture (`moyen = 'qr'`) ; `DepotAbonnementsEquipe` lit les colonnes Payrexx (l'état d'un abonnement Payrexx était calculé en QR-facture dans l'administration). Défaut trouvé : la chaîne SQL coupée par mon ajout (erreur 500, vue par le test). Recette au navigateur : fiche et interrupteur à 1440 et 390 px, champ de date restylé après capture. Suite 2374 verts, phpstan propre.
+- 2026-12-07 : lot 8 fait. `AlertesPayrexx` (sortes silence, failed, api, webhook, inconnu, abandon ; un courriel par sorte et par heure, qui compte les cas ; journal), `DepotPayrexx::compterAlerte` (le SQL reste dans la couche données, règle `SqlHorsDonneesTest`), `CourrielsAbonnement::alerterPaiement`, `VerificationPayrexx` (filet B4 : overdue ou failed chez Payrexx applique le refus ; une date payée plus loin rouvre la période, champ non documenté ; sinon alerte « silence », personne n'est bloqué), appelée à l'ouverture de « Mes offres » sur l'abonnement déjà lu par le droit de dicter (règle « une fois par requête », `DroitDeDicterTest`, rouge à mon premier essai). Alertes branchées : webhook refusé, journal non écrit, traitement en échec, API en erreur (page, résiliation, lecture), `failed`, référence inconnue, paiement après abandon. Suite 2368 verts, phpstan propre.
+- 2026-12-07 : lot 7 fait. Fenêtre d'abonnement de la maquette en régime Payrexx ou simulé (`abo-*` dans achat.css ; formulaire `data-natif`, nouveau dans app.js : le navigateur envoie lui-même et suit la redirection vers Payrexx). **CSP : `form-action 'self' https://*.payrexx.com`** (Noyau.php et public/.htaccess) : sans lui, le navigateur bloquait la redirection, invisible aux tests PHP. Ruban et micro pour attente, refuse, ferme ; fenêtre de refus `/abonnement/refus` ouverte d'elle-même une fois par onglet (`data-ouvrir-seul`, app.js) ; écran Abonnement Payrexx (« repart le », prochain paiement, Changer de carte, Arrêter le renouvellement) ; routes `abonnement_arreter`, `abonnement_carte`, `abonnement_refus`, `sur_mesure` ; courriel `avertirSurMesure` ; bandeau « Abonnement ouvert » au retour (drapeau de session lu par l'accueil) ; page simulée : prélèvement suivant réussi ou refusé. Relecture : À retoucher puis prête (3 corrections) ; « Prix hors TVA » gardé (D-0057, le relecteur proposait « Pas de TVA ») ; le libellé du lien de Payrexx est à relever à l'essai C6. Recette au navigateur (serveur local, APP_ENV=dev sur la base de test, mode simulé) : 12 captures regardées, 3 défauts trouvés et corrigés (titre doublé dans la fenêtre de refus, carte de vente montrée à un abonné refusé, ligne « Besoin de plus » mal alignée). Suite 2363 verts, phpstan propre.
+- 2026-12-07 : lot 7, choix avant le code. (1) Fenêtre d'abonnement : la nouvelle mise en page (deux cartes, D-0042) seulement en régime Payrexx ou simulé ; la fenêtre de la QR-facture reste telle quelle (son « au lieu de » contredit D-0052, à régler par le chantier du lot 14 qui a pris D-0052). (2) « Mes offres » en attente : ruban « Paiement en cours de confirmation. » et rechargement toutes les 5 s, seulement quand la dictée est fermée (motif attente), pour ne jamais couper une dictée en cours. (3) Bandeau « Abonnement ouvert » : un drapeau de session posé au retour `paye`, levé par l'accueil quand l'abonnement est actif. (4) Refus : ruban « Paiement refusé » [Payer] vers `/abonnement/carte` ; feuille ouverte d'elle-même une fois par session. (5) « Changer de carte » : lien de l'espace client Payrexx, forme du lien non vérifiée (PLAN décision fragile 3, essai C7). (6) « Prix hors TVA » (D-0057) : une ligne sous les cartes, à faire relire.
+- 2026-12-07 : lot 6 fait. `Conteneur::payrexxSimule` (PAYREXX_MODE=simule, jamais en production), `AbonnementControleur::creerSimule` et `simule` (page imitée `/payrexx/simule/{numero}`, GET et POST, droit ARTISAN, CSRF ; « Paiement accepté » passe un webhook fabriqué à `TraitementPayrexx` ; « Carte refusée » reste sur la page, 402), gabarit `payrexx_simule.html.twig`, la fenêtre propose « S'abonner » dès que Payrexx ou le mode simulé est ouvert. Écart au PLAN : la page vit dans `AbonnementControleur`, pas dans `PayrexxControleur` (elle sert le compte connecté). `IsolationRoutesTest` : la route renvoie au test qui prouve son isolation. Suite 2356 verts, phpstan propre.
+- 2026-12-07 : lot 5 fait. `Conteneur::payrexx()` (null sans PAYREXX_INSTANCE, PAYREXX_CLE et PAYREXX_MODE à test ou live), `AbonnementControleur::creerPayrexx` (tentative en attente, page Gateway à la référence préfixée, intervalle P1M ou P1Y, PAYREXX_INTERVALLE_TEST seulement en mode test ; Payrexx injoignable : tentative annulée, 503 et message ; 10 tentatives par jour), `retour` et la route `abonnement_retour` (abandon ou échec : tentative annulée, « Paiement non abouti. Rien n'a été prélevé. », retour sur « Mes offres »). Traitement : un paiement confirmé sur une tentative annulée rend `paye_apres_abandon` (alerte au lot 8). Le test injecte un MockHttpClient par réflexion, sans changer le conteneur. Suite 2351 verts, phpstan propre.
+- 2026-12-07 : lot 4 fait. `TraitementPayrexx::traiter(array $donnees, \DateTimeImmutable)` (écart au PLAN : il reçoit le corps lu, pour en tirer aussi l'identifiant d'abonnement Payrexx), `WebhookPayrexx::abonnementPayrexx` et `entier`, `Conteneur::prefixePayrexx` (PAYREXX_PREFIXE, sinon dicta en production, test ailleurs) et `traitementPayrexx`, branchement dans `PayrexxControleur::webhook` (exception : 503, Payrexx renvoie). Les références de l'essai `bin/payrexx` (« essai-… ») sont notées et ignorées. Mutation (contrôle du préfixe retiré) attrapée. Suite 2345 verts, phpstan propre. Alertes (`failed`, `inconnu`) : lot 8.
+- 2026-12-07 : lot 3 fait. `DepotPayrexx` (hors portée ; `parNumero`, `parAbonnementPayrexx`, `enregistrerEvenement` par `INSERT IGNORE`, `noterResultat`, `confirmerPremier`, `renouveler`, `refuser` qui garde le premier refus, `noterStatut`, `noterPage`, `noterVerification` ; n'écrit jamais une QR-facture), `DepotAbonnements::ouvrirPayrexx` (corps partagé avec `ouvrir` ; une tentative Payrexx jamais payée est annulée avant la suivante), `Conteneur::depotPayrexx`. Écart au PLAN : `parNumero` au lieu de `parReference` (le préfixe du site s'enlève au lot 4) ; `noterPage` dans `DepotPayrexx`. Défaut trouvé par le test : un paramètre nommé deux fois (HY093), corrigé. Suite 2336 verts, phpstan propre.
+- 2026-12-07 : lot 2 fait. `AccesPayrexx` (états attente, actif, sursis, refuse, ferme, termine, annule ; `aVerifier`, `finDuSursis`), `Abonnement::etat` lui délègue pour `moyen = payrexx`, `Abonnement::court` remplace les listes `['actif', 'retard']` (même résultat pour la QR-facture), `FORMULES` (Équipe 100 offres, `grace_jours`), `DepotAbonnements` lit les nouvelles colonnes, les dérogations du compte et l'interrupteur de panne, `DroitDeDicter` (sursis ouvert, motifs attente, refuse, ferme ; au quota, « Le compteur repart le » pour un abonnement que Payrexx renouvelle), trois textes `ab.refus.*` à relire au lot 7. Signature réelle : `AccesPayrexx::etat(array, \DateTimeImmutable)`, les dérogations et la panne viennent de la ligne (écart au PLAN, plus simple). Deux mutations attrapées. Suite 2330 verts, phpstan propre.
+- 2026-12-07 : lot 1 fait (migration `Version20261208090001`, `ColonnesPayrexxTest`, `BaseDeTest::vider`, `ColonnesAbonnementTest` restreint à ses colonnes). Test vu rouge avant la migration, vert après ; `migrate prev` puis `migrate` sans erreur ; suite 2302 verts, phpstan propre. Rien de commité. Xavier : compte Payrexx validé.
+- 2026-12-07 : phase 4, `PLAN.md` écrit (contrat technique, signatures, trois décisions fragiles, 10 lots). Inventaire délégué à un agent de lecture, vérifié à la source (`etat`, `DroitDeDicter`, table `abonnement`, routes, `venteOuverte`, `creer`) : juste. Code de ce chantier : Solo ; Équipe, membre et changement de formule suivent les comptes Équipe.
+- 2026-12-07 : gate visuel franchi : P7, P8, P9 validés par Xavier (sur mesure, changement de formule, vue du membre). Passage en phase 4.
+- 2026-12-07 : changement de formule tranché (D-0049) : effectif au paiement, premier paiement réduit des jours restants, puis plein tarif ; D-0016 vaut pour les prix que Xavier change. SPEC A6, ESSAI C5, maquette (bouton à CHF 66, CHF 22 déduits) ; défaut corrigé : l'écran du fond montrait la nouvelle formule avant paiement. 14 parcours sans erreur.
+- 2026-12-07 : P4 et P6 validés ; Équipe 100 offres par mois. Ajouts de Xavier : sur mesure (SPEC A7), changement de formule appliqué au seul paiement confirmé et délai de 2 jours au seul renouvellement (A6, B3), membre d'équipe sans offres gratuites ni accès à l'abonnement (C4, à reporter au chantier `comptes-equipe`). Questions 35 à 37 ajoutées pour l'appel Payrexx. Maquette, quatrième passage : 14 parcours cliqués ; deux défauts trouvés et corrigés (fenêtre du titulaire ouverte chez un membre, bulle « Payer pour dicter » chez un membre) ; `check.js` vert.
+- 2026-12-07 : Xavier : Solo bloqué direct (sa phrase contraire était une erreur) ; sans réponse de Payrexx personne n'est bloqué, alerte à Xavier et moyen de reprendre la main ; P3 validé ; fenêtre d'abonnement d'après son image, sans « au lieu de » ; maquettes Équipe demandées. SPEC B1 à B5, D2, F (alertes), hors périmètre Équipe réécrits. Maquette, troisième passage : Solo et Équipe côte à côte, titulaire ou membre ; 10 parcours cliqués sans erreur, `check.js` vert, captures regardées.
+- 2026-12-07 : réponses de maquette. P1 B, P2 B, P3 à revoir (« plus simple, uniquement le minimum »). Xavier précise : 24 heures de tolérance à l'échéance au plus, abonnement arrêté coupé à sa date. SPEC B1 à B5, R2, P1 à P3 réécrits. Maquette, second passage : version B seule, textes raccourcis, bouton « simuler le refus » (Xavier n'arrivait pas à provoquer le refus). `relecteur-xtradev` : « À retoucher » puis « Prêt » au second tour (5 corrections appliquées) ; reste la TVA sur CHF 44, à Xavier. Parcours cliqués : aucune erreur ; `check.js` vert.
+- 2026-12-07 : Xavier précise le renouvellement : accès réglé par les webhooks de Payrexx, aucun blocage à la date d'échéance seule, offres rendues au prélèvement confirmé, Solo bloqué au refus, Équipe 2 jours après. SPEC B1 à B5 et R2 réécrits ; filet B4 (état demandé à Payrexx 24 heures après une échéance sans nouvelle).
+- 2026-12-07 : gate intention franchi. Xavier : dictée au paiement confirmé, Solo 0 jour de grâce et Équipe 2, tester puis passer en Live, hors périmètre accepté. Ajouté : mode simulé (SPEC E4), à son idée.
+- 2026-12-07 : phase 3, `MAQUETTE.html` et `MAQUETTE-app/` (versions A et B, trois moments). `check.js` vert (1440 et 390 px) ; huit parcours cliqués par Playwright, aucun geste mort, aucune erreur, captures regardées. Textes pas encore relus par `relecteur-xtradev` : après le choix de Xavier.
+
+- 2026-12-07 : essai préparé (`079bcd1`, voir plus bas).
+- 2026-12-07 : demande de Xavier : système prêt, 1 à 2 h de mise en service après la clé, testable par 2 ou 3 personnes. Phase 1, `SPEC.md` écrite, gate intention ouvert.
+- 2026-12-07 : phase 2 (décomposition) sautée : un seul domaine, un seul flux, tient en un plan.
+
 # Paiement de l'abonnement par Payrexx : état
 
 Ouvert le 2026-11-23. Recherche et cadrage seulement : aucun code, aucun test, aucun déploiement.
@@ -19,6 +82,15 @@ Arrêté le 2026-11-24 à la demande de Xavier.
 - XtraDev est une raison individuelle non assujettie à la TVA (moins de CHF 100 000 de chiffre d'affaires).
 - Objectif : CHF 2 000 à 3 000 par mois fin 2027, soit 50 à 100 abonnés.
 - Sàrl : motif de protection et de structure propre, sans lien avec la TVA. Xavier consulte une fiduciaire qu'il connaît.
+
+## Décision de Xavier (2026-12-02) : la garantie « satisfait ou remboursé »
+
+- Page de vente : « Satisfait ou remboursé pendant 30 jours après la souscription, au mois comme à l'année. »
+- Xavier : « j'aimerais être sûr que c'est les 30 premiers jours de tout abonnement confondu, par exemple quelqu'un qui passe d'un mensuel à un annuel n'a pas de nouveau la garantie ».
+- Règle pour le code : une seule garantie par compte d'entreprise. Le délai court 30 jours à partir du premier paiement d'abonnement du compte, quelle que soit la formule. Il est enregistré une fois et jamais remis à zéro : ni par un changement de rythme (mois vers année), ni par un changement de formule (Solo vers Équipe), ni par un réabonnement après résiliation (ce dernier cas est l'interprétation de Claude, à confirmer par Xavier).
+- Remboursement : le montant payé ; les frais de Payrexx ne sont pas rendus (environ 7.90 sur 468 et 15.82 sur 948 par carte). Les cinq offres gratuites ne sont pas un abonnement et ne lancent pas le délai.
+- À écrire aussi dans les conditions générales, qui n'existent pas encore.
+- Prix de lancement (même jour) : « Prix de lancement garanti tant que vous restez abonné, pour les 50 premiers clients. » Règle pour le code : les 50 premiers comptes qui paient un abonnement gardent leur prix tant que l'abonnement court ; il faut donc compter les abonnés et dater le premier paiement de chaque compte. Une résiliation fait-elle perdre le prix au retour ? Pas tranché, à demander à Xavier.
 
 ## Constats (lus à travers le moteur de recherche, grilles officielles non ouvertes)
 
@@ -49,11 +121,195 @@ Arrêté le 2026-11-24 à la demande de Xavier.
 
 ## Reste à faire
 
-- Appel à Payrexx avec `QUESTIONS-payrexx.md` (30 questions), puis rendez-vous avec `QUESTIONS-fiduciaire.md` (21 questions). Noter les réponses dans ces fichiers.
+- Appel à Payrexx avec `QUESTIONS-payrexx.md` (34 questions), puis rendez-vous avec `QUESTIONS-fiduciaire.md` (21 questions). Noter les réponses dans ces fichiers.
 - Reporter le choix du prestataire dans le roadmap et dans le découpage du lot B, une fois confirmé.
 - Essai en mode test, 2 à 3 h : un abonnement payé par carte et par TWINT de test, chaque webhook imprimé.
 - Développement de la voie A : 10 à 14 h, estimation de Claude sans compte de test.
 
+## Lecture de la doc de Payrexx (2026-11-25)
+
+Réponses de la doc notées sous chaque question de `QUESTIONS-payrexx.md` ([doc], [partiel], [appel]), plus quatre questions nouvelles (31 à 34). Ce qui complète ou corrige les constats ci-dessus :
+
+- API en version 1.19 ; bibliothèque `payrexx/payrexx-php` v2.0.18 (2026-11-16), PHP 8.0 au minimum. Pages d'abonnement marquées « documentation expérimentale ».
+- Formules payées à l'année seulement. Remise de 30 % pour les entreprises de moins de 5 ans.
+- Compte de versement professionnel obligatoire ; titulaire inscrit comme propriétaire du domaine.
+- Résiliation par l'API présente dans la bibliothèque, absente de la référence ; ni pause, ni date de début, ni remise par l'API.
+- Relances : 7 tentatives selon la doc marchand, 2 selon la doc des webhooks. Versements : hebdomadaires ou quotidiens par défaut selon la page. Contradictions à lever pendant l'appel.
+- Un litige suspend tous les versements jusqu'à la décision de la banque (60 à 75 jours après les preuves).
+
 ## Erreur de la session
 
 Jusqu'au dernier échange, Claude a lu la copie SynologyDrive du dépôt, périmée selon la mémoire du projet. Le cadrage à 49 CHF et l'hypothèse de 3 % de frais qu'il a critiqués étaient dépassés : le lot B portait déjà CHF 44.90 et 3,6 % + 0.30.
+
+## Essai préparé (2026-12-07)
+
+Demande de Xavier : « tout préparer pour que je puisse tester Payrexx dès que j'ai la clé API ».
+
+- Branche `payrexx-essai` (copie `~/offreGen-payrexx-essai`, base `offregen_payrexx_test`), sur `chantier-voix-offre` `560e97e`. Non poussée, pas sur le test.
+- Code : `bin/payrexx`, `src/Paiement/Payrexx.php`, `src/Paiement/WebhookPayrexx.php`, route `/payrexx/webhook` (droit `Route::SERVICE`, sans CSRF, signature exigée, 404 sans clé). La vente reste la QR-facture.
+- Guide et liste des tests : `ESSAI.md` (A1 à C10).
+- Doc relue le 2026-12-07 (developers.payrexx.com, docs.payrexx.com) : version 1.19 de l'API ; webhook signé par HMAC SHA-256 hexadécimal du corps, clé non précisée par la doc ; compte vérifié exigé pour le mode test ; cartes d'essai listées dans `ESSAI.md`.
+- Non vérifié : l'appel `SignatureCheck` en 1.19, l'intervalle `P1D`, le préavis `P0D`, la présence de `link` dans la réponse du Gateway. Le test A1 et le premier `page` le diront.
+- Suivant : Xavier obtient la clé (après la vérification du compte), crée `~/.offregen-test-payrexx`, donne son accord pour déployer `payrexx-essai` sur le test.
+
+## Preuves
+
+### Lot 1 (2026-12-07)
+
+```
+$ vendor/bin/phpunit tests/Donnees/ColonnesPayrexxTest.php   # avant la migration
+ERRORS! Tests: 7, Assertions: 9, Errors: 2, Failures: 5.
+$ APP_ENV=test vendor/bin/doctrine-migrations migrate --no-interaction
+ [OK] Successfully migrated to version: OffreGen\Migrations\Version20261208090001
+$ vendor/bin/phpunit tests/Donnees/ColonnesPayrexxTest.php
+OK (7 tests, 12 assertions)
+$ APP_ENV=test vendor/bin/doctrine-migrations migrate prev --no-interaction ; ... migrate --no-interaction
+ [OK] Successfully migrated to version:   (deux fois)
+$ vendor/bin/phpunit
+OK (2302 tests, 19877 assertions)
+$ composer analyse
+ [OK] No errors
+```
+
+### Lot 2 (2026-12-07)
+
+```
+$ vendor/bin/phpunit tests/Paiement/AccesPayrexxTest.php tests/Http/DroitDeDicterPayrexxTest.php
+OK (28 tests, 42 assertions)
+# mutation : l'échéance passée bloque
+Tests: 28, Assertions: 42, Failures: 3.   (B1/D-0043, QR, DroitDeDicterPayrexx)
+# mutation : la panne n'efface plus le refus
+Tests: 28, Assertions: 42, Failures: 2.
+$ vendor/bin/phpunit
+OK (2330 tests, 19928 assertions)
+$ composer analyse
+ [OK] No errors
+```
+
+### Lot 3 (2026-12-07)
+
+```
+$ vendor/bin/phpunit tests/Donnees/DepotPayrexxTest.php      # premier passage
+Tests: 6, Assertions: 10, Errors: 4.   (SQLSTATE[HY093] : :q deux fois)
+$ vendor/bin/phpunit tests/Donnees/DepotPayrexxTest.php
+OK (6 tests, 19 assertions)
+$ vendor/bin/phpunit
+OK (2336 tests, 19947 assertions)
+$ composer analyse
+ [OK] No errors
+```
+
+### Lot 4 (2026-12-07)
+
+```
+$ vendor/bin/phpunit tests/Paiement/TraitementPayrexxTest.php tests/Http/PayrexxWebhookTest.php tests/Paiement/WebhookPayrexxTest.php
+OK (21 tests, 62 assertions)
+# mutation : contrôle du préfixe retiré
+1) TraitementPayrexxTest::testUnAutrePrefixeEstIgnore   Tests: 17, Failures: 1.
+$ vendor/bin/phpunit
+OK (2345 tests, 19979 assertions)
+$ composer analyse
+ [OK] No errors
+```
+
+### Lot 5 (2026-12-07)
+
+```
+$ vendor/bin/phpunit tests/Http/AbonnementPayrexxTest.php   # premier passage
+Tests: 6, Assertions: 26, Failures: 1.   (le test oubliait les 4 offres gratuites restantes : test corrigé)
+$ vendor/bin/phpunit tests/Http/AbonnementPayrexxTest.php
+OK (6 tests, 26 assertions)
+$ vendor/bin/phpunit
+OK (2351 tests, 20013 assertions)
+$ composer analyse
+ [OK] No errors
+```
+
+### Lot 6 (2026-12-07)
+
+```
+$ vendor/bin/phpunit tests/Http/PayrexxSimuleTest.php
+OK (5 tests, 30 assertions)
+$ vendor/bin/phpunit      # premier passage
+1) IsolationRoutesTest::testChaqueRouteAParametreAUnCas   (payrexx_simule sans cas : ajouté)
+$ vendor/bin/phpunit
+OK (2356 tests, 20044 assertions)
+$ composer analyse
+ [OK] No errors
+```
+
+### Lot 7 (2026-12-07)
+
+```
+$ vendor/bin/phpunit tests/Http/AbonnementPayrexxEcransTest.php
+OK (7 tests, 48 assertions)
+$ node recette/parcours.js     # vraie application, 390 et 1440 px, mode simulé
+aucune erreur                  # ni erreur JavaScript, ni largeur > 390
+$ vendor/bin/phpunit
+OK (2363 tests, 20154 assertions)
+$ composer analyse
+ [OK] No errors
+```
+
+### Lot 8 (2026-12-07)
+
+```
+$ vendor/bin/phpunit tests/Paiement/AlertesEtFiletPayrexxTest.php
+OK (5 tests, 9 assertions)
+$ vendor/bin/phpunit      # premier passage
+1) DroitDeDicterTest::testLeDroitSeCalculeUneFoisParRequete
+2) SqlHorsDonneesTest::testAucuneRequeteHorsDeLaCoucheDonnees      (corrigés)
+$ vendor/bin/phpunit
+OK (2368 tests, 20163 assertions)
+$ composer analyse
+ [OK] No errors
+```
+
+### Lot 9 (2026-12-07)
+
+```
+$ vendor/bin/phpunit tests/Http/AdminPayrexxTest.php
+OK (6 tests, 31 assertions)
+$ vendor/bin/phpunit
+OK (2374 tests, 20200 assertions)
+$ composer analyse
+ [OK] No errors
+$ node recette/admin.js
+aucune erreur
+```
+
+### Lot 10 (2026-12-07)
+
+```
+$ vendor/bin/phpunit
+OK (2375 tests, 20201 assertions)
+$ composer analyse
+ [OK] No errors
+$ git diff --stat -- docs/DEPLOIEMENT.md docs/SECURITE.md
+ docs/DEPLOIEMENT.md | 28 ++++++++++++++++++++++++++++
+ docs/SECURITE.md    |  6 ++++++
+```
+
+### Phase 7 (2026-12-08)
+
+```
+$ vendor/bin/phpunit      # après les corrections de revue
+OK (2379 tests, 20214 assertions)
+$ composer analyse
+ [OK] No errors
+```
+
+### Déploiement du test (2026-12-08)
+
+```
+$ bash outils/deployer-test.sh        # depuis ~/offreGen-test-payrexx, commit 397c437
+OK (2387 tests, 20521 assertions)
+analyse statique : sans erreur
+1 migrations executed
+LU     /sante : {"commit":"397c437d0ad564caa1a435d3a6cca6e5002dcc46","base":"ok","migrations":"ok"}
+$ php-8.5 bin/payrexx verifier        # sur le serveur
+Clé acceptée par l'instance « xtradev ».
+$ curl -X POST https://easy-offres.xtradev.ch/payrexx/webhook
+401
+```
+- 2026-12-10 (nuit) : facture d'un prélèvement refaite, proposition C de MAQUETTE-facture.html (D-0235, D-0240) : fond crème, carte blanche, logo, numéro IDE par `VENTE_IDE` (posé dans le `.env` du test). Commit 4952d4a, test 182b60b, sonde verte. Preuve : 13 tests ciblés verts, phpstan propre, trois PDF rendus par `MAQUETTE-facture-app/reel.php` et regardés. PDF non regardé sur le site de test lui-même. « Fusionner les branches » : question posée à Xavier, rien fusionné.

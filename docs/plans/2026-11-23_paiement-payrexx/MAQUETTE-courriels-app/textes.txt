@@ -1,0 +1,93 @@
+===== c1 =====
+Objet : Votre abonnement Dicta Solo
+
+Bonjour,
+
+Votre abonnement Dicta Solo est ouvert.
+
+Votre paiement est bien arrivé, la facture est jointe.
+https://dicta.ch/abonnement
+
+Dicta
+
+===== c2 =====
+Objet : Votre abonnement Dicta Solo
+
+Bonjour,
+
+Votre abonnement Dicta Solo est ouvert.
+
+Votre paiement est bien arrivé, la facture est jointe.
+
+Votre tarif préférentiel de 50 % est activé. Vous passerez au tarif normal de CHF 44 par mois le 10 mars 2027.
+https://dicta.ch/abonnement
+
+Dicta
+
+===== c3 =====
+Objet : Votre premier mois Dicta est offert
+
+Bonjour,
+
+Votre premier mois est offert.
+
+Votre abonnement Dicta Solo est ouvert. La facture à CHF 0 est jointe.
+https://dicta.ch/abonnement
+
+Dicta
+
+===== c4 =====
+Objet : Votre facture Dicta Solo
+
+Bonjour,
+
+Paiement reçu, merci.
+
+La facture est jointe.
+
+Dicta
+
+===== c5 =====
+Objet : Merci de continuer avec Dicta
+
+Bonjour,
+
+Merci de continuer avec Dicta.
+
+Votre paiement de CHF 44 est bien arrivé, la facture est jointe.
+
+Une question ? Répondez simplement à ce courriel.
+
+Dicta
+
+===== c6 =====
+Objet : Votre paiement Dicta n'a pas abouti
+
+Bonjour,
+
+Paiement refusé.
+
+Le prélèvement de CHF 44 du 10 janvier 2027 a été refusé.
+
+La dictée est fermée. Vos offres restent accessibles.
+https://dicta.ch/abonnement
+
+Une question ? Répondez simplement à ce courriel.
+
+Dicta
+
+===== c7 =====
+Objet : Votre renouvellement Dicta est arrêté
+
+Bonjour,
+
+Votre renouvellement est arrêté.
+
+J'ai bien pris en compte votre demande. Votre abonnement Dicta Solo reste ouvert jusqu'au 9 février 2027. Vos offres restent accessibles ensuite.
+
+Quelque chose ne vous convenait pas ? Dites-le-moi en répondant à ce courriel : il y a souvent une solution.
+https://dicta.ch/abonnement
+
+Xavier Freléchoz
+Dicta
+

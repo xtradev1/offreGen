@@ -150,10 +150,35 @@
     $('rec-etat').textContent = titre;
     dire('rec-refus', texte);
   }
-  function demander() {
+  // L'écran de la dictée attend le toucher de « Commencer l'enregistrement » (Xavier, 2026-12-08, D-0104) : le
+  // navigateur ne pose sa question sur le micro qu'à ce moment.
+  function pret() {
     liberer();
     e.echec = '';
     $('rec').classList.remove('on');
+    $('rec').classList.add('pret');
+    $('rec-etat').textContent = 'Prêt';
+    microConnu();
+    $('rec-temps').textContent = '0:00';
+    $('rec-jauge').style.width = '0';
+    dire('rec-refus', '');
+  }
+  // « Votre navigateur va vous demander l'accès au micro » se cache quand le navigateur ne posera pas de question :
+  // il le dit (Permissions API) ou un enregistrement a déjà démarré. Sans réponse du navigateur, la ligne reste.
+  function microConnu() {
+    if (e.microOk) { $('rec').classList.add('micro-ok'); return; }
+    try {
+      navigator.permissions.query({ name: 'microphone' }).then(function (s) {
+        // Accordé ou refusé : aucune question ne viendra (un refus mène au message de « Micro refusé »).
+        if (s.state === 'granted') { e.microOk = true; }
+        $('rec').classList.toggle('micro-ok', s.state !== 'prompt');
+      }, function () {});
+    } catch (x) { /* navigateur sans Permissions API : la ligne reste */ }
+  }
+  function demander() {
+    liberer();
+    e.echec = '';
+    $('rec').classList.remove('on', 'pret');
     $('rec-etat').textContent = 'Autorisez le micro';
     $('rec-temps').textContent = '0:00';
     $('rec-jauge').style.width = '0';
@@ -169,6 +194,8 @@
       // La fenêtre a pu se fermer pendant la question du navigateur, ou une autre demande partir : ce micro se relâche.
       if (demande !== e.demande || !fen.open || fen.dataset.s !== 'dicter') { flux.getTracks().forEach(function (p) { p.stop(); }); return; }
       e.flux = flux;
+      e.microOk = true;
+      $('rec').classList.add('micro-ok');
       demarrer();
     }).catch(function () {
       if (demande !== e.demande) { return; }
@@ -558,7 +585,7 @@
       }
     }
     if (fen.open) { corps.focus({ preventScroll: true }); }
-    if (s === 'dicter') { demander(); }
+    if (s === 'dicter') { pret(); }
     if (s === 'limite') { limite(); }
     if (s === 'pdf') {
       synchroniser().then(function (fait) {
@@ -659,6 +686,7 @@
   fen.addEventListener('close', quitter);
   $('rec-fin').addEventListener('click', finir);
   $('rec-encore').addEventListener('click', demander);
+  $('rec-go').addEventListener('click', demander);
   // « Passer la dictée et créer mon compte » (Xavier, 2026-12-05) : l'enregistrement s'arrête sans que rien parte (liberer
   // retire l'envoi de l'arrêt), puis la page du compte gratuit s'ouvre.
   $('rec-passer').addEventListener('click', function (ev) {

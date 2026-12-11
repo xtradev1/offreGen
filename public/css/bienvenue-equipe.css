@@ -1,0 +1,84 @@
+/* La bienvenue du commercial, redessinée d'après la maquette de Xavier du 2026-12-06, et le calculateur du gain
+   (bienvenue, écran 4, et aide à la vente). Couleurs et polices : les variables d'app.css. */
+.bienvenue-v { display: grid; gap: 14px; padding-top: 4px; }
+.bienvenue-v h1 { margin: 0; font: 700 26px/1.15 var(--titre); }
+.bv-chapeau { margin: 0; font-size: 16px; color: var(--muted); }
+.bv-centre { text-align: center; justify-self: center; }
+
+.bv-progres { display: grid; gap: 6px; }
+.bv-progres-tete { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.bv-barre { height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bv-barre i { display: block; height: 100%; border-radius: 4px; background: var(--marque); }
+.bv-barre .sur5-1 { width: 20%; }
+.bv-barre .sur5-2 { width: 40%; }
+.bv-barre .sur5-3 { width: 60%; }
+.bv-barre .sur5-4 { width: 80%; }
+.bv-barre .sur5-5 { width: 100%; }
+
+.bienvenue-v .i { width: 20px; height: 20px; flex: none; }
+.bv-pastille { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 9px; background: #E6DFD2; color: var(--ink); flex: none; }
+
+.bv-etapes, .bv-cartes, .bv-rassure { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.bv-etapes li, .bv-cartes li, .bv-rassure li { display: flex; gap: 12px; align-items: flex-start; }
+/* Le texte seulement : la pastille est aussi un span et doit rester une grille qui centre son icône. */
+.bv-etapes li > div > b, .bv-cartes li > div > b, .bv-rassure li > div > b { display: block; font: 600 16px/1.3 var(--titre); }
+.bv-etapes li > div > span, .bv-cartes li > div > span, .bv-rassure li > div > span { display: block; font-size: 14px; color: var(--muted); }
+.bv-etapes li, .bv-cartes li { align-items: center; }
+.bv-cartes li { padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.bv-cartes .bv-pastille { background: #F6E4DB; color: var(--marque); }
+.bv-intertitre { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.bv-rassure .i { margin-top: 2px; }
+
+.bv-encart { display: flex; gap: 10px; align-items: center; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--chip); font-size: 14.5px; }
+.bv-encart b { display: block; font: 600 15px/1.3 var(--titre); }
+.bv-encart span { display: block; color: var(--muted); }
+.bv-encart.bv-dire, .bv-encart.aide-question { display: grid; gap: 4px; }
+.bv-etiquette { display: inline-flex !important; gap: 6px; align-items: center; font: 600 12px var(--titre); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.bv-etiquette .i { width: 16px; height: 16px; }
+.bv-dire b { font: 600 16px/1.35 var(--titre); color: var(--ink); }
+.aide-question b + .bv-etiquette { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.aide-retenir { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: 600 15px/1.35 var(--titre); }
+.aide-retenir small { display: block; font: 600 12px var(--titre); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+
+.bv-puce-lancement { justify-self: start; margin: 0; padding: 3px 10px; border-radius: 999px; background: #F6E4DB; color: #A2431F; font: 600 12.5px var(--titre); }
+.bv-formule { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.bv-formule-tete { display: flex; gap: 8px; align-items: center; }
+.bv-formule-tete b { font: 600 17px var(--titre); }
+.bv-formule-tete span { margin-left: auto; font: 600 14px var(--titre); }
+.bv-prix { margin: 2px 0 0; font: 700 26px/1.1 var(--titre); }
+.bv-prix small { font: 400 15px var(--titre); color: var(--muted); }
+.bv-detail { margin: 0; font-size: 14px; color: var(--muted); }
+.bv-mesure { gap: 2px; }
+.bv-petit { margin: 0; font-size: 13.5px; color: var(--muted); }
+.bv-garantie { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 14px; }
+.bv-garantie .i { width: 18px; height: 18px; }
+
+.bv-rond { justify-self: center; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--chip); color: var(--marque); }
+.bv-rond .i { width: 32px; height: 32px; }
+.bv-programme { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.bv-programme b { font: 600 16px var(--titre); }
+.bv-programme ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 15px; }
+.bv-aide { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; }
+
+.bv-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.bv-actions .btn .i { width: 18px; height: 18px; }
+.bv-actions .bv-retour { flex: 0 0 52px; padding: 0; }
+.bv-fin { flex-direction: column; }
+.bv-fin form { display: flex; margin: 0; }
+.bv-fin .principal-form .btn { flex: 1; }
+.bv-fin .passer { justify-content: center; }
+.bv-fin .lien { min-height: 40px; font-size: 14px; }
+
+/* Le calculateur du gain. */
+.calculette-v { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.calculette-v h3 { margin: 0 0 2px; font: 600 16px var(--titre); }
+.calculette-v label { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 13.5px; color: var(--muted); }
+.calculette-v label b { font: 600 14px var(--titre); color: var(--ink); }
+.calculette-v input { grid-column: 1 / -1; width: 100%; min-height: 32px; margin: 0; accent-color: var(--marque); }
+.calculette-v-resultat { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.calculette-v-resultat div { display: grid; gap: 2px; }
+.calculette-v-resultat span { font-size: 12.5px; color: var(--muted); }
+.calculette-v-resultat strong { font: 700 24px/1.1 var(--titre); }
+.calculette-v-resultat strong.moyen { font-size: 19px; }
+.calculette-v-resultat strong.gain { color: var(--ok); }
+.calculette-v-note { margin: 0; font-size: 12.5px; color: var(--muted); }

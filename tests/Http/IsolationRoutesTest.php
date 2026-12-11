@@ -37,6 +37,8 @@ final class IsolationRoutesTest extends TestCase
     private array $import = [];
     /** @var array<string, int> */
     private array $abonnement = [];
+    /** @var array<string, int> le prélèvement Payrexx confirmé de chaque compte (facture en PDF, registre D-0228) */
+    private array $paiement = [];
 
     protected function setUp(): void
     {
@@ -74,6 +76,10 @@ final class IsolationRoutesTest extends TestCase
             // Un abonnement en attente de paiement (parcours d'achat) : sa facture en PDF et son annulation.
             $this->abonnement[$nom] = (new DepotAbonnements($this->jeu->base, new Portee($artisan)))
                 ->ouvrir('solo', 'mois', $this->jeu->maintenant, 'CH9300762011623852957')['id'];
+            // Un prélèvement confirmé par Payrexx : sa facture en PDF.
+            BaseDeTest::pdo()->exec("INSERT INTO paiement_abonnement (abonnement_id, transaction_id, numero, montant_centimes, paye_le, debut, fin, marque, fin_carte)
+                VALUES ({$this->abonnement[$nom]}, " . (7000 + $artisan) . ", 'DICTA-ISO-$nom', 4400, '2026-11-07 09:00:00', '2026-11-07', '2026-12-07', 'visa', '4242')");
+            $this->paiement[$nom] = (int) BaseDeTest::pdo()->lastInsertId();
         }
         $this->a = new Navigateur(Monde::conteneur());
         self::assertSame(303, $this->a->connecter('a@exemple.ch')->getStatusCode());
@@ -146,6 +152,7 @@ final class IsolationRoutesTest extends TestCase
             'suivi_verrou' => ['/offres/' . $this->jeu->offre['a'] . '/verrou', '/offres/' . $this->jeu->offre['b'] . '/verrou'],
             'suivi_facturer_accepter' => ['/offres/' . $this->jeu->offre['a'] . '/facturer/accepter', '/offres/' . $this->jeu->offre['b'] . '/facturer/accepter'],
             'abonnement_facture' => ['/abonnement/' . $this->abonnement['a'] . '/facture.pdf', '/abonnement/' . $this->abonnement['b'] . '/facture.pdf'],
+            'abonnement_paiement_facture' => ['/abonnement/paiements/' . $this->paiement['a'] . '/facture.pdf', '/abonnement/paiements/' . $this->paiement['b'] . '/facture.pdf'],
         ];
     }
 
@@ -255,6 +262,9 @@ final class IsolationRoutesTest extends TestCase
     private const PARAMETRE_SANS_RESSOURCE = [
         // {cle} est choisie par le téléphone ; les tranches se rangent sous l'artisan connecté, jamais sous un autre.
         'dictee_tranches' => ImportProgressifTest::class . '::testLesTranchesDUnArtisanNeServentPasAUnAutre',
+        // Page du mode simulé de Payrexx : 404 pour tous hors PAYREXX_MODE=simule (ce test-ci), d'où un cas ici sans effet ;
+        // en mode simulé, la page d'un autre compte répond 404 :
+        'payrexx_simule' => PayrexxSimuleTest::class . '::testLaPageDUnAutreCompteEstIntrouvable',
     ];
 
     public function testChaqueRouteAParametreAUnCas(): void

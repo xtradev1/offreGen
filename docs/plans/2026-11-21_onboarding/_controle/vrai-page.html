@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le parcours du commercial, de bout en bout</title>
+<style>
+@font-face { font-family:"Archivo"; font-style:normal; font-weight:500 700; font-display:swap; src:url("MAQUETTE-parcours-commercial-app/fonts/archivo-latin.woff2") format("woff2"); }
+@font-face { font-family:"Inter"; font-style:normal; font-weight:400 700; font-display:swap; src:url("MAQUETTE-parcours-commercial-app/fonts/inter-latin.woff2") format("woff2"); }
+:root { --mk-ink:#23272D; --mk-bg:#F4F1EA; --mk-surface:#FFFFFF; --mk-line:#DDD8CC; --mk-accent:#C4552D; --doux:#454B55; }
+[data-theme="dark"] { --mk-ink:#ECEAE6; --mk-bg:#15171A; --mk-surface:#1E2125; --mk-line:#33373D; --mk-accent:#E07A52; --doux:#B4B9C0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink:#ECEAE6; --mk-bg:#15171A; --mk-surface:#1E2125; --mk-line:#33373D; --mk-accent:#E07A52; --doux:#B4B9C0; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--mk-bg); color:var(--mk-ink); font:16px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:1060px; margin:0 auto; padding:16px 16px 64px; }
+h1 { font:700 30px/1.15 "Archivo", system-ui, sans-serif; margin:10px 0 6px; }
+h2 { font:700 22px/1.2 "Archivo", system-ui, sans-serif; margin:44px 0 8px; padding-top:14px; border-top:1px solid var(--mk-line); }
+.meta { color:var(--doux); font-size:15px; margin:0 0 12px; }
+.cadre { background:var(--mk-surface); border:1px solid var(--mk-line); border-radius:12px; padding:12px 16px; margin:12px 0; }
+.cadre ul { margin:6px 0; padding-left:20px; } .cadre li { margin:5px 0; }
+.scene { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:28px; align-items:start; margin:14px 0; }
+.tel { width:414px; padding:12px; border-radius:46px; background:#15171A; box-shadow:0 18px 40px rgba(0,0,0,.18); }
+.tel iframe { display:block; width:390px; height:844px; border:0; border-radius:34px; background:#F4F1EA; }
+.cote { position:sticky; top:64px; display:grid; gap:12px; }
+.bloc { background:var(--mk-surface); border:1px solid var(--mk-line); border-radius:12px; padding:12px 14px; }
+.bloc h3 { margin:0 0 6px; font:700 13px "Archivo", system-ui, sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--doux); }
+.qui { display:inline-block; padding:4px 12px; border-radius:999px; background:var(--mk-ink); color:var(--mk-bg); font:600 15px "Archivo", system-ui, sans-serif; }
+#note { margin:8px 0 0; font-size:15.5px; }
+#compte { margin:6px 0 0; font-size:13px; color:var(--doux); }
+.nav { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.nav button, .bascule button, .actes button { font:inherit; cursor:pointer; color:var(--mk-ink); }
+.nav button { min-height:44px; padding:6px 10px; border-radius:10px; border:1px solid var(--mk-line); background:var(--mk-bg); }
+.nav .fort { grid-column:1 / -1; background:var(--mk-accent); border-color:var(--mk-accent); color:#fff; font-weight:600; }
+.nav .fort[data-calme] { background:var(--mk-bg); color:var(--mk-ink); border-color:var(--mk-line); font-weight:400; }
+.bascule { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--mk-bg); border:1px solid var(--mk-line); border-radius:999px; padding:4px; }
+.bascule button { min-height:40px; border:0; border-radius:999px; background:transparent; font:600 14px "Archivo", system-ui, sans-serif; }
+.bascule button[aria-pressed="true"] { background:var(--mk-ink); color:var(--mk-bg); }
+.actes { display:grid; gap:6px; }
+.actes button { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; min-height:44px; padding:6px 12px; border-radius:10px; border:1px solid var(--mk-line); background:var(--mk-bg); text-align:left; }
+.actes button[aria-current="true"] { border-color:var(--mk-accent); box-shadow:inset 0 0 0 1px var(--mk-accent); }
+.actes b { font:600 15px "Archivo", system-ui, sans-serif; }
+.actes span { font:600 14px ui-monospace, Consolas, monospace; font-variant-numeric:tabular-nums; color:var(--doux); }
+.petit { font-size:13px; color:var(--doux); margin:6px 0 0; }
+.decision { background:var(--mk-surface); border:1.5px solid var(--mk-line); border-radius:12px; padding:12px 14px; margin:12px 0; }
+.decision[data-etat] { border-color:var(--mk-accent); }
+.decision header { display:flex; gap:10px; align-items:center; }
+.code { font:600 14px ui-monospace, Consolas, monospace; }
+.voir { min-height:36px; padding:4px 12px; border-radius:999px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); font:inherit; font-size:14px; cursor:pointer; }
+.question { margin:6px 0; font-weight:600; }
+.reco { margin:6px 0; font-size:15px; color:var(--doux); } .reco b { color:var(--mk-ink); }
+.choix { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 6px; }
+.choix button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); font:inherit; cursor:pointer; text-align:left; flex:1 1 200px; }
+.choix button[aria-pressed="true"] { background:var(--mk-accent); color:#fff; border-color:transparent; }
+textarea { width:100%; min-height:44px; font:inherit; padding:8px 10px; border-radius:8px; border:1px solid var(--mk-line); background:var(--mk-bg); color:var(--mk-ink); resize:vertical; }
+.outils button { min-height:44px; padding:8px 14px; border-radius:8px; border:1px solid var(--mk-accent); background:var(--mk-accent); color:#fff; font:inherit; cursor:pointer; }
+#texte { min-height:180px; font:14px/1.4 ui-monospace, Consolas, monospace; margin-top:10px; }
+table { width:100%; border-collapse:collapse; background:var(--mk-surface); font-size:15px; }
+td, th { border:1px solid var(--mk-line); padding:7px 9px; text-align:left; vertical-align:top; }
+blockquote { margin:8px 0; padding:8px 12px; border-left:3px solid var(--mk-accent); background:var(--mk-bg); font-size:15px; }
+@media (max-width:900px) { .scene { grid-template-columns:minmax(0, 1fr); } .cote { position:static; } .tel { margin:0 auto; } }
+@media (max-width:440px) { .tel { width:100%; padding:0; border-radius:0; background:none; box-shadow:none; } .tel iframe { width:100%; border-radius:0; border:1px solid var(--mk-line); } }
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<h1>Le parcours du commercial, de bout en bout</h1>
+<p class="meta">07.12.2026. Chaque écran est celui de la vraie application, rendu par la branche <code>onboarding-lot14</code> sur des données inventées : mêmes styles, mêmes mots, même enchaînement. Rien n'est branché : le geste attendu mène à l'écran suivant, les autres boutons montrent où toucher. Les textes du compte gratuit, des prix et de l'aide à la vente sont ceux de la branche, déjà dans le code. À côté du téléphone, chaque écran a ses boutons « Valider » et « À reprendre », et un commentaire.</p>
+
+<div class="cadre">
+<p><b>Ce que le parcours montre, et que le lot 14 ne règle pas</b></p>
+<ul>
+<li><b>Équipe reste sur appel.</b> Luc peut choisir Solo lui-même sur la page des formules (parcours d'achat, fusionné le 07.12). Équipe n'a qu'un bouton « Réserver un appel » : un compte n'a encore qu'un utilisateur.</li>
+<li><b>« Mon espace » de Nina envoie de vraies offres.</b> L'espace de démonstration (Origin 557) n'est pas codé.</li>
+</ul>
+</div>
+
+<h2 id="proto" data-toc="Le prototype">Le prototype : six actes</h2>
+<div class="scene">
+<div class="tel"><iframe id="ecran" title="Écran de Dicta" src="about:blank"></iframe></div>
+<div class="cote">
+  <div class="bloc"><span class="qui" id="qui"></span><p id="note"></p><p id="compte"></p></div>
+  <div class="bloc nav">
+    <button type="button" class="fort" id="b-suivant">Écran suivant ›</button>
+    <button type="button" id="b-retour">‹ Retour</button>
+    <button type="button" id="b-montrer">Où toucher ?</button>
+    <button type="button" id="b-zero" style="grid-column:1 / -1">Recommencer</button>
+  </div>
+  <div class="bloc" id="v-ecran"><h3>Cet écran</h3><div class="choix"><button type="button" data-v="Valider">Valider</button><button type="button" data-v="À reprendre">À reprendre</button></div><textarea aria-label="Commentaire sur cet écran" placeholder="Commentaire sur cet écran"></textarea><p class="petit" id="v-compte"></p></div>
+  <div class="bloc"><h3>Les actes et ton chrono</h3><div class="actes" id="actes"></div></div>
+</div>
+</div>
+
+<h2 id="choix" data-toc="Tes choix">Tes choix</h2>
+<p class="meta">Plus aucune décision ouverte : tout est dans « Réglé », plus bas. Il reste à valider les écrans, à côté du téléphone.</p>
+
+<h2 id="regle" data-toc="Réglé">Déjà réglé, rien à redire</h2>
+<table>
+<tr><th>Quoi</th><th>Ta réponse</th></tr>
+<tr><td>Bienvenue en cinq écrans, gains, prix à annoncer</td><td>V-2 à V-6, 28.11</td></tr>
+<tr><td>50 premiers clients, Solo et Équipe ensemble</td><td>W-1, 28.11 ; « clients » au sens de ceux qui paient, 07.12</td></tr>
+<tr><td>Le compte d'entraînement compte dans les 10 comptes par jour, sans limite à part</td><td>07.12 (remplace E5 du 23.11)</td></tr>
+<tr><td>Le compte gratuit à la place de la démo, 5 offres en tout</td><td>W-2 A et G-4, 28.11</td></tr>
+<tr><td>Deux courriels : à la création, puis à la première offre</td><td>Q-1, 30.11</td></tr>
+<tr><td>Mise en route par le registre, cinq étapes, envoi retenu sans l'entreprise</td><td>M-1 à M-5, F-1, O-2, Z-1, B-1, 30.11 et 01.12</td></tr>
+<tr><td>Cartes des formules : celles des tarifs de l'accueil, mêmes phrases</td><td>07.12</td></tr>
+<tr><td>La demande d'appel va au commercial qui suit le compte</td><td>O30, 22.11</td></tr>
+<tr><td>Commission de 10 %</td><td>O33, 22.11 (pas codée)</td></tr>
+<tr><td>Un seul mot chez le commercial, « compte gratuit » ; aide à la vente, questions, suivi et clients (D-1, D-3, D-4, D-5)</td><td>07.12 : « Enlever la démo, on est vraiment en compte gratuit, 5 offres »</td></tr>
+<tr><td>Tarif de lancement sans prix barré ni pourcentage ; économie à l'année ; prix à l'année donné au commercial ; prix lus dans la table</td><td>07.12</td></tr>
+<tr><td>Après le lancement : 55 et 110 par mois, 49 et 99 à l'année ; fenêtre « Les prix ont évolué » pour l'équipe</td><td>07.12</td></tr>
+<tr><td>Audio effacé 14 jours après l'offre prête (si la purge est allumée)</td><td>07.12</td></tr>
+<tr><td>L'exercice du commercial s'appelle « compte d'entraînement » ; ouvert, il se lit « compte gratuit » (D-2)</td><td>07.12 : « la seconde »</td></tr>
+<tr><td>Courriel 30 jours avant la suppression d'un compte gratuit resté 6 mois sans connexion (D-6, pas encore codé)</td><td>07.12 : « ce sera plus 12 mois, mais c'est 6 mois »</td></tr>
+<tr><td>Plus « artisan » chez le commercial ; prénom du commercial obligatoire, sans valeur par défaut</td><td>07.12</td></tr>
+</table>
+
+<h2 id="copier" data-toc="Copier">Copier tes réponses</h2>
+<div class="outils"><button type="button" id="b-copier">Copier le texte</button></div>
+<textarea id="texte" aria-label="Tes réponses, à coller dans la conversation" readonly></textarea>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var P = /*PARCOURS*/, ACTES = ['', "L'arrivée de Nina", 'Avant le rendez-vous', 'Le rendez-vous', 'Le soir, Luc seul', 'Le suivi de Nina', 'Les 5 offres utilisées'];
+  function un(s) { return document.querySelector(s); }
+  function tous(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  var cadre = un('#ecran'), ici = 0, pile = [], temps = {};
+  function vider() { for (var n = 1; n <= 6; n++) temps[n] = { d: null, f: null }; } vider();
+  function duree(n) { var t = temps[n]; return t.d === null ? 0 : Math.floor(((t.f === null ? Date.now() : t.f) - t.d) / 1000); }
+  function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function dernier(a) { var k = -1; P.forEach(function (e, i) { if (e.acte === a) k = i; }); return k; }
+
+  var zone = un('#actes');
+  for (var a = 1; a <= 6; a++) {
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-acte', a);
+    b.innerHTML = '<b>' + a + '. ' + ACTES[a] + '</b><span id="t' + a + '">0:00</span>'; zone.appendChild(b);
+  }
+  function peindre() { for (var n = 1; n <= 6; n++) un('#t' + n).textContent = mmss(duree(n)); bilan(); }
+  setInterval(peindre, 500);
+
+  function aller(i, sansPile) {
+    if (i < 0 || i >= P.length) return;
+    if (!sansPile && i !== ici) pile.push(ici);
+    ici = i; var e = P[i], t = temps[e.acte];
+    if (t.d === null) t.d = Date.now();
+    if (i === dernier(e.acte) && t.f === null) t.f = Date.now();
+    cadre.src = 'MAQUETTE-parcours-commercial-app/ecrans/' + e.id + '.html';
+    un('#qui').textContent = e.qui; un('#note').textContent = e.note;
+    un('#compte').textContent = 'Écran ' + (i + 1) + ' sur ' + P.length;
+    var s = un('#b-suivant'); if (e.geste) s.setAttribute('data-calme', ''); else s.removeAttribute('data-calme');
+    tous('#actes button').forEach(function (b) { b.setAttribute('aria-current', +b.getAttribute('data-acte') === e.acte ? 'true' : 'false'); });
+    peindreEcran();
+    peindre();
+  }
+  window.addEventListener('message', function (ev) {
+    if (ev.source !== cadre.contentWindow || !ev.data) return;
+    if (ev.data.go) aller(ici + 1);
+  });
+  un('#b-suivant').addEventListener('click', function () { aller(ici + 1); });
+  un('#b-retour').addEventListener('click', function () { if (pile.length) aller(pile.pop(), true); });
+  un('#b-montrer').addEventListener('click', function () { try { cadre.contentWindow.postMessage({ montrer: 1 }, '*'); } catch (e) {} });
+  un('#b-zero').addEventListener('click', function () { vider(); pile = []; aller(0, true); });
+  zone.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var a = +b.getAttribute('data-acte'); for (var i = 0; i < P.length; i++) if (P[i].acte === a) { aller(i); break; }
+  });
+  tous('[data-voir]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var id = b.getAttribute('data-voir'); for (var i = 0; i < P.length; i++) if (P[i].id === id) { aller(i); break; }
+      cadre.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  });
+
+  // Tes réponses : gardées dans le navigateur, rassemblées pour la conversation.
+  var CLE = 'parcours-commercial-vrai-2026-12-07', rep = {};
+  try { rep = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { rep = {}; }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(rep)); } catch (e) {} }
+  var dec = tous('.decision');
+  function peindreDec(art) {
+    var v = rep[art.getAttribute('data-code')] || {};
+    art.querySelectorAll('.choix button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-r') === v.r ? 'true' : 'false'); });
+    if (v.r) art.setAttribute('data-etat', v.r); else art.removeAttribute('data-etat');
+    var z = art.querySelector('textarea'); if (document.activeElement !== z) z.value = v.n || '';
+  }
+  function texte() {
+    var l = ['Parcours du commercial, vrais écrans, réponses du ' + new Date().toLocaleDateString('fr-CH')];
+    var ec = rep.ecrans || {}, faits = 0;
+    P.forEach(function (e, i) { var v = ec[e.id]; if (v && (v.r || v.n)) { faits++; l.push('- Écran ' + (i + 1) + ', ' + e.id + ' : ' + (v.r || 'sans réponse') + (v.n ? ' (' + v.n.replace(/\s+/g, ' ').trim() + ')' : '')); } });
+    l.push('- Écrans validés ou commentés : ' + faits + ' sur ' + P.length);
+    dec.forEach(function (art) { var c = art.getAttribute('data-code'), v = rep[c] || {}; l.push('- ' + c + ' : ' + (v.r || 'sans réponse') + (v.n ? ' (' + v.n.replace(/\s+/g, ' ').trim() + ')' : '')); });
+    l.push('- Chronos : ' + [1, 2, 3, 4, 5, 6].map(function (n) { return 'acte ' + n + ' ' + mmss(duree(n)); }).join(', '));
+    return l.join('\n');
+  }
+  function bilan() { var z = un('#texte'); if (z && document.activeElement !== z) z.value = texte(); }
+  // La réponse sur l'écran affiché, sous le téléphone (« je veux pouvoir mettre mon choix juste en dessous »).
+  var ve = un('#v-ecran'), vz = ve.querySelector('textarea');
+  function peindreEcran() {
+    var ec = rep.ecrans || {}, v = ec[P[ici].id] || {};
+    ve.querySelectorAll('button[data-v]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v.r ? 'true' : 'false'); });
+    if (document.activeElement !== vz) vz.value = v.n || '';
+    var n = 0; P.forEach(function (e) { if (ec[e.id] && ec[e.id].r) n++; });
+    un('#v-compte').textContent = n + ' écran' + (n > 1 ? 's' : '') + ' sur ' + P.length + ' avec une réponse';
+  }
+  ve.querySelector('.choix').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-v]'); if (!b) return;
+    rep.ecrans = rep.ecrans || {}; var v = rep.ecrans[P[ici].id] || {}, r = b.getAttribute('data-v');
+    v.r = v.r === r ? null : r; rep.ecrans[P[ici].id] = v; garder(); peindreEcran(); bilan();
+  });
+  vz.addEventListener('input', function () { rep.ecrans = rep.ecrans || {}; var v = rep.ecrans[P[ici].id] || {}; v.n = vz.value; rep.ecrans[P[ici].id] = v; garder(); bilan(); });
+  dec.forEach(function (art) {
+    var c = art.getAttribute('data-code'); peindreDec(art);
+    art.querySelector('.choix').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-r]'); if (!b) return;
+      var v = rep[c] || {}, r = b.getAttribute('data-r'); v.r = v.r === r ? null : r; rep[c] = v; garder(); peindreDec(art); bilan();
+    });
+    var z = art.querySelector('textarea'); z.addEventListener('input', function () { var v = rep[c] || {}; v.n = z.value; rep[c] = v; garder(); bilan(); });
+  });
+  un('#b-copier').addEventListener('click', function () {
+    var z = un('#texte'), b = this; z.value = texte();
+    function fini() { b.textContent = 'Copié'; setTimeout(function () { b.textContent = 'Copier le texte'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(z.value).then(fini, function () { z.select(); document.execCommand('copy'); fini(); });
+    else { z.select(); document.execCommand('copy'); fini(); }
+  });
+
+  // Départ : le premier écran, sans chrono avant le premier geste.
+  cadre.src = 'MAQUETTE-parcours-commercial-app/ecrans/' + P[0].id + '.html';
+  un('#qui').textContent = P[0].qui; un('#note').textContent = P[0].note; un('#compte').textContent = 'Écran 1 sur ' + P.length;
+  un('#b-suivant').setAttribute('data-calme', '');
+  zone.querySelector('button').setAttribute('aria-current', 'true');
+  peindreEcran();
+  bilan();
+})();
+</script>
+</body>
+</html>

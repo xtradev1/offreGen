@@ -11,11 +11,12 @@ use OffreGen\Facture\QrFacture;
  * Les abonnements d'un compte (docs/plans/2026-12-06_parcours-achat, lot 2) : la demande, la facture et son paiement.
  * Porté par compte : l'abonnement d'un autre compte n'existe pas ici.
  *
- * @phpstan-type LigneAbonnement array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, dictee_avant_paiement: int}
+ * @phpstan-type LignePaiement array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string}
+ * @phpstan-type LigneAbonnement array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, moyen: string, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null, nouvelle_le: string|null, verifie_le: string|null, dictee_avant_paiement: int, dictee_ouverte_jusqu_au: string|null, dictee_fermee_le: string|null, payrexx_panne: int|null}
  */
 final class DepotAbonnements
 {
-    private const COLONNES = 'id, artisan_id, formule, rythme, montant_centimes, numero, reference, demande_le, debut, fin, echeance, statut, paye_le, marque_par, annule_le';
+    private const COLONNES = 'id, artisan_id, formule, rythme, montant_centimes, numero, reference, demande_le, debut, fin, echeance, statut, paye_le, marque_par, annule_le, moyen, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, nouvelle_le, verifie_le';
 
     /**
      * 1 si l'abonnement de cette table (son alias dans la requête) peut ouvrir la dictée avant son paiement, 0 sinon
@@ -34,11 +35,26 @@ final class DepotAbonnements
 
     private static function colonnes(): string
     {
-        return self::COLONNES . ', ' . self::dicteeAvantPaiement('abonnement') . ' AS dictee_avant_paiement';
+        return self::COLONNES . ', ' . self::dicteeAvantPaiement('abonnement') . ' AS dictee_avant_paiement, ' . self::payrexx('abonnement');
+    }
+
+    /**
+     * Ce que AccesPayrexx lit en plus de la ligne (docs/plans/2026-11-23_paiement-payrexx, SPEC D2) : les dérogations de
+     * Xavier sur le compte et l'interrupteur « Payrexx en panne ».
+     */
+    public static function payrexx(string $alias): string
+    {
+        return "(SELECT d.dictee_ouverte_jusqu_au FROM artisan d WHERE d.id = $alias.artisan_id) AS dictee_ouverte_jusqu_au,"
+            . " (SELECT d.dictee_fermee_le FROM artisan d WHERE d.id = $alias.artisan_id) AS dictee_fermee_le,"
+            . " (SELECT i.allume FROM interrupteur i WHERE i.nom = 'payrexx_panne') AS payrexx_panne";
     }
 
     /** Les numéros de facture : « DICTA-2026-0001 », une suite continue par année, tous comptes confondus. */
     public const PREFIXE = 'DICTA-';
+
+    /** Les prélèvements confirmés par Payrexx des abonnements du compte, chacun avec ce que dit sa facture (D-0228). */
+    private const PAIEMENTS = 'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, a.formule, a.rythme
+        FROM paiement_abonnement p JOIN abonnement a ON a.id = p.abonnement_id WHERE a.artisan_id = :a';
 
     public function __construct(private readonly Base $base, private readonly Portee $portee)
     {
@@ -55,6 +71,28 @@ final class DepotAbonnements
      */
     public function ouvrir(string $formule, string $rythme, \DateTimeImmutable $maintenant, string $iban): array
     {
+        return $this->inserer($formule, $rythme, $maintenant, $iban, 'qr');
+    }
+
+    /**
+     * Ouvre un abonnement payé par Payrexx (docs/plans/2026-11-23_paiement-payrexx, SPEC A2) : en attente, sans
+     * référence de QR-facture ; la référence chez Payrexx est le numéro, préfixé par le site. Une tentative Payrexx
+     * jamais payée (page abandonnée) est annulée d'abord : l'artisan réessaie sans rester bloqué.
+     *
+     * @return LigneAbonnement
+     * @throws \DomainException un abonnement court déjà
+     */
+    public function ouvrirPayrexx(string $formule, string $rythme, \DateTimeImmutable $maintenant): array
+    {
+        return $this->inserer($formule, $rythme, $maintenant, '', 'payrexx');
+    }
+
+    /**
+     * @param 'qr'|'payrexx' $moyen
+     * @return LigneAbonnement
+     */
+    private function inserer(string $formule, string $rythme, \DateTimeImmutable $maintenant, string $iban, string $moyen): array
+    {
         $montant = Regles::montant($formule, $rythme);
         $periode = Regles::periode($rythme, $maintenant);
         $echeance = Regles::echeance($maintenant);
@@ -63,19 +101,24 @@ final class DepotAbonnements
         // tranche un interblocage ; le perdant réessaie (aReessayer).
         for ($essai = 1; ; $essai++) {
             try {
-                return $this->base->transaction(function () use ($formule, $rythme, $montant, $periode, $echeance, $annee, $maintenant, $iban): array {
+                return $this->base->transaction(function () use ($formule, $rythme, $montant, $periode, $echeance, $annee, $maintenant, $iban, $moyen): array {
                     $this->base->valeur('SELECT id FROM artisan WHERE id = :a FOR UPDATE', ['a' => $this->portee->artisanId]);
                     $courant = $this->courant();
-                    if ($courant !== null && in_array(Regles::etat($courant, $maintenant), ['actif', 'retard'], true)) {
+                    if ($moyen === 'payrexx' && $courant !== null && $courant['moyen'] === 'payrexx' && $courant['statut'] === Regles::ATTENTE) {
+                        $this->base->ecrire('UPDATE abonnement SET statut = :annule, annule_le = :q WHERE id = :id AND artisan_id = :a AND statut = :attente',
+                            ['annule' => Regles::ANNULE, 'q' => Dates::versBase($maintenant), 'id' => $courant['id'], 'a' => $this->portee->artisanId, 'attente' => Regles::ATTENTE]);
+                        $courant = $this->courant();
+                    }
+                    if ($courant !== null && Regles::court(Regles::etat($courant, $maintenant))) {
                         throw new \DomainException('Un abonnement court déjà.');
                     }
                     $numero = $this->numeroSuivant($annee);
                     $this->base->ecrire(
-                        'INSERT INTO abonnement (artisan_id, formule, rythme, montant_centimes, numero, demande_le, debut, fin, echeance, statut)
-                         VALUES (:a, :f, :r, :m, :n, :d, :de, :fi, :e, :s)',
+                        'INSERT INTO abonnement (artisan_id, formule, rythme, montant_centimes, numero, demande_le, debut, fin, echeance, statut, moyen)
+                         VALUES (:a, :f, :r, :m, :n, :d, :de, :fi, :e, :s, :mo)',
                         ['a' => $this->portee->artisanId, 'f' => $formule, 'r' => $rythme, 'm' => $montant, 'n' => $numero,
                          'd' => Dates::versBase($maintenant), 'de' => $periode['debut']->format('Y-m-d'), 'fi' => $periode['fin']->format('Y-m-d'),
-                         'e' => $echeance->format('Y-m-d'), 's' => Regles::ATTENTE],
+                         'e' => $echeance->format('Y-m-d'), 's' => Regles::ATTENTE, 'mo' => $moyen],
                     );
                     $id = $this->base->dernierId();
                     $reference = $iban === '' ? null : QrFacture::reference($iban, $id, $numero);
@@ -121,6 +164,20 @@ final class DepotAbonnements
             'SELECT ' . self::colonnes() . ' FROM abonnement WHERE artisan_id = :a AND statut <> :annule ORDER BY id DESC LIMIT 1',
             ['a' => $this->portee->artisanId, 'annule' => Regles::ANNULE],
         );
+    }
+
+    /** @return list<LignePaiement> les prélèvements confirmés du compte, le plus récent d'abord */
+    public function paiements(int $nombre = 36): array
+    {
+        /** @var list<LignePaiement> */
+        return $this->base->lire(self::PAIEMENTS . ' ORDER BY p.paye_le DESC, p.id DESC LIMIT ' . max(1, min(120, $nombre)), ['a' => $this->portee->artisanId]);
+    }
+
+    /** @return LignePaiement|null le paiement d'un autre compte n'existe pas ici */
+    public function paiement(int $id): ?array
+    {
+        /** @var LignePaiement|null */
+        return $this->base->un(self::PAIEMENTS . ' AND p.id = :id', ['a' => $this->portee->artisanId, 'id' => $id]);
     }
 
     /** @return LigneAbonnement|null null si l'abonnement est à un autre compte */

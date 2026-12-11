@@ -1,0 +1,62 @@
+/* Ajouts du prototype (classes mq-). Le reste vient des feuilles de l'application : app.css, demo.css, achat.css. */
+
+/* La page de Payrexx, imitée : neutre, pour qu'on voie qu'on a quitté Dicta. */
+.mq-px { min-height: 100vh; background: #eef1f5; color: #1d2733; font: 15px/1.4 system-ui, sans-serif; padding: 16px; box-sizing: border-box; }
+.mq-px-tete { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 12px; font-weight: 700; }
+.mq-px-tete small { font-weight: 400; color: #5b6878; }
+.mq-px-carte { background: #fff; border: 1px solid #d5dbe3; border-radius: 12px; padding: 16px; }
+.mq-px-carte h2 { margin: 4px 0; font-size: 20px; }
+.mq-px-carte p { margin: 0 0 8px; color: #5b6878; }
+.mq-px-prix { font-size: 26px; font-weight: 700; margin: 8px 0 16px; }
+.mq-px-prix small { font-size: 14px; font-weight: 400; color: #5b6878; margin-left: 6px; }
+.mq-px-carte button { display: block; width: 100%; min-height: 52px; margin: 0 0 8px; border: 1px solid #b9c3cf; border-radius: 8px; background: #fff; font: inherit; text-align: left; padding: 0 14px; cursor: pointer; }
+.mq-px-carte button small { display: block; color: #5b6878; font-size: 12.5px; }
+.mq-px-carte button.mq-px-payer { background: #1f5fbf; border-color: #1f5fbf; color: #fff; text-align: center; font-weight: 600; }
+.mq-px-erreur { background: #fde8e8; color: #a12020; border: 1px solid #a12020; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+.mq-px-retour { display: block; text-align: center; margin: 12px 0 0; color: #1f5fbf; text-decoration: underline; cursor: pointer; min-height: 48px; line-height: 48px; }
+
+/* L'attente de la confirmation. */
+.mq-attente { display: flex; gap: 12px; align-items: center; margin: 0 0 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.mq-attente i { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: mq-tourne 0.9s linear infinite; }
+@keyframes mq-tourne { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .mq-attente i { animation: none; } }
+
+.mq-gestes { display: grid; gap: 8px; margin: 8px 0; }
+.mq-carte-paiement { display: flex; gap: 8px; align-items: center; }
+
+/* Fenêtre d'abonnement, d'après l'image de Xavier du 7 décembre : deux cartes côte à côte, alignées. */
+.feuille-achat.mq-abo h2 { margin: 2px 0 8px; font: 600 24px/1.2 var(--titre); }
+.mq-abo-tete { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 6px; }
+.mq-abo-tete small { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mq-fermer { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--chip); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.feuille-achat .mq-abo-sous { margin: 0 0 14px; font-size: 15px; color: var(--muted); }
+.mq-abo-sous b { color: var(--ink); }
+.mq-abo-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; align-items: stretch; }
+.mq-abo-carte { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 12px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); text-decoration: none; cursor: pointer; }
+.mq-abo-carte[aria-checked="true"] { border-color: var(--ink); background: var(--accent-soft); }
+.mq-coche { position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--bord); }
+.mq-abo-carte[aria-checked="true"] .mq-coche { background: var(--ink); border-color: var(--ink); }
+.mq-abo-carte[aria-checked="true"] .mq-coche::after { content: ''; position: absolute; left: 6px; top: 2.5px; width: 5px; height: 9px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.mq-abo-rythme { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.mq-abo-prix { font: 700 26px/1.1 var(--titre); }
+.mq-abo-carte > span:not(.mq-abo-rythme), .mq-abo-carte small { font-size: 13px; color: var(--muted); }
+.mq-abo-carte small { margin-top: 6px; }
+.mq-badge { margin-top: 8px; padding: 3px 8px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); font-style: normal; font-size: 12px; font-weight: 600; }
+.feuille-achat .mq-abo-note { text-align: center; font-size: 13px; color: var(--muted); margin: 10px 0 14px; }
+.mq-abo-garantie { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.mq-abo-garantie svg { width: 24px; height: 24px; flex: none; }
+.mq-abo-garantie b { display: block; font-size: 15px; }
+.mq-abo-garantie small { color: var(--muted); font-size: 13px; }
+.feuille-achat .mq-abo-plus { text-align: center; font-size: 14px; margin: 12px 0 4px; }
+
+/* Sur mesure : champs alignés, deux nombres côte à côte. */
+.mq-champ { display: block; margin: 0 0 12px; }
+.mq-champ span { display: block; margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.mq-champ input { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 12px; border: 1.5px solid var(--bord); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
+.mq-champs-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Ce qui n'est pas encore fixé (nombre d'offres d'Équipe). */
+.mq-a-fixer { padding: 0 3px; border-radius: 4px; outline: 2px dashed #b45309; background: #fff7ed; color: #7c2d12; }
+
+/* Bouton propre à la maquette : provoque le refus du prélèvement suivant. */
+.mq-simul { display: block; width: 100%; margin: 14px 0 6px; padding: 10px 12px; border: 2px dashed #b45309; border-radius: 10px; background: #fff7ed; color: #7c2d12; font: inherit; font-size: 14px; cursor: pointer; }

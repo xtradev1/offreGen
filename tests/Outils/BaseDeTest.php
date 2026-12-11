@@ -26,6 +26,8 @@ final class BaseDeTest
         unset($env['TRAITEMENT_IMMEDIAT'], $env['AUDIO_DOSSIER'], $env['COURRIELS_DOSSIER'], $env['TRANSCRIPTION'], $env['EXTRACTION'], $env['ADRESSES'], $env['REGISTRE_COMMERCE'],
             $env['MESSAGERIE'], $env['MAILER_DSN'], $env['COURRIELS_EXPEDITEUR'], $env['COURRIELS_REDIRIGER_VERS'], $env['COURRIELS_ENVOI_REEL_JUSQU_A'], $env['ALERTES_A'], $env['PURGE_AUDIO'],
             $env['CONTACT_ALERTE_SECURITE'], $env['CONTACT_ALERTE_COURRIEL']);
+        // Aucun test n'appelle Payrexx ni n'ouvre son webhook sans le demander (PayrexxWebhookTest).
+        unset($env['PAYREXX_INSTANCE'], $env['PAYREXX_CLE'], $env['PAYREXX_WEBHOOK_CLE'], $env['PAYREXX_MODE'], $env['PAYREXX_RETOUR_URL'], $env['PAYREXX_DOSSIER']);
         // Une clé fixe, la même sur toutes les copies et pour les tests d'outils/deployer-test.sh : aucun .env n'en a besoin.
         $env['SECOND_FACTEUR_CLE'] = base64_encode(str_repeat('t', 32));
         // Indexation fermée et pages juridiques lisibles, quel que soit le .env du poste : les tests qui regardent
@@ -81,11 +83,11 @@ final class BaseDeTest
         // Un compte peut en désigner un autre comme créateur : on détache avant d'effacer.
         $pdo->exec('UPDATE artisan SET cree_par = NULL, apporte_par = NULL');
         // Les essais de la page de vente survivent à leur compte (artisan_id remis à NULL) : ils partent en premier.
-        foreach (['essai_site', 'contact_site', 'prospect_note', 'prospect', 'import_ligne', 'import_catalogue', 'facture_pdf', 'facture_ligne', 'facture', 'ligne', 'offre_evenement', 'offre', 'client', 'produit', 'dictee_etape', 'dictee_rejeu', 'enregistrement', 'journal_connexion', 'jeton_acces', 'demande_appel', 'journal_admin', 'abonnement', 'artisan'] as $table) {
+        foreach (['essai_site', 'contact_site', 'prospect_note', 'prospect', 'import_ligne', 'import_catalogue', 'facture_pdf', 'facture_ligne', 'facture', 'ligne', 'offre_evenement', 'offre', 'client', 'produit', 'dictee_etape', 'dictee_rejeu', 'enregistrement', 'journal_connexion', 'jeton_acces', 'demande_appel', 'journal_admin', 'payrexx_evenement', 'alerte_payrexx', 'paiement_abonnement', 'abonnement', 'artisan'] as $table) {
             $pdo->exec("DELETE FROM $table");
         }
         // Les codes de secours et les appareils retenus partent avec les comptes (ON DELETE CASCADE). L'interrupteur du
         // second facteur revient coupé, comme la migration le pose : un test qui l'allume ne le laisse pas aux suivants.
-        $pdo->exec("UPDATE interrupteur SET allume = 0, change_le = NULL WHERE nom = 'second_facteur'");
+        $pdo->exec("UPDATE interrupteur SET allume = 0, change_le = NULL WHERE nom IN ('second_facteur', 'payrexx_panne')");
     }
 }

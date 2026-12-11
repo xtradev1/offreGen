@@ -21,6 +21,11 @@
   {% set cadenas %}<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>{% endset %}
   {% if ferme_onglets in ['gratuit', 'termine'] %}
   <a class="micro-central verrou" href="/abonnement/nouveau" data-en-feuille aria-label="{{ texte('ab.micro') }}">{{ cadenas }}<em class="bulle mobile-seul">{{ texte('ab.micro') }}</em><b class="pc-seul">{{ texte('ab.micro') }}</b></a>
+  {% elseif ferme_onglets == 'refuse' %}
+  {# Payrexx, prélèvement refusé (maquette validée) : le micro mène au moyen de paiement. #}
+  <a class="micro-central verrou" href="/abonnement/carte" aria-label="{{ texte('ab.micro.payer') }}">{{ cadenas }}<em class="bulle mobile-seul">{{ texte('ab.micro.payer') }}</em><b class="pc-seul">{{ texte('ab.micro.payer') }}</b></a>
+  {% elseif ferme_onglets in ['attente', 'ferme'] %}
+  <a class="micro-central verrou" href="/abonnement" aria-label="Dicter une offre">{{ cadenas }}<b class="pc-seul">Dicter une offre</b></a>
   {% elseif ferme_onglets == 'retard' %}
   <a class="micro-central verrou" href="/abonnement" aria-label="{{ texte('ab.ruban.retard.bouton') }}">{{ cadenas }}<em class="bulle mobile-seul">{{ texte('ab.ruban.retard.bouton') }}</em><b class="pc-seul">{{ texte('ab.ruban.retard.bouton') }}</b></a>
   {% elseif ferme_onglets == 'quota' %}
