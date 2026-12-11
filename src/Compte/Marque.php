@@ -86,7 +86,9 @@ final readonly class Marque
     public static function propositions(string $couleur): ?array
     {
         $c = self::contraste($couleur, '#FFFFFF');
-        return $c >= self::CONTRASTE_BIEN ? null
+        // D-0284 (Xavier, 2026-12-11) : l'avis seulement sous 4,5 pour 1. À 7, la couleur par défaut le déclenchait et
+        // l'écran proposait la même couleur comme « version plus foncée ».
+        return $c >= self::CONTRASTE_MIN ? null
             : ['contraste' => $c, 'bien' => self::foncer($couleur, self::CONTRASTE_BIEN), 'visible' => self::foncer($couleur, self::CONTRASTE_MIN)];
     }
 

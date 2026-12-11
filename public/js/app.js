@@ -2415,7 +2415,7 @@ function avisCouleur() {
   const maj = () => {
     const c = couleur();
     const k = c && !proposees.includes(c) ? contraste(c) : 21;
-    avis.hidden = k >= 7;
+    avis.hidden = k >= 4.5; // D-0284 : l'avis seulement sous 4,5 pour 1
     if (avis.hidden) return;
     avis.querySelector('[data-avis-titre]').textContent = k >= 4.5 ? 'Cette couleur manque de contraste sur le papier blanc' : 'Cette couleur se lit mal sur le papier blanc';
     avis.querySelector('[data-avis-contraste]').textContent = rapport(k);
