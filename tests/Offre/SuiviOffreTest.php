@@ -157,7 +157,7 @@ final class SuiviOffreTest extends TestCase
     {
         self::assertSame('acceptee', self::cle(self::offre(['acceptee_le' => '2026-11-20 08:00:00']), '2027-02-01'));
         $refusee = SuiviOffre::etat(self::offre(['refusee_le' => '2026-11-20 08:00:00', 'refus_motif' => 'prix']), 0, 30, self::le('2026-11-21'));
-        self::assertSame(['refusee', "Refusée le 20.11.2026\u{00A0}: prix."], [$refusee->cle, $refusee->phrase]);
+        self::assertSame(['refusee', "Refusée le 20.11.2026\u{00A0}: trop cher."], [$refusee->cle, $refusee->phrase]);
         self::assertSame('classee', self::cle(self::offre(['classee_le' => '2026-11-20 08:00:00']), '2026-11-21'));
         // Acceptée puis renvoyée : elle reste acceptée.
         self::assertSame('acceptee', self::cle(self::offre(['acceptee_le' => '2026-11-03 08:00:00', 'envoyee_le' => '2026-11-04 08:00:00']), '2026-11-20'));

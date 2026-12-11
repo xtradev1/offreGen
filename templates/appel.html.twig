@@ -5,7 +5,8 @@
 {% block titre %}Demander un appel · {{ nom_application }}{% endblock %}
 {% block retour %}<a class="back" href="{{ retour }}">Retour</a>{% endblock %}
 {% block entete %}Demander un appel{% endblock %}
-{% block ecran_classe %} gris{% endblock %}
+{% set onglet = 'appel' %}
+{% block ecran_classe %} gris etroit{% endblock %}
 
 {% block contenu %}
   <p><b>{% if nom %}{{ nom }}, de {{ nom_application }}, vous rappelle.{% else %}{{ nom_application }} vous rappelle.{% endif %}</b></p>

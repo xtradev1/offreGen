@@ -1,4 +1,4 @@
-{% extends 'base.html.twig' %}
+{% extends 'refonte/reglages_cadre.html.twig' %}
 {% set sans_ruban = true %}
 
 {# L'écran de la facture d'un abonnement et la rubrique « Abonnement » des réglages (chantier 2026-12-06_parcours-achat,
@@ -7,15 +7,15 @@
    dicter quand la dictée est fermée (retard, quota). quota_mois : les offres d'un mois (Compte\Abonnement). compteur :
    les offres de ce mois d'abonnement, quand il court.
    La section de paiement reprend _paiement.html.twig, à l'échelle de l'écran (.paper de document.css). #}
-{% set onglet = 'reglages' %}
+{# Refonte (Xavier, 2026-12-11) : la rubrique s'ouvre dans le cadre des réglages, la liste des rubriques à côté sur PC,
+   comme Courriels et Mot de passe ; elle prenait toute la largeur de l'écran. #}
+{% set cle = 'abonnement' %}
 {% block titre %}Abonnement · {{ nom_application }}{% endblock %}
-{# La rubrique « Abonnement » des réglages : au téléphone, cet écran n'a pas la barre d'onglets, la flèche y ramène. #}
 {% block retour %}<a class="back" href="/reglages">Réglages</a>{% endblock %}
 {% block entete %}Abonnement{% endblock %}
-{% block ecran_classe %} gris{% endblock %}
 {% block entete_html %}{% if abonnement %}<link rel="stylesheet" href="{{ fichier('/css/document.css') }}">{% endif %}{% endblock %}
 
-{% block contenu %}
+{% block rubrique %}
   <div class="achat">
   {% if payrexx ?? false %}
     {# Payé par Payrexx (docs/plans/2026-11-23_paiement-payrexx, maquette validée, P3 ; D-0025, D-0026, D-0029). #}
@@ -100,10 +100,4 @@
     </ul>
   {% endif %}
   </div>
-{% endblock %}
-
-{% block actions %}
-  {% if abonnement and not refus and (etat ?? '') != 'attente' %}
-    <div class="actionbar"><button class="btn primary grand" type="button" data-enregistrer>Dicter une offre</button></div>
-  {% endif %}
 {% endblock %}

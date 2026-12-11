@@ -728,3 +728,12 @@ body.rf .interrupteur input:focus-visible + i, body.rf label.puce:has(input:focu
   .apercu-pdf .pdf-pages canvas { box-shadow: 0 2px 10px rgba(35, 39, 45, .14); }
   .apercu-pdf .pdf-attente, .apercu-pdf noscript a { color: var(--muted); }
 }
+
+/* ===== Écrans d'un seul formulaire, sur PC (Xavier, 2026-12-11 : « Demander un appel » n'était pas responsive) =====
+   Ils s'étiraient sur toute la largeur. Une colonne de lecture, le bouton sous la colonne. */
+@media (min-width: 1024px) {
+  .screen.etroit > * { max-width: 560px; }
+  .app:has(> .screen.etroit) .bas .actionbar { justify-content: flex-start; }
+  .app:has(> .screen.etroit) .bas .actionbar .btn { flex: 0 1 560px; }
+}
+.tabs .menu-bas a[aria-current="page"] { color: #fff; font-weight: 700; }

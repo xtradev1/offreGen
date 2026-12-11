@@ -467,7 +467,9 @@ final class ParcoursAchatTest extends TestCase
                      'Télécharger la facture (PDF)', 'Annuler cet abonnement'] as $attendu) {
             self::assertStringContainsString($attendu, $texte, $attendu);
         }
-        self::assertStringContainsString('<button class="btn primary grand" type="button" data-enregistrer>Dicter une offre</button>', $page);
+        // La rubrique s'ouvre dans le cadre des réglages (2026-12-11) : la liste des rubriques à côté, le micro dans le menu.
+        self::assertStringContainsString('<section class="carte liste-rub cache-m" id="liste-rub">', $page);
+        self::assertMatchesRegularExpression('#<a class="rub" href="/abonnement" aria-current="true">#', $page);
     }
 
     public function testUnCompteSansPlafondNAPasDeRubriqueAbonnement(): void

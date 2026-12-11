@@ -608,6 +608,11 @@ final class AbonnementControleur
     /** @param array<string, mixed> $vars */
     private function page(string $gabarit, array $vars, int $code = 200): Response
     {
+        // La rubrique « Abonnement » s'ouvre dans le cadre des réglages : il lui faut la liste des rubriques.
+        if ($gabarit === 'abonnement.html.twig') {
+            $id = $this->c->garde()->artisanCourant();
+            $vars['sommaire'] = $id === null ? null : ReglagesControleur::sommaire($this->c, new Portee($id));
+        }
         $reponse = new Response($this->c->twig()->render($gabarit, $vars), $code);
         $reponse->headers->set('Cache-Control', 'no-store');
         return $reponse;
