@@ -298,7 +298,7 @@ final class ClientsEcranTest extends TestCase
         // Une fiche choisie : le PDF de l'offre suit.
         $r = $this->a->post($this->offreA() . '/client', ['client' => (string) $this->jeu->client['a'], 'suite' => 'apercu']);
         self::assertSame($this->offreA() . '/apercu', $r->headers->get('Location'));
-        self::assertMatchesRegularExpression('#<form method="post" action="' . preg_quote($this->offreA(), '#') . '/envoyee" data-partager-envoi [^>]*data-apercu="' . preg_quote($this->offreA(), '#') . '/apercu">.*?Envoyer au client</button>#s', $this->page($this->offreA()), 'Client confirmé : l\'envoi directement.');
+        self::assertMatchesRegularExpression('#<form method="post" action="' . preg_quote($this->offreA(), '#') . '/envoyee" data-partager-envoi [^>]*data-apercu="' . preg_quote($this->offreA(), '#') . '/apercu">.*?Envoyer au client</span></button>#s', $this->page($this->offreA()), 'Client confirmé : l\'envoi directement.');
 
         // La fiche du nom dicté, ou une nouvelle fiche : pareil.
         BaseDeTest::pdo()->exec("UPDATE offre SET client_id = NULL WHERE id = {$this->jeu->offre['a']}");
