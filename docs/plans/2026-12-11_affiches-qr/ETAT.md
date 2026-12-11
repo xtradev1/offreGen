@@ -9,12 +9,11 @@ profil: ~/offreGen/.claude/atoz-profile.md
 
 ## Prochaine action
 
-Après l'accord de Xavier sur le texte : recopier ce dossier dans la branche, commit sur `affiches-qr` (`composer.json` et `composer.lock` avec FPDI, une ligne de justification au roadmap de la branche), push, déploiement du test pour sa recette (migration `Version20261211100001` comprise). Rien n'est commité.
+Attendre la recette de Xavier sur le test (`RECETTE.md`). Ensuite : fusion de `affiches-qr` dans `chantier-voix-offre` sur son accord (règle des branches), puis production par `outils/deployer-production.sh` sur son accord, avant de poser les affiches ; un lot de production se prépare sur dicta.ch (les codes portent l'adresse du site qui les crée).
 
 ## En attente de toi
 
-- Valider mot pour mot les deux changements de la page de protection des données (diff dans la réponse du 11.12, relecteur « Prêt »).
-- Dire si je commite la branche `affiches-qr` et la déploie sur le test pour ta recette (le test perd alors le travail des autres branches jusqu'au déploiement suivant).
+- La recette de `RECETTE.md` sur le test, avec ton iPhone.
 - Rallonger la tâche Origin 705 à 18 h.
 
 ## Journal
@@ -48,6 +47,9 @@ Après l'accord de Xavier sur le texte : recopier ce dossier dans la branche, c
 - 2026-12-11 : recette de bout en bout dans Chromium (serveur local, IA factice) : remise à un nouveau lieu, scan d'un visiteur, essai avec le faux micro, frise lue dans l'administration.
 - 2026-12-11 : lot 8 écrit dans le worktree : puce « Mesurer l'effet des affiches » et phrase des témoins (le témoin de l'essai retrouve l'affiche d'une dictée refaite après un rechargement), version du 11 décembre 2026. Relecteur XtraDev : trois tours, « Prêt ». Diff montré à Xavier, son accord attendu avant tout commit.
 - 2026-12-11 : suite complète verte, 2463 tests. Une première passe rouge (252 erreurs) venait de deux suites lancées sur la même base : une commande d'arrière-plan que je croyais morte tournait encore.
+- 2026-12-11 : textes de la page de protection des données validés par Xavier (D-0275). Dossier du chantier recopié dans la branche : il fait foi ici désormais. Commit `0824354` sur `affiches-qr`, poussé.
+- 2026-12-11 : intégration avec le test. `test-affiches` = `origin/test-refonte` + `affiches-qr`, fusion sans conflit ; seuls `config/routes.php` et `Conteneur.php` avaient bougé des deux côtés. Suite complète sur le code fusionné : 2512 tests verts, 2 sautés (de la refonte). Premier déploiement arrêté pendant l'attente du verrou : deux autres sessions déployaient, et le script aurait remplacé leur version sans prévenir (il ne s'arrête que si la version en service contient le commit). Le test servait ensuite `2d99ccc` (test-refonte, test-payrexx compris), fusionné à son tour (`7599832`), vérifié en service juste avant de relancer.
+- 2026-12-11 : déploiement de `7599832` : tests du déploiement verts (2517), migration jouée, sonde verte. Sur le site : code inconnu 302 vers `/`, étape sans jeton 403, tableau 404 sans session, page de protection des données à la nouvelle version ; écrans d'administration vus en lecture seule (téléphone et ordinateur), aucune erreur JavaScript. Relevé en passant : la pastille « ADMIN » est blanche sur crème à l'ordinateur sur toutes les pages de l'administration de la refonte (défaut de la refonte). Registre : D-0288.
 
 ## Décisions
 
@@ -153,6 +155,22 @@ $ php vendor/bin/phpunit            (seule, base offregen_affiches_test)
 OK (2463 tests, 23176 assertions)
 ```
 
+### Phase 8 : intégration et déploiement du test
+
+```
+$ git merge --no-edit affiches-qr           (sur origin/test-refonte 9d0a53d, puis 2d99ccc)
+(aucun conflit)
+$ php vendor/bin/phpunit                     (code fusionné ecfc0f2, base offregen_affiches_test)
+Tests: 2512, Assertions: 23684, Skipped: 2.
+$ outils/deployer-test.sh                    (7599832)
+Tests: 2517, Assertions: 23743, Skipped: 2.
+[notice] Migrating up to OffreGen\Migrations\Version20261211100001
+LU     /sante : {"commit":"75998320397b904f3011d8a50f5c433f998e1bc2","base":"ok","migrations":"ok"}
+SONDE VERTE
+$ curl (lecture)
+scan code inconnu : 302 -> https://easy-offres.xtradev.ch/ ; etape sans jeton : 403 ; admin affiches sans session : 404
+```
+
 ## Suivi Origin
 
-Tâche 705 du projet offreGen (44), 9 h dans Origin (18 h estimées depuis le 11.12, à rallonger par Xavier). Sous-tâches : 706 conception et maquette (faite), 707 code et tests (en cours), 708 lot d'affiches, 709 revue, phrase de protection des données, recette.
+Tâche 705 du projet offreGen (44), 9 h dans Origin (18 h estimées depuis le 11.12, à rallonger par Xavier). Sous-tâches : 706 conception et maquette (faite), 707 code et tests (fait), 709 recette (en cours), 708 lot d'affiches, 709 revue, phrase de protection des données, recette.
