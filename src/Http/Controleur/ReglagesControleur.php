@@ -119,7 +119,9 @@ final class ReglagesControleur
     {
         $portee = $this->portee($requete);
         $r = $this->c->reglages($portee)->lire();
-        return $this->page($portee, [$nom], self::RUBRIQUES[$nom], $this->champsActuels($portee), $r->arrondiCinqCentimes, [], 200, '/reglages/' . $nom, null);
+        // Ouverte depuis une offre (« Conditions par défaut ») : le retour y ramène (visite du 2026-12-11).
+        $offre = $requete->query->getInt('offre');
+        return $this->page($portee, [$nom], self::RUBRIQUES[$nom], $this->champsActuels($portee), $r->arrondiCinqCentimes, [], 200, '/reglages/' . $nom, null, true, $offre > 0 ? $offre : null);
     }
 
     /**
@@ -643,13 +645,13 @@ final class ReglagesControleur
      * @param array<string, string> $erreurs
      * @param string|null $etape l'étape de l'assistant, null dans les réglages
      */
-    private function page(Portee $portee, array $sections, string $titre, array $champs, bool $arrondi, array $erreurs, int $code, string $retour, ?string $etape, bool $choisi = true): Response
+    private function page(Portee $portee, array $sections, string $titre, array $champs, bool $arrondi, array $erreurs, int $code, string $retour, ?string $etape, bool $choisi = true, ?int $offreRetour = null): Response
     {
         $marque = $this->c->reglages($portee)->lireMarque();
         $assistant = null;
         if ($etape !== null) {
             $etapes = array_keys(self::ETAPES);
-            $assistant = ['etapes' => $etapes, 'numero' => (int) array_search($etape, $etapes, true) + 1, 'total' => count($etapes), 'suivante' => self::suivante($etape)];
+            $assistant = ['etapes' => $etapes, 'numero' => (int) array_search($etape, $etapes, true) + 1, 'total' => count($etapes), 'suivante' => self::suivante($etape), 'precedente' => $etapes[(int) array_search($etape, $etapes, true) - 1] ?? null];
         }
         return new Response($this->c->twig()->render('reglages_rubrique.html.twig', [
             'sections' => $sections,
@@ -680,6 +682,7 @@ final class ReglagesControleur
             // La liste des rubriques à côté (refonte 2026-12) ; pas dans l'assistant du premier lancement.
             'sommaire' => $etape === null ? self::sommaire($this->c, $portee) : null,
             'choisi' => $choisi,
+            'offre_retour' => $offreRetour,
             // La grille du téléphone (refonte/_reglages_cases.html.twig) : le point jaune de « Mes prix ».
             'sans_prix' => $choisi ? 0 : count(array_filter($this->c->produits($portee)->tous(), static fn (array $p): bool => $p['prix_centimes'] === 0)),
         ]), $code);

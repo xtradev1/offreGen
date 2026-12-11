@@ -572,7 +572,7 @@ body.rf .prod-ouvre { display: none; }
   /* Le glissement : le contenu part de 168 px vers la gauche, les deux gestes prennent la place. */
   body.rf .t tr.ligne:has(.lg-act) > td:not(.c-act), body.rf .t td.c-act > :is(.btn, .quand), body.rf .t td.c-act .lg-act > summary { transition: transform .22s ease; }
   body.rf .t tr.ligne:has(.lg-act[open]) > td:not(.c-act), body.rf .t tr.ligne:has(.lg-act[open]) td.c-act > :is(.btn, .quand), body.rf .t td.c-act .lg-act[open] > summary { transform: translateX(-168px); }
-  body.rf .t td.c-act .lg-menu { position: absolute; inset: 0 0 0 auto; width: 168px; min-width: 0; display: flex; gap: 0; padding: 0; border: 0; border-radius: 0; background: none; transition: transform .22s ease; }
+  body.rf .t td.c-act .lg-menu { position: absolute; inset: 0 0 0 auto; z-index: 1; width: 168px; min-width: 0; display: flex; gap: 0; padding: 0; border: 0; border-radius: 0; background: none; transition: transform .22s ease; }
   body.rf .t td.c-act .lg-menu button { flex: 1 1 0; width: auto; height: 100%; min-height: 0; justify-content: center; padding: 0 6px; border-radius: 0; font-size: 14.5px; font-weight: 650; background: var(--chip); color: var(--ink); }
   body.rf .t td.c-act .lg-menu button.danger { background: var(--bad); color: var(--on-bad, #fff); }
   body.rf .t td.c-act .lg-menu button:hover, body.rf .t td.c-act .lg-menu button:focus-visible { background: var(--chip); }

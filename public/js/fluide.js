@@ -516,6 +516,9 @@ const fluide = (() => {
           options.aller(reponse.adresse);
           continue;
         }
+        // Le geste est accepté : l'erreur du geste d'avant s'en va (visite du 2026-12-11 : elle restait sur la ligne
+        // corrigée). Si le serveur refuse encore, sa réponse apporte son message.
+        document.querySelectorAll('.app > .snack.bad').forEach((s) => s.remove());
         if (reponse.ici) appliquer(reponse.html, { sauter: (id) => demandes.has(id) });
         else if (reponse.html) appliquer(reponse.html, { sauter: () => true });
         if (options.apres) options.apres(reponse);

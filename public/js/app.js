@@ -3383,6 +3383,8 @@ function prixSurPlace() {
 
 // Un message bref en bas de l'écran (refonte 2026-12), sur le modèle des messages du serveur (.snack).
 function messageRefonte(texte, erreur = false) {
+  // Un geste réussi retire l'erreur du précédent : « Non enregistré » restait à côté de « Enregistré » (visite du 2026-12-11).
+  if (!erreur) document.querySelectorAll('.app > .snack.bad').forEach((s) => s.remove());
   const m = document.createElement('div');
   m.className = 'snack' + (erreur ? ' bad' : '');
   m.setAttribute('role', erreur ? 'alert' : 'status');

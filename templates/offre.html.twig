@@ -159,7 +159,7 @@
         {{ o.texte(offre, 'avant', 'Au-dessus des lignes', lettre ? r.lettre.texte('offre_debut', offre.client_nom, activite()) : 'Facultatif') }}
         {{ o.texte(offre, 'apres', 'En dessous du total', lettre ? 'Facultatif, avant la formule de politesse' : 'Facultatif') }}
       </details>
-      {# Règle de simplicité (S4, mesure du 10.12) : un lien, plus une phrase. #}<small class="muted"><a href="/reglages/conditions">Conditions par défaut</a></small>
+      {# Règle de simplicité (S4, mesure du 10.12) : un lien, plus une phrase. #}<small class="muted"><a href="/reglages/conditions?offre={{ offre.id }}">Conditions par défaut</a></small>
     </section>
     {# D-0204 : archiver et supprimer l'offre, deux liens discrets tout en bas (le « Plus » du haut a disparu, D-0200). #}
     <div class="liens-offre" id="liens-offre">
