@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicta · courriels de l'abonnement</title>
+<style>
+:root{--mk-ink:#23272d;--mk-bg:#f3f0ea;--mk-surface:#fff;--mk-line:#d9d4c8;--mk-accent:#c8552d;--doux:#5b6068;--vert:#13553a;--ambre:#7c4a03}
+[data-theme="dark"]{--mk-ink:#eceae5;--mk-bg:#1b1e23;--mk-surface:#252930;--mk-line:#3a3f48;--mk-accent:#e0764f;--doux:#a9adb4;--vert:#7dd3a8;--ambre:#f0c27a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mk-ink:#eceae5;--mk-bg:#1b1e23;--mk-surface:#252930;--mk-line:#3a3f48;--mk-accent:#e0764f;--doux:#a9adb4;--vert:#7dd3a8;--ambre:#f0c27a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mk-bg);color:var(--mk-ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:26px;line-height:1.2;margin:8px 0 6px}
+h2{font-size:21px;margin:44px 0 6px;scroll-margin-top:110px}
+p{margin:6px 0}
+.doux{color:var(--doux)}
+.bloc{background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:12px;padding:12px 16px;margin:12px 0}
+.regle{list-style:none;padding:0;margin:0}
+.regle li{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--mk-line)}
+.regle li:last-child{border-bottom:0}
+.regle li::before{content:"✓";font-weight:700;color:var(--vert)}
+.regle.attente li::before{content:"?";color:var(--ambre)}
+.regle small{display:block;color:var(--doux);font-size:14px}
+.courriel{max-width:560px;border:1px solid var(--mk-line);border-radius:12px;overflow:hidden;background:var(--mk-surface);margin:12px 0}
+.entete{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 8px;margin:0;padding:10px 14px;font-size:14px;border-bottom:1px solid var(--mk-line)}
+.entete dt{color:var(--doux)}
+.entete dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.courriel iframe{display:block;width:100%;border:0;background:#F3EFE6}
+.factures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0}
+.factures figure{margin:0}
+.factures img{display:block;width:100%;height:auto;border:1px solid var(--mk-line);border-radius:8px;background:#fff}
+.factures figcaption{font-size:14px;color:var(--doux);margin-top:6px}
+@media (max-width:700px){.factures{grid-template-columns:minmax(0,1fr)}}
+.choix{background:var(--mk-surface);border:1px solid var(--mk-accent);border-radius:12px;padding:14px;margin:14px 0;max-width:560px}
+.choix>b{display:block;margin-bottom:8px}
+.choix .boutons{display:flex;flex-wrap:wrap;gap:8px}
+.choix button{min-height:44px;padding:8px 16px;border-radius:14px;border:1px solid var(--mk-line);background:var(--mk-bg);color:var(--mk-ink);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.choix button[aria-pressed="true"]{background:var(--mk-ink);color:var(--mk-bg);border-color:var(--mk-ink)}
+.choix textarea{display:block;width:100%;margin-top:10px;min-height:64px;padding:10px;border-radius:10px;border:1px solid var(--mk-line);background:var(--mk-bg);color:var(--mk-ink);font:inherit;font-size:16px}
+#copier{min-height:48px;padding:8px 18px;border-radius:999px;border:0;background:var(--mk-accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#recap{white-space:pre-wrap;font-size:14px}
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<h1>Courriels de l'abonnement</h1>
+<p class="doux">Maquette du 10 décembre 2026, chantier <code>2026-11-23_paiement-payrexx</code>. Second passage, après tes remarques : sept courriels plus courts, et la facture jointe. Les courriels 2, 3 et 5 serviront quand les promotions existeront : au lancement, chacun paie le prix par défaut (D-0227). Chaque aperçu sort du vrai gabarit des courriels de Dicta : c'est ce que le client recevra. Rien n'est envoyé.</p>
+
+<h2 id="regle" data-toc="Déjà réglé">Déjà réglé</h2>
+<div class="bloc"><ul class="regle">
+<li><span>Dicta envoie ses propres courriels d'abonnement, facture comprise.<small>Xavier, 10 décembre (D-0219). Payrexx n'envoie rien au client pour un prélèvement lancé par Dicta.</small></span></li>
+<li><span>Aucun rappel avant le premier prélèvement d'une période offerte, un remerciement après coup.<small>Xavier, 10 décembre (D-0222) : « c'est pas une période d'essai, c'est un geste commercial ».</small></span></li>
+<li><span>Courriels courts : ni date du prochain prélèvement, ni durée, ni phrase sur le remboursement des 30 jours. Une facture est jointe même à CHF 0.<small>Xavier, 10 décembre (D-0225).</small></span></li>
+</ul></div>
+
+<h2 id="c1" data-toc="1. Premier paiement">1. Premier paiement</h2>
+<p class="doux texte">Part quand Payrexx confirme le premier paiement. La dictée s'ouvre au même moment.</p>
+<div class="courriel">
+<dl class="entete"><dt>De</dt><dd>Dicta</dd><dt>Objet</dt><dd><b>Votre abonnement Dicta Solo</b></dd><dt>Pièce jointe</dt><dd>Facture-DICTA-2026-0020.pdf</dd></dl>
+<iframe title="Courriel : Premier paiement" src="MAQUETTE-courriels-app/c1.html" height="295" data-large="295" data-etroit="344" scrolling="no"></iframe>
+</div>
+<div class="choix" data-q="M1 Premier paiement"><b>M1. Premier paiement</b>
+<div class="boutons"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="A revoir">À revoir</button><button type="button" data-r="Ne pas envoyer">Ne pas envoyer ce courriel</button></div><textarea placeholder="Ce qui doit changer, mot pour mot"></textarea></div>
+<h2 id="c2" data-toc="2. Premier paiement, avec une réduction (plus tard)">2. Premier paiement, avec une réduction (plus tard)</h2>
+<p class="doux texte">Le même, pour un compte qui a 50 % pendant 3 mois : il dit que le tarif préférentiel est activé et quand le tarif normal revient.</p>
+<div class="courriel">
+<dl class="entete"><dt>De</dt><dd>Dicta</dd><dt>Objet</dt><dd><b>Votre abonnement Dicta Solo</b></dd><dt>Pièce jointe</dt><dd>Facture-DICTA-2026-0021.pdf</dd></dl>
+<iframe title="Courriel : Premier paiement, avec une réduction (plus tard)" src="MAQUETTE-courriels-app/c2.html" height="357" data-large="357" data-etroit="430" scrolling="no"></iframe>
+</div>
+<div class="choix" data-q="M2 Premier paiement, avec une réduction (plus tard)"><b>M2. Premier paiement, avec une réduction (plus tard)</b>
+<div class="boutons"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="A revoir">À revoir</button><button type="button" data-r="Ne pas envoyer">Ne pas envoyer ce courriel</button></div><textarea placeholder="Ce qui doit changer, mot pour mot"></textarea></div>
+<h2 id="c3" data-toc="3. Période offerte ouverte (plus tard)">3. Période offerte ouverte (plus tard)</h2>
+<p class="doux texte">Part quand le client a enregistré sa carte pour un mois offert. La facture jointe est à CHF 0.</p>
+<div class="courriel">
+<dl class="entete"><dt>De</dt><dd>Dicta</dd><dt>Objet</dt><dd><b>Votre premier mois Dicta est offert</b></dd><dt>Pièce jointe</dt><dd>Facture-DICTA-2026-0022.pdf</dd></dl>
+<iframe title="Courriel : Période offerte ouverte (plus tard)" src="MAQUETTE-courriels-app/c3.html" height="319" data-large="319" data-etroit="319" scrolling="no"></iframe>
+</div>
+<div class="choix" data-q="M3 Période offerte ouverte (plus tard)"><b>M3. Période offerte ouverte (plus tard)</b>
+<div class="boutons"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="A revoir">À revoir</button><button type="button" data-r="Ne pas envoyer">Ne pas envoyer ce courriel</button></div><textarea placeholder="Ce qui doit changer, mot pour mot"></textarea></div>
+<h2 id="c4" data-toc="4. Chaque renouvellement">4. Chaque renouvellement</h2>
+<p class="doux texte">Part à chaque prélèvement réussi, tous les mois ou tous les ans.</p>
+<div class="courriel">
+<dl class="entete"><dt>De</dt><dd>Dicta</dd><dt>Objet</dt><dd><b>Votre facture Dicta Solo</b></dd><dt>Pièce jointe</dt><dd>Facture-DICTA-2027-0003.pdf</dd></dl>
+<iframe title="Courriel : Chaque renouvellement" src="MAQUETTE-courriels-app/c4.html" height="231" data-large="231" data-etroit="231" scrolling="no"></iframe>
+</div>
+<div class="choix" data-q="M4 Chaque renouvellement"><b>M4. Chaque renouvellement</b>
+<div class="boutons"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="A revoir">À revoir</button><button type="button" data-r="Ne pas envoyer">Ne pas envoyer ce courriel</button></div><textarea placeholder="Ce qui doit changer, mot pour mot"></textarea></div>
+<h2 id="c5" data-toc="5. Premier prélèvement après une période offerte (plus tard)">5. Premier prélèvement après une période offerte (plus tard)</h2>
+<p class="doux texte">Aucun rappel avant, un remerciement après coup. Part à la place du courriel de renouvellement, une seule fois.</p>
+<div class="courriel">
+<dl class="entete"><dt>De</dt><dd>Dicta</dd><dt>Objet</dt><dd><b>Merci de continuer avec Dicta</b></dd><dt>Pièce jointe</dt><dd>Facture-DICTA-2027-0004.pdf</dd></dl>
+<iframe title="Courriel : Premier prélèvement après une période offerte (plus tard)" src="MAQUETTE-courriels-app/c5.html" height="269" data-large="269" data-etroit="317" scrolling="no"></iframe>
+</div>
+<div class="choix" data-q="M5 Premier prélèvement après une période offerte (plus tard)"><b>M5. Premier prélèvement après une période offerte (plus tard)</b>
+<div class="boutons"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="A revoir">À revoir</button><button type="button" data-r="Ne pas envoyer">Ne pas envoyer ce courriel</button></div><textarea placeholder="Ce qui doit changer, mot pour mot"></textarea></div>
+<h2 id="c6" data-toc="6. Prélèvement refusé">6. Prélèvement refusé</h2>
+<p class="doux texte">Part quand Payrexx annonce le refus. Le même texte pour Solo et pour Équipe, si tu confirmes qu'Équipe est bloquée tout de suite (question E1 plus bas).</p>
+<div class="courriel">
+<dl class="entete"><dt>De</dt><dd>Dicta</dd><dt>Objet</dt><dd><b>Votre paiement Dicta n'a pas abouti</b></dd><dt>Pièce jointe</dt><dd>aucune</dd></dl>
+<iframe title="Courriel : Prélèvement refusé" src="MAQUETTE-courriels-app/c6.html" height="371" data-large="371" data-etroit="443" scrolling="no"></iframe>
+</div>
+<div class="choix" data-q="M6 Prélèvement refusé"><b>M6. Prélèvement refusé</b>
+<div class="boutons"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="A revoir">À revoir</button><button type="button" data-r="Ne pas envoyer">Ne pas envoyer ce courriel</button></div><textarea placeholder="Ce qui doit changer, mot pour mot"></textarea></div>
+<h2 id="c7" data-toc="7. Renouvellement arrêté">7. Renouvellement arrêté</h2>
+<p class="doux texte">Part quand le client touche « Arrêter le renouvellement », ou quand tu résilies depuis Payrexx. Le seul signé de ton nom : il demande un retour.</p>
+<div class="courriel">
+<dl class="entete"><dt>De</dt><dd>Dicta</dd><dt>Objet</dt><dd><b>Votre renouvellement Dicta est arrêté</b></dd><dt>Pièce jointe</dt><dd>aucune</dd></dl>
+<iframe title="Courriel : Renouvellement arrêté" src="MAQUETTE-courriels-app/c7.html" height="424" data-large="424" data-etroit="497" scrolling="no"></iframe>
+</div>
+<div class="choix" data-q="M7 Renouvellement arrêté"><b>M7. Renouvellement arrêté</b>
+<div class="boutons"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="A revoir">À revoir</button><button type="button" data-r="Ne pas envoyer">Ne pas envoyer ce courriel</button></div><textarea placeholder="Ce qui doit changer, mot pour mot"></textarea></div>
+
+<h2 id="factures" data-toc="La facture jointe">La facture jointe</h2>
+<p class="doux texte">Trois cas, rendus en PDF par le moteur de Dicta. Clique une image pour l'agrandir. C'est la facture d'abonnement qui existe déjà, sans le bulletin QR : l'échéance devient la ligne « Paiement », avec le moyen de paiement que Payrexx nous donne.</p>
+<div class="factures">
+<figure><img src="MAQUETTE-courriels-app/facture-normale.jpg" alt="Facture de CHF 44 payée par Visa"><figcaption>Prix normal, payée par carte.</figcaption></figure>
+<figure><img src="MAQUETTE-courriels-app/facture-reduite.jpg" alt="Facture avec une réduction de 50 %, payée par TWINT"><figcaption>Réduction de 50 %, payée par TWINT (plus tard).</figcaption></figure>
+<figure><img src="MAQUETTE-courriels-app/facture-offerte.jpg" alt="Facture à CHF 0 d'un premier mois offert"><figcaption>Premier mois offert : total à CHF 0 (plus tard).</figcaption></figure>
+</div>
+<div class="choix" data-q="F1 Facture jointe"><b>F1. La facture</b>
+<div class="boutons"><button type="button" data-r="Valider">Valider</button><button type="button" data-r="A revoir">À revoir</button></div><textarea placeholder="Ce qui doit changer, mot pour mot"></textarea></div>
+
+<h2 id="questions" data-toc="Deux questions">Deux questions</h2>
+<div class="choix" data-q="E1 Équipe bloquée au refus"><b>E1. Équipe bloquée tout de suite quand le prélèvement est refusé</b>
+<p class="doux">Tu l'as dit aujourd'hui : « si tu n'as pas payé, t'es bloqué ». Deux décisions disent autre chose : le 7 décembre, Équipe garde la dictée 2 jours après un refus au renouvellement (D-0045) ; le 8 décembre, pendant ces 2 jours, 10 offres au plus (D-0066). Ce délai est codé et sur le test.</p>
+<div class="boutons"><button type="button" data-r="A : Équipe bloquée tout de suite, comme Solo">A. Équipe bloquée tout de suite, comme Solo</button><button type="button" data-r="B : garder les 2 jours pour Équipe">B. Garder les 2 jours pour Équipe</button></div><textarea placeholder="Commentaire"></textarea></div>
+<div class="choix" data-q="E2 Signature des courriels"><b>E2. La signature</b>
+<p class="doux">Sur cette maquette : les courriels 1 à 6 sont signés « Dicta », le 7 est signé « Xavier Freléchoz », parce qu'il demande une réponse personnelle.</p>
+<div class="boutons"><button type="button" data-r="A : comme la maquette">A. Comme la maquette</button><button type="button" data-r="B : tous signés Dicta">B. Tous signés « Dicta »</button><button type="button" data-r="C : tous signés Xavier Freléchoz">C. Tous signés « Xavier Freléchoz »</button></div><textarea placeholder="Commentaire"></textarea></div>
+
+
+<h2 id="copier-reponses" data-toc="Mes réponses">Mes réponses</h2>
+<p><button type="button" id="copier">Copier le texte</button> <span class="doux" id="copie-etat"></span></p>
+<pre class="bloc" id="recap"></pre>
+</main>
+<script>
+(function () {
+  'use strict';
+  /* Un courriel est plus haut dans un cadre étroit : la hauteur mesurée suit la largeur du cadre. */
+  function hauteurs() {
+    document.querySelectorAll('.courriel iframe').forEach(function (c) { c.height = c.clientWidth < 460 ? c.dataset.etroit : c.dataset.large; });
+  }
+  window.addEventListener('resize', hauteurs);
+  hauteurs();
+  var CLE = 'maquette-courriels-abonnement-2026-12-10-b', etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch (e) { etat = {}; }
+  var blocs = document.querySelectorAll('.choix[data-q]');
+  function texte() {
+    var lignes = [];
+    blocs.forEach(function (b) { var r = etat[b.dataset.q] || {}; lignes.push(b.dataset.q + ' : ' + (r.r || '(sans réponse)') + (r.c ? ' ; ' + r.c : '')); });
+    return lignes.join('\n');
+  }
+  function garder() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { /* navigation privée */ } }
+  function rendre() {
+    blocs.forEach(function (b) {
+      var r = etat[b.dataset.q] || {};
+      b.querySelectorAll('button[data-r]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.r === r.r)); });
+      b.querySelector('textarea').value = r.c || '';
+    });
+    document.getElementById('recap').textContent = texte();
+  }
+  blocs.forEach(function (b) {
+    var q = b.dataset.q;
+    b.addEventListener('click', function (e) {
+      var x = e.target.closest('button[data-r]');
+      if (!x) { return; }
+      etat[q] = etat[q] || {}; etat[q].r = x.dataset.r; garder(); rendre();
+    });
+    b.querySelector('textarea').addEventListener('input', function (e) {
+      etat[q] = etat[q] || {}; etat[q].c = e.target.value; garder(); document.getElementById('recap').textContent = texte();
+    });
+  });
+  document.getElementById('copier').addEventListener('click', function () {
+    var t = 'Maquette des courriels, réponses :\n' + texte(), fini = function () { document.getElementById('copie-etat').textContent = 'Copié.'; };
+    if (navigator.clipboard) { navigator.clipboard.writeText(t).then(fini, function () { document.getElementById('copie-etat').textContent = 'Copie refusée : sélectionnez le texte ci-dessous.'; }); }
+  });
+  rendre();
+}());
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+Subject: Subscriptions through the API: free period, discounts and emails (instance xtradev)
+
+Hello,
+
+I sell Dicta, a subscription app for tradespeople: CHF 44 per month or CHF 468 per year. My instance is "xtradev". The subscription goes through your API: I create a Gateway with the subscription parameters, and my site follows the webhooks. This subscription works in test mode, by card and by TWINT.
+
+I would now like to offer a free period or a reduced price for a few months, and I have seven questions.
+
+Free period
+
+1. In test mode, I created a Gateway with preAuthorization=1 and amount=0. The customer saved their card, then I charged CHF 44 twice with POST Transaction/{id}. The same test worked with TWINT. I can no longer find this call in your documentation. Is it meant for repeated charges, every month, for years? Is there a limit on duration, number of charges or amount?
+
+2. In production, what does a TWINT customer see when saving their payment method, and how long does their consent remain valid?
+
+3. After a free period, can I create a Payrexx subscription on the payment method already saved, without sending the customer back to the payment page? If not, is there a parameter to start a subscription with a free period, or with a first charge on a chosen date? A subscription Gateway at CHF 0 is rejected ("Creation of Gateway requires amount").
+
+Discounts
+
+4. I change the amount of a running subscription with PUT Subscription/{id} (amount). Your documentation marks this call as experimental. Can I rely on it in production? Can the amount be 0, to skip one charge?
+
+5. My webhooks carry an invoice.discount block (code, amount, percentage), always empty. Can a discount code apply to a Gateway or a subscription created through the API?
+
+Emails and customer self-service
+
+6. I plan to send my own invoices. Can I turn off your emails to the customer (payment confirmation, subscription) for the whole instance or for a single Gateway? I noticed that no email is sent for a charge made with POST Transaction/{id}: is that intended?
+
+7. How does a customer change the card used for a running subscription? Is there a link I can give them from my app?
+
+I can send you the test transaction numbers if that helps.
+
+Thank you in advance for your help.
+
+Best regards,
+
+Xavier Freléchoz
+XtraDev, Delémont, Switzerland
++41 78 893 46 26
