@@ -52,7 +52,7 @@ final class QuestionsEquipeTest extends TestCase
             'sous « À rappeler »',
             'Un compte gratuit à son nom : ' . CompteGratuit::OFFRES . ' offres',
             'reste noté comme amené par vous',
-            'CHF 44 par mois pour 20 offres, CHF 88 pour 100. À l\'année : CHF 39 et CHF 79 par mois.',
+            'CHF 39 par mois pour 20 offres, CHF 79 pour 100. À l\'année : CHF 35 et CHF 71 par mois.',
             'réservés aux 50 premiers clients',
             'href="/admin/aide-vente"',
         ] as $attendu) {
@@ -75,11 +75,11 @@ final class QuestionsEquipeTest extends TestCase
         }
 
         $prix = self::lisible((string) $n->get('/admin/bienvenue?ecran=4')->getContent());
-        foreach (['Le prix à annoncer', 'Tarif de lancement', 'CHF 44', "ou CHF 39 par mois à l'année", '20 offres / mois', 'CHF 88', "ou CHF 79 par mois à l'année", '100 offres / mois', 'Réservé aux 50 premiers clients', "Voyons si l'abonnement coûte moins que le temps qu'il vous ferait gagner.", 'data-calculette'] as $attendu) {
+        foreach (['Le prix à annoncer', 'Tarif de lancement', 'CHF 39', "ou CHF 35 par mois à l'année", '20 offres / mois', 'CHF 79', "ou CHF 71 par mois à l'année", '100 offres / mois', 'Réservé aux 50 premiers clients', "Voyons si l'abonnement coûte moins que le temps qu'il vous ferait gagner.", 'data-calculette'] as $attendu) {
             self::assertStringContainsString($attendu, $prix, $attendu);
         }
         // Le prix plein ne s'affiche plus (Xavier, 2026-12-07 : « juste dire que c'est un tarif de lancement »).
-        foreach (['<s>', 'CHF 55', 'CHF 110', '20 %'] as $absent) {
+        foreach (['<s>', 'CHF 49', 'CHF 99', '20 %'] as $absent) {
             self::assertStringNotContainsString($absent, $prix, $absent);
         }
         self::assertStringNotContainsString('44.90', $prix);
@@ -98,9 +98,9 @@ final class QuestionsEquipeTest extends TestCase
             'data-calculette', 'data-solo-max="20"', '/js/calculette-gain.js',
             'value="10" data-champ="offres"', 'value="30" data-champ="minutes"', 'value="80" data-champ="tarif"',
             'data-sortie="temps">5 h<', 'data-sortie="valeur">CHF 400<', 'data-sortie="formule">Abonnement Dicta Solo<',
-            'data-sortie="prix">CHF 44<', 'data-sortie="nette">CHF 356<', 'Combien Dicta peut-il vous faire gagner',
-            'Conclure', "CHF 44 par mois pour 20 offres, ou CHF 39 par mois à l'année", '« Voir les formules »', 'proposez-lui de dicter sa prochaine visite',
-            '« Et après le lancement ? »', 'Le prix passera à CHF 55 par mois pour Solo et CHF 110 pour Équipe.',
+            'data-sortie="prix">CHF 39<', 'data-sortie="nette">CHF 361<', 'Combien Dicta peut-il vous faire gagner',
+            'Conclure', "CHF 39 par mois pour 20 offres, ou CHF 35 par mois à l'année", '« Voir les formules »', 'proposez-lui de dicter sa prochaine visite',
+            '« Et après le lancement ? »', 'Le prix passera à CHF 49 par mois pour Solo et CHF 99 pour Équipe.',
             '« C\'est cher. »', '« Je vais réfléchir. »', 'le temps gagné sur chacune, votre tarif horaire.',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $aide, $attendu);

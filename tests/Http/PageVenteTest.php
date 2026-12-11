@@ -277,7 +277,7 @@ final class PageVenteTest extends TestCase
         self::assertStringContainsString("(a === 'prestations' ? 'un prestataire' : 'un artisan')", $metier, 'Une critique nomme le groupe, jamais le métier.');
         self::assertStringNotContainsString("texte($('.hero h1'), w.h1);", $metier, 'Le grand titre ne suit plus le métier touché.');
         // Le simulateur compte le prix au mois (capture 5 de Xavier, 2026-12-08).
-        self::assertSame(1, substr_count((string) file_get_contents($public . '/js/vente.js'), 'abo = solo ? 44 : 88'));
+        self::assertSame(1, substr_count((string) file_get_contents($public . '/js/vente.js'), 'abo = solo ? 39 : 79'));
         foreach (['/js/blocs.js', '/css/blocs.css'] as $fichier) {
             $contenu = (string) file_get_contents($public . $fichier);
             self::assertStringNotContainsString('Maquette', $contenu, $fichier);

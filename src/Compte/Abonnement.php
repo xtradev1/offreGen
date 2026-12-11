@@ -27,8 +27,10 @@ final class Abonnement
      * refusé par Payrexx, au renouvellement seulement (docs/plans/2026-11-23_paiement-payrexx/SPEC.md B3, D-0045).
      */
     public const FORMULES = [
-        'solo' => ['mois' => 4400, 'an' => 46800, 'plein' => 5500, 'offres' => 20, 'grace_jours' => 0],
-        'equipe' => ['mois' => 8800, 'an' => 94800, 'plein' => 11000, 'offres' => 100, 'grace_jours' => 2],
+        // Registre D-0295 (11 décembre 2026). Lancement : Solo 39 par mois, 35 par mois à l'année (420) ; Équipe 79 et 71
+        // (852). Plein tarif au mois : 49 et 99. Le plein tarif à l'année (Solo 528) n'a pas encore sa place ici.
+        'solo' => ['mois' => 3900, 'an' => 42000, 'plein' => 4900, 'offres' => 20, 'grace_jours' => 0],
+        'equipe' => ['mois' => 7900, 'an' => 85200, 'plein' => 9900, 'offres' => 100, 'grace_jours' => 2],
     ];
 
     /** Les formules qui se prennent dans l'application ; Équipe reste sur appel (SPEC, hors périmètre). */
@@ -188,7 +190,7 @@ final class Abonnement
         return str_starts_with($texte, '1 ') ? '1er' . substr($texte, 1) : $texte;
     }
 
-    /** « CHF 44 », « CHF 468 » : un prix d'abonnement, en francs entiers. */
+    /** « CHF 39 », « CHF 420 » : un prix d'abonnement, en francs entiers. */
     public static function prix(int $centimes): string
     {
         return "CHF\u{00A0}" . number_format(intdiv($centimes, 100), 0, '.', '’');

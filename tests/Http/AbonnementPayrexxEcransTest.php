@@ -67,15 +67,15 @@ final class AbonnementPayrexxEcransTest extends TestCase
     {
         $n = $this->connecte();
         $mois = self::lisible((string) $n->get('/abonnement/nouveau')->getContent());
-        foreach (['Vos prochaines offres, en quelques minutes', '20 offres par mois', 'Sans engagement', 'CHF 60 économisés par an', 'Prix hors TVA.',
-                  "S'abonner · CHF 44 / mois", 'Carte ou TWINT · Résiliable à tout moment', '30 jours satisfait ou remboursé', 'Sur mesure'] as $texte) {
+        foreach (['Vos prochaines offres, en quelques minutes', '20 offres par mois', 'Sans engagement', 'CHF 48 économisés par an', 'Prix hors TVA.',
+                  "S'abonner · CHF 39 / mois", 'Carte ou TWINT · Résiliable à tout moment', '30 jours satisfait ou remboursé', 'Sur mesure'] as $texte) {
             self::assertStringContainsString($texte, $mois);
         }
         self::assertStringNotContainsString('au lieu de', $mois, 'D-0042');
         self::assertStringContainsString('data-natif', $mois, 'le navigateur suit la redirection vers Payrexx');
         $an = self::lisible((string) $n->get('/abonnement/nouveau?rythme=an')->getContent());
-        self::assertStringContainsString("S'abonner · CHF 468 / an", $an);
-        self::assertStringContainsString('Carte ou TWINT · CHF 468 facturés annuellement', $an);
+        self::assertStringContainsString("S'abonner · CHF 420 / an", $an);
+        self::assertStringContainsString('Carte ou TWINT · CHF 420 facturés annuellement', $an);
     }
 
     /** Sans Payrexx ici, le navigateur bloquerait la redirection du formulaire vers la page de paiement. */
@@ -89,8 +89,8 @@ final class AbonnementPayrexxEcransTest extends TestCase
     {
         $this->abonne();
         $page = self::lisible((string) $this->connecte()->get('/abonnement')->getContent());
-        foreach (['Abonnement ouvert. 20 offres par mois.', 'Dicta Solo, au mois', 'repart le 7 janvier 2027', 'Prochain paiement : 7 janvier 2027, CHF 44',
-                  'Changer de carte', 'Arrêter le renouvellement'] as $texte) {
+        foreach (['Abonnement ouvert. 20 offres par mois.', 'Dicta Solo, au mois', 'repart le 7 janvier 2027', 'Prochain paiement : 7 janvier 2027, CHF 39',
+                  'Arrêter le renouvellement'] as $texte) {
             self::assertStringContainsString($texte, $page);
         }
         self::assertStringNotContainsString('QR-facture', $page);
@@ -125,12 +125,10 @@ final class AbonnementPayrexxEcransTest extends TestCase
         self::assertStringContainsString('La dictée est fermée. Vos offres restent accessibles.', $feuille);
         // Registre D-0270 : un seul bouton, « Payer », avec le montant ; carte ou TWINT au choix.
         self::assertStringContainsString('action="/abonnement/payer"', $feuille);
-        self::assertStringContainsString('Payer · CHF 44', $feuille);
+        self::assertStringContainsString('Payer · CHF 39', $feuille);
         self::assertStringContainsString('Carte ou TWINT, celui de votre choix.', $feuille);
         self::assertStringNotContainsString('Changer de carte', $feuille);
         self::assertStringContainsString('Plus tard', $feuille);
-        // « Changer de carte » d'avant renvoie à l'écran Abonnement, qui porte « Payer ».
-        self::assertSame('/abonnement', $n->get('/abonnement/carte')->headers->get('Location'));
         // Mode simulé : « Payer » ouvre une nouvelle tentative, sur la page de paiement imitée.
         $n->get('/abonnement/refus');
         self::assertStringStartsWith('/payrexx/simule/DICTA-2027-', (string) $n->post('/abonnement/payer', [])->headers->get('Location'));

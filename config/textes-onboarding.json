@@ -2271,7 +2271,7 @@
   "id": "ab.carte.bouton",
   "ecran": "Artisan · carte de Mes offres",
   "lecteur": "artisan",
-  "texte": "Continuer avec Solo · dès CHF 39 par mois"
+  "texte": "Continuer avec Solo · dès CHF 35 par mois"
  },
  {
   "id": "ab.rappel.titre",
@@ -2301,7 +2301,7 @@
   "id": "ab.rappel.abonner",
   "ecran": "Artisan · fenêtre après l'offre",
   "lecteur": "artisan",
-  "texte": "S'abonner · dès CHF 39 par mois"
+  "texte": "S'abonner · dès CHF 35 par mois"
  },
  {
   "id": "ab.rappel.continuer",

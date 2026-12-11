@@ -48,7 +48,7 @@ final class TraitementPayrexxTest extends TestCase
     /** @return array<mixed> */
     private function transaction(int $id, string $statut, ?string $reference = null, ?int $abonnement = 77): array
     {
-        return ['transaction' => ['id' => $id, 'status' => $statut, 'amount' => 4400, 'invoice' => ['referenceId' => $reference ?? $this->reference(), 'currency' => 'CHF'],
+        return ['transaction' => ['id' => $id, 'status' => $statut, 'amount' => 3900, 'invoice' => ['referenceId' => $reference ?? $this->reference(), 'currency' => 'CHF'],
             'subscription' => $abonnement === null ? null : ['id' => $abonnement]]];
     }
 
@@ -84,7 +84,7 @@ final class TraitementPayrexxTest extends TestCase
         $avis = [];
         $traitement = $this->traitementQuiAvertit($avis);
         $id = (int) $this->abonnement['id'];
-        $suivant = static fn (int $tx, string $statut): array => ['transaction' => ['id' => $tx, 'status' => $statut, 'amount' => 4400, 'subscription' => ['id' => 77]]];
+        $suivant = static fn (int $tx, string $statut): array => ['transaction' => ['id' => $tx, 'status' => $statut, 'amount' => 3900, 'subscription' => ['id' => 77]]];
 
         $traitement->traiter($this->transaction(1001, 'confirmed'), self::a('2026-12-07 09:02:00'));
         self::assertSame([1, ['ouvert', $id, 1001]], self::etat($avis));
@@ -149,7 +149,7 @@ final class TraitementPayrexxTest extends TestCase
         $premier['transaction']['payment'] = ['brand' => 'visa', 'cardLast4' => '4242'];
         $this->traitement->traiter($premier, self::a('2026-12-07 09:02:00'));
         $this->traitement->traiter($premier, self::a('2026-12-07 09:03:00'));
-        $suivant = ['transaction' => ['id' => 1002, 'status' => 'confirmed', 'amount' => 4400, 'subscription' => ['id' => 77], 'payment' => ['brand' => 'twint', 'cardLast4' => '0000']]];
+        $suivant = ['transaction' => ['id' => 1002, 'status' => 'confirmed', 'amount' => 3900, 'subscription' => ['id' => 77], 'payment' => ['brand' => 'twint', 'cardLast4' => '0000']]];
         $this->traitement->traiter($suivant, self::a('2027-01-07 03:10:00'));
         $numero = $this->abonnement['numero'];
         $requete = BaseDeTest::pdo()->query('SELECT numero, transaction_id, montant_centimes, paye_le, debut, fin, marque, fin_carte FROM paiement_abonnement ORDER BY id');
@@ -157,8 +157,8 @@ final class TraitementPayrexxTest extends TestCase
         /** @var list<array<string, mixed>> $lignes */
         $lignes = $requete->fetchAll(\PDO::FETCH_ASSOC);
         self::assertSame([
-            ['transaction_id' => 1001, 'montant_centimes' => 4400, 'numero' => $numero, 'paye_le' => '2026-12-07 09:02:00', 'debut' => '2026-12-07', 'fin' => '2027-01-07', 'marque' => 'visa', 'fin_carte' => '4242'],
-            ['transaction_id' => 1002, 'montant_centimes' => 4400, 'numero' => $numero . '-02', 'paye_le' => '2027-01-07 03:10:00', 'debut' => '2027-01-07', 'fin' => '2027-02-07', 'marque' => 'twint', 'fin_carte' => null],
+            ['transaction_id' => 1001, 'montant_centimes' => 3900, 'numero' => $numero, 'paye_le' => '2026-12-07 09:02:00', 'debut' => '2026-12-07', 'fin' => '2027-01-07', 'marque' => 'visa', 'fin_carte' => '4242'],
+            ['transaction_id' => 1002, 'montant_centimes' => 3900, 'numero' => $numero . '-02', 'paye_le' => '2027-01-07 03:10:00', 'debut' => '2027-01-07', 'fin' => '2027-02-07', 'marque' => 'twint', 'fin_carte' => null],
         ], array_map(static fn (array $l): array => ['transaction_id' => (int) $l['transaction_id'], 'montant_centimes' => (int) $l['montant_centimes']] + $l,
             $lignes));
     }
@@ -194,7 +194,7 @@ final class TraitementPayrexxTest extends TestCase
     public function testLeRenouvellementOuvreUneNouvellePeriode(): void
     {
         $this->traitement->traiter($this->transaction(1001, 'confirmed'), self::a('2026-12-07 09:02:00'));
-        $sansReference = ['transaction' => ['id' => 1002, 'status' => 'confirmed', 'amount' => 4400, 'subscription' => ['id' => 77]]];
+        $sansReference = ['transaction' => ['id' => 1002, 'status' => 'confirmed', 'amount' => 3900, 'subscription' => ['id' => 77]]];
         self::assertSame('renouvele', $this->traitement->traiter($sansReference, self::a('2027-01-07 03:10:00')));
         self::assertSame(['2027-01-07', '2027-02-07'], [$this->ligne()['debut'], $this->ligne()['fin']]);
     }

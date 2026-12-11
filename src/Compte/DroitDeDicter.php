@@ -147,10 +147,16 @@ final class DroitDeDicter
             };
             return self::droit(false, 'quota', $refus, $vu, 0);
         }
+        // Prélèvement refusé : la dictée se ferme tout de suite, offres gratuites non utilisées comprises (registre D-0307 ;
+        // Xavier, 10 décembre : « si tu n'as pas payé, t'es bloqué »). De même tant qu'une tentative de paiement posée sur
+        // ce refus attend sa confirmation.
+        if ($abonnement !== null && ($etat === 'refuse' || ($etat === 'attente' && $this->surUnRefus($portee, $maintenant)))) {
+            return self::droit(false, $etat, $this->textes->enClair('ab.refus.' . $etat), $vu, 0);
+        }
         if ($plafond === null || !$plafond->epuise()) {
             return self::droit(true, null, null, $vu, $plafond?->restantes);
         }
-        if ($abonnement !== null && ($etat === 'attente' || $etat === 'refuse')) {
+        if ($abonnement !== null && $etat === 'attente') {
             return self::droit(false, $etat, $this->textes->enClair('ab.refus.' . $etat), $vu, 0);
         }
         if ($abonnement !== null && $etat === 'retard') {
@@ -159,6 +165,13 @@ final class DroitDeDicter
         }
         // À son terme, le compte retrouve l'état « offres gratuites faites » (SPEC A4) : même phrase.
         return self::droit(false, $etat === 'termine' ? 'termine' : 'gratuit', $plafond->refus(), $vu, 0);
+    }
+
+    /** Une tentative de paiement posée sur un abonnement au prélèvement refusé (« Payer », registre D-0270). */
+    private function surUnRefus(Portee $portee, \DateTimeImmutable $maintenant): bool
+    {
+        $ancien = (new DepotAbonnements($this->base, $portee))->dernierPaye();
+        return $ancien !== null && $ancien['moyen'] === 'payrexx' && Abonnement::etat($ancien, $maintenant) === 'refuse';
     }
 
     /** Les offres du délai de grâce : 10 % du mois, au moins une (registre D-0066). */

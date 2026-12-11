@@ -80,17 +80,17 @@ final class RecapitulatifAdminTest extends TestCase
         $contenu = $this->recap('2026-12-09 06:05:00')->contenu();
 
         self::assertNotNull($contenu);
-        self::assertSame('Dicta' . self::NB . ': 1 nouvel abonné (CHF' . self::NB . '44), 1 compte gratuit, 2 autres changements', $contenu['sujet']);
+        self::assertSame('Dicta' . self::NB . ': 1 nouvel abonné (CHF' . self::NB . '39), 1 compte gratuit, 2 autres changements', $contenu['sujet']);
         self::assertSame('Le point du mardi 8 décembre', $contenu['titre']);
         self::assertSame([
             'Nouveaux abonnés' . self::NB . ':',
-            '- Entreprise A, Solo au mois, CHF' . self::NB . '44, par carte',
+            '- Entreprise A, Solo au mois, CHF' . self::NB . '39, par carte',
             'Comptes gratuits' . self::NB . ':',
             '- Entreprise A (a@exemple.ch)',
             'Renouvelés' . self::NB . ':',
-            '- Entreprise B, Solo au mois, CHF' . self::NB . '44',
+            '- Entreprise B, Solo au mois, CHF' . self::NB . '39',
             'Renouvellement arrêté' . self::NB . ':',
-            '- Entreprise B, Solo au mois, CHF' . self::NB . '44',
+            '- Entreprise B, Solo au mois, CHF' . self::NB . '39',
         ], $contenu['lignes']);
     }
 
