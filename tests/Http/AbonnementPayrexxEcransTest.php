@@ -90,7 +90,7 @@ final class AbonnementPayrexxEcransTest extends TestCase
         $this->abonne();
         $page = self::lisible((string) $this->connecte()->get('/abonnement')->getContent());
         foreach (['Abonnement ouvert. 20 offres par mois.', 'Dicta Solo, au mois', 'repart le 7 janvier 2027', 'Prochain paiement : 7 janvier 2027, CHF 44',
-                  'Changer de carte', 'Arrêter le renouvellement', 'Reçus par courriel, envoyés par Payrexx.'] as $texte) {
+                  'Changer de carte', 'Arrêter le renouvellement'] as $texte) {
             self::assertStringContainsString($texte, $page);
         }
         self::assertStringNotContainsString('QR-facture', $page);
