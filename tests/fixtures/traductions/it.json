@@ -1,0 +1,6 @@
+[
+  {"id": "a.titre", "source": "Salut {prenom}", "texte": "Buongiorno {nome}"},
+  {"id": "a.gras", "source": "Votre offre est <b>prête</b>.", "texte": "La sua offerta è pronta."},
+  {"id": "a.gras", "source": "Votre offre est <b>prête</b>.", "texte": "La sua offerta è <b>pronta</b>."},
+  {"id": "a.vieux", "source": "Ancien texte", "texte": "Testo vecchio"}
+]

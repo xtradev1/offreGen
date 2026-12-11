@@ -203,10 +203,17 @@ final class Conteneur
         return $this->racine;
     }
 
-    /** Les textes de l'onboarding (chantier 2026-11-21_onboarding). */
+    /**
+     * Les textes de l'interface. Toujours en français : d'où viendra la langue (compte de l'artisan, client de
+     * l'offre) reste à cadrer avant la première traduction (D-0321).
+     */
     public function textes(): Textes
     {
-        return $this->une(Textes::class, fn (): Textes => new Textes($this->racine . '/config/textes-onboarding.json'));
+        return $this->une(Textes::class, fn (): Textes => new Textes(
+            $this->racine . '/config/textes-onboarding.json',
+            Textes::BASE,
+            $this->racine . '/config/traductions',
+        ));
     }
 
     /**

@@ -1,0 +1,5 @@
+[
+  {"id": "a.titre", "texte": "Bonjour {prenom}"},
+  {"id": "a.gras", "texte": "Votre offre est <b>prête</b>."},
+  {"id": "a.lien", "texte": "Lire les <a href=\"/conditions\">conditions</a>."}
+]

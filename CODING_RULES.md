@@ -28,6 +28,8 @@ répétées ici.
 - Nommage (Xavier, 2026-11-07) : le métier en français (`Offre`, `Ligne`, `Acompte`, `Artisan`), le technique de Symfony garde ses noms (`Request`, `Response`). Classes `CommeCeci`, méthodes et variables `commeCeci`, tables et colonnes `comme_ceci`. PSR-12.
 - Pas de code mort, pas de commentaire qui paraphrase le code.
 - Textes visibles en français, typographie française, pas de tiret long.
+- Tout nouveau texte visible se range dans `config/textes-onboarding.json` et s'affiche par `texte()` (gabarit) ou `Textes::enClair()` (PHP), pour être traduisible ; un texte que le JavaScript affiche lui arrive par un `data-*` du gabarit (D-0321, 2026-12-11). `TextesEnDurTest` refuse un nouveau gabarit qui écrit en dur ; la liste des anciens (`tests/Regles/gabarits-textes-en-dur.txt`) ne fait que rétrécir. Le PHP et le JavaScript ne sont pas contrôlés : la règle s'y tient à la relecture.
+- Langues : le français fait foi. Une autre langue (`de`, `it`, `en`) vit dans `config/traductions/<langue>.json`, entrées `{id, source, texte}` (`source` : le français traduit), et n'y entre que complète et à jour (`TraductionsTest`).
 
 ## Ergonomie
 - L'application s'utilise sur un téléphone, sur un chantier : grandes zones de toucher, lisible en plein jour.
