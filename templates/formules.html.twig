@@ -16,6 +16,9 @@
    qu'un utilisateur (cg.d.equipe.bouton n'est pas rendu). Le prix barré du mois, la pastille et la phrase des 50
    premiers s'éteignent avec le prix de lancement (FormulesControleur::PRIX_DE_LANCEMENT).
    Prix et économies : FormulesControleur::formules, lus dans Compte\Abonnement. Les icônes sont décoratives. #}
+{# Refonte 2026-12 (visite du 11.12, D-0290) : le titre dans la page, avec le retour vers « Abonnement ». #}
+{% block corps_classe %}rf{% endblock %}
+{% block retour %}<a class="back" href="/abonnement">Abonnement</a>{% endblock %}
 {% block titre %}{{ texte('cg.d.titre') }} · {{ nom_application }}{% endblock %}
 {% block entete %}{{ texte('cg.d.titre') }}{% endblock %}
 {% block ecran_classe %} gris{% endblock %}
@@ -27,6 +30,8 @@
 {% macro personnes() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>{% endmacro %}
 
 {% block contenu %}
+  <div class="page lecture large">
+  <header class="page-head"><div class="t"><a class="fil" href="/abonnement"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Abonnement</a><h1>{{ texte('cg.d.titre') }}</h1></div></header>
   <div class="formules-page">
   {% if epuise %}
     <h2 class="formules-titre">{{ offres == 1 ? texte('cg.d.titre.fin.un') : texte('cg.d.titre.fin', {offres: offres}) }}</h2>
@@ -95,6 +100,7 @@
     </div>
   {% endif %}
   <p class="formules-note">{% if lancement %}{{ texte('cg.d.lancement') }} {% endif %}{{ texte('cg.d.engagement') }}</p>
+  </div>
   </div>
 {% endblock %}
 

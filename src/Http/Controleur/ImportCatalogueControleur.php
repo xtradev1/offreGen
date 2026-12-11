@@ -51,7 +51,25 @@ final class ImportCatalogueControleur
             'offres_max' => self::OFFRES_MAX,
             'prochain' => $this->prochainMois(),
             'pdfjs' => OffreControleur::PDFJS,
+            'retour' => self::retour($requete),
         ]));
+    }
+
+    /**
+     * D'où l'on vient (visite du 2026-12-11) : « Importer un fichier » s'ouvre depuis les offres et les réglages, la
+     * mise en route y mène aussi ; partout ailleurs, « Mes prix ».
+     *
+     * @return array{href: string, texte: string}
+     */
+    private static function retour(Request $requete): array
+    {
+        $chemin = (string) parse_url((string) $requete->headers->get('Referer'), PHP_URL_PATH);
+        return match ($chemin) {
+            '/' => ['href' => '/', 'texte' => 'Offres'],
+            '/reglages' => ['href' => '/reglages', 'texte' => 'Réglages'],
+            '/bienvenue/catalogue' => ['href' => '/bienvenue/catalogue', 'texte' => 'Retour'],
+            default => ['href' => '/catalogue', 'texte' => 'Mes prix'],
+        };
     }
 
     public function creer(Request $requete): JsonResponse

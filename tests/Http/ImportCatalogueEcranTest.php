@@ -92,7 +92,7 @@ final class ImportCatalogueEcranTest extends TestCase
     {
         $page = (string) $this->a->get('/import-catalogue')->getContent();
         // Campagne du 10.12 (D-0246, D-0247) : textes simplifiés, plus de note sur la lecture du fichier.
-        self::assertStringContainsString('<p class="ic-intro">Importer vos offres au format PDF.</p>', $page);
+        self::assertStringContainsString('<li><b>1</b>Déposez vos anciennes offres</li>', $page);
         self::assertStringContainsString('3 sur 3 imports restants pour ce mois, max ' . ImportCatalogueControleur::OFFRES_MAX . '&nbsp;offres par import.', $page);
         self::assertStringNotContainsString('ic-note', $page);
         self::assertStringContainsString('src="/js/import-catalogue.js', $page);

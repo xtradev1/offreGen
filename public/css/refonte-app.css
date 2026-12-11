@@ -600,8 +600,8 @@ body.rf .facturer-p .etape-f .champ > .champ { margin-top: 12px; margin-bottom: 
   body .feuille.cadre .sh-corps form > button.lien { min-height: 44px; }
   body .feuille.cadre .sh-corps > form:last-child > button.lien:last-child { margin-bottom: calc(8px + env(safe-area-inset-bottom)); }
 }
-/* P3 : « Mes chiffres » s'étirait sur 1150 px sur PC, le libellé à gauche et le montant 1100 px plus loin. */
-@media (min-width: 1024px) { main.screen > dl.chiffres { max-width: 640px; } }
+/* Le fil d'un seul appareil : « display: revert » du prototype le remettait en ligne simple, la flèche remontait. */
+@media (max-width: 1023px) { body.rf a.fil.mobile-seul { display: inline-flex !important; } }
 /* T17 : à 360 px, « Offre acceptée » passait sur deux lignes à côté de « Offre refusée » sur une. */
 @media (max-width: 379px) { body.rf .suivi-reponse .btn, body.rf .reponse-client .btn { padding-left: 8px; padding-right: 8px; font-size: 14.5px; gap: 6px; white-space: nowrap; } }
 /* T18 et T11 : au téléphone, une rubrique des réglages était un cadre dans un cadre ; le second retirait 17 px de
@@ -727,6 +727,14 @@ body.rf .interrupteur input:focus-visible + i, body.rf label.puce:has(input:focu
   .apercu-pdf .pdf-pages { width: clamp(400px, calc((100vh - 300px) / 1.4142), 760px); max-width: 100%; margin: 0 auto; }
   .apercu-pdf .pdf-pages canvas { box-shadow: 0 2px 10px rgba(35, 39, 45, .14); }
   .apercu-pdf .pdf-attente, .apercu-pdf noscript a { color: var(--muted); }
+}
+
+/* ===== Écrans de lecture (visite du 2026-12-11 : import, Mes chiffres, formules) =====
+   Le titre dans la page, le contenu dans une colonne au lieu de s'étirer. */
+@media (min-width: 1024px) {
+  body.rf .page.lecture > * { max-width: 880px; }
+  body.rf .page.lecture.large > * { max-width: 980px; }
+  body.rf .page.lecture .formules-page { max-width: 760px; margin: 0; }
 }
 
 /* ===== Écrans d'un seul formulaire, sur PC (Xavier, 2026-12-11 : « Demander un appel » n'était pas responsive) =====

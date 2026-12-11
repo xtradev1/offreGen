@@ -5,14 +5,19 @@
    import-catalogue.js sort le texte de chaque PDF dans le navigateur : le fichier ne quitte pas l'appareil. Il envoie
    ensuite chaque offre au serveur, qui la lit ; puis le regroupement, puis « Voir les produits trouvés ». #}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/import-catalogue.css') }}"><script type="module" src="{{ fichier('/js/import-catalogue.js') }}"></script>{% endblock %}
+{# Refonte 2026-12 (visite du 11.12, D-0290) : le titre dans la page, trois étapes, la zone de dépôt en grand, le nombre
+   d'imports restants dessous. Le retour mène d'où l'on vient (ImportCatalogueControleur::retour). #}
+{% block corps_classe %}rf{% endblock %}
 {% block titre %}Importer d'anciennes offres · {{ nom_application }}{% endblock %}
-{% block retour %}<a class="back" href="/catalogue">Mes prix</a>{% endblock %}
+{% block retour %}<a class="back" href="{{ retour.href }}">{{ retour.texte }}</a>{% endblock %}
 {% block entete %}Importer d'anciennes offres{% endblock %}
 
 {% block contenu %}
-  <div class="ic" data-import-catalogue data-csrf="{{ csrf() }}" data-offres-max="{{ offres_max }}" data-worker="{{ pdfjs }}/pdf.worker.min.js">
+  <div class="page lecture">
+  <header class="page-head"><div class="t"><a class="fil" href="{{ retour.href }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>{{ retour.texte }}</a><h1>Importer d'anciennes offres</h1></div></header>
+  <div class="ic ic-depart" data-import-catalogue data-csrf="{{ csrf() }}" data-offres-max="{{ offres_max }}" data-worker="{{ pdfjs }}/pdf.worker.min.js">
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
-    <p class="ic-intro">Importer vos offres au format PDF.</p>
+    <ol class="ic-etapes"><li><b>1</b>Déposez vos anciennes offres</li><li><b>2</b>Dicta y lit vos prix</li><li><b>3</b>Vous gardez ceux que vous voulez</li></ol>
     <p class="ic-reste">{{ restants }} sur {{ par_mois }} import{% if restants > 1 %}s{% endif %} restant{% if restants > 1 %}s{% endif %} pour ce mois, max {{ offres_max }}&nbsp;offres par import.</p>
     {% if restants > 0 %}
       <label class="ic-depot" data-depot>
@@ -26,6 +31,7 @@
     {% else %}
       <p class="alerte warn">Vous avez fait vos {{ par_mois }}&nbsp;imports de ce mois. Le prochain est possible dès le {{ prochain }}.</p>
     {% endif %}
+  </div>
   </div>
 {% endblock %}
 
