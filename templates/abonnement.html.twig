@@ -55,7 +55,6 @@
       </details>
     {% endif %}
     {% if simule and etat in ['actif', 'refuse'] and not arrete %}<p class="liens"><a class="lien" href="/payrexx/simule/{{ abonnement.numero }}">Site de test&nbsp;: simuler le prochain prélèvement</a></p>{% endif %}
-    <p class="muted">Reçus par courriel, envoyés par Payrexx.</p>
   {% elseif abonnement is null %}
     {% if epuise %}<p>{{ offres == 1 ? texte('ab.sans.un') : texte('ab.sans', {offres: offres}) }}</p>{% endif %}
     <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S'abonner</a>
