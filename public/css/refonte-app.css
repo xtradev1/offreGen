@@ -758,3 +758,42 @@ body.rf .interrupteur input:focus-visible + i, body.rf label.puce:has(input:focu
 
 /* D-0286 : au doigt, un lien de retour fait 44 px de haut (il en faisait 20). */
 @media (max-width: 1023px) { body.rf .fil { min-height: 44px; margin: -12px 0 -4px; padding-right: 12px; } }
+
+/* ===== Suivi d'une offre (D-0281, D-0290, maquette du 2026-12-11) =====
+   Une colonne, la même sur PC et au téléphone : un cadre pour l'état, le rappel, « Relancer » et la réponse du client ;
+   dessous, « Voir l'offre envoyée » et « Autres options ». Sur PC, le PDF s'ouvre à droite (D-0291). */
+body.rf section.suivi { display: grid; grid-template-columns: minmax(0, 520px); gap: 16px; max-width: none; align-items: start; }
+body.rf section.suivi.avec-doc { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); column-gap: 24px; }
+body.rf section.suivi > * { grid-column: 1; }
+body.rf .suivi-bloc { display: grid; gap: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; min-width: 0; }
+body.rf .suivi .suivi-tete { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 0; }
+body.rf .suivi-tete .status { justify-self: start; margin: 0; padding: 0; border-radius: 0; background: none; color: var(--ink); font: 700 20px/1.3 var(--titre); }
+body.rf .suivi-tete .suivi-objet { display: none; }
+body.rf .suivi-tete .suivi-montant { grid-column: 2; grid-row: 1; margin: 0; font: 700 18px/1.3 var(--titre); white-space: nowrap; }
+body.rf .suivi-tete .suivi-qui { grid-column: 1 / -1; font-size: 14.5px; }
+body.rf .suivi-bloc .suivi-carte { padding: 10px 12px; border: 0; border-radius: 12px; background: var(--chip); }
+body.rf .suivi-bloc .suivi-carte > b { font-size: 15px; font-weight: 600; }
+body.rf .suivi-bloc .suivi-principale .btn.principal { width: 100%; }
+body.rf .suivi-bloc .suivi-reponse { padding: 0; border: 0; border-radius: 0; background: none; }
+body.rf .suivi-bloc .suivi-reponse .btn { min-height: 48px; }
+body.rf .suivi-autres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: -8px; }
+body.rf .suivi-autres form { display: grid; margin: 0; }
+body.rf .suivi-autres > :only-child { grid-column: 1 / -1; }
+body.rf .suivi-autres .btn { min-height: 48px; min-width: 0; padding: 0 8px; font-size: 14.5px; }
+body.rf section.suivi > .suivi-doc { grid-column: 2; grid-row: 1 / span 3; display: grid; gap: 8px; min-width: 0; }
+body.rf section.suivi > .suivi-doc[hidden] { display: none; }
+body.rf .suivi-doc p { display: flex; justify-content: space-between; align-items: center; margin: 0; color: var(--muted); font-size: 14.5px; }
+body.rf .suivi-doc .doc-cadre { max-height: calc(100vh - 120px); }
+@media (max-width: 480px) {
+  body.rf .suivi-bloc { padding: 16px; }
+  body.rf .suivi-tete .suivi-montant { grid-column: 1; grid-row: auto; }
+  body.rf .suivi-autres { grid-template-columns: minmax(0, 1fr); }
+}
+body.rf .suivi-doc .fermer-doc { min-height: 44px; padding: 0 12px; border: 1px solid var(--line-fort); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+/* D-0290 : « à compléter » dans la liste des réglages, un point jaune à côté du titre et la ligne de ce qui manque (la
+   pastille tassait le texte sur quatre lignes). */
+body.rf .rub .point-manque { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: #D49A00; vertical-align: middle; }
+body.rf .rub small.manque { color: var(--warn); }
+/* Aperçu d une facture sur PC : sa barre a deux rangées de boutons, la page A4 se règle sur la hauteur qui reste. */
+@media (min-width: 1024px) { .apercu-pdf .pdf-zone:has(.panneau-facture) .pdf-pages { width: clamp(380px, calc((100vh - 392px) / 1.4142), 760px); } }

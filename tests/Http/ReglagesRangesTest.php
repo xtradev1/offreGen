@@ -53,13 +53,14 @@ final class ReglagesRangesTest extends TestCase
         // Jeu : assujetti, sans adresse, ni IDE, ni IBAN.
         // Refonte 2026-12 (prototype) : la barre dit ce qui reste ; la rubrique incomplète porte sa pastille.
         self::assertStringContainsString('1 rubrique à compléter', $page);
-        self::assertMatchesRegularExpression('#<b>Mon entreprise</b><small>[^<]*</small></span><span class="etat relance">à compléter</span>#', $page);
-        self::assertStringContainsString('adresse, IDE et IBAN manquent', $page);
+        // D-0290 : un point jaune à côté du titre, et la ligne de ce qui manque (plus de pastille au milieu de la ligne).
+        self::assertMatchesRegularExpression('#<b>Mon entreprise<i class="point-manque" role="img" aria-label="à compléter"></i></b><small class="manque">Adresse, IDE et IBAN manquants</small></span>#', $page);
+        self::assertStringContainsString('Adresse, IDE et IBAN manquants', $page);
         self::assertStringContainsString('action="/deconnexion"', $page);
 
         $this->page('/reglages/entreprise');
         $this->a->post('/reglages', self::ADRESSE + ['ide' => 'CHE-123.456.789'], json: true);
-        self::assertStringContainsString('IBAN manque', $this->page('/reglages'), 'La facture le réclame (maquette 18, point réglé).');
+        self::assertStringContainsString('IBAN manquant', $this->page('/reglages'), 'La facture le réclame (maquette 18, point réglé).');
         $this->a->post('/reglages', ['iban' => 'CH93 0076 2011 6238 5295 7'], json: true);
         self::assertStringContainsString('value="CH93 0076 2011 6238 5295 7"', $this->page('/reglages/entreprise'), 'Montré en groupes de quatre.');
         self::assertSame('CH9300762011623852957', BaseDeTest::ligne('SELECT iban FROM artisan WHERE id = ' . $this->jeu->a)['iban']);
@@ -149,7 +150,7 @@ final class ReglagesRangesTest extends TestCase
         // Une adresse que la migration 10 n'a pas su découper.
         BaseDeTest::pdo()->exec("UPDATE artisan SET adresse = 'Atelier du Pont\nRue 1\n2800 Delémont' WHERE id = {$this->jeu->a}");
         self::assertStringContainsString("Votre adresse d'avant, à reporter dans les champs&nbsp;: <b>Atelier du Pont, Rue 1, 2800 Delémont</b>", $this->page('/reglages/entreprise'));
-        self::assertStringContainsString('adresse, IDE et IBAN manquent', $this->page('/reglages'));
+        self::assertStringContainsString('Adresse, IDE et IBAN manquants', $this->page('/reglages'));
         // Un autre champ s'enregistre sans l'effacer ; l'adresse en champs la remplace.
         $this->a->post('/reglages', ['telephone' => '032 422 00 00'], json: true);
         self::assertSame("Atelier du Pont\nRue 1\n2800 Delémont", $this->artisan()['adresse']);

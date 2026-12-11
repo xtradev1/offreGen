@@ -13,7 +13,7 @@
   prix: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>'
 } %}
 {% set chev = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' %}
-{% macro rub(cle, lien, titre, resume, actuelle, icones, chev, manque) %}<a class="rub" href="{{ lien }}" aria-current="{{ cle == actuelle ? 'true' : 'false' }}"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">{{ icones[cle]|raw }}</svg></span><span class="rub-tx"><b>{{ titre }}</b><small>{{ resume }}</small></span>{% if manque %}<span class="etat relance">à compléter</span>{% endif %}{{ chev|raw }}</a>{% endmacro %}
+{% macro rub(cle, lien, titre, resume, actuelle, icones, chev, manque) %}<a class="rub" href="{{ lien }}" aria-current="{{ cle == actuelle ? 'true' : 'false' }}"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">{{ icones[cle]|raw }}</svg></span><span class="rub-tx"><b>{{ titre }}{% if manque %}<i class="point-manque" role="img" aria-label="à compléter"></i>{% endif %}</b><small{% if manque %} class="manque"{% endif %}>{{ resume }}</small></span>{{ chev|raw }}</a>{% endmacro %}
 {% import _self as r %}
 <section class="carte liste-rub cache-m" id="liste-rub">
   {% set aCompleter = sommaire.rubriques|length - sommaire.completes %}

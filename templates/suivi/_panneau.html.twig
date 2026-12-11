@@ -40,6 +40,9 @@
 {# L'action principale : marquer le PDF téléchargé, renvoyer des modifications, sinon relancer tant qu'elle attend. #}
 {% set principale = marquer ? 'marquer' : (etat.cle == 'a_renvoyer' ? 'renvoyer' : (attend ? 'relancer' : null)) %}
 <section class="suivi" id="suivi-offre" data-panneau="suivi"{% if onglet != 'suivi' %} hidden{% endif %}>
+  {# D-0281, D-0290 (Xavier, 2026-12-11) : un seul cadre pour l'état, le rappel, « Relancer » et la réponse du client, le
+     même sur PC et au téléphone ; « Classer sans réponse » et « Je ne l'ai pas envoyée » y sont de vrais boutons. #}
+  <div class="suivi-bloc">
   <div class="suivi-tete">
     <span class="status {{ etat.cle in ['envoyee', 'relancee'] ? 'info' : etat.classe }}">{{ etat.cle == 'envoyee' ? 'En attente de réponse' : etat.pastille }}</span>
     <h2 class="suivi-objet">{{ offre.titre }}</h2>
@@ -85,10 +88,23 @@
       <a class="btn refuser" href="/offres/{{ id }}/refus" data-en-feuille>{{ s.icone('refus') }}<span>Offre refusée</span></a>
     </div>
   {% endif %}
+  {% if attend or pas_envoyee %}
+    <div class="suivi-autres">
+      {% if attend %}
+        <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="classee">
+          <button class="btn" type="submit">Classer sans réponse</button></form>
+      {% endif %}
+      {% if pas_envoyee %}
+        <form method="post" action="/offres/{{ id }}/annuler/envoi"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="retour" value="suivi">
+          <button class="btn" type="submit">Je ne l'ai pas envoyée</button></form>
+      {% endif %}
+    </div>
+  {% endif %}
+  </div>
 
   {# Des rangées à chevron : voir, renvoyer, ce qui n'a pas trouvé place plus haut, puis « Autres options ». #}
   <div class="suivi-rangees">
-    <a class="rangee" href="/offres/{{ id }}/apercu?depuis=suivi">{{ s.icone('oeil') }}<span>{{ etat.cle in ['envoyee', 'relancee', 'a_relancer'] ? 'Voir l\'offre envoyée' : 'Voir l\'offre' }}</span>{{ s.icone('chevron') }}</a>
+    <a class="rangee" href="/offres/{{ id }}/apercu?depuis=suivi"{% if envoyee and etat.cle != 'a_renvoyer' %} data-suivi-voir{% endif %}>{{ s.icone('oeil') }}<span>{{ etat.cle in ['envoyee', 'relancee', 'a_relancer'] ? 'Voir l\'offre envoyée' : 'Voir l\'offre' }}</span>{{ s.icone('chevron') }}</a>
     {# Règle de simplicité (S2, mesure du 10.12) : tant qu'on attend la réponse, « Renvoyer » est rare ; il passe dans
        « Autres options ». #}
     {% if envoyee and principale != 'renvoyer' and not attend %}
@@ -106,19 +122,9 @@
     {% if attend or pas_envoyee or versions is not empty or historique is not empty %}
       {% set gardees = versions|filter(v => v.reference is not null)|length %}
       <details class="suivi-avance" id="options-avancees">
-        <summary class="rangee">{{ s.icone('options') }}<span>Autres options<small>{% if attend %}Versions, historique, classement{% elseif gardees > 0 %}{{ gardees }} version{{ gardees > 1 ? 's' }}, anciens PDF, historique{% else %}Historique{% endif %}</small></span>{{ s.icone('chevron') }}</summary>
-        {% if attend or pas_envoyee %}
-          <div class="suivi-gestes">
-            {% if attend and envoyee and principale != 'renvoyer' %}{{ s.renvoyer(id, offre, envoi_bloque, 'btn', '<span data-libelle-pc="Télécharger le PDF">Renvoyer l\'offre</span>') }}{% endif %}
-            {% if attend %}
-              <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="classee">
-                <button class="btn" type="submit">Classer sans réponse</button></form>
-            {% endif %}
-            {% if pas_envoyee %}
-              <form method="post" action="/offres/{{ id }}/annuler/envoi"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="retour" value="suivi">
-                <button class="btn" type="submit">Je ne l'ai pas envoyée</button></form>
-            {% endif %}
-          </div>
+        <summary class="rangee">{{ s.icone('options') }}<span>Autres options<small>{% if attend %}Versions, historique{% elseif gardees > 0 %}{{ gardees }} version{{ gardees > 1 ? 's' }}, anciens PDF, historique{% else %}Historique{% endif %}</small></span>{{ s.icone('chevron') }}</summary>
+        {% if attend and envoyee and principale != 'renvoyer' %}
+          <div class="suivi-gestes">{{ s.renvoyer(id, offre, envoi_bloque, 'btn', '<span data-libelle-pc="Télécharger le PDF">Renvoyer l\'offre</span>') }}</div>
         {% endif %}
         {% if versions is not empty %}
           <h3 class="suivi-h">Versions</h3>
@@ -138,4 +144,7 @@
     {% endif %}
   </div>
   {% if factures is not empty %}<p class="suivi-factures">{% for f in factures %}<a class="etiquette facture{% if f.statut == 'annulee' %} annulee{% endif %}" href="/factures/{{ f.id }}{{ f.statut != 'brouillon' ? '/apercu' }}">{{ f.numero ? 'Facture ' ~ f.numero : 'Brouillon de facture' }}</a>{% endfor %}</p>{% endif %}
+  {# D-0291 : sur PC, « Voir l'offre envoyée » ouvre le PDF ici, à droite, sans quitter le suivi (app.js). Modifiée depuis
+     l'envoi, l'offre garde son écran d'aperçu : le document d'ici serait la nouvelle version. #}
+  {% if envoyee and etat.cle != 'a_renvoyer' %}<aside class="suivi-doc pc-seul" hidden aria-label="L'offre envoyée"><p><span>L'offre envoyée</span><button class="fermer-doc" type="button" data-suivi-doc-fermer>Fermer</button></p><div class="doc-cadre" data-suivi-doc="/offres/{{ id }}/document"></div></aside>{% endif %}
 </section>
