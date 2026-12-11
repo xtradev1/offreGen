@@ -361,7 +361,7 @@ final class SuiviOffreGestesTest extends TestCase
         self::assertStringNotContainsString('Réactualiser', $panneau);
         self::assertStringContainsString('<a class="rangee" href="' . $this->offre . '/apercu?depuis=suivi">', $panneau);
         // « Renvoyer l'offre » confie le PDF au partage du téléphone (suivi-offres.js), puis note le renvoi.
-        self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi data-pdf="' . $this->offre . '/pdf" data-fichier="Offre-\d+\.pdf" data-titre="[^"]+" data-apercu="' . $this->offre . '/apercu\?depuis=suivi">.*?<button class="btn" type="submit">Renvoyer l\'offre</button>#s', $panneau);
+        self::assertMatchesRegularExpression('#<form method="post" action="' . $this->offre . '/envoyee" data-partager-envoi data-pdf="' . $this->offre . '/pdf" data-fichier="Offre-\d+\.pdf" data-titre="[^"]+" data-apercu="' . $this->offre . '/apercu\?depuis=suivi">.*?<button class="btn" type="submit"><span data-libelle-pc="Télécharger le PDF">Renvoyer l\'offre</span></button>#s', $panneau);
         // Relancée : « Je ne l'ai pas envoyée » s'en va ; le rappel suivant se dit dans la carte.
         $this->geste('/relances', ['canal' => 'message']);
         $panneau = $this->panneau();

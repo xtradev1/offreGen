@@ -83,7 +83,9 @@ window.demander = (question, options = {}) => new Promise((repondre) => {
     if (avant && avant.isConnected && avant.focus) avant.focus({ preventScroll: true });
     repondre(reponse);
   };
-  non.addEventListener('click', () => finir(false));
+  // surNon : ce que fait le bouton secondaire lui-même (« Compléter le prix », « Créer sans QR-facture ») ; Échap et le
+  // clic à côté ferment sans rien faire.
+  non.addEventListener('click', () => { finir(false); if (options.surNon) options.surNon(); });
   oui.addEventListener('click', () => finir(true));
   fond.addEventListener('click', (e) => { if (e.target === fond) finir(false); });
   document.addEventListener('keydown', clavier, true);
