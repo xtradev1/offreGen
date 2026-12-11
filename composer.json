@@ -14,6 +14,8 @@
         "dompdf/dompdf": "^3.1",
         "endroid/qr-code": "^6.2",
         "monolog/monolog": "^3.9",
+        "setasign/fpdf": "^1.8",
+        "setasign/fpdi": "^2.6",
         "spomky-labs/otphp": "^11.5",
         "sprain/swiss-qr-bill": "^5.3.1",
         "symfony/clock": "7.4.*",

@@ -16,6 +16,12 @@
     <a class="plus-ligne" href="/admin/securite">
       <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
       <span><b>Sécurité</b><small>Code du téléphone, codes de secours, appareils retenus</small></span></a>
+    {# Suivi des affiches (docs/plans/2026-12-11_affiches-qr) : administrateur seulement, comme ses routes. #}
+    {% if role.value == 'administrateur' %}
+    <a class="plus-ligne" href="/admin/affiches">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
+      <span><b>Affiches</b><small>Où elles sont, qui les scanne</small></span></a>
+    {% endif %}
     {# Chronomètre des dictées (sous-chantier 31, D7) : administrateur seulement, la route répond 404 aux autres rôles. #}
     {% if role.value == 'administrateur' %}
     <a class="plus-ligne" href="/admin/dictees">
