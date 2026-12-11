@@ -203,6 +203,32 @@ final class DepotPayrexx
     }
 
     /**
+     * Les autres abonnements Payrexx payés du même compte, que celui-ci remplace (Paiement\ReprisePayrexx, registre
+     * D-0270) : encore prélevables chez Payrexx, ou restés sur un refus.
+     *
+     * @return list<array{id: int, numero: string, payrexx_abonnement_id: int|null, payrexx_statut: string|null}>
+     */
+    public function aRemplacer(int $id): array
+    {
+        /** @var list<array{id: int, numero: string, payrexx_abonnement_id: int|null, payrexx_statut: string|null}> */
+        return $this->base->lire(
+            "SELECT autre.id, autre.numero, autre.payrexx_abonnement_id, autre.payrexx_statut
+             FROM abonnement nouveau JOIN abonnement autre ON autre.artisan_id = nouveau.artisan_id AND autre.id <> nouveau.id
+             WHERE nouveau.id = :id AND nouveau.moyen = 'payrexx' AND autre.moyen = 'payrexx' AND autre.statut = :paye
+               AND (autre.refuse_le IS NOT NULL OR autre.payrexx_statut IS NULL OR autre.payrexx_statut NOT IN ('in_notice', 'cancelled', 'failed'))
+             ORDER BY autre.id",
+            ['id' => $id, 'paye' => Regles::PAYE],
+        );
+    }
+
+    /** Cet abonnement est remplacé par un autre du même compte : plus de prélèvement, plus de refus en cours. */
+    public function remplacer(int $id, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire("UPDATE abonnement SET payrexx_statut = 'cancelled', refuse_le = NULL, nouvelle_le = :q WHERE id = :id AND moyen = 'payrexx'",
+            ['q' => Dates::versBase($quand), 'id' => $id]);
+    }
+
+    /**
      * Ce qu'il faut pour écrire au titulaire d'un abonnement (Compte\AvisAbonnement, registre D-0268).
      *
      * @return array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null}|null

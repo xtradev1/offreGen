@@ -82,16 +82,18 @@ final class DepotAbonnements
      * @return LigneAbonnement
      * @throws \DomainException un abonnement court déjà
      */
-    public function ouvrirPayrexx(string $formule, string $rythme, \DateTimeImmutable $maintenant): array
+    public function ouvrirPayrexx(string $formule, string $rythme, \DateTimeImmutable $maintenant, bool $reprise = false): array
     {
-        return $this->inserer($formule, $rythme, $maintenant, '', 'payrexx');
+        return $this->inserer($formule, $rythme, $maintenant, '', 'payrexx', $reprise);
     }
 
     /**
      * @param 'qr'|'payrexx' $moyen
+     * @param bool $reprise « Payer » après un prélèvement refusé (registre D-0270) : la tentative se pose par-dessus
+     *                      l'abonnement refusé, qui reste tel quel tant que le paiement n'est pas confirmé
      * @return LigneAbonnement
      */
-    private function inserer(string $formule, string $rythme, \DateTimeImmutable $maintenant, string $iban, string $moyen): array
+    private function inserer(string $formule, string $rythme, \DateTimeImmutable $maintenant, string $iban, string $moyen, bool $reprise = false): array
     {
         $montant = Regles::montant($formule, $rythme);
         $periode = Regles::periode($rythme, $maintenant);
@@ -101,7 +103,7 @@ final class DepotAbonnements
         // tranche un interblocage ; le perdant réessaie (aReessayer).
         for ($essai = 1; ; $essai++) {
             try {
-                return $this->base->transaction(function () use ($formule, $rythme, $montant, $periode, $echeance, $annee, $maintenant, $iban, $moyen): array {
+                return $this->base->transaction(function () use ($formule, $rythme, $montant, $periode, $echeance, $annee, $maintenant, $iban, $moyen, $reprise): array {
                     $this->base->valeur('SELECT id FROM artisan WHERE id = :a FOR UPDATE', ['a' => $this->portee->artisanId]);
                     $courant = $this->courant();
                     if ($moyen === 'payrexx' && $courant !== null && $courant['moyen'] === 'payrexx' && $courant['statut'] === Regles::ATTENTE) {
@@ -109,7 +111,9 @@ final class DepotAbonnements
                             ['annule' => Regles::ANNULE, 'q' => Dates::versBase($maintenant), 'id' => $courant['id'], 'a' => $this->portee->artisanId, 'attente' => Regles::ATTENTE]);
                         $courant = $this->courant();
                     }
-                    if ($courant !== null && Regles::court(Regles::etat($courant, $maintenant))) {
+                    $etat = $courant === null ? null : Regles::etat($courant, $maintenant);
+                    $aReprendre = $reprise && $courant !== null && $courant['moyen'] === 'payrexx' && $etat === 'refuse';
+                    if ($etat !== null && Regles::court($etat) && !$aReprendre) {
                         throw new \DomainException('Un abonnement court déjà.');
                     }
                     $numero = $this->numeroSuivant($annee);
@@ -164,6 +168,34 @@ final class DepotAbonnements
             'SELECT ' . self::colonnes() . ' FROM abonnement WHERE artisan_id = :a AND statut <> :annule ORDER BY id DESC LIMIT 1',
             ['a' => $this->portee->artisanId, 'annule' => Regles::ANNULE],
         );
+    }
+
+    /** @return LigneAbonnement|null le dernier abonnement payé du compte, quelles que soient les tentatives posées depuis */
+    public function dernierPaye(): ?array
+    {
+        /** @var LigneAbonnement|null */
+        return $this->base->un(
+            'SELECT ' . self::colonnes() . ' FROM abonnement WHERE artisan_id = :a AND statut = :paye ORDER BY id DESC LIMIT 1',
+            ['a' => $this->portee->artisanId, 'paye' => Regles::PAYE],
+        );
+    }
+
+    /**
+     * L'abonnement que l'application montre et dont dépend la dictée : le courant, sauf quand celui-ci est une tentative
+     * de paiement périmée (page de Payrexx quittée sans retour) posée sur un abonnement au prélèvement refusé. Le refus
+     * reste alors visible, avec son bouton « Payer » (registre D-0270). La tentative n'est pas annulée : payée tard, elle
+     * ouvre encore.
+     *
+     * @return LigneAbonnement|null
+     */
+    public function enVigueur(\DateTimeImmutable $maintenant): ?array
+    {
+        $courant = $this->courant();
+        if ($courant === null || $courant['moyen'] !== 'payrexx' || $courant['statut'] !== Regles::ATTENTE || Regles::etat($courant, $maintenant) !== 'annule') {
+            return $courant;
+        }
+        $ancien = $this->dernierPaye();
+        return $ancien !== null && $ancien['moyen'] === 'payrexx' && Regles::etat($ancien, $maintenant) === 'refuse' ? $ancien : $courant;
     }
 
     /** @return list<LignePaiement> les prélèvements confirmés du compte, le plus récent d'abord */
