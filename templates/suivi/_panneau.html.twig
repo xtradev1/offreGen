@@ -72,7 +72,7 @@
     <form class="suivi-principale" method="post" action="/offres/{{ id }}/envoyee"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="retour" value="suivi">
       <button class="btn primary principal" type="submit">{{ s.icone('coche') }}<span>Marquer comme envoyée</span></button></form>
   {% elseif principale == 'renvoyer' %}
-    <div class="suivi-principale">{{ s.renvoyer(id, offre, envoi_bloque, 'btn primary principal', s.icone('renvoyer') ~ '<span>Renvoyer l\'offre</span>') }}</div>
+    <div class="suivi-principale">{{ s.renvoyer(id, offre, envoi_bloque, 'btn primary principal', s.icone('renvoyer') ~ '<span data-libelle-pc="Télécharger le PDF">Renvoyer l\'offre</span>') }}</div>
   {% elseif principale == 'relancer' %}
     <div class="suivi-principale"><a class="btn primary principal" href="/offres/{{ id }}/relancer" data-en-feuille>{{ s.icone('envoyer') }}<span>Relancer le client</span></a></div>
   {% endif %}
@@ -92,7 +92,7 @@
     {# Règle de simplicité (S2, mesure du 10.12) : tant qu'on attend la réponse, « Renvoyer » est rare ; il passe dans
        « Autres options ». #}
     {% if envoyee and principale != 'renvoyer' and not attend %}
-      {{ s.renvoyer(id, offre, envoi_bloque, 'rangee', s.icone('renvoyer') ~ '<span>Renvoyer l\'offre</span>' ~ s.icone('chevron')) }}
+      {{ s.renvoyer(id, offre, envoi_bloque, 'rangee', s.icone('renvoyer') ~ '<span data-libelle-pc="Télécharger le PDF">Renvoyer l\'offre</span>' ~ s.icone('chevron')) }}
     {% endif %}
     {% if attend and principale != 'relancer' %}
       <a class="rangee" href="/offres/{{ id }}/relancer" data-en-feuille>{{ s.icone('envoyer') }}<span>Relancer le client</span>{{ s.icone('chevron') }}</a>
@@ -109,7 +109,7 @@
         <summary class="rangee">{{ s.icone('options') }}<span>Autres options<small>{% if attend %}Versions, historique, classement{% elseif gardees > 0 %}{{ gardees }} version{{ gardees > 1 ? 's' }}, anciens PDF, historique{% else %}Historique{% endif %}</small></span>{{ s.icone('chevron') }}</summary>
         {% if attend or pas_envoyee %}
           <div class="suivi-gestes">
-            {% if attend and envoyee and principale != 'renvoyer' %}{{ s.renvoyer(id, offre, envoi_bloque, 'btn', 'Renvoyer l\'offre') }}{% endif %}
+            {% if attend and envoyee and principale != 'renvoyer' %}{{ s.renvoyer(id, offre, envoi_bloque, 'btn', '<span data-libelle-pc="Télécharger le PDF">Renvoyer l\'offre</span>') }}{% endif %}
             {% if attend %}
               <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="classee">
                 <button class="btn" type="submit">Classer sans réponse</button></form>
