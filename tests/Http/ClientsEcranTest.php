@@ -174,7 +174,7 @@ final class ClientsEcranTest extends TestCase
         // Campagne du 10.12 (D-0237) : le bouton est là, sans formulaire ; touché, il explique pourquoi la fiche reste.
         $fiche = $this->page("/clients/$avecOffre");
         self::assertStringNotContainsString("action=\"/clients/$avecOffre/supprimer\"", $fiche);
-        self::assertMatchesRegularExpression('#<button class="btn [a-z-]+" type="button" data-expliquer="Mme Rossi a 1&nbsp;offre" data-expliquer-detail="Sa fiche reste tant qu\'elle existe\." data-expliquer-non="Garder la fiche">Supprimer ce client</button>#', $fiche);
+        self::assertMatchesRegularExpression('#<button class="btn [a-z-]+" type="button" data-expliquer="Mme Rossi a 1&nbsp;offre" data-expliquer-detail="Sa fiche reste tant que des offres lui sont liées\." data-expliquer-non="Garder la fiche">Supprimer ce client</button>#', $fiche);
         $this->a->post("/clients/$avecOffre/supprimer", []);
         self::assertNotNull($this->clients->parId($avecOffre));
 

@@ -180,7 +180,7 @@ final readonly class Reglages
             // Campagne du 10.12 (D-0238) : la forme est bonne, le chiffre de contrôle faux : une faute de frappe, à dire.
             $forme = preg_match('/^(CH|LI)\d{2}[0-9A-Z]{17}$/', strtoupper((string) preg_replace('/\s+/', '', $c('iban')))) === 1;
             $erreurs['iban'] = $forme
-                ? 'Ce numéro contient une faute de frappe. Comparez-le avec votre relevé.'
+                ? 'Ce numéro contient une faute de frappe.'
                 : "Un IBAN suisse, par exemple CH93\u{00A0}0076\u{00A0}2011\u{00A0}6238\u{00A0}5295\u{00A0}7.";
         }
         $definie = $c('tva') !== '';

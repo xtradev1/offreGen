@@ -70,7 +70,7 @@ final class ReglagesTest extends TestCase
         self::assertSame('CH9300762011623852957', self::saisie(['iban' => 'ch93 0076 2011 6238 5295 7'])->iban);
         self::assertSame('', self::saisie([])->iban, 'Sans IBAN, les offres se font quand même.');
         // Campagne du 10.12 (D-0238) : la bonne forme avec un chiffre faux, c'est une faute de frappe ; autre chose, l'exemple.
-        self::assertSame(['iban' => 'Ce numéro contient une faute de frappe. Comparez-le avec votre relevé.'], self::refus(['iban' => 'CH93 0076 2011 6238 5295 8']));
+        self::assertSame(['iban' => 'Ce numéro contient une faute de frappe.'], self::refus(['iban' => 'CH93 0076 2011 6238 5295 8']));
         self::assertSame(['iban' => "Un IBAN suisse, par exemple CH93\u{00A0}0076\u{00A0}2011\u{00A0}6238\u{00A0}5295\u{00A0}7."], self::refus(['iban' => 'CH93 0076']));
     }
 

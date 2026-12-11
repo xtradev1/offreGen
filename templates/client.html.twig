@@ -58,7 +58,7 @@
       </form>
     {# Campagne du 10.12 (D-0237) : le bouton est toujours là ; avec des offres, une fenêtre dit pourquoi la fiche reste. #}
     {% else %}
-      <p class="supprimer-fiche"><button class="btn danger-texte" type="button" data-expliquer="{{ k.nom }} a {{ offres|length }}&nbsp;offre{{ offres|length > 1 ? 's' }}" data-expliquer-detail="Sa fiche reste tant qu'elle{{ offres|length > 1 ? 's existent' : ' existe' }}." data-expliquer-non="Garder la fiche">Supprimer ce client</button></p>
+      <p class="supprimer-fiche"><button class="btn danger-texte" type="button" data-expliquer="{{ k.nom }} a {{ offres|length }}&nbsp;offre{{ offres|length > 1 ? 's' }}" data-expliquer-detail="Sa fiche reste tant que des offres lui sont liées." data-expliquer-non="Garder la fiche">Supprimer ce client</button></p>
     {% endif %}
   {% endif %}
 {% endblock %}

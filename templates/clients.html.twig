@@ -72,7 +72,7 @@
         </section>
         {% endif %}
         {% if offres is not empty %}
-          <p class="supprimer-fiche"><button class="btn fantome" type="button" data-expliquer="{{ k.nom }} a {{ offres|length }}&nbsp;offre{{ offres|length > 1 ? 's' }}" data-expliquer-detail="Sa fiche reste tant qu'elle{{ offres|length > 1 ? 's existent' : ' existe' }}." data-expliquer-non="Garder la fiche">Supprimer ce client</button></p>
+          <p class="supprimer-fiche"><button class="btn fantome" type="button" data-expliquer="{{ k.nom }} a {{ offres|length }}&nbsp;offre{{ offres|length > 1 ? 's' }}" data-expliquer-detail="Sa fiche reste tant que des offres lui sont liées." data-expliquer-non="Garder la fiche">Supprimer ce client</button></p>
         {% endif %}
         {% if offres is empty %}
           <form method="post" action="/clients/{{ k.id }}/supprimer" data-confirmer="Supprimer la fiche de {{ k.nom }} ?" data-confirmer-oui="Supprimer" data-confirmer-non="Garder la fiche" data-confirmer-danger><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn fantome" type="submit">Supprimer ce client</button></form>
