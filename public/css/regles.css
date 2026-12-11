@@ -128,6 +128,26 @@ body.rf :is(#lignes, #options) .champ-u.fige .unite-fige { color: var(--muted); 
 /* ===== Règle 13 : un texte posé dans un champ ne bloque pas le clic ===== */
 body.rf .champ-u > span, .ligne-f .champ-u > span { pointer-events: none; }
 
+/* ===== Règle 13 au téléphone : toute cible fait 44 px de haut (D-0328). Un lien dans une phrase en est exempt. ===== */
+@media (max-width: 1023px) {
+  body.rf .btn.petit, body.rf .seg button, body.rf .onglets.onglets-offre a, body.rf select.k-per, body.rf :is(a, label).puce, body.rf .interrupteur { min-height: 44px; }
+  body.rf button.lien, body.rf div.avis-envoyee button.lien, body.rf .totaux a.lien, body.rf .conditions small > a, body.rf .paiement-facture .annuler-facture,
+  body.rf .factures-offre a.etat, body.rf .suivi-factures a.etiquette { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* ===== Règle 1 : les derniers écarts ===== */
+/* Une case ou un bouton radio n'a pas de marge à lui ; son libellé règle l'écart (sans poids : cède à toute règle). */
+:where(body.rf input[type="checkbox"], body.rf input[type="radio"]) { margin: 0; }
+/* La ligne d'ajout au PC : sa saisie n'a pas de retrait à elle, le cadre le porte. */
+body.rf .ajout-pc input[name="q"] { padding: 0; }
+@media (max-width: 1023px) {
+  /* Le fil de retour fait 44 px de haut ; l'en-tête lui laisse la place au lieu de marges négatives. */
+  body.rf .fil { margin: 0; }
+  body.rf .page-head:has(.fil) { padding-top: 4px; }
+  body.rf .t td.c-act .lg-act { margin: 0; }
+}
+@media (max-width: 699px) { .apercu-pdf .vers-offre { margin: 0 0 4px; } }
+
 /* ===== Formulaires à deux colonnes (Mon entreprise) : un seul cadre, 8 px libellé-champ, 16 px entre champs ===== */
 body.rf .form-cote { gap: 16px; }
 body.rf .form-cote form > .card { border: 0; padding: 0; margin: 0 0 24px; background: none; box-shadow: none; border-radius: 0; }
