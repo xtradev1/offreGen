@@ -1,0 +1,26 @@
+/* Prototype des codes de promotion (11 décembre 2026). Le reste vient d'app.css, achat.css, admin.css, payrexx.css et
+   avantage.css (fenêtre « Offrir un avantage », validée le 10 décembre). */
+
+/* Le champ du code, dans la fenêtre d'abonnement : une ligne, champ et bouton à la même hauteur. */
+.mq-code { margin: 4px 0 14px; }
+.mq-code label { display: block; margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.mq-code-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.mq-code input { min-height: 48px; padding: 0 12px; border: 1.5px solid var(--bord); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; text-transform: uppercase; box-sizing: border-box; width: 100%; }
+.mq-code .btn { min-height: 48px; }
+.mq-code-erreur { margin: 6px 0 0; font-size: 14px; color: var(--bad, #a12020); }
+.mq-code-lien { text-align: center; margin: 0 0 14px; font-size: 14px; }
+.mq-code-pose { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 10px; }
+.mq-code-pose .mq-offert { margin: 0; }
+.mq-code-pose a { font-size: 14px; }
+
+/* L'écran « Codes de promotion » de l'administration : une carte par code. */
+.mq-codes .card { margin: 0 0 12px; }
+.mq-codes .card h2 { margin: 0 0 4px; font: 600 18px/1.2 var(--titre); letter-spacing: .04em; }
+.mq-codes .card p { margin: 0 0 4px; font-size: 15px; }
+.mq-codes .card .muted { font-size: 14px; }
+.mq-codes .mq-etat { display: inline-block; margin: 0 0 6px; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: var(--chip); color: var(--muted); }
+.mq-codes .mq-etat.ouvert { background: var(--ok-soft, #e3f1ea); color: var(--ok, #13553a); }
+.mq-codes .btn.primary { width: 100%; margin: 4px 0 14px; }
+.mq-form input[type=text], .mq-form input[type=date] { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 12px; border: 1.5px solid var(--bord); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
+.mq-form input[type=text] { text-transform: uppercase; }
+[data-go] { cursor: pointer; }

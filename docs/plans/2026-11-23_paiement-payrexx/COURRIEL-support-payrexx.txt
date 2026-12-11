@@ -8,7 +8,7 @@ J'ai sept questions.
 
 Abonnement en cours
 
-1. Votre documentation indique que le client change son moyen de paiement dans son compte client (lien « Zahlungsmittel »). À quelle adresse se connecte-t-il, et comment reçoit-il son accès ? Puis-je obtenir par l'API un lien direct vers ce compte, pour l'afficher dans mon application ?
+1. Votre documentation indique que le client change son moyen de paiement dans son compte client. J'ai trouvé la page (/fr/Zahlungsmittel-aendern?subscription_id=…), mais elle demande une connexion, et aucun de vos courriels n'annonce ce compte à mon client. Comment obtient-il son mot de passe ? Existe-t-il un lien qui l'amène à cette page sans mot de passe, que je pourrais afficher dans mon application ?
 
 2. En mode test, j'ai remboursé un paiement d'abonnement, une fois en entier et une fois en partie. L'abonnement est resté « active ». Est-ce le comportement prévu en production ? Dois-je résilier moi-même l'abonnement après un remboursement complet ?
 
