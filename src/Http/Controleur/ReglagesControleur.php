@@ -90,7 +90,10 @@ final class ReglagesControleur
         $manque = array_merge($r->adresse->estVide() ? ['adresse'] : [], $r->tvaPourDixMille > 0 && $r->ide === '' ? ['IDE'] : [], $r->iban === '' ? ['IBAN'] : []);
         $rubriques = [
             'entreprise' => ['complete' => $manque === [],
-                'resume' => $r->entreprise . ' · ' . ($manque === [] ? ($r->localite() !== '' ? $r->localite() : $r->telephone) : self::enumeration($manque) . (count($manque) > 1 ? ' manquent' : ' manque'))],
+                // D-0290 : ce qui manque tient en une ligne, « IBAN manquant », sans le nom de l'entreprise devant.
+                'resume' => $manque === [] ? $r->entreprise . ' · ' . ($r->localite() !== '' ? $r->localite() : $r->telephone)
+                    : mb_strtoupper(mb_substr(self::enumeration($manque), 0, 1)) . mb_substr(self::enumeration($manque), 1)
+                        . (count($manque) > 1 ? ' manquants' : ($manque === ['adresse'] ? ' manquante' : ' manquant'))],
             'marque' => ['complete' => true, 'resume' => ($m->logo !== null ? 'Logo' : 'Sans logo') . ' · modèle ' . Marque::MODELES[$m->modele]],
             'phrases' => ['complete' => true, 'resume' => self::resumePhrases($r->lettre)],
             'conditions' => ['complete' => true, 'resume' => 'Valable ' . $r->validiteJours . ' jours · ' . $r->resumePaiement()],

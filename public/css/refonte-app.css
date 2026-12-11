@@ -790,3 +790,8 @@ body.rf .suivi-doc .doc-cadre { max-height: calc(100vh - 120px); }
   body.rf .suivi-autres { grid-template-columns: minmax(0, 1fr); }
 }
 body.rf .suivi-doc .fermer-doc { min-height: 44px; padding: 0 12px; border: 1px solid var(--line-fort); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+/* D-0290 : « à compléter » dans la liste des réglages, un point jaune à côté du titre et la ligne de ce qui manque (la
+   pastille tassait le texte sur quatre lignes). */
+body.rf .rub .point-manque { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: #D49A00; vertical-align: middle; }
+body.rf .rub small.manque { color: var(--warn); }
