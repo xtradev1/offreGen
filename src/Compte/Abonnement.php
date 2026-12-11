@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Compte;
 
+use OffreGen\Donnees\Dates;
 use OffreGen\Paiement\AccesPayrexx;
 
 /**
@@ -112,6 +113,23 @@ final class Abonnement
     public static function court(string $etat): bool
     {
         return !in_array($etat, ['termine', 'annule'], true);
+    }
+
+    /** Les jours pendant lesquels un abonné au prélèvement refusé garde son prix en payant de nouveau (registre D-0270). */
+    public const JOURS_PRIX_GARDE = 30;
+
+    /**
+     * Le montant de « Payer » après un prélèvement refusé (registre D-0270) : pendant 30 jours à compter du refus, le prix
+     * que l'abonné payait, son prix de lancement lui restant acquis, ou le prix du jour s'il est plus bas ; ensuite, le
+     * prix du jour.
+     *
+     * @param array{formule: string, rythme: string, montant_centimes: int, refuse_le: string|null} $refuse
+     */
+    public static function montantDeReprise(array $refuse, \DateTimeImmutable $maintenant): int
+    {
+        $duJour = self::montant($refuse['formule'], $refuse['rythme']);
+        $garde = $refuse['refuse_le'] !== null && Dates::depuisBase($refuse['refuse_le']) >= $maintenant->modify('-' . self::JOURS_PRIX_GARDE . ' days');
+        return $garde ? min($refuse['montant_centimes'], $duJour) : $duJour;
     }
 
     /** Les jours de dictée laissés après un prélèvement refusé (SPEC Payrexx B3) : Solo 0, Équipe 2. */

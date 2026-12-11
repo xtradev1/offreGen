@@ -342,7 +342,7 @@ final class AbonnementControleur
             }
             $refusee = true;
         }
-        $montant = Abonnement::prix(Abonnement::montant($ligne['formule'], $ligne['rythme']));
+        $montant = Abonnement::prix((int) $ligne['montant_centimes']);
         return $this->page('payrexx_simule.html.twig', ['numero' => $ligne['numero'], 'montant' => $montant,
             'rythme' => $ligne['rythme'], 'refusee' => $refusee, 'renouvellement' => $ligne['statut'] === Abonnement::PAYE], $refusee ? 402 : 200);
     }
@@ -370,7 +370,8 @@ final class AbonnementControleur
             'compteur' => $ouvert ? ['dictees' => $quota - ($droit['restantes'] ?? $quota), 'quota' => $quota,
                 'repart' => Abonnement::dateEnClair($derniere ? $abonnement['fin'] : $fenetre['suivante'], $maintenant)] : null,
             'fin' => Abonnement::dateEnClair($abonnement['fin'], $maintenant),
-            'montant' => Abonnement::prix($abonnement['montant_centimes']),
+            // Refusé : le bouton « Payer » dit le montant que la nouvelle page demandera (Abonnement::montantDeReprise).
+            'montant' => Abonnement::prix($etat === 'refuse' ? Abonnement::montantDeReprise($abonnement, $maintenant) : $abonnement['montant_centimes']),
             'refuse_le' => $abonnement['refuse_le'] === null ? null : Abonnement::dateEnClair(Dates::depuisBase($abonnement['refuse_le']), $maintenant),
             'simule' => $this->c->payrexxSimule(),
             'refus' => $droit['ouvert'] ? null : $droit['refus'],
@@ -421,7 +422,9 @@ final class AbonnementControleur
         if ($droit['motif'] !== 'refuse') {
             return new RedirectResponse('/abonnement', 303);
         }
-        return $this->page('abonnement_refus.html.twig', ['montant' => Abonnement::prix((int) ($droit['abonnement']['montant_centimes'] ?? 0))]);
+        $refuse = $this->c->abonnements(new Portee($requete->attributes->getInt('_artisan')))->dernierPaye();
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
+        return $this->page('abonnement_refus.html.twig', ['montant' => Abonnement::prix($refuse === null ? 0 : Abonnement::montantDeReprise($refuse, $maintenant))]);
     }
 
     /** La fenêtre « Sur mesure » (SPEC A7, D-0047) : entreprise et courriel préremplis par le compte. */

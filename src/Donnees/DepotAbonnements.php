@@ -117,10 +117,12 @@ final class DepotAbonnements
                         throw new \DomainException('Un abonnement court déjà.');
                     }
                     $numero = $this->numeroSuivant($annee);
+                    // Après un refus, l'abonné garde son prix pendant 30 jours (Regles::montantDeReprise, registre D-0270).
+                    $du = $aReprendre ? Regles::montantDeReprise($courant, $maintenant) : $montant;
                     $this->base->ecrire(
                         'INSERT INTO abonnement (artisan_id, formule, rythme, montant_centimes, numero, demande_le, debut, fin, echeance, statut, moyen)
                          VALUES (:a, :f, :r, :m, :n, :d, :de, :fi, :e, :s, :mo)',
-                        ['a' => $this->portee->artisanId, 'f' => $formule, 'r' => $rythme, 'm' => $montant, 'n' => $numero,
+                        ['a' => $this->portee->artisanId, 'f' => $formule, 'r' => $rythme, 'm' => $du, 'n' => $numero,
                          'd' => Dates::versBase($maintenant), 'de' => $periode['debut']->format('Y-m-d'), 'fi' => $periode['fin']->format('Y-m-d'),
                          'e' => $echeance->format('Y-m-d'), 's' => Regles::ATTENTE, 'mo' => $moyen],
                     );
