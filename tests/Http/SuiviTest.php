@@ -70,7 +70,7 @@ final class SuiviTest extends TestCase
         $page = $this->suivi('a@exemple.ch');
         self::assertStringNotContainsString('Démo finie', $page);
         self::assertStringNotContainsString('Démo entraînement', $page);
-        self::assertStringContainsString('Aucune démo ouverte', $page);
+        self::assertStringContainsString('Aucun compte préparé', $page);
     }
 
     public function testLesChiffresComptentLesArtisansAmenes(): void
@@ -83,7 +83,7 @@ final class SuiviTest extends TestCase
         BaseDeTest::pdo()->exec("UPDATE artisan SET demo = 0, demo_fin = NULL, offres_max = NULL WHERE id = $compte");
         $page = preg_replace('/\s+/', ' ', $this->suivi('a@exemple.ch'));
         self::assertMatchesRegularExpression('#Amenés par vous</span><b>3</b>#', (string) $page);
-        self::assertMatchesRegularExpression('#À l\'essai</span><b>1</b>#', (string) $page);
+        self::assertMatchesRegularExpression('#Comptes gratuits</span><b>1</b>#', (string) $page);
         self::assertMatchesRegularExpression('#Abonnés</span><b>1</b>#', (string) $page);
     }
 

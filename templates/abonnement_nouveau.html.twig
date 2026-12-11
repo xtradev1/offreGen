@@ -37,7 +37,7 @@
   <p class="sous">{{ quota_mois }} offres par mois, 1 utilisateur.</p>
   {% if vente %}
     <nav class="rythme" aria-label="Rythme de paiement">
-      <a class="choix-rythme" href="/abonnement/nouveau?rythme=mois"{% if rythme == 'mois' %} aria-current="true"{% endif %}><b>Au mois</b><span>{{ mois }} par mois</span><small>au lieu de {{ plein }}, sans engagement</small></a>
+      <a class="choix-rythme" href="/abonnement/nouveau?rythme=mois"{% if rythme == 'mois' %} aria-current="true"{% endif %}><b>Au mois</b><span>{{ mois }} par mois</span><small>Sans engagement</small></a>
       <a class="choix-rythme" href="/abonnement/nouveau?rythme=an"{% if rythme == 'an' %} aria-current="true"{% endif %}><b>À l'année</b><span>{{ an_par_mois }} par mois</span><small>{{ an }} facturés annuellement</small></a>
     </nav>
     <form id="abonnement" method="post" action="/abonnement" data-sortir>

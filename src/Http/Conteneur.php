@@ -189,6 +189,15 @@ final class Conteneur
         return $this->env[$cle] ?? $defaut;
     }
 
+    /**
+     * « Réserver une démo » sur la page de vente : ouvert seulement là où le .env porte DEMOS_RESERVABLES=1. Coupé par
+     * défaut (Xavier, 2026-12-07) tant que les créneaux ne suivent pas l'agenda (chantier 2026-12-06_calendrier-demos).
+     */
+    public function demosReservables(): bool
+    {
+        return $this->parametre('DEMOS_RESERVABLES') === '1';
+    }
+
     public function racine(): string
     {
         return $this->racine;

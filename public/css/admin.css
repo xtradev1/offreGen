@@ -213,3 +213,12 @@
 .code-2fa::placeholder { font-style: normal; color: var(--muted); }
 .code-2fa { font-size: 30px !important; letter-spacing: .35em; text-align: center; font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, Consolas, monospace; }
 .note-2fa { margin: 2px 0 6px; }
+
+/* « Les prix ont évolué » (Xavier, 2026-12-07) : la feuille de app.css, une ligne par formule, l'ancien prix dessous. */
+.prix-changes h2 { margin: 10px 0 8px; font: 700 20px/1.25 var(--titre); }
+.prix-changes p { margin: 0 0 12px; font-size: 16px; }
+.prix-changes ul { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.prix-changes li { padding: 12px; border-radius: 12px; background: var(--accent-soft); font-size: 16px; }
+.prix-changes li b { font-weight: 600; }
+.prix-changes li small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
+.prix-changes .btn { width: 100%; }

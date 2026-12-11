@@ -2,13 +2,13 @@
 
 {# La liste des artisans dans la portée du rôle (R1, Xavier, 2026-11-19) : le commercial ne voit que les siens.
    Les membres de l'équipe n'y figurent jamais. Aucun contenu d'offre : un nom, un type, un compte de dictées. #}
-{% block tete %}{% set nombre = type == 'offres_faites' ? gratuits|length : (type == 'paiements' ? paiements|length : comptes|length) %}<div class="admin-tete avec-action"><div><h1>{{ titre }}</h1><p>{% if type == 'paiements' %}{{ nombre }} paiement{{ nombre > 1 ? 's' : '' }} à vérifier{% else %}{{ nombre }} client{{ nombre > 1 ? 's' : '' }}{% endif %}{% if apporteur is not null %} amené{{ comptes|length > 1 ? 's' : '' }} par {{ apporteur }} · <a class="lien" href="/admin/artisans">Voir tous les clients</a>{% endif %}</p></div><a class="btn primary pc-seul" href="/admin/demos/nouvelle">Créer une démo</a></div>{% endblock %}
+{% block tete %}{% set nombre = type == 'offres_faites' ? gratuits|length : (type == 'paiements' ? paiements|length : comptes|length) %}<div class="admin-tete avec-action"><div><h1>{{ titre }}</h1><p>{% if type == 'paiements' %}{{ nombre }} paiement{{ nombre > 1 ? 's' : '' }} à vérifier{% else %}{{ nombre }} client{{ nombre > 1 ? 's' : '' }}{% endif %}{% if apporteur is not null %} amené{{ comptes|length > 1 ? 's' : '' }} par {{ apporteur }} · <a class="lien" href="/admin/artisans">Voir tous les clients</a>{% endif %}</p></div><a class="btn primary pc-seul" href="/admin/demos/nouvelle">Nouveau compte gratuit</a></div>{% endblock %}
 
 {% block contenu %}
   <nav class="puces-liens filtres-admin" aria-label="Type de compte">
     {# Les deux filtres du parcours d'achat (SPEC E1, E3), à l'administrateur seul : ils parlent d'argent et montrent le
        téléphone. #}
-    {% set filtres = {tous: 'Tous', demos: 'Démos', essais: 'Essais', comptes: 'Comptes'} %}
+    {% set filtres = {tous: 'Tous', demos: 'Comptes préparés', essais: 'Comptes gratuits', comptes: 'Comptes'} %}
     {% if role.value == 'administrateur' %}{% set filtres = filtres|merge({offres_faites: 'Offres gratuites faites', paiements: 'Paiements à vérifier'}) %}{% endif %}
     {% for cle, nom in filtres %}
       <a class="puce-lien" href="/admin/artisans?type={{ cle }}{% if q != '' %}&amp;q={{ q|url_encode }}{% endif %}{% if par is not null %}&amp;par={{ par }}{% endif %}"{% if type == cle %} aria-current="true"{% endif %}>{{ nom }}</a>
@@ -68,7 +68,7 @@
           {# Un compte gratuit (lot 13, R8) : « n offres sur 5, la dernière le … ». #}
           {# Un abonnement payé qui court l'emporte sur l'étiquette « Compte gratuit » (essais Payrexx du 8 décembre). #}
           {% set gratuit = c.demo == 0 and c.offres_max is not null and c.essai_fin is null and not c.abonne %}
-          <span><b>{{ c.entreprise }} <i class="badge role">{{ c.demo == 1 ? 'Démo' : (c.abonne ? 'Abonné' : (c.offres_max is null ? 'Compte' : (gratuit ? 'Compte gratuit' : 'Essai'))) }}</i></b>
+          <span><b>{{ c.entreprise }} <i class="badge role">{{ c.demo == 1 ? 'Compte préparé' : (c.abonne ? 'Abonné' : (c.offres_max is null ? 'Compte' : (gratuit ? 'Compte gratuit' : 'Essai'))) }}</i></b>
             <small>{% if c.demo == 1 and c.metier is not null %}{{ c.metier_saisi ?? metiers[c.metier] ?? c.metier }} · {% endif %}{% if role.value != 'commercial' and c.apporteur is not null %}amené par {{ c.apporteur }} · {% endif %}{% if gratuit %}{% include 'admin/_offres_gratuites.html.twig' with {dictees: c.dictees, offres_max: c.offres_max, derniere: c.derniere} only %}{% else %}{{ c.dictees }} dictée{{ c.dictees > 1 ? 's' : '' }}{% if c.offres_max is not null %} sur {{ c.offres_max }}{% endif %}{% if c.derniere is not null %} · {{ c.derniere|jour }}{% endif %}{% endif %}</small></span>
         </a>
       {% endfor %}
@@ -77,6 +77,6 @@
 {% endblock %}
 
 {% block actions %}
-  <div class="actionbar mobile-seul"><a class="btn primary" href="/admin/demos/nouvelle">Créer une démo</a></div>
+  <div class="actionbar mobile-seul"><a class="btn primary" href="/admin/demos/nouvelle">Nouveau compte gratuit</a></div>
   {% if guide %}{% include 'admin/_guide_equipe.html.twig' with {page: 'clients'} %}{% endif %}
 {% endblock %}

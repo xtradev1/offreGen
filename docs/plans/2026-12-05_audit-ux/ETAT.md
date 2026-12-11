@@ -4,7 +4,7 @@ Chantier ouvert le 2026-12-05. Branche `audit-ux`, copie de travail `~/offreGen-
 
 ## Où on en est
 
-- Lot 1 codé en entier (lots 0 à J du plan) sur la branche `audit-ux`, le 05.12 : suite complète verte, analyse propre, recette locale jouée dans un navigateur. Déployé sur le test le 05.12 (`9f8a4ac`, sonde verte) : recette de Xavier attendue.
+- Lot 1 validé par Xavier le 07.12 et en production le même jour (`12cf9e4`, d'après la mémoire du projet). Codé le 05.12 sur `audit-ux`, déployé sur le test le 05.12 (`9f8a4ac`), retours de Xavier du 06.12 corrigés sur `audit-ux-retours` (`RAPPORT-retours-2026-12-06.md`), fusionné dans `chantier-voix-offre` le 07.12 (`ee6d2e6`).
 - Lots 2 et 3 de la SPEC : ni plan ni code.
 - `RECETTE.md` : cinq parcours pour Xavier, à jouer sur le test. Compte de recette du test : `audit-versions@exemple.ch`.
 - Recette locale : base `offregen_auditux_vue`, compte `recette-audit@exemple.ch` (mot de passe dans `~/.offregen-auditux-compte`, WSL), serveur `DB_NOM=offregen_auditux_vue PHP_CLI_SERVER_WORKERS=6 php -S 127.0.0.1:8111 -t public public/index.php`. Suite : base `offregen_auditux_test` (`.env.test.local`). Les deux bases se suppriment à la clôture du chantier.
@@ -82,3 +82,5 @@ Append-only. Une ligne datée par événement. On ajoute, on ne réécrit pas.
 - 2026-12-05 : relecture indépendante (un agent Opus) : rien en sécurité, cinq défauts de justesse, tous vérifiés ; quatre corrigés, le cinquième en partie (`REVUE.md`). Phase 7 : une lentille au lieu des trois du profil, revue lourde non faite.
 - 2026-12-05 : accord de Xavier (« oui, déploie sur le test »). Branche commune reprise dans `audit-ux` (`9f8a4ac`), poussée, déployée sur le test : suite du script verte, migration jouée, `SONDE VERTE`, `/sante` : commit `9f8a4ac`, base et migrations « ok ». Le test portait `1330a7a`, base de la branche : aucun travail d'une autre branche retiré.
 - 2026-12-05 : compte de recette `audit-versions@exemple.ch` créé sur le test par `bin/creer-compte --demo --metier=peintre` (SSH), entreprise remplie et accueil passé par l'interface ; offres d'exemple 270 et 271. Contrôle sur le test, session unique : aperçu de l'offre 271 avec « Partager le PDF », envoi permis, aucune erreur JavaScript ni réponse 500. Recette de Xavier attendue (`RECETTE.md`).
+- 2026-12-06 et 07 (autre conversation, d'après la mémoire `projet-audit-ux`) : retours de recette de Xavier corrigés (« Terminé » de « + Ligne », vue du suivi refaite, `3fe7a4f`) ; « je te valide le suivi », puis « selon moi tu peux valider audit-ux-retours » ; fusion `ee6d2e6` ; production `12cf9e4` sur son accord.
+- 2026-12-08 : `/roadmap-sync` : lot 1 sous « Done » du roadmap, lots 2 et 3 sous « Next ». Vérifié dans git : `origin/audit-ux`, `ee6d2e6`, `3fe7a4f` et `2b275a0` sont dans `chantier-voix-offre` et dans `main`.

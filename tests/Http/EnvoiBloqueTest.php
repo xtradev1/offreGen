@@ -37,6 +37,9 @@ final class EnvoiBloqueTest extends TestCase
     public function testLeNomProvisoireSeReconnaitParSonMetier(): void
     {
         self::assertTrue(Demos::estNomProvisoire('Démo Peintre', 'peintre', null));
+        // Le nom provisoire depuis le 2026-12-07 : le métier seul.
+        self::assertTrue(Demos::estNomProvisoire('Peintre', 'peintre', null));
+        self::assertFalse(Demos::estNomProvisoire('Peinture Roux', 'peintre', null));
         self::assertTrue(Demos::estNomProvisoire('Démo Couvreur', 'autre', 'Couvreur'));
         self::assertFalse(Demos::estNomProvisoire('Peinture Morand Sàrl', 'peintre', null));
         self::assertFalse(Demos::estNomProvisoire('Démo Peintre', null, null));

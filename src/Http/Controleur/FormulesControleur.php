@@ -24,10 +24,11 @@ final class FormulesControleur
 
     /**
      * Les formules de la page, en francs : le prix du mois au lancement, le prix plein ; à l'année, le prix par mois et le
-     * total facturé ; ce que chaque prix économise sur douze mois au prix plein (la ligne verte de la carte). Lues dans
-     * Compte\Abonnement::FORMULES (revue du 6 décembre, correction 7).
+     * total facturé ; ce que l'année économise sur douze mois payés au mois (la ligne verte de la carte, comptée comme sur
+     * l'accueil : Xavier, 2026-12-07). Le prix plein ne s'affiche plus (« juste dire que c'est un tarif de lancement ») :
+     * il sert au jour où le lancement s'éteint. Lues dans Compte\Abonnement::FORMULES (revue du 6 décembre, correction 7).
      *
-     * @return list<array{cle: string, lancement: int, plein: int, an: int, total: int, economie_mois: int, economie_an: int}>
+     * @return list<array{cle: string, lancement: int, plein: int, an: int, total: int, economie_an: int}>
      */
     public static function formules(): array
     {
@@ -35,15 +36,36 @@ final class FormulesControleur
         foreach (Abonnement::FORMULES as $cle => $f) {
             $liste[] = ['cle' => $cle, 'lancement' => intdiv($f['mois'], 100), 'plein' => intdiv($f['plein'], 100),
                 'an' => intdiv(Abonnement::parMois($cle, 'an'), 100), 'total' => intdiv($f['an'], 100),
-                'economie_mois' => intdiv(($f['plein'] - $f['mois']) * 12, 100), 'economie_an' => intdiv($f['plein'] * 12 - $f['an'], 100)];
+                'economie_an' => intdiv($f['mois'] * 12 - $f['an'], 100)];
         }
         return $liste;
     }
 
-    /** La remise du prix de lancement sur le prix plein du mois, en pour cent (la pastille) : la plus petite des formules. */
-    public static function remise(): int
+    /**
+     * Les prix que l'équipe annonce (bienvenue, aide à la vente, questions, calculette), en francs, lus dans la même table
+     * que la page des formules : rien n'est écrit en dur dans les textes (Xavier, 2026-12-07). solo et equipe : le prix du
+     * mois en vigueur ; *_an : par mois à l'année ; *_plein : le prix après le lancement, pour « Et après le lancement ? ».
+     *
+     * @return array{solo: int, solo_an: int, solo_plein: int, equipe: int, equipe_an: int, equipe_plein: int}
+     */
+    public static function prixAnnonces(): array
     {
-        return min(array_map(static fn (array $f): int => intdiv(100 * ($f['plein'] - $f['mois']), $f['plein']), array_values(Abonnement::FORMULES)));
+        return self::prixEnVigueur(self::PRIX_DE_LANCEMENT);
+    }
+
+    /**
+     * @return array{solo: int, solo_an: int, solo_plein: int, equipe: int, equipe_an: int, equipe_plein: int}
+     */
+    public static function prixEnVigueur(bool $lancement): array
+    {
+        $p = [];
+        foreach (self::formules() as $f) {
+            $p[$f['cle']] = $lancement ? $f['lancement'] : $f['plein'];
+            $p[$f['cle'] . '_an'] = $f['an'];
+            $p[$f['cle'] . '_plein'] = $f['plein'];
+        }
+        return ['solo' => $p['solo'], 'solo_an' => $p['solo_an'], 'solo_plein' => $p['solo_plein'],
+            'equipe' => $p['equipe'], 'equipe_an' => $p['equipe_an'], 'equipe_plein' => $p['equipe_plein']];
     }
 
     public function __construct(private readonly Conteneur $c)
@@ -63,7 +85,6 @@ final class FormulesControleur
             'offres' => $gratuit['offres'] ?? 0,
             'formules' => self::formules(),
             'lancement' => self::PRIX_DE_LANCEMENT,
-            'remise' => self::remise(),
             'achat' => $gratuit !== null,
             'rythme' => $gratuit !== null ? $rythme : 'mois',
         ]));

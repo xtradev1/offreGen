@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="fr-CH" style="--bas: 73px;"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Bienvenue · Espace commercial · Dicta</title>
+  <meta name="theme-color" content="#23272D">
+  
+  
+  <link rel="stylesheet" href="../css/app.css">
+  <link rel="stylesheet" href="../css/admin.css">
+    
+  
+  
+  <link rel="stylesheet" href="../css/suivi.css"><link rel="stylesheet" href="../css/bienvenue-equipe.css"><script src="../js/calculette-gain.js" defer=""></script><link rel="stylesheet" href="../colle.css"></head>
+<body class="admin">
+  <div class="app">
+    <header class="bar"><img class="logo mobile-seul" src="../img/dicta-logo-sombre.svg" alt="Dicta" width="177" height="64"><span class="role-puce">Commercial</span></header>
+    <main class="screen gris">                <div class="bienvenue-v">
+    <div class="bv-progres">
+      <div class="bv-progres-tete"><span>Les tarifs</span><span>4 sur 5</span></div>
+      <div class="bv-barre" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="4"><i class="sur5-4"></i></div>
+    </div>
+
+          <h1>Le prix à annoncer</h1>
+      <p class="bv-chapeau">Deux formules simples, selon les besoins du client.</p>
+      <p class="bv-puce-lancement">Tarif de lancement</p>
+      <div class="bv-formule"><div class="bv-formule-tete"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg><b>Solo</b></div><p class="bv-prix">CHF 44 <small>/ mois</small></p><p class="bv-detail">ou CHF 39 par mois à l'année</p><p class="bv-detail">1 utilisateur · 20 offres / mois</p></div>
+      <div class="bv-formule"><div class="bv-formule-tete"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2 20c0-3.6 3.1-6 7-6s7 2.4 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 4 2.6 4 6"></path></svg><b>Équipe</b></div><p class="bv-prix">CHF 88 <small>/ mois</small></p><p class="bv-detail">ou CHF 79 par mois à l'année</p><p class="bv-detail">3 utilisateurs · 100 offres / mois</p></div>
+      <div class="bv-formule bv-mesure"><div class="bv-formule-tete"><b>Sur mesure</b><span>Sur rendez-vous</span></div><p class="bv-detail">Pour les besoins plus importants.</p></div>
+      <p class="bv-petit">Réservé aux 50 premiers clients. Le client conserve son tarif tant qu'il reste abonné.</p>
+      <div class="bv-encart bv-dire"><span class="bv-etiquette"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>À dire au client</span><b>«&nbsp;Voyons si l'abonnement coûte moins que le temps qu'il vous ferait gagner.&nbsp;»</b></div>
+      <div class="calculette-v" data-calculette="" data-solo-max="20" data-prix-solo="44" data-prix-equipe="88" data-solo="Abonnement Dicta Solo" data-equipe="Abonnement Dicta Équipe">
+  <h3>Combien Dicta peut-il vous faire gagner&nbsp;?</h3>
+  <label><span>Offres par mois</span><b data-sortie="offres">10</b><input type="range" min="1" max="100" step="1" value="10" data-champ="offres"></label>
+  <label><span>Temps économisé par offre</span><b data-sortie="minutes">30 min</b><input type="range" min="5" max="120" step="5" value="30" data-champ="minutes"></label>
+  <label><span>Valeur de votre heure de travail</span><b data-sortie="tarif">CHF 80</b><input type="range" min="40" max="200" step="5" value="80" data-champ="tarif"></label>
+  <div class="calculette-v-resultat" aria-live="polite">
+    <div><span>Temps récupéré par mois</span><strong data-sortie="temps">5 h</strong></div>
+    <div><span>Valeur du temps récupéré</span><strong class="gain" data-sortie="valeur">CHF 400</strong></div>
+    <div><span data-sortie="formule">Abonnement Dicta Solo</span><strong class="moyen" data-sortie="prix">CHF 44</strong></div>
+    <div><span>Valeur nette potentielle / mois</span><strong class="gain moyen" data-sortie="nette">CHF 356</strong></div>
+  </div>
+  <p class="calculette-v-note">Simulation indicative. Le temps récupéré ne constitue pas nécessairement un revenu supplémentaire.</p>
+</div>
+      <p class="bv-garantie"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>30 jours satisfait ou remboursé.</p>
+
+      </div>
+    </main>
+                    <div class="bas">
+              <div class="actionbar bv-actions">
+      <a class="btn bv-retour" href="/admin/bienvenue?ecran=3" aria-label="Écran précédent"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a>      <a class="btn primary" href="/admin/bienvenue?ecran=5">Passer à la pratique</a>
+    </div>
+            </div>
+  </div>
+
+
+<script>window.ECRAN={"id": "b4", "clic": ".actionbar .btn.primary, .actionbar a.primary", "auto": null, "defile": 0};</script><script src="../textes.js"></script><script src="../colle.js"></script></body></html>

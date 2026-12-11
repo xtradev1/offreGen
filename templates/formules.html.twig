@@ -7,6 +7,10 @@
    la pastille du prix de lancement, la bascule à deux lignes, deux cartes (prix plein barré, prix, économie par an,
    deux points, bouton, phrase), ce qui est inclus dit une fois sous les cartes (il se répétait sur chacune : Q-4 du
    2026-11-30, remplacé par cette image), « Sur mesure » devenu la bande « Besoin de plus ? », la garantie, la note.
+   Cartes du 2026-12-07 (Xavier : « reprendre vraiment comment c'est fait dans l'accueil ») : celles des tarifs de
+   l'accueil (presentation.html.twig) : nom, phrase, grand prix et « francs par mois », économie, ligne de facturation,
+   bouton, quotas dans un encadré. Xavier, même jour : plus de prix plein barré ni de pourcentage (« juste dire que
+   c'est un tarif de lancement »), l'économie se compte à l'année contre le mois, comme sur l'accueil.
    « Choisir Solo » ouvre la fenêtre d'abonnement (parcours d'achat, lot 5) ; Équipe reste sur appel : un compte n'a
    qu'un utilisateur (cg.d.equipe.bouton n'est pas rendu). Le prix barré du mois, la pastille et la phrase des 50
    premiers s'éteignent avec le prix de lancement (FormulesControleur::PRIX_DE_LANCEMENT).
@@ -16,7 +20,10 @@
 {% block ecran_classe %} gris{% endblock %}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/formules.css') }}">{% endblock %}
 
-{% macro coche() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{% endmacro %}
+{# Les icônes des quotas, celles de l'accueil. #}
+{% macro offres() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg>{% endmacro %}
+{% macro personne() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>{% endmacro %}
+{% macro personnes() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>{% endmacro %}
 
 {% block contenu %}
   <div class="formules-page">
@@ -29,7 +36,7 @@
       <p class="muted">{{ texte('cg.d.accroche') }}</p>
     </div>
   {% endif %}
-  {% if lancement %}<p class="formules-pastille"><span>{{ texte('cg.d.pastille', {remise: remise}) }}</span></p>{% endif %}
+  {% if lancement %}<p class="formules-pastille"><span>{{ texte('cg.d.pastille') }}</span></p>{% endif %}
   {# Le parcours d'achat (SPEC C7) : un compte gratuit choisit le rythme (liens ?rythme=, sans JavaScript), puis
      « Choisir Solo » ouvre la fenêtre d'abonnement à ce rythme. #}
   {% if achat %}
@@ -39,23 +46,13 @@
     {% for f in formules %}
       {% set an = rythme == 'an' %}
       {% set prix = an ? f.an : (lancement ? f.lancement : f.plein) %}
-      {% set economie = an ? f.economie_an : (lancement ? f.economie_mois : 0) %}
+      {% set economie = an ? f.economie_an : 0 %}
       <section class="card formule{% if achat and f.cle == 'solo' %} en-avant{% endif %}" aria-labelledby="formule-{{ f.cle }}">
-        {% if f.cle == 'solo' %}
-          <svg class="formule-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c0-4 3.3-6 7.5-6s7.5 2 7.5 6"/></svg>
-        {% else %}
-          <svg class="formule-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5c0-3.7 2.9-5.5 6.5-5.5s6.5 1.8 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6"/><path d="M18.2 15.2c2 .8 3.3 2.5 3.3 5.3"/></svg>
-        {% endif %}
         <h3 id="formule-{{ f.cle }}">{{ texte('cg.d.' ~ f.cle ~ '.nom') }}</h3>
-        <p class="muted">{{ texte('cg.d.' ~ f.cle ~ '.pour') }}</p>
-        {% if prix < f.plein %}<p class="formule-avant"><span class="sr">{{ texte('cg.d.avant') }} </span><s>{{ texte('cg.d.montant', {prix: f.plein}) }}</s></p>{% endif %}
-        <p class="formule-prix"><b>{{ texte('cg.d.montant', {prix: prix}) }}</b> <span>{{ texte('cg.d.par.mois') }}</span></p>
-        {% if an %}<p class="formule-annuel">{{ texte('ab.formules.annuel', {total: f.total}) }}</p>{% endif %}
+        <p class="formule-pour">{{ texte('cg.d.' ~ f.cle ~ '.pour') }}</p>
+        <p class="formule-prix"><b>{{ prix }}</b> <span>{{ texte('cg.d.par.mois') }}</span></p>
         {% if economie > 0 %}<p class="formule-economie">{{ texte('cg.d.economie', {montant: economie}) }}</p>{% endif %}
-        <ul class="formule-points">
-          <li>{{ _self.coche() }}<span>{{ texte('cg.d.' ~ f.cle ~ '.offres') }}</span></li>
-          <li>{{ _self.coche() }}<span>{{ texte('cg.d.' ~ f.cle ~ '.comptes') }}</span></li>
-        </ul>
+        <p class="formule-annuel">{{ an ? texte('ab.formules.annuel', {total: f.total}) : texte('cg.d.sans.engagement') }}</p>
         {% if achat %}
           {% if f.cle == 'solo' %}
             <a class="btn primary" href="/abonnement/nouveau?rythme={{ rythme }}" data-en-feuille>{{ texte('cg.d.solo.bouton') }}</a>
@@ -64,6 +61,10 @@
           {% endif %}
           <p class="formule-note">{{ texte('cg.d.' ~ f.cle ~ '.note') }}</p>
         {% endif %}
+        <ul class="formule-quotas">
+          <li>{{ _self.offres() }}<span>{{ texte('cg.d.' ~ f.cle ~ '.offres') }}</span></li>
+          <li>{% if f.cle == 'solo' %}{{ _self.personne() }}{% else %}{{ _self.personnes() }}{% endif %}<span>{{ texte('cg.d.' ~ f.cle ~ '.comptes') }}</span></li>
+        </ul>
       </section>
     {% endfor %}
   </div>

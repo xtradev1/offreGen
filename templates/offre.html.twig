@@ -116,7 +116,7 @@
         <div class="poignee" aria-hidden="true"></div>
         <h2 id="fin-gratuite-titre">{{ texte('cg.h.titre') }}</h2>
         <p>{{ fin_gratuite.offres == 1 ? texte('cg.h.texte.un') : texte('cg.h.texte', {offres: fin_gratuite.offres}) }}</p>
-        <p class="fin-gratuite-prix"><b>{{ fin_gratuite.lancement ? texte('cg.h.prix', {prix: fin_gratuite.prix, plein: fin_gratuite.plein}) : texte('cg.h.prix.plein', {prix: fin_gratuite.plein}) }}</b>{% if fin_gratuite.lancement %} {{ texte('cg.h.lancement') }}{% endif %}</p>
+        <p class="fin-gratuite-prix"><b>{{ fin_gratuite.lancement ? texte('cg.h.prix', {prix: fin_gratuite.prix}) : texte('cg.h.prix.plein', {prix: fin_gratuite.plein}) }}</b>{% if fin_gratuite.lancement %} {{ texte('cg.h.lancement') }}{% endif %}</p>
         <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>{{ texte('ab.fin.abonner') }}</a>
         <p class="garantie">{{ texte('ab.garantie') }}</p>
         <a class="btn large" href="/formules">{{ texte('cg.h.formules') }}</a>

@@ -40,7 +40,8 @@ final class Traiteur
      * Il était de 900 s : un traitement mort bloquait la dictée 15 minutes (offres 70 et 87 du test).
      */
     public const DUREE_VERROU_SECONDES = Chronometre::BAIL_SECONDES;
-    public const CONSERVATION_AUDIO_JOURS = 30;
+    /** Xavier, 2026-12-07 : « part plutôt sur 14 jours », deux semaines pour relire l'offre et relancer la rédaction. */
+    public const CONSERVATION_AUDIO_JOURS = 14;
     /** Au-delà, le lot est tenu pour perdu et l'audio renvoyé. */
     public const ATTENTE_TRANSCRIPTION_MAX_HEURES = 2;
     /** Juste après l'import : une dictée courte est transcrite dans ce délai, l'offre suit sans attendre cron. */
