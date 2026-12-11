@@ -3544,3 +3544,16 @@ const brancher = () => {
   fichesEnFenetre();
 };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+
+// « Ajouter à l'offre » (visite du 2026-12-11) : une ligne libre remplie, puis « Terminé » au lieu de « Ajouter la
+// ligne », était perdue sans un mot. « Terminé » l'enregistre d'abord.
+document.addEventListener('click', (e) => {
+  const termine = e.target instanceof Element ? e.target.closest('.actionbar a.btn.primary') : null;
+  const libre = document.getElementById('ajout-libre');
+  if (!termine || !libre) return;
+  const detail = libre.closest('details');
+  const designation = libre.querySelector('[name="designation"]');
+  if (!detail || !detail.open || !designation || !designation.value.trim()) return;
+  e.preventDefault();
+  if (libre.requestSubmit) libre.requestSubmit(); else libre.submit();
+}, true);

@@ -1,4 +1,7 @@
 {% extends 'base.html.twig' %}
+{% set onglet = 'reglages' %}
+{# Sur PC, une colonne de lecture (refonte-app.css, .etroit) : l'écran s'étirait sur toute la largeur (visite du 2026-12-11). #}
+{% block ecran_classe %} etroit{% endblock %}
 {% set sans_ruban = true %}
 
 {# La fenêtre d'abonnement (chantier 2026-12-06_parcours-achat, SPEC C6 et B1 ; textes relus du 5 et du 6 décembre ;

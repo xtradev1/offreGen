@@ -34,7 +34,7 @@
     {% endif %}
     {{ c.case('/chiffres', ic.chiffres, 'Mes chiffres', '', '') }}
     {{ c.case('/import', ic.importer, 'Importer un fichier', '', ' data-importer data-importer-choix') }}
-    {% if not role and (demo() or essai()) %}{{ c.case('/demander-un-appel', ic.aide, 'Aide et contact', '', '') }}{% endif %}
+    {% if not role and (demo() or essai()) %}{{ c.case('/demander-un-appel', ic.aide, 'Demander un appel', '', '') }}{% endif %}
     {% if role %}{{ c.case('/admin', ic.equipe, role.espace, '', '') }}{% endif %}
     <form method="post" action="/deconnexion" class="plus-form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="case-r sortir" type="submit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">{{ ic.sortir|raw }}</svg><b>Se déconnecter</b></button></form>
   </nav>

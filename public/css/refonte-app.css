@@ -733,7 +733,19 @@ body.rf .interrupteur input:focus-visible + i, body.rf label.puce:has(input:focu
    Ils s'étiraient sur toute la largeur. Une colonne de lecture, le bouton sous la colonne. */
 @media (min-width: 1024px) {
   .screen.etroit > * { max-width: 560px; }
-  .app:has(> .screen.etroit) .bas .actionbar { justify-content: flex-start; }
-  .app:has(> .screen.etroit) .bas .actionbar .btn { flex: 0 1 560px; }
+  .app:has(> .screen.etroit) .bas .actionbar { max-width: 616px; padding-left: 28px; padding-right: 28px; box-sizing: border-box; border-top: 0; }
+  .app:has(> .screen.etroit) .bas { border-top: 1px solid var(--line); background: var(--surface); }
 }
 .tabs .menu-bas a[aria-current="page"] { color: #fff; font-weight: 700; }
+
+/* ===== Visite au téléphone du 2026-12-11 ===== */
+/* La carte « CHF … chiffrés en 3 offres » : son bouton restait sur la ligne du texte, qui s'écrivait un mot par ligne. */
+@media (max-width: 699px) {
+  body.rf .avis.valeur { flex-wrap: wrap; }
+  body.rf .avis.valeur .tx { flex: 1 1 100%; min-width: 0; }
+  body.rf .avis.valeur .btn { flex: 1 1 100%; }
+  /* Ma marque : les modèles sur trois colonnes, comme à la mise en route (deux vignettes et un tiers vide). */
+  body.rf .modeles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Mes chiffres : « Offres » reste allumé dans le menu du PC. */
+@media (min-width: 1024px) { .tabs a.courant-pc { background: rgb(255 255 255 / .1); color: #fff; } }

@@ -1,5 +1,7 @@
 {% extends 'base.html.twig' %}
 {% set onglet = 'clients' %}
+{# Sur PC, une colonne de lecture (refonte-app.css, .etroit) : l'écran s'étirait sur toute la largeur (visite du 2026-12-11). #}
+{% block ecran_classe %} etroit{% endblock %}
 
 {# Fiche d'un client, seule ou dans la fenêtre qui monte sur la liste. Une fiche existante s'enregistre au fil
    de la saisie (app.js, data-auto) ; une nouvelle attend « Ajouter », pour ne pas naître à la première lettre.

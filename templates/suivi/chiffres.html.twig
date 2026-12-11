@@ -3,7 +3,7 @@
 {# « Mes chiffres » (SPEC, point 24 ; W3, W8) : ce qui est fini compte depuis le 1er janvier, ce qui est ouvert compte
    en entier. Ouvert depuis l'aperçu de « Mes offres » et depuis « Plus ». #}
 {% block titre %}Mes chiffres · {{ nom_application }}{% endblock %}
-{% block retour %}<a class="back" href="/">Offres</a>{% endblock %}
+{% block retour %}<a class="back pc-seul" href="/">Offres</a><a class="back mobile-seul" href="/reglages">Réglages</a>{% endblock %}
 {% block entete %}Mes chiffres{% endblock %}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/suivi-offres.css') }}">{% endblock %}
 
@@ -22,4 +22,4 @@
   </dl>
 {% endblock %}
 
-{% block onglets %}{% include '_onglets.html.twig' with {actif: 'offres'} %}{% endblock %}
+{% block onglets %}{% include '_onglets.html.twig' with {actif: 'chiffres'} %}{% endblock %}
