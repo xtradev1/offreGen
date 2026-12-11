@@ -13,7 +13,7 @@
   {% import _self as m %}
   <div class="page">
   <header class="page-head">
-    <div class="t"><h1>Factures</h1><p>QR-facture prête à payer</p></div>
+    {# D-0290 : plus de phrase sous le titre (« QR-facture prête à payer » était fausse sans IBAN). #}<div class="t"><h1>Factures</h1></div>
     {% if tuiles.a_facturer.lien %}<div class="actions"><a class="btn primary garder" href="{{ tuiles.a_facturer.lien }}" data-en-feuille><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouvelle facture</a></div>{% endif %}
   </header>
 
@@ -39,7 +39,7 @@
           <tr class="groupe"><td colspan="3">{{ titre }}<span>{{ dans|length }}</span></td></tr>
           {% for x in dans %}
             <tr class="ligne" id="f{{ x.id }}" data-lien="/factures/{{ x.id }}{{ x.statut != 'brouillon' ? '/apercu' }}" data-texte="{{ x.texte }}">
-              <td class="c-titre"><a class="o-t" href="/factures/{{ x.id }}{{ x.statut != 'brouillon' ? '/apercu' }}">{{ x.titre }}</a><div class="o-c">{{ x.client_nom }}<span class="o-ref"><span class="sep"> · </span>N°&nbsp;{{ x.numero ?? 'brouillon' }}&nbsp;· {% if x.payee_le ?? null %}payée le {{ x.payee_le|date('d.m.Y') }}{% else %}échéance {{ x.echeance|date('d.m.Y') }}{% endif %}</span></div></td>
+              <td class="c-titre"><a class="o-t" href="/factures/{{ x.id }}{{ x.statut != 'brouillon' ? '/apercu' }}">{{ x.titre }}</a><div class="o-c">{{ x.client_nom }}<span class="o-ref"><span class="sep"> · </span>{# D-0290 : un acompte et la facture finale d'une même offre se distinguent. #}{{ x.genre == 'acompte' ? 'Acompte' ~ (x.acompte_rang ? ' ' ~ x.acompte_rang) : 'Facture finale' }} · N°&nbsp;{{ x.numero ?? 'brouillon' }}&nbsp;· {% if x.payee_le ?? null %}payée le {{ x.payee_le|date('d.m.Y') }}{% else %}échéance {{ x.echeance|date('d.m.Y') }}{% endif %}</span></div></td>
               <td class="c-etat"><span class="etat {{ x.pastille[1] }}">{{ x.pastille[0] }}</span></td>
               <td class="c-mt r montant">{{ x.a_payer_vue|montant }}</td>
             </tr>

@@ -795,3 +795,5 @@ body.rf .suivi-doc .fermer-doc { min-height: 44px; padding: 0 12px; border: 1px 
    pastille tassait le texte sur quatre lignes). */
 body.rf .rub .point-manque { display: inline-block; width: 8px; height: 8px; margin-left: 8px; border-radius: 50%; background: #D49A00; vertical-align: middle; }
 body.rf .rub small.manque { color: var(--warn); }
+/* Aperçu d une facture sur PC : sa barre a deux rangées de boutons, la page A4 se règle sur la hauteur qui reste. */
+@media (min-width: 1024px) { .apercu-pdf .pdf-zone:has(.panneau-facture) .pdf-pages { width: clamp(380px, calc((100vh - 392px) / 1.4142), 760px); } }
