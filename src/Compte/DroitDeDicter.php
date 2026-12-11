@@ -102,7 +102,7 @@ final class DroitDeDicter
         }
         $portee = new Portee($artisanId);
         $maintenant = \DateTimeImmutable::createFromInterface($this->horloge->now());
-        $abonnement = (new DepotAbonnements($this->base, $portee))->courant();
+        $abonnement = (new DepotAbonnements($this->base, $portee))->enVigueur($maintenant);
         $etat = $abonnement === null ? null : Abonnement::etat($abonnement, $maintenant);
         $vu = $abonnement === null ? null : $abonnement + ['etat' => $etat];
         // Fermée par Xavier : tout de suite, offres gratuites restantes comprises (registre D-0100).

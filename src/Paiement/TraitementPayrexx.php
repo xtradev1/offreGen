@@ -43,6 +43,8 @@ final class TraitementPayrexx
      *                                    dates s'écartent alors exprès, aucune alerte « date »
      * @param (\Closure(string, int, int|null): void)|null $avertir un courriel au client (Compte\AvisAbonnement, registre
      *                                    D-0268) : la sorte (ouvert, renouvele, refuse, arrete), l'abonnement, la transaction
+     * @param (\Closure(int, \DateTimeImmutable): void)|null $apresOuverture ce qui suit un premier paiement confirmé :
+     *                                    les autres abonnements du compte sont remplacés (ReprisePayrexx, registre D-0270)
      */
     public function __construct(
         private readonly DepotPayrexx $depot,
@@ -51,6 +53,7 @@ final class TraitementPayrexx
         private readonly ?\Closure $alerter = null,
         private readonly ?string $intervalleTest = null,
         private readonly ?\Closure $avertir = null,
+        private readonly ?\Closure $apresOuverture = null,
     ) {
     }
 
@@ -104,6 +107,11 @@ final class TraitementPayrexx
             $this->depot->noterResultat($evenement, $resultat);
             return $resultat;
         });
+        // Un abonnement qui s'ouvre remplace les autres du même compte (« Payer » après un refus, registre D-0270) : ils
+        // sont résiliés chez Payrexx avant que le droit de dicter soit relu.
+        if ($resultat === 'ouvert' && $ligne !== null && $this->apresOuverture !== null) {
+            ($this->apresOuverture)($ligne['id'], $recu);
+        }
         if (in_array($resultat, ['ouvert', 'renouvele', 'refuse', 'statut', 'failed'], true)) {
             ($this->apres)();
         }
