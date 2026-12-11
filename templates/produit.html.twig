@@ -1,5 +1,7 @@
 {% extends 'base.html.twig' %}
 {% set onglet = 'catalogue' %}
+{# Sur PC, une colonne de lecture (refonte-app.css, .etroit) : l'écran s'étirait sur toute la largeur (visite du 2026-12-11). #}
+{% block ecran_classe %} etroit{% endblock %}
 
 {% set titre = p ? 'Modifier le produit' : 'Nouveau produit' %}
 {% block titre %}{{ titre }} · {{ nom_application }}{% endblock %}

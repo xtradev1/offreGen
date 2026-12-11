@@ -33,6 +33,10 @@
     <a class="btn garder {{ classe }}" href="/factures/{{ finale.id }}{{ finale.statut != 'brouillon' ? '/apercu' }}">Facture {{ finale.numero ?? 'en brouillon' }}</a>
   {%- elseif offre.acceptee_le -%}
     <a class="btn primary garder {{ classe }}" href="/offres/{{ offre.id }}/facturer" data-en-feuille><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Facturer</a>
+  {%- elseif etat.cle in ['refusee', 'classee'] -%}
+    {# Refusée ou classée sans réponse : ni « Elle est acceptée » ni « Relancer » (l'onglet Offre la montrait encore
+       comme envoyée, visite du 2026-12-11) ; ses gestes sont dans le suivi. #}
+    <a class="btn garder {{ classe }}" href="/offres/{{ offre.id }}/suivi">Voir le suivi</a>
   {%- elseif offre.envoyee_le and etat.cle != 'a_renvoyer' -%}
     {# D-0078 : « Acceptée » se note d'un geste, sans fenêtre ; elle passait par « Accepter et facturer » et faisait
        craindre une facture (campagne Haiku, 09.12). Facturer vient ensuite, à la place de ce bouton. #}{% if not barre %}<form class="f-geste" method="post" action="/offres/{{ offre.id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="acceptee"><button class="btn {{ classe }}" type="submit">Elle est acceptée</button></form>{% endif %}<a class="btn primary garder {{ classe }}" href="/offres/{{ offre.id }}/relancer" data-en-feuille>{{ icone_envoi|raw }}Relancer</a>
@@ -69,6 +73,7 @@
   <div class="col-g">
     {# « avis-offre » : toujours là, vide ou non ; il revient avec la réponse du client (D-0201). #}
     <div id="avis-offre">{% if offre.acceptee_le %}<a class="bandeau-verrou avis-envoyee" href="/offres/{{ offre.id }}/verrou" data-en-feuille data-verrou><span>Acceptée le {{ offre.acceptee_le|date_locale|slice(0, 10) }}, verrouillée</span> <b>Modifier</b></a>
+    {% elseif etat.cle in ['refusee', 'classee'] %}<p class="avis-envoyee">{{ etat.phrase }}</p>
     {% elseif offre.envoyee_le %}{% set jour_envoi = offre.envoyee_le|date_locale|slice(0, 10) %}
       {# Campagne du 10.12. D-0241 : modifiée depuis l'envoi, le bandeau le dit au lieu de parler au futur ; sinon « Notée
          envoyée », avec le retour en arrière qui ne disparaît plus. D-0237 : au téléphone, la réponse du client se note

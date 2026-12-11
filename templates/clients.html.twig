@@ -7,7 +7,7 @@
    s'enregistre au fil de la saisie (app.js, data-auto), l'adresse se cherche dans le registre officiel (_adresse). #}
 {% import '_reglages_macros.html.twig' as f %}
 {% block corps_classe %}rf{% endblock %}
-{% block titre %}{{ k ? k.nom ~ ' · ' }}Clients · {{ nom_application }}{% endblock %}
+{% block titre %}{{ k and choisi ? k.nom ~ ' · ' }}Clients · {{ nom_application }}{% endblock %}
 {% block entete %}Clients{% endblock %}
 {% block ecran_donnees %} data-fenetre="klist compte-clients"{% endblock %}
 

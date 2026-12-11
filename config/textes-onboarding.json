@@ -303,7 +303,7 @@
   "id": "e.cat.plus_tard",
   "ecran": "Artisan · mise en route de l'essai",
   "lecteur": "artisan",
-  "texte": "Plus tard : menu Plus, « Importer d'anciennes offres »."
+  "texte": "Plus tard : dans « Réglages », « Importer un fichier »."
  },
  {
   "id": "e.passer",
@@ -747,7 +747,7 @@
   "id": "q.7.r",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "Vous. Dans son compte, il touche « Plus », puis « Demander un appel », et laisse son numéro. Vous recevez un courriel, et sa demande s'affiche dans votre suivi, sous « À rappeler »."
+  "texte": "Vous. Dans son compte, il touche « Réglages », puis « Demander un appel », et laisse son numéro. Vous recevez un courriel, et sa demande s'affiche dans votre suivi, sous « À rappeler »."
  },
  {
   "id": "q.8.q",

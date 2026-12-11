@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% set onglet = 'catalogue' %}
 
 {# « Vos prix » : un produit sans prix à la fois (décisions de Xavier du 2026-11-19, maquette Vos prix, V1 à V6).
    V2 = A, clavier du téléphone : les boutons sont dans le flux, sous le champ, et non dans la barre d'action du bas
@@ -16,7 +17,7 @@
   {% endif %}
 {% endblock %}
 {% block entete %}Vos prix{% endblock %}
-{% block ecran_classe %} vos-prix{% endblock %}
+{% block ecran_classe %} vos-prix etroit{% endblock %}
 
 {% block contenu %}
   {% if p %}

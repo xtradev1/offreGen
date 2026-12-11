@@ -197,7 +197,9 @@ final class ClientControleur
             return new RedirectResponse(self::apresChoix($requete, $offre), 303);
         }
         Flash::dire($requete, 'info', 'Fiche ' . Flash::cite($f['nom']) . ' créée');
-        return new RedirectResponse('/clients#k' . $id, 303);
+        // La fiche créée s'ouvre. Avant, la liste surlignait le nouveau client et le panneau montrait le premier de la
+        // liste : un téléphone tapé là partait sur le mauvais client (visite du 2026-12-11).
+        return new RedirectResponse('/clients/' . $id, 303);
     }
 
     /** @param array<string, string> $parametres */

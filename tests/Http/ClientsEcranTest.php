@@ -164,7 +164,7 @@ final class ClientsEcranTest extends TestCase
         $nouveau = $this->page('/clients/nouveau');
         self::assertStringContainsString('<label for="nom">Nom <span class="obligatoire" aria-hidden="true">*</span></label>', $nouveau);
         self::assertMatchesRegularExpression('#<input id="nom" name="nom" value="" maxlength="190" aria-required="true" autocomplete="off"#', $nouveau);
-        self::assertSame('/clients#k' . ($id + 1), $this->a->post('/clients', ['nom' => 'M. Schaller'])->headers->get('Location'));
+        self::assertSame('/clients/' . ($id + 1), $this->a->post('/clients', ['nom' => 'M. Schaller'])->headers->get('Location'));
     }
 
     public function testSeuleLaFicheDUnClientSansOffreSeSupprime(): void
