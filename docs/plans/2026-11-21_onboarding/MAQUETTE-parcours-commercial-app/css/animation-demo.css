@@ -13,6 +13,9 @@
 .dx-jouer .ic-pause { display:none; }
 .dx-jouer.lecture .ic-pause { display:block; }
 .dx-jouer.lecture .ic-lire { display:none; }
+.dx-saut { flex:none; width:36px; height:44px; padding:0; border:0; border-radius:10px; background:none; color:var(--dx-texte); display:grid; place-items:center; cursor:pointer; }
+.dx-saut svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.dx-saut:hover { background:var(--dx-filet); }
 .dx-actes { flex:1; display:flex; gap:6px; min-width:0; }
 .dx-actes button { flex:1 1 0; height:44px; min-width:0; padding:0; border:0; background:none; cursor:pointer; display:flex; align-items:center; }
 .dx-actes button i { position:relative; display:block; width:100%; height:5px; border-radius:3px; background:var(--dx-filet); overflow:hidden; }

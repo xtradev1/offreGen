@@ -69,7 +69,7 @@
   document.addEventListener('click', function (ev) {
     if (surCible(ev)) { ev.preventDefault(); ev.stopPropagation(); dire({ go: 1 }); return; }
     var t = ev.target;
-    if (t.closest('summary, label, input, select, textarea, [data-oeil]')) return;
+    if (t.closest('summary, label, input, select, textarea, [data-oeil], .dx-tete button')) return;
     var b = t.closest('a, button, [role="button"], .micro-central');
     if (b) { ev.preventDefault(); ev.stopPropagation(); montrer(); dire({ rate: 1 }); }
   }, true);

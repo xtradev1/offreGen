@@ -71,6 +71,9 @@ final class AnimationDemoTest extends TestCase
         // Le bouton et les quatre parties ont un nom pour les lecteurs d'écran, lu dans le fichier des textes.
         self::assertStringContainsString('aria-label="Lire l\'animation" data-lire="Lire l\'animation" data-pause="Mettre en pause" data-revoir="Revoir l\'animation"', $page);
         self::assertSame(4, preg_match_all('/aria-label="Partie [1-4] sur 4"/', $page));
+        // Les flèches de part et d'autre des parties (Xavier, 2026-12-08 : passer d'une partie à l'autre, revenir en arrière).
+        self::assertSame(1, preg_match_all('/data-saut="-1" aria-label="Partie précédente"/', $page));
+        self::assertSame(1, preg_match_all('/data-saut="1" aria-label="Partie suivante"/', $page));
     }
 
     /** @return iterable<string, array{string, string, string}> le libellé dessiné, le fichier du dessin, le vrai écran */

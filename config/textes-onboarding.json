@@ -642,6 +642,18 @@
   "texte": "Partie {n} sur {total}"
  },
  {
+  "id": "c.an.suivant",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Partie suivante"
+ },
+ {
+  "id": "c.an.precedent",
+  "ecran": "Commercial · bienvenue, animation",
+  "lecteur": "commercial",
+  "texte": "Partie précédente"
+ },
+ {
   "id": "q.titre",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
@@ -1803,31 +1815,55 @@
   "id": "c.v3.rassurer",
   "ecran": "Commercial · gains du client",
   "lecteur": "commercial",
-  "texte": "Deux arguments pour le rassurer"
+  "texte": "4 arguments pour rassurer"
  },
  {
   "id": "c.v3.d.t",
   "ecran": "Commercial · gains du client",
   "lecteur": "commercial",
-  "texte": "Des prix contrôlés"
+  "texte": "Prix vérifiés"
  },
  {
   "id": "c.v3.d.x",
   "ecran": "Commercial · gains du client",
   "lecteur": "commercial",
-  "texte": "Comparaison avec son catalogue."
+  "texte": "Prix dicté comparé au prix catalogue"
  },
  {
   "id": "c.v3.e.t",
   "ecran": "Commercial · gains du client",
   "lecteur": "commercial",
-  "texte": "Des données en Suisse"
+  "texte": "Base clients qui grandit seule"
  },
  {
   "id": "c.v3.e.x",
   "ecran": "Commercial · gains du client",
   "lecteur": "commercial",
-  "texte": "Des offres professionnelles à son image."
+  "texte": "Chaque offre enrichit votre fichier clients."
+ },
+ {
+  "id": "c.v3.f.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Offres à votre image"
+ },
+ {
+  "id": "c.v3.f.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Votre logo, votre couleur."
+ },
+ {
+  "id": "c.v3.g.t",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Données métier sécurisées"
+ },
+ {
+  "id": "c.v3.g.x",
+  "ecran": "Commercial · gains du client",
+  "lecteur": "commercial",
+  "texte": "Sauvegardées en Suisse."
  },
  {
   "id": "c.v3.conseil.t",

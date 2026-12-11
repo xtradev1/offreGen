@@ -25,6 +25,8 @@
   };
   var ACTES = [0, 8.4, 15.6, 36.6, 44], T = 44;
   var POSES = [7.4, 13.6, 31.4, 42.5];
+  // Lue 50 % plus lentement que la scène n'est écrite : 66 secondes (Xavier, 2026-12-08).
+  var VITESSE = 2 / 3;
   var COURRIEL = 'j.roux@exemple.ch';
   var VUES = {
     'a-suivi': [[0, 1.45], [37.45, 99]], 'a-clients': [[1.45, 2.75]], 'a-nouvelle': [[2.75, 5.35]], 'a-qr': [[5.35, 37.45]],
@@ -225,7 +227,7 @@
     }
     function tic(maintenant) {
       if (!joue) { return; }
-      t += Math.min(0.1, (maintenant - dernier) / 1000); dernier = maintenant;
+      t += VITESSE * Math.min(0.1, (maintenant - dernier) / 1000); dernier = maintenant;
       if (t >= T) { t = T; joue = false; etat(); }
       dessiner(t);
       if (joue) { requestAnimationFrame(tic); }
@@ -238,6 +240,19 @@
     Array.prototype.forEach.call(actes, function (b, n) {
       b.style.flexGrow = ACTES[n + 1] - ACTES[n];
       b.addEventListener('click', function () { pauseAuto = false; if (reduit) { aller(POSES[n]); } else { t = ACTES[n]; dessiner(t); lire(); } });
+    });
+    // Les flèches : la partie suivante, ou le début de la partie en cours (la précédente si on vient d'y entrer).
+    function partie() { for (var n = ACTES.length - 2; n > 0; n--) { if (t >= ACTES[n] - 0.01) { return n; } } return 0; }
+    function sauter(n) {
+      pauseAuto = false;
+      n = Math.max(0, Math.min(ACTES.length - 2, n));
+      if (reduit) { aller(POSES[n]); } else { t = ACTES[n]; dessiner(t); lire(); }
+    }
+    Array.prototype.forEach.call(racine.querySelectorAll('[data-saut]'), function (b) {
+      b.addEventListener('click', function () {
+        var n = partie();
+        if (+b.getAttribute('data-saut') > 0) { sauter(t >= T ? n : n + 1); } else { sauter(t - ACTES[n] < 1.5 ? n - 1 : n); }
+      });
     });
     if (window.ResizeObserver) { new ResizeObserver(mesurer).observe(scene); }
     window.addEventListener('resize', mesurer);
