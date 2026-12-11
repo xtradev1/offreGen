@@ -34,7 +34,7 @@
       </div>
       <div class="champ">
         <label for="prix">Prix unitaire</label>
-        <div class="champ-u p"><input id="prix" name="prix" value="{{ champs.prix }}" inputmode="decimal" autocomplete="off" placeholder="Prix"{{ f.invalide(erreurs, 'prix') }}><span>CHF</span></div>
+        <div class="champ-u p"><input id="prix" name="prix" value="{{ champs.prix }}" inputmode="decimal" autocomplete="off" placeholder="Prix"{{ f.invalide(erreurs, 'prix') }}></div>
         {{ f.erreur(erreurs, 'prix') }}
       </div>
     </div>

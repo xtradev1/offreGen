@@ -1579,7 +1579,10 @@ function fichesEnFenetre() {
     titre.textContent = h1 ? h1.textContent.trim() : '';
     // Les feuilles de style de la page chargée (le document de la facture, la couleur de l'artisan).
     importerStyles(page);
-    corps.replaceChildren(...contenu.childNodes);
+    // Un écran d'avant reçoit un en-tête de page (D-0330, base.html.twig) : la fenêtre a déjà le sien.
+    const ancienne = contenu.querySelector(':scope > .page-ancienne');
+    if (ancienne) ancienne.querySelector(':scope > .page-head')?.remove();
+    corps.replaceChildren(...(ancienne || contenu).childNodes);
     const barre = page.querySelector('.bas .actionbar');
     pied.replaceChildren(...(barre ? [barre] : []));
     corps.scrollTop = 0;

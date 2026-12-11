@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicta : les écrans et leurs liens</title>
+<!-- Modèle du schéma des écrans (D-0331). Ne pas modifier schema.html : lancer python3 outils/schema-ecrans.py. -->
+<style>
+:root { --ink:#23272D; --muted:#6B6F76; --bg:#F6F4EF; --surface:#FFFFFF; --line:#E3E0D8; --sort:#1E8E3E; --entre:#D9480F; --fond-ok:#E6F4EA; --fond-def:#FFF3C4; --fond-new:#FDE2E2; }
+[data-theme="dark"] { --ink:#E8E6E1; --muted:#A3A39E; --bg:#17191C; --surface:#202328; --line:#353941; --sort:#4CC26E; --entre:#FF7A3D; --fond-ok:#1D3324; --fond-def:#3B3418; --fond-new:#3D2020; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink:#E8E6E1; --muted:#A3A39E; --bg:#17191C; --surface:#202328; --line:#353941; --sort:#4CC26E; --entre:#FF7A3D; --fond-ok:#1D3324; --fond-def:#3B3418; --fond-new:#3D2020; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+main { max-width: 1440px; margin: 0 auto; padding: 24px 16px 32px; }
+h1 { font-size: 24px; margin: 0 0 8px; }
+h2 { font-size: 19px; margin: 32px 0 12px; }
+p { margin: 0 0 12px; max-width: 880px; }
+code { font: 13px ui-monospace, Consolas, monospace; }
+.muted { color: var(--muted); }
+.chiffres { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 8px; }
+.chiffre { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; min-width: 150px; }
+.chiffre b { display: block; font-size: 24px; line-height: 1.2; }
+.chiffre span { font-size: 13px; color: var(--muted); }
+.alerte { background: var(--fond-new); border: 1px solid var(--entre); border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 14px; }
+.legende { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); margin: 0 0 12px; align-items: center; }
+.legende i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--line); }
+.legende .trait { width: 28px; height: 0; border: 0; border-top: 3px solid var(--sort); border-radius: 0; }
+.legende .trait.in { border-top-color: var(--entre); }
+.legende .trait.pt { border-top: 3px dashed var(--muted); }
+.outils { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.outils button { font: inherit; font-size: 14px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.outils button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.menu { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 0 0 16px; font-size: 14px; }
+.menu b { margin-right: 4px; }
+.menu span { padding: 4px 8px; border-radius: 4px; background: var(--bg); }
+.plan { position: relative; }
+.plan svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+.colonnes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; position: relative; }
+.colonnes.avec-nouveaux { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.groupe { margin: 0 0 16px; }
+.groupe h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+.ecran { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 0 0 8px; cursor: pointer; position: relative; z-index: 1; transition: opacity .15s; }
+.ecran.ok { background: var(--fond-ok); }
+.ecran.defaut { background: var(--fond-def); }
+.ecran.nouveau { background: var(--fond-new); border-color: var(--entre); }
+.ecran .nom { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.ecran .adr { display: block; font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--muted); word-break: break-all; }
+.ecran .tag { display: inline-block; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin: 4px 4px 0 0; background: var(--surface); }
+.ecran[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 3px var(--ink); }
+.ecran.sortant { border-color: var(--sort); box-shadow: 0 0 0 3px var(--sort); }
+.ecran.entrant { border-color: var(--entre); box-shadow: 0 0 0 3px var(--entre); }
+.ecran.sortant.entrant { border-color: var(--sort); box-shadow: 0 0 0 3px var(--sort), 0 0 0 6px var(--entre); }
+.plan.choix .ecran:not([aria-pressed="true"]):not(.sortant):not(.entrant) { opacity: .25; }
+.ecran[hidden], .groupe[hidden] { display: none; }
+.detail { position: sticky; bottom: 0; z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 72px 12px 16px; margin: 16px 0 0; font-size: 14px; box-shadow: 0 -4px 16px rgba(0,0,0,.06); }
+.detail h4 { margin: 0 0 4px; font-size: 15px; }
+.detail .vers { color: var(--sort); font-weight: 600; }
+.detail .depuis { color: var(--entre); font-weight: 600; }
+.hors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.carte { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; font-size: 14px; }
+.carte h3 { margin: 0 0 8px; font-size: 16px; }
+.carte p { margin: 0 0 8px; }
+.liste-courte { color: var(--muted); font-size: 13px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--surface); }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; color: var(--muted); font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 1279px) { .colonnes, .colonnes.avec-nouveaux { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 699px) {
+  .colonnes, .colonnes.avec-nouveaux { grid-template-columns: minmax(0, 1fr); }
+  .hors { grid-template-columns: minmax(0, 1fr); }
+  .plan svg { display: none; }
+  th, td { padding: 8px; }
+}
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<h1>Les écrans de Dicta et leurs liens</h1>
+<p class="muted" id="origine"></p>
+<div id="alertes"></div>
+<div class="chiffres" id="chiffres"></div>
+
+<h2 id="plan">Le plan</h2>
+<p>Touche un écran : ce vers quoi il mène s'affiche en vert, ce qui mène à lui en rouge. Touche-le une seconde fois pour revenir au parcours principal.</p>
+<div class="legende">
+  <span><i style="background:var(--fond-ok)"></i>conforme au dernier contrôle</span>
+  <span><i style="background:var(--fond-def)"></i>défauts au dernier contrôle</span>
+  <span><i style="background:var(--surface)"></i>pas contrôlé</span>
+  <span><i style="background:var(--fond-new);border-color:var(--entre)"></i>nouveau, à classer</span>
+  <span><i class="trait"></i>mène à</span>
+  <span><i class="trait in"></i>vient de</span>
+  <span><i style="border:3px solid var(--sort);outline:3px solid var(--entre)"></i>les deux</span>
+  <span><i class="trait pt"></i>après un envoi ou un courriel</span>
+</div>
+<div class="outils" role="group" aria-label="Filtrer">
+  <button type="button" data-filtre="tout" aria-pressed="true">Tout</button>
+  <button type="button" data-filtre="defaut" aria-pressed="false">Avec défauts</button>
+  <button type="button" data-filtre="non" aria-pressed="false">Pas contrôlés</button>
+  <button type="button" data-filtre="fenetre" aria-pressed="false">Fenêtres</button>
+</div>
+<div class="menu" id="menu"><b>Menu, sur chaque écran connecté :</b></div>
+<div class="plan" id="plan-zone">
+  <svg id="traits" aria-hidden="true"><defs>
+    <marker id="fl-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--sort)"/></marker>
+    <marker id="fl-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--entre)"/></marker>
+  </defs><g id="traits-g"></g></svg>
+  <div class="colonnes" id="colonnes"></div>
+</div>
+<div class="detail" id="detail" aria-live="polite"></div>
+
+<h2 id="hors">Hors du plan</h2>
+<div class="hors">
+  <div class="carte"><h3 id="admin-titre">Administration</h3><p>Réservés à l'équipe. Les règles de la skill visent l'application de l'artisan.</p><p class="liste-courte" id="admin-liste"></p></div>
+  <div class="carte"><h3>Documents PDF</h3><p>Mises en page de l'offre et de la facture, facture d'abonnement, quittance. La skill les exclut : ils suivent leurs règles d'impression.</p></div>
+  <div class="carte"><h3>Pages publiques</h3><p>Présentation de Dicta, métiers, pages juridiques. La skill les exclut : ce sont des pages de vente.</p></div>
+</div>
+
+<h2 id="decompte">Le décompte</h2>
+<table>
+  <thead><tr><th>Domaine</th><th class="n">Écrans</th><th class="n">Conformes</th><th class="n">Fenêtres</th></tr></thead>
+  <tbody id="decompte-corps"></tbody>
+</table>
+<p class="muted" style="margin-top:12px">Un écran = un gabarit de page. Un même gabarit peut servir plusieurs adresses (les rubriques des réglages, les douze modèles) ; il compte une fois. Les écrans « pas contrôlés » ne s'atteignent qu'après un envoi ou par un lien reçu : le contrôle automatique ne les ouvre pas.</p>
+</main>
+
+<script>
+const DONNEES = /*DONNEES*/null;
+const E = DONNEES.ecrans;
+const L = DONNEES.liens.split(';').map(s => s.trim()).filter(Boolean).map(s => { const [ab, t] = s.split(' '); const [a, b] = ab.split('>'); return { a, b, t }; });
+const PARCOURS = DONNEES.parcours.split(' ');
+const par = Object.fromEntries(E.map(e => [e.k, e]));
+const echappe = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+document.getElementById('origine').textContent = `Généré le ${DONNEES.genere} depuis le code (branche ${DONNEES.branche}, commit ${DONNEES.commit})`
+  + (DONNEES.controle_date ? `, dernier contrôle des règles le ${DONNEES.controle_date}.` : ', sans contrôle des règles.')
+  + ' Pour le refaire : python3 outils/schema-ecrans.py.';
+const al = document.getElementById('alertes');
+const nouveaux = E.filter(e => e.d === 'À classer');
+if (nouveaux.length) al.insertAdjacentHTML('beforeend', `<div class="alerte"><b>${nouveaux.length} écran(s) nouveau(x) à classer</b> dans docs/ecrans/ecrans.json : ${nouveaux.map(e => echappe(e.a)).join(', ')}.</div>`);
+if (DONNEES.morts.length) al.insertAdjacentHTML('beforeend', `<div class="alerte"><b>Plus affichés</b> (aucun contrôleur ne les rend, à supprimer) : ${DONNEES.morts.map(g => 'templates/' + echappe(g) + '.html.twig').join(', ')}.</div>`);
+if (DONNEES.disparus.length) al.insertAdjacentHTML('beforeend', `<div class="alerte"><b>Disparus</b> (dans la liste, plus dans le code) : ${DONNEES.disparus.map(echappe).join(', ')}.</div>`);
+for (const m of DONNEES.menu) document.getElementById('menu').insertAdjacentHTML('beforeend', `<span>${echappe(m)}</span>`);
+document.getElementById('admin-titre').textContent = `Administration : ${DONNEES.admin.length} écrans`;
+document.getElementById('admin-liste').textContent = DONNEES.admin.map(g => g.replace('admin/', '').replace(/_/g, ' ')).join(', ') + '.';
+
+// Colonnes
+const col = document.getElementById('colonnes');
+const cols = nouveaux.length ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
+if (nouveaux.length) col.classList.add('avec-nouveaux');
+for (const c of cols) {
+  const div = document.createElement('div');
+  let dom = null, grp = null;
+  for (const e of E.filter(x => x.c === c)) {
+    if (e.d !== dom) { dom = e.d; grp = document.createElement('div'); grp.className = 'groupe'; grp.innerHTML = `<h3>${echappe(dom)}</h3>`; div.appendChild(grp); }
+    const b = document.createElement('button');
+    const etat = e.d === 'À classer' ? 'nouveau' : e.etat;
+    b.type = 'button'; b.className = 'ecran ' + etat; b.id = 'e-' + e.k; b.setAttribute('aria-pressed', 'false');
+    b.dataset.etat = e.etat; b.dataset.f = e.f ? '1' : '';
+    const nd = e.detail.filter(r => r.verdict === 'défaut').length;
+    b.innerHTML = `<span class="nom">${echappe(e.n)}</span><span class="adr">${echappe(e.a)}</span>`
+      + (e.f ? '<span class="tag">fenêtre</span>' : '')
+      + (e.etat === 'defaut' ? `<span class="tag">${nd} règle${nd > 1 ? 's' : ''} en défaut</span>` : '')
+      + (e.etat === 'non' && e.d !== 'À classer' ? '<span class="tag">pas contrôlé</span>' : '');
+    b.addEventListener('click', () => choisir(e.k));
+    grp.appendChild(b);
+  }
+  col.appendChild(div);
+}
+
+// Chiffres et décompte (un gabarit compte une fois, dans le premier domaine où il paraît)
+const doms = [...new Set(E.map(e => e.d))];
+const corps = document.getElementById('decompte-corps');
+const tous = new Map();
+for (const d of doms) {
+  const g = new Map(); for (const e of E.filter(x => x.d === d)) if (!g.has(e.g) && !tous.has(e.g)) g.set(e.g, e);
+  for (const [k, v] of g) tous.set(k, v);
+  const vals = [...g.values()];
+  corps.insertAdjacentHTML('beforeend', `<tr><td>${echappe(d)}</td><td class="n">${g.size}</td><td class="n">${vals.filter(e => e.etat === 'ok').length}</td><td class="n">${vals.filter(e => e.f).length}</td></tr>`);
+}
+const vals = [...tous.values()];
+const n = { total: vals.filter(e => e.d !== 'À classer').length, ok: vals.filter(e => e.etat === 'ok').length, def: vals.filter(e => e.etat === 'defaut').length, non: vals.filter(e => e.etat === 'non' && e.d !== 'À classer').length };
+corps.insertAdjacentHTML('beforeend', `<tr><th>Total</th><th class="n">${vals.length}</th><th class="n">${n.ok}</th><th class="n">${vals.filter(e => e.f).length}</th></tr>`);
+document.getElementById('chiffres').innerHTML = [[n.total, 'écrans de l\'application'], [n.ok, 'conformes au dernier contrôle'], [n.def, 'avec des défauts'], [n.non, 'pas contrôlés (après un envoi)'], [nouveaux.length, 'nouveaux, à classer'], [DONNEES.admin.length, 'écrans d\'administration']]
+  .map(([v, t]) => `<div class="chiffre"><b>${v}</b><span>${t}</span></div>`).join('');
+
+// Traits
+const zone = document.getElementById('plan-zone');
+const g = document.getElementById('traits-g');
+let choisi = null;
+function point(el, cote) { const z = zone.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (cote === 'g' ? r.left : r.right) - z.left, y: r.top + r.height / 2 - z.top }; }
+function trait(a, b, couleur, fleche, pointille) {
+  const ea = document.getElementById('e-' + a), eb = document.getElementById('e-' + b);
+  if (!ea || !eb || ea.hidden || eb.hidden || ea.closest('[hidden]') || eb.closest('[hidden]')) return;
+  const ra = ea.getBoundingClientRect(), rb = eb.getBoundingClientRect();
+  let d;
+  if (Math.abs(ra.left - rb.left) < 4) {
+    const p = point(ea, 'd'), q = point(eb, 'd'), k = 24 + Math.min(60, Math.abs(q.y - p.y) / 6);
+    d = `M${p.x} ${p.y} C${p.x + k} ${p.y} ${q.x + k} ${q.y} ${q.x + 2} ${q.y}`;
+  } else {
+    const droite = rb.left > ra.left, p = point(ea, droite ? 'd' : 'g'), q = point(eb, droite ? 'g' : 'd'), m = (q.x - p.x) / 2;
+    d = `M${p.x} ${p.y} C${p.x + m} ${p.y} ${q.x - m} ${q.y} ${q.x} ${q.y}`;
+  }
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', d); path.setAttribute('fill', 'none'); path.setAttribute('stroke', couleur);
+  path.setAttribute('stroke-width', '2.5'); path.setAttribute('marker-end', `url(#${fleche})`);
+  if (pointille) path.setAttribute('stroke-dasharray', '6 4');
+  g.appendChild(path);
+}
+const nomDe = k => par[k] ? par[k].n : k;
+const genre = t => t === 'f' ? ' (fenêtre)' : t === 'e' ? ' (après un envoi)' : '';
+function dessiner() {
+  g.innerHTML = '';
+  document.querySelectorAll('.ecran').forEach(b => { b.classList.remove('sortant', 'entrant'); b.setAttribute('aria-pressed', 'false'); });
+  const det = document.getElementById('detail');
+  if (!choisi) {
+    zone.classList.remove('choix');
+    for (const p of PARCOURS) { const [a, b] = p.split('>'); const l = L.find(x => x.a === a && x.b === b); trait(a, b, 'var(--sort)', 'fl-v', l && l.t === 'e'); }
+    det.innerHTML = '<h4>Parcours principal</h4>Connexion, liste des offres, dictée, relecture, offre, aperçu, suivi, relance, appel ; puis facturer, facture, aperçu de la facture. Touche un écran pour voir tous ses liens.';
+    return;
+  }
+  zone.classList.add('choix');
+  const e = par[choisi];
+  document.getElementById('e-' + choisi).setAttribute('aria-pressed', 'true');
+  const sort = L.filter(l => l.a === choisi), ent = L.filter(l => l.b === choisi && l.a !== choisi);
+  for (const l of ent) { const el = document.getElementById('e-' + l.a); if (el) el.classList.add('entrant'); trait(l.a, l.b, 'var(--entre)', 'fl-r', l.t === 'e'); }
+  for (const l of sort) { const el = document.getElementById('e-' + l.b); if (el) el.classList.add('sortant'); trait(l.a, l.b, 'var(--sort)', 'fl-v', l.t === 'e'); }
+  const regles = e.detail.length ? '<br><b>Dernier contrôle :</b> ' + e.detail.map(r => `règle ${r.regle} ${echappe(r.verdict)} (${echappe(r.texte)})`).join(' ; ') : (e.etat === 'ok' ? '<br><b>Dernier contrôle :</b> conforme.' : '');
+  det.innerHTML = `<h4>${echappe(e.n)} <span class="muted" style="font-weight:400">${echappe(e.a)} · templates/${echappe(e.g)}.html.twig</span></h4>`
+    + `<span class="vers">Mène à :</span> ${sort.length ? sort.map(l => echappe(nomDe(l.b)) + genre(l.t)).join(', ') : 'rien d\'autre que le menu'}.<br>`
+    + `<span class="depuis">Vient de :</span> ${ent.length ? ent.map(l => echappe(nomDe(l.a)) + genre(l.t)).join(', ') : 'le menu, un lien reçu par courriel ou une adresse tapée'}.` + regles;
+}
+function choisir(k) { choisi = choisi === k ? null : k; dessiner(); }
+document.querySelectorAll('[data-filtre]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-filtre]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  const f = b.dataset.filtre;
+  document.querySelectorAll('.ecran').forEach(e => { e.hidden = f === 'tout' ? false : f === 'fenetre' ? !e.dataset.f : e.dataset.etat !== f; });
+  document.querySelectorAll('.groupe').forEach(gr => { gr.hidden = !gr.querySelector('.ecran:not([hidden])'); });
+  if (choisi && document.getElementById('e-' + choisi).hidden) choisi = null;
+  dessiner();
+}));
+window.addEventListener('resize', dessiner);
+window.addEventListener('load', dessiner);
+dessiner();
+</script>
+</body>
+</html>

@@ -14,21 +14,21 @@
 
 .guide-bulle {
   position: fixed; z-index: 1001; left: 16px; right: 16px; max-width: 420px; margin: 0 auto;
-  display: grid; gap: 8px; padding: 14px 16px 10px; border-radius: 16px;
+  display: grid; gap: 8px; padding: 16px 16px 12px; border-radius: 16px;
   background: #FFFFFF; color: #23272D; box-shadow: 0 8px 28px rgba(0, 0, 0, .28);
   font-size: 17px; line-height: 1.4;
 }
 .guide-bulle.centre { top: 40%; }
 .guide-pas { font: 700 12px "Archivo", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #C4552D; }
 .guide-texte b { font-weight: 700; }
-.guide-texte p { margin: 0 0 6px; }
+.guide-texte p { margin: 0 0 8px; }
 .guide-bas { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .guide-quitter {
   min-height: 48px; padding: 0 4px; border: 0; background: none; color: inherit; cursor: pointer;
   font: 600 15px "Archivo", system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px;
 }
 .guide-suite {
-  min-height: 56px; padding: 0 22px; border: 0; border-radius: 12px; cursor: pointer;
+  min-height: 56px; padding: 0 24px; border: 0; border-radius: 12px; cursor: pointer;
   background: #23272D; color: #FFFFFF; font: 600 17px "Archivo", system-ui, sans-serif;
 }
 .guide-quitter:focus-visible, .guide-suite:focus-visible { outline: 3px solid #C4552D; outline-offset: 2px; }
@@ -43,10 +43,10 @@
 .guide-conseils[hidden] { display: none; }
 .guide-conseils-feuille { width: 100%; max-width: 480px; background: #FFFFFF; color: #23272D; border-radius: 18px 18px 0 0; padding: 20px 16px calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 12px; }
 .guide-conseils-feuille h2 { margin: 0; font: 700 22px "Archivo", system-ui, sans-serif; }
-.guide-conseils-liste { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 10px; counter-reset: conseil; font-size: 17px; }
-.guide-conseils-liste li { counter-increment: conseil; display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start; }
+.guide-conseils-liste { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 12px; counter-reset: conseil; font-size: 17px; }
+.guide-conseils-liste li { counter-increment: conseil; display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
 .guide-conseils-liste li::before { content: counter(conseil); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #EBE7DE; font: 700 16px "Archivo", system-ui, sans-serif; }
-.guide-accord { margin: 0; padding: 10px 12px; border-radius: 10px; background: #EBE7DE; font-size: 15px; }
+.guide-accord { margin: 0; padding: 12px 12px; border-radius: 10px; background: #EBE7DE; font-size: 15px; }
 .guide-commencer { min-height: 64px; border: 0; border-radius: 12px; background: #23272D; color: #FFFFFF; font: 600 18px "Archivo", system-ui, sans-serif; cursor: pointer; }
 .guide-commencer:focus-visible { outline: 3px solid #C4552D; outline-offset: 2px; }
 @media (min-width: 1024px) { .guide-conseils { align-items: center; } .guide-conseils-feuille { border-radius: 18px; } }

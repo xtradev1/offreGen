@@ -29,6 +29,11 @@
 {% set compte_courant = compte() %}
 {#- corps_classe : « rf », un écran refait d'après le prototype de la refonte (2026-12) ; refonte.css ne vaut que pour lui. -#}
 {% set corps_classe %}{% block corps_classe %}{% endblock %}{% endset %}
+{#- Depuis D-0330, tout écran de l'application suit les règles de la refonte. Un gabarit d'avant (sans « rf ») les reçoit
+    ici : « rf ancien » sur le corps, et son en-tête (blocs retour et entete) repris dans un en-tête de page (fil, titre).
+    Les écrans d'accès (sans_menu : connexion, mot de passe, erreur) gardent leur carte centrée (règle 2, exception). -#}
+{% set ancien = 'rf' not in corps_classe and not (sans_menu ?? false) %}
+{% set corps_classe = (ancien ? 'rf ancien ' : '') ~ corps_classe|trim %}
 <body{% if compte_courant %} data-compte="{{ compte_courant }}"{% endif %}{% if corps_classe|trim %} class="{{ corps_classe|trim }}"{% endif %}>
   {# Sur PC, une colonne à côté de l'écran (la liste des offres, D12) ; le téléphone ne la montre pas. #}
   {% block colonne %}{% endblock %}
@@ -39,7 +44,14 @@
       {% if not (sans_menu ?? false) %}<a class="vers-site mobile-seul" href="/decouvrir" aria-label="{{ nom_application }}, le site"><img class="logo" src="{{ fichier('/img/dicta-logo-sombre.svg') }}" alt="" width="177" height="64"></a>{% endif %}</header>
     {% include '_ruban_demo.html.twig' %}
     {#- ecran_donnees : data-resume, les morceaux qui suivent chaque geste ; data-fenetre, ceux qu'ajoute une fenêtre (fluide.js). -#}
-    <main class="screen{% block ecran_classe %}{% endblock %}"{% block ecran_donnees %}{% endblock %}>{% block contenu %}{% endblock %}</main>
+    <main class="screen{% block ecran_classe %}{% endblock %}"{% block ecran_donnees %}{% endblock %}>
+      {%- if ancien -%}
+        {%- set titre_ancien = block('entete') -%}
+        <div class="page page-ancienne"><header class="page-head"><div class="t">{{ block('retour') }}{% if 'vers-site' not in titre_ancien %}<h1>{{ titre_ancien }}</h1>{% endif %}</div></header>{{ block('contenu') }}</div>
+      {%- else -%}
+        {% block contenu %}{% endblock %}
+      {%- endif -%}
+    </main>
     {% set msg = messages() %}
     {% for texte in msg.info ?? [] %}<div class="snack" role="status"><span>{{ texte }}</span></div>{% endfor %}
     {% for texte in msg.erreur ?? [] %}<div class="snack bad" role="alert"><span>{{ texte }}</span></div>{% endfor %}

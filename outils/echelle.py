@@ -103,7 +103,7 @@ def blocs(css):
     return sortie
 
 
-def miroir(css, portee=':where(body.rf)'):
+def miroir(css, portee=':where(body)'):
     """Recopie les espacements d'une feuille, ramenés à l'échelle et limités aux écrans refaits. :where() ne pèse rien :
     chaque copie garde la spécificité de l'original ; chargée juste après lui, elle garde aussi sa place dans la cascade.
     Toutes les déclarations d'espacement sont recopiées, même justes, pour que leur ordre reste celui de l'original."""
@@ -139,8 +139,8 @@ def main(args):
         source, cible = args[1], args[2]
         texte, compte = miroir(open(source, encoding='utf-8').read())
         entete = ('/* Généré par outils/echelle.py --miroir ' + source + ' ' + cible + ' : ne pas modifier à la main.\n'
-                  '   Les espacements de ' + source + ' ramenés à l\'échelle de Dicta (4, 8, 12, 16, 24, 32 px), sur les écrans\n'
-                  '   refaits seulement (body.rf). Chargé juste après ' + source + ' (base.html.twig). */\n')
+                  '   Les espacements de ' + source + ' ramenés à l\'échelle de Dicta (4, 8, 12, 16, 24, 32 px),\n'
+                  '   sur tous les écrans depuis D-0330 (règle 1 de la skill design-dicta). Chargé juste après ' + source + ' (base.html.twig). */\n')
         open(cible, 'w', encoding='utf-8', newline='\n').write(entete + texte)
         print(f'{cible} : {compte} valeur(s) ramenée(s)')
         return

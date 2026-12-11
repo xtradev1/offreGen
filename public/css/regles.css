@@ -165,3 +165,45 @@ body.rf .formules-page { display: flex; flex-direction: column; gap: 16px; margi
 body.rf .formules-page > * { margin-top: 0; margin-bottom: 0; }
 body.rf .formules-page :is(.formules-tete, .formules-pastille) { text-align: left; }
 body.rf .formules-page .card.plus { padding: 16px; }
+
+/* ===== Fenêtres (D-0330) : le titre, le corps et le pied partent du même bord (règle 2) ; tout à l'échelle (règle 1) ===== */
+/* Le corps n'a pas de retrait de côté : son contenu part sous le titre (il partait 4 px plus à droite). */
+body.rf .feuille .sh-corps { padding: 4px 0 8px; }
+/* La croix : une cible de 48 px sans retrait du navigateur, calée sur le bord droit du contenu, sans marge négative. */
+body.rf .feuille .sh-h > .x { padding: 0; margin: 0; }
+/* La barre du bas : 12 px, plus la zone de l'iPhone (la règle des onglets lui donnait 34 px). */
+body.rf .feuille-fond .feuille .sh-pied .actionbar { padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
+
+/* ===== Écrans d'avant (D-0330) : base.html.twig leur donne l'en-tête de page des écrans repris ===== */
+/* Le retour de l'ancienne barre (« ‹ Offre ») devient le fil, au-dessus du titre (règle 2 : même bord gauche). */
+body.rf .app .page-head a.back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; margin: 0; font-size: 14px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+body.rf .page-head a.back::before { content: "\2039"; font-size: 20px; line-height: 1; margin: 0; }
+body.rf .page-head a.back:hover { color: var(--ink); }
+body.rf .page-ancienne > .page-head .t { display: flex; flex-direction: column; align-items: flex-start; }
+@media (max-width: 1023px) { body.rf .page-head a.back { color: var(--bande-doux); } body.rf .page-head a.back:hover { color: #fff; } }
+/* Le contenu d'un écran d'avant n'est pas posé dans des cartes : il garde son fond blanc, comme avant. */
+body.rf.ancien main.screen { background: var(--surface); }
+
+/* ===== Derniers écarts relevés sur tous les écrans (D-0330) ===== */
+/* Un paragraphe sans marge écrite prenait celle du navigateur (1 em : 14 ou 15 px) ; sans poids, cède à toute règle. */
+/* La feuille du document (.paper) garde les marges du PDF. */
+:where(body p:not(.paper p, .doc-cadre p)) { margin-block: 16px; }
+/* Retraits du navigateur (1, 2, 6 px) sur la recherche d'un client et l'oeil du mot de passe. */
+body .box > input, body .oeil { padding: 0; }
+/* Règle 9 : la barre d'actions du bas. Au téléphone, l'action principale fait 56 px et ses voisines aussi (même
+   rangée, même axe) ; sur PC, 48 px. Les 52, 50 et 64 px d'avant sortent de l'échelle des hauteurs. */
+body .actionbar .btn, body .actionbar .btn.grand, body .actionbar .btn.ajout,
+body .actionbar.apres-envoi .btn, body .actionbar.apres-envoi .btn:not(.primary) { min-height: 56px; }
+body.rf .barre-bas .btn { min-height: 56px; }
+@media (min-width: 1024px) {
+  body .actionbar .btn, body .actionbar .btn.grand, body .actionbar .btn.ajout,
+  body .actionbar.apres-envoi .btn, body .actionbar.apres-envoi .btn:not(.primary) { min-height: 48px; }
+}
+/* Phrases du document : l'état se cale à droite par la rangée, plus par une marge automatique (29 ou 12 px selon le nom). */
+body summary:has(> .phrase-etat) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+body summary > .phrase-etat { margin-left: 0; }
+/* Une page chargée dans une fenêtre (Facturer) : la fenêtre porte les retraits ; la réserve de la barre du bas (150 px)
+   ne sert qu'à l'écran en page entière. */
+body.rf .feuille .sh-corps .page { padding: 0; }
+/* Suivi : les autres gestes sous le bouton principal, à l'écart de la pile (8 px), sans marge négative. */
+body.rf .suivi-autres { margin-top: 0; }

@@ -8,7 +8,8 @@ body.rf { --ink: #23272D; --muted: #5A616B; --line: #E4DFD4; --line-fort: #D3CDB
 }
 body.rf { margin: 0; height: 100%; }
 body.rf { background: var(--bg); color: var(--ink); font: 15px/1.45 "Inter", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-body.rf button, body.rf input, body.rf select, body.rf textarea { font: inherit; color: inherit; }
+/* Un écran d'avant (body.rf.ancien, D-0330) garde la taille de ses champs : ces deux remises à zéro ne le touchent pas. */
+body.rf:not(.ancien) button, body.rf:not(.ancien) input, body.rf:not(.ancien) select, body.rf:not(.ancien) textarea { font: inherit; color: inherit; }
 body.rf a { color: inherit; }
 body.rf svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 body.rf .num { font-variant-numeric: tabular-nums; }
@@ -617,7 +618,7 @@ body.rf .prod-prix .unite { height: 44px; border: 1px solid var(--line-fort); bo
 body.rf .prod-prix .unite .par { color: var(--muted); font-weight: 500; }
 body.rf .prod.sans { background: rgb(251 231 228 / .25); }
 @media (max-width: 1023px) {
-  body.rf input, body.rf select, body.rf textarea { font-size: 16px !important; }
+  body.rf:not(.ancien) input, body.rf:not(.ancien) select, body.rf:not(.ancien) textarea { font-size: 16px !important; }
   body.rf .lg { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 80px; }
   body.rf .lg .des { grid-column: 1 / 3; }
   body.rf .lg .lg-act { grid-column: 3; grid-row: 1; justify-self: end; align-self: start; }

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicta : les écrans et leurs liens</title>
+<!-- Modèle du schéma des écrans (D-0331). Ne pas modifier schema.html : lancer python3 outils/schema-ecrans.py. -->
+<style>
+:root { --ink:#23272D; --muted:#6B6F76; --bg:#F6F4EF; --surface:#FFFFFF; --line:#E3E0D8; --sort:#1E8E3E; --entre:#D9480F; --fond-ok:#E6F4EA; --fond-def:#FFF3C4; --fond-new:#FDE2E2; }
+[data-theme="dark"] { --ink:#E8E6E1; --muted:#A3A39E; --bg:#17191C; --surface:#202328; --line:#353941; --sort:#4CC26E; --entre:#FF7A3D; --fond-ok:#1D3324; --fond-def:#3B3418; --fond-new:#3D2020; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink:#E8E6E1; --muted:#A3A39E; --bg:#17191C; --surface:#202328; --line:#353941; --sort:#4CC26E; --entre:#FF7A3D; --fond-ok:#1D3324; --fond-def:#3B3418; --fond-new:#3D2020; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+main { max-width: 1440px; margin: 0 auto; padding: 24px 16px 32px; }
+h1 { font-size: 24px; margin: 0 0 8px; }
+h2 { font-size: 19px; margin: 32px 0 12px; }
+p { margin: 0 0 12px; max-width: 880px; }
+code { font: 13px ui-monospace, Consolas, monospace; }
+.muted { color: var(--muted); }
+.chiffres { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 8px; }
+.chiffre { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; min-width: 150px; }
+.chiffre b { display: block; font-size: 24px; line-height: 1.2; }
+.chiffre span { font-size: 13px; color: var(--muted); }
+.alerte { background: var(--fond-new); border: 1px solid var(--entre); border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 14px; }
+.legende { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); margin: 0 0 12px; align-items: center; }
+.legende i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid var(--line); }
+.legende .trait { width: 28px; height: 0; border: 0; border-top: 3px solid var(--sort); border-radius: 0; }
+.legende .trait.in { border-top-color: var(--entre); }
+.legende .trait.pt { border-top: 3px dashed var(--muted); }
+.outils { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.outils button { font: inherit; font-size: 14px; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.outils button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.menu { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 0 0 16px; font-size: 14px; }
+.menu b { margin-right: 4px; }
+.menu span { padding: 4px 8px; border-radius: 4px; background: var(--bg); }
+.plan { position: relative; }
+.plan svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+.colonnes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; position: relative; }
+.colonnes.avec-nouveaux { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.groupe { margin: 0 0 16px; }
+.groupe h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+.ecran { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 0 0 8px; cursor: pointer; position: relative; z-index: 1; transition: opacity .15s; }
+.ecran.ok { background: var(--fond-ok); }
+.ecran.defaut { background: var(--fond-def); }
+.ecran.nouveau { background: var(--fond-new); border-color: var(--entre); }
+.ecran .nom { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.ecran .adr { display: block; font: 12px/1.4 ui-monospace, Consolas, monospace; color: var(--muted); word-break: break-all; }
+.ecran .tag { display: inline-block; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin: 4px 4px 0 0; background: var(--surface); }
+.ecran[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 3px var(--ink); }
+.ecran.sortant { border-color: var(--sort); box-shadow: 0 0 0 3px var(--sort); }
+.ecran.entrant { border-color: var(--entre); box-shadow: 0 0 0 3px var(--entre); }
+.ecran.sortant.entrant { border-color: var(--sort); box-shadow: 0 0 0 3px var(--sort), 0 0 0 6px var(--entre); }
+.plan.choix .ecran:not([aria-pressed="true"]):not(.sortant):not(.entrant) { opacity: .25; }
+.ecran[hidden], .groupe[hidden] { display: none; }
+.detail { position: sticky; bottom: 0; z-index: 5; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 72px 12px 16px; margin: 16px 0 0; font-size: 14px; box-shadow: 0 -4px 16px rgba(0,0,0,.06); }
+.detail h4 { margin: 0 0 4px; font-size: 15px; }
+.detail .vers { color: var(--sort); font-weight: 600; }
+.detail .depuis { color: var(--entre); font-weight: 600; }
+.hors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.carte { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; font-size: 14px; }
+.carte h3 { margin: 0 0 8px; font-size: 16px; }
+.carte p { margin: 0 0 8px; }
+.liste-courte { color: var(--muted); font-size: 13px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--surface); }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; color: var(--muted); font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 1279px) { .colonnes, .colonnes.avec-nouveaux { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 699px) {
+  .colonnes, .colonnes.avec-nouveaux { grid-template-columns: minmax(0, 1fr); }
+  .hors { grid-template-columns: minmax(0, 1fr); }
+  .plan svg { display: none; }
+  th, td { padding: 8px; }
+}
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<h1>Les écrans de Dicta et leurs liens</h1>
+<p class="muted" id="origine"></p>
+<div id="alertes"></div>
+<div class="chiffres" id="chiffres"></div>
+
+<h2 id="plan">Le plan</h2>
+<p>Touche un écran : ce vers quoi il mène s'affiche en vert, ce qui mène à lui en rouge. Touche-le une seconde fois pour revenir au parcours principal.</p>
+<div class="legende">
+  <span><i style="background:var(--fond-ok)"></i>conforme au dernier contrôle</span>
+  <span><i style="background:var(--fond-def)"></i>défauts au dernier contrôle</span>
+  <span><i style="background:var(--surface)"></i>pas contrôlé</span>
+  <span><i style="background:var(--fond-new);border-color:var(--entre)"></i>nouveau, à classer</span>
+  <span><i class="trait"></i>mène à</span>
+  <span><i class="trait in"></i>vient de</span>
+  <span><i style="border:3px solid var(--sort);outline:3px solid var(--entre)"></i>les deux</span>
+  <span><i class="trait pt"></i>après un envoi ou un courriel</span>
+</div>
+<div class="outils" role="group" aria-label="Filtrer">
+  <button type="button" data-filtre="tout" aria-pressed="true">Tout</button>
+  <button type="button" data-filtre="defaut" aria-pressed="false">Avec défauts</button>
+  <button type="button" data-filtre="non" aria-pressed="false">Pas contrôlés</button>
+  <button type="button" data-filtre="fenetre" aria-pressed="false">Fenêtres</button>
+</div>
+<div class="menu" id="menu"><b>Menu, sur chaque écran connecté :</b></div>
+<div class="plan" id="plan-zone">
+  <svg id="traits" aria-hidden="true"><defs>
+    <marker id="fl-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--sort)"/></marker>
+    <marker id="fl-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--entre)"/></marker>
+  </defs><g id="traits-g"></g></svg>
+  <div class="colonnes" id="colonnes"></div>
+</div>
+<div class="detail" id="detail" aria-live="polite"></div>
+
+<h2 id="hors">Hors du plan</h2>
+<div class="hors">
+  <div class="carte"><h3 id="admin-titre">Administration</h3><p>Réservés à l'équipe. Les règles de la skill visent l'application de l'artisan.</p><p class="liste-courte" id="admin-liste"></p></div>
+  <div class="carte"><h3>Documents PDF</h3><p>Mises en page de l'offre et de la facture, facture d'abonnement, quittance. La skill les exclut : ils suivent leurs règles d'impression.</p></div>
+  <div class="carte"><h3>Pages publiques</h3><p>Présentation de Dicta, métiers, pages juridiques. La skill les exclut : ce sont des pages de vente.</p></div>
+</div>
+
+<h2 id="decompte">Le décompte</h2>
+<table>
+  <thead><tr><th>Domaine</th><th class="n">Écrans</th><th class="n">Conformes</th><th class="n">Fenêtres</th></tr></thead>
+  <tbody id="decompte-corps"></tbody>
+</table>
+<p class="muted" style="margin-top:12px">Un écran = un gabarit de page. Un même gabarit peut servir plusieurs adresses (les rubriques des réglages, les douze modèles) ; il compte une fois. Les écrans « pas contrôlés » ne s'atteignent qu'après un envoi ou par un lien reçu : le contrôle automatique ne les ouvre pas.</p>
+</main>
+
+<script>
+const DONNEES = {"ecrans": [{"k": "connexion", "n": "Connexion", "a": "/connexion", "g": "connexion", "d": "Accès", "c": 1, "f": 0, "ctl": "connexion", "etat": "ok", "detail": []}, {"k": "code", "n": "Code de connexion", "a": "/connexion/code", "g": "connexion_code", "d": "Accès", "c": 1, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "secours", "n": "Code de secours", "a": "/connexion/secours", "g": "connexion_secours", "d": "Accès", "c": 1, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "installer", "n": "Installer la double vérification", "a": "/connexion/installer", "g": "connexion_installer", "d": "Accès", "c": 1, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "remise", "n": "Remise de la double vérification", "a": "/second-facteur/remise/…", "g": "second_facteur_remise", "d": "Accès", "c": 1, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "mdp-oubli", "n": "Mot de passe oublié", "a": "/mot-de-passe/oubli", "g": "mot_de_passe_oubli", "d": "Accès", "c": 1, "f": 0, "ctl": "mot-de-passe_oubli", "etat": "ok", "detail": []}, {"k": "mdp-envoye", "n": "Lien envoyé", "a": "après l'envoi", "g": "mot_de_passe_envoye", "d": "Accès", "c": 1, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "mdp-nouveau", "n": "Nouveau mot de passe", "a": "/mot-de-passe/…", "g": "mot_de_passe_nouveau", "d": "Accès", "c": 1, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "mdp-perime", "n": "Lien périmé", "a": "/mot-de-passe/…", "g": "mot_de_passe_perime", "d": "Accès", "c": 1, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "compte", "n": "Créer mon compte gratuit", "a": "/compte-gratuit", "g": "compte_direct", "d": "Accès", "c": 1, "f": 0, "ctl": "compte-gratuit", "etat": "ok", "detail": []}, {"k": "compte-cree", "n": "Compte créé", "a": "après l'envoi", "g": "compte_gratuit_creer", "d": "Accès", "c": 1, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "demo", "n": "Entrer dans la démo", "a": "/d/…", "g": "demo_entrer", "d": "Accès", "c": 1, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "demo-perimee", "n": "Démo périmée", "a": "/d/…", "g": "demo_perimee", "d": "Accès", "c": 1, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "demo-terminee", "n": "Démo terminée", "a": "/fin-de-demo", "g": "demo_terminee", "d": "Accès", "c": 1, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "essai", "n": "Passer à l'essai", "a": "/passer-a-l-essai", "g": "essai_passer", "d": "Accès", "c": 1, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "erreur", "n": "Page d'erreur", "a": "404, 409…", "g": "erreur", "d": "Accès", "c": 1, "f": 0, "ctl": "page-inexistante", "etat": "ok", "detail": []}, {"k": "accueil", "n": "Offres (liste)", "a": "/", "g": "accueil", "d": "Offres", "c": 2, "f": 0, "ctl": "accueil", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2, réserve de place (icône, barre du bas) : 40 px ×1, réserve de place (icône, barre du (390, 1024, 1440 px)"}]}, {"k": "dictee-refusee", "n": "Dictée refusée", "a": "envoi de la dictée", "g": "import", "d": "Offres", "c": 2, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "enreg", "n": "Dictée en cours", "a": "/enregistrements/…", "g": "enregistrement", "d": "Offres", "c": 2, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "relire", "n": "Relecture", "a": "/offres/…/relire", "g": "relecture", "d": "Offres", "c": 2, "f": 0, "ctl": "offres_2794_relire", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "offre", "n": "Offre", "a": "/offres/…", "g": "offre", "d": "Offres", "c": 2, "f": 0, "ctl": "offres_2794", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390, 1024, 1440 px)"}, {"regle": 10, "verdict": "à voir", "texte": "1 désignation(s) sur deux lignes (colonne de 262 px) (1024 px)"}]}, {"k": "ajout", "n": "Ajouter une ligne", "a": "/offres/…/ajouter", "g": "ajout", "d": "Offres", "c": 2, "f": 1, "ctl": "f:ajouter", "etat": "ok", "detail": []}, {"k": "ligne", "n": "Ligne", "a": "/offres/…/lignes/…", "g": "ligne", "d": "Offres", "c": 2, "f": 1, "ctl": "f:ligne", "etat": "ok", "detail": []}, {"k": "ligne-cat", "n": "Ajouter à mes prix", "a": "/offres/…/lignes/…/catalogue", "g": "ligne_catalogue", "d": "Offres", "c": 2, "f": 1, "ctl": "f:ligne-catalogue", "etat": "ok", "detail": []}, {"k": "rattacher", "n": "Rattacher à un produit", "a": "/offres/…/lignes/…/rattacher", "g": "rattacher", "d": "Offres", "c": 2, "f": 1, "ctl": "offres_2794_lignes_7437_rattacher", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "entete", "n": "En-tête de l'offre", "a": "/offres/…/modifier", "g": "offre_entete", "d": "Offres", "c": 2, "f": 1, "ctl": "f:entete", "etat": "ok", "detail": []}, {"k": "offre-client", "n": "Client de l'offre", "a": "/offres/…/client", "g": "offre_client", "d": "Offres", "c": 2, "f": 1, "ctl": "f:client-offre", "etat": "ok", "detail": []}, {"k": "rabais", "n": "Rabais", "a": "/offres/…/rabais", "g": "rabais", "d": "Offres", "c": 2, "f": 1, "ctl": "f:rabais", "etat": "ok", "detail": []}, {"k": "representant", "n": "Représentant", "a": "/offres/…/representant", "g": "representant", "d": "Offres", "c": 2, "f": 1, "ctl": "f:representant", "etat": "ok", "detail": []}, {"k": "conditions", "n": "Conditions de cette offre", "a": "/offres/…/conditions", "g": "conditions_offre", "d": "Offres", "c": 2, "f": 0, "ctl": "offres_2794_conditions", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "tva", "n": "TVA de l'entreprise", "a": "/offres/…/tva", "g": "tva_entreprise", "d": "Offres", "c": 2, "f": 0, "ctl": "offres_2794_tva", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "piece", "n": "Pièce jointe", "a": "/offres/…/pieces", "g": "piece", "d": "Offres", "c": 2, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "apercu", "n": "Aperçu PDF de l'offre", "a": "/offres/…/apercu", "g": "apercu_pdf", "d": "Offres", "c": 3, "f": 0, "ctl": "offres_2794_apercu", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "document", "n": "Document de l'offre", "a": "/offres/…/document", "g": "document", "d": "Offres", "c": 3, "f": 0, "ctl": "offres_2794_document", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "suivi", "n": "Suivi (onglet de l'offre)", "a": "/offres/…/suivi", "g": "offre", "d": "Offres", "c": 3, "f": 0, "ctl": "offres_2794_suivi", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "relancer", "n": "Relancer", "a": "/offres/…/relancer", "g": "suivi/relancer", "d": "Offres", "c": 3, "f": 1, "ctl": "f:relancer", "etat": "ok", "detail": []}, {"k": "appel", "n": "Résultat de l'appel", "a": "/offres/…/appel", "g": "suivi/appel", "d": "Offres", "c": 3, "f": 1, "ctl": "offres_2794_appel", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "refus", "n": "Offre refusée", "a": "/offres/…/refus", "g": "suivi/refus", "d": "Offres", "c": 3, "f": 1, "ctl": "f:refus", "etat": "ok", "detail": []}, {"k": "verrou", "n": "Offre verrouillée", "a": "/offres/…/verrou", "g": "suivi/verrou", "d": "Offres", "c": 3, "f": 1, "ctl": "f:verrou", "etat": "ok", "detail": []}, {"k": "pas-acceptee", "n": "Pas encore acceptée", "a": "/offres/…/facturer/accepter", "g": "suivi/facturer_accepter", "d": "Offres", "c": 3, "f": 1, "ctl": "f:pas-acceptee", "etat": "ok", "detail": []}, {"k": "ecarts", "n": "Écarts entre deux versions", "a": "/offres/…/versions/…/ecarts", "g": "suivi/ecarts", "d": "Offres", "c": 3, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "dem-appel", "n": "Demander un appel", "a": "/demander-un-appel", "g": "appel", "d": "Aide", "c": 3, "f": 0, "ctl": "demander-un-appel", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "appel-note", "n": "Appel demandé", "a": "après l'envoi", "g": "appel_note", "d": "Aide", "c": 3, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "factures", "n": "Factures (liste)", "a": "/factures", "g": "factures", "d": "Factures", "c": 4, "f": 0, "ctl": "factures", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "choisir", "n": "Quelle offre facturer ?", "a": "/factures?nouvelle=1", "g": "factures_choisir", "d": "Factures", "c": 4, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "facturer", "n": "Facturer l'offre", "a": "/offres/…/facturer", "g": "facturer", "d": "Factures", "c": 4, "f": 1, "ctl": "f:facturer", "etat": "ok", "detail": []}, {"k": "facture", "n": "Facture en brouillon", "a": "/factures/…", "g": "facture", "d": "Factures", "c": 4, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "facture-entete", "n": "En-tête de la facture", "a": "/factures/…/modifier", "g": "facture_entete", "d": "Factures", "c": 4, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "facture-doc", "n": "Document de la facture", "a": "/factures/…/document", "g": "facture_document", "d": "Factures", "c": 4, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "facture-apercu", "n": "Aperçu PDF de la facture", "a": "/factures/…/apercu", "g": "apercu_pdf", "d": "Factures", "c": 4, "f": 0, "ctl": "factures_178_apercu", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "facture-annuler", "n": "Annuler la facture", "a": "/factures/…/annuler", "g": "facture_annuler", "d": "Factures", "c": 4, "f": 0, "ctl": "factures_178_annuler", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "clients", "n": "Clients (liste et fiche)", "a": "/clients, /clients/…", "g": "clients", "d": "Clients", "c": 4, "f": 0, "ctl": "clients", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2, réserve de place (icône, barre du bas) : 40 px ×1, réserve de place (icône, barre du (390, 1024, 1440 px)"}]}, {"k": "client-form", "n": "Nouveau client", "a": "/clients/nouveau", "g": "client", "d": "Clients", "c": 4, "f": 1, "ctl": "f:client-nouveau", "etat": "ok", "detail": []}, {"k": "catalogue", "n": "Mes prix", "a": "/catalogue", "g": "catalogue", "d": "Prix", "c": 5, "f": 0, "ctl": "catalogue", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2, réserve de place (icône, barre du bas) : 40 px ×1, réserve de place (icône, barre du (390, 1024, 1440 px)"}]}, {"k": "produit", "n": "Produit (nouveau, modifier)", "a": "/catalogue/…", "g": "produit", "d": "Prix", "c": 5, "f": 1, "ctl": "f:produit", "etat": "ok", "detail": []}, {"k": "produit-sup", "n": "Supprimer un produit", "a": "/catalogue/…/supprimer", "g": "produit_supprimer", "d": "Prix", "c": 5, "f": 0, "ctl": "catalogue_5269_supprimer", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "vos-prix", "n": "Vos prix à confirmer", "a": "/vos-prix", "g": "vos_prix", "d": "Prix", "c": 5, "f": 0, "ctl": "vos-prix", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "import-cat", "n": "Importer d'anciennes offres", "a": "/import-catalogue", "g": "import_catalogue", "d": "Prix", "c": 5, "f": 0, "ctl": "import-catalogue", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "import-relire", "n": "Relecture de l'import", "a": "/import-catalogue/…", "g": "import_relecture", "d": "Prix", "c": 5, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "import-bilan", "n": "Bilan de l'import", "a": "/import-catalogue/…", "g": "import_bilan", "d": "Prix", "c": 5, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "chiffres", "n": "Mes chiffres", "a": "/chiffres", "g": "suivi/chiffres", "d": "Chiffres", "c": 5, "f": 0, "ctl": "chiffres", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "r-entreprise", "n": "Mon entreprise", "a": "/reglages, /reglages/entreprise", "g": "reglages_rubrique", "d": "Réglages", "c": 6, "f": 0, "ctl": "reglages", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "r-marque", "n": "Ma marque", "a": "/reglages/marque", "g": "reglages_rubrique", "d": "Réglages", "c": 6, "f": 0, "ctl": "reglages_marque", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "r-phrases", "n": "Phrases du document", "a": "/reglages/phrases", "g": "reglages_rubrique", "d": "Réglages", "c": 6, "f": 0, "ctl": "reglages_phrases", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "r-conditions", "n": "Conditions de l'offre", "a": "/reglages/conditions", "g": "reglages_rubrique", "d": "Réglages", "c": 6, "f": 0, "ctl": "reglages_conditions", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "r-tva", "n": "TVA et arrondi", "a": "/reglages/tva", "g": "reglages_rubrique", "d": "Réglages", "c": 6, "f": 0, "ctl": "reglages_tva", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "r-courriels", "n": "Courriels", "a": "/reglages/courriels", "g": "reglages_courriels", "d": "Réglages", "c": 6, "f": 0, "ctl": "reglages_courriels", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "r-mdp", "n": "Mot de passe", "a": "/reglages/mot-de-passe", "g": "reglages_mot_de_passe", "d": "Réglages", "c": 6, "f": 0, "ctl": "reglages_mot-de-passe", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "modele", "n": "Aperçu d'un modèle (12)", "a": "/reglages/modeles/…", "g": "modele_apercu", "d": "Réglages", "c": 6, "f": 0, "ctl": "reglages_modeles_sobre", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2, réserve de place (icône, barre du bas) : 44 px ×1 (390 px)"}]}, {"k": "b-entreprise", "n": "Bienvenue : entreprise", "a": "/bienvenue/entreprise", "g": "bienvenue_entreprise", "d": "Réglages", "c": 6, "f": 0, "ctl": "bienvenue_entreprise", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "b-suite", "n": "Bienvenue : joindre, logo, marque, prix", "a": "/bienvenue/…", "g": "reglages_rubrique", "d": "Réglages", "c": 6, "f": 0, "ctl": "bienvenue_marque", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "abonnement", "n": "Abonnement", "a": "/abonnement", "g": "abonnement", "d": "Abonnement", "c": 6, "f": 0, "ctl": "abonnement", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "formules", "n": "Les formules", "a": "/formules", "g": "formules", "d": "Abonnement", "c": 6, "f": 0, "ctl": "formules", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}, {"k": "abo-nouveau", "n": "S'abonner à Solo", "a": "/abonnement/nouveau", "g": "abonnement_nouveau", "d": "Abonnement", "c": 6, "f": 1, "ctl": "f:abonnement-nouveau", "etat": "ok", "detail": []}, {"k": "payrexx", "n": "Paiement simulé (test)", "a": "/payrexx/simule/…", "g": "payrexx_simule", "d": "Abonnement", "c": 6, "f": 0, "ctl": "", "etat": "non", "detail": []}, {"k": "abo-refus", "n": "Paiement refusé", "a": "/abonnement/refus", "g": "abonnement_refus", "d": "Abonnement", "c": 6, "f": 1, "ctl": "", "etat": "non", "detail": []}, {"k": "sur-mesure", "n": "Sur mesure", "a": "/sur-mesure", "g": "sur_mesure", "d": "Abonnement", "c": 6, "f": 1, "ctl": "sur-mesure", "etat": "ok", "detail": [{"regle": 1, "verdict": "à voir", "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"}]}], "liens": "connexion>accueil e; connexion>mdp-oubli l; connexion>compte l; connexion>code e; code>secours l; connexion>installer e; remise>connexion l; mdp-oubli>mdp-envoye e; mdp-oubli>connexion l; mdp-envoye>mdp-nouveau e; mdp-envoye>mdp-perime e; mdp-nouveau>connexion e; mdp-perime>mdp-oubli l; compte>connexion l; compte>compte-cree e; compte-cree>b-entreprise e; demo>accueil e; demo>demo-perimee e; demo-terminee>essai l; essai>abo-nouveau l; accueil>enreg e; accueil>dictee-refusee e; enreg>relire e; relire>offre l; relire>apercu l; relire>ligne l; accueil>offre l; accueil>chiffres l; accueil>vos-prix l; accueil>facturer f; offre>ajout f; offre>ligne f; offre>ligne-cat f; offre>entete f; offre>offre-client f; offre>rabais f; offre>representant f; offre>relancer f; offre>refus f; offre>verrou f; offre>facturer f; offre>apercu l; offre>document l; offre>suivi l; offre>r-conditions l; offre>facture-apercu l; offre>conditions e; offre>tva e; offre>piece e; ajout>offre l; ligne>offre l; ligne>ligne-cat f; ligne-cat>offre l; ligne-cat>rattacher e; rattacher>offre l; entete>offre l; offre-client>offre l; offre-client>client-form l; rabais>offre l; representant>offre l; verrou>offre l; conditions>offre l; tva>offre l; apercu>offre l; apercu>facturer f; apercu>pas-acceptee f; apercu>suivi e; document>offre l; document>facturer l; suivi>offre l; suivi>relancer f; suivi>refus f; suivi>ecarts e; suivi>facture-apercu l; relancer>appel f; relancer>suivi l; appel>refus l; appel>suivi l; refus>suivi l; pas-acceptee>offre l; pas-acceptee>facturer l; dem-appel>appel-note e; factures>facture-apercu l; factures>facturer f; factures>choisir l; choisir>facturer l; facturer>facture e; facturer>offre l; facture>facture-entete l; facture>facture-doc l; facture>facture-apercu e; facture>ajout l; facture>ligne l; facture-apercu>facture-annuler l; facture-apercu>offre l; facture-annuler>facture-apercu l; clients>client-form f; clients>offre l; clients>facture-apercu l; catalogue>produit f; catalogue>import-cat l; produit>produit-sup l; produit-sup>produit l; import-cat>import-relire e; import-relire>import-bilan e; import-bilan>catalogue l; r-entreprise>r-marque l; r-entreprise>r-phrases l; r-entreprise>r-conditions l; r-entreprise>r-tva l; r-entreprise>r-courriels l; r-entreprise>r-mdp l; r-entreprise>abonnement l; r-entreprise>chiffres l; r-marque>modele l; modele>r-marque l; b-entreprise>b-suite e; b-suite>modele l; b-suite>accueil e; abonnement>formules l; formules>abonnement l; formules>abo-nouveau f; formules>sur-mesure f; abo-nouveau>formules l; abo-nouveau>payrexx e; payrexx>abonnement e; payrexx>abo-refus e", "parcours": "connexion>accueil accueil>enreg enreg>relire relire>offre offre>apercu apercu>suivi suivi>relancer relancer>appel offre>facturer facturer>facture facture>facture-apercu", "menu": ["Offres", "Clients", "Factures", "Mes prix", "Réglages", "Importer", "Demander un appel", "S'abonner (ruban de l'essai)", "Se déconnecter"], "admin": ["admin/affiche_remise", "admin/affiches", "admin/affiches_lieu", "admin/affiches_lot", "admin/affiches_lots", "admin/affiches_parcours", "admin/aide_vente", "admin/artisan", "admin/artisans", "admin/bienvenue", "admin/demo_message", "admin/demo_nouvelle", "admin/demo_prete", "admin/dictee", "admin/dictees", "admin/equipe", "admin/membre_cree", "admin/membre_nouveau", "admin/page", "admin/plus", "admin/prospect", "admin/prospect_chercher", "admin/prospect_doublon", "admin/prospect_formulaire", "admin/prospect_fusion", "admin/prospects", "admin/questions", "admin/securite", "admin/securite_telephone", "admin/suivi", "admin/tableau", "securite_codes"], "morts": [], "disparus": [], "genere": "11.12.2026 23:14", "commit": "9246297", "branche": "refonte-pc", "controle_date": "11.12.2026 23:14"};
+const E = DONNEES.ecrans;
+const L = DONNEES.liens.split(';').map(s => s.trim()).filter(Boolean).map(s => { const [ab, t] = s.split(' '); const [a, b] = ab.split('>'); return { a, b, t }; });
+const PARCOURS = DONNEES.parcours.split(' ');
+const par = Object.fromEntries(E.map(e => [e.k, e]));
+const echappe = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+document.getElementById('origine').textContent = `Généré le ${DONNEES.genere} depuis le code (branche ${DONNEES.branche}, commit ${DONNEES.commit})`
+  + (DONNEES.controle_date ? `, dernier contrôle des règles le ${DONNEES.controle_date}.` : ', sans contrôle des règles.')
+  + ' Pour le refaire : python3 outils/schema-ecrans.py.';
+const al = document.getElementById('alertes');
+const nouveaux = E.filter(e => e.d === 'À classer');
+if (nouveaux.length) al.insertAdjacentHTML('beforeend', `<div class="alerte"><b>${nouveaux.length} écran(s) nouveau(x) à classer</b> dans docs/ecrans/ecrans.json : ${nouveaux.map(e => echappe(e.a)).join(', ')}.</div>`);
+if (DONNEES.morts.length) al.insertAdjacentHTML('beforeend', `<div class="alerte"><b>Plus affichés</b> (aucun contrôleur ne les rend, à supprimer) : ${DONNEES.morts.map(g => 'templates/' + echappe(g) + '.html.twig').join(', ')}.</div>`);
+if (DONNEES.disparus.length) al.insertAdjacentHTML('beforeend', `<div class="alerte"><b>Disparus</b> (dans la liste, plus dans le code) : ${DONNEES.disparus.map(echappe).join(', ')}.</div>`);
+for (const m of DONNEES.menu) document.getElementById('menu').insertAdjacentHTML('beforeend', `<span>${echappe(m)}</span>`);
+document.getElementById('admin-titre').textContent = `Administration : ${DONNEES.admin.length} écrans`;
+document.getElementById('admin-liste').textContent = DONNEES.admin.map(g => g.replace('admin/', '').replace(/_/g, ' ')).join(', ') + '.';
+
+// Colonnes
+const col = document.getElementById('colonnes');
+const cols = nouveaux.length ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
+if (nouveaux.length) col.classList.add('avec-nouveaux');
+for (const c of cols) {
+  const div = document.createElement('div');
+  let dom = null, grp = null;
+  for (const e of E.filter(x => x.c === c)) {
+    if (e.d !== dom) { dom = e.d; grp = document.createElement('div'); grp.className = 'groupe'; grp.innerHTML = `<h3>${echappe(dom)}</h3>`; div.appendChild(grp); }
+    const b = document.createElement('button');
+    const etat = e.d === 'À classer' ? 'nouveau' : e.etat;
+    b.type = 'button'; b.className = 'ecran ' + etat; b.id = 'e-' + e.k; b.setAttribute('aria-pressed', 'false');
+    b.dataset.etat = e.etat; b.dataset.f = e.f ? '1' : '';
+    const nd = e.detail.filter(r => r.verdict === 'défaut').length;
+    b.innerHTML = `<span class="nom">${echappe(e.n)}</span><span class="adr">${echappe(e.a)}</span>`
+      + (e.f ? '<span class="tag">fenêtre</span>' : '')
+      + (e.etat === 'defaut' ? `<span class="tag">${nd} règle${nd > 1 ? 's' : ''} en défaut</span>` : '')
+      + (e.etat === 'non' && e.d !== 'À classer' ? '<span class="tag">pas contrôlé</span>' : '');
+    b.addEventListener('click', () => choisir(e.k));
+    grp.appendChild(b);
+  }
+  col.appendChild(div);
+}
+
+// Chiffres et décompte (un gabarit compte une fois, dans le premier domaine où il paraît)
+const doms = [...new Set(E.map(e => e.d))];
+const corps = document.getElementById('decompte-corps');
+const tous = new Map();
+for (const d of doms) {
+  const g = new Map(); for (const e of E.filter(x => x.d === d)) if (!g.has(e.g) && !tous.has(e.g)) g.set(e.g, e);
+  for (const [k, v] of g) tous.set(k, v);
+  const vals = [...g.values()];
+  corps.insertAdjacentHTML('beforeend', `<tr><td>${echappe(d)}</td><td class="n">${g.size}</td><td class="n">${vals.filter(e => e.etat === 'ok').length}</td><td class="n">${vals.filter(e => e.f).length}</td></tr>`);
+}
+const vals = [...tous.values()];
+const n = { total: vals.filter(e => e.d !== 'À classer').length, ok: vals.filter(e => e.etat === 'ok').length, def: vals.filter(e => e.etat === 'defaut').length, non: vals.filter(e => e.etat === 'non' && e.d !== 'À classer').length };
+corps.insertAdjacentHTML('beforeend', `<tr><th>Total</th><th class="n">${vals.length}</th><th class="n">${n.ok}</th><th class="n">${vals.filter(e => e.f).length}</th></tr>`);
+document.getElementById('chiffres').innerHTML = [[n.total, 'écrans de l\'application'], [n.ok, 'conformes au dernier contrôle'], [n.def, 'avec des défauts'], [n.non, 'pas contrôlés (après un envoi)'], [nouveaux.length, 'nouveaux, à classer'], [DONNEES.admin.length, 'écrans d\'administration']]
+  .map(([v, t]) => `<div class="chiffre"><b>${v}</b><span>${t}</span></div>`).join('');
+
+// Traits
+const zone = document.getElementById('plan-zone');
+const g = document.getElementById('traits-g');
+let choisi = null;
+function point(el, cote) { const z = zone.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (cote === 'g' ? r.left : r.right) - z.left, y: r.top + r.height / 2 - z.top }; }
+function trait(a, b, couleur, fleche, pointille) {
+  const ea = document.getElementById('e-' + a), eb = document.getElementById('e-' + b);
+  if (!ea || !eb || ea.hidden || eb.hidden || ea.closest('[hidden]') || eb.closest('[hidden]')) return;
+  const ra = ea.getBoundingClientRect(), rb = eb.getBoundingClientRect();
+  let d;
+  if (Math.abs(ra.left - rb.left) < 4) {
+    const p = point(ea, 'd'), q = point(eb, 'd'), k = 24 + Math.min(60, Math.abs(q.y - p.y) / 6);
+    d = `M${p.x} ${p.y} C${p.x + k} ${p.y} ${q.x + k} ${q.y} ${q.x + 2} ${q.y}`;
+  } else {
+    const droite = rb.left > ra.left, p = point(ea, droite ? 'd' : 'g'), q = point(eb, droite ? 'g' : 'd'), m = (q.x - p.x) / 2;
+    d = `M${p.x} ${p.y} C${p.x + m} ${p.y} ${q.x - m} ${q.y} ${q.x} ${q.y}`;
+  }
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', d); path.setAttribute('fill', 'none'); path.setAttribute('stroke', couleur);
+  path.setAttribute('stroke-width', '2.5'); path.setAttribute('marker-end', `url(#${fleche})`);
+  if (pointille) path.setAttribute('stroke-dasharray', '6 4');
+  g.appendChild(path);
+}
+const nomDe = k => par[k] ? par[k].n : k;
+const genre = t => t === 'f' ? ' (fenêtre)' : t === 'e' ? ' (après un envoi)' : '';
+function dessiner() {
+  g.innerHTML = '';
+  document.querySelectorAll('.ecran').forEach(b => { b.classList.remove('sortant', 'entrant'); b.setAttribute('aria-pressed', 'false'); });
+  const det = document.getElementById('detail');
+  if (!choisi) {
+    zone.classList.remove('choix');
+    for (const p of PARCOURS) { const [a, b] = p.split('>'); const l = L.find(x => x.a === a && x.b === b); trait(a, b, 'var(--sort)', 'fl-v', l && l.t === 'e'); }
+    det.innerHTML = '<h4>Parcours principal</h4>Connexion, liste des offres, dictée, relecture, offre, aperçu, suivi, relance, appel ; puis facturer, facture, aperçu de la facture. Touche un écran pour voir tous ses liens.';
+    return;
+  }
+  zone.classList.add('choix');
+  const e = par[choisi];
+  document.getElementById('e-' + choisi).setAttribute('aria-pressed', 'true');
+  const sort = L.filter(l => l.a === choisi), ent = L.filter(l => l.b === choisi && l.a !== choisi);
+  for (const l of ent) { const el = document.getElementById('e-' + l.a); if (el) el.classList.add('entrant'); trait(l.a, l.b, 'var(--entre)', 'fl-r', l.t === 'e'); }
+  for (const l of sort) { const el = document.getElementById('e-' + l.b); if (el) el.classList.add('sortant'); trait(l.a, l.b, 'var(--sort)', 'fl-v', l.t === 'e'); }
+  const regles = e.detail.length ? '<br><b>Dernier contrôle :</b> ' + e.detail.map(r => `règle ${r.regle} ${echappe(r.verdict)} (${echappe(r.texte)})`).join(' ; ') : (e.etat === 'ok' ? '<br><b>Dernier contrôle :</b> conforme.' : '');
+  det.innerHTML = `<h4>${echappe(e.n)} <span class="muted" style="font-weight:400">${echappe(e.a)} · templates/${echappe(e.g)}.html.twig</span></h4>`
+    + `<span class="vers">Mène à :</span> ${sort.length ? sort.map(l => echappe(nomDe(l.b)) + genre(l.t)).join(', ') : 'rien d\'autre que le menu'}.<br>`
+    + `<span class="depuis">Vient de :</span> ${ent.length ? ent.map(l => echappe(nomDe(l.a)) + genre(l.t)).join(', ') : 'le menu, un lien reçu par courriel ou une adresse tapée'}.` + regles;
+}
+function choisir(k) { choisi = choisi === k ? null : k; dessiner(); }
+document.querySelectorAll('[data-filtre]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-filtre]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  const f = b.dataset.filtre;
+  document.querySelectorAll('.ecran').forEach(e => { e.hidden = f === 'tout' ? false : f === 'fenetre' ? !e.dataset.f : e.dataset.etat !== f; });
+  document.querySelectorAll('.groupe').forEach(gr => { gr.hidden = !gr.querySelector('.ecran:not([hidden])'); });
+  if (choisi && document.getElementById('e-' + choisi).hidden) choisi = null;
+  dessiner();
+}));
+window.addEventListener('resize', dessiner);
+window.addEventListener('load', dessiner);
+dessiner();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

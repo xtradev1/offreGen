@@ -1,0 +1,709 @@
+{
+ "date": "11.12.2026 23:14",
+ "resultats": {
+  "abonnement": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "abonnement_nouveau": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "accueil": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2, réserve de place (icône, barre du bas) : 40 px ×1, réserve de place (icône, barre du (390, 1024, 1440 px)"
+    }
+   ]
+  },
+  "bienvenue_catalogue": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "bienvenue_entreprise": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "bienvenue_joindre": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "bienvenue_logo": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "bienvenue_marque": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "catalogue": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2, réserve de place (icône, barre du bas) : 40 px ×1, réserve de place (icône, barre du (390, 1024, 1440 px)"
+    }
+   ]
+  },
+  "catalogue_5269": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "catalogue_5269_supprimer": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "catalogue_nouveau": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "chiffres": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "clients": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2, réserve de place (icône, barre du bas) : 40 px ×1, réserve de place (icône, barre du (390, 1024, 1440 px)"
+    }
+   ]
+  },
+  "clients_1337": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390, 1024, 1440 px)"
+    }
+   ]
+  },
+  "clients_nouveau": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "compte-gratuit": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "connexion": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "demander-un-appel": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "factures": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "factures_178_annuler": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "factures_178_apercu": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "formules": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "import-catalogue": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "mot-de-passe_oubli": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "offres_2793": {
+   "defauts": 0,
+   "aVoir": 2,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390, 1024, 1440 px)"
+    },
+    {
+     "regle": 10,
+     "verdict": "à voir",
+     "texte": "1 désignation(s) sur deux lignes (colonne de 262 px) (1024 px)"
+    }
+   ]
+  },
+  "offres_2793_facturer": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2793_verrou": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794": {
+   "defauts": 0,
+   "aVoir": 2,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390, 1024, 1440 px)"
+    },
+    {
+     "regle": 10,
+     "verdict": "à voir",
+     "texte": "1 désignation(s) sur deux lignes (colonne de 262 px) (1024 px)"
+    }
+   ]
+  },
+  "offres_2794_ajouter": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_apercu": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_appel": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_client": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_conditions": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_document": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_facturer_accepter": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_lignes_7437": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_lignes_7437_catalogue": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_lignes_7437_rattacher": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_modifier": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_rabais": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_refus": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_relancer": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_relire": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_representant": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_suivi": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "offres_2794_tva": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "page-inexistante": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "reglages": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "reglages_conditions": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "reglages_courriels": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "reglages_marque": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "reglages_modeles_sobre": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2, réserve de place (icône, barre du bas) : 44 px ×1 (390 px)"
+    }
+   ]
+  },
+  "reglages_mot-de-passe": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "reglages_phrases": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "reglages_tva": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "sur-mesure": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "vos-prix": {
+   "defauts": 0,
+   "aVoir": 1,
+   "regles": [
+    {
+     "regle": 1,
+     "verdict": "à voir",
+     "texte": "écarts en attente de Xavier : en-tête plein écran du téléphone : -16 px ×2 (390 px)"
+    }
+   ]
+  },
+  "f:abonnement-nouveau": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:ajouter": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:client-nouveau": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:client-offre": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:entete": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:facturer": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:ligne": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:ligne-catalogue": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:pas-acceptee": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:produit": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:produit-nouveau": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:rabais": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:refus": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:relancer": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:representant": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  },
+  "f:verrou": {
+   "defauts": 0,
+   "aVoir": 0,
+   "regles": []
+  }
+ }
+}

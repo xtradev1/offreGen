@@ -60,7 +60,7 @@
 
 /* Une facture à l'écran, avec sa section de paiement sous la feuille : la feuille s'arrête à son contenu, sans pied ni bande,
    comme la facture d'une page du PDF. Une feuille entière repoussait la section hors de l'aperçu réduit de « Facturer ». */
-.paper > [data-avec-section] { min-height: 0; padding-bottom: 28px; }
+.paper > [data-avec-section] { min-height: 0; padding-bottom: 24px; }
 .paper > [data-avec-section] .doc-pied, .paper > [data-avec-section] .doc-bas { display: none; }
 
 /* Le logo dans la feuille garde ses proportions : la règle « .modele img » de l'écran « Ma marque » (app.css) l'étirait
