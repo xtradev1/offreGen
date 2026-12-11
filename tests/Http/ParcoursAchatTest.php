@@ -332,12 +332,12 @@ final class ParcoursAchatTest extends TestCase
         $this->abonner(paye: true);
         $this->horloge->modify('2026-12-08 10:00:00');
         $depot = new DepotEnregistrements($this->jeu->base, new Portee($this->jeu->a));
-        for ($i = 0; $i < 20; $i++) {
+        for ($i = 0; $i < 25; $i++) {
             $depot->creer(Uuid::v4(), 'x.m4a', 'audio/mp4', 10, 'x.m4a', new \DateTimeImmutable('2026-12-07 09:00:00', new \DateTimeZone('UTC')));
         }
         $page = $this->page($this->connecte(), '/');
         self::assertStringContainsString('<button class="micro-central verrou" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer>', $page);
-        self::assertStringContainsString('data-epuise="Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le 6 janvier 2027."', $page);
+        self::assertStringContainsString('data-epuise="Vous avez dicté vos 25 offres de ce mois. Votre abonnement se termine le 6 janvier 2027."', $page);
         self::assertStringNotContainsString('class="bulle', $page, 'Abonné : rien à acheter, pas de bulle.');
         self::assertStringNotContainsString('ruban-gratuit', $page);
     }
@@ -359,7 +359,7 @@ final class ParcoursAchatTest extends TestCase
         $this->dicter(4);
         $n = $this->connecte();
         $page = $this->page($n, '/abonnement/nouveau');
-        self::assertStringContainsString('<p class="sous">20 offres par mois, 1 utilisateur.</p>', $page);
+        self::assertStringContainsString('<p class="sous">25 offres par mois, 1 utilisateur.</p>', $page);
         self::assertStringContainsString('<a class="choix-rythme" href="/abonnement/nouveau?rythme=mois" aria-current="true"><b>Au mois</b><span>CHF 39 par mois</span><small>Sans engagement</small></a>', $page);
         self::assertStringContainsString('<a class="choix-rythme" href="/abonnement/nouveau?rythme=an"><b>À l\'année</b><span>CHF 35 par mois</span><small>CHF 420 facturés annuellement</small></a>', $page);
         self::assertStringContainsString('<form id="abonnement" method="post" action="/abonnement" data-sortir>', $page);
@@ -450,7 +450,7 @@ final class ParcoursAchatTest extends TestCase
         $reglages = $this->page($n, '/reglages');
         self::assertStringContainsString('<b>Abonnement</b><small>Dicta Solo, au mois, jusqu\'au 6 janvier 2027</small>', $reglages);
         $page = $this->page($n, '/abonnement');
-        foreach (['Vous êtes abonné à Dicta Solo. 20 offres par mois.', 'Dicta Solo, au mois, jusqu\'au 6 janvier 2027', '2 offres dictées sur 20 jusqu\'au 6 janvier 2027',
+        foreach (['Vous êtes abonné à Dicta Solo. 25 offres par mois.', 'Dicta Solo, au mois, jusqu\'au 6 janvier 2027', '2 offres dictées sur 25 jusqu\'au 6 janvier 2027',
                      'Facture du 6 décembre : payée', 'Pour demander un remboursement, écrivez-moi : contact@exemple.ch.'] as $attendu) {
             self::assertStringContainsString($attendu, self::texte($page), $attendu);
         }
@@ -462,8 +462,8 @@ final class ParcoursAchatTest extends TestCase
         $this->abonner('an');
         $page = $this->page($this->connecte(), '/abonnement');
         $texte = self::texte($page);
-        foreach (['Votre abonnement est ouvert', 'Vous pouvez dicter dès maintenant : 20 offres par mois.', 'Dicta Solo, à l\'année, jusqu\'au 6 décembre 2027',
-                     '0 offre dictée sur 20 jusqu\'au 5 janvier 2027', 'Facture du 6 décembre : à payer d\'ici le 11 décembre', 'Votre QR-facture, à payer d\'ici le 11 décembre',
+        foreach (['Votre abonnement est ouvert', 'Vous pouvez dicter dès maintenant : 25 offres par mois.', 'Dicta Solo, à l\'année, jusqu\'au 6 décembre 2027',
+                     '0 offre dictée sur 25 jusqu\'au 5 janvier 2027', 'Facture du 6 décembre : à payer d\'ici le 11 décembre', 'Votre QR-facture, à payer d\'ici le 11 décembre',
                      'Télécharger la facture (PDF)', 'Annuler cet abonnement'] as $attendu) {
             self::assertStringContainsString($attendu, $texte, $attendu);
         }

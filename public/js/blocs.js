@@ -138,12 +138,12 @@
   // Simulateur : le verdict se calcule sur les réglages du moment.
   function verdict() {
     var v = function (c) { return +d.getElementById('c-' + c).dataset.v; };
-    var o = v('offres'), abo = o <= 20 ? 39 : 79, parOffre = v('minutes') / 60 * v('heure'), n = Math.ceil(abo / parOffre - 1e-9);
+    var o = v('offres'), abo = o <= 25 ? 39 : 79, parOffre = v('minutes') / 60 * v('heure'), n = Math.ceil(abo / parOffre - 1e-9);
     var mn = Math.round(o * v('minutes')), hh = Math.floor(mn / 60), rr = mn % 60;
     mettre('heures-c', hh ? hh + NB + 'h' + (rr ? NB + (rr < 10 ? '0' : '') + rr : '') : rr + NB + 'min');
     mettre('rentable', n > o ? 'Avec ces réglages, le temps gagné vaut moins que l' + AP + 'abonnement.'
       : 'Rentabilisé dès votre ' + (n === 1 ? 'première' : n + 'e') + NB + 'offre du mois.');
-    $$('[data-bl="equipe"]').forEach(function (e) { e.hidden = o <= 20; });
+    $$('[data-bl="equipe"]').forEach(function (e) { e.hidden = o <= 25; });
     // Aux bornes d'un réglage, le bouton s'éteint.
     $$('.pas-c', d.getElementById('calculette')).forEach(function (b) {
       var s = d.getElementById('c-' + b.dataset.c), val = +s.dataset.v;

@@ -507,7 +507,7 @@
   "id": "k.o1.r",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "CHF {solo} par mois pour 20 offres, ou CHF {solo_an} par mois à l'année. Ce sont les prix de lancement, réservés aux 50 premiers clients : vous les gardez tant que vous restez abonné."
+  "texte": "CHF {solo} par mois pour 25 offres, ou CHF {solo_an} par mois à l'année. Ce sont les prix de lancement, réservés aux 50 premiers clients : vous les gardez tant que vous restez abonné."
  },
  {
   "id": "k.o2.q",
@@ -771,7 +771,7 @@
   "id": "q.9.r",
   "ecran": "Commercial · vos questions",
   "lecteur": "commercial",
-  "texte": "CHF {solo} par mois pour 20 offres, CHF {equipe} pour 100. À l'année : CHF {solo_an} et CHF {equipe_an} par mois. Ce sont les prix de lancement, réservés aux 50 premiers clients."
+  "texte": "CHF {solo} par mois pour 25 offres, CHF {equipe} pour 100. À l'année : CHF {solo_an} et CHF {equipe_an} par mois. Ce sont les prix de lancement, réservés aux 50 premiers clients."
  },
  {
   "id": "c.g.titre",
@@ -909,7 +909,7 @@
   "id": "c.p1.x",
   "ecran": "Commercial · prix à annoncer",
   "lecteur": "commercial",
-  "texte": "par mois · 20 offres par mois"
+  "texte": "par mois · 25 offres par mois"
  },
  {
   "id": "c.p2.n",
@@ -1053,7 +1053,7 @@
   "id": "k.z2",
   "ecran": "Commercial · aide à la vente",
   "lecteur": "commercial",
-  "texte": "Annoncez le prix : CHF {solo} par mois pour 20 offres, ou CHF {solo_an} par mois à l'année."
+  "texte": "Annoncez le prix : CHF {solo} par mois pour 25 offres, ou CHF {solo_an} par mois à l'année."
  },
  {
   "id": "k.z3",
@@ -1449,7 +1449,7 @@
   "id": "cg.d.solo.offres",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",
-  "texte": "20 offres par mois"
+  "texte": "25 offres par mois"
  },
  {
   "id": "cg.d.solo.bouton",
@@ -1905,7 +1905,7 @@
   "id": "c.v4.solo.x",
   "ecran": "Commercial · prix à annoncer",
   "lecteur": "commercial",
-  "texte": "1 utilisateur · 20 offres / mois"
+  "texte": "1 utilisateur · 25 offres / mois"
  },
  {
   "id": "c.v4.equipe.x",
@@ -2211,13 +2211,13 @@
   "id": "ab.refus.quota.mois",
   "ecran": "Artisan · dictée refusée",
   "lecteur": "artisan",
-  "texte": "Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le {fin}."
+  "texte": "Vous avez dicté vos 25 offres de ce mois. Votre abonnement se termine le {fin}."
  },
  {
   "id": "ab.refus.quota.an",
   "ecran": "Artisan · dictée refusée",
   "lecteur": "artisan",
-  "texte": "Vous avez dicté vos 20 offres de ce mois. Le compteur repart le {date}."
+  "texte": "Vous avez dicté vos 25 offres de ce mois. Le compteur repart le {date}."
  },
  {
   "id": "ab.ruban.reste",

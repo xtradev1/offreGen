@@ -18,7 +18,7 @@ use Psr\Clock\ClockInterface;
  * Ce que consulte tout point d'entrée d'une dictée (docs/plans/2026-12-06_parcours-achat, SPEC A2 à A5) : le compte
  * peut-il dicter maintenant, et sinon, pourquoi.
  *
- * - Un compte gratuit abonné (abonnement actif : payé, ou en attente avant l'échéance) dicte 20 offres par mois
+ * - Un compte gratuit abonné (abonnement actif : payé, ou en attente avant l'échéance) dicte les offres de sa formule chaque mois (Solo : 25, registre D-0311)
  *   d'abonnement, comptées comme le plafond gratuit (DepotEnregistrements::recus), depuis le début de la fenêtre du mois
  *   et pas avant la demande.
  * - Sans abonnement actif, le plafond gratuit vaut : tant qu'il reste des offres gratuites, le compte dicte (une facture
