@@ -56,7 +56,7 @@ final class EssaiControleur
         $metier = $requete->request->getString('metier');
         try {
             $uuid = $this->c->essaisSite()->recevoir(EssaisSite::empreinte($temoin), $this->ip($requete), $fichier, $metier === '' ? null : $metier,
-                $duree, $requete->headers->get('User-Agent'));
+                $duree, $requete->headers->get('User-Agent'), $requete->request->getString('parcours') ?: null);
         } catch (LimiteEssai $e) {
             return self::json(['erreur' => $e->getMessage(), 'limite' => $e->genre], 429);
         } catch (AudioRefuse $e) {

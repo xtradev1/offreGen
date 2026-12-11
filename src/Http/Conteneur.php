@@ -11,6 +11,9 @@ use OffreGen\Adresse\Adresse;
 use OffreGen\Adresse\RegistreAdresses;
 use OffreGen\Adresse\RegistreFactice;
 use OffreGen\Adresse\RegistreSwisstopo;
+use OffreGen\Affiche\Affiches;
+use OffreGen\Affiche\Parcours;
+use OffreGen\Affiche\PdfAffiches;
 use OffreGen\Audio\DureeAudio;
 use OffreGen\Compte\Abonnement;
 use OffreGen\Compte\AvisPlafond;
@@ -48,6 +51,7 @@ use OffreGen\Donnees\DepotEssaisSite;
 use OffreGen\Compte\Demos;
 use OffreGen\Compte\MoisGratuit;
 use OffreGen\Compte\SuppressionDemos;
+use OffreGen\Donnees\DepotAffiches;
 use OffreGen\Donnees\DepotAppels;
 use OffreGen\Compte\LiensAcces;
 use OffreGen\Donnees\DepotLiensAcces;
@@ -60,6 +64,7 @@ use OffreGen\Donnees\DepotEnvois;
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\DepotSuiviOffres;
 use OffreGen\Donnees\DepotVersions;
+use OffreGen\Donnees\DepotParcours;
 use OffreGen\Donnees\DepotProduits;
 use OffreGen\Donnees\DepotReglages;
 use OffreGen\Donnees\FabriqueConnexion;
@@ -1110,6 +1115,7 @@ final class Conteneur
             $this->liensAcces(),
             $this->depotEquipe(),
             $this->horloge(),
+            $this->parcours(),
         ));
     }
 
@@ -1129,6 +1135,34 @@ final class Conteneur
             rtrim($this->parametre('APP_URL', 'http://localhost:8000'), '/'),
             $this->adresseDeContact(),
         ));
+    }
+
+    public function depotAffiches(): DepotAffiches
+    {
+        return $this->une(DepotAffiches::class, fn (): DepotAffiches => new DepotAffiches($this->base()));
+    }
+
+    public function depotParcours(): DepotParcours
+    {
+        return $this->une(DepotParcours::class, fn (): DepotParcours => new DepotParcours($this->base()));
+    }
+
+    /** Les parcours des visites venues d'une affiche (D-0259). */
+    public function parcours(): Parcours
+    {
+        return $this->une(Parcours::class, fn (): Parcours => new Parcours($this->depotParcours(), $this->depotAffiches(), $this->horloge()));
+    }
+
+    /** Le PDF d'un lot d'affiches : les fonds de l'affiche validée sont des gabarits, hors de la racine web. */
+    public function pdfAffiches(): PdfAffiches
+    {
+        return $this->une(PdfAffiches::class, fn (): PdfAffiches => new PdfAffiches($this->racine . '/templates/affiche'));
+    }
+
+    /** Le suivi des affiches (docs/plans/2026-12-11_affiches-qr) : lots de codes, remises. */
+    public function affiches(): Affiches
+    {
+        return $this->une(Affiches::class, fn (): Affiches => new Affiches($this->depotAffiches(), $this->horloge()));
     }
 
     public function depotAppels(): DepotAppels

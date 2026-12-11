@@ -1,0 +1,38 @@
+{% extends 'admin/base.html.twig' %}
+
+{# Les affiches, lieu par lieu (docs/plans/2026-12-11_affiches-qr ; variante A validée par Xavier, D-0262) : un tableau à
+   l'ordinateur, une carte par lieu au téléphone. « Pas encore remises » : les codes sans lieu, et les scans faits avant la
+   remise. #}
+{% block retour %}<a class="back" href="/admin/plus">Plus</a>{% endblock %}
+{% block tete %}<div class="admin-tete affiches-tete"><h1>{{ titre }}</h1><a class="btn pc-seul" href="/admin/affiches/lots">Préparer des affiches</a></div>{% endblock %}
+
+{% block contenu %}
+  {% if lieux is empty and total.scans == 0 %}
+    <p class="muted">Aucune affiche remise.</p>
+  {% else %}
+    <div class="dictees-defile pc-seul affiches-large">
+      <table class="table-admin">
+        <thead><tr><th>Lieu</th><th class="n">Affiches</th><th class="n">Scans</th><th class="n">Essais</th><th class="n">Courriels</th><th class="n">Comptes</th><th class="n">Abonnés</th></tr></thead>
+        <tbody>
+          {% for l in lieux %}
+            <tr><th><a href="/admin/affiches/lieux/{{ l.id }}">{{ l.nom }}</a><small class="sous-info">{{ l.localite }}</small></th>
+              <td class="n">{{ l.affiches }}</td><td class="n">{{ l.scans }}</td><td class="n">{{ l.essais }}</td><td class="n">{{ l.courriels }}</td><td class="n">{{ l.comptes }}</td><td class="n">{{ l.abonnes }}</td></tr>
+          {% endfor %}
+          <tr class="affiches-gris"><th>Pas encore remises</th><td class="n">{{ sans.affiches }}</td><td class="n">{{ sans.scans }}</td><td class="n">{{ sans.essais }}</td><td class="n">{{ sans.courriels }}</td><td class="n">{{ sans.comptes }}</td><td class="n">{{ sans.abonnes }}</td></tr>
+          <tr class="affiches-total"><th>Total</th><td class="n">{{ total.affiches }}</td><td class="n">{{ total.scans }}</td><td class="n">{{ total.essais }}</td><td class="n">{{ total.courriels }}</td><td class="n">{{ total.comptes }}</td><td class="n">{{ total.abonnes }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="affiches-cartes mobile-seul">
+      {% for l in lieux %}
+        <li><a class="affiches-carte" href="/admin/affiches/lieux/{{ l.id }}"><b>{{ l.nom }}</b><small>{{ l.localite }}, {{ l.affiches }} affiche{{ l.affiches > 1 ? 's' : '' }}</small>
+          <small>{{ l.scans }} scan{{ l.scans > 1 ? 's' : '' }}, {{ l.essais }} essai{{ l.essais > 1 ? 's' : '' }}, {{ l.courriels }} courriel{{ l.courriels > 1 ? 's' : '' }}, {{ l.comptes }} compte{{ l.comptes > 1 ? 's' : '' }}</small></a></li>
+      {% endfor %}
+      <li><span class="affiches-carte affiches-sans"><b>Pas encore remises</b><small>{{ sans.affiches }} affiche{{ sans.affiches > 1 ? 's' : '' }}, {{ sans.scans }} scan{{ sans.scans > 1 ? 's' : '' }}</small></span></li>
+    </ul>
+  {% endif %}
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar mobile-seul"><a class="btn primary" href="/admin/affiches/lots">Préparer des affiches</a></div>
+{% endblock %}

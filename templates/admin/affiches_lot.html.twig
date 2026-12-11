@@ -1,0 +1,17 @@
+{% extends 'admin/base.html.twig' %}
+
+{# Un lot prêt (docs/plans/2026-12-11_affiches-qr ; écran validé, D-0265) : l'aperçu de l'affiche validée (D-0258) et le
+   PDF, une page par code, à la taille exacte du format (impression X, D-0265). #}
+{% block retour %}<a class="back" href="/admin/affiches/lots">Préparer des affiches</a>{% endblock %}
+{% block sous %}<p>{{ lot.format }}, une page par affiche, un code chacune.</p>{% endblock %}
+
+{% block contenu %}
+  <div class="carte-admin">
+    <img class="affiches-apercu" src="{{ fichier('/img/affiche-apercu.jpg') }}" alt="L'affiche, avec un code par page" width="900" height="636">
+    <a class="btn primary pc-seul" href="/admin/affiches/lots/{{ lot.id }}/affiches.pdf">Télécharger le PDF</a>
+  </div>
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar mobile-seul"><a class="btn primary" href="/admin/affiches/lots/{{ lot.id }}/affiches.pdf">Télécharger le PDF</a></div>
+{% endblock %}

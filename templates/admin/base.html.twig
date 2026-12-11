@@ -32,6 +32,13 @@
     {% set msg = messages() %}
     {% for texte in msg.info ?? [] %}<div class="snack" role="status"><span>{{ texte }}</span></div>{% endfor %}
     {% for texte in msg.erreur ?? [] %}<div class="snack bad" role="alert"><span>{{ texte }}</span></div>{% endfor %}
+    {# « Annuler » (suivi des affiches : une remise faite d'un toucher), même balisage que dans l'application. #}
+    {% for a in msg.annuler ?? [] %}
+      <form class="snack" role="status" method="post" action="{{ a.action }}" data-disparait>
+        <input type="hidden" name="_csrf" value="{{ csrf() }}">
+        <span>{{ a.texte }}</span><button type="submit">{{ a.bouton ?? 'Annuler' }}</button>
+      </form>
+    {% endfor %}
     {% if prix_changes ?? null %}{% include 'admin/_prix_changes.html.twig' %}{% endif %}
     <div class="bas">
       {% block actions %}{% endblock %}
