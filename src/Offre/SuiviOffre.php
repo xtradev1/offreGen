@@ -29,7 +29,7 @@ final class SuiviOffre
      * Les motifs d'un refus, dans l'ordre proposé (refonte 2026-12, D-0137 : Prix, Délai, Autre artisan, Projet
      * abandonné) ; « reporte », proposé avant, reste lisible sur les offres refusées avec lui.
      */
-    public const MOTIFS = ['prix' => 'Prix', 'delai' => 'Délai', 'autre_artisan' => 'Autre artisan', 'abandonne' => 'Projet abandonné', 'reporte' => 'Projet reporté'];
+    public const MOTIFS = ['prix' => 'Trop cher', 'delai' => 'Délai trop long', 'autre_artisan' => 'Autre artisan', 'abandonne' => 'Projet abandonné', 'reporte' => 'Projet reporté'];
 
     /** Les motifs proposés à l'écran du refus. */
     public const MOTIFS_PROPOSES = ['prix', 'delai', 'autre_artisan', 'abandonne'];

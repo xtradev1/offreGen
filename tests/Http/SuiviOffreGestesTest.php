@@ -228,14 +228,14 @@ final class SuiviOffreGestesTest extends TestCase
     public function testRefuserAvecUnMotifPuisRemettreEnAttente(): void
     {
         $this->envoyer();
-        // D-0137 : Prix, Délai, Autre artisan, Projet abandonné, en un toucher, ou « Passer ».
+        // D-0137, libellés du 2026-12-11 : Trop cher, Délai trop long, Autre artisan, Projet abandonné, en un toucher, ou « Passer ».
         $refus = $this->page($this->offre . '/refus');
-        foreach (['Prix', 'Délai', 'Autre artisan', 'Projet abandonné', 'Passer'] as $choix) {
+        foreach (['Trop cher', 'Délai trop long', 'Autre artisan', 'Projet abandonné', 'Passer'] as $choix) {
             self::assertStringContainsString('>' . $choix . '</button>', $refus);
         }
         $this->geste('/reponse', ['reponse' => 'refusee', 'motif' => 'prix']);
         self::assertSame(['2026-11-07 10:00:00', 'prix'], [$this->enBase()['refusee_le'], $this->enBase()['refus_motif']]);
-        self::assertStringContainsString("Refusée le 07.11.2026\u{00A0}: prix.", $this->page($this->offre . '/suivi'));
+        self::assertStringContainsString("Refusée le 07.11.2026\u{00A0}: trop cher.", $this->page($this->offre . '/suivi'));
         $this->geste('/reponse', ['reponse' => 'attente']);
         self::assertNull($this->enBase()['refusee_le']);
         self::assertStringContainsString("Réponse annulée\u{00A0}: l'offre attend la réponse du client.", $this->page($this->offre . '/suivi'));
@@ -397,7 +397,7 @@ final class SuiviOffreGestesTest extends TestCase
         $this->geste('/reponse', ['reponse' => 'refusee', 'motif' => 'prix']);
         $panneau = $this->panneau();
         self::assertStringContainsString('<span class="status annulee">Refusée</span>', $panneau);
-        self::assertStringContainsString("<b>Refusée le 07.11.2026\u{00A0}: prix.</b>", $panneau);
+        self::assertStringContainsString("<b>Refusée le 07.11.2026\u{00A0}: trop cher.</b>", $panneau);
         self::assertSame(['Voir l\'offre', 'Renvoyer l\'offre', 'Annuler la réponse'], array_slice(self::gestes($panneau), 0, 3));
         self::assertStringNotContainsString('btn primary principal', $panneau);
     }

@@ -48,7 +48,7 @@
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Importer un fichier</a>
   {#- Refonte 2026-12 (D-0089) : l'aide et la sortie au bas du menu PC, toujours à un clic. -#}
   <div class="menu-bas pc-seul">
-    {% if not role_du_compte and (demo() or essai()) %}<a href="/demander-un-appel">Demander un appel</a>{% endif %}
+    {% if not role_du_compte and (demo() or essai()) %}<a href="/demander-un-appel"{% if actif == 'appel' %} aria-current="page"{% endif %}>Demander un appel</a>{% endif %}
     <form method="post" action="/deconnexion"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button type="submit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Se déconnecter</button></form>
   </div>
 </nav>

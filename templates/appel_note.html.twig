@@ -4,7 +4,8 @@
    texte validé disait « Elle vous appellera » : le genre du commercial n'est pas connu, la phrase ne le suppose pas. #}
 {% block titre %}C'est noté · {{ nom_application }}{% endblock %}
 {% block entete %}Demander un appel{% endblock %}
-{% block ecran_classe %} gris{% endblock %}
+{% set onglet = 'appel' %}
+{% block ecran_classe %} gris etroit{% endblock %}
 
 {% block contenu %}
   <div class="card" role="status">
