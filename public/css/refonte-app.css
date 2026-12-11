@@ -749,3 +749,9 @@ body.rf .interrupteur input:focus-visible + i, body.rf label.puce:has(input:focu
 }
 /* Mes chiffres : « Offres » reste allumé dans le menu du PC. */
 @media (min-width: 1024px) { .tabs a.courant-pc { background: rgb(255 255 255 / .1); color: #fff; } }
+
+/* ===== Lignes d'avis d'une offre (D-0282, D-0283) : le texte à gauche, un bouton léger à droite ===== */
+.avis-ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; margin: 0 0 16px; padding: 12px 12px 12px 16px; border-radius: 14px; background: var(--warn-soft); color: var(--ink); font-size: 15px; line-height: 1.4; }
+.avis-ligne.neutre { background: var(--accent-soft); }
+.avis-ligne > span { flex: 1 1 240px; min-width: 0; }
+.avis-ligne .btn { flex: none; min-height: 44px; background: var(--surface); }

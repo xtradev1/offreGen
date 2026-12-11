@@ -56,6 +56,11 @@ final class RangementControleur
         }
         // Campagne du 10.12 (D-0237) : sortie des archives, l'offre retrouve son état ; refusée ou sans réponse, elle n'est
         // pas dans la liste qu'on a sous les yeux. Le message dit où elle est, « Voir » y mène.
+        // D-0282 : restaurée depuis son propre écran, on y reste.
+        if ($requete->request->getString('depuis') === 'offre') {
+            Flash::dire($requete, 'info', 'Offre restaurée.');
+            return new RedirectResponse('/offres/' . $id, 303);
+        }
         $offre = $requete->request->getString('depuis') === 'archives' ? $offres->parId($id) : null;
         if ($offre !== null) {
             [, $aRelire] = AccueilControleur::totauxEtARelire($this->c, $portee, [$offre]);

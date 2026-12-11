@@ -59,13 +59,13 @@ final class MarqueTest extends TestCase
         self::assertSame('7,3', Marque::rapport(7.39));
     }
 
-    /** 2b : entre 4,5 et 7:1, « Visible » est la couleur tapée elle-même. */
-    public function testUneCouleurEntreLesDeuxSeuilsEstSaPropreVersionVisible(): void
+    /** D-0284 : entre 4,5 et 7 pour 1, la couleur se lit ; plus d'avis (il proposait la couleur tapée elle-même). */
+    public function testUneCouleurEntreLesDeuxSeuilsNEstPlusSignalee(): void
     {
-        $p = Marque::propositions('#0F7C8C');
-        self::assertNotNull($p);
-        self::assertSame('#0F7C8C', $p['visible']);
-        self::assertGreaterThanOrEqual(7.0, Marque::contraste($p['bien'], '#FFFFFF'));
+        self::assertGreaterThanOrEqual(4.5, Marque::contraste('#0F7C8C', '#FFFFFF'));
+        self::assertLessThan(7.0, Marque::contraste('#0F7C8C', '#FFFFFF'));
+        self::assertNull(Marque::propositions('#0F7C8C'));
+        self::assertNull(Marque::propositions('#1D5FA9'), 'la couleur par défaut');
     }
 
     public function testTeinteEtDefauts(): void
