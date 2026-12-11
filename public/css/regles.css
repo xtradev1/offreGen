@@ -1,0 +1,147 @@
+/* Règles de dessin de Dicta (skill design-dicta ; D-0310, D-0312, D-0316 à D-0327). Chargée après refonte-app.css, sur
+   les écrans refaits (body.rf). Elle porte les corrections validées sur maquette (docs/plans/2026-12-08_refonte-pc,
+   MAQUETTE-regles-design.html et MAQUETTE-lignes-offre-1 à 6). Échelle d'espacement : 4, 8, 12, 16, 24, 32 px. */
+
+body.rf { --survol: #FAF8F3; }
+@media (prefers-color-scheme: dark) { body.rf { --survol: #202328; } }
+
+/* ===== Règle 1 : le rythme d'une page. 24 px sous l'en-tête, 16 px entre deux blocs, 32 px de marge de page ===== */
+@media (min-width: 1024px) { body.rf .page { padding: 24px 32px 32px; } }
+body.rf .page > .page-head { margin-bottom: 24px; }
+body.rf .page > nav.rangees { margin-bottom: 16px; }
+body.rf .page > .avis.valeur { margin: 0 0 16px; }
+@media (max-width: 1023px) {
+  body.rf .page > .page-head { margin-bottom: 16px; }
+  body.rf .page > nav.kpis { margin-bottom: 16px; }
+}
+
+/* Retrait intérieur : 16 px dans une carte, 12 px dans une tuile au téléphone (D-0316, exemple 2). */
+body.rf .kpi { padding: 16px; }
+body.rf .avis { padding: 12px 16px; gap: 16px; }
+body.rf .carte.afaire { padding: 16px; }
+body.rf details.archives.carte > summary { padding-left: 0; padding-right: 0; }
+@media (max-width: 1023px) {
+  body.rf .kpi { padding: 12px; }
+  body.rf .avis { padding: 12px; gap: 12px; }
+}
+
+/* ===== Règle 2 : le ruban de l'essai prend la ligne de gauche et la ligne de droite de la page ===== */
+@media (min-width: 1024px) { body.rf .ruban-demo { padding: 8px 32px; gap: 12px; } }
+@media (max-width: 1023px) { body.rf .ruban-demo { padding: 8px 16px; gap: 12px; } }
+
+/* ===== Règles 3 et 9 : un bouton de bandeau fait 44 px, sur l'axe de sa rangée ===== */
+body.rf .ruban-demo .btn { min-height: 44px; }
+body.rf .avis .btn { min-height: 44px; margin: 0; align-self: center; }
+
+/* Règle 3 : une action, une fois par écran. Sur PC, « Importer un fichier » est dans le menu de gauche (D-0316). */
+@media (min-width: 1024px) { body.rf .page-head .actions > a[data-importer] { display: none; } }
+
+/* Règle 2 : un bouton qui se lit comme un lien (« Supprimer ce client ») part de la ligne de gauche de sa carte. */
+body.rf .supprimer-fiche .btn { padding-left: 0; padding-right: 0; }
+
+/* ===== Règle 8 : l'offre et son PDF commencent sur la même ligne ; la légende passe au-dessus ===== */
+@media (min-width: 1280px) {
+  body.rf .edition { grid-template-columns: minmax(0, 1fr) clamp(362px, 30%, 560px); gap: 16px; }
+  body.rf .edition > .col-d { gap: 0; }
+  body.rf .edition > .col-d > .doc-outils { position: absolute; bottom: 100%; left: 0; right: 0; padding-bottom: 4px; }
+}
+
+/* ===== Règle 12 : sous 1280 px, l'aperçu se replie derrière un bouton (D-0322) ===== */
+body.rf .apercu-etroit { display: none; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  body.rf .edition { grid-template-columns: minmax(0, 1fr); }
+  body.rf .edition > .col-d { display: none; }
+  body.rf .apercu-etroit { display: inline-flex; }
+}
+/* « Agrandir » au survol de l'aperçu ; un clic sur la feuille l'ouvre aussi (D-0319). */
+body.rf .col-d .doc-cadre { cursor: zoom-in; }
+body.rf .col-d > .agrandir { position: absolute; top: 16px; right: 16px; z-index: 2; opacity: 0; box-shadow: 0 4px 12px rgb(0 0 0 / .12); }
+body.rf .col-d:hover > .agrandir, body.rf .col-d > .agrandir:focus-visible { opacity: 1; }
+@media (max-width: 1023px) { body.rf .col-d > .agrandir { display: none; } }
+/* La vue en grand reprend .agrandi (app.css) ; la feuille prend la hauteur de l'écran. */
+.agrandi.pdf-grand .agrandi-image { align-items: flex-start; padding: 0 16px 16px; }
+.agrandi.pdf-grand .agrandi-image > .paper { max-width: none; padding: 0; margin: 0 auto; }
+.agrandi.pdf-grand .agrandi-image > p { margin: 32px auto; color: #fff; }
+
+/* ===== Règle 11 : le tableau calme (D-0317, D-0319, D-0320, D-0322, D-0324, D-0326) ===== */
+/* Commun : un filet clair entre les lignes, les titres de pièce sur l'échelle, la corbeille atténuée. */
+body.rf :is(#lignes, #options) .lg.row { border-top: 1px solid var(--line); }
+body.rf #lignes .piece:not(:has(h3:empty)) + .lg.row, body.rf #lignes > .lg.row:first-child { border-top: 0; }
+body.rf #lignes .piece { margin-top: 16px; padding: 16px 16px 4px; column-gap: 12px; }
+body.rf #lignes .piece:first-child { margin-top: 0; }
+body.rf #lignes .piece:has(h3:empty) { padding: 0; margin-top: 0; min-height: 0; }
+body.rf :is(#lignes, #options) .suppr-ligne .del { opacity: .55; }
+body.rf :is(#lignes, #options) .lg.row:hover .del, body.rf :is(#lignes, #options) .del:focus-visible { opacity: 1; }
+body.rf :is(#lignes, #options) .manque-tx { margin-top: 4px; }
+/* Au repos, les champs n'ont ni cadre ni fond ; seule l'erreur (prix manquant) reste encadrée. */
+body.rf :is(#lignes, #options) .champ-u:not(.manque) { border-color: transparent; background: transparent; box-shadow: none; }
+body.rf :is(#lignes, #options) .champ-u.qte select { border: 0; background: transparent; appearance: none; -webkit-appearance: none; color: var(--muted); cursor: pointer; }
+/* Une offre acceptée : le chiffre et son unité, même taille, même ligne de base. */
+body.rf :is(#lignes, #options) .champ-u.fige { align-items: center; gap: 8px; justify-content: flex-end; }
+body.rf :is(#lignes, #options) .champ-u.fige .fige-v { flex: none; padding: 0; }
+body.rf :is(#lignes, #options) .champ-u.fige .unite-fige { color: var(--muted); }
+
+/* PC : une rangée par ligne ; la ligne survolée encadre ses champs et prend un fond très clair. */
+@media (min-width: 1024px) {
+  body.rf .carte.lignes .lg.tete, body.rf :is(#lignes, #options) .lg.row, body.rf #lignes .piece { grid-template-columns: minmax(0, 1fr) 132px 104px 88px 40px; column-gap: 12px; }
+  body.rf .carte.lignes .lg.tete { padding: 0 16px; }
+  body.rf :is(#lignes, #options) .lg.row { padding: 4px 16px; min-height: 56px; }
+  body.rf #lignes .piece h3 { grid-column: 1 / 4; }
+  body.rf #lignes .piece span { grid-column: 4; }
+  body.rf #lignes .piece i { display: block; grid-column: 5; }
+  body.rf :is(#lignes, #options) .des-ta { margin-left: -8px; padding: 8px; }
+  body.rf :is(#lignes, #options) .champ-u.qte { gap: 4px; }
+  body.rf :is(#lignes, #options) .champ-u :is(input, select), body.rf :is(#lignes, #options) .lg.row > .tot,
+  body.rf :is(#lignes, #options) .champ-u.fige :is(.fige-v, .unite-fige) { font-size: 14px; }
+  body.rf :is(#lignes, #options) .lg.row:hover { background: var(--survol); }
+  body.rf :is(#lignes, #options) .lg.row:hover .champ-u:not(.manque):not(.fige), body.rf :is(#lignes, #options) .champ-u:not(.fige):focus-within { border-color: var(--bord); background: var(--surface); }
+  body.rf :is(#lignes, #options) .lg.row:hover .champ-u.qte select, body.rf :is(#lignes, #options) .champ-u.qte:focus-within select { appearance: auto; -webkit-appearance: auto; color: var(--ink); }
+}
+
+/* Téléphone : la désignation sur toute la largeur jusqu'à la corbeille, puis trois colonnes fixes (quantité 116 px,
+   prix, montant 84 px). Chaque valeur porte un contour clair, sans fond ; tout le champ se touche (règle 13). */
+@media (max-width: 1023px) {
+  body.rf :is(#lignes, #options) .lg.row { grid-template-columns: 116px minmax(0, 1fr) 84px; column-gap: 8px; row-gap: 4px; padding: 12px 16px; }
+  body.rf :is(#lignes, #options) .lg.row > .des { grid-column: 1 / -1; grid-row: 1; margin-right: 48px; }
+  body.rf :is(#lignes, #options) .lg.row > .des .des-ta { display: block; min-height: 44px; margin-left: 0; padding: 8px 0; align-content: center; }
+  body.rf :is(#lignes, #options) .lg.row > .qte { grid-column: 1; grid-row: 2; justify-self: stretch; width: auto; }
+  body.rf :is(#lignes, #options) .lg.row > .p { grid-column: 2; grid-row: 2; }
+  body.rf :is(#lignes, #options) .lg.row > .tot { grid-column: 3; grid-row: 2; align-self: center; text-align: right; font-size: 16px; }
+  body.rf :is(#lignes, #options) .lg.row > form.suppr-ligne { grid-column: 3; grid-row: 1; justify-self: end; align-self: start; }
+  body.rf :is(#lignes, #options) .suppr-ligne .suppr-vu { width: 44px; height: 44px; }
+  body.rf :is(#lignes, #options) .champ-u:not(.manque):not(.fige) { border-color: var(--line); }
+  body.rf :is(#lignes, #options) .champ-u:not(.fige) { height: 48px; padding: 0; gap: 0; border-radius: 10px; }
+  body.rf :is(#lignes, #options) .champ-u :is(input, select), body.rf :is(#lignes, #options) .champ-u.fige :is(.fige-v, .unite-fige) { font-size: 16px; }
+  /* La quantité calée à droite dans une zone de trois chiffres : les unités tombent en colonne (D-0326, version B). */
+  body.rf :is(#lignes, #options) .champ-u.qte input.saisie { flex: 0 0 auto; width: calc(3ch + 20px) !important; height: 100%; padding: 0 8px 0 12px; text-align: right; }
+  body.rf :is(#lignes, #options) .champ-u.qte select { flex: 1 1 0; width: auto; min-width: 0; height: 100%; margin: 0; padding: 0 12px 0 0; text-overflow: ellipsis; }
+  body.rf :is(#lignes, #options) .champ-u.p input.saisie { flex: 1 1 0; height: 100%; padding: 0 12px; text-align: right; }
+  /* Un montant de 100'000 francs et plus passe sous les champs, calé à droite (D-0324). */
+  body.rf :is(#lignes, #options) .lg.row.long { grid-template-columns: 116px max-content minmax(0, 1fr); }
+  body.rf :is(#lignes, #options) .lg.row.long > .tot { grid-column: 1 / -1; grid-row: 3; justify-self: end; margin-top: 8px; }
+}
+
+/* La marge par défaut d'un paragraphe (1 em : 14 px sur un texte atténué) passe à 16 px ; sans poids, elle cède à toute
+   règle écrite. */
+:where(body.rf p.muted) { margin-block: 16px; }
+
+/* ===== Règle 13 : un texte posé dans un champ ne bloque pas le clic ===== */
+body.rf .champ-u > span, .ligne-f .champ-u > span { pointer-events: none; }
+
+/* ===== Formulaires à deux colonnes (Mon entreprise) : un seul cadre, 8 px libellé-champ, 16 px entre champs ===== */
+body.rf .form-cote { gap: 16px; }
+body.rf .form-cote form > .card { border: 0; padding: 0; margin: 0 0 24px; background: none; box-shadow: none; border-radius: 0; }
+body.rf .form-cote form > .card + .card { border-top: 1px solid var(--line); padding-top: 24px; }
+body.rf .form-cote .champ { gap: 8px; margin-bottom: 16px; }
+body.rf .form-cote fieldset > legend { margin-bottom: 8px; }
+body.rf .form-cote :is(.rue-numero, .npa-localite) { gap: 12px; }
+body.rf .form-cote .duo { column-gap: 12px; }
+body.rf .form-cote .form-pied:empty { display: none; }
+/* Un bouton garde sa largeur, calé à gauche (règle 2). */
+body.rf .form-cote .achat .btn.large { width: auto; min-width: 200px; margin: 0; }
+
+/* ===== Formules : 16 px entre les blocs, calées à gauche (D-0316, exemple 10 ; règle 2) ===== */
+body.rf .formules-page { display: flex; flex-direction: column; gap: 16px; margin: 0; }
+body.rf .formules-page > * { margin-top: 0; margin-bottom: 0; }
+body.rf .formules-page :is(.formules-tete, .formules-pastille) { text-align: left; }
+body.rf .formules-page .card.plus { padding: 16px; }

@@ -33,12 +33,15 @@ final class CourrielTest extends TestCase
         );
     }
 
-    public function testLeBandeauTientSansImageEtLeTexteEstEchappe(): void
+    public function testLaLettreTientSansImageEtLeTexteEstEchappe(): void
     {
         $html = $this->courriel()->enHtml('Dicta', 'https://exemple.test/');
-        // Le bandeau est un fond de cellule, le nom du produit du texte : sans image, les deux restent.
+        // Version A (D-0316) : une lettre sur fond blanc, sans bandeau. Le nom du produit est du texte et le bouton un fond
+        // de cellule : sans image, les deux restent.
+        self::assertStringContainsString('background:#FFFFFF', $html);
+        self::assertStringNotContainsString('border-bottom:4px', $html);
+        self::assertMatchesRegularExpression('#<span[^>]*color:\#23272D[^>]*>Dicta</span>#', $html);
         self::assertStringContainsString('bgcolor="#23272D"', $html);
-        self::assertMatchesRegularExpression('#<span[^>]*color:\#FFFFFF[^>]*>Dicta</span>#', $html);
         self::assertStringContainsString('src="https://exemple.test/img/dicta-icone-180.png"', $html);
         self::assertStringContainsString('alt=""', $html);
         // Ce que tape un artisan n'écrit jamais de balise.

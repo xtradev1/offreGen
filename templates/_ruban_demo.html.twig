@@ -54,7 +54,8 @@
       <a class="btn" href="/abonnement/nouveau" data-en-feuille>{{ texte('ab.ruban.termine.bouton') }}</a>
     {% else %}
       <span>{% if gratuit_compte.epuise %}{{ gratuit_compte.offres == 1 ? texte('ab.ruban.faites.un') : texte('ab.ruban.faites', {offres: gratuit_compte.offres}) }}{% else %}{{ gratuit_compte.restantes == 1 ? texte('ab.ruban.derniere') : texte('ab.ruban.reste', {n: gratuit_compte.restantes}) }}<span class="jauge-offres" aria-hidden="true">{% for i in 1..gratuit_compte.offres %}<i{% if i <= gratuit_compte.restantes %} class="on"{% endif %}></i>{% endfor %}</span>{% endif %}</span>
-      <a class="btn{% if not alerte_ruban %} primary{% endif %}" href="/abonnement/nouveau" data-en-feuille>{{ texte('ab.ruban.abonner') }}</a>
+      {# D-0316 : un seul bouton principal par écran ; celui du ruban est un bouton simple. #}
+      <a class="btn" href="/abonnement/nouveau" data-en-feuille>{{ texte('ab.ruban.abonner') }}</a>
     {% endif %}
   </div>
 {% endif %}

@@ -111,7 +111,8 @@ final class ParcoursAchatTest extends TestCase
             $page = $this->page($n, $ecran);
             self::assertStringContainsString('<div class="ruban-demo ruban-gratuit" role="note">', $page, $ecran);
             self::assertStringContainsString('<b>Plus que 4 offres gratuites</b>', $page, $ecran);
-            self::assertStringContainsString('<a class="btn primary" href="/abonnement/nouveau" data-en-feuille>S\'abonner</a>', $page, $ecran);
+            // D-0316 : un seul bouton principal par écran ; celui du ruban est un bouton simple.
+            self::assertStringContainsString('<a class="btn" href="/abonnement/nouveau" data-en-feuille>S\'abonner</a>', $page, $ecran);
             // Une fenêtre du bas sur chaque écran, une seule : le bouton s'y ouvre.
             self::assertSame(1, substr_count($page, 'data-feuille-page'), $ecran);
         }
@@ -208,7 +209,7 @@ final class ParcoursAchatTest extends TestCase
         self::assertStringContainsString('<div class="avis valeur">', $page);
         self::assertStringContainsString('<b>CHF 231 chiffrés en 1 offre</b>', $page);
         self::assertStringNotContainsString('de dictée.', $page);
-        self::assertStringContainsString('<a class="btn petit primary" href="/abonnement/nouveau" data-en-feuille>Continuer avec Solo · dès CHF 35 par mois</a>', $page);
+        self::assertStringContainsString('<a class="btn primary" href="/abonnement/nouveau" data-en-feuille>Continuer avec Solo · dès CHF 35 par mois</a>', $page);
         $this->dictee(150_000, 407_875);
         $this->dictee(170_000, 100_000);
         $page = $this->page($n, '/');

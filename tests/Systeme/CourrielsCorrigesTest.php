@@ -50,7 +50,7 @@ final class CourrielsCorrigesTest extends TestCase
     {
         $this->c->liensAcces()->demanderOubli('a@exemple.ch');
         $c = $this->seulCourriel();
-        self::assertStringContainsString('<p style="margin:0 0 14px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#1F2328">Le lien sert une seule fois et est valable une heure.</p>', $c['html']);
+        self::assertStringContainsString('<p style="margin:0 0 16px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#1F2328">Le lien sert une seule fois et est valable une heure.</p>', $c['html']);
         self::assertStringNotContainsString("ouvrez ce lien dans l'heure", $c['html']);
         self::assertDoesNotMatchRegularExpression('#<p [^>]*></p>#', $c['html'], 'Le texte vidé ne laisse pas de paragraphe vide.');
         self::assertMatchesRegularExpression('#/mot-de-passe/[A-Za-z0-9_-]{20,}#', $c['texte'], 'La version texte garde le lien du bouton.');
@@ -82,7 +82,7 @@ final class CourrielsCorrigesTest extends TestCase
         $lien = 'https://exemple.test/enregistrements/u1';
         $courriel = Courriel::dicteeEchouee(new \DateTimeImmutable('2026-11-24 13:35:00', new \DateTimeZone('UTC')), $lien);
         $html = html_entity_decode($courriel->enHtml('Dicta', 'https://exemple.test'), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $p = '<p style="margin:0 0 14px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#1F2328">';
+        $p = '<p style="margin:0 0 16px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#1F2328">';
         self::assertStringContainsString('>Votre offre reste à générer</h1>', $html);
         self::assertStringContainsString($p . 'Un incident technique a interrompu le traitement de votre dictée du mardi 24 novembre à 14' . self::NB . 'h' . self::NB . '35.<br>Votre crédit est conservé.</p>' . $p . 'Vous pouvez relancer la création de votre offre en un clic.</p>', $html);
         self::assertStringContainsString('<a href="' . $lien . '"', $html);

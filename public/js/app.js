@@ -3237,7 +3237,71 @@ function documentDansLaColonne() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) siVide(); });
   charger();
   document.addEventListener('offre-modifiee', () => charger());
+  apercuEnGrand(cadre);
 }
+
+// D-0319 et D-0322 : le PDF s'ouvre en grand dans la page, par « Agrandir » (au survol de l'aperçu), par un clic sur la
+// feuille, ou par « Voir le PDF » de 1024 à 1279 px, où l'aperçu n'a pas de colonne. La vue reprend .agrandi (app.css) ;
+// la feuille prend la hauteur de l'écran. Un clic à côté, la croix ou Échap la ferment.
+function apercuEnGrand(cadre) {
+  const vue = document.createElement('div');
+  vue.className = 'agrandi pdf-grand';
+  vue.hidden = true;
+  vue.setAttribute('role', 'dialog');
+  vue.setAttribute('aria-modal', 'true');
+  vue.setAttribute('aria-label', 'Le PDF de l’offre');
+  vue.innerHTML = '<div class="agrandi-haut"><b>Le PDF, tel que le client le recevra</b><button type="button" class="agrandi-x" data-fermer aria-label="Fermer">×</button></div>'
+    + '<div class="agrandi-image" data-fond></div>';
+  document.body.appendChild(vue);
+  const fond = vue.querySelector('[data-fond]');
+  let origine = null;
+  const calque = {
+    montrer() { vue.hidden = false; document.body.classList.add('agrandi-ouvert'); vue.querySelector('[data-fermer]').focus(); },
+    cacher() { vue.hidden = true; document.body.classList.remove('agrandi-ouvert'); fond.replaceChildren(); if (origine && origine.isConnected) rendreFocus(origine); },
+  };
+  const fermer = () => calques.fermer(calque);
+  const poser = (papier) => {
+    fond.replaceChildren(papier);
+    // La feuille A4 (794 × 1123) tient dans la hauteur libre ; papiers() en règle l'échelle sur sa largeur.
+    const largeur = Math.min(fond.clientWidth - 32, (fond.clientHeight - 16) * 794 / 1123);
+    papier.style.width = Math.max(320, Math.floor(largeur)) + 'px';
+  };
+  const ouvrir = (depuis) => {
+    origine = depuis;
+    if (calques.ouvert() !== calque) calques.ouvrir(calque);
+    const present = cadre.querySelector('article.paper');
+    if (present) { poser(present.cloneNode(true)); return; }
+    const attente = document.createElement('p');
+    attente.textContent = 'Le PDF se prépare…';
+    fond.replaceChildren(attente);
+    fetch(cadre.dataset.docRf, { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+      .then((html) => {
+        const page = new DOMParser().parseFromString(html, 'text/html');
+        importerStyles(page);
+        const papier = page.querySelector('article.paper');
+        if (!vue.hidden && papier) poser(document.importNode(papier, true));
+      })
+      .catch(() => { attente.textContent = 'Le PDF ne s’affiche pas : rechargez la page.'; });
+  };
+  // Délégué : « Voir le PDF » est dans l'en-tête, que les gestes sans rechargement remplacent.
+  document.addEventListener('click', (e) => {
+    const bouton = e.target instanceof Element ? e.target.closest('[data-apercu-grand]') : null;
+    if (bouton) { e.preventDefault(); ouvrir(bouton); return; }
+    if (e.target instanceof Element && e.target.closest('.col-d .doc-cadre') && !e.target.closest('a, button')) ouvrir(e.target.closest('.col-d').querySelector('[data-apercu-grand]'));
+  });
+  vue.addEventListener('click', (e) => { if (e.target.closest('[data-fermer]') || e.target === fond) fermer(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && calques.ouvert() === calque) fermer(); });
+}
+
+// Règle 13 (D-0325) : un champ encadré se touche partout ; un toucher sur son blanc ou sur un texte posé dedans (une
+// unité fixe) met le curseur dans sa saisie.
+document.addEventListener('click', (e) => {
+  const champ = e.target instanceof Element ? e.target.closest('.champ-u') : null;
+  if (!champ || e.target.closest('input, select, textarea, button, a, label')) return;
+  const saisie = champ.querySelector('input:not([type="hidden"]), textarea');
+  if (saisie && !saisie.disabled) saisie.focus();
+});
 
 // Refonte 2026-12 : une rangée du tableau des offres s'ouvre où qu'on la touche (prototype), sauf ses boutons et menus.
 function rangeesQuiOuvrent() {

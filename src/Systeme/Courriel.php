@@ -333,11 +333,14 @@ final readonly class Courriel
     public function enHtml(string $nomApplication, string $adresseApplication): string
     {
         $e = static fn (string $t): string => htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        // Version A validée le 2026-12-11 (D-0314, D-0316 ; skill design-dicta, « Les courriels ») : une lettre sur fond
+        // blanc, sans bandeau ni cadre ; l'icône et le nom en tête, le titre, le texte, un bouton à la largeur de son texte,
+        // calé à gauche ; le pied sous un filet. Espacements 8, 16, 24, 32 px.
         $police = 'Arial,Helvetica,sans-serif';
-        $p = "margin:0 0 14px;font:16px/1.5 $police;color:#1F2328";
-        $petit = "margin:0 0 14px;font:13px/1.5 $police;color:#4B5058";
+        $p = "margin:0 0 16px;font:16px/1.5 $police;color:#1F2328";
+        $petit = "margin:0;font:13px/1.5 $police;color:#4B5058";
         $apres = implode('', array_map(static fn (string $t): string => "<p style=\"$p\">{$e($t)}</p>", $this->apres));
-        $pied = $this->pied === null ? '' : "<p style=\"$petit;padding-top:14px;border-top:1px solid #E3E0D8\">{$e($this->pied)}</p>";
+        $pied = $this->pied === null ? '' : "<p style=\"$petit;margin-bottom:16px\">{$e($this->pied)}</p>";
         $signature = ($this->signataire === null ? '' : "<b style=\"color:#1F2328\">{$e($this->signataire)}</b><br>") . $e($nomApplication);
         $symbole = $e(rtrim($adresseApplication, '/') . '/img/dicta-icone-180.png');
         // Dans le texte, une ligne vide sépare deux paragraphes, un saut de ligne seul passe à la ligne.
@@ -346,31 +349,28 @@ final readonly class Courriel
             explode("\n\n", $this->texte),
         ));
         $bouton = $this->bouton === '' ? '' : <<<HTML
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#23272D" align="center" style="background:#23272D;border-radius:12px">
-            <a href="{$e($this->lien)}" style="display:block;padding:15px 14px;font:700 16px $police;color:#FFFFFF;text-decoration:none">{$e($this->bouton)}</a>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px"><tr><td bgcolor="#23272D" style="background:#23272D;border-radius:8px">
+            <a href="{$e($this->lien)}" style="display:inline-block;padding:12px 24px;font:700 16px $police;color:#FFFFFF;text-decoration:none">{$e($this->bouton)}</a>
             </td></tr></table>
-            <div style="height:16px;line-height:16px;font-size:16px">&nbsp;</div>
             HTML;
         return <<<HTML
             <!doctype html>
             <html lang="fr">
             <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{$e($this->sujet)}</title></head>
-            <body style="margin:0;padding:0;background:#F3EFE6">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F3EFE6"><tr><td align="center" style="padding:16px 10px">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#FFFFFF;border-radius:12px;overflow:hidden">
-            <tr><td bgcolor="#23272D" style="background:#23272D;padding:14px 20px;border-bottom:4px solid #C4552D">
-            <img src="$symbole" width="28" height="28" alt="" style="vertical-align:middle;border:0;border-radius:6px">
-            <span style="font:700 20px $police;color:#FFFFFF;vertical-align:middle;padding-left:6px">{$e($nomApplication)}</span>
-            </td></tr>
-            <tr><td style="padding:22px 20px 8px">
-            <h1 style="margin:0 0 12px;font:700 20px/1.25 $police;color:#23272D">{$e($this->titre)}</h1>
+            <body style="margin:0;padding:0;background:#FFFFFF">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#FFFFFF"><tr><td align="left" style="padding:0">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px"><tr><td style="padding:32px 24px">
+            <div style="margin:0 0 32px"><img src="$symbole" width="24" height="24" alt="" style="vertical-align:middle;border:0;border-radius:6px">
+            <span style="font:700 16px $police;color:#23272D;vertical-align:middle;padding-left:8px">{$e($nomApplication)}</span></div>
+            <h1 style="margin:0 0 16px;font:700 22px/1.3 $police;color:#23272D">{$e($this->titre)}</h1>
             $texte
             $bouton
             $apres
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px"><tr><td style="border-top:1px solid #E3E0D8;padding-top:16px">
             $pied
             <p style="$petit">$signature</p>
-            </td></tr>
-            </table>
+            </td></tr></table>
+            </td></tr></table>
             </td></tr></table>
             </body>
             </html>

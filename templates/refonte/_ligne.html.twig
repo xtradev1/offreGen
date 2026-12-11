@@ -7,7 +7,7 @@
 {% set offerte = l.offerte ?? false %}
 {% set manque = l.prix_centimes == 0 and not offerte %}
 {% set choix = sorte == 'variante' or sorte == 'option' %}
-<div class="lg row{% if manque %} miss{% elseif l.a_verifier %} flag{% endif %}{% if sorte == 'variante' %} var{% elseif sorte == 'remplacee' %} remplacee{% elseif sorte == 'option' %} opt{% endif %}" id="l{{ l.id }}">
+<div class="lg row{% if manque %} miss{% elseif l.a_verifier %} flag{% endif %}{% if sorte == 'variante' %} var{% elseif sorte == 'remplacee' %} remplacee{% elseif sorte == 'option' %} opt{% endif %}{# D-0324 : dès 100'000 francs, le montant passe sous les champs au téléphone. #}{% if not offerte and r.total >= 10000000 %} long{% endif %}" id="l{{ l.id }}">
   <div class="des">
     {% if modifiable %}<a class="des-ta nm" href="{{ lien }}" data-en-feuille>{{ l.designation }}</a>{% else %}<span class="des-ta nm">{{ l.designation }}</span>{% endif %}
     {# L'indication de prix, en texte sous le nom (D-0121) : jamais de bouton plein. #}
@@ -28,11 +28,11 @@
     </form>
     <form class="champ-u p{% if manque %} manque{% endif %}" method="post" action="{{ lien }}">
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
-      <input class="saisie{% if offerte and l.prix_centimes > 0 %} barre{% endif %}" name="prix" value="{{ l|saisie_prix_ligne }}" inputmode="decimal" autocomplete="off" placeholder="Prix" aria-label="Prix unitaire en francs, {{ l.designation }}" data-envoi-change><span>CHF</span>
+      <input class="saisie{% if offerte and l.prix_centimes > 0 %} barre{% endif %}" name="prix" value="{{ l|saisie_prix_ligne }}" inputmode="decimal" autocomplete="off" placeholder="Prix" aria-label="Prix unitaire en francs, {{ l.designation }}" data-envoi-change>{# D-0324 : pas de « CHF » dans le champ ; la devise est dans les totaux. #}
     </form>
   {% else %}
     <span class="champ-u qte fige"><span class="fige-v">{{ l.quantite_milliemes|quantite }}</span><span class="unite-fige">{{ l.unite }}</span></span>
-    <span class="champ-u p fige"><span class="fige-v">{% if not manque and not (offerte and l.prix_centimes == 0) %}{{ l.prix_centimes|montant }}{% endif %}</span><span>CHF</span></span>
+    <span class="champ-u p fige"><span class="fige-v">{% if not manque and not (offerte and l.prix_centimes == 0) %}{{ l.prix_centimes|montant }}{% endif %}</span></span>
   {% endif %}
   <div class="tot tt{% if offerte %} offert{% endif %}">{% if offerte %}Offert{% elseif not manque %}{{ r.total|montant }}{% if sorte == 'variante' and ref is defined and not (ref.l.prix_centimes == 0 and not (ref.l.offerte ?? false)) %}{% set ecart = r.total - ref.total %}<span class="ecart">{{ ecart > 0 ? '+' : (ecart < 0 ? '−' : '±') }}{{ (ecart < 0 ? -ecart : ecart)|montant }}</span>{% endif %}{% endif %}</div>
   {% if modifiable %}

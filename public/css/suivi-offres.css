@@ -5,9 +5,9 @@
 @media (prefers-color-scheme: dark) { :root { --jaune: #F0B860; --jaune-doux: #3A2A10; --sur-jaune: #F0B860; } }
 
 /* Onglets en tête de l'offre, collés en haut quand on fait défiler (Xavier, 2026-12-01). */
-.onglets-colles { position: sticky; top: 0; z-index: 4; margin: -16px -16px 10px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.onglets-colles { position: sticky; top: 0; z-index: 4; margin: -16px -16px 12px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .onglets-offre { display: flex; gap: 4px; padding: 4px; margin: 0; background: var(--chip); border-radius: 12px; }
-.onglets-offre a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 9px; color: var(--muted); font-weight: 600; text-decoration: none; }
+.onglets-offre a { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 9px; color: var(--muted); font-weight: 600; text-decoration: none; }
 .onglets-offre a[aria-current="page"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(35, 39, 45, .14); }
 .onglets-offre a:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 .onglets-offre .etat-onglet { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
@@ -25,8 +25,8 @@ main.en-suivi ~ .bas #renvoi { display: none; }
 .status.rouge { background: var(--bad-soft); color: var(--bad); }
 
 /* Cartes de « Mes offres » : bordure entière, deux pixels, sans décaler le contenu. */
-.ocard.jaune { border: 2px solid var(--jaune); padding: 11px 13px; }
-.ocard.rouge { border: 2px solid var(--bad); padding: 11px 13px; }
+.ocard.jaune { border: 2px solid var(--jaune); padding: 12px 12px; }
+.ocard.rouge { border: 2px solid var(--bad); padding: 12px 12px; }
 
 /* Les blocs de « Mes offres » (Xavier, 2026-12-01, L1 et L3) : le titre dit le geste, la pastille dit depuis quand.
    Triée par client ou par montant (data-a-plat), la liste perd ses titres et la pastille redit l'état. */
@@ -40,21 +40,21 @@ main.en-suivi ~ .bas #renvoi { display: none; }
 #liste-offres[data-a-plat] .status .p-bloc { display: none; }
 #liste-offres[data-a-plat] .status .p-plat { display: inline; }
 /* Les mêmes blocs dans la colonne des offres sur PC, plus serrés ; le point jaune ou rouge devant l'état. */
-.colonne-liste .bloc-offres { margin: 12px 0 2px; }
-.colonne-liste .lcard .point { width: 8px; height: 8px; margin-right: 6px; vertical-align: 1px; }
+.colonne-liste .bloc-offres { margin: 12px 0 4px; }
+.colonne-liste .lcard .point { width: 8px; height: 8px; margin-right: 8px; vertical-align: 1px; }
 
 /* L'aperçu des chiffres en tête de « Mes offres ». */
 .apercu-chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 8px; text-decoration: none; color: var(--ink); }
-.apercu-chiffres > span { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.apercu-chiffres > span { display: grid; gap: 4px; padding: 12px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .apercu-chiffres small { font-size: 12px; color: var(--muted); }
 .apercu-chiffres b { font-size: 16px; }
 .apercu-chiffres .gain { grid-column: 1 / -1; border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
 .apercu-chiffres:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 12px; }
 
 /* Filtre de la liste et « Trier ». */
-.filtre-offres { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 4px 0; }
+.filtre-offres { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 4px 0; }
 .filtre-offres a { flex: none; min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
-.filtre-offres a span { font-size: 13px; border: 1px solid var(--bord); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+.filtre-offres a span { font-size: 13px; border: 1px solid var(--bord); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 12px; white-space: nowrap; }
 .filtre-offres a[aria-current="true"] span { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 details.trier { margin: 0 0 4px; }
 details.trier > summary { list-style: none; display: inline-flex; align-items: center; min-height: 48px; font-size: 14px; color: var(--muted); text-decoration: underline; cursor: pointer; }
@@ -65,17 +65,17 @@ details.trier > summary::-webkit-details-marker { display: none; }
    hauteur de la première ligne de son texte (24 px) : leurs centres coïncident. Carte et rangées ont le même retrait
    (16 px) : leurs icônes, puis leurs textes, tombent sur un même axe. section.suivi : la fenêtre de dictée a aussi un
    .suivi. */
-.suivi { display: grid; gap: 10px; padding-bottom: 12px; }
+.suivi { display: grid; gap: 12px; padding-bottom: 12px; }
 .suivi .btn.grand { min-height: 56px; width: 100%; }
 section.suivi { display: grid; gap: 16px; padding: 4px 0 16px; }
 .suivi-tete { display: grid; gap: 4px; justify-items: start; padding-top: 4px; }
-.suivi-tete .status { font-size: 13px; padding: 4px 10px; margin-bottom: 6px; }
+.suivi-tete .status { font-size: 13px; padding: 4px 12px; margin-bottom: 8px; }
 .status.info { background: var(--info-soft); color: var(--info); }
 .suivi-objet { margin: 0; font: 700 20px/1.3 var(--titre); overflow-wrap: anywhere; }
 .suivi-qui { margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
-.suivi-montant { margin: 6px 0 0; font: 700 28px/1.2 var(--titre); font-variant-numeric: tabular-nums; }
+.suivi-montant { margin: 8px 0 0; font: 700 28px/1.2 var(--titre); font-variant-numeric: tabular-nums; }
 section.suivi svg.i { width: 24px; height: 24px; flex: none; }
-.suivi-carte { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 12px; align-items: start; padding: 14px 16px; border-radius: 14px; background: var(--bg); }
+.suivi-carte { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 16px 16px; border-radius: 14px; background: var(--bg); }
 .suivi-carte > b { font-size: 16px; line-height: 24px; }
 .suivi-carte > span { grid-column: 2; font-size: 14px; line-height: 20px; color: var(--muted); }
 /* L'icône de la carte se centre sur ses deux lignes, le titre et la phrase du dessous (Xavier, 2026-12-06 : la cloche
@@ -84,11 +84,11 @@ section.suivi svg.i { width: 24px; height: 24px; flex: none; }
 .suivi-carte.ok > svg { color: var(--ok); }
 .suivi-principale { display: grid; margin: 0; }
 .suivi-principale form { display: grid; margin: 0; }
-section.suivi .btn.principal { width: 100%; min-height: 64px; gap: 10px; font-size: 17px; }
+section.suivi .btn.principal { width: 100%; min-height: 64px; gap: 12px; font-size: 17px; }
 .suivi-reponse { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
 .suivi-reponse > p { grid-column: 1 / -1; margin: 0 0 4px; font-size: 14px; color: var(--muted); }
 .suivi-reponse form { display: grid; margin: 0; }
-.suivi-reponse .btn { min-height: 56px; gap: 8px; padding: 8px 10px; line-height: 24px; white-space: nowrap; }
+.suivi-reponse .btn { min-height: 56px; gap: 8px; padding: 8px 12px; line-height: 24px; white-space: nowrap; }
 .suivi-reponse .accepter { border-color: var(--ok); color: var(--ok); }
 .suivi-rangees { display: grid; border-top: 1px solid var(--line); }
 .suivi-rangees form { display: grid; margin: 0; }
@@ -101,22 +101,22 @@ section.suivi .btn.principal { width: 100%; min-height: 64px; gap: 10px; font-si
 .historique { list-style: none; margin: 0; padding: 0; }
 .historique li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .historique time { color: var(--muted); white-space: nowrap; }
-.suivi-factures { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.suivi-factures { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 
 /* Fenêtres. */
-.message-relance { margin: 0 0 12px; padding: 12px 14px; background: var(--chip); border-radius: 12px; font-size: 15px; white-space: pre-line; }
-.bandeau-verrou { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; margin: 0 0 8px; border: 2px solid var(--ok); border-radius: 12px; background: var(--ok-soft); color: var(--ok); text-decoration: none; font-size: 14px; }
+.message-relance { margin: 0 0 12px; padding: 12px 16px; background: var(--chip); border-radius: 12px; font-size: 15px; white-space: pre-line; }
+.bandeau-verrou { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 8px 16px; margin: 0 0 8px; border: 2px solid var(--ok); border-radius: 12px; background: var(--ok-soft); color: var(--ok); text-decoration: none; font-size: 14px; }
 .bandeau-verrou b { text-decoration: underline; }
 .bandeau-verrou:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* « Mes chiffres ». */
 .mes-chiffres { display: grid; gap: 8px; margin: 8px 0 16px; }
-.mes-chiffres > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.mes-chiffres > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; }
 .mes-chiffres dt { font-size: 14px; }
 .mes-chiffres dd { margin: 0; display: grid; justify-items: end; }
 .mes-chiffres dd b { font-size: 17px; }
 .mes-chiffres dd span { font-size: 12px; color: var(--muted); }
-.mes-chiffres .gain { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ok); padding: 11px 13px; }
+.mes-chiffres .gain { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ok); padding: 12px 12px; }
 .mes-chiffres .gain dd span { color: var(--ok); }
 
 /* « Autres options » du suivi (chantier 2026-12-05_audit-ux ; « Options avancées » jusqu'au 06.12) : les gestes
@@ -134,7 +134,7 @@ section.suivi .btn.principal { width: 100%; min-height: 64px; gap: 10px; font-si
 .version .btn { flex: none; min-height: 56px; }
 /* « Ce qui a changé » : une carte par produit, l'ancienne valeur barrée, la nouvelle en gras, puis le total. */
 .ecarts-entre { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
-.ecart { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 4px 8px; align-items: center; margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: var(--chip); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ecart { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 4px 8px; align-items: center; margin: 0 0 8px; padding: 12px 12px; border-radius: 12px; background: var(--chip); font-size: 15px; font-variant-numeric: tabular-nums; }
 .ecart-nom { grid-column: 1 / -1; font-weight: 600; overflow-wrap: anywhere; }
 .ecart-quoi { color: var(--muted); font-size: 14px; }
 .ecart-avant { color: var(--muted); text-decoration: line-through; }
@@ -145,8 +145,8 @@ section.suivi .btn.principal { width: 100%; min-height: 64px; gap: 10px; font-si
 .ecart-total b { font: 700 22px var(--titre); font-variant-numeric: tabular-nums; }
 
 /* Refonte 2026-12 (lot 2, D-0090, D-0129) : les tuiles qui filtrent, la ligne du filtre, « Voir les N autres ». */
-.tuiles-offres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 10px; }
-.tuile-o { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); text-decoration: none; min-height: 48px; }
+.tuiles-offres { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 8px 0 12px; }
+.tuile-o { display: grid; gap: 4px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); text-decoration: none; min-height: 48px; }
 .tuile-o .t-l { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 550; color: var(--muted); }
 .tuile-o .t-l i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); flex: none; }
 .tuile-o.t-a_relancer .t-l i { background: var(--warn); }
@@ -157,9 +157,9 @@ section.suivi .btn.principal { width: 100%; min-height: 64px; gap: 10px; font-si
 .tuile-o .t-s { font-size: 13px; color: var(--muted); }
 .tuile-o[aria-current="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .tuile-o:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.filtre-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 2px 8px; font-size: 14px; color: var(--muted); }
+.filtre-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 4px 8px; font-size: 14px; color: var(--muted); }
 .filtre-ligne a { min-height: 44px; display: inline-flex; align-items: center; color: var(--ink); font-weight: 600; }
-.voir-plus { display: flex; justify-content: center; align-items: center; min-height: 48px; margin: 2px 0 10px; color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+.voir-plus { display: flex; justify-content: center; align-items: center; min-height: 48px; margin: 4px 0 12px; color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
 @media (hover: hover) { .tuile-o:hover { border-color: var(--bord); } }
 @media (min-width: 700px) { .tuiles-offres { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .tuile-o.t-vide .t-n, .tuile-o.t-vide .t-l i { color: var(--muted); }

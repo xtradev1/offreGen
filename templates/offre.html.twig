@@ -63,7 +63,8 @@
       {# D-0195 : le titre se touche pour changer l'objet et le chantier ; le crayon le dit (les testeurs ne le trouvaient pas). #}<h1 id="titre-offre"><a class="titre-lien" href="/offres/{{ offre.id }}/modifier" data-en-feuille aria-label="{{ offre.titre }}, changer l'objet et le chantier">{{ offre.titre }}<svg class="i crayon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></a></h1>
       <p><span id="etat-offre" class="etat {{ offre.archivee_le ? '' : (a_relire > 0 ? 'relance' : (cls[etat.cle] ?? 'prete')) }}">{% if offre.archivee_le %}Archivée{% elseif manque > 0 %}À compléter&nbsp;: {{ manque }} prix manque{{ manque > 1 ? 'nt' }}{% elseif doute > 0 %}À vérifier&nbsp;: {{ doute }} ligne{{ doute > 1 ? 's' }}{% else %}{{ etat.pastilleCourte }}{% endif %}</span> {# « qui-offre » revient avec la fenêtre du client : l'en-tête gardait l'ancien client (testeurs du 10.12). #}<span class="qui" id="qui-offre">{{ offre.client_nom ?: 'Client à choisir' }} · N°&nbsp;{{ offre.numero }}</span> <small class="muted" id="sauvegarde" data-sauvegarde>{% if offre.modifiee_le %}Enregistrée le {{ offre.modifiee_le|date_locale }}{% else %}Créée le {{ offre.cree_le|date_locale }}{% endif %}</small></p>
     </div>
-    <div class="actions pc-seul" id="actions-tete">{{ o.principale(offre, etat, a_relire, manque, envoi_bloque, '', (factures ?? [])|filter(f => f.genre == 'finale' and f.statut != 'annulee')|first ?: null) }}</div>
+    {# D-0322 : de 1024 à 1279 px, le PDF n'a pas de colonne ; ce bouton l'ouvre en grand (regles.css, app.js). #}
+    <div class="actions pc-seul" id="actions-tete"><button class="btn apercu-etroit" type="button" data-apercu-grand>Voir le PDF</button>{{ o.principale(offre, etat, a_relire, manque, envoi_bloque, '', (factures ?? [])|filter(f => f.genre == 'finale' and f.statut != 'annulee')|first ?: null) }}</div>
   </header>
   {% include 'suivi/_onglets_offre.html.twig' %}
   <div id="panneau-offre" data-panneau="offre"{% if onglet == 'suivi' %} hidden{% endif %}>
@@ -169,7 +170,7 @@
     </div>
   </div>
   {# Le PDF, tel que le client le recevra (prototype) : chargé depuis /offres/{id}/document et refait après chaque geste. #}
-  <aside class="col-d pc-seul" aria-label="Le PDF de l'offre"><div class="doc-outils"><span>Le PDF, tel que le client le recevra</span></div><div class="doc-cadre" data-doc-rf="/offres/{{ offre.id }}/document"></div></aside>
+  <aside class="col-d pc-seul" aria-label="Le PDF de l'offre"><div class="doc-outils"><span>Le PDF, tel que le client le recevra</span></div><div class="doc-cadre" data-doc-rf="/offres/{{ offre.id }}/document"></div><button class="btn agrandir" type="button" data-apercu-grand>Agrandir</button></aside>
   </div>
   {% if guide_artisan() and offre.enregistrement_id and not fin_gratuite and not (rappel_achat ?? false) %}{% include '_guide_artisan.html.twig' with {page: 'offre'} %}{% endif %}
   </div>

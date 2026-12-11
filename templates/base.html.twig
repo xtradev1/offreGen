@@ -10,11 +10,15 @@
   <link rel="icon" type="image/svg+xml" href="{{ fichier('/img/dicta-icone.svg') }}">
   <link rel="apple-touch-icon" href="{{ fichier('/img/dicta-icone-180.png') }}">
   <link rel="stylesheet" href="{{ fichier('/css/app.css') }}">
+  {# Les espacements d'app.css ramenés à l'échelle sur les écrans refaits (D-0327) : généré par outils/echelle.py --miroir. #}
+  <link rel="stylesheet" href="{{ fichier('/css/echelle-app.css') }}">
   {# Le parcours d'achat (ruban, carte, fenêtres, micro au cadenas, formules) : à part, app.css change avec d'autres chantiers. #}
   <link rel="stylesheet" href="{{ fichier('/css/achat.css') }}">
   {# La refonte 2026-12 : la feuille du prototype (refonte.css, générée) puis ses raccords avec l'application. #}
   <link rel="stylesheet" href="{{ fichier('/css/refonte.css') }}">
   <link rel="stylesheet" href="{{ fichier('/css/refonte-app.css') }}">
+  {# Les règles de dessin de Dicta (skill design-dicta, D-0316 à D-0327) : en dernier, elles l'emportent sur la refonte. #}
+  <link rel="stylesheet" href="{{ fichier('/css/regles.css') }}">
   {# Les gestes sans rechargement (chantier 2026-11-23_sans-rechargement) prêts dès que la page paraît (recette du
      2026-11-24, SR-1). fluide.js sans defer : gardé dans le téléphone, il s'exécute aussitôt et n'écoute que le
      document. Il demande ensuite app.js (data-app) : téléchargés ensemble, après un déploiement qui les change, ils se
