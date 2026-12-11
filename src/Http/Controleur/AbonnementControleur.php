@@ -369,7 +369,11 @@ final class AbonnementControleur
                 return new RedirectResponse('/abonnement', 303);
             }
         }
-        $this->c->depotPayrexx()->noterStatut($abonnement['id'], 'cancelled', $maintenant);
+        // Entre cette écriture et le webhook de Payrexx qui suit la résiliation, un seul note l'arrêt : lui seul écrit au
+        // client (registre D-0268).
+        if ($this->c->depotPayrexx()->noterStatut($abonnement['id'], 'cancelled', $maintenant)) {
+            $this->c->avisAbonnement()->envoyer(\OffreGen\Compte\AvisAbonnement::ARRETE, $abonnement['id'], null);
+        }
         $this->c->droitDeDicter()->oublier();
         Flash::dire($requete, 'info', 'Renouvellement arrêté.');
         return new RedirectResponse('/abonnement', 303);

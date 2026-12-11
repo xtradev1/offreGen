@@ -167,20 +167,70 @@ final class DepotPayrexx
     /**
      * Prélèvement refusé (SPEC B3) : la date du premier refus reste ; les tentatives suivantes de Payrexx ne rallongent
      * pas le délai d'Équipe.
+     *
+     * @return bool vrai au premier refus de la période : c'est lui, et lui seul, qui avertit le client (registre D-0268)
      */
-    public function refuser(int $id, \DateTimeImmutable $quand): void
+    public function refuser(int $id, \DateTimeImmutable $quand): bool
     {
-        $this->base->ecrire(
-            "UPDATE abonnement SET refuse_le = COALESCE(refuse_le, :q), nouvelle_le = :q2 WHERE id = :id AND statut = :paye AND moyen = 'payrexx'",
+        $premier = $this->base->ecrire(
+            "UPDATE abonnement SET refuse_le = :q, nouvelle_le = :q2 WHERE id = :id AND statut = :paye AND moyen = 'payrexx' AND refuse_le IS NULL",
             ['q' => Dates::versBase($quand), 'q2' => Dates::versBase($quand), 'id' => $id, 'paye' => Regles::PAYE],
+        ) === 1;
+        if (!$premier) {
+            $this->base->ecrire("UPDATE abonnement SET nouvelle_le = :q WHERE id = :id AND statut = :paye AND moyen = 'payrexx'",
+                ['q' => Dates::versBase($quand), 'id' => $id, 'paye' => Regles::PAYE]);
+        }
+        return $premier;
+    }
+
+    /**
+     * Le statut de l'abonnement chez Payrexx (active, overdue, failed, cancelled, in_notice).
+     *
+     * @return bool vrai si le statut change : entre « Arrêter le renouvellement » et le webhook de Payrexx qui le suit, un
+     *              seul des deux note l'arrêt, et lui seul écrit au client (registre D-0268)
+     */
+    public function noterStatut(int $id, string $statut, \DateTimeImmutable $quand): bool
+    {
+        $court = substr($statut, 0, 12);
+        $change = $this->base->ecrire(
+            "UPDATE abonnement SET payrexx_statut = :s, nouvelle_le = :q WHERE id = :id AND moyen = 'payrexx' AND (payrexx_statut IS NULL OR payrexx_statut <> :s2)",
+            ['s' => $court, 's2' => $court, 'q' => Dates::versBase($quand), 'id' => $id],
+        ) === 1;
+        if (!$change) {
+            $this->base->ecrire("UPDATE abonnement SET nouvelle_le = :q WHERE id = :id AND moyen = 'payrexx'", ['q' => Dates::versBase($quand), 'id' => $id]);
+        }
+        return $change;
+    }
+
+    /**
+     * Ce qu'il faut pour écrire au titulaire d'un abonnement (Compte\AvisAbonnement, registre D-0268).
+     *
+     * @return array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null}|null
+     */
+    public function pourAvis(int $id): ?array
+    {
+        /** @var array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null}|null */
+        return $this->base->un(
+            "SELECT ab.id, ab.artisan_id, a.courriel, ab.numero, ab.formule, ab.rythme, ab.montant_centimes, ab.fin, ab.refuse_le
+             FROM abonnement ab JOIN artisan a ON a.id = ab.artisan_id WHERE ab.id = :id AND ab.moyen = 'payrexx'",
+            ['id' => $id],
         );
     }
 
-    /** Le statut de l'abonnement chez Payrexx (active, overdue, failed, cancelled, in_notice). */
-    public function noterStatut(int $id, string $statut, \DateTimeImmutable $quand): void
+    /**
+     * La facture du prélèvement que porte cette transaction (paiement_abonnement), avec la formule et le rythme de
+     * l'abonnement : de quoi rendre son PDF (FactureAbonnement::pdfPayee).
+     *
+     * @return array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string}|null
+     */
+    public function paiementDe(int $abonnementId, int $transaction): ?array
     {
-        $this->base->ecrire("UPDATE abonnement SET payrexx_statut = :s, nouvelle_le = :q WHERE id = :id AND moyen = 'payrexx'",
-            ['s' => substr($statut, 0, 12), 'q' => Dates::versBase($quand), 'id' => $id]);
+        /** @var array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string}|null */
+        return $this->base->un(
+            'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, a.formule, a.rythme
+             FROM paiement_abonnement p JOIN abonnement a ON a.id = p.abonnement_id WHERE p.abonnement_id = :a AND p.transaction_id = :t',
+            ['a' => $abonnementId, 't' => $transaction],
+        );
     }
 
     /** La page de paiement créée pour cet abonnement (Payrexx::creerPage). */

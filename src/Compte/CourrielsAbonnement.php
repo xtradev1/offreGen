@@ -157,4 +157,83 @@ final class CourrielsAbonnement
             $this->contact,
         ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
     }
+
+    /**
+     * Premier paiement confirmé par Payrexx, facture jointe (registre D-0268, courriel validé le 11 décembre 2026 ; tous
+     * les courriels de l'abonnement Payrexx sont signés du seul nom du produit).
+     */
+    public function envoyerOuvert(string $formule, string $numero, string $courriel, string $pdf): void
+    {
+        $nom = 'Dicta ' . ucfirst($formule);
+        (new Courriel(
+            "Votre abonnement $nom",
+            "Votre abonnement $nom est ouvert.",
+            'Votre paiement est bien arrivé, la facture est jointe.',
+            'Ouvrir Dicta',
+            $this->adresseApplication . '/abonnement',
+            [],
+            null,
+            null,
+            $this->contact,
+        ))->envoyerAvecPiece($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication, "Facture-$numero.pdf", $pdf);
+    }
+
+    /** Chaque renouvellement confirmé, facture jointe (registre D-0268). */
+    public function envoyerRenouvele(string $formule, string $numero, string $courriel, string $pdf): void
+    {
+        (new Courriel(
+            'Votre facture Dicta ' . ucfirst($formule),
+            'Paiement reçu, merci',
+            'La facture est jointe.',
+            '',
+            '',
+            [],
+            null,
+            null,
+            $this->contact,
+        ))->envoyerAvecPiece($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication, "Facture-$numero.pdf", $pdf);
+    }
+
+    /**
+     * Prélèvement refusé au renouvellement (registre D-0268). Le bouton dit « Payer », comme le ruban et la fenêtre de
+     * refus (registre D-0270) : sur la page de paiement, le client prend la carte ou le TWINT de son choix.
+     *
+     * @param \DateTimeInterface|null $quand le jour du refus ; null : aujourd'hui
+     */
+    public function envoyerRefuse(int $centimes, ?\DateTimeInterface $quand, string $courriel): void
+    {
+        $maintenant = $this->horloge->now();
+        (new Courriel(
+            "Votre paiement Dicta n'a pas abouti",
+            'Paiement refusé',
+            'Le prélèvement de ' . Abonnement::prix($centimes) . ' du ' . Abonnement::dateEnClair($quand ?? $maintenant, $maintenant) . " a été refusé.\n\n"
+                . 'La dictée est fermée. Vos offres restent accessibles.',
+            'Payer',
+            $this->adresseApplication . '/abonnement',
+            ['Une question' . self::NB . '? Répondez simplement à ce courriel.'],
+            null,
+            null,
+            $this->contact,
+        ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /**
+     * Renouvellement arrêté, par l'artisan ou depuis Payrexx (registre D-0268). $fin : le dernier jour payé (AAAA-MM-JJ).
+     */
+    public function envoyerArrete(string $formule, string $fin, string $courriel): void
+    {
+        (new Courriel(
+            'Votre renouvellement Dicta est arrêté',
+            'Votre renouvellement est arrêté.',
+            "J'ai bien pris en compte votre demande. Votre abonnement Dicta " . ucfirst($formule) . " reste ouvert jusqu'au "
+                . Abonnement::dateEnClair($fin, $this->horloge->now()) . ". Vos offres restent accessibles ensuite.\n\n"
+                . 'Quelque chose ne vous convenait pas' . self::NB . '? Dites-le-moi en répondant à ce courriel' . self::NB . ': il y a souvent une solution.',
+            'Ouvrir Dicta',
+            $this->adresseApplication . '/abonnement',
+            [],
+            null,
+            null,
+            $this->contact,
+        ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
+    }
 }

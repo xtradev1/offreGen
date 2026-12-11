@@ -1,30 +1,26 @@
-Objet : Abonnements par l'API : période offerte, réductions et courriels (instance xtradev)
+Objet : Abonnements par l'API : compte client, remboursement et moyen de paiement enregistré (instance xtradev)
 
 Bonjour,
 
-Je vends Dicta, une application par abonnement pour les artisans : CHF 44 par mois ou CHF 468 par an. Mon instance est « xtradev ». L'abonnement passe par votre API : je crée un Gateway avec les paramètres subscription, et mon site suit les webhooks. Cet abonnement fonctionne en mode test, par carte et par TWINT.
+Je vends Dicta, une application par abonnement pour les artisans : CHF 44 par mois ou CHF 468 par an. Mon instance est « xtradev ». L'abonnement passe par votre API : je crée un Gateway avec les paramètres subscription, et mon site suit les webhooks. Tout fonctionne en mode test, par carte et par TWINT.
 
-Je voudrais maintenant offrir une période gratuite ou un prix réduit pendant quelques mois, et j'ai sept questions.
+J'ai six questions.
+
+Abonnement en cours
+
+1. Votre documentation indique que le client change son moyen de paiement dans son compte client (lien « Zahlungsmittel »). À quelle adresse se connecte-t-il, et comment reçoit-il son accès ? Puis-je obtenir par l'API un lien direct vers ce compte, pour l'afficher dans mon application ?
+
+2. En mode test, j'ai remboursé un paiement d'abonnement, une fois en entier et une fois en partie. L'abonnement est resté « active ». Est-ce le comportement prévu en production ? Dois-je résilier moi-même l'abonnement après un remboursement complet ?
+
+3. En mode test, comment provoquer un renouvellement refusé, pour vérifier que mon site reçoit « overdue », puis « failed » ? Les cartes de test refusées échouent dès le premier paiement.
+
+4. Je change le montant d'un abonnement en cours par PUT Subscription/{id} (amount). L'essai a réussi. Votre documentation classe cet appel comme expérimental. Puis-je m'appuyer dessus en production ?
 
 Période offerte
 
-1. En mode test, j'ai créé un Gateway avec preAuthorization=1 et amount=0. Le client a enregistré sa carte, puis j'ai prélevé deux fois CHF 44 par POST Transaction/{id}. Le même essai a réussi avec TWINT. Je ne trouve plus cet appel dans votre documentation. Est-il prévu pour des prélèvements répétés, chaque mois, pendant des années ? Y a-t-il une limite de durée, de nombre ou de montant ?
+5. En mode test, j'ai créé un Gateway avec preAuthorization=1 et amount=0. Le client a enregistré sa carte, puis j'ai prélevé deux fois CHF 44 par POST Transaction/{id}. Le même essai a réussi avec TWINT. Est-ce la tokenisation décrite dans votre documentation, prévue pour des prélèvements répétés pendant des années ? En production, que voit le client TWINT au moment d'enregistrer son moyen de paiement, et combien de temps son accord reste-t-il valable ?
 
-2. En production, que voit le client TWINT au moment d'enregistrer son moyen de paiement, et pendant combien de temps son accord reste-t-il valable ?
-
-3. Après une période offerte, puis-je créer un abonnement Payrexx sur le moyen de paiement déjà enregistré, sans renvoyer le client sur la page de paiement ? Sinon, existe-t-il un paramètre pour qu'un abonnement commence par une période gratuite ou par un premier prélèvement à une date choisie ? Un Gateway d'abonnement à CHF 0 est refusé (« Creation of Gateway requires amount »).
-
-Réductions
-
-4. Je change le montant d'un abonnement en cours par PUT Subscription/{id} (amount). Votre documentation classe cet appel comme expérimental. Puis-je m'appuyer dessus en production ? Le montant peut-il valoir 0 pour sauter un prélèvement ?
-
-5. Mes webhooks portent un bloc invoice.discount (code, amount, percentage), toujours vide. Un code de rabais peut-il s'appliquer à un Gateway ou à un abonnement créés par l'API ?
-
-Courriels et gestion par le client
-
-6. J'envoie mes propres factures. Puis-je couper vos courriels au client (confirmation de paiement, abonnement) pour toute l'instance ou pour un Gateway ? J'ai constaté qu'aucun courriel ne part pour un prélèvement fait par POST Transaction/{id} : est-ce voulu ?
-
-7. Comment un client change-t-il de carte pour un abonnement en cours ? Existe-t-il un lien que je peux lui donner depuis mon application ?
+6. Un abonnement peut-il commencer par une période gratuite, ou par un premier prélèvement à une date choisie ? Un Gateway d'abonnement à CHF 0 est refusé (« Creation of Gateway requires amount »).
 
 Je peux vous envoyer les numéros des transactions d'essai si cela vous aide.
 
