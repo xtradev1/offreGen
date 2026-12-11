@@ -110,14 +110,14 @@ section.suivi .btn.principal { width: 100%; min-height: 64px; gap: 10px; font-si
 .bandeau-verrou:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* « Mes chiffres ». */
-.chiffres { display: grid; gap: 8px; margin: 8px 0 16px; }
-.chiffres > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
-.chiffres dt { font-size: 14px; }
-.chiffres dd { margin: 0; display: grid; justify-items: end; }
-.chiffres dd b { font-size: 17px; }
-.chiffres dd span { font-size: 12px; color: var(--muted); }
-.chiffres .gain { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ok); padding: 11px 13px; }
-.chiffres .gain dd span { color: var(--ok); }
+.mes-chiffres { display: grid; gap: 8px; margin: 8px 0 16px; }
+.mes-chiffres > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.mes-chiffres dt { font-size: 14px; }
+.mes-chiffres dd { margin: 0; display: grid; justify-items: end; }
+.mes-chiffres dd b { font-size: 17px; }
+.mes-chiffres dd span { font-size: 12px; color: var(--muted); }
+.mes-chiffres .gain { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ok); padding: 11px 13px; }
+.mes-chiffres .gain dd span { color: var(--ok); }
 
 /* « Autres options » du suivi (chantier 2026-12-05_audit-ux ; « Options avancées » jusqu'au 06.12) : les gestes
    rares, les versions gardées d'une offre et l'historique, fermés par défaut. Ouvertes, le chevron tourne. */

@@ -1,7 +1,8 @@
 {% import '_reglages_macros.html.twig' as f %}
 {# Étape 2 de la mise en route, « Pour vous joindre » (lot 15, R22 ; T-1 et M-4 C de Xavier : « juste le taux suffit »,
    « la ligne numéro TVA si affilié »). Le numéro de TVA est l'IDE suivi de « TVA » : il ne paraît qu'avec un taux
-   (mise-en-route.css) ; repris du registre, il est figé comme l'IDE (R20). #}
+   (mise-en-route.css) ; repris du registre, il est figé comme l'IDE (R20). Donné à l'étape 1, il est montré sans être
+   redemandé (D-0285) : « Retour » le corrige. #}
 <div class="card">
   <div class="champ">
     <label for="telephone">Téléphone</label>
@@ -23,7 +24,7 @@
   {% include '_tva_puces.html.twig' with {choisi: champs.tva, legende: 'TVA', erreur: erreurs.tva is defined} %}
   <div class="champ si-taux">
     <label for="ide">Numéro de TVA</label>
-    <input id="ide" name="ide" value="{{ champs.ide ? champs.ide ~ ' TVA' : '' }}" autocomplete="off" placeholder="CHE-123.456.789 TVA"{% if registre %} readonly{% endif %}{{ f.invalide(erreurs, 'ide') }}>
+    <input id="ide" name="ide" value="{{ champs.ide ? champs.ide ~ ' TVA' : '' }}" autocomplete="off" placeholder="CHE-123.456.789 TVA"{% if registre or (champs.ide and erreurs.ide is not defined) %} readonly{% endif %}{{ f.invalide(erreurs, 'ide') }}>
     {{ f.erreur(erreurs, 'ide') }}
   </div>
 </div>

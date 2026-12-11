@@ -97,6 +97,18 @@
 .actionbar .ic-annuler { display: flex; flex: 1; margin: 0; }
 .actionbar .ic-annuler .btn { flex: 1; }
 
+/* Le départ de l'import (visite du 2026-12-11) : trois étapes, la zone en grand, les imports restants dessous. */
+.ic-etapes { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.ic-etapes li { display: flex; align-items: center; gap: 8px; }
+.ic-etapes b { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--surface); font-size: 13px; }
+.ic-depart .ic-reste { order: 2; font-weight: 400; color: var(--muted); }
+@media (min-width: 1024px) {
+  .ic-etapes { flex-direction: row; flex-wrap: wrap; gap: 8px 24px; }
+  .ic-depart .ic-depot { min-height: max(200px, calc(100vh - 440px)); border-radius: 16px; }
+  /* Rien à lire encore : la zone dit déjà quoi faire. */
+  .bas .actionbar:has([data-lire]:disabled) { display: none; }
+}
+
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .ic-pc { display: inline; }
   .ic-tel { display: none; }
