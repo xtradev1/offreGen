@@ -14,9 +14,10 @@
 {% block ecran_classe %} gris{% endblock %}
 
 {% block contenu %}
-  {% if not assistant %}<div class="page{{ choisi ? ' rub-ouverte' }}">
+  {% if not assistant %}<div class="page{{ choisi ? ' rub-ouverte' : ' page-reglages-m' }}">
   <header class="page-head tete-liste"><div class="t"><h1>Réglages</h1></div></header>
-  <header class="page-head tete-fiche mobile-seul"><div class="t"><a class="fil" href="/plus"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Réglages</a><h1>{{ titre }}</h1></div></header>
+  <header class="page-head tete-fiche mobile-seul"><div class="t"><a class="fil" href="/reglages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Réglages</a><h1>{{ titre }}</h1></div></header>
+  {% if not choisi %}{% include 'refonte/_reglages_cases.html.twig' %}{% endif %}
   <div class="reglages">
   {% include 'refonte/_reglages_liste.html.twig' with {actuelle: sections|first} %}
   <section class="carte form-cote{{ choisi ? '' : ' cache-m' }}"><h2 class="pc-seul">{{ titre }}</h2>

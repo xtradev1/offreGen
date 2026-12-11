@@ -169,7 +169,7 @@ final class ListeSuiviTest extends TestCase
         self::assertStringContainsString('Part acceptée 50', $chiffres);
         self::assertStringContainsString('En attente de réponse CHF 324.30 3 offres', $chiffres);
         self::assertStringContainsString('Prêtes et pas envoyées CHF 216.20 2 offres', $chiffres);
-        self::assertStringContainsString('href="/chiffres"', $this->page('/plus'));
+        self::assertStringContainsString('href="/chiffres"', $this->page('/reglages'));
     }
 
     /**

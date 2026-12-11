@@ -3363,7 +3363,18 @@ function messageRefonte(texte, erreur = false) {
   m.setAttribute('role', erreur ? 'alert' : 'status');
   m.textContent = texte;
   (document.querySelector('.app') || document.body).append(m);
+  plafonnerMessages();
   setTimeout(() => m.remove(), erreur ? 6000 : 2500);
+}
+
+// Trois messages brefs à l'écran au plus (Xavier, 2026-12-11) : au quatrième, le plus ancien s'en va. Un message simple
+// part avant une erreur ou un « Annuler ».
+function plafonnerMessages() {
+  const tous = [...document.querySelectorAll('.app > .snack:not(.dans-total):not(.en-haut)')];
+  let trop = tous.length - 3;
+  if (trop <= 0) return;
+  const simples = tous.filter((s) => !s.matches('form, .bad') && !s.querySelector('button, a'));
+  [...simples, ...tous.filter((s) => !simples.includes(s))].slice(0, trop).forEach((s) => s.remove());
 }
 
 // Refonte 2026-12 : un interrupteur des conditions de l'offre (escompte) part dès qu'on le touche.

@@ -75,7 +75,7 @@ final class ReglagesRangesTest extends TestCase
         $this->page('/reglages/conditions');
         $resume = function (array $champs): string {
             $this->a->post('/reglages', $champs, json: true);
-            self::assertSame(1, preg_match('#href="/reglages/conditions".*?<small>([^<]*)</small>#s', $this->page('/reglages'), $m));
+            self::assertSame(1, preg_match('#<a class="rub" href="/reglages/conditions".*?<small>([^<]*)</small>#s', $this->page('/reglages'), $m));
             return html_entity_decode($m[1] ?? '', ENT_QUOTES);
         };
         self::assertSame('Valable 30 jours · acomptes 25 / 25 / 50 %',

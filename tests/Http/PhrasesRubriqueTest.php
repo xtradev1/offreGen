@@ -78,12 +78,12 @@ final class PhrasesRubriqueTest extends TestCase
     {
         $sommaire = $this->page('/reglages');
         self::assertMatchesRegularExpression('#href="/reglages/marque".*href="/reglages/phrases".*href="/reglages/conditions"#s', $sommaire);
-        self::assertSame(1, preg_match('#href="/reglages/phrases".*?<small>([^<]*)</small>#s', $sommaire, $m));
+        self::assertSame(1, preg_match('#<a class="rub" href="/reglages/phrases".*?<small>([^<]*)</small>#s', $sommaire, $m));
         self::assertSame('Dans Lettre seulement', $m[1] ?? null);
 
         $this->page('/reglages/phrases');
         $this->a->post('/reglages', ['lettre_partout' => '1', 'phrase_validite' => "Prix tenus jusqu'au [date].", 'retour' => '/reglages/phrases']);
-        self::assertSame(1, preg_match('#href="/reglages/phrases".*?<small>([^<]*)</small>#s', $this->page('/reglages'), $m));
+        self::assertSame(1, preg_match('#<a class="rub" href="/reglages/phrases".*?<small>([^<]*)</small>#s', $this->page('/reglages'), $m));
         self::assertSame("Dans les douze modèles · 1 phrase réécrite", html_entity_decode($m[1] ?? '', ENT_QUOTES));
     }
 

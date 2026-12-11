@@ -1,5 +1,5 @@
-{# Refonte 2026-12 (prototype, Réglages) : la liste des rubriques, à gauche de la rubrique ouverte sur PC, seule au
-   téléphone tant qu'aucune rubrique n'est choisie. « sommaire » : ReglagesControleur::sommaire ; « actuelle » : la
+{# Refonte 2026-12 (prototype, Réglages) : la liste des rubriques, à gauche de la rubrique ouverte sur PC, cachée au
+   téléphone, qui a sa grille (_reglages_cases.html.twig). « sommaire » : ReglagesControleur::sommaire ; « actuelle » : la
    rubrique ouverte ; « choisi » : vrai quand l'adresse nomme la rubrique (le téléphone cache alors la liste). #}
 {% set icones = {
   entreprise: '<path d="M4 21V5l8-2v18M12 8h8v13M4 21h16M8 8h.01M8 12h.01M8 16h.01M16 12h.01M16 16h.01"/>',
@@ -15,7 +15,7 @@
 {% set chev = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>' %}
 {% macro rub(cle, lien, titre, resume, actuelle, icones, chev, manque) %}<a class="rub" href="{{ lien }}" aria-current="{{ cle == actuelle ? 'true' : 'false' }}"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">{{ icones[cle]|raw }}</svg></span><span class="rub-tx"><b>{{ titre }}</b><small>{{ resume }}</small></span>{% if manque %}<span class="etat relance">à compléter</span>{% endif %}{{ chev|raw }}</a>{% endmacro %}
 {% import _self as r %}
-<section class="carte liste-rub{{ choisi ? ' cache-m' }}" id="liste-rub">
+<section class="carte liste-rub cache-m" id="liste-rub">
   {% set aCompleter = sommaire.rubriques|length - sommaire.completes %}
   <div class="progres"><i><b class="p{{ (sommaire.completes * 100 / sommaire.rubriques|length)|round(-1) }}"></b></i>{{ aCompleter == 0 ? 'Tout est complet' : aCompleter ~ ' rubrique' ~ (aCompleter > 1 ? 's') ~ ' à compléter' }}</div>
   {% for cle, x in sommaire.rubriques %}{{ r.rub(cle, '/reglages/' ~ cle, x.titre, x.resume, actuelle, icones, chev, not x.complete) }}{% endfor %}

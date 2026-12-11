@@ -2,7 +2,7 @@
 // sur ce qu'il faut toucher, une bulle qui dit quoi faire, un pas à chaque toucher.
 //
 // Une page déclare les étapes qu'elle porte :
-//   <div class="guide" hidden data-guide="artisan" data-total="5" data-fin="/guide/fini" data-csrf="…">
+//   <div class="guide" hidden data-guide="equipe" data-total="11" data-fin="/guide/fini" data-csrf="…">
 //     <template data-n="1" data-cible="sélecteur" data-cible-pc="sélecteur à 1024 px et plus">texte de la bulle</template>
 //   </div>
 // Marques d'une étape :
@@ -31,7 +31,7 @@
   function garder(n) { try { sessionStorage.setItem(cle, String(n)); } catch (e) { /* navigation privée : le guide repart de sa page */ } }
   function oublier() { try { sessionStorage.removeItem(cle); } catch (e) { /* rien à oublier */ } }
 
-  // « Revoir le guide » (POST /guide/revoir) ramène ici avec ?guide=depart : le guide repart de sa première étape.
+  // Le départ du guide du commercial (AdminControleur, /admin/suivi?guide=depart) : il repart de sa première étape.
   if (/[?&]guide=depart\b/.test(window.location.search)) {
     garder(1);
     window.history.replaceState(null, '', window.location.pathname);

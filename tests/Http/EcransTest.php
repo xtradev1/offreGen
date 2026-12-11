@@ -375,7 +375,7 @@ final class EcransTest extends TestCase
             // Au téléphone, les entrées pc-seul sont cachées : restent Offres, Clients, micro, Factures, Réglages (D1, D2, D12 ; D-0197).
             self::assertMatchesRegularExpression('#<nav class="tabs" aria-label="Sections">\s*<a class="marque-pc pc-seul" href="/decouvrir" aria-label="Dicta, le site"><img [^>]*></a>\s*<a href="/"[^>]*>.*Offres</a>\s*<a href="/clients"[^>]*>.*Clients</a>\s*'
                 . '<button class="micro-central" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer>.*</button>\s*<a href="/factures"[^>]*>.*Factures</a>\s*'
-                . '(?:<a class="pc-seul"[^>]*>.*?</a>\s*)*<a class="mobile-seul" href="/plus"[^>]*>.*Réglages</a>\s*(?:<(a|small) class="pc-seul[^"]*"[^>]*>.*?</\1>\s*)*(?:<div class="menu-bas pc-seul">.*?</div>\s*)?</nav>#s', $page, $chemin);
+                . '(?:<a class="pc-seul"[^>]*>.*?</a>\s*)*<a class="mobile-seul" href="/reglages"[^>]*>.*Réglages</a>\s*(?:<(a|small) class="pc-seul[^"]*"[^>]*>.*?</\1>\s*)*(?:<div class="menu-bas pc-seul">.*?</div>\s*)?</nav>#s', $page, $chemin);
             // Une seule feuille de dictée et un seul formulaire d'envoi par écran.
             self::assertSame(1, substr_count($page, 'data-etat="enregistrement"'), $chemin);
             self::assertSame(1, substr_count($page, 'id="import"'), $chemin);
@@ -450,7 +450,7 @@ final class EcransTest extends TestCase
     /** Décision D2 (2026-11-15) : Catalogue et Réglages sortent de la barre, dans « Plus », avec l'import et la déconnexion. */
     public function testPlusRegroupeCatalogueReglagesImportEtDeconnexion(): void
     {
-        $plus = $this->page('/plus');
+        $plus = $this->page('/reglages');
         self::assertStringContainsString('href="/catalogue"', $plus);
         // D-0205 : l'onglet « Réglages » ouvre tout de suite les rubriques, sans entrée « Réglages » intermédiaire.
         self::assertStringNotContainsString('<a class="case-r" href="/reglages">', $plus);
@@ -461,7 +461,7 @@ final class EcransTest extends TestCase
         // D-0212 : un point jaune, sans texte, sur la case où il reste quelque chose à faire ; plus de « 1 sans prix ».
         self::assertStringNotContainsString('sans prix</span>', $plus);
         BaseDeTest::pdo()->exec("UPDATE produit SET prix_centimes = 0 WHERE artisan_id = {$this->jeu->a} LIMIT 1");
-        self::assertMatchesRegularExpression('#<a class="case-r" href="/catalogue">.*?<b>Mes prix</b><span class="point-a-faire" role="img" aria-label="1 prix manquant"></span></a>#s', $this->page('/plus'));
+        self::assertMatchesRegularExpression('#<a class="case-r" href="/catalogue">.*?<b>Mes prix</b><span class="point-a-faire" role="img" aria-label="1 prix manquant"></span></a>#s', $this->page('/reglages'));
         self::assertMatchesRegularExpression('#<a [^>]*href="/import"[^>]*data-importer#', $plus);
         self::assertStringContainsString('action="/deconnexion"', $plus);
         // Analyse des parcours (Xavier, 2026-11-26) : « Se déconnecter » une seule fois au téléphone, en lien discret au
@@ -470,10 +470,10 @@ final class EcransTest extends TestCase
         self::assertMatchesRegularExpression('#<form method="post" action="/deconnexion" class="plus-form">.*?<button class="case-r sortir" type="submit">.*?Se déconnecter</b></button></form>\s*</nav>\s*<p class="muted compte-m">a@exemple\.ch#s', $plus);
         self::assertStringNotContainsString('<button class="btn large" type="submit">Se déconnecter</button>', $plus);
         self::assertStringContainsString('<form class="compte pc-seul" method="post" action="/deconnexion">', $this->page('/reglages'));
-        foreach (['/plus', '/catalogue', '/reglages', '/reglages/entreprise'] as $chemin) {
-            self::assertStringContainsString('<a class="mobile-seul" href="/plus" aria-current="page">', $this->page($chemin), $chemin);
+        foreach (['/reglages', '/catalogue', '/reglages', '/reglages/entreprise'] as $chemin) {
+            self::assertStringContainsString('<a class="mobile-seul" href="/reglages" aria-current="page">', $this->page($chemin), $chemin);
         }
-        self::assertStringNotContainsString('href="/plus" aria-current="page">', $this->page('/'));
+        self::assertStringNotContainsString('href="/reglages" aria-current="page">', $this->page('/'));
     }
 
     public function testLaFicheProduitSOuvreParDessusLaListe(): void

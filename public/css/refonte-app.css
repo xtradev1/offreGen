@@ -444,7 +444,6 @@ body.rf .page-reglages-m .compte-m { margin: 12px 0 0; }
 /* La réserve de 150 px sous une page (barre du bas d'une offre) laissait ici une zone vide à faire défiler sur un petit
    téléphone ; il suffit de la place du micro, qui dépasse de la barre d'onglets (D-0205 : sans défilement). */
 @media (max-width: 1023px) { body.rf .page.page-reglages-m { padding-bottom: 36px; } }
-@media (min-width: 1024px) { body.rf .cases-r { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 960px; } }
 /* En-tête de l'offre au téléphone : le client et le numéro passent ensemble à la ligne, sans laisser « · N° 3 » seul. */
 body.rf .page-head .t .qui { display: inline-block; }
 /* Barre du haut des écrans à l'ancienne (aperçu d'une facture, import) au téléphone : un titre long passe sur deux
@@ -693,3 +692,39 @@ body.rf .pick:disabled { opacity: .45; cursor: default; }
 body.rf .ajout-pc .ajout-pc-nature { flex: none; height: 36px; padding: 0 30px 0 12px; border: 1px solid var(--line-fort); border-radius: 10px; background-color: var(--surface); font: inherit; font-size: 14px; font-weight: 600; font-style: normal; color: var(--ink); cursor: pointer; }
 body.rf .feuille-fond.choisir .choix-ligne:not(:has(.i)) { min-height: 52px; }
 body.rf .feuille-fond.choisir .choix-ligne:not(:has(.i)) b { font-size: 15.5px; font-weight: 600; }
+
+/* ===== Retour de Xavier du 2026-12-11 : plus de cadre noir autour d'un champ =====
+   Ni anneau orange (10.12), ni trait noir (« ces cadres un peu noirs, vraiment moches ») : un champ en saisie garde sa
+   forme, son bord fonce d'un ton et un halo clair l'entoure. Une boîte composée (champ et unité, ajout d'une ligne,
+   recherche) montre le focus une seule fois, sur la boîte : jamais deux cadres l'un dans l'autre. Au clavier, un
+   bouton ou un lien garde un anneau, gris. */
+body.rf { --focus: color-mix(in srgb, var(--ink) 42%, var(--surface)); --halo: 0 0 0 3px color-mix(in srgb, var(--ink) 9%, transparent); }
+body.rf :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+body.rf input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+body.rf input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus-visible,
+body.rf select:focus, body.rf select:focus-visible, body.rf textarea:focus, body.rf textarea:focus-visible,
+body.rf .champ input:focus, body.rf .champ select:focus, body.rf .champ textarea:focus, body.rf .recherche input:focus, body.rf .message:focus,
+body.rf .lg .des input:focus, body.rf .rab-in input:focus, body.rf .cond-ligne select:focus, body.rf .rab-in select:focus, body.rf .des-in:focus,
+body.rf .chercher-f:focus, body.rf .f-num-in:focus, body.rf .f-champ input:focus, body.rf .des-ta:focus, body.rf .fiche .champ input:focus,
+body.rf .fiche .champ select:focus { outline: 0; border-color: var(--focus); box-shadow: var(--halo); }
+body.rf .champ-u:focus-within, body.rf .prix-box:focus-within, body.rf .unite-sel:focus-within, body.rf .ajout:focus-within,
+body.rf .ajout-zone .ajout-pc:focus-within, body.rf .search .box:focus-within, .ligne-f .champ-u:focus-within { outline: 0; border-color: var(--focus); box-shadow: var(--halo); }
+body.rf .ajout-zone .ajout-pc:focus-within { border-style: solid; }
+/* Dans une boîte composée, le champ lui-même ne montre rien. */
+body.rf .champ-u input:focus, body.rf .champ-u select:focus, body.rf .champ-u input:focus-visible, body.rf .champ-u select:focus-visible,
+body.rf .prix-box input:focus, body.rf .prix-box input:focus-visible, body.rf .unite-sel select:focus, body.rf .unite-sel select:focus-visible,
+body.rf .ajout-pc input:focus, body.rf .ajout-pc input:focus-visible, body.rf .ajout input:focus, body.rf .ajout input:focus-visible,
+body.rf .search input:focus, body.rf .search input:focus-visible, .ligne-f .champ .champ-u input:focus, .ligne-f .champ .champ-u select:focus { outline: 0 !important; box-shadow: none !important; }
+body.rf .unite:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+body.rf .interrupteur input:focus-visible + i, body.rf label.puce:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ===== Aperçu du PDF sur PC (Xavier, 2026-12-11) : « on doit voir une page A4 » =====
+   La page prenait toute la largeur et on n'en voyait que le haut. Sa largeur se règle sur la hauteur libre de la fenêtre
+   (rapport A4, 1 pour 1,414) : la première page tient entière entre le titre et les boutons. Le fond anthracite, à côté
+   du menu anthracite, devient le fond clair de l'application. */
+@media (min-width: 1024px) {
+  .screen.apercu-pdf { background: var(--accent-soft); }
+  .apercu-pdf .pdf-pages { width: clamp(400px, calc((100vh - 300px) / 1.4142), 760px); max-width: 100%; margin: 0 auto; }
+  .apercu-pdf .pdf-pages canvas { box-shadow: 0 2px 10px rgba(35, 39, 45, .14); }
+  .apercu-pdf .pdf-attente, .apercu-pdf noscript a { color: var(--muted); }
+}

@@ -643,18 +643,6 @@ final class CompteGratuitTest extends TestCase
         self::assertNotNull(BaseDeTest::ligne("SELECT envoyee_le FROM offre WHERE id = $offre")['envoyee_le']);
     }
 
-    /**
-     * Au plafond, le guide « touchez le micro » ne se montre plus : son anneau couvrait le micro devenu lien vers les
-     * formules, et le toucher ne menait nulle part (parcours au navigateur du 2026-11-29).
-     */
-    public function testAuPlafondLeGuideDuMicroNeCouvrePasLeLienDesFormules(): void
-    {
-        [$client, $id] = $this->creer();
-        self::assertStringContainsString('data-guide="artisan"', (string) $client->get('/')->getContent(), 'tant qu\'il reste des offres, le guide se montre');
-        $this->dicter($id, CompteGratuit::OFFRES);
-        self::assertStringNotContainsString('data-guide="artisan"', (string) $client->get('/')->getContent());
-    }
-
     // R13 (lot 13 b) : la fenêtre de la dernière offre gratuite.
 
     public function testLaFenetreDeLaDerniereOffreSOuvreUneFois(): void

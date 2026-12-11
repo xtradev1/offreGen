@@ -98,7 +98,7 @@ final class PassageDemoTest extends TestCase
         $partagee = $this->navigateur('partagee@exemple.ch', '198.51.100.42', $motDePasse);
         self::assertStringNotContainsString('href="/passer-a-l-essai"', (string) $partagee->get('/catalogue')->getContent());
         self::assertSame(404, $partagee->get('/passer-a-l-essai')->getStatusCode());
-        $partagee->get('/plus');
+        $partagee->get('/reglages');
         self::assertSame(404, $partagee->post('/passer-a-l-essai', ['courriel' => 'quelquun@exemple.ch'])->getStatusCode());
         self::assertSame(1, (int) BaseDeTest::ligne("SELECT demo FROM artisan WHERE courriel = 'partagee@exemple.ch'")['demo']);
     }

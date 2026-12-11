@@ -97,7 +97,13 @@ final class ClientControleur
                 ];
             }
             $ids = array_column($leurs, 'id');
-            $factures = array_values(array_filter($this->c->factures($portee)->liste(), static fn (array $f): bool => in_array($f['offre_id'], $ids, true)));
+            $depotFactures = $this->c->factures($portee);
+            $factures = array_values(array_filter($depotFactures->liste(), static fn (array $f): bool => in_array($f['offre_id'], $ids, true)));
+            // Un brouillon n'a pas encore de montant figé (ttc vide) : la fiche montre ce qui reste à payer, comme la
+            // liste des factures (erreur 500 du 2026-12-11 sur le test, fiche d'un client avec une facture en brouillon).
+            $lignesFactures = $depotFactures->lignesDe(array_column($factures, 'id'));
+            $factures = array_map(static fn (array $f): array => $f + ['a_payer_vue' => \OffreGen\Facture\Montants::de($f, $lignesFactures[$f['id']] ?? [], $r,
+                $f['statut'] === \OffreGen\Donnees\DepotFactures::BROUILLON ? $depotFactures->dejaFacture($f['offre_id']) : 0)['a_payer']], $factures);
             $k += ['initiales' => self::initiales($k['nom']), 'localite' => $a->localite !== '' ? $a->localite : self::localiteDe($k), 'npa' => $a->npa];
         }
         return new Response($this->c->twig()->render('clients.html.twig', [
