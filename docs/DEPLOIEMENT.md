@@ -185,6 +185,11 @@ vente reste à la QR-facture (`VENTE_*`) ou à l'appel.
 4. `.env` de production : `PAYREXX_INSTANCE`, `PAYREXX_CLE`, `PAYREXX_WEBHOOK_CLE` (clé de signature du
    webhook, 64 caractères : Payrexx ne signe pas avec la clé d'API, essai du 8 décembre),
    `PAYREXX_MODE=live`, `PAYREXX_PREFIXE=dicta`, `PAYREXX_RETOUR_URL=https://dicta.ch/`. Jamais `PAYREXX_INTERVALLE_TEST`.
+   Pour la facture jointe aux courriels de l'abonnement (registre D-0268) : `VENTE_CREANCIER`, `VENTE_RUE`, `VENTE_NPA`,
+   `VENTE_LOCALITE` et `VENTE_IDE`. Contrôle : une facture téléchargée dans « Réglages, Abonnement » porte le créancier
+   et son adresse.
+   Chez Payrexx, « Einstellungen, Benachrichtigungen » : la confirmation de paiement au client se décoche (case « Kunde »)
+   si le courriel de Dicta suffit ; « Belastung fehlgeschlagen » aussi, Dicta envoie « Paiement refusé ». Choix de Xavier.
 5. Déploiement par `outils/deployer-production.sh` (migration jouée), sur accord de Xavier.
 6. Contrôle : `php-8.5 bin/payrexx verifier` ; un abonnement réel de Xavier à CHF 44, puis remboursé dans Payrexx ;
    `php-8.5 bin/payrexx webhooks 5` montre le webhook, la fiche de l'administration le paiement.

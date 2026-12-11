@@ -564,7 +564,19 @@ final class Conteneur
                 $this->droitDeDicter()->oublier();
             }, function (string $sorte, string $detail): void {
                 $this->alertesPayrexx()->signaler($sorte, $detail, \DateTimeImmutable::createFromInterface($this->horloge()->now()));
-            }, $this->parametre('PAYREXX_MODE') === 'test' ? $this->parametre('PAYREXX_INTERVALLE_TEST') : null));
+            }, $this->parametre('PAYREXX_MODE') === 'test' ? $this->parametre('PAYREXX_INTERVALLE_TEST') : null,
+            function (string $sorte, int $abonnementId, ?int $transaction): void {
+                $this->avisAbonnement()->envoyer($sorte, $abonnementId, $transaction);
+            }));
+    }
+
+    /** Les courriels au client d'un abonnement payé par Payrexx, facture jointe (registre D-0268). */
+    public function avisAbonnement(): \OffreGen\Compte\AvisAbonnement
+    {
+        return $this->une(\OffreGen\Compte\AvisAbonnement::class, fn (): \OffreGen\Compte\AvisAbonnement => new \OffreGen\Compte\AvisAbonnement(
+            $this->depotPayrexx(), $this->courrielsAbonnement(),
+            fn (array $paiement, int $artisanId): string => $this->factureAbonnement()->pdfPayee($paiement, $this->reglages(new Portee($artisanId))->lire()),
+            $this->journal()));
     }
 
     /** Les alertes du paiement à Xavier (SPEC F) : un courriel par sorte et par heure. */
@@ -580,7 +592,10 @@ final class Conteneur
     public function verificationPayrexx(): \OffreGen\Paiement\VerificationPayrexx
     {
         return $this->une(\OffreGen\Paiement\VerificationPayrexx::class, fn (): \OffreGen\Paiement\VerificationPayrexx => new \OffreGen\Paiement\VerificationPayrexx(
-            $this->depotPayrexx(), $this->payrexx(), $this->alertesPayrexx()));
+            $this->depotPayrexx(), $this->payrexx(), $this->alertesPayrexx(),
+            function (string $sorte, int $abonnementId, ?int $transaction): void {
+                $this->avisAbonnement()->envoyer($sorte, $abonnementId, $transaction);
+            }));
     }
 
     /** Le premier paiement dont le webhook s'est perdu (essai B1 du 8 décembre). */

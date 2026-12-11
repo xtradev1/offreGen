@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OffreGen\Compte;
+
+use OffreGen\Donnees\Dates;
+use OffreGen\Donnees\DepotPayrexx;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Les courriels au client d'un abonnement payé par Payrexx (registre D-0219 et D-0268, maquette validée le 11 décembre
+ * 2026) : premier paiement et renouvellement avec la facture jointe, prélèvement refusé, renouvellement arrêté.
+ *
+ * Appelé après le traitement d'un webhook (Paiement\TraitementPayrexx), par le filet (Paiement\VerificationPayrexx) et
+ * par « Arrêter le renouvellement ». Un courriel qui ne part pas se note au journal et ne casse rien : un webhook en
+ * échec serait renvoyé par Payrexx, alors que le paiement est déjà appliqué.
+ */
+final class AvisAbonnement
+{
+    public const OUVERT = 'ouvert';
+    public const RENOUVELE = 'renouvele';
+    public const REFUSE = 'refuse';
+    public const ARRETE = 'arrete';
+
+    /**
+     * @param \Closure(array{numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string}, int): string $pdf
+     *        la facture d'un prélèvement, en PDF, pour le compte donné (FactureAbonnement::pdfPayee)
+     */
+    public function __construct(
+        private readonly DepotPayrexx $depot,
+        private readonly CourrielsAbonnement $courriels,
+        private readonly \Closure $pdf,
+        private readonly LoggerInterface $journal,
+    ) {
+    }
+
+    /**
+     * @param string $sorte une des constantes de la classe ; une autre sorte n'envoie rien
+     * @param int|null $transaction la transaction de Payrexx qui porte la facture (ouvert, renouvele)
+     */
+    public function envoyer(string $sorte, int $abonnementId, ?int $transaction): void
+    {
+        $abonnement = $this->depot->pourAvis($abonnementId);
+        if ($abonnement === null) {
+            return;
+        }
+        try {
+            match ($sorte) {
+                self::OUVERT, self::RENOUVELE => $this->facture($sorte, $abonnement, $transaction),
+                self::REFUSE => $this->courriels->envoyerRefuse($abonnement['montant_centimes'],
+                    $abonnement['refuse_le'] === null ? null : Dates::depuisBase($abonnement['refuse_le']), $abonnement['courriel']),
+                self::ARRETE => $this->courriels->envoyerArrete($abonnement['formule'], $abonnement['fin'], $abonnement['courriel']),
+                default => null,
+            };
+        } catch (\Throwable $e) {
+            $this->journal->error("Abonnement {$abonnement['numero']}\u{00A0}: le courriel « $sorte » n'est pas parti\u{00A0}: " . $e->getMessage());
+        }
+    }
+
+    /** @param array{id: int, artisan_id: int, courriel: string, formule: string} $abonnement */
+    private function facture(string $sorte, array $abonnement, ?int $transaction): void
+    {
+        $paiement = $transaction === null ? null : $this->depot->paiementDe($abonnement['id'], $transaction);
+        if ($paiement === null) {
+            return;
+        }
+        $pdf = ($this->pdf)($paiement, $abonnement['artisan_id']);
+        if ($sorte === self::OUVERT) {
+            $this->courriels->envoyerOuvert($abonnement['formule'], $paiement['numero'], $abonnement['courriel'], $pdf);
+            return;
+        }
+        $this->courriels->envoyerRenouvele($abonnement['formule'], $paiement['numero'], $abonnement['courriel'], $pdf);
+    }
+}

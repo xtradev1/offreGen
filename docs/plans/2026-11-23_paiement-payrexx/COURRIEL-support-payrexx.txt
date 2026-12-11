@@ -1,0 +1,33 @@
+Objet : Abonnements par l'API : compte client, remboursement et moyen de paiement enregistré (instance xtradev)
+
+Bonjour,
+
+Je vends Dicta, une application par abonnement pour les artisans : CHF 44 par mois ou CHF 468 par an. Mon instance est « xtradev ». L'abonnement passe par votre API : je crée un Gateway avec les paramètres subscription, et mon site suit les webhooks. Tout fonctionne en mode test, par carte et par TWINT.
+
+J'ai six questions.
+
+Abonnement en cours
+
+1. Votre documentation indique que le client change son moyen de paiement dans son compte client (lien « Zahlungsmittel »). À quelle adresse se connecte-t-il, et comment reçoit-il son accès ? Puis-je obtenir par l'API un lien direct vers ce compte, pour l'afficher dans mon application ?
+
+2. En mode test, j'ai remboursé un paiement d'abonnement, une fois en entier et une fois en partie. L'abonnement est resté « active ». Est-ce le comportement prévu en production ? Dois-je résilier moi-même l'abonnement après un remboursement complet ?
+
+3. En mode test, comment provoquer un renouvellement refusé, pour vérifier que mon site reçoit « overdue », puis « failed » ? Les cartes de test refusées échouent dès le premier paiement.
+
+4. Je change le montant d'un abonnement en cours par PUT Subscription/{id} (amount). L'essai a réussi. Votre documentation classe cet appel comme expérimental. Puis-je m'appuyer dessus en production ?
+
+Période offerte
+
+5. En mode test, j'ai créé un Gateway avec preAuthorization=1 et amount=0. Le client a enregistré sa carte, puis j'ai prélevé deux fois CHF 44 par POST Transaction/{id}. Le même essai a réussi avec TWINT. Est-ce la tokenisation décrite dans votre documentation, prévue pour des prélèvements répétés pendant des années ? En production, que voit le client TWINT au moment d'enregistrer son moyen de paiement, et combien de temps son accord reste-t-il valable ?
+
+6. Un abonnement peut-il commencer par une période gratuite, ou par un premier prélèvement à une date choisie ? Un Gateway d'abonnement à CHF 0 est refusé (« Creation of Gateway requires amount »).
+
+Je peux vous envoyer les numéros des transactions d'essai si cela vous aide.
+
+Merci d'avance pour votre aide.
+
+Meilleures salutations,
+
+Xavier Freléchoz
+XtraDev, Delémont
+078 893 46 26

@@ -58,6 +58,82 @@ final class TraitementPayrexxTest extends TestCase
         return BaseDeTest::ligne('SELECT * FROM abonnement WHERE id = ' . (int) $this->abonnement['id']);
     }
 
+    /**
+     * @param list<array{string, int, int|null}> $avis rempli à chaque avis demandé : sorte, abonnement, transaction
+     */
+    private function traitementQuiAvertit(array &$avis): TraitementPayrexx
+    {
+        return new TraitementPayrexx(new DepotPayrexx($this->jeu->base), 'test', static function (): void {
+        }, null, null, static function (string $sorte, int $abonnement, ?int $transaction) use (&$avis): void {
+            $avis[] = [$sorte, $abonnement, $transaction];
+        });
+    }
+
+    /**
+     * @param array<array-key, mixed> $avis
+     * @return array{int, mixed} le nombre d'avis et le dernier
+     */
+    private static function etat(array $avis): array
+    {
+        return [count($avis), $avis === [] ? null : $avis[array_key_last($avis)]];
+    }
+
+    /** Registre D-0268 : un courriel au client par événement, jamais deux pour le même. */
+    public function testLesAvisAuClientSuiventLesPaiements(): void
+    {
+        $avis = [];
+        $traitement = $this->traitementQuiAvertit($avis);
+        $id = (int) $this->abonnement['id'];
+        $suivant = static fn (int $tx, string $statut): array => ['transaction' => ['id' => $tx, 'status' => $statut, 'amount' => 4400, 'subscription' => ['id' => 77]]];
+
+        $traitement->traiter($this->transaction(1001, 'confirmed'), self::a('2026-12-07 09:02:00'));
+        self::assertSame([1, ['ouvert', $id, 1001]], self::etat($avis));
+        $traitement->traiter($this->transaction(1001, 'confirmed'), self::a('2026-12-07 09:03:00'));
+        self::assertSame(1, self::etat($avis)[0], 'un webhook rejoué n\'avertit pas deux fois');
+
+        $traitement->traiter($suivant(1002, 'confirmed'), self::a('2027-01-07 03:10:00'));
+        self::assertSame([2, ['renouvele', $id, 1002]], self::etat($avis));
+
+        $traitement->traiter($suivant(1003, 'declined'), self::a('2027-02-07 03:10:00'));
+        self::assertSame([3, ['refuse', $id, 1003]], self::etat($avis));
+        $traitement->traiter($suivant(1004, 'failed'), self::a('2027-02-08 03:10:00'));
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'overdue']], self::a('2027-02-08 04:00:00'));
+        self::assertSame(3, self::etat($avis)[0], 'les tentatives suivantes de Payrexx n\'avertissent plus');
+
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'cancelled']], self::a('2027-02-09 04:00:00'));
+        self::assertSame(3, self::etat($avis)[0], 'un abonnement refusé puis résilié n\'a pas « arrêté son renouvellement »');
+    }
+
+    /** Résilié chez Payrexx (par Xavier) : le client reçoit « renouvellement arrêté », une fois. */
+    public function testLaResiliationChezPayrexxAvertitUneFois(): void
+    {
+        $avis = [];
+        $traitement = $this->traitementQuiAvertit($avis);
+        $id = (int) $this->abonnement['id'];
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'cancelled']], self::a('2026-12-07 09:01:00'));
+        self::assertSame(0, self::etat($avis)[0], 'un abonnement jamais payé n\'avertit pas');
+
+        $traitement->traiter($this->transaction(1001, 'confirmed'), self::a('2026-12-07 09:02:00'));
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'active']], self::a('2026-12-08 09:00:00'));
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'cancelled']], self::a('2026-12-20 10:00:00'));
+        self::assertSame([2, ['arrete', $id, null]], self::etat($avis));
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'cancelled']], self::a('2026-12-21 10:00:00'));
+        self::assertSame(2, self::etat($avis)[0], 'le même statut, renvoyé un autre jour, n\'avertit plus');
+    }
+
+    /** L'artisan arrête lui-même : Dicta note « cancelled » avant le webhook, qui n'avertit donc pas une seconde fois. */
+    public function testLArretNoteParDictaNEstPasAnnonceDeuxFois(): void
+    {
+        $avis = [];
+        $traitement = $this->traitementQuiAvertit($avis);
+        $depot = new DepotPayrexx($this->jeu->base);
+        $traitement->traiter($this->transaction(1001, 'confirmed'), self::a('2026-12-07 09:02:00'));
+        self::assertTrue($depot->noterStatut((int) $this->abonnement['id'], 'cancelled', self::a('2026-12-20 10:00:00')), 'premier à noter l\'arrêt');
+        self::assertFalse($depot->noterStatut((int) $this->abonnement['id'], 'cancelled', self::a('2026-12-20 10:00:01')));
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'cancelled']], self::a('2026-12-20 10:00:02'));
+        self::assertSame([1, ['ouvert', (int) $this->abonnement['id'], 1001]], self::etat($avis));
+    }
+
     public function testLePremierPaiementOuvreLaDictee(): void
     {
         self::assertSame('ouvert', $this->traitement->traiter($this->transaction(1001, 'confirmed'), self::a('2026-12-07 09:02:00')));
