@@ -630,7 +630,9 @@ final class EcransTest extends TestCase
         self::assertSame(303, $this->a->post("/offres/$facade/archiver", [])->getStatusCode());
         $page = $this->page('/');
         self::assertStringNotContainsString('Façade', $this->ordre($page));
-        self::assertMatchesRegularExpression('#data-archives.*Archives.*1.*Façade#s', $page);
+        // Le bloc des archives seul : sur la page entière, l'expression d'avant épuisait la limite de retours de PCRE selon la
+        // longueur de la page (déploiement du test refusé le 2026-12-11, « Backtrack limit exhausted »).
+        self::assertMatchesRegularExpression('#^data-archives[^>]*>\s*<summary><span>Archives</span><span>1</span></summary>.*?Façade#s', (string) strstr($page, 'data-archives'));
         self::assertStringContainsString("action=\"/offres/$facade/restaurer\"", $page);
 
         $this->a->post("/offres/$facade/restaurer", []);
