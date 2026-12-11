@@ -1,0 +1,22 @@
+{
+    "ouvert": {
+        "sujet": "Votre abonnement Dicta Solo",
+        "piece": "Facture-DICTA-2026-0021.pdf"
+    },
+    "renouvele": {
+        "sujet": "Votre facture Dicta Solo",
+        "piece": "Facture-DICTA-2027-0034.pdf"
+    },
+    "refuse": {
+        "sujet": "Votre paiement Dicta n'a pas abouti",
+        "piece": null
+    },
+    "arrete": {
+        "sujet": "Votre renouvellement Dicta est arrêté",
+        "piece": null
+    },
+    "ouvert-code": {
+        "sujet": "Votre abonnement Dicta Solo",
+        "piece": "Facture-DICTA-2026-0022.pdf"
+    }
+}

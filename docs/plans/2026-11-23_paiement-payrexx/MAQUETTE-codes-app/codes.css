@@ -1,0 +1,75 @@
+/* Codes de promotion (docs/plans/2026-11-23_paiement-payrexx ; D-0223, D-0318, D-0329). Dessiné selon la skill
+   design-dicta : espacements 4, 8, 12, 16, 24, 32 px, composants existants d'abord (.champ, .btn, .alerte, .plus-ligne,
+   .table-admin, .carte-admin, .duo, .snack). Ce qui est nouveau : .code-promo (la fenêtre d'abonnement), .champ-etat
+   (le message sous un champ) et .codes-* (l'administration). */
+
+/* ===== La fenêtre d'abonnement : le champ du code ===== */
+/* Même hauteur pour la saisie et son bouton (48 px), sur la même rangée. Le bouton reste un bouton simple : le seul
+   bouton principal de la fenêtre est « S'abonner ». */
+.achat .code-promo { margin: 16px 0 8px; }
+.achat .code-promo .champ { margin: 0; }
+.code-promo-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.code-promo-ligne input { text-transform: uppercase; }
+.code-promo-ligne input[readonly] { background: var(--bg); }
+/* Le message sous un champ : l'erreur à l'endroit de l'erreur, ou la confirmation. */
+.champ-etat { margin: 0; font-size: 14px; line-height: 1.4; }
+.champ-etat.bad { color: var(--bad); }
+.champ-etat.ok { color: var(--ok); }
+/* Le lien « J'ai un code » vit dans la ligne « Prix hors TVA. » : même corps de texte que sa voisine. */
+.achat .abo-note .lien { font-size: 13px; }
+/* Le titre de la fenêtre part du même bord que son contenu : le corps d'une fenêtre garde 4 px pour l'anneau de
+   focus de ses champs (règle 2). */
+.feuille.cadre:has(.achat) .sh-h { padding: 0 4px; }
+/* Les deux cartes de prix restent sur une grille fixe quand un code allonge leur texte. */
+.abo-choix .abo-carte { min-width: 0; }
+
+/* ===== Administration : un écran nouveau, sur l'échelle et sur une seule ligne de gauche ===== */
+/* 16 px sous l'en-tête au téléphone, 24 px sur PC ; le retour part du même bord que le titre (règle 2) ; l'action
+   principale du téléphone fait 56 px (règle 9). */
+body.admin.rf .admin-tete { margin: 0 0 16px; }
+body.admin.rf .bar .back { padding-left: 0; }
+body.admin.rf .actionbar .btn { min-height: 56px; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  body.admin.rf .admin-tete { margin-bottom: 24px; }
+  /* Depuis la refonte, l'en-tête du PC est clair : le rôle, écrit en blanc, ne s'y lisait plus. */
+  body.admin.rf .role-puce { color: var(--ink); }
+}
+
+/* ===== Administration : la liste des codes ===== */
+/* Le bouton de l'en-tête fait 44 px, sur l'axe de sa rangée (règle 9). */
+.admin-tete.avec-action .btn { min-height: 44px; }
+/* Une ligne de tableau porte un petit bouton de 36 px (règle 9) ; refonte.css, qui le définit, n'est pas chargée ici. */
+.table-admin .btn.petit { min-height: 36px; padding: 0 12px; font-size: 13.5px; border-radius: 10px; }
+.table-admin td.codes-action { width: 1%; white-space: nowrap; text-align: right; }
+/* Le tableau demande 1280 px : chaque valeur y tient sur une ligne, même un code de 20 caractères. En dessous, la
+   liste, calée à gauche sur 560 px. L'en-tête garde la ligne de droite du bloc qu'il coiffe. */
+.table-admin.codes-table { display: none; }
+.table-admin.codes-table :is(th, td) { white-space: nowrap; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) { .admin .screen > .codes-large { max-width: 560px; } }
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  .admin .screen > .codes-large { max-width: 960px; }
+  .table-admin.codes-table { display: table; }
+  .plus.codes-cartes { display: none; }
+}
+.table-admin tr.codes-termine > * { color: var(--muted); }
+.plus-ligne.codes-termine b { color: var(--muted); }
+.plus-ligne > span { min-width: 0; }
+.plus-ligne .codes-arreter { flex: none; margin-left: auto; }
+.codes-vide { margin: 0; max-width: 480px; font-size: 16px; color: var(--muted); }
+
+/* ===== Administration : le formulaire « Nouveau code » ===== */
+/* Deux groupes se séparent par un filet et 24 px ; 8 px entre un libellé et son champ, 16 px entre deux champs. */
+.codes-form .codes-groupe { margin: 24px 0 0; padding: 24px 0 0; border-top: 1px solid var(--line); }
+.codes-form .codes-groupe h2 { margin: 0 0 16px; font: 600 17px/1.2 var(--titre); }
+.codes-form .codes-groupe .champ { margin: 0; }
+.codes-form .codes-groupe .duo > .champ > * + * { margin-top: 8px; }
+.codes-form form > .champ:last-of-type { margin-bottom: 0; }
+.codes-form input[type="date"] { height: 48px; }
+/* Ce que paiera le client, sous les champs qui le décident. */
+.codes-apercu { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.codes-apercu b { color: var(--ink); font-weight: 600; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  /* 24 px de retrait dans une carte de formulaire ; le bouton garde sa largeur, calé à gauche (règle 2). */
+  .admin .screen > .carte-admin.codes-form { padding: 24px; }
+  .carte-admin.codes-form .btn.primary { width: auto; min-width: 200px; margin-top: 24px; }
+}

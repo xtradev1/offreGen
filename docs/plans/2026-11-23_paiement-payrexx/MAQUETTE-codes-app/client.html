@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr-CH" style="--bas: 58px;">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Dicta Solo · prototype des codes de promotion</title>
+  <!-- Balisage lu sur le site de test le 11 décembre 2026 (révision 9246297, branche refonte-pc) : la liste des offres
+       d'un compte, le ruban d'un compte gratuit et la fenêtre d'abonnement ouverte. Feuilles de style de la même
+       révision ; achat.css est passée par outils/echelle.py. Ce qui est nouveau est dans codes.css. -->
+  <link rel="stylesheet" href="css/suivi-offres.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/echelle-app.css">
+  <link rel="stylesheet" href="css/achat.css">
+  <link rel="stylesheet" href="css/refonte.css">
+  <link rel="stylesheet" href="css/refonte-app.css">
+  <link rel="stylesheet" href="css/regles.css">
+  <link rel="stylesheet" href="css/demo.css">
+  <link rel="stylesheet" href="codes.css">
+</head>
+<body class="rf calque-ouvert">
+  <div class="app">
+    <header class="bar" inert><h1>Offres</h1><a class="vers-site mobile-seul" href="#" aria-label="Dicta, le site"><img class="logo" src="../MAQUETTE-app/img/dicta-logo-sombre.svg" alt="" width="177" height="64"></a></header>
+    <div class="ruban-demo ruban-gratuit" role="note" inert>
+      <span><b>Plus que 5 offres gratuites</b><span class="jauge-offres" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></span>
+      <a class="btn" href="#">S'abonner</a>
+    </div>
+    <main class="screen" inert>
+      <div class="page">
+        <header class="page-head">
+          <div class="t"><h1>Offres</h1><p>Vendredi 11 décembre</p></div>
+          <div class="actions">
+            <a class="btn" href="#" data-importer><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Importer un fichier</a>
+          </div>
+        </header>
+        <div class="duo">
+          <section class="carte liste">
+            <table class="t">
+              <thead><tr><th>Offre et client</th><th>État</th><th class="r">Montant CHF</th><th></th></tr></thead>
+              <tbody id="liste-offres">
+                <tr><td colspan="4" class="vide-liste">Aucune offre pour l'instant. « Dicter une offre » enregistre la visite&nbsp;; « Importer un fichier » en lit une.</td></tr>
+              </tbody>
+            </table>
+          </section>
+          <aside class="carte afaire" id="a-faire">
+            <h2>À faire aujourd’hui</h2>
+            <p class="muted">Rien en attente. Bonne journée.</p>
+          </aside>
+        </div>
+      </div>
+    </main>
+    <div id="snacks"></div>
+    <div class="bas" inert>
+      <nav class="tabs" aria-label="Sections"><a class="marque-pc pc-seul" href="#" aria-label="Dicta, le site"><img src="../MAQUETTE-app/img/dicta-logo-sombre.svg" alt="" width="177" height="64"></a>
+        <a href="#" aria-current="page">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M10 13h6M10 17h6"></path></svg>Offres</a>
+        <a href="#">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.7 3 6"></path></svg>Clients</a>
+        <button class="micro-central" type="button" aria-label="Dicter une offre"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span><b class="pc-seul">Dicter une offre</b></button>
+        <a href="#">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6M9 16h3"></path></svg>Factures</a>
+        <a class="pc-seul" href="#">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"></path><circle cx="7.5" cy="8.5" r="1.5"></circle></svg>Mes prix</a>
+        <a class="pc-seul" href="#">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Réglages</a>
+        <a class="mobile-seul" href="#">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>Réglages</a>
+        <a class="pc-seul importer" href="#">
+          <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>Importer un fichier</a>
+        <div class="menu-bas pc-seul">
+          <a href="#">Demander un appel</a>
+          <form><button type="button"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"></path></svg>Se déconnecter</button></form>
+        </div>
+      </nav>
+    </div>
+    <div class="feuille-fond ouvert" data-feuille-page>
+      <div class="feuille cadre" role="dialog" aria-modal="true" aria-labelledby="titre-fiche" tabindex="-1">
+        <div class="poignee" aria-hidden="true"></div>
+        <div class="sh-h"><h2 id="titre-fiche" data-feuille-titre>Dicta Solo</h2>
+          <button class="x" type="button" data-go="rien" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></div>
+        <div class="sh-corps" data-feuille-corps><div class="achat" id="achat"></div></div>
+        <div class="sh-pied" data-feuille-pied></div>
+      </div>
+    </div>
+  </div>
+  <script src="codes.js"></script>
+</body>
+</html>
