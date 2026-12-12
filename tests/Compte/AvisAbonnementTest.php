@@ -138,8 +138,8 @@ final class AvisAbonnementTest extends TestCase
         $c = $this->messagerie->recus[0];
         self::assertSame('Votre renouvellement Dicta est arrêté', $c['sujet']);
         self::assertStringContainsString('Votre renouvellement est arrêté.', $c['texte']);
-        self::assertStringContainsString("J'ai bien pris en compte votre demande. Votre abonnement Dicta Solo reste ouvert jusqu'au 7 janvier 2027. Vos offres restent accessibles ensuite.", $c['texte']);
-        self::assertStringContainsString('Quelque chose ne vous convenait pas' . self::NB . '? Dites-le-moi en répondant à ce courriel' . self::NB . ': il y a souvent une solution.', $c['texte']);
+        self::assertStringContainsString("Votre demande est bien prise en compte. Votre abonnement Dicta Solo reste ouvert jusqu'au 7 janvier 2027. Vos offres restent accessibles ensuite.", $c['texte']);
+        self::assertStringContainsString('Quelque chose ne vous convenait pas' . self::NB . '? Dites-le en répondant à ce courriel' . self::NB . ': il y a souvent une solution.', $c['texte']);
         self::assertStringNotContainsString('Xavier', $c['texte'], 'registre D-0268 : tous signés « Dicta »');
         self::assertNull($c['piece']);
     }
