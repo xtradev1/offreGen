@@ -208,10 +208,10 @@ final class Abonnement
         return str_starts_with($texte, '1 ') ? '1er' . substr($texte, 1) : $texte;
     }
 
-    /** « CHF 39 », « CHF 420 » : un prix d'abonnement, en francs entiers. */
+    /** « CHF 39 », « CHF 420 » : un prix d'abonnement ; « CHF 31.20 » quand une réduction laisse des centimes. */
     public static function prix(int $centimes): string
     {
-        return "CHF\u{00A0}" . number_format(intdiv($centimes, 100), 0, '.', '’');
+        return "CHF\u{00A0}" . number_format($centimes / 100, $centimes % 100 === 0 ? 0 : 2, '.', '’');
     }
 
     /** Minuit de Zurich, le jour où tombe cet instant. */

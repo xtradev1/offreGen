@@ -364,6 +364,8 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('abonnement_arreter', '/abonnement/arreter', ['POST'], static fn (Request $r): Response => $abonnement()->arreter($r), Route::ARTISAN);
     // « Payer » après un prélèvement refusé (registre D-0270) : une nouvelle page de paiement, l'ancien abonnement résilié au paiement confirmé.
     $routes[] = new Route('abonnement_payer', '/abonnement/payer', ['POST'], static fn (Request $r): Response => $abonnement()->payer($r), Route::ARTISAN);
+    // Un abonné en cours prend un code de promotion (registre D-0338).
+    $routes[] = new Route('abonnement_code', '/abonnement/code', ['POST'], static fn (Request $r): Response => $abonnement()->code($r), Route::ARTISAN);
     $routes[] = new Route('abonnement_refus', '/abonnement/refus', ['GET'], static fn (Request $r): Response => $abonnement()->refus($r), Route::ARTISAN);
     $routes[] = new Route('sur_mesure', '/sur-mesure', ['GET', 'POST'], static fn (Request $r): Response => $abonnement()->surMesure($r), Route::ARTISAN);
     // La page de paiement imitée du mode simulé (SPEC E4) : 404 hors PAYREXX_MODE=simule et en production.

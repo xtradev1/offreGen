@@ -584,7 +584,22 @@ final class Conteneur
             },
             function (int $abonnementId, \DateTimeImmutable $quand): void {
                 $this->reprisePayrexx()->apresOuverture($abonnementId, $quand);
+            },
+            function (int $abonnementId, \DateTimeImmutable $quand): void {
+                $this->prixNormalPayrexx()->apresPaiement($abonnementId, $quand);
             }));
+    }
+
+    /** La fin d'une réduction : le prix normal revient chez Payrexx après le dernier prélèvement réduit (registre D-0318). */
+    public function prixNormalPayrexx(): \OffreGen\Paiement\PrixNormalPayrexx
+    {
+        return $this->une(\OffreGen\Paiement\PrixNormalPayrexx::class, fn (): \OffreGen\Paiement\PrixNormalPayrexx => new \OffreGen\Paiement\PrixNormalPayrexx(
+            $this->depotPayrexx(), $this->payrexx(), $this->alertesPayrexx(), $this->payrexxSimule()));
+    }
+
+    public function codesPromo(): \OffreGen\Donnees\DepotCodesPromo
+    {
+        return $this->une(\OffreGen\Donnees\DepotCodesPromo::class, fn (): \OffreGen\Donnees\DepotCodesPromo => new \OffreGen\Donnees\DepotCodesPromo($this->base()));
     }
 
     /** Un compte, un seul abonnement prélevé : à l'ouverture d'un abonnement, les autres sont résiliés (registre D-0270). */

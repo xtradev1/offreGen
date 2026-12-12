@@ -16,11 +16,11 @@ use OffreGen\Compte\Abonnement as Regles;
  * paye_le garde le premier paiement (la garantie de 30 jours le lit, DepotAbonnements::premierPaiement) ; l'historique
  * des prélèvements est dans payrexx_evenement.
  *
- * @phpstan-type LignePayrexx array{id: int, artisan_id: int, formule: string, rythme: string, statut: string, numero: string, montant_centimes: int, debut: string, fin: string, paye_le: string|null, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null}
+ * @phpstan-type LignePayrexx array{id: int, artisan_id: int, formule: string, rythme: string, statut: string, numero: string, montant_centimes: int, debut: string, fin: string, paye_le: string|null, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, prix_normal_centimes: int|null, reduit_restant: int, refuse_le: string|null}
  */
 final class DepotPayrexx
 {
-    private const COLONNES = 'id, artisan_id, formule, rythme, statut, numero, montant_centimes, debut, fin, paye_le, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le';
+    private const COLONNES = 'id, artisan_id, formule, rythme, statut, numero, montant_centimes, debut, fin, paye_le, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, prix_normal_centimes, reduit_restant';
 
     public function __construct(private readonly Base $base)
     {
@@ -165,6 +165,38 @@ final class DepotPayrexx
     }
 
     /**
+     * Un prélèvement au prix réduit vient d'être confirmé (codes de promotion, registre D-0318) : il en reste un de moins.
+     * Appelé dans la transaction du webhook, une fois par transaction de Payrexx.
+     */
+    public function compterPeriodeReduite(int $id): void
+    {
+        $this->base->ecrire("UPDATE abonnement SET reduit_restant = reduit_restant - 1 WHERE id = :id AND moyen = 'payrexx' AND prix_normal_centimes IS NOT NULL AND reduit_restant > 0",
+            ['id' => $id]);
+    }
+
+    /**
+     * L'abonnement dont la réduction est finie et qui attend son prix normal (Paiement\PrixNormalPayrexx), ou null.
+     *
+     * @return array{id: int, numero: string, payrexx_abonnement_id: int|null, prix_normal_centimes: int}|null
+     */
+    public function aRamener(int $id): ?array
+    {
+        /** @var array{id: int, numero: string, payrexx_abonnement_id: int|null, prix_normal_centimes: int}|null */
+        return $this->base->un(
+            "SELECT id, numero, payrexx_abonnement_id, prix_normal_centimes FROM abonnement
+             WHERE id = :id AND moyen = 'payrexx' AND statut = :paye AND prix_normal_centimes IS NOT NULL AND reduit_restant = 0",
+            ['id' => $id, 'paye' => Regles::PAYE],
+        );
+    }
+
+    /** Le prix normal est posé chez Payrexx : la ligne le porte à son tour, la réduction est finie. */
+    public function ramenerAuPrixNormal(int $id): void
+    {
+        $this->base->ecrire("UPDATE abonnement SET montant_centimes = prix_normal_centimes, prix_normal_centimes = NULL WHERE id = :id AND moyen = 'payrexx' AND prix_normal_centimes IS NOT NULL AND reduit_restant = 0",
+            ['id' => $id]);
+    }
+
+    /**
      * Prélèvement refusé (SPEC B3) : la date du premier refus reste ; les tentatives suivantes de Payrexx ne rallongent
      * pas le délai d'Équipe.
      *
@@ -231,13 +263,14 @@ final class DepotPayrexx
     /**
      * Ce qu'il faut pour écrire au titulaire d'un abonnement (Compte\AvisAbonnement, registre D-0268).
      *
-     * @return array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null}|null
+     * @return array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null, prix_normal_centimes: int|null, reduit_restant: int}|null
      */
     public function pourAvis(int $id): ?array
     {
-        /** @var array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null}|null */
+        /** @var array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null, prix_normal_centimes: int|null, reduit_restant: int}|null */
         return $this->base->un(
-            "SELECT ab.id, ab.artisan_id, a.courriel, ab.numero, ab.formule, ab.rythme, ab.montant_centimes, ab.fin, ab.refuse_le
+            "SELECT ab.id, ab.artisan_id, a.courriel, ab.numero, ab.formule, ab.rythme, ab.montant_centimes, ab.fin, ab.refuse_le,
+                    ab.prix_normal_centimes, ab.reduit_restant
              FROM abonnement ab JOIN artisan a ON a.id = ab.artisan_id WHERE ab.id = :id AND ab.moyen = 'payrexx'",
             ['id' => $id],
         );

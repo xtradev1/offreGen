@@ -161,14 +161,26 @@ final class CourrielsAbonnement
     /**
      * Premier paiement confirmé par Payrexx, facture jointe (registre D-0268, courriel validé le 11 décembre 2026 ; tous
      * les courriels de l'abonnement Payrexx sont signés du seul nom du produit).
+     *
+     * @param array{rythme: string, paye: int, normal: int, periodes: int, retour: string}|null $tarif un code de promotion
+     *        (registre D-0225, D-0339) : le prix payé, le prix normal, le nombre de prélèvements réduits, ce premier
+     *        compris, et le jour du premier prélèvement au prix normal (AAAA-MM-JJ)
      */
-    public function envoyerOuvert(string $formule, string $numero, string $courriel, string $pdf): void
+    public function envoyerOuvert(string $formule, string $numero, string $courriel, string $pdf, ?array $tarif = null): void
     {
         $nom = 'Dicta ' . ucfirst($formule);
+        $preferentiel = '';
+        if ($tarif !== null) {
+            $an = $tarif['rythme'] === 'an';
+            $preferentiel = "\n\nVotre tarif préférentiel est activé" . self::NB . ': ' . Abonnement::prix($tarif['paye'])
+                . ($an ? ' la première année' : ' par mois pendant ' . $tarif['periodes'] . self::NB . 'mois')
+                . '. Vous passerez au tarif normal de ' . Abonnement::prix($tarif['normal']) . ($an ? ' par an' : ' par mois')
+                . ' le ' . str_replace(' ', self::NB, Abonnement::dateEnClair($tarif['retour'], $this->horloge->now())) . '.';
+        }
         (new Courriel(
             "Votre abonnement $nom",
             "Votre abonnement $nom est ouvert.",
-            'Votre paiement est bien arrivé, la facture est jointe.',
+            'Votre paiement est bien arrivé, la facture est jointe.' . $preferentiel,
             'Ouvrir Dicta',
             $this->adresseApplication . '/abonnement',
             [],

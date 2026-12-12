@@ -44,7 +44,7 @@ final class FactureAbonnementTest extends TestCase
             'reference' => QrFacture::reference('CH9300762011623852957', 12, 'DICTA-2026-0001'), 'demande_le' => '2026-12-06 10:00:00',
             'debut' => '2026-12-06', 'fin' => '2027-12-06', 'echeance' => '2026-12-16', 'statut' => $statut, 'paye_le' => null, 'marque_par' => null, 'annule_le' => null,
             'moyen' => 'qr', 'payrexx_page_id' => null, 'payrexx_abonnement_id' => null, 'payrexx_statut' => null, 'refuse_le' => null, 'nouvelle_le' => null,
-            'verifie_le' => null, 'dictee_avant_paiement' => 1, 'dictee_ouverte_jusqu_au' => null, 'dictee_fermee_le' => null, 'payrexx_panne' => 0];
+            'verifie_le' => null, 'code_promo_id' => null, 'prix_normal_centimes' => null, 'reduit_restant' => 0, 'dictee_avant_paiement' => 1, 'dictee_ouverte_jusqu_au' => null, 'dictee_fermee_le' => null, 'payrexx_panne' => 0];
     }
 
     private static function debiteur(string $nom = 'Peinture Morel Sàrl', ?Adresse $adresse = null): Reglages

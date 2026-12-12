@@ -23,17 +23,38 @@
        « au lieu de » ; à l'année, le montant facturé remplace « Résiliable à tout moment » ; D-0057 : prix hors TVA). #}
     <h2 class="abo-titre">Vos prochaines offres, en quelques minutes</h2>
     <p class="abo-sous"><b>{{ quota_mois }} offres par mois</b> · 1 utilisateur</p>
-    <nav class="abo-choix" aria-label="Rythme de paiement">
-      <a class="abo-carte" href="/abonnement/nouveau?rythme=mois"{% if rythme == 'mois' %} aria-current="true"{% endif %}><i class="abo-coche" aria-hidden="true"></i><span class="abo-rythme">Au mois</span><b class="abo-prix">{{ mois }}</b><span>par mois</span><small>Sans engagement</small></a>
-      <a class="abo-carte" href="/abonnement/nouveau?rythme=an"{% if rythme == 'an' %} aria-current="true"{% endif %}><i class="abo-coche" aria-hidden="true"></i><span class="abo-rythme">À l'année</span><b class="abo-prix">{{ an_par_mois }}</b><span>par mois</span><small>{{ an }} facturés par an</small><em class="abo-badge">{{ economie }} économisés par an</em></a>
+    {# Les cartes resserrées (registre D-0341) et le code de promotion (D-0337, D-0338 ; maquette validée le 12 décembre
+       2026). Le code voyage dans l'adresse (?code=), comme le rythme : la fenêtre marche sans JavaScript. #}
+    {% set suite = promo.code ? '&code=' ~ promo.code : (promo.champ ? '&saisir=1' : '') %}
+    <nav class="abo-choix abo-compact" aria-label="Rythme de paiement">
+      <a class="abo-carte" href="/abonnement/nouveau?rythme=mois{{ suite }}"{% if rythme == 'mois' %} aria-current="true"{% endif %}><i class="abo-coche" aria-hidden="true"></i><span class="abo-rythme">Au mois</span>
+        {%- if promo.mois %}<b class="abo-prix">{{ promo.mois.prix }}</b><span>par mois</span><small>{{ promo.mois.periodes }}&nbsp;mois, puis {{ mois }}</small>
+        {%- else %}<b class="abo-prix">{{ mois }}</b><span>par mois</span><small>Sans engagement</small>{% endif %}</a>
+      <a class="abo-carte" href="/abonnement/nouveau?rythme=an{{ suite }}"{% if rythme == 'an' %} aria-current="true"{% endif %}><i class="abo-coche" aria-hidden="true"></i><span class="abo-rythme">À l'année</span>
+        {%- if promo.an %}<b class="abo-prix">{{ promo.an.prix }}</b><span>la première année</span><small>Puis {{ an }} par an</small>
+        {%- else %}<b class="abo-prix">{{ an_par_mois }}</b><span>par mois</span><small>{{ an }} par an</small><em class="abo-badge">{{ economie }} économisés par an</em>{% endif %}</a>
     </nav>
-    <p class="abo-note">Prix hors TVA.</p>
+    <p class="abo-note">Prix hors TVA.{% if not promo.champ %} · <a class="lien" href="/abonnement/nouveau?rythme={{ rythme }}&saisir=1">J'ai un code</a>{% endif %}</p>
+    {% if promo.champ %}
+    <form class="code-promo" method="get" action="/abonnement/nouveau">
+      <input type="hidden" name="rythme" value="{{ rythme }}">
+      <div class="champ">
+        <label for="code">Code de réduction</label>
+        <div class="code-promo-ligne">
+          <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" value="{{ promo.code ?: promo.saisi }}"{% if promo.code %} readonly{% endif %}{% if promo.erreur %} aria-invalid="true" aria-describedby="code-etat"{% endif %}>
+          {% if promo.code %}<a class="btn" href="/abonnement/nouveau?rythme={{ rythme }}&saisir=1">Retirer</a>{% else %}<button class="btn" type="submit">Appliquer</button>{% endif %}
+        </div>
+        {% if promo.erreur %}<p class="champ-etat bad" id="code-etat" role="alert">{{ promo.erreur }}</p>{% elseif promo.code %}<p class="champ-etat ok" role="status">Code appliqué.</p>{% endif %}
+      </div>
+    </form>
+    {% endif %}
     <form id="abonnement" method="post" action="/abonnement" data-natif>
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
       <input type="hidden" name="rythme" value="{{ rythme }}">
+      {% if promo.code %}<input type="hidden" name="code" value="{{ promo.code }}">{% endif %}
       <button class="btn primary large principal" type="submit">S'abonner · {{ prix }} / {{ rythme == 'an' ? 'an' : 'mois' }}</button>
     </form>
-    <p class="abo-note">Carte ou TWINT · {{ rythme == 'an' ? an ~ ' facturés annuellement' : 'Résiliable à tout moment' }}</p>
+    <p class="abo-note">Carte ou TWINT · {{ rythme == 'an' ? (promo.an ? prix ~ " facturés aujourd'hui" : an ~ ' facturés annuellement') : 'Résiliable à tout moment' }}</p>
     <p class="abo-garantie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/></svg><b>30 jours satisfait ou remboursé</b></p>
     <p class="abo-note">Besoin de plus&nbsp;? <a class="lien" href="/formules" data-sortir>Équipe</a> · <a class="lien" href="/sur-mesure" data-en-feuille>Sur mesure</a></p>
   {% else %}

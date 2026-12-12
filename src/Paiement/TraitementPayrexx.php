@@ -45,6 +45,8 @@ final class TraitementPayrexx
      *                                    D-0268) : la sorte (ouvert, renouvele, refuse, arrete), l'abonnement, la transaction
      * @param (\Closure(int, \DateTimeImmutable): void)|null $apresOuverture ce qui suit un premier paiement confirmé :
      *                                    les autres abonnements du compte sont remplacés (ReprisePayrexx, registre D-0270)
+     * @param (\Closure(int, \DateTimeImmutable): void)|null $apresPaiement ce qui suit tout prélèvement confirmé : la fin
+     *                                    d'une réduction remet le prix normal chez Payrexx (PrixNormalPayrexx, registre D-0318)
      */
     public function __construct(
         private readonly DepotPayrexx $depot,
@@ -54,6 +56,7 @@ final class TraitementPayrexx
         private readonly ?string $intervalleTest = null,
         private readonly ?\Closure $avertir = null,
         private readonly ?\Closure $apresOuverture = null,
+        private readonly ?\Closure $apresPaiement = null,
     ) {
     }
 
@@ -103,6 +106,7 @@ final class TraitementPayrexx
             // La facture de ce prélèvement (registre D-0228) : notée avec la période que le paiement vient d'ouvrir.
             if ($ligne !== null && $id !== null && $paiement['montant'] !== null && ($resultat === 'ouvert' || $resultat === 'renouvele')) {
                 $this->depot->noterPaiement($ligne['id'], $id, $paiement['montant'], $recu, $moyen['marque'], $moyen['fin_carte']);
+                $this->depot->compterPeriodeReduite($ligne['id']);
             }
             $this->depot->noterResultat($evenement, $resultat);
             return $resultat;
@@ -126,6 +130,10 @@ final class TraitementPayrexx
         };
         if ($avis !== null && $ligne !== null && $this->avertir !== null) {
             ($this->avertir)($avis, $ligne['id'], $resume['objet'] === 'transaction' ? $id : null);
+        }
+        // Après le courriel, qui lit encore la réduction : le dernier prélèvement réduit remet le prix normal chez Payrexx.
+        if ($ligne !== null && ($resultat === 'ouvert' || $resultat === 'renouvele') && $this->apresPaiement !== null) {
+            ($this->apresPaiement)($ligne['id'], $recu);
         }
         $sorte = ['failed' => 'failed', 'inconnu' => 'inconnu', 'paye_apres_abandon' => 'abandon', 'montant_faux' => 'montant'][$resultat] ?? null;
         if ($sorte !== null && $this->alerter !== null) {

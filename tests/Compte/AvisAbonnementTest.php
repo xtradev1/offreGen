@@ -97,6 +97,34 @@ final class AvisAbonnementTest extends TestCase
         self::assertStringEndsWith('Dicta', rtrim($c['texte']));
     }
 
+    /** Un code de promotion (registre D-0225, D-0339) : le tarif préférentiel et le jour du retour au prix normal. */
+    public function testLePremierPaiementAvecUnCodeDitLeTarifEtLeRetourAuPrixNormal(): void
+    {
+        $depot = new DepotAbonnements($this->jeu->base, new Portee($this->jeu->a));
+        $this->abonnement = $depot->ouvrirPayrexx('solo', 'mois', self::a('2026-12-07 09:01:00'), false, ['code_id' => 1, 'montant' => 3120, 'normal' => 3900, 'periodes' => 3]);
+        $this->traitement->traiter(['transaction' => ['id' => 1001, 'status' => 'confirmed', 'amount' => 3120, 'subscription' => ['id' => 77],
+            'invoice' => ['referenceId' => 'test-' . $this->abonnement['numero'], 'currency' => 'CHF']]], self::a('2026-12-07 09:02:00'));
+        $this->avis->envoyer('ouvert', $this->id(), 1001);
+
+        self::assertCount(1, $this->messagerie->recus);
+        $texte = str_replace("\u{00A0}", ' ', $this->messagerie->recus[0]['texte']);
+        self::assertStringContainsString('Votre paiement est bien arrivé, la facture est jointe.', $texte);
+        self::assertStringContainsString('Votre tarif préférentiel est activé : CHF 31.20 par mois pendant 3 mois. Vous passerez au tarif normal de CHF 39 par mois le 7 mars 2027.', $texte);
+        self::assertStringContainsString("activé\u{00A0}: CHF\u{00A0}31.20", $this->messagerie->recus[0]['texte'], 'espaces insécables');
+    }
+
+    public function testLaPremiereAnneeReduiteDitLePrixDeLAnSuivant(): void
+    {
+        $depot = new DepotAbonnements($this->jeu->base, new Portee($this->jeu->a));
+        $this->abonnement = $depot->ouvrirPayrexx('solo', 'an', self::a('2026-12-07 09:01:00'), false, ['code_id' => 1, 'montant' => 37800, 'normal' => 42000, 'periodes' => 1]);
+        $this->traitement->traiter(['transaction' => ['id' => 1001, 'status' => 'confirmed', 'amount' => 37800, 'subscription' => ['id' => 77],
+            'invoice' => ['referenceId' => 'test-' . $this->abonnement['numero'], 'currency' => 'CHF']]], self::a('2026-12-07 09:02:00'));
+        $this->avis->envoyer('ouvert', $this->id(), 1001);
+
+        self::assertStringContainsString('Votre tarif préférentiel est activé : CHF 378 la première année. Vous passerez au tarif normal de CHF 420 par an le 7 décembre 2027.',
+            str_replace("\u{00A0}", ' ', $this->messagerie->recus[0]['texte']));
+    }
+
     public function testChaqueRenouvellementEnvoieSaFacture(): void
     {
         $this->payer(1001, '2026-12-07 09:02:00', true);

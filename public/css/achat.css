@@ -101,3 +101,27 @@ body:has([data-feuille-page].ouvert .achat) :is(.guide-anneau, .guide-bulle, .gu
 .factures-abonnement b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .factures-abonnement .pdf { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .factures-abonnement a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 14px; }
+
+/* Codes de promotion (registre D-0337, D-0338 ; maquette validée le 12 décembre 2026, skill design-dicta). Le champ du
+   code : la saisie et son bouton sur une rangée, de même hauteur ; le bouton reste simple, « S'abonner » est le seul
+   bouton principal de la fenêtre. */
+.achat .code-promo { margin: 16px 0 8px; }
+.achat .code-promo .champ { margin: 0; }
+.code-promo-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.code-promo-ligne input { text-transform: uppercase; }
+.code-promo-ligne input[readonly] { background: var(--bg); }
+/* Le message sous un champ : l'erreur à l'endroit de l'erreur, ou la confirmation. */
+.champ-etat { margin: 0; font-size: 14px; line-height: 1.4; }
+.champ-etat.bad { color: var(--bad); }
+.champ-etat.ok { color: var(--ok); }
+.achat .abo-note .lien { font-size: 13px; }
+.abo-choix .abo-carte { min-width: 0; }
+/* Le titre de la fenêtre part du même bord que son contenu (règle 2). */
+.feuille.cadre:has(.achat) .sh-h { padding: 0 4px; }
+/* Les cartes de prix resserrées (registre D-0341) : 12 px de retrait, prix de 22 px, lignes rapprochées. */
+.abo-choix.abo-compact .abo-carte { padding: 12px; gap: 0; }
+.abo-choix.abo-compact .abo-rythme { margin: 0 0 4px; }
+.abo-choix.abo-compact .abo-prix { font-size: 22px; }
+.abo-choix.abo-compact .abo-carte small { margin-top: 0; }
+.abo-choix.abo-compact .abo-badge { margin-top: 4px; }
+.abo-choix.abo-compact .abo-coche { top: 8px; right: 8px; }

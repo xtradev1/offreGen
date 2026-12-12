@@ -12,11 +12,11 @@ use OffreGen\Facture\QrFacture;
  * Porté par compte : l'abonnement d'un autre compte n'existe pas ici.
  *
  * @phpstan-type LignePaiement array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string}
- * @phpstan-type LigneAbonnement array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, moyen: string, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null, nouvelle_le: string|null, verifie_le: string|null, dictee_avant_paiement: int, dictee_ouverte_jusqu_au: string|null, dictee_fermee_le: string|null, payrexx_panne: int|null}
+ * @phpstan-type LigneAbonnement array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, moyen: string, code_promo_id: int|null, prix_normal_centimes: int|null, reduit_restant: int, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null, nouvelle_le: string|null, verifie_le: string|null, dictee_avant_paiement: int, dictee_ouverte_jusqu_au: string|null, dictee_fermee_le: string|null, payrexx_panne: int|null}
  */
 final class DepotAbonnements
 {
-    private const COLONNES = 'id, artisan_id, formule, rythme, montant_centimes, numero, reference, demande_le, debut, fin, echeance, statut, paye_le, marque_par, annule_le, moyen, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, nouvelle_le, verifie_le';
+    private const COLONNES = 'id, artisan_id, formule, rythme, montant_centimes, numero, reference, demande_le, debut, fin, echeance, statut, paye_le, marque_par, annule_le, moyen, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, nouvelle_le, verifie_le, code_promo_id, prix_normal_centimes, reduit_restant';
 
     /**
      * 1 si l'abonnement de cette table (son alias dans la requête) peut ouvrir la dictée avant son paiement, 0 sinon
@@ -79,21 +79,24 @@ final class DepotAbonnements
      * référence de QR-facture ; la référence chez Payrexx est le numéro, préfixé par le site. Une tentative Payrexx
      * jamais payée (page abandonnée) est annulée d'abord : l'artisan réessaie sans rester bloqué.
      *
+     * @param array{code_id: int, montant: int, normal: int, periodes: int}|null $reduction un code de promotion accepté
+     *        (Compte\CodePromo::reduction) : le prix réduit, le prix normal et le nombre de prélèvements réduits
      * @return LigneAbonnement
      * @throws \DomainException un abonnement court déjà
      */
-    public function ouvrirPayrexx(string $formule, string $rythme, \DateTimeImmutable $maintenant, bool $reprise = false): array
+    public function ouvrirPayrexx(string $formule, string $rythme, \DateTimeImmutable $maintenant, bool $reprise = false, ?array $reduction = null): array
     {
-        return $this->inserer($formule, $rythme, $maintenant, '', 'payrexx', $reprise);
+        return $this->inserer($formule, $rythme, $maintenant, '', 'payrexx', $reprise, $reduction);
     }
 
     /**
      * @param 'qr'|'payrexx' $moyen
      * @param bool $reprise « Payer » après un prélèvement refusé (registre D-0270) : la tentative se pose par-dessus
      *                      l'abonnement refusé, qui reste tel quel tant que le paiement n'est pas confirmé
+     * @param array{code_id: int, montant: int, normal: int, periodes: int}|null $reduction
      * @return LigneAbonnement
      */
-    private function inserer(string $formule, string $rythme, \DateTimeImmutable $maintenant, string $iban, string $moyen, bool $reprise = false): array
+    private function inserer(string $formule, string $rythme, \DateTimeImmutable $maintenant, string $iban, string $moyen, bool $reprise = false, ?array $reduction = null): array
     {
         $montant = Regles::montant($formule, $rythme);
         $periode = Regles::periode($rythme, $maintenant);
@@ -103,7 +106,7 @@ final class DepotAbonnements
         // tranche un interblocage ; le perdant réessaie (aReessayer).
         for ($essai = 1; ; $essai++) {
             try {
-                return $this->base->transaction(function () use ($formule, $rythme, $montant, $periode, $echeance, $annee, $maintenant, $iban, $moyen, $reprise): array {
+                return $this->base->transaction(function () use ($formule, $rythme, $montant, $periode, $echeance, $annee, $maintenant, $iban, $moyen, $reprise, $reduction): array {
                     $this->base->valeur('SELECT id FROM artisan WHERE id = :a FOR UPDATE', ['a' => $this->portee->artisanId]);
                     $courant = $this->courant();
                     if ($moyen === 'payrexx' && $courant !== null && $courant['moyen'] === 'payrexx' && $courant['statut'] === Regles::ATTENTE) {
@@ -119,12 +122,25 @@ final class DepotAbonnements
                     $numero = $this->numeroSuivant($annee);
                     // Après un refus, l'abonné garde son prix pendant 30 jours (Regles::montantDeReprise, registre D-0270).
                     $du = $aReprendre ? Regles::montantDeReprise($courant, $maintenant) : $montant;
+                    // Une réduction en cours suit l'abonné qui paie de nouveau à son prix (registre D-0338) : le même prix
+                    // réduit, pour les prélèvements réduits qui lui restaient.
+                    if ($aReprendre) {
+                        $reduction = $courant['prix_normal_centimes'] !== null && $courant['reduit_restant'] > 0 && $courant['code_promo_id'] !== null
+                            && $du === $courant['montant_centimes']
+                            ? ['code_id' => $courant['code_promo_id'], 'montant' => $du, 'normal' => min($courant['prix_normal_centimes'], $montant), 'periodes' => $courant['reduit_restant']]
+                            : null;
+                    }
+                    if ($reduction !== null) {
+                        $du = $reduction['montant'];
+                    }
                     $this->base->ecrire(
-                        'INSERT INTO abonnement (artisan_id, formule, rythme, montant_centimes, numero, demande_le, debut, fin, echeance, statut, moyen)
-                         VALUES (:a, :f, :r, :m, :n, :d, :de, :fi, :e, :s, :mo)',
+                        'INSERT INTO abonnement (artisan_id, formule, rythme, montant_centimes, numero, demande_le, debut, fin, echeance, statut, moyen,
+                                                 code_promo_id, prix_normal_centimes, reduit_restant)
+                         VALUES (:a, :f, :r, :m, :n, :d, :de, :fi, :e, :s, :mo, :c, :pn, :rr)',
                         ['a' => $this->portee->artisanId, 'f' => $formule, 'r' => $rythme, 'm' => $du, 'n' => $numero,
                          'd' => Dates::versBase($maintenant), 'de' => $periode['debut']->format('Y-m-d'), 'fi' => $periode['fin']->format('Y-m-d'),
-                         'e' => $echeance->format('Y-m-d'), 's' => Regles::ATTENTE, 'mo' => $moyen],
+                         'e' => $echeance->format('Y-m-d'), 's' => Regles::ATTENTE, 'mo' => $moyen,
+                         'c' => $reduction['code_id'] ?? null, 'pn' => $reduction['normal'] ?? null, 'rr' => $reduction['periodes'] ?? 0],
                     );
                     $id = $this->base->dernierId();
                     $reference = $iban === '' ? null : QrFacture::reference($iban, $id, $numero);
@@ -138,6 +154,22 @@ final class DepotAbonnements
                 }
             }
         }
+    }
+
+    /**
+     * Un abonné en cours prend un code (registre D-0338) : son abonnement payé passe au prix réduit pour les prélèvements
+     * à venir. Faux si l'abonnement a déjà une réduction en cours ou n'est plus payé.
+     *
+     * @param array{code_id: int, montant: int, normal: int, periodes: int} $reduction
+     */
+    public function reduire(int $id, array $reduction): bool
+    {
+        return $this->base->ecrire(
+            'UPDATE abonnement SET code_promo_id = :c, prix_normal_centimes = :pn, montant_centimes = :m, reduit_restant = :rr
+             WHERE id = :id AND artisan_id = :a AND statut = :paye AND prix_normal_centimes IS NULL',
+            ['c' => $reduction['code_id'], 'pn' => $reduction['normal'], 'm' => $reduction['montant'], 'rr' => $reduction['periodes'],
+             'id' => $id, 'a' => $this->portee->artisanId, 'paye' => Regles::PAYE],
+        ) === 1;
     }
 
     /**

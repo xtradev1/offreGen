@@ -33,7 +33,26 @@
       <b>Dicta Solo, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}</b>
       {% if compteur %}<span>{{ compteur.dictees }} offre{{ compteur.dictees > 1 ? 's' : '' }} sur {{ compteur.quota }}, repart le {{ compteur.repart }}</span>{% endif %}
       {% if etat == 'actif' and not arrete %}<span>Prochain paiement&nbsp;: {{ fin }}, {{ montant }}</span>{% endif %}
+      {# Une réduction en cours (code de promotion, registre D-0338) : ce qu'il en reste, puis le prix normal. #}
+      {% if reduction and etat == 'actif' and not arrete %}<span>{% if reduction.restant > 0 %}Prix réduit encore {{ reduction.restant }}&nbsp;fois, puis {{ reduction.normal }}{% else %}Ensuite&nbsp;: {{ reduction.normal }}{% endif %}</span>{% endif %}
     </div>
+    {% if code_possible ?? false %}
+      {% if code_champ %}
+      <form class="code-promo" method="post" action="/abonnement/code">
+        <input type="hidden" name="_csrf" value="{{ csrf() }}">
+        <div class="champ">
+          <label for="code">Code de réduction</label>
+          <div class="code-promo-ligne">
+            <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" value="{{ code_saisi }}"{% if code_erreur %} aria-invalid="true" aria-describedby="code-etat"{% endif %}>
+            <button class="btn" type="submit">Appliquer</button>
+          </div>
+          {% if code_erreur %}<p class="champ-etat bad" id="code-etat" role="alert">{{ code_erreur }}</p>{% endif %}
+        </div>
+      </form>
+      {% else %}
+      <p class="liens"><a class="lien" href="/abonnement?saisir=1">J'ai un code</a></p>
+      {% endif %}
+    {% endif %}
     {% if etat == 'refuse' or (reprise ?? false) %}
       {# « Payer » après un prélèvement refusé (registre D-0270) : une nouvelle page de paiement, carte ou TWINT au choix. #}
       <form method="post" action="/abonnement/payer" data-natif>

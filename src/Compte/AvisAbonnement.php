@@ -58,7 +58,7 @@ final class AvisAbonnement
         }
     }
 
-    /** @param array{id: int, artisan_id: int, courriel: string, formule: string} $abonnement */
+    /** @param array{id: int, artisan_id: int, courriel: string, formule: string, rythme: string, fin: string, prix_normal_centimes: int|null, reduit_restant: int} $abonnement */
     private function facture(string $sorte, array $abonnement, ?int $transaction): void
     {
         $paiement = $transaction === null ? null : $this->depot->paiementDe($abonnement['id'], $transaction);
@@ -67,7 +67,17 @@ final class AvisAbonnement
         }
         $pdf = ($this->pdf)($paiement, $abonnement['artisan_id']);
         if ($sorte === self::OUVERT) {
-            $this->courriels->envoyerOuvert($abonnement['formule'], $paiement['numero'], $abonnement['courriel'], $pdf);
+            // Un code de promotion : lu avant que le dernier prélèvement réduit remette le prix normal (TraitementPayrexx).
+            $tarif = null;
+            if ($abonnement['prix_normal_centimes'] !== null) {
+                $retour = new \DateTimeImmutable($abonnement['fin'], new \DateTimeZone('Europe/Zurich'));
+                for ($i = 0; $i < $abonnement['reduit_restant']; $i++) {
+                    $retour = Abonnement::periode($abonnement['rythme'], $retour)['fin'];
+                }
+                $tarif = ['rythme' => $abonnement['rythme'], 'paye' => $paiement['montant_centimes'], 'normal' => $abonnement['prix_normal_centimes'],
+                    'periodes' => $abonnement['reduit_restant'] + 1, 'retour' => $retour->format('Y-m-d')];
+            }
+            $this->courriels->envoyerOuvert($abonnement['formule'], $paiement['numero'], $abonnement['courriel'], $pdf, $tarif);
             return;
         }
         $this->courriels->envoyerRenouvele($abonnement['formule'], $paiement['numero'], $abonnement['courriel'], $pdf);
