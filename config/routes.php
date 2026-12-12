@@ -447,6 +447,15 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('affiche_remettre', '/a/{code}/remise', ['POST'], static fn (Request $r, array $p): Response => $affiches()->remettre($r, $p), Route::EQUIPE);
     $routes[] = new Route('affiche_annuler', '/a/{code}/remise/{remise}/annuler', ['POST'], static fn (Request $r, array $p): Response => $affiches()->annuler($r, $p), Route::EQUIPE);
     $routes[] = new Route('affiche_etape', '/affiches/etape', ['POST'], static fn (Request $r): Response => $affiches()->etape($r), Route::PUBLIC);
+    // Les codes de promotion (registre D-0318, D-0338) : créés, modifiés et arrêtés par l'administrateur.
+    $codes = static fn (): \OffreGen\Http\Controleur\CodesPromoControleur => new \OffreGen\Http\Controleur\CodesPromoControleur($c);
+    $routes[] = new Route('admin_codes', '/admin/codes', ['GET'], static fn (): Response => $codes()->liste(), Route::ADMIN);
+    $routes[] = new Route('admin_codes_nouveau', '/admin/codes/nouveau', ['GET'], static fn (): Response => $codes()->nouveau(), Route::ADMIN);
+    $routes[] = new Route('admin_codes_creer', '/admin/codes', ['POST'], static fn (Request $r): Response => $codes()->creer($r), Route::ADMIN);
+    $routes[] = new Route('admin_codes_modifier', '/admin/codes/{id}', ['GET'], static fn (Request $r, array $p): Response => $codes()->modifier($p), Route::ADMIN);
+    $routes[] = new Route('admin_codes_enregistrer', '/admin/codes/{id}', ['POST'], static fn (Request $r, array $p): Response => $codes()->enregistrer($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_codes_arreter', '/admin/codes/{id}/arreter', ['POST'], static fn (Request $r, array $p): Response => $codes()->arreter($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_codes_rouvrir', '/admin/codes/{id}/rouvrir', ['POST'], static fn (Request $r, array $p): Response => $codes()->rouvrir($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_affiches', '/admin/affiches', ['GET'], static fn (): Response => $affiches()->tableau(), Route::ADMIN);
     $routes[] = new Route('admin_affiches_lieu', '/admin/affiches/lieux/{id}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->lieu($p), Route::ADMIN);
     $routes[] = new Route('admin_affiches_parcours', '/admin/affiches/parcours/{id}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->parcours($p), Route::ADMIN);

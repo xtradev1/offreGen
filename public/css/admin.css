@@ -249,3 +249,52 @@
   .admin .screen > .affiches-cartes, .admin .screen > .affiches-lieux, .admin .screen > .affiches-etroit { max-width: 480px; }
   .admin .screen > .affiches-large, .admin .screen > .affiches-tete { max-width: 960px; }
 }
+
+/* Codes de promotion (registre D-0318, D-0338 ; écrans validés sur maquette le 12 décembre 2026, skill design-dicta).
+   Écrans refaits (body.admin.rf, miroirs d'échelle) : espacements 4, 8, 12, 16, 24, 32 px. */
+/* 16 px sous l'en-tête au téléphone, 24 px sur PC ; le retour part du même bord que le titre (règle 2) ; l'action
+   principale du téléphone fait 56 px, le bouton d'un en-tête 44 px (règle 9). */
+body.admin.rf .admin-tete { margin: 0 0 16px; }
+body.admin.rf .bar .back { padding-left: 0; }
+body.admin.rf .actionbar .btn { min-height: 56px; }
+body.admin.rf .admin-tete.avec-action .btn { min-height: 44px; }
+/* Le message sous un champ : l'erreur à l'endroit de l'erreur. */
+.admin .champ-etat { margin: 0; font-size: 14px; line-height: 1.4; }
+.admin .champ-etat.bad { color: var(--bad); }
+/* La liste : un tableau dès 1280 px, où chaque valeur tient sur une ligne ; en dessous, des rangées calées à gauche sur
+   560 px. L'en-tête garde la ligne de droite du bloc qu'il coiffe. Un petit bouton de 36 px dans une ligne de tableau. */
+.table-admin.codes-table { display: none; }
+.table-admin.codes-table :is(th, td) { padding: 12px; white-space: nowrap; }
+.table-admin .btn.petit { min-height: 36px; padding: 0 12px; font-size: 13.5px; border-radius: 10px; }
+.table-admin td.codes-action { width: 1%; text-align: right; }
+.table-admin td.codes-action form { margin: 0; }
+.table-admin tr.codes-termine > *, .plus-ligne.codes-termine b { color: var(--muted); }
+.plus-ligne > span { min-width: 0; }
+.plus-ligne b a { color: inherit; text-underline-offset: 3px; }
+.plus-ligne .codes-arreter { flex: none; margin: 0 0 0 auto; }
+.codes-vide { margin: 0; max-width: 480px; font-size: 16px; color: var(--muted); }
+/* Le formulaire : deux groupes séparés par un filet et 24 px ; 8 px entre un libellé et son champ, 16 px entre deux champs. */
+.codes-form .codes-nom { margin: 0 0 16px; font-size: 16px; }
+.codes-form .codes-cibles { margin: 0; }
+.codes-form .codes-cibles + .champ-etat { margin-top: 8px; }
+.codes-form .codes-groupe { margin: 24px 0 0; padding: 24px 0 0; border-top: 1px solid var(--line); }
+.codes-form .codes-groupe h2 { margin: 0 0 16px; font: 600 17px/1.2 var(--titre); }
+.codes-form .codes-groupe .champ { margin: 0; }
+.codes-form .codes-groupe .duo > .champ > * + * { margin-top: 8px; }
+.codes-form input[type="date"] { height: 48px; }
+.codes-apercu { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.codes-apercu b { color: var(--ink); font-weight: 600; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  body.admin.rf .admin-tete { margin-bottom: 24px; }
+  /* Depuis la refonte, l'en-tête du PC est clair : le rôle, écrit en blanc, ne s'y lisait plus. */
+  body.admin.rf .role-puce { color: var(--ink); }
+  .admin .screen > .codes-large { max-width: 560px; }
+  .admin .screen > .carte-admin.codes-form { padding: 24px; }
+  /* Le bouton garde sa largeur, calé à gauche (règle 2). */
+  .carte-admin.codes-form .btn.primary { width: auto; min-width: 200px; margin-top: 24px; }
+}
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  .admin .screen > .codes-large { max-width: 1000px; }
+  .table-admin.codes-table { display: table; }
+  .plus.codes-cartes { display: none; }
+}

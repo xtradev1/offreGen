@@ -22,6 +22,12 @@
       <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
       <span><b>Affiches</b><small>Où elles sont, qui les scanne</small></span></a>
     {% endif %}
+    {# Codes de promotion (registre D-0318) : administrateur seulement, comme ses routes. #}
+    {% if role.value == 'administrateur' %}
+    <a class="plus-ligne" href="/admin/codes">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>
+      <span><b>Codes de promotion</b><small>Réductions à durée limitée</small></span></a>
+    {% endif %}
     {# Chronomètre des dictées (sous-chantier 31, D7) : administrateur seulement, la route répond 404 aux autres rôles. #}
     {% if role.value == 'administrateur' %}
     <a class="plus-ligne" href="/admin/dictees">
