@@ -225,9 +225,9 @@ final class CourrielsAbonnement
         (new Courriel(
             'Votre renouvellement Dicta est arrêté',
             'Votre renouvellement est arrêté.',
-            "J'ai bien pris en compte votre demande. Votre abonnement Dicta " . ucfirst($formule) . " reste ouvert jusqu'au "
+            'Votre demande est bien prise en compte. Votre abonnement Dicta ' . ucfirst($formule) . " reste ouvert jusqu'au "
                 . Abonnement::dateEnClair($fin, $this->horloge->now()) . ". Vos offres restent accessibles ensuite.\n\n"
-                . 'Quelque chose ne vous convenait pas' . self::NB . '? Dites-le-moi en répondant à ce courriel' . self::NB . ': il y a souvent une solution.',
+                . 'Quelque chose ne vous convenait pas' . self::NB . '? Dites-le en répondant à ce courriel' . self::NB . ': il y a souvent une solution.',
             'Ouvrir Dicta',
             $this->adresseApplication . '/abonnement',
             [],
