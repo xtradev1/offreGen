@@ -21,9 +21,9 @@
   };
   var LONG = 'ARTISANS-ROMANDS-27';
 
-  function chf(n) { return 'CHF' + NB + String(Math.round(n)); }
-  /* Le prix réduit, arrondi au franc en faveur du client (question C4 de la maquette). */
-  function reduit(prix, pour) { return Math.floor(prix * (100 - pour) / 100); }
+  function chf(n) { var c = Math.round(n * 100); return 'CHF' + NB + (c % 100 === 0 ? String(c / 100) : (c / 100).toFixed(2)); }
+  /* Le prix réduit, arrondi à 5 centimes en faveur du client : 31.21 font 31.20 (D-0338). */
+  function reduit(prix, pour) { return Math.floor(Math.round(prix * (100 - pour)) / 5) / 20; }
   function jour(iso) { var p = iso.split('-'); return parseInt(p[2], 10) + NB + MOIS_NOMS[parseInt(p[1], 10) - 1] + NB + p[0]; }
   function duree(n) { return n + NB + 'mois'; }
   function ouvert(c) { return !c.arrete && c.fin >= AUJOURDHUI; }
@@ -66,17 +66,34 @@
         (c && !an ? ' par mois pendant ' + duree(c.duree) : '') + (reducAn && an ? ' la première année' : '') + '. Le prototype s\'arrête là.</p>' +
         '<p class="abo-note"><a class="lien" href="#" data-go="revenir">Revenir à la fenêtre</a></p>';
     }
-    var carteMois = '<a class="abo-carte" href="#" data-go="rythme-mois"' + (an ? '' : ' aria-current="true"') + '><i class="abo-coche" aria-hidden="true"></i><span class="abo-rythme">Au mois</span>' +
-      '<b class="abo-prix">' + chf(prixMois) + '</b>' +
-      (c ? '<span>par mois</span><span>pendant ' + duree(c.duree) + '</span><small>Puis ' + chf(MOIS) + ' par mois</small>'
-        : '<span>par mois</span><small>Sans engagement</small>') + '</a>';
-    var carteAn = '<a class="abo-carte" href="#" data-go="rythme-an"' + (an ? ' aria-current="true"' : '') + '><i class="abo-coche" aria-hidden="true"></i><span class="abo-rythme">À l\'année</span>' +
-      (reducAn ? '<b class="abo-prix">' + chf(prixAn) + '</b><span>la première année</span><small>Puis ' + chf(AN) + ' par an</small>'
-        : '<b class="abo-prix">' + chf(AN / 12) + '</b><span>par mois</span><small>' + chf(AN) + ' facturés par an</small><em class="abo-badge">' + chf(MOIS * 12 - AN) + ' économisés par an</em>') + '</a>';
+    /* Trois dessins des cartes de prix (D-0340) : celui d'aujourd'hui, « compact » (deux cartes plus basses) et
+       « lignes » (deux rangées, le prix à droite). */
+    var dessin = H[2] === 'compact' || H[2] === 'lignes' ? H[2] : '';
+    var tete = function (rythme, choisi) { return '<a class="abo-carte" href="#" data-go="rythme-' + rythme + '"' + (choisi ? ' aria-current="true"' : '') + '><i class="abo-coche" aria-hidden="true"></i>'; };
+    var economie = '<em class="abo-badge">' + chf(MOIS * 12 - AN) + ' économisés par an</em>';
+    var carteMois, carteAn;
+    if (dessin === 'lignes') {
+      carteMois = tete('mois', !an) + '<span class="abo-g"><span class="abo-rythme">Au mois</span><small>' + (c ? 'pendant ' + duree(c.duree) + ', puis ' + chf(MOIS) : 'Sans engagement') + '</small></span>' +
+        '<span class="abo-d"><b class="abo-prix">' + chf(prixMois) + '</b><span>par mois</span></span></a>';
+      carteAn = tete('an', an) + '<span class="abo-g"><span class="abo-rythme">À l\'année</span>' + (reducAn ? '<small>puis ' + chf(AN) + ' par an</small>' : '<small>' + chf(AN) + ' par an</small>' + economie) + '</span>' +
+        '<span class="abo-d"><b class="abo-prix">' + chf(reducAn ? prixAn : AN / 12) + '</b><span>' + (reducAn ? 'la première année' : 'par mois') + '</span></span></a>';
+    } else if (dessin === 'compact') {
+      carteMois = tete('mois', !an) + '<span class="abo-rythme">Au mois</span><b class="abo-prix">' + chf(prixMois) + '</b>' +
+        (c ? '<span>par mois</span><small>' + duree(c.duree) + ', puis ' + chf(MOIS) + '</small>' : '<span>par mois</span><small>Sans engagement</small>') + '</a>';
+      carteAn = tete('an', an) + '<span class="abo-rythme">À l\'année</span>' +
+        (reducAn ? '<b class="abo-prix">' + chf(prixAn) + '</b><span>la première année</span><small>Puis ' + chf(AN) + ' par an</small>'
+          : '<b class="abo-prix">' + chf(AN / 12) + '</b><span>par mois</span><small>' + chf(AN) + ' par an</small>' + economie) + '</a>';
+    } else {
+      carteMois = tete('mois', !an) + '<span class="abo-rythme">Au mois</span><b class="abo-prix">' + chf(prixMois) + '</b>' +
+        (c ? '<span>par mois</span><span>pendant ' + duree(c.duree) + '</span><small>Puis ' + chf(MOIS) + ' par mois</small>' : '<span>par mois</span><small>Sans engagement</small>') + '</a>';
+      carteAn = tete('an', an) + '<span class="abo-rythme">À l\'année</span>' +
+        (reducAn ? '<b class="abo-prix">' + chf(prixAn) + '</b><span>la première année</span><small>Puis ' + chf(AN) + ' par an</small>'
+          : '<b class="abo-prix">' + chf(AN / 12) + '</b><span>par mois</span><small>' + chf(AN) + ' facturés par an</small>' + economie) + '</a>';
+    }
     var payer = s.occupe === 'payer' || s.occupe === 'payer-fige';
     return '<h2 class="abo-titre">Vos prochaines offres, en quelques minutes</h2>' +
       '<p class="abo-sous"><b>' + OFFRES + ' offres par mois</b> · 1 utilisateur</p>' +
-      '<nav class="abo-choix" aria-label="Rythme de paiement">' + carteMois + carteAn + '</nav>' +
+      '<nav class="abo-choix' + (dessin ? ' abo-' + dessin : '') + '" aria-label="Rythme de paiement">' + carteMois + carteAn + '</nav>' +
       '<p class="abo-note">Prix hors TVA.' + (!s.champ && !s.code ? ' · <a class="lien" href="#" data-go="ouvrir">J\'ai un code</a>' : '') + '</p>' +
       blocCode() +
       '<form id="abonnement" data-envoi="payer"><button class="btn primary large principal" type="submit"' + (payer ? ' aria-busy="true" disabled' : '') + '>S\'abonner · ' +

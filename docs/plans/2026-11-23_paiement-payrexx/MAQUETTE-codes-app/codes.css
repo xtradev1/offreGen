@@ -23,6 +23,27 @@
 /* Les deux cartes de prix restent sur une grille fixe quand un code allonge leur texte. */
 .abo-choix .abo-carte { min-width: 0; }
 
+/* ===== Proposition : des cartes de prix moins hautes (D-0340) ===== */
+/* « compact » : mêmes deux cartes, 12 px de retrait, plus d'écart en trop entre les lignes, prix de 22 px. */
+.abo-choix.abo-compact .abo-carte { padding: 12px; gap: 0; }
+.abo-choix.abo-compact .abo-rythme { margin: 0 0 4px; }
+.abo-choix.abo-compact .abo-prix { font-size: 22px; }
+.abo-choix.abo-compact .abo-carte small { margin-top: 0; }
+.abo-choix.abo-compact .abo-badge { margin-top: 4px; }
+.abo-choix.abo-compact .abo-coche { top: 8px; right: 8px; }
+/* « lignes » : deux rangées, le rythme à gauche, le prix à droite ; plus aucun texte ne se replie au téléphone. */
+.abo-choix.abo-lignes { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.abo-choix.abo-lignes .abo-carte { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 16px 8px 48px; }
+.abo-choix.abo-lignes .abo-coche { top: calc(50% - 10px); left: 16px; right: auto; }
+.abo-choix.abo-lignes .abo-carte > :is(.abo-g, .abo-d) { display: flex; flex-direction: column; min-width: 0; font-size: 15px; color: var(--ink); }
+.abo-choix.abo-lignes .abo-d > span { font-size: 13px; color: var(--muted); }
+.abo-choix.abo-lignes .abo-g { align-items: flex-start; }
+.abo-choix.abo-lignes .abo-d { align-items: flex-end; flex: none; text-align: right; }
+.abo-choix.abo-lignes .abo-rythme { margin: 0; }
+.abo-choix.abo-lignes .abo-prix { font-size: 22px; }
+.abo-choix.abo-lignes .abo-carte small { margin-top: 0; }
+.abo-choix.abo-lignes .abo-badge { margin-top: 4px; }
+
 /* ===== Administration : un écran nouveau, sur l'échelle et sur une seule ligne de gauche ===== */
 /* 16 px sous l'en-tête au téléphone, 24 px sur PC ; le retour part du même bord que le titre (règle 2) ; l'action
    principale du téléphone fait 56 px (règle 9). */
