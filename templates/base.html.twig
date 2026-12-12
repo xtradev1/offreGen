@@ -46,8 +46,8 @@
     {#- ecran_donnees : data-resume, les morceaux qui suivent chaque geste ; data-fenetre, ceux qu'ajoute une fenêtre (fluide.js). -#}
     <main class="screen{% block ecran_classe %}{% endblock %}"{% block ecran_donnees %}{% endblock %}>
       {%- if ancien -%}
-        {%- set titre_ancien = block('entete') -%}
-        <div class="page page-ancienne"><header class="page-head"><div class="t">{{ block('retour') }}{% if 'vers-site' not in titre_ancien %}<h1>{{ titre_ancien }}</h1>{% endif %}</div></header>{{ block('contenu') }}</div>
+        {#- Le titre est imprimé par block() : passé par une variable, Twig échappait ses balises (« Offre 5<span…> »). -#}
+        <div class="page page-ancienne"><header class="page-head"><div class="t">{{ block('retour') }}{% if 'vers-site' not in block('entete') %}<h1>{{ block('entete') }}</h1>{% endif %}</div></header>{{ block('contenu') }}</div>
       {%- else -%}
         {% block contenu %}{% endblock %}
       {%- endif -%}

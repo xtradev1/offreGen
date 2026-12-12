@@ -176,11 +176,12 @@ body.rf .feuille-fond .feuille .sh-pied .actionbar { padding: 12px 0 calc(12px +
 
 /* ===== Écrans d'avant (D-0330) : base.html.twig leur donne l'en-tête de page des écrans repris ===== */
 /* Le retour de l'ancienne barre (« ‹ Offre ») devient le fil, au-dessus du titre (règle 2 : même bord gauche). */
-body.rf .app .page-head a.back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; margin: 0; font-size: 14px; color: var(--muted); text-decoration: none; white-space: nowrap; }
-body.rf .page-head a.back::before { content: "\2039"; font-size: 20px; line-height: 1; margin: 0; }
-body.rf .page-head a.back:hover { color: var(--ink); }
+body.rf .app .page-head :is(a, button).back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; margin: 0; font-size: 14px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+body.rf .page-head .back::before { content: "\2039"; font-size: 20px; line-height: 1; margin: 0; }
+body.rf .page-head .back:hover { color: var(--ink); }
 body.rf .page-ancienne > .page-head .t { display: flex; flex-direction: column; align-items: flex-start; }
-@media (max-width: 1023px) { body.rf .page-head a.back { color: var(--bande-doux); } body.rf .page-head a.back:hover { color: #fff; } }
+/* Au téléphone, l'en-tête est un bandeau sombre : le fil y prend la couleur claire (même poids que la règle générale). */
+@media (max-width: 1023px) { body.rf .app .page-head :is(a, button).back { color: var(--bande-doux); } body.rf .app .page-head :is(a, button).back:hover { color: #fff; } }
 /* Le contenu d'un écran d'avant n'est pas posé dans des cartes : il garde son fond blanc, comme avant. */
 body.rf.ancien main.screen { background: var(--surface); }
 
@@ -207,3 +208,54 @@ body summary > .phrase-etat { margin-left: 0; }
 body.rf .feuille .sh-corps .page { padding: 0; }
 /* Suivi : les autres gestes sous le bouton principal, à l'écart de la pile (8 px), sans marge négative. */
 body.rf .suivi-autres { margin-top: 0; }
+/* Un fil qui est un bouton (« Plus tard » de Mes prix) : ni fond ni bordure, comme un lien. */
+body.rf .app .page-head button.back { background: none; border: 0; font: inherit; cursor: pointer; }
+body.rf .page-head form:has(> button.back) { margin: 0; }
+/* Champs composés d'avant (relecture, Mes prix) : le cadre du composant montre le focus ; la saisie n'ajoute pas le
+   halo des écrans repris (un cadre dans le cadre). Sélecteur aussi précis que celui du halo (refonte-app.css). */
+body.rf.ancien :is(.relu-champ, .vp-prix) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):is(:focus, :focus-visible) { box-shadow: none; outline: none; }
+/* La barre du bas d'un écran d'avant, sur PC : calée à droite, aux retraits de la page (elle se centrait sur 720 px). */
+@media (min-width: 1024px) { body.rf.ancien .bas .actionbar { padding-left: 32px; padding-right: 32px; justify-content: flex-end; } }
+
+/* ===== Aperçu d'une facture (D-0335) : le PDF et son panneau côte à côte sur PC, alignés en haut (règle 8) ; le
+   panneau est une carte qui porte le montant, l'état, le détail et le paiement ; la barre du bas ne garde que l'envoi. ===== */
+body.rf .apercu-pdf .pdf-zone:has(.panneau-facture) { gap: 24px; }
+@media (min-width: 1024px) { body.rf .apercu-pdf .pdf-zone:has(.panneau-facture) { grid-template-columns: minmax(0, 1fr) 320px; } }
+body.rf .panneau-facture { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 0 0 16px; }
+@media (min-width: 1024px) { body.rf .panneau-facture { margin: 0; } }
+body.rf .panneau-facture .pf-montant { margin: 0 0 8px; }
+body.rf .panneau-facture dl { gap: 8px 12px; margin: 16px 0 0; }
+body.rf .panneau-facture .paiement-facture { display: flex; flex-direction: column; align-items: stretch; justify-items: stretch; gap: 8px; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); background: none; }
+body.rf .panneau-facture .paiement-facture form { width: 100%; }
+body.rf .panneau-facture .paiement-facture form .btn { width: 100%; min-height: 44px; }
+body.rf .panneau-facture .paiement-facture :is(.annuler-facture, .etat-paye, .etat-envoyee, button.lien) { align-self: flex-start; margin: 0; }
+/* Au téléphone, le panneau passe avant le PDF : le montant, l'état et « Marquer payée » sans faire défiler le document. */
+@media (max-width: 1023px) { body.rf .apercu-pdf .pdf-zone:has(.panneau-facture) { display: flex; flex-direction: column; } body.rf .panneau-facture { order: -1; } }
+/* « Revenir à l'offre » (D-0229) était blanc, pour l'ancien fond sombre de l'aperçu : sur la page reprise, couleur du texte. */
+@media (max-width: 699px) { body.rf .apercu-pdf .vers-offre { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; padding: 0; } }
+
+/* ===== D-0332 : au téléphone, l'en-tête sort de la page, sans marge négative ===== */
+/* La page n'a plus de retrait de côté : ses blocs le portent (16 px), l'en-tête touche les bords de lui-même. Aucun
+   changement visible attendu : avant, la page avait 16 px de retrait et l'en-tête les rattrapait par −16 px. */
+@media (max-width: 1023px) {
+  body.rf main > .page { padding-left: 0; padding-right: 0; }
+  body.rf main > .page > .page-head { margin-left: 0; margin-right: 0; }
+  /* Mesuré le 12.12 sur 45 écrans : aucun bloc de page n'a de marge de côté à lui au téléphone ; la règle l'emporte donc
+     sur toutes (le :not(#…) lui donne le poids d'un identifiant), et le rendu reste celui d'avant. Un bloc à 100 % de
+     large (le bouton de « Résultat de l'appel ») est ramené à la largeur disponible. */
+  body.rf main > .page > :not(.page-head):not(#d-0332) { margin-left: 16px; margin-right: 16px; max-width: calc(100% - 32px); }
+}
+
+/* ===== Écrans d'un seul formulaire, sur PC (décision du 11.12, refonte-app.css) : la colonne de lecture de 560 px
+   s'applique aussi sous l'en-tête d'un écran d'avant ; la barre du bas s'aligne sur ses bords (le bouton finit au bord
+   droit de la colonne). ===== */
+@media (min-width: 1024px) {
+  body.rf.ancien .screen.etroit > .page-ancienne > :not(.page-head) { max-width: 560px; }
+  body.rf.ancien .app:has(> .screen.etroit) .bas .actionbar { max-width: 624px; padding-left: 32px; padding-right: 32px; }
+  /* Un écran sans menu (la mise en route) ne garde pas la place du menu : une bande vide de 250 px à gauche. Ses
+     étapes sont des formulaires d'une colonne : 560 px, la barre du bas alignée sur elle, comme ci-dessus. */
+  body.rf .app:not(:has(.tabs)) { margin-left: 0; }
+  body.rf .app:not(:has(.tabs)) main > .page > * { max-width: 560px; }
+  body.rf .app:not(:has(.tabs)) .bas .actionbar { max-width: 624px; padding-left: 32px; padding-right: 32px; box-sizing: border-box; border-top: 0; }
+  body.rf .app:not(:has(.tabs)) .bas { border-top: 1px solid var(--line); background: var(--surface); }
+}

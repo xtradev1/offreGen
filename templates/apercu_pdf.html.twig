@@ -38,6 +38,21 @@
         </dl>
         {# Facture émise : « Annuler la facture » est dans le bloc de paiement, sous le document (pas deux fois). #}
         {% if fac.annuler and fac.f.statut != 'emise' %}<a class="lien-discret" href="{{ fac.annuler }}">Annuler la facture</a>{% endif %}
+        {# Une facture émise se note payée à la main, ou revient à encaisser (refonte, lot 4) : « Marquer payée » en bouton,
+           « Annuler la facture » en lien discret (D-0213). D-0335 (2026-12-12) : le bloc vit dans le panneau de la
+           facture, plus en seconde rangée sous la barre d'envoi ; apercu-pdf.js le remplace par son id, où qu'il soit. #}
+        {% if fac and fac.f.statut == 'emise' %}
+          <div class="paiement-facture" id="paiement-facture">
+            {% if fac.f.payee_le ?? null %}
+              <span class="etat-paye">Payée le {{ fac.f.payee_le|date('d.m.Y') }}</span>
+              <form method="post" action="/factures/{{ fac.f.id }}/a-encaisser"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lien" type="submit">Remettre à encaisser</button></form>
+            {% else %}
+              {% if fac.f.envoyee_le %}<span class="etat-envoyee">Envoyée le {{ fac.f.envoyee_le|date('d.m.Y') }}</span>{% endif %}
+              <form method="post" action="/factures/{{ fac.f.id }}/payee"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit">Marquer payée</button></form>
+              <a class="lien annuler-facture" href="/factures/{{ fac.f.id }}/annuler">Annuler la facture</a>
+            {% endif %}
+          </div>
+        {% endif %}
       </aside>
     {% endif %}
   </div>
@@ -118,20 +133,6 @@
         {{ icone_envoi }}{% if facture ?? null %}Envoyer{% else %}<span data-libelle-partage>Partager le PDF</span>{% endif %}</a>
     {% endif %}
   </div>
-  {# Refonte 2026-12 (PLAN.md, lot 4) : une facture émise se note payée à la main, ou revient à encaisser. D-0213
-     (Xavier, 2026-12-10) : sous le bouton « Envoyer », « Marquer payée » en bouton, « Annuler la facture » en lien discret. #}
-  {% if fac and fac.f.statut == 'emise' %}
-    <div class="paiement-facture" id="paiement-facture">
-      {% if fac.f.payee_le ?? null %}
-        <span class="etat-paye">Payée le {{ fac.f.payee_le|date('d.m.Y') }}</span>
-        <form method="post" action="/factures/{{ fac.f.id }}/a-encaisser"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="lien" type="submit">Remettre à encaisser</button></form>
-      {% else %}
-        {% if fac.f.envoyee_le %}<span class="etat-envoyee">Envoyée le {{ fac.f.envoyee_le|date('d.m.Y') }}</span>{% endif %}
-        <form method="post" action="/factures/{{ fac.f.id }}/payee"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit">Marquer payée</button></form>
-        <a class="lien annuler-facture" href="/factures/{{ fac.f.id }}/annuler">Annuler la facture</a>
-      {% endif %}
-    </div>
-  {% endif %}
   {% endif %}
   {# Hors de la barre : remplacée en morceau, elle emporterait la fenêtre et ce qu'app.js y a branché. #}
   {% if facturer %}{% include '_feuille.html.twig' %}{% endif %}

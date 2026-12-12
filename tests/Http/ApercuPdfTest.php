@@ -50,6 +50,10 @@ final class ApercuPdfTest extends TestCase
         self::assertMatchesRegularExpression("#<a class=\"btn primary grand\" href=\"{$this->offre}/pdf\" download=\"Offre-\d+\.pdf\" data-partager#", $page);
         // Sans JavaScript, un lien ouvre le PDF.
         self::assertStringContainsString("<noscript><p><a href=\"{$this->offre}/pdf\">Ouvrir le PDF</a></p></noscript>", $page);
+        // L'en-tête de page des écrans d'avant (base.html.twig, D-0330) imprime le titre tel quel : ses balises ne
+        // sortent pas en texte (« Offre 5<span class="pc-seul"> · PDF</span> » à l'écran, constaté le 2026-12-12).
+        self::assertMatchesRegularExpression('#<header class="page-head"><div class="t">.*?<h1>[^<]*<span class="pc-seul"> · PDF</span></h1>#s', $page);
+        self::assertStringNotContainsString('&lt;span class=&quot;pc-seul&quot;&gt;', $page);
     }
 
     /**
