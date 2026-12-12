@@ -475,7 +475,7 @@ final class AbonnementControleur
                 return new RedirectResponse('/abonnement', 303);
             }
         }
-        $this->c->abonnements(new Portee($id))->reduire($abonnement['id'], $lu['reduction']);
+        $this->c->abonnements(new Portee($id))->reduire($abonnement['id'], $lu['reduction'], $maintenant);
         Flash::dire($requete, 'info', 'Code appliqué.');
         return new RedirectResponse('/abonnement', 303);
     }

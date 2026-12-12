@@ -281,6 +281,26 @@ final class AbonnementCodePromoTest extends TestCase
         self::assertSame([3900, null], [(int) $this->dernier()['montant_centimes'], $this->dernier()['prix_normal_centimes']]);
     }
 
+    /** Trouvé à la recette du 12 décembre : un second code effaçait la trace du premier. */
+    public function testUnSecondCodeNEffacePasLUtilisationDuPremier(): void
+    {
+        $n = $this->connecte();
+        $n->get('/abonnement/nouveau?code=NEUF');
+        $n->post('/abonnement', ['rythme' => 'mois', 'code' => 'NEUF']);
+        $a = $this->dernier();
+        // NEUF : un seul mois réduit ; le prix normal revient aussitôt, l'abonné peut prendre un autre code.
+        $n->c->traitementPayrexx()->traiter(self::confirme(1001, (string) $a['numero'], 1950), self::a('2026-12-12 09:02:00'));
+        $n->c->droitDeDicter()->oublier();
+        $n->get('/abonnement?saisir=1');
+        self::assertSame('/abonnement', $n->post('/abonnement/code', ['code' => 'FIDELE'])->headers->get('Location'));
+        self::assertSame(['FIDELE', 'NEUF'], $this->colonne("SELECT c.code FROM code_promo_utilisation u JOIN code_promo c ON c.id = u.code_promo_id WHERE u.artisan_id = {$this->jeu->a} ORDER BY c.code"));
+        // Les deux réductions passées, aucun des deux codes ne resert.
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET prix_normal_centimes = NULL, reduit_restant = 0, montant_centimes = 3900 WHERE id = {$a['id']}");
+        $n->get('/abonnement?saisir=1');
+        self::assertSame('/abonnement?code=FIDELE', $n->post('/abonnement/code', ['code' => 'FIDELE'])->headers->get('Location'));
+        self::assertStringContainsString('Vous avez déjà utilisé ce code.', self::lisible((string) $n->get('/abonnement?code=FIDELE')->getContent()));
+    }
+
     public function testPayrexxRefuseLePrixReduitDUnAbonne(): void
     {
         $n = $this->connecte();

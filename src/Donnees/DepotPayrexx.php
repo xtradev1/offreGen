@@ -165,6 +165,19 @@ final class DepotPayrexx
     }
 
     /**
+     * Le premier paiement d'un abonnement pris avec un code est confirmé : le compte a utilisé ce code (une seule fois par
+     * compte, registre D-0340). Sans code, rien.
+     */
+    public function noterCodeUtilise(int $id, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire(
+            "INSERT IGNORE INTO code_promo_utilisation (code_promo_id, artisan_id, abonnement_id, utilise_le)
+             SELECT code_promo_id, artisan_id, id, :q FROM abonnement WHERE id = :id AND moyen = 'payrexx' AND code_promo_id IS NOT NULL",
+            ['q' => Dates::versBase($quand), 'id' => $id],
+        );
+    }
+
+    /**
      * Un prélèvement au prix réduit vient d'être confirmé (codes de promotion, registre D-0318) : il en reste un de moins.
      * Appelé dans la transaction du webhook, une fois par transaction de Payrexx.
      */

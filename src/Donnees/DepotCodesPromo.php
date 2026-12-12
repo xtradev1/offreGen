@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace OffreGen\Donnees;
 
-use OffreGen\Compte\Abonnement as Regles;
-
 /**
  * Les codes de promotion (registre D-0223, D-0318). Ils appartiennent à l'équipe, pas à un artisan : les droits se
  * vérifient à la route (ADMIN pour les créer et les modifier) ; un compte ne lit qu'un code qu'il tape, par son nom.
@@ -21,7 +19,7 @@ final class DepotCodesPromo
     }
 
     /**
-     * Tous les codes, avec le nombre d'abonnements payés qui les portent.
+     * Tous les codes, avec le nombre de comptes qui les ont utilisés.
      *
      * @return list<array{id: int, code: string, mois_pourcent: int, duree_mois: int, an_pourcent: int, cible: string, fin: string, arrete_le: string|null, abonnes: int}>
      */
@@ -30,7 +28,7 @@ final class DepotCodesPromo
         /** @var list<array{id: int, code: string, mois_pourcent: int, duree_mois: int, an_pourcent: int, cible: string, fin: string, arrete_le: string|null, abonnes: int}> */
         return $this->base->lire(
             'SELECT c.id, c.code, c.mois_pourcent, c.duree_mois, c.an_pourcent, c.cible, c.fin, c.arrete_le,
-                    (SELECT COUNT(DISTINCT a.artisan_id) FROM abonnement a WHERE a.code_promo_id = c.id AND a.paye_le IS NOT NULL) AS abonnes
+                    (SELECT COUNT(*) FROM code_promo_utilisation u WHERE u.code_promo_id = c.id) AS abonnes
              FROM code_promo c ORDER BY c.code',
         );
     }
@@ -83,12 +81,9 @@ final class DepotCodesPromo
         $this->base->ecrire('UPDATE code_promo SET arrete_le = NULL WHERE id = :id', ['id' => $id]);
     }
 
-    /** Ce compte a déjà payé un abonnement avec ce code (une seule utilisation par compte, registre D-0340). */
+    /** Ce compte a déjà utilisé ce code (une seule utilisation par compte, registre D-0340). */
     public function dejaUtilise(int $codeId, int $artisanId): bool
     {
-        return (int) $this->base->valeur(
-            'SELECT COUNT(*) FROM abonnement WHERE code_promo_id = :c AND artisan_id = :a AND (paye_le IS NOT NULL OR statut = :paye)',
-            ['c' => $codeId, 'a' => $artisanId, 'paye' => Regles::PAYE],
-        ) > 0;
+        return (int) $this->base->valeur('SELECT COUNT(*) FROM code_promo_utilisation WHERE code_promo_id = :c AND artisan_id = :a', ['c' => $codeId, 'a' => $artisanId]) > 0;
     }
 }

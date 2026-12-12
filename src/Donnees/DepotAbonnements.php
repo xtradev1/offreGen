@@ -162,14 +162,21 @@ final class DepotAbonnements
      *
      * @param array{code_id: int, montant: int, normal: int, periodes: int} $reduction
      */
-    public function reduire(int $id, array $reduction): bool
+    public function reduire(int $id, array $reduction, \DateTimeImmutable $maintenant): bool
     {
-        return $this->base->ecrire(
-            'UPDATE abonnement SET code_promo_id = :c, prix_normal_centimes = :pn, montant_centimes = :m, reduit_restant = :rr
-             WHERE id = :id AND artisan_id = :a AND statut = :paye AND prix_normal_centimes IS NULL',
-            ['c' => $reduction['code_id'], 'pn' => $reduction['normal'], 'm' => $reduction['montant'], 'rr' => $reduction['periodes'],
-             'id' => $id, 'a' => $this->portee->artisanId, 'paye' => Regles::PAYE],
-        ) === 1;
+        return $this->base->transaction(function () use ($id, $reduction, $maintenant): bool {
+            $pris = $this->base->ecrire(
+                'UPDATE abonnement SET code_promo_id = :c, prix_normal_centimes = :pn, montant_centimes = :m, reduit_restant = :rr
+                 WHERE id = :id AND artisan_id = :a AND statut = :paye AND prix_normal_centimes IS NULL',
+                ['c' => $reduction['code_id'], 'pn' => $reduction['normal'], 'm' => $reduction['montant'], 'rr' => $reduction['periodes'],
+                 'id' => $id, 'a' => $this->portee->artisanId, 'paye' => Regles::PAYE],
+            ) === 1;
+            if ($pris) {
+                $this->base->ecrire('INSERT IGNORE INTO code_promo_utilisation (code_promo_id, artisan_id, abonnement_id, utilise_le) VALUES (:c, :a, :id, :q)',
+                    ['c' => $reduction['code_id'], 'a' => $this->portee->artisanId, 'id' => $id, 'q' => Dates::versBase($maintenant)]);
+            }
+            return $pris;
+        });
     }
 
     /**

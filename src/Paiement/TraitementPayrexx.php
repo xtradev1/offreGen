@@ -107,6 +107,9 @@ final class TraitementPayrexx
             if ($ligne !== null && $id !== null && $paiement['montant'] !== null && ($resultat === 'ouvert' || $resultat === 'renouvele')) {
                 $this->depot->noterPaiement($ligne['id'], $id, $paiement['montant'], $recu, $moyen['marque'], $moyen['fin_carte']);
                 $this->depot->compterPeriodeReduite($ligne['id']);
+                if ($resultat === 'ouvert') {
+                    $this->depot->noterCodeUtilise($ligne['id'], $recu);
+                }
             }
             $this->depot->noterResultat($evenement, $resultat);
             return $resultat;
