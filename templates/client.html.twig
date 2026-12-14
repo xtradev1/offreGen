@@ -17,7 +17,9 @@
   {# Remplie d'après la dictée (« Créer la fiche » de l'offre, MP-A19 du 2026-11-24) : le nom se corrige avant qu'elle naisse. #}
   {% if dictee ?? false %}<p class="dicte">Remplie d’après la dictée&nbsp;: corrigez le nom s’il est mal écrit, puis enregistrez.</p>{% endif %}
   {# Depuis « Générer l'offre » (suite=apercu, E6) : la fiche créée mène au PDF de l'offre. #}
-  <form id="client" method="post" action="{{ k ? '/clients/' ~ k.id : '/clients' }}"{% if k %} data-auto{% endif %}{% if suite ?? null %} data-sortir{% endif %}>
+{# data-feuille-haute : au téléphone, la fenêtre a la hauteur de la fiche qui lui succède après « Ajouter » (Xavier, 14.12 :
+     « que ça ne bouge pas »). data-sortir-pc : sur PC, le client créé s'ouvre à côté de la liste, la fenêtre se ferme. #}
+  <form id="client" method="post" action="{{ k ? '/clients/' ~ k.id : '/clients' }}" data-feuille-haute{% if k %} data-auto{% endif %}{% if suite ?? null %} data-sortir{% elseif not offre and not k %} data-sortir-pc{% endif %}>
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
     {% if offre %}<input type="hidden" name="offre" value="{{ offre.id }}">{% endif %}
     {% if suite ?? null %}<input type="hidden" name="suite" value="{{ suite }}">{% endif %}

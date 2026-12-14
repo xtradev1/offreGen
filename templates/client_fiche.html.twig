@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+{% set onglet = 'clients' %}
+
+{# La fiche d'un client dans la fenêtre qui monte sur la liste, au téléphone (demande de Xavier du 14.12) : le toucher d'une
+   rangée, ou « Ajouter » dans « Nouveau client », l'ouvrent ; la poignée glissée vers le bas, ou touchée, et la croix la
+   ferment. Le titre de la fenêtre est le nom du client. data-feuille-haute : la fenêtre garde la hauteur de « Nouveau
+   client », rien ne saute d'une fenêtre à l'autre. Sans JavaScript, cette adresse s'ouvre seule, retour vers la liste. #}
+{% block corps_classe %}rf{% endblock %}
+{% block titre %}{{ k.nom }} · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/clients">Clients</a>{% endblock %}
+{% block entete %}{{ k.nom }}{% endblock %}
+
+{% block contenu %}
+  <div class="page fiche-fenetre fiche-ouverte" data-feuille-haute>
+    <div class="fiche">
+      {% include 'refonte/_fiche_client.html.twig' with {ident: 'fen-'} %}
+    </div>
+  </div>
+{% endblock %}
