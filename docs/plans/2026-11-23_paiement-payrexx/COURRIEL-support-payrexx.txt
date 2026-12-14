@@ -1,4 +1,4 @@
-Objet : Abonnements par l'API : compte client, remboursement et moyen de paiement enregistré (instance xtradev)
+Objet : Abonnements par l'API : compte client, remboursement, moyen de paiement et site de test (instance xtradev)
 
 Bonjour,
 
@@ -14,15 +14,17 @@ Abonnement en cours
 
 3. En mode test, comment provoquer un renouvellement refusé, pour vérifier que mon site reçoit « overdue », puis « failed » ? Les cartes de test refusées échouent dès le premier paiement.
 
-4. Je change le montant d'un abonnement en cours par PUT Subscription/{id} (amount). L'essai a réussi. Votre documentation classe cet appel comme expérimental. Puis-je m'appuyer dessus en production ?
+4. Un code de promotion donne un prix réduit les premiers mois, puis je remets le prix normal par PUT Subscription/{id} (amount). Les essais ont réussi : Payrexx accepte le nouveau montant, et le prélèvement suivant le reprend. Votre documentation classe cet appel comme expérimental. Puis-je m'appuyer dessus en production ?
 
-Période offerte et réductions
+Période offerte
 
 5. En mode test, j'ai créé un Gateway avec preAuthorization=1 et amount=0. Le client a enregistré sa carte, puis j'ai prélevé deux fois CHF 44 par POST Transaction/{id}. Le même essai a réussi avec TWINT. Est-ce la tokenisation décrite dans votre documentation, prévue pour des prélèvements répétés pendant des années ? En production, que voit le client TWINT au moment d'enregistrer son moyen de paiement, et combien de temps son accord reste-t-il valable ?
 
 6. Un abonnement peut-il commencer par une période gratuite, ou par un premier prélèvement à une date choisie ? Un Gateway d'abonnement à CHF 0 est refusé (« Creation of Gateway requires amount »).
 
-7. La page de paiement par défaut de mon instance propose un champ « Code de réduction ». Ce champ n'apparaît pas sur un Gateway créé par l'API, et le bloc invoice.discount de mes webhooks reste vide. Un code de réduction peut-il s'appliquer à un Gateway ou à un abonnement créés par l'API ?
+Site de test
+
+7. Mon site de test et mon site de production tournent côte à côte. Quand mon instance passera en Live, mon site de test pourra-t-il continuer à encaisser en mode test ? Faut-il une seconde instance ou un second compte, et à quel prix ?
 
 Je peux vous envoyer les numéros des transactions d'essai si cela vous aide.
 
