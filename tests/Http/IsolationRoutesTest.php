@@ -135,6 +135,7 @@ final class IsolationRoutesTest extends TestCase
             'import_catalogue_voir' => ['/import-catalogue/' . $this->import['a'], '/import-catalogue/' . $this->import['b']],
             'produit_suppression' => ['/catalogue/' . $this->jeu->produit['a'] . '/supprimer', '/catalogue/' . $this->jeu->produit['b'] . '/supprimer'],
             'client' => ['/clients/' . $this->jeu->client['a'], '/clients/' . $this->jeu->client['b']],
+            'client_fiche' => ['/clients/' . $this->jeu->client['a'] . '/fiche', '/clients/' . $this->jeu->client['b'] . '/fiche'],
             'offre_client' => ['/offres/' . $this->jeu->offre['a'] . '/client', '/offres/' . $this->jeu->offre['b'] . '/client'],
             'offre_facturer' => ['/offres/' . $this->jeu->offre['a'] . '/facturer', '/offres/' . $this->jeu->offre['b'] . '/facturer'],
             'offre_facturer_apercu' => ['/offres/' . $this->jeu->offre['a'] . '/facturer/apercu', '/offres/' . $this->jeu->offre['b'] . '/facturer/apercu'],
