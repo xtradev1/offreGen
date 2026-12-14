@@ -272,6 +272,9 @@ body.rf .panneau-facture .paiement-facture :is(.annuler-facture, .etat-paye, .et
   body.rf .feuille.cadre .poignee { flex: none; position: relative; width: 100%; height: 24px; margin: 0; background: none; touch-action: none; }
   body.rf .feuille.cadre .poignee::before { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 4px; transform: translateX(-50%); border-radius: 2px; background: var(--line); }
   body.rf .feuille.cadre .sh-h { touch-action: none; }
+  /* Cible de la poignée : 44 px de haut (règle 13), par-dessus le haut du titre ; la croix reste au-dessus. */
+  body.rf .feuille.cadre .poignee::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 44px; z-index: 1; }
+  body.rf .feuille.cadre .sh-h > .x { position: relative; z-index: 2; }
   body.rf .feuille.cadre.haute { height: 92%; }
   body.rf .feuille .fiche-fenetre .fiche { position: static; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 }

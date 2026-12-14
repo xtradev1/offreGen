@@ -1651,6 +1651,17 @@ function fichesEnFenetre() {
     return true;
   };
 
+  // La fenêtre monte au toucher, avant que la fiche arrive (Xavier, 14.12 : « l'ouverture doit être plus fluide ») : son
+  // titre est déjà là, sa hauteur est celle de la fiche ; le contenu se pose pendant la montée, rien ne saute.
+  const monterAvant = (texte) => {
+    titre.textContent = texte;
+    corps.replaceChildren();
+    pied.replaceChildren();
+    boite.classList.remove('large');
+    boite.classList.add('haute');
+    if (calques.ouvert() !== calque) calques.ouvrir(calque);
+  };
+
   // Lot 3 du chantier sans rechargement (D4 : en arrière-plan, l'artisan d'abord) : la fenêtre « + Ligne » se prépare
   // quand le navigateur est libre, jamais pendant un geste, et s'ouvre ensuite sans requête. Refaite après chaque usage.
   const prechargees = new Map();
@@ -1676,19 +1687,38 @@ function fichesEnFenetre() {
   }
   if (document.readyState === 'complete') prechargerAjout(); else window.addEventListener('load', prechargerAjout, { once: true });
 
+  // Accept : le service worker garde la fenêtre comme une page (lot 4), elle s'ouvre ensuite sans réseau.
+  const demander = (url) => fetch(url, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
+    .then((r) => {
+      // 503 du service worker : pas de réseau, et la fenêtre n'a pas été gardée dans le téléphone.
+      if (r.status === 503 && navigator.serviceWorker && navigator.serviceWorker.controller) throw new TypeError('hors réseau');
+      return r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status));
+    });
+  // Demandes parties au toucher, avant le clic (la fiche d'un client, au téléphone) : charger les reprend.
+  const enRoute = new Map();
+  const demanderTot = (url) => {
+    const cle = cleDe(url);
+    if (enRoute.has(cle)) return;
+    const demande = demander(url);
+    demande.catch(() => {});
+    enRoute.set(cle, demande);
+    // Une demande que personne ne reprend (doigt posé pour faire défiler la liste) ne sert pas plus tard : la fiche
+    // aurait pu changer.
+    setTimeout(() => { if (enRoute.get(cle) === demande) enRoute.delete(cle); }, 3000);
+  };
+  document.addEventListener('touchstart', (e) => {
+    const a = e.target.closest && e.target.closest('a[data-fiche-m]');
+    if (a && auTelephone()) demanderTot(a.dataset.ficheM);
+  }, { passive: true });
   const charger = (url) => {
     const prete = prechargees.get(cleDe(url));
     if (prete !== undefined) {
       prechargees.delete(cleDe(url));
       if (afficher(prete)) return Promise.resolve();
     }
-    // Accept : le service worker garde la fenêtre comme une page (lot 4), elle s'ouvre ensuite sans réseau.
-    return fetch(url, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
-      .then((r) => {
-        // 503 du service worker : pas de réseau, et la fenêtre n'a pas été gardée dans le téléphone.
-        if (r.status === 503 && navigator.serviceWorker && navigator.serviceWorker.controller) throw new TypeError('hors réseau');
-        return r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status));
-      })
+    const tot = enRoute.get(cleDe(url));
+    enRoute.delete(cleDe(url));
+    return (tot || demander(url))
       .then((html) => { if (!afficher(html)) throw new Error('page sans contenu'); })
       .catch((erreur) => {
         // Sans réseau, l'artisan reste sur son écran (la page à part l'en sortirait) ; sinon, la page de la fenêtre.
@@ -1874,6 +1904,7 @@ function fichesEnFenetre() {
     if (a.dataset.ficheM && auTelephone()) {
       e.preventDefault();
       declencheur = a;
+      monterAvant(a.querySelector('b') ? a.querySelector('b').textContent.trim() : '');
       charger(a.dataset.ficheM);
       return;
     }
