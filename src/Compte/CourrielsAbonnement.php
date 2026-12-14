@@ -173,7 +173,8 @@ final class CourrielsAbonnement
         if ($tarif !== null) {
             $an = $tarif['rythme'] === 'an';
             $preferentiel = "\n\nVotre tarif préférentiel est activé" . self::NB . ': ' . Abonnement::prix($tarif['paye'])
-                . ($an ? ' la première année' : ' par mois pendant ' . $tarif['periodes'] . self::NB . 'mois')
+                // Un seul mois réduit : « le premier mois » (D-0351, relu) ; « par mois pendant 1 mois » se lisait mal.
+                . ($an ? ' la première année' : ($tarif['periodes'] === 1 ? ' le premier mois' : ' par mois pendant ' . $tarif['periodes'] . self::NB . 'mois'))
                 . '. Vous passerez au tarif normal de ' . Abonnement::prix($tarif['normal']) . ($an ? ' par an' : ' par mois')
                 . ' le ' . str_replace(' ', self::NB, Abonnement::dateEnClair($tarif['retour'], $this->horloge->now())) . '.';
         }

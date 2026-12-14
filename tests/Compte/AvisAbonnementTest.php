@@ -113,6 +113,20 @@ final class AvisAbonnementTest extends TestCase
         self::assertStringContainsString("activé\u{00A0}: CHF\u{00A0}31.20", $this->messagerie->recus[0]['texte'], 'espaces insécables');
     }
 
+    /** Un seul mois réduit (D-0351) : « le premier mois », et le prix normal au prélèvement suivant. */
+    public function testUnSeulMoisReduitDitLePremierMois(): void
+    {
+        $depot = new DepotAbonnements($this->jeu->base, new Portee($this->jeu->a));
+        $this->abonnement = $depot->ouvrirPayrexx('solo', 'mois', self::a('2026-12-07 09:01:00'), false, ['code_id' => 1, 'montant' => 3120, 'normal' => 3900, 'periodes' => 1]);
+        $this->traitement->traiter(['transaction' => ['id' => 1001, 'status' => 'confirmed', 'amount' => 3120, 'subscription' => ['id' => 77],
+            'invoice' => ['referenceId' => 'test-' . $this->abonnement['numero'], 'currency' => 'CHF']]], self::a('2026-12-07 09:02:00'));
+        $this->avis->envoyer('ouvert', $this->id(), 1001);
+
+        $texte = $this->messagerie->recus[0]['texte'];
+        self::assertStringContainsString("Votre tarif préférentiel est activé\u{00A0}: CHF\u{00A0}31.20 le premier mois. Vous passerez au tarif normal de CHF\u{00A0}39 par mois le 7\u{00A0}janvier\u{00A0}2027.", $texte);
+        self::assertStringNotContainsString('pendant 1', str_replace("\u{00A0}", ' ', $texte));
+    }
+
     public function testLaPremiereAnneeReduiteDitLePrixDeLAnSuivant(): void
     {
         $depot = new DepotAbonnements($this->jeu->base, new Portee($this->jeu->a));
