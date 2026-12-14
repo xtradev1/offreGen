@@ -1,9 +1,9 @@
 ---
 chantier: Comptes Équipe à 3 utilisateurs
 slug: 2026-12-07_comptes-equipe
-phase: 7
-statut: en_cours
-gate_attendu: aucun
+phase: 8
+statut: gate_ouvert
+gate_attendu: prod
 profil: .claude/atoz-profile.md
 ---
 
@@ -15,18 +15,14 @@ profil: .claude/atoz-profile.md
 
 ## Prochaine action
 
-Code fini et vérifié en local, revue faite (`REVUE.md`). Avec l'accord de Xavier : commit sur `comptes-equipe-2`,
-fusion de `origin/test-refonte` (D-0366 : test à `6a270da`), déploiement par `outils/deployer-test.sh`, migrations
-`Version20261214200001`, `Version20261214210001`, `Version20261215080001` sur la base du test, puis `RECETTE.md`
-(phase 8) et recette par l'interface, paiement de passage par carte de test compris.
+Recette de Xavier sur le test (`RECETTE.md`). Ses retours corrigés sur `comptes-equipe-2`, redéployés. Production :
+seulement sur son accord, par `outils/deployer-production.sh`.
 
 ## En attente de toi
 
-- Répondre aux questions restantes du prototype (A2, C3, E1, F2, F3, I1, I2). I1 et I2 sont codés comme proposés :
-  ordre des rubriques (Équipe après Mon entreprise), un membre n'a que Courriels et Mot de passe, pas de Mes prix.
-- Dire si je commite et déploie sur le test (commit, fusion de `origin/test-refonte`, `outils/deployer-test.sh`).
-- Le paiement réel par Payrexx du passage de Solo à Équipe (56.35 puis 79) ne se prouve que sur le test : à essayer
-  avec une carte de test (décision fragile 2 du plan).
+- Faire les parcours de `RECETTE.md` sur https://easy-offres.xtradev.ch, au téléphone d'abord.
+- Répondre aux questions restantes du prototype (A2, C3, E1, F2, F3, I1, I2) et dire si le contact des documents doit
+  changer avec le titulaire (`REVUE.md`, point 10).
 
 ## Journal
 
@@ -99,6 +95,11 @@ fusion de `origin/test-refonte` (D-0366 : test à `6a270da`), déploiement par `
   refait, rattrapage du passage, facture du courriel, fermeture de tous les abonnements. Un test de performance existant
   (`DroitDeDicterTest`) a attrapé une requête de trop ajoutée par le rattrapage : limitée au Solo payé par Payrexx. Point
   laissé à Xavier : `contact_nom` change avec le titulaire.
+
+- 2026-12-14 : « vas-y commite et déploie sur le test » (D-0367). Commit `8367454`, fusion de `origin/test-refonte`
+  (D-0366, conflit sur `schema.html` réglé en le régénérant), commit `4a155e9` poussé, `outils/deployer-test.sh` : suite
+  du déploiement verte, sonde verte, `/sante` : commit `4a155e9`, base ok, migrations ok. Registre D-0368 : avant de
+  redéployer une autre branche, y fusionner `origin/comptes-equipe-2`.
 
 ## Décisions
 
