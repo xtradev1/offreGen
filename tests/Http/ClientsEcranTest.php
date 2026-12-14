@@ -98,6 +98,52 @@ final class ClientsEcranTest extends TestCase
         self::assertStringContainsString('<label for="fiche-adresse_rue">Rue</label>', $ecran);
     }
 
+    /**
+     * Recette de Xavier du 14.12, au téléphone : la fiche monte dans une fenêtre faite pour elle (titre au nom du client,
+     * ni en-tête de l'écran, ni carte, ni « Nouvelle offre », que le micro de la barre du bas fait déjà) ; après « Ajouter »,
+     * la fenêtre reçoit cette fiche, plus l'écran Clients entier. Sur PC, « Ajouter » mène toujours à l'écran.
+     */
+    public function testLaFicheMonteDansLaFenetreDuTelephone(): void
+    {
+        $id = $this->fiche('Mme Rossi', "Rue du Stand 3\n2800 Delémont");
+        (new DepotOffres($this->jeu->base, new Portee($this->jeu->a)))->rattacherClient($this->jeu->offre['a'], $id, $this->jeu->maintenant);
+
+        $liste = $this->page('/clients');
+        self::assertStringContainsString("href=\"/clients/$id\" data-fiche-m=\"/clients/$id/fiche\"", $liste, 'la rangée ouvre la fenêtre au téléphone');
+        self::assertStringNotContainsString('<div class="fiche-act">', $liste, 'sans téléphone ni courriel, pas de rangée de boutons');
+        self::assertDoesNotMatchRegularExpression('#class="btn primary" type="button" data-enregistrer>.*?Nouvelle offre</button>#s', $liste);
+
+        $fenetre = $this->page("/clients/$id/fiche");
+        self::assertStringContainsString('<h1>Mme Rossi</h1>', $fenetre, 'le titre de la fenêtre est le nom du client');
+        self::assertStringContainsString('<div class="page fiche-fenetre fiche-ouverte" data-feuille-haute>', $fenetre);
+        self::assertStringContainsString('<form id="fen-client" class="f-form" method="post" action="/clients/' . $id . '" data-auto>', $fenetre);
+        self::assertStringContainsString('<label for="fen-adresse_rue">Rue</label>', $fenetre, 'ses id ne sont pas ceux de la fiche derrière');
+        self::assertStringNotContainsString('id="fiche-', $fenetre);
+        self::assertDoesNotMatchRegularExpression('#class="btn primary" type="button" data-enregistrer>.*?Nouvelle offre</button>#s', $fenetre);
+        self::assertStringNotContainsString('tete-fiche', $fenetre);
+        self::assertStringNotContainsString('class="carte', $fenetre);
+        self::assertStringContainsString('<a class="mini-l" href="/offres/' . $this->jeu->offre['a'] . '" data-sortir>', $fenetre, 'une offre quitte la fenêtre');
+
+        // « Ajouter » depuis la fenêtre du téléphone : la fiche de la fenêtre ; depuis le PC : l'écran.
+        $tel = $this->a->post('/clients', ['nom' => 'M. Schaller', 'fenetre' => '1']);
+        $nouveau = (int) BaseDeTest::ligne("SELECT id FROM client WHERE nom = 'M. Schaller'")['id'];
+        self::assertSame("/clients/$nouveau/fiche", $tel->headers->get('Location'));
+        $this->page('/clients/nouveau');
+        $pc = $this->a->post('/clients', ['nom' => 'Famille Chappuis']);
+        self::assertMatchesRegularExpression('#^/clients/\d+$#', (string) $pc->headers->get('Location'));
+
+        // Nom effacé dans la fenêtre, sans JavaScript de secours : le refus revient dans la fiche de la fenêtre.
+        $this->page('/clients/nouveau');
+        $refus = $this->a->post("/clients/$id", ['nom' => '', 'fenetre' => '1']);
+        self::assertSame(422, $refus->getStatusCode());
+        self::assertStringContainsString('<form id="fen-client"', (string) $refus->getContent());
+        $this->page('/clients/nouveau');
+        self::assertSame("/clients/$id/fiche", $this->a->post("/clients/$id", ['nom' => 'Mme Rossi', 'fenetre' => '1'])->headers->get('Location'));
+
+        // La fiche d'un autre artisan ne s'ouvre pas.
+        self::assertSame(404, $this->a->get('/clients/' . $this->jeu->client['b'] . '/fiche')->getStatusCode());
+    }
+
     public function testLaFicheSEnregistreAuFilDeLaSaisie(): void
     {
         $id = $this->jeu->client['a'];

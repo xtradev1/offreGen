@@ -75,41 +75,90 @@ final class ClientControleur
         $offres = [];
         $factures = [];
         if ($k !== null) {
-            $a = DepotClients::adresse($k);
-            $champs ??= [
-                'nom' => $k['nom'], 'adresse_rue' => $a->rue, 'adresse_numero' => $a->numero, 'adresse_npa' => $a->npa,
-                'adresse_localite' => $a->localite, 'adresse_pays' => $a->pays,
-                'adresse_ancienne' => $a->estVide() ? ($k['adresse'] ?? '') : '',
-                'telephone' => Telephone::formater($k['telephone'] ?? ''), 'courriel' => $k['courriel'] ?? '',
-            ];
-            $libelles = ['a_relire' => ['À compléter', 'relance'], 'prete' => ['Prête', 'prete'], 'a_envoyer' => ['Prête', 'prete'],
-                'a_renvoyer' => ['Modifiée', 'relance'], 'envoyee' => ['Envoyée', 'attente'], 'relancee' => ['Relancée', 'attente'],
-                'a_relancer' => ['À relancer', 'relance'], 'acceptee' => ['Acceptée', 'acceptee'], 'refusee' => ['Refusée', 'refusee'],
-                'classee' => ['Sans réponse', 'refusee']];
-            $leurs = $this->clients($requete)->offres($k['id']);
-            $r = $this->c->reglages($portee)->lire();
-            $lignes = $this->offres($requete)->lignesDe(array_column($leurs, 'id'));
-            foreach ($leurs as $o) {
-                $ro = $r->figesPour($o);
-                $offres[] = $o + [
-                    'total' => Totaux::calculer($lignes[$o['id']] ?? [], $ro->tvaPourDixMille, $ro->arrondiCinqCentimes, Rabais::liste($o['rabais']))['ttc'],
-                    'etat' => isset($etats[$o['id']]) ? ($libelles[$etats[$o['id']]->cle] ?? null) : null,
-                ];
-            }
-            $ids = array_column($leurs, 'id');
-            $depotFactures = $this->c->factures($portee);
-            $factures = array_values(array_filter($depotFactures->liste(), static fn (array $f): bool => in_array($f['offre_id'], $ids, true)));
-            // Un brouillon n'a pas encore de montant figé (ttc vide) : la fiche montre ce qui reste à payer, comme la
-            // liste des factures (erreur 500 du 2026-12-11 sur le test, fiche d'un client avec une facture en brouillon).
-            $lignesFactures = $depotFactures->lignesDe(array_column($factures, 'id'));
-            $factures = array_map(static fn (array $f): array => $f + ['a_payer_vue' => \OffreGen\Facture\Montants::de($f, $lignesFactures[$f['id']] ?? [], $r,
-                $f['statut'] === \OffreGen\Donnees\DepotFactures::BROUILLON ? $depotFactures->dejaFacture($f['offre_id']) : 0)['a_payer']], $factures);
-            $k += ['initiales' => self::initiales($k['nom']), 'localite' => $a->localite !== '' ? $a->localite : self::localiteDe($k), 'npa' => $a->npa];
+            ['k' => $k, 'champs' => $champs, 'offres' => $offres, 'factures' => $factures] = $this->donneesFiche($requete, $k, $champs, $etats);
         }
         return new Response($this->c->twig()->render('clients.html.twig', [
             'clients' => $clients, 'k' => $k, 'choisi' => $choisi, 'champs' => $champs ?? [], 'erreurs' => $erreurs,
             'offres' => $offres, 'factures' => $factures,
         ]), $code);
+    }
+
+    /**
+     * Ce que montre la fiche d'un client, à côté de la liste (PC) comme dans la fenêtre (téléphone) : ses champs, ses
+     * offres avec leur état et leur total, ses factures avec ce qui reste à payer.
+     *
+     * @param Client $k
+     * @param array<string, string>|null $champs les champs saisis (refus), ceux de $k par défaut
+     * @param array<int, \OffreGen\Offre\EtatSuivi> $etats
+     * @return array{k: array<string, mixed>, champs: array<string, string>, offres: list<array<string, mixed>>, factures: list<array<string, mixed>>}
+     */
+    private function donneesFiche(Request $requete, array $k, ?array $champs, array $etats): array
+    {
+        $offres = [];
+        $a = DepotClients::adresse($k);
+        $champs ??= [
+            'nom' => $k['nom'], 'adresse_rue' => $a->rue, 'adresse_numero' => $a->numero, 'adresse_npa' => $a->npa,
+            'adresse_localite' => $a->localite, 'adresse_pays' => $a->pays,
+            'adresse_ancienne' => $a->estVide() ? ($k['adresse'] ?? '') : '',
+            'telephone' => Telephone::formater($k['telephone'] ?? ''), 'courriel' => $k['courriel'] ?? '',
+        ];
+        $libelles = ['a_relire' => ['À compléter', 'relance'], 'prete' => ['Prête', 'prete'], 'a_envoyer' => ['Prête', 'prete'],
+            'a_renvoyer' => ['Modifiée', 'relance'], 'envoyee' => ['Envoyée', 'attente'], 'relancee' => ['Relancée', 'attente'],
+            'a_relancer' => ['À relancer', 'relance'], 'acceptee' => ['Acceptée', 'acceptee'], 'refusee' => ['Refusée', 'refusee'],
+            'classee' => ['Sans réponse', 'refusee']];
+        $leurs = $this->clients($requete)->offres($k['id']);
+        $portee = self::portee($requete);
+        $r = $this->c->reglages($portee)->lire();
+        $lignes = $this->offres($requete)->lignesDe(array_column($leurs, 'id'));
+        foreach ($leurs as $o) {
+            $ro = $r->figesPour($o);
+            $offres[] = $o + [
+                'total' => Totaux::calculer($lignes[$o['id']] ?? [], $ro->tvaPourDixMille, $ro->arrondiCinqCentimes, Rabais::liste($o['rabais']))['ttc'],
+                'etat' => isset($etats[$o['id']]) ? ($libelles[$etats[$o['id']]->cle] ?? null) : null,
+            ];
+        }
+        $ids = array_column($leurs, 'id');
+        $depotFactures = $this->c->factures($portee);
+        $factures = array_values(array_filter($depotFactures->liste(), static fn (array $f): bool => in_array($f['offre_id'], $ids, true)));
+        // Un brouillon n'a pas encore de montant figé (ttc vide) : la fiche montre ce qui reste à payer, comme la
+        // liste des factures (erreur 500 du 2026-12-11 sur le test, fiche d'un client avec une facture en brouillon).
+        $lignesFactures = $depotFactures->lignesDe(array_column($factures, 'id'));
+        $factures = array_map(static fn (array $f): array => $f + ['a_payer_vue' => \OffreGen\Facture\Montants::de($f, $lignesFactures[$f['id']] ?? [], $r,
+            $f['statut'] === \OffreGen\Donnees\DepotFactures::BROUILLON ? $depotFactures->dejaFacture($f['offre_id']) : 0)['a_payer']], $factures);
+        $k += ['initiales' => self::initiales($k['nom']), 'localite' => $a->localite !== '' ? $a->localite : self::localiteDe($k), 'npa' => $a->npa];
+        return ['k' => $k, 'champs' => $champs, 'offres' => $offres, 'factures' => $factures];
+    }
+
+    /**
+     * La fiche dans la fenêtre du téléphone (demande de Xavier du 14.12).
+     *
+     * @param Client $k
+     * @param array<string, string>|null $champs
+     * @param array<string, string> $erreurs
+     */
+    private function fenetre(Request $requete, array $k, ?array $champs = null, array $erreurs = [], int $code = 200): Response
+    {
+        $portee = self::portee($requete);
+        $enCours = $this->c->offres($portee)->liste();
+        $etats = SuiviOffreControleur::etats($this->c, $portee, $enCours, AccueilControleur::totauxEtARelire($this->c, $portee, $enCours)[1]);
+        return new Response($this->c->twig()->render('client_fiche.html.twig',
+            $this->donneesFiche($requete, $k, $champs, $etats) + ['erreurs' => $erreurs]), $code);
+    }
+
+    /**
+     * La fenêtre du téléphone ajoute fenetre=1 à ce qu'elle envoie (app.js, fichesEnFenetre ; un champ et pas un en-tête :
+     * l'envoi passe par la file de fluide.js) : après un enregistrement, elle reçoit la fiche faite pour elle, au lieu de
+     * l'écran Clients entier (titre « Clients », en-tête noir, carte dans la fenêtre, vus par Xavier le 14.12).
+     */
+    private static function enFenetre(Request $requete): bool
+    {
+        return $requete->request->getString('fenetre') === '1';
+    }
+
+    /** L'adresse de la fiche $id : celle de la fenêtre quand la demande en vient. */
+    private static function versLaFiche(Request $requete, int $id): string
+    {
+        return '/clients/' . $id . (self::enFenetre($requete) ? '/fiche' : '');
     }
 
     /** Deux lettres pour la pastille : les initiales des deux premiers mots, civilités ignorées. */
@@ -199,7 +248,7 @@ final class ClientControleur
         Flash::dire($requete, 'info', 'Fiche ' . Flash::cite($f['nom']) . ' créée');
         // La fiche créée s'ouvre. Avant, la liste surlignait le nouveau client et le panneau montrait le premier de la
         // liste : un téléphone tapé là partait sur le mauvais client (visite du 2026-12-11).
-        return new RedirectResponse('/clients/' . $id, 303);
+        return new RedirectResponse(self::versLaFiche($requete, $id), 303);
     }
 
     /** @param array<string, string> $parametres */
@@ -207,6 +256,12 @@ final class ClientControleur
     {
         // Refonte 2026-12 : la fiche dans l'écran Clients (prototype), seule au téléphone.
         return $this->ecran($requete, $this->client($requete, $parametres), true);
+    }
+
+    /** @param array<string, string> $parametres */
+    public function ficheEnFenetre(Request $requete, array $parametres): Response
+    {
+        return $this->fenetre($requete, $this->client($requete, $parametres));
     }
 
     /**
@@ -222,7 +277,10 @@ final class ClientControleur
         try {
             $f = SaisieClient::lire($champs);
         } catch (SaisieRefusee $e) {
-            return $json ? new JsonResponse(['ok' => false, 'erreurs' => $e->erreurs], 422) : $this->ecran($requete, $k, true, $champs, $e->erreurs, 422);
+            if ($json) {
+                return new JsonResponse(['ok' => false, 'erreurs' => $e->erreurs], 422);
+            }
+            return self::enFenetre($requete) ? $this->fenetre($requete, $k, $champs, $e->erreurs, 422) : $this->ecran($requete, $k, true, $champs, $e->erreurs, 422);
         }
         $this->clients($requete)->modifier($k['id'], $f, $this->c->horloge()->now());
         if ($json) {
@@ -230,7 +288,7 @@ final class ClientControleur
             return new JsonResponse(['ok' => true, 'champs' => ['telephone' => $f['telephone'] ?? '']]);
         }
         Flash::dire($requete, 'info', 'Fiche ' . Flash::cite($f['nom']) . ' enregistrée');
-        return new RedirectResponse('/clients/' . $k['id'], 303);
+        return new RedirectResponse(self::versLaFiche($requete, $k['id']), 303);
     }
 
     /** @param array<string, string> $parametres */
@@ -239,7 +297,7 @@ final class ClientControleur
         $k = $this->client($requete, $parametres);
         if (!$this->clients($requete)->supprimer($k['id'])) {
             Flash::dire($requete, 'erreur','Ce client a des offres : sa fiche reste, pour que son nom reste sur elles.');
-            return new RedirectResponse('/clients/' . $k['id'], 303);
+            return new RedirectResponse(self::versLaFiche($requete, $k['id']), 303);
         }
         Flash::dire($requete, 'info', 'Fiche ' . Flash::cite($k['nom']) . ' supprimée');
         return new RedirectResponse('/clients', 303);

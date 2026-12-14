@@ -1498,6 +1498,11 @@ function fichesEnFenetre() {
   const lignes = fond.dataset.lignes || '#clist .crow';
   const prefixe = fond.dataset.prefixe || 'p';
   const recherche = fond.dataset.recherche || '#cq';
+  // Au téléphone (sous 1024 px, la barre du bas), la fiche d'un client s'ouvre dans la fenêtre (Xavier, 14.12).
+  const auTelephone = () => window.innerWidth < 1024;
+  // data-sortir-pc : sur PC, l'acte fait, on va à la page (le client créé, à côté de la liste) ; au téléphone, la fenêtre
+  // reste et montre la suite.
+  const sortDeLaFenetre = (form) => form.hasAttribute('data-sortir') || (form.hasAttribute('data-sortir-pc') && !auTelephone());
   let declencheur = null;
   let enregistreSeul = null;
   // Une fenêtre qui a changé l'offre (lignes ajoutées, ligne ou objet corrigés) la recharge en se fermant
@@ -1519,7 +1524,12 @@ function fichesEnFenetre() {
     return rangee ? rangee.querySelector('input[name=quantite]') : null;
   };
   const calque = {
-    montrer: () => apparaitre(fond),
+    montrer: () => {
+      // Une fenêtre fermée en la tirant garde la position du doigt : effacée avant de remonter.
+      boite.style.transition = '';
+      boite.style.transform = '';
+      apparaitre(fond);
+    },
     cacher: () => {
       if (aChange && fond.dataset.recharger && !surMorceaux()) {
         window.location.reload();
@@ -1571,6 +1581,45 @@ function fichesEnFenetre() {
     calques.fermer(calque);
   };
 
+  // La poignée (Xavier, 14.12 : « avec le doigt, juste redescendre l'onglet ») : au téléphone, la fenêtre suit le doigt
+  // vers le bas depuis la poignée ou le titre ; lâchée au-delà du quart de sa hauteur, ou d'un geste vif, elle se ferme,
+  // sinon elle remonte. Un toucher sur la poignée la ferme aussi, comme la croix. Le contenu garde son défilement à lui.
+  const poignee = boite.querySelector('.poignee');
+  let glisse = null;
+  // Des événements « touch » : avec les événements « pointer » sur une zone touch-action: none, le toucher suivant sur la
+  // liste, moins d'une demi-seconde après, perdait son clic (Chromium, rejoué le 14.12).
+  const debutGlisse = (e) => {
+    if (!auTelephone() || e.touches.length !== 1 || e.target.closest('button, a, input, select, textarea')) return;
+    glisse = { y: e.touches[0].clientY, t: performance.now(), dy: 0, zone: e.currentTarget };
+    boite.style.transition = 'none';
+  };
+  const suivreGlisse = (e) => {
+    if (!glisse) return;
+    if (e.cancelable) e.preventDefault();
+    glisse.dy = Math.max(0, e.touches[0].clientY - glisse.y);
+    boite.style.transform = 'translateY(' + glisse.dy + 'px)';
+  };
+  const finGlisse = (e) => {
+    if (!glisse) return;
+    const { dy, t, zone } = glisse;
+    glisse = null;
+    const vif = dy > 40 && dy / Math.max(1, performance.now() - t) > 0.6;
+    const toucher = e.type === 'touchend' && dy < 6 && zone === poignee;
+    boite.style.transition = '';
+    if (e.type === 'touchend' && (toucher || vif || dy > boite.offsetHeight / 4)) {
+      boite.style.transform = 'translateY(100%)';
+      fermer();
+    } else {
+      boite.style.transform = '';
+    }
+  };
+  [poignee, boite.querySelector('.sh-h')].filter(Boolean).forEach((zone) => {
+    zone.addEventListener('touchstart', debutGlisse, { passive: true });
+    zone.addEventListener('touchmove', suivreGlisse, { passive: false });
+    zone.addEventListener('touchend', finGlisse);
+    zone.addEventListener('touchcancel', finGlisse);
+  });
+
   const afficher = (html) => {
     const page = new DOMParser().parseFromString(html, 'text/html');
     const contenu = page.querySelector('main.screen');
@@ -1588,6 +1637,8 @@ function fichesEnFenetre() {
     corps.scrollTop = 0;
     // Facturer s'ouvre en deux volets sur PC (maquette 25, E8) : la feuille s'élargit.
     boite.classList.toggle('large', !!corps.querySelector('[data-feuille-large]'));
+    // « Nouveau client » puis la fiche : même hauteur, rien ne saute de l'une à l'autre (Xavier, 14.12).
+    boite.classList.toggle('haute', !!corps.querySelector('[data-feuille-haute]'));
     corps.querySelectorAll('fieldset[data-adresse]').forEach(brancherAdresse);
     corps.querySelectorAll('form[data-auto]').forEach(brancherAuto);
     corps.querySelectorAll('input[data-filtre]').forEach(brancherFiltre);
@@ -1755,6 +1806,9 @@ function fichesEnFenetre() {
       // L'action mène à une autre page de fenêtre (une case du choix du client dans « Facturer ») : elle s'y charge, comme
       // avant le chantier ; l'écran derrière relit ses morceaux (l'option retenue change l'offre).
       if (r.etat === 'aller') {
+        // Un client créé au téléphone : sa fiche monte dans la fenêtre ; la liste derrière l'aura à la fermeture.
+        const nouveau = new RegExp('^' + ici() + '/(\\d+)/').exec(r.adresse);
+        if (liste && nouveau) enregistreSeul = nouveau[1];
         charger(r.adresse);
         if (!liste) fluide.rafraichir((document.querySelector('main.screen').dataset.fenetre || '').split(' ').filter(Boolean));
         return;
@@ -1815,6 +1869,14 @@ function fichesEnFenetre() {
       if (u.pathname === ici()) fermer(); else charger(u.href);
       return;
     }
+    // data-fiche-m : au téléphone, la fiche d'un client monte dans la fenêtre par-dessus la liste (Xavier, 14.12) ; sur PC,
+    // le lien ouvre la page, liste et fiche côte à côte.
+    if (a.dataset.ficheM && auTelephone()) {
+      e.preventDefault();
+      declencheur = a;
+      charger(a.dataset.ficheM);
+      return;
+    }
     // data-en-feuille-pc : une fenêtre au milieu sur PC seulement (la ligne, l'objet, E8) ; au téléphone, la page.
     if (a.hasAttribute('data-en-feuille') || (a.hasAttribute('data-en-feuille-pc') && window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches)) {
       e.preventDefault();
@@ -1846,6 +1908,15 @@ function fichesEnFenetre() {
     if (e.target.hasAttribute('data-natif')) return;
     e.preventDefault();
     const form = e.target;
+    // La fenêtre du téléphone le dit au serveur, qui renvoie alors une page faite pour elle (la fiche d'un client).
+    let marque = form.querySelector(':scope > input[name="fenetre"]');
+    if (!marque) {
+      marque = document.createElement('input');
+      marque.type = 'hidden';
+      marque.name = 'fenetre';
+      form.prepend(marque);
+    }
+    marque.value = auTelephone() ? '1' : '';
     // Un choix en GET dans la fenêtre (autre pièce, ligne remplacée) s'y charge ; il partait en POST (405).
     if ((form.getAttribute('method') || 'get').toLowerCase() !== 'post') {
       const u = new URL(form.getAttribute('action') || window.location.href, window.location.href);
@@ -1856,7 +1927,7 @@ function fichesEnFenetre() {
     // data-sortir : un acte qui mène ailleurs une fois fait (« Créer la facture », le client puis l'aperçu) n'entre pas
     // dans la file : sans réseau, rien n'est fait et la fenêtre le dit ; la facture n'est jamais créée plus tard en
     // silence, ni deux fois (revue du 2026-11-23, C-B2).
-    if ((surMorceaux() || listeEnMorceaux()) && !form.hasAttribute('data-sortir')) { envoyerEnMorceaux(form, e.submitter || null); return; }
+    if ((surMorceaux() || listeEnMorceaux()) && !sortDeLaFenetre(form)) { envoyerEnMorceaux(form, e.submitter || null); return; }
     const boutons = fond.querySelectorAll('button[type=submit]');
     const touche = e.submitter || boutons[0] || null;
     const libelle = touche ? touche.textContent : '';
@@ -1875,7 +1946,7 @@ function fichesEnFenetre() {
         if (r.ok && r.redirected) aChange = true;
         // Une fiche qui mène ailleurs une fois envoyée (la facture créée, son PDF) : on y va. Avant la liste derrière : la
         // demande d'abonnement faite depuis l'écran « Abonnement » y revient, et cet écran entier change (parcours d'achat).
-        if (r.ok && r.redirected && form.hasAttribute('data-sortir')) {
+        if (r.ok && r.redirected && sortDeLaFenetre(form)) {
           window.location.assign(r.url);
           return null;
         }
