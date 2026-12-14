@@ -12,6 +12,7 @@ use OffreGen\Donnees\DepotArtisans;
 use OffreGen\Donnees\DepotEnregistrements;
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\DepotProduits;
+use OffreGen\Donnees\DepotPersonnes;
 use OffreGen\Donnees\DepotReglages;
 use OffreGen\Donnees\FileTraitement;
 use OffreGen\Donnees\Portee;
@@ -327,10 +328,35 @@ final class Traiteur
         return $offreId;
     }
 
+    /**
+     * Comptes Équipe (D-0110) : le membre qui a dicté reçoit les courriels de sa dictée, selon ses propres réglages ; un
+     * membre retiré n'en reçoit plus. null : la dictée est celle du titulaire, ses règles d'avant s'appliquent.
+     *
+     * @return array{courriel: string|null, offre_prete: bool, dictee_echec: bool}|null
+     */
+    private function membreDeLaDictee(string $uuid): ?array
+    {
+        $personneId = $this->file->lire($uuid)['personne_id'] ?? null;
+        if ($personneId === null) {
+            return null;
+        }
+        $p = (new DepotPersonnes($this->base))->parId($personneId);
+        $actif = $p !== null && $p['statut'] === DepotPersonnes::MEMBRE;
+        return ['courriel' => $actif ? $p['courriel'] : null, 'offre_prete' => $actif && $p['courriel_offre_prete'] === 1, 'dictee_echec' => $actif && $p['courriel_dictee_echec'] === 1];
+    }
+
     /** Le courriel part après la validation : son échec ne défait pas une offre prête. */
     private function prevenir(int $artisanId, int $offreId, string $uuid): void
     {
         try {
+            $membre = $this->membreDeLaDictee($uuid);
+            if ($membre !== null) {
+                if ($membre['offre_prete'] && $membre['courriel'] !== null && !$this->devantLEcran($uuid)) {
+                    Courriel::offrePrete(rtrim($this->adresseApplication, '/') . '/offres/' . $offreId)
+                        ->envoyer($this->messagerie, $membre['courriel'], $this->nomApplication, $this->adresseApplication);
+                }
+                return;
+            }
             $artisan = $this->artisans->parId($artisanId);
             // Un compte de démonstration a une adresse inventée : le courriel reviendrait en erreur.
             if ($artisan === null || $artisan['demo'] === 1) {
@@ -365,7 +391,10 @@ final class Traiteur
         try {
             $e = $this->file->lire($uuid);
             $artisan = $e === null ? null : $this->artisans->parId($e['artisan_id']);
-            if ($artisan === null || $artisan['demo'] === 1 || $artisan['courriel_dictee_echec'] !== 1 || $this->devantLEcran($uuid)) {
+            $membre = $this->membreDeLaDictee($uuid);
+            $destinataire = $membre === null ? ($artisan['courriel'] ?? null) : $membre['courriel'];
+            $veut = $membre === null ? ($artisan['courriel_dictee_echec'] ?? 0) === 1 : $membre['dictee_echec'];
+            if ($artisan === null || $artisan['demo'] === 1 || !$veut || $destinataire === null || $this->devantLEcran($uuid)) {
                 return;
             }
             // Trop longue : on redicte depuis l'accueil. Après plusieurs essais : la page de la dictée, qui porte
@@ -374,7 +403,7 @@ final class Traiteur
                 $this->file->recuLe($uuid) ?? $this->horloge->now(),
                 rtrim($this->adresseApplication, '/') . ($tropLong ? '/' : '/enregistrements/' . $uuid),
                 $tropLong ? (int) ceil($this->dureeMaxSecondes / 60) : null,
-            )->envoyer($this->messagerie, $artisan['courriel'], $this->nomApplication, $this->adresseApplication);
+            )->envoyer($this->messagerie, $destinataire, $this->nomApplication, $this->adresseApplication);
         } catch (\Throwable $x) {
             $this->journal->error("offreGen, courriel « dictée en échec » pour $uuid : " . $x->getMessage());
         }

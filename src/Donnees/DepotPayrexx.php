@@ -276,14 +276,14 @@ final class DepotPayrexx
     /**
      * Ce qu'il faut pour écrire au titulaire d'un abonnement (Compte\AvisAbonnement, registre D-0268).
      *
-     * @return array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null, prix_normal_centimes: int|null, reduit_restant: int}|null
+     * @return array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null, prix_normal_centimes: int|null, reduit_restant: int, deduction_centimes: int|null}|null
      */
     public function pourAvis(int $id): ?array
     {
-        /** @var array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null, prix_normal_centimes: int|null, reduit_restant: int}|null */
+        /** @var array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null, prix_normal_centimes: int|null, reduit_restant: int, deduction_centimes: int|null}|null */
         return $this->base->un(
             "SELECT ab.id, ab.artisan_id, a.courriel, ab.numero, ab.formule, ab.rythme, ab.montant_centimes, ab.fin, ab.refuse_le,
-                    ab.prix_normal_centimes, ab.reduit_restant
+                    ab.prix_normal_centimes, ab.reduit_restant, ab.deduction_centimes
              FROM abonnement ab JOIN artisan a ON a.id = ab.artisan_id WHERE ab.id = :id AND ab.moyen = 'payrexx'",
             ['id' => $id],
         );
@@ -297,9 +297,10 @@ final class DepotPayrexx
      */
     public function paiementDe(int $abonnementId, int $transaction): ?array
     {
-        /** @var array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string}|null */
+        /** @var array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string, deduction_centimes: int|null, deduction_jours: int|null, premier: int}|null */
         return $this->base->un(
-            'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, a.formule, a.rythme
+            'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, a.formule, a.rythme, a.deduction_centimes, a.deduction_jours,
+                    p.id = (SELECT MIN(p2.id) FROM paiement_abonnement p2 WHERE p2.abonnement_id = p.abonnement_id) AS premier
              FROM paiement_abonnement p JOIN abonnement a ON a.id = p.abonnement_id WHERE p.abonnement_id = :a AND p.transaction_id = :t',
             ['a' => $abonnementId, 't' => $transaction],
         );

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OffreGen\Http\Controleur;
 
 use OffreGen\Compte\Abonnement;
+use OffreGen\Compte\Prorata;
 use OffreGen\Compte\CodePromo;
 use OffreGen\Compte\CompteGratuit;
 use OffreGen\Donnees\Dates;
@@ -45,13 +46,25 @@ final class AbonnementControleur
     private const JETON_RETOUR = 'payrexx_retour';
     public const PDF_PAR_HEURE = 30;
 
+    /** La formule achetée : Solo, ou Équipe (comptes Équipe, lot 5) ; posée à l'entrée de chaque action. */
+    private string $formule = 'solo';
+    /** Le passage de Solo à Équipe en cours (lot 6) : un refus de Payrexx ramène à l'écran Abonnement. */
+    private bool $passage = false;
+
     public function __construct(private readonly Conteneur $c)
     {
+    }
+
+    /** ?formule= ou le champ formule : une formule qui se prend en ligne, Solo sinon. */
+    private static function formuleDe(string $valeur): string
+    {
+        return in_array($valeur, Abonnement::EN_LIGNE, true) ? $valeur : 'solo';
     }
 
     /** La fenêtre d'abonnement, ?rythme=mois (par défaut) ou an. Un abonnement qui court ramène à sa facture (SPEC A6). */
     public function nouveau(Request $requete): Response
     {
+        $this->formule = self::formuleDe($requete->query->getString('formule'));
         $id = $requete->attributes->getInt('_artisan');
         if (!$this->gratuit($id)) {
             return new RedirectResponse('/formules', 303);
@@ -67,6 +80,7 @@ final class AbonnementControleur
 
     public function creer(Request $requete): Response
     {
+        $this->formule = self::formuleDe($requete->request->getString('formule'));
         $id = $requete->attributes->getInt('_artisan');
         $rythme = $requete->request->getString('rythme');
         if (!$this->gratuit($id)) {
@@ -79,7 +93,7 @@ final class AbonnementControleur
         $saisi = CodePromo::propre($requete->request->getString('code'));
         $reduction = null;
         if ($saisi !== '' && ($this->c->payrexxSimule() || $this->c->payrexx() !== null)) {
-            $lu = $this->codePour($saisi, null, false, $id, Abonnement::montant('solo', $rythme), $rythme);
+            $lu = $this->codePour($saisi, null, false, $id, Abonnement::montant($this->formule, $rythme), $rythme);
             if ($lu['refus'] !== null) {
                 return $this->fenetre($rythme, null, 422, $saisi, true, $id, true);
             }
@@ -108,7 +122,7 @@ final class AbonnementControleur
         // La garantie de 30 jours se rappelle tant que le compte n'a jamais payé (SPEC A7, B5).
         $premier = $depot->premierPaiement() === null;
         try {
-            $abonnement = $depot->ouvrir('solo', $rythme, $maintenant, $facture->iban());
+            $abonnement = $depot->ouvrir($this->formule, $rythme, $maintenant, $facture->iban());
         } catch (\DomainException) {
             return new RedirectResponse('/abonnement', 303);
         }
@@ -155,7 +169,9 @@ final class AbonnementControleur
             $ancien = $etat === 'attente' ? $this->c->abonnements($portee)->dernierPaye() : null;
             $reprise = $ancien !== null && Abonnement::etat($ancien, $maintenant) === 'refuse';
             return $this->page('abonnement.html.twig', $this->vuePayrexx($abonnement, $etat, $droit, $maintenant)
-                + ['paiements' => $this->paiementsVus($portee), 'reprise' => $reprise] + $this->vueCode($requete, $abonnement, $etat, $id));
+                + ['paiements' => $this->paiementsVus($portee), 'reprise' => $reprise, 'places_libres' => $this->placesLibres($portee, $abonnement),
+                   'passage_possible' => $this->calculPassage($id, 'mois') !== null]
+                + $this->vueCode($requete, $abonnement, $etat, $id));
         }
         return $this->page('abonnement.html.twig', [
             'abonnement' => $abonnement,
@@ -170,6 +186,97 @@ final class AbonnementControleur
             'courriel' => $this->c->artisans()->parId($id)['courriel'] ?? '',
             'refus' => $droit['ouvert'] ? null : $droit['refus'],
         ]);
+    }
+
+    /**
+     * Les places libres d'un abonnement Équipe payé (comptes Équipe, D-0358) : l'encart « Invitez vos collègues » ; 0 pour
+     * toute autre formule.
+     *
+     * @param array{formule: string, statut: string} $abonnement
+     */
+    private function placesLibres(Portee $portee, array $abonnement): int
+    {
+        if ($abonnement['formule'] !== 'equipe' || $abonnement['statut'] !== Abonnement::PAYE) {
+            return 0;
+        }
+        return max(0, Abonnement::UTILISATEURS['equipe'] - $this->c->personnes()->placesPrises($portee));
+    }
+
+    /** La fenêtre du passage de Solo à Équipe (D-0357, D-0364) ; sans Solo payé par Payrexx, l'écran Abonnement. */
+    public function passage(Request $requete): Response
+    {
+        $calcul = $this->calculPassage($requete->attributes->getInt('_artisan'), $requete->query->getString('rythme'));
+        if ($calcul === null) {
+            return new RedirectResponse('/abonnement', 303);
+        }
+        return $this->page('abonnement_passage.html.twig', $calcul + ['erreur' => null]);
+    }
+
+    public function passer(Request $requete): Response
+    {
+        $id = $requete->attributes->getInt('_artisan');
+        $calcul = $this->calculPassage($id, $requete->request->getString('rythme'));
+        if ($calcul === null) {
+            return new RedirectResponse('/abonnement', 303);
+        }
+        $this->formule = 'equipe';
+        $this->passage = true;
+        // Au retour, « Abonnement ouvert » attend Équipe : Solo, encore actif, ne le dit pas à sa place.
+        $requete->getSession()->set('payrexx_formule', 'equipe');
+        $deduction = ['centimes' => $calcul['deduction_centimes'], 'jours' => $calcul['jours']];
+        if ($this->c->payrexxSimule()) {
+            return $this->creerSimule($id, $calcul['rythme'], false, null, $deduction);
+        }
+        $payrexx = $this->c->payrexx() ?? throw new PageIntrouvable();
+        return $this->creerPayrexx($requete, $id, $calcul['rythme'], $payrexx, false, null, $deduction);
+    }
+
+    /**
+     * Le calcul du passage, ou null sans Solo payé par Payrexx qui court. Depuis Solo à l'année : Équipe à l'année
+     * seulement (D-0364). La déduction part du dernier prélèvement de Solo, sa période et son montant (Compte\Prorata).
+     *
+     * @return array<string, mixed>|null
+     */
+    private function calculPassage(int $id, string $rythme): ?array
+    {
+        if (!$this->c->payrexxSimule() && $this->c->payrexx() === null) {
+            return null;
+        }
+        $portee = new Portee($id);
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
+        $solo = $this->c->abonnements($portee)->dernierPaye();
+        if ($solo === null || $solo['formule'] !== 'solo' || $solo['moyen'] !== 'payrexx' || Abonnement::etat($solo, $maintenant) !== 'actif') {
+            return null;
+        }
+        $paiement = null;
+        foreach ($this->c->abonnements($portee)->paiements(12) as $p) {
+            if ($p['formule'] === 'solo' && $p['debut'] <= Abonnement::jour($maintenant)->format('Y-m-d') && $p['fin'] > Abonnement::jour($maintenant)->format('Y-m-d')) {
+                $paiement = $p;
+                break;
+            }
+        }
+        if ($paiement === null) {
+            return null;
+        }
+        $rythmes = $solo['rythme'] === 'an' ? ['an'] : ['mois', 'an'];
+        $rythme = in_array($rythme, $rythmes, true) ? $rythme : $rythmes[0];
+        $zone = new \DateTimeZone('Europe/Zurich');
+        $d = Prorata::deduction($paiement['montant_centimes'], new \DateTimeImmutable($paiement['debut'], $zone), new \DateTimeImmutable($paiement['fin'], $zone), Abonnement::jour($maintenant));
+        $prix = Abonnement::montant('equipe', $rythme);
+        return [
+            'rythme' => $rythme,
+            'rythmes' => $rythmes,
+            'quota_mois' => Abonnement::offres('equipe'),
+            'mois' => Abonnement::prix(Abonnement::parMois('equipe', 'mois')),
+            'an_par_mois' => Abonnement::prix(Abonnement::parMois('equipe', 'an')),
+            'an' => Abonnement::prix(Abonnement::montant('equipe', 'an')),
+            'prix' => Abonnement::prix($prix),
+            'deduction' => Abonnement::prix($d['centimes']),
+            'deduction_centimes' => $d['centimes'],
+            'jours' => $d['jours'],
+            'du' => Abonnement::prix(max(0, $prix - $d['centimes'])),
+            'suivant' => Abonnement::periode($rythme, $maintenant)['fin']->format('d.m.Y'),
+        ];
     }
 
     /** @param array<string, string> $parametres */
@@ -217,8 +324,11 @@ final class AbonnementControleur
      * page de paiement Payrexx se crée à sa référence (préfixe du site et numéro), l'artisan y part. La dictée ne s'ouvre
      * qu'au webhook du paiement (A4). Payrexx injoignable : la tentative s'annule, l'artisan peut réessayer.
      */
-    /** @param array{code_id: int, montant: int, normal: int, periodes: int}|null $reduction un code de promotion accepté */
-    private function creerPayrexx(Request $requete, int $id, string $rythme, Payrexx $payrexx, bool $reprise = false, ?array $reduction = null): Response
+    /**
+     * @param array{code_id: int, montant: int, normal: int, periodes: int}|null $reduction un code de promotion accepté
+     * @param array{centimes: int, jours: int}|null $passage le passage de Solo à Équipe (lot 6)
+     */
+    private function creerPayrexx(Request $requete, int $id, string $rythme, Payrexx $payrexx, bool $reprise = false, ?array $reduction = null, ?array $passage = null): Response
     {
         $portee = new Portee($id);
         $depot = $this->c->abonnements($portee);
@@ -251,7 +361,7 @@ final class AbonnementControleur
             }
         }
         try {
-            $abonnement = $depot->ouvrirPayrexx('solo', $rythme, $maintenant, $reprise, $reduction);
+            $abonnement = $depot->ouvrirPayrexx($this->formule, $rythme, $maintenant, $reprise, $reduction, $passage);
         } catch (\DomainException) {
             return new RedirectResponse('/abonnement', 303);
         }
@@ -261,7 +371,7 @@ final class AbonnementControleur
         $requete->getSession()->set(self::JETON_RETOUR, $jeton);
         try {
             $donnees = $payrexx->creerPage($abonnement['montant_centimes'], $this->c->prefixePayrexx() . '-' . $abonnement['numero'],
-                'Abonnement Dicta Solo, ' . ($rythme === 'an' ? 'annuel' : 'mensuel'), $this->adresseDeRetour($requete) . '?t=' . $jeton, $this->periodicite($rythme), [],
+                'Abonnement Dicta ' . Abonnement::nom($this->formule) . ', ' . ($rythme === 'an' ? 'annuel' : 'mensuel'), $this->adresseDeRetour($requete) . '?t=' . $jeton, $this->periodicite($rythme), [],
                 $this->c->artisans()->parId($id)['courriel'] ?? null);
             $page = is_array($donnees[0] ?? null) ? $donnees[0] : $donnees;
             $lien = is_string($page['link'] ?? null) && self::chezPayrexx($page['link']) ? $page['link'] : throw new PayrexxRefus('Page de paiement sans lien chez Payrexx.');
@@ -281,7 +391,7 @@ final class AbonnementControleur
     /** Le refus d'ouvrir une page de paiement : dans la fenêtre d'abonnement, ou sur l'écran Abonnement après un prélèvement refusé. */
     private function refusDePayer(Request $requete, bool $reprise, string $rythme, string $message, int $code): Response
     {
-        if (!$reprise) {
+        if (!$reprise && !$this->passage) {
             return $this->fenetre($rythme, $message, $code);
         }
         Flash::dire($requete, 'info', $message);
@@ -301,6 +411,8 @@ final class AbonnementControleur
         if ($refuse === null || $refuse['moyen'] !== 'payrexx' || Abonnement::etat($refuse, $maintenant) !== 'refuse' || !$this->gratuit($id)) {
             return new RedirectResponse('/abonnement', 303);
         }
+        // Payer de nouveau, c'est reprendre la même formule.
+        $this->formule = self::formuleDe($refuse['formule']);
         if ($this->c->payrexxSimule()) {
             return $this->creerSimule($id, $refuse['rythme'], true);
         }
@@ -309,11 +421,14 @@ final class AbonnementControleur
     }
 
     /** Mode simulé (SPEC E4) : la tentative s'ouvre comme avec Payrexx, la page de paiement est celle de Dicta. */
-    /** @param array{code_id: int, montant: int, normal: int, periodes: int}|null $reduction */
-    private function creerSimule(int $id, string $rythme, bool $reprise = false, ?array $reduction = null): Response
+    /**
+     * @param array{code_id: int, montant: int, normal: int, periodes: int}|null $reduction
+     * @param array{centimes: int, jours: int}|null $passage
+     */
+    private function creerSimule(int $id, string $rythme, bool $reprise = false, ?array $reduction = null, ?array $passage = null): Response
     {
         try {
-            $abonnement = $this->c->abonnements(new Portee($id))->ouvrirPayrexx('solo', $rythme, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()), $reprise, $reduction);
+            $abonnement = $this->c->abonnements(new Portee($id))->ouvrirPayrexx($this->formule, $rythme, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()), $reprise, $reduction, $passage);
         } catch (\DomainException) {
             return new RedirectResponse('/abonnement', 303);
         }
@@ -702,7 +817,7 @@ final class AbonnementControleur
     private function fenetre(string $rythme, ?string $erreur, int $code, string $saisi = '', bool $champ = false, ?int $artisan = null, bool $soumis = false): Response
     {
         $enLigne = $this->c->payrexxSimule() || $this->c->payrexx() !== null;
-        $normal = ['mois' => Abonnement::montant('solo', 'mois'), 'an' => Abonnement::montant('solo', 'an')];
+        $normal = ['mois' => Abonnement::montant($this->formule, 'mois'), 'an' => Abonnement::montant($this->formule, 'an')];
         // Le code accepté change le prix des deux cartes ; chacune garde son prix si le code ne donne rien à son rythme.
         $promo = ['code' => '', 'saisi' => $saisi, 'champ' => $champ && $enLigne, 'erreur' => null, 'mois' => null, 'an' => null];
         if ($enLigne && $artisan !== null && $champ) {
@@ -726,15 +841,18 @@ final class AbonnementControleur
             'promo' => $promo,
             'prix' => Abonnement::prix($du),
             // Les deux cartes : les montants de Compte\Abonnement (revue du 6 décembre, correction 7).
-            'quota_mois' => Abonnement::offres('solo'),
+            'formule' => $this->formule,
+            'nom_formule' => Abonnement::nom($this->formule),
+            'utilisateurs' => Abonnement::UTILISATEURS[$this->formule] . ' utilisateur' . (Abonnement::UTILISATEURS[$this->formule] > 1 ? 's' : ''),
+            'quota_mois' => Abonnement::offres($this->formule),
             'jours_pour_payer' => Abonnement::JOURS_POUR_PAYER,
-            'mois' => Abonnement::prix(Abonnement::parMois('solo', 'mois')),
-            'an_par_mois' => Abonnement::prix(Abonnement::parMois('solo', 'an')),
-            'an' => Abonnement::prix(Abonnement::montant('solo', 'an')),
+            'mois' => Abonnement::prix(Abonnement::parMois($this->formule, 'mois')),
+            'an_par_mois' => Abonnement::prix(Abonnement::parMois($this->formule, 'an')),
+            'an' => Abonnement::prix(Abonnement::montant($this->formule, 'an')),
             'vente' => $this->c->payrexxSimule() || $this->c->payrexx() !== null || $this->c->factureAbonnement()->venteOuverte(),
             // Paiement en ligne (Payrexx ou mode simulé) : la fenêtre de la maquette validée (docs/plans/2026-11-23_paiement-payrexx).
             'en_ligne' => $this->c->payrexxSimule() || $this->c->payrexx() !== null,
-            'economie' => Abonnement::prix(Abonnement::montant('solo', 'mois') * 12 - Abonnement::montant('solo', 'an')),
+            'economie' => Abonnement::prix(Abonnement::montant($this->formule, 'mois') * 12 - Abonnement::montant($this->formule, 'an')),
             'erreur' => $erreur,
         ], $code);
     }

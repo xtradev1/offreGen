@@ -70,7 +70,7 @@ final class FactureAbonnement
             'numero' => $abonnement['numero'],
             'date' => Formats::dateLongue($abonnement['demande_le']),
             'echeance' => Formats::dateLongue($abonnement['echeance']),
-            'ligne' => 'Dicta ' . ucfirst($abonnement['formule']) . ', du ' . Formats::dateLongue($abonnement['debut']) . ' au ' . Formats::dateLongue($abonnement['fin']),
+            'ligne' => 'Dicta ' . Abonnement::nom($abonnement['formule']) . ', du ' . Formats::dateLongue($abonnement['debut']) . ' au ' . Formats::dateLongue($abonnement['fin']),
             'montant' => $abonnement['montant_centimes'],
             'annulee' => $annule,
             'annulee_le' => $annule && $abonnement['annule_le'] !== null ? Formats::dateLongue($abonnement['annule_le']) : null,
@@ -86,7 +86,7 @@ final class FactureAbonnement
      * Le PDF de la facture d'un prélèvement confirmé par Payrexx (registre D-0228) : même en-tête, la ligne « Dicta
      * Solo, du … au … », le total, « TVA : non assujettie », et à la place de l'échéance le jour et le moyen du paiement.
      *
-     * @param array{numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string} $paiement
+     * @param array{numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string, deduction_centimes?: int|null, deduction_jours?: int|null, premier?: int} $paiement
      */
     public function pdfPayee(array $paiement, Reglages $debiteur): string
     {
@@ -100,7 +100,9 @@ final class FactureAbonnement
             'numero' => $paiement['numero'],
             'date' => $jour,
             'paiement' => "Payée le $jour" . self::moyen($paiement['marque'], $paiement['fin_carte']),
-            'produit' => 'Dicta ' . ucfirst($paiement['formule']),
+            'produit' => 'Dicta ' . Abonnement::nom($paiement['formule']),
+            // Le premier prélèvement d'un passage de Solo à Équipe (D-0357) : Équipe, Solo non utilisé, total.
+            'deduction' => ($paiement['premier'] ?? 0) === 1 && isset($paiement['deduction_centimes']) ? ['centimes' => $paiement['deduction_centimes'], 'jours' => (int) ($paiement['deduction_jours'] ?? 0)] : null,
             'rythme' => 'Abonnement ' . ($paiement['rythme'] === 'an' ? 'annuel' : 'mensuel'),
             'periode_1' => 'du ' . Formats::dateLongue($paiement['debut']),
             'periode_2' => 'au ' . Formats::dateLongue($paiement['fin']),

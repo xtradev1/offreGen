@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{# Les réglages d'un membre d'une entreprise Équipe (comptes Équipe, D-0109, prototype validé le 14.12, I2) : ses
+   courriels et son mot de passe ; l'entreprise et l'abonnement sont au titulaire. Au téléphone, la grille des
+   réglages ; sur PC, la liste des rubriques. #}
+{% block corps_classe %}rf{% endblock %}
+{% block titre %}Réglages · {{ nom_application }}{% endblock %}
+{% block entete %}Réglages{% endblock %}
+{% block ecran_classe %} gris{% endblock %}
+
+{% block contenu %}
+  <div class="page page-reglages-m">
+  <header class="page-head tete-liste"><div class="t"><h1>Réglages</h1></div></header>
+  {% include 'refonte/_reglages_cases.html.twig' %}
+  <div class="reglages">
+  {% include 'refonte/_reglages_liste.html.twig' with {actuelle: null} %}
+  </div>
+  </div>
+{% endblock %}
+
+{% block onglets %}{% include '_onglets.html.twig' with {actif: 'reglages'} %}{% endblock %}

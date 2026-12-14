@@ -145,7 +145,7 @@ final class ImportControleur
             $dureeMs = $duree !== null ? (int) round($duree * 1000) : self::entier($requete->request->getString('duree_ms'), 1, 2 * 3600 * 1000);
             $origine = in_array($requete->request->getString('origine'), ['micro', 'fichier'], true) ? $requete->request->getString('origine') : null;
             $id = $enregistrements->creer($uuid, $nomOrigine, $audios[0]->mime, $taille, $ranges[0], $this->c->horloge()->now(), $cle,
-                array_slice($ranges, 1), $requete->headers->get('User-Agent'), $origine, $dureeMs, $debit);
+                array_slice($ranges, 1), $requete->headers->get('User-Agent'), $origine, $dureeMs, $debit, $this->c->garde()->personneCourante());
         } catch (\Throwable $e) {
             // Sans ligne en base, les fichiers ne seraient jamais traités ni purgés.
             foreach ($ranges as $relatif) {

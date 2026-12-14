@@ -28,6 +28,18 @@
     </div>
   </header>
 
+  {# Comptes Équipe (D-0361) : un membre lit tout de suite pourquoi il ne dicte plus, et à qui s'adresser. #}
+  {% if membre() and (droit_de_dicter().motif ?? null) in ['refuse', 'retard', 'termine'] %}
+    <p class="alerte bad" role="alert"><b>Abonnement non payé, dictée fermée.</b> Voir avec {{ titulaire_nom() }}.</p>
+  {% endif %}
+  {# Comptes Équipe (D-0359, prototype validé le 14.12) : chacun reste dans ses offres ou voit toutes celles de l'entreprise. #}
+  {% if equipe %}
+    <form class="seg vue-offres" method="post" action="/offres/vue" role="group" aria-label="Offres affichées">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <button type="submit" name="vue" value="miennes" aria-pressed="{{ equipe.vue == 'miennes' ? 'true' : 'false' }}">Mes offres</button>
+      <button type="submit" name="vue" value="toutes" aria-pressed="{{ equipe.vue == 'toutes' ? 'true' : 'false' }}">Toutes</button>
+    </form>
+  {% endif %}
   {% if toutes > 0 %}
     {# Les tuiles (D-0090) : chacune filtre la liste, un second clic la rend entière. #}
     <nav class="kpis tuiles-offres" id="tuiles-offres" aria-label="Filtrer les offres">
@@ -68,7 +80,7 @@
         {% else %}
           {% set o = el.offre %}{% set e = etats[o.id] %}{% set l = lib[e.cle] ?? [e.pastille, 'prete'] %}
           <tr class="ligne" id="o{{ o.id }}"{% if el.cache ?? false %} hidden data-plafond="{{ o.id }}"{% endif %} data-lien="/offres/{{ o.id }}" data-rang="{{ el.rang }}" data-client="{{ o.client_nom }}" data-montant="{{ totaux[o.id] }}" data-relire="{{ a_relire[o.id] > 0 ? 1 : 0 }}" data-modifiee="{{ o.modifiee_le ?? o.cree_le }}" data-texte="{{ textes[o.id] }}">
-            <td class="c-titre"><a class="o-t" href="/offres/{{ o.id }}">{{ o.titre }}</a><div class="o-c">{{ o.client_nom ?: 'Client à choisir' }}<span class="o-ref"><span class="sep"> · </span>N°&nbsp;{{ o.numero }}&nbsp;· {% if o.acceptee_le %}acceptée le {{ o.acceptee_le|date('d.m') }}{% elseif o.envoyee_le %}envoyée le {{ o.envoyee_le|date('d.m') }}{% else %}{{ (o.modifiee_le ?? o.cree_le)|date_locale }}{% endif %}</span></div></td>
+            <td class="c-titre"><a class="o-t" href="/offres/{{ o.id }}">{{ o.titre }}</a><div class="o-c">{{ o.client_nom ?: 'Client à choisir' }}{% if equipe and equipe.vue == 'toutes' %}<span class="o-par"><span class="sep"> · </span>{{ equipe.noms[o.dicte_par ?? 0] ?? '' }}</span>{% endif %}<span class="o-ref"><span class="sep"> · </span>N°&nbsp;{{ o.numero }}&nbsp;· {% if o.acceptee_le %}acceptée le {{ o.acceptee_le|date('d.m') }}{% elseif o.envoyee_le %}envoyée le {{ o.envoyee_le|date('d.m') }}{% else %}{{ (o.modifiee_le ?? o.cree_le)|date_locale }}{% endif %}</span></div></td>
             <td class="c-etat"><span class="etat {{ l[1] }}">{{ l[0] }}</span></td>
             <td class="c-mt r montant">{{ totaux[o.id]|montant }}</td>
             <td class="c-act r">{% if e.cle == 'a_relancer' %}<a class="btn petit" href="/offres/{{ o.id }}/relancer" data-en-feuille>{{ envoi|raw }}Relancer</a>{% elseif e.cle == 'acceptee' and facturees[o.id] is not defined %}<a class="btn petit" href="/offres/{{ o.id }}/facturer" data-en-feuille>{{ icf|raw }}Facturer</a>{% elseif facturees[o.id] is defined %}<span class="quand">Facture {{ facturees[o.id] }}</span>{% endif %}

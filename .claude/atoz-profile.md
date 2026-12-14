@@ -17,12 +17,12 @@ valider par Xavier, mis à jour explicitement quand l'environnement change.
 
 ## Commandes
 
-Aucune n'existe encore : elles naissent avec le squelette (sous-tâche Origin 318).
+Vérifiées le 2026-12-14 (chantier des comptes Équipe) : 2550 tests verts en 6 min 44.
 
 | Usage | Commande | Où ça tourne |
 |---|---|---|
-| Lint / parse | `vendor/bin/phpstan analyse` (à créer) | local, WSL, `~/offreGen` |
-| Suite de tests | `vendor/bin/phpunit` (à créer) | local, WSL ; en CI GitHub une fois les workflows écrits |
+| Lint / parse | `php vendor/bin/phpstan analyse --memory-limit=2G` | local, WSL, dans la copie du chantier |
+| Suite de tests | `php vendor/bin/phpunit` | local, WSL, sur la base `DB_NOM` du `.env.test.local` de la copie (une base `_test` par copie) ; CI GitHub (`.github/workflows/controles.yml`) |
 | Build | `composer install --no-dev` (déploiement) | CI, plus tard |
 | Serveur local | `php -S localhost:8000 -t public` | local, WSL, ouvert depuis le navigateur Windows |
 

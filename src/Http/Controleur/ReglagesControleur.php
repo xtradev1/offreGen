@@ -71,6 +71,10 @@ final class ReglagesControleur
      */
     public function afficher(Request $requete): Response
     {
+        // Un membre d'une entreprise Équipe ne règle pas l'entreprise (D-0109) : ses courriels et son mot de passe.
+        if ($this->c->garde()->personneCourante() !== null) {
+            return new Response($this->c->twig()->render('reglages_membre.html.twig', ['sommaire' => self::sommaire($this->c, $this->portee($requete))]));
+        }
         $portee = $this->portee($requete);
         $r = $this->c->reglages($portee)->lire();
         return $this->page($portee, ['entreprise'], self::RUBRIQUES['entreprise'], $this->champsActuels($portee), $r->arrondiCinqCentimes, [], 200, '/reglages/entreprise', null, false);
@@ -80,7 +84,7 @@ final class ReglagesControleur
      * Le sommaire : une ligne par rubrique, son résumé, « à compléter » si un champ attendu manque. Sert à la liste des
      * rubriques de chaque écran des réglages (refonte/_reglages_liste.html.twig).
      *
-     * @return array{rubriques: array<string, array{complete: bool, resume: string, titre: string}>, completes: int, courriel: string, courriels: string, demo: bool}
+     * @return array{rubriques: array<string, array{complete: bool, resume: string, titre: string}>, completes: int, courriel: string, courriels: string, demo: bool, equipe: string|null}
      */
     public static function sommaire(Conteneur $c, Portee $portee): array
     {
@@ -107,11 +111,20 @@ final class ReglagesControleur
         return [
             'rubriques' => $rubriques,
             'completes' => count(array_filter($rubriques, static fn (array $x): bool => $x['complete'])),
-            'courriel' => $artisan['courriel'] ?? '',
+            // L'adresse de qui est connecté : un membre lit la sienne, pas celle du titulaire (comptes Équipe).
+            'courriel' => $c->garde()->personneCourante() !== null ? (string) ($c->personnes()->parId((int) $c->garde()->personneCourante())['courriel'] ?? '') : ($artisan['courriel'] ?? ''),
             // Le résumé de « Courriels » dit le réglage : un texte fixe disait « Prévenu » même case décochée (campagne Haiku, 09.12).
             'courriels' => $c->reglages($portee)->courrielOffrePrete() ? 'Prévenu quand une offre est prête' : 'Pas prévenu quand une offre est prête',
             'demo' => ($artisan['demo'] ?? 0) === 1,
+            // La rubrique « Équipe » et son résumé, pour une entreprise abonnée à Équipe seulement (D-0127) ; null sinon.
+            'equipe' => ColleguesControleur::equipeOuverte($c, $portee) ? self::places($c->personnes()->placesPrises($portee)) : null,
         ];
+    }
+
+    /** « 2 places prises sur 3 ». */
+    private static function places(int $prises): string
+    {
+        return $prises . ' place' . ($prises > 1 ? 's prises' : ' prise') . ' sur ' . ColleguesControleur::PLACES;
     }
 
     /** Une rubrique seule à l'écran ; chaque changement s'y enregistre seul (app.js). */
@@ -209,7 +222,7 @@ final class ReglagesControleur
     /**
      * Une petite offre de peintre, pour l'aperçu d'un compte qui n'a encore rien dicté.
      *
-     * @return array{array{id: int, numero: int, enregistrement_id: null, titre: string, client_id: null, client_nom: string, client_adresse: string, client_dicte: null, lieu_dicte: null, cree_le: string, modifiee_le: null, envoyee_le: null, postes_coupes: int, chantier_adresse: null, chantier_contact: null, chantier_acces: null, debut_travaux: null, duree_travaux: null, non_compris: null, visite_le: null, rabais: null, conditions: null, texte_avant: null, texte_apres: null, representant_id: null, representant_nom: null, representant_adresse: null, offre_adressee: string, factures_adressees: string, premier_envoi_le: null, acceptee_le: null, acceptee_apres_relance: int, refusee_le: null, refus_motif: null, classee_le: null, rouverte_le: null, archivee_le: null, rappel_reporte_au: null, relances_depuis_envoi: int, derniere_relance_le: null, version_empreinte: null, envoyee_empreinte: null, tva_figee: null, arrondi_fige: null}, list<array{id: int, offre_id: int, rang: int, designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, offerte: int, a_verifier: int, entendu: null, produit_id: null, categorie: string, tva_pour_dix_mille: null, tva_ligne: null, prix_dicte_centimes: null, prix_catalogue: null, piece: null, nature: string, remplace_id: null, retenue: int}>}
+     * @return array{array{id: int, numero: int, enregistrement_id: null, titre: string, client_id: null, client_nom: string, client_adresse: string, client_dicte: null, lieu_dicte: null, cree_le: string, modifiee_le: null, envoyee_le: null, postes_coupes: int, chantier_adresse: null, chantier_contact: null, chantier_acces: null, debut_travaux: null, duree_travaux: null, non_compris: null, visite_le: null, rabais: null, conditions: null, texte_avant: null, texte_apres: null, representant_id: null, representant_nom: null, representant_adresse: null, offre_adressee: string, factures_adressees: string, premier_envoi_le: null, acceptee_le: null, acceptee_apres_relance: int, refusee_le: null, refus_motif: null, classee_le: null, rouverte_le: null, archivee_le: null, rappel_reporte_au: null, relances_depuis_envoi: int, derniere_relance_le: null, version_empreinte: null, envoyee_empreinte: null, tva_figee: null, arrondi_fige: null, dicte_par: null}, list<array{id: int, offre_id: int, rang: int, designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, offerte: int, a_verifier: int, entendu: null, produit_id: null, categorie: string, tva_pour_dix_mille: null, tva_ligne: null, prix_dicte_centimes: null, prix_catalogue: null, piece: null, nature: string, remplace_id: null, retenue: int}>}
      */
     private static function exemple(\DateTimeImmutable $maintenant): array
     {
@@ -220,7 +233,7 @@ final class ReglagesControleur
             'representant_id' => null, 'representant_nom' => null, 'representant_adresse' => null, 'offre_adressee' => 'representant', 'factures_adressees' => 'pa',
             'premier_envoi_le' => null, 'acceptee_le' => null, 'acceptee_apres_relance' => 0, 'refusee_le' => null, 'refus_motif' => null,
             'classee_le' => null, 'rouverte_le' => null, 'archivee_le' => null, 'rappel_reporte_au' => null, 'relances_depuis_envoi' => 0, 'derniere_relance_le' => null,
-            'version_empreinte' => null, 'envoyee_empreinte' => null, 'tva_figee' => null, 'arrondi_fige' => null];
+            'version_empreinte' => null, 'envoyee_empreinte' => null, 'tva_figee' => null, 'arrondi_fige' => null, 'dicte_par' => null];
         $lignes = [];
         foreach ([['Préparation', 'Protection des sols et des meubles', 1000, 'forfait', 18000],
                   ['Préparation', 'Ponçage et rebouchage des murs', 42000, 'm²', 900],

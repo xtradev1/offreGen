@@ -1,0 +1,27 @@
+{% extends 'refonte/reglages_cadre.html.twig' %}
+
+{# Inviter une personne dans l'équipe (prototype validé le 14.12, D-0358, D-0360). Textes relus par l'agent XtraDev.
+   Une adresse d'un autre compte Dicta se refuse ici, sous le champ. #}
+{% block titre %}Inviter une personne · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/reglages/equipe">Équipe</a>{% endblock %}
+{% block entete %}Inviter une personne{% endblock %}
+{% set cle = 'equipe' %}
+
+{% block rubrique %}
+  <form id="inviter" method="post" action="/equipe/inviter">
+    <input type="hidden" name="_csrf" value="{{ csrf() }}">
+    <div class="champ{{ erreurs.nom is defined ? ' en-erreur' }}">
+      <label for="nom">Prénom et nom</label>
+      <input id="nom" name="nom" value="{{ nom }}" maxlength="120" autocomplete="off" required{% if erreurs.nom is defined %} aria-invalid="true" aria-describedby="err-nom"{% endif %} data-premier>
+      {% if erreurs.nom is defined %}<small class="err" id="err-nom" role="alert">{{ erreurs.nom }}</small>{% endif %}
+    </div>
+    <div class="champ{{ erreurs.courriel is defined ? ' en-erreur' }}">
+      <label for="courriel">Courriel</label>
+      <input id="courriel" name="courriel" type="email" value="{{ courriel }}" maxlength="190" autocomplete="off" required{% if erreurs.courriel is defined %} aria-invalid="true" aria-describedby="err-courriel"{% endif %}>
+      {% if erreurs.courriel is defined %}<small class="err" id="err-courriel" role="alert">{{ erreurs.courriel }}</small>{% endif %}
+    </div>
+    <p class="muted">Le lien est valable 7 jours.</p>
+  </form>
+{% endblock %}
+
+{% block pied %}<button class="btn primary" type="submit" form="inviter">Envoyer l’invitation</button>{% endblock %}

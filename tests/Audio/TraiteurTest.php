@@ -502,6 +502,40 @@ final class TraiteurTest extends TestCase
         self::assertCount(0, $this->dossiers->courriels());
     }
 
+    /** Comptes Équipe (D-0110) : la dictée d'un membre, son offre et son courriel lui reviennent. */
+    private function dicteeDeLea(int $offrePrete = 1, string $statut = 'membre'): int
+    {
+        $requete = BaseDeTest::pdo()->prepare("INSERT INTO personne (artisan_id, courriel, nom, mot_de_passe, statut, invitee_le, courriel_offre_prete) VALUES (:a, :c, 'Léa Essai', 'x', :s, '2026-11-01 09:00:00', :o)");
+        $requete->execute(['a' => $this->jeu->a, 'c' => $statut === 'retiree' ? null : 'lea@exemple.ch', 's' => $statut, 'o' => $offrePrete]);
+        $lea = (int) BaseDeTest::pdo()->lastInsertId();
+        BaseDeTest::pdo()->exec("UPDATE enregistrement SET personne_id = $lea, suivi_le = '2026-11-07 09:55:00' WHERE uuid = '" . self::UUID . "'");
+        return $lea;
+    }
+
+    public function testLeCourrielDUneDicteeDeMembreVaAuMembre(): void
+    {
+        $lea = $this->dicteeDeLea();
+        self::assertSame(Statut::PRET, $this->traiteur()->avancer(self::UUID));
+        $courriels = $this->courriels();
+        self::assertCount(1, $courriels);
+        self::assertStringContainsString('To: lea@exemple.ch', $courriels[0]);
+        self::assertSame(['dicte_par' => $lea], BaseDeTest::ligne("SELECT o.dicte_par FROM offre o JOIN enregistrement e ON e.id = o.enregistrement_id WHERE e.uuid = '" . self::UUID . "'"));
+    }
+
+    public function testUnMembreQuiNEnVeutPasNeRecoitRienMemeSiLeTitulaireLeVeut(): void
+    {
+        $this->dicteeDeLea(0);
+        self::assertSame(Statut::PRET, $this->traiteur()->avancer(self::UUID));
+        self::assertCount(0, $this->dossiers->courriels());
+    }
+
+    public function testUnMembreRetireNeRecoitPlusRien(): void
+    {
+        $this->dicteeDeLea(1, 'retiree');
+        self::assertSame(Statut::PRET, $this->traiteur()->avancer(self::UUID));
+        self::assertCount(0, $this->dossiers->courriels());
+    }
+
     /**
      * Le contenu des courriels écrits, dans l'ordre.
      *

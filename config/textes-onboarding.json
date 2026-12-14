@@ -1482,6 +1482,18 @@
   "texte": "Choisir Équipe"
  },
  {
+  "id": "cg.d.facture.mois",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Facturé chaque mois"
+ },
+ {
+  "id": "cg.d.sans.engagement.court",
+  "ecran": "Artisan · formules",
+  "lecteur": "artisan",
+  "texte": "Sans engagement."
+ },
+ {
   "id": "cg.d.equipe.note",
   "ecran": "Artisan · formules",
   "lecteur": "artisan",

@@ -6,6 +6,7 @@ namespace OffreGen\Compte;
 
 use OffreGen\Donnees\Base;
 use OffreGen\Donnees\DepotArtisans;
+use OffreGen\Donnees\DepotPersonnes;
 use OffreGen\Donnees\DepotLiensAcces;
 use OffreGen\Systeme\Courriel;
 use OffreGen\Systeme\Messagerie;
@@ -34,8 +35,10 @@ final class LiensAcces
      */
     public const DEMO_SITE = 'demo_site';
     private const MOTIFS_DEMO = [self::DEMO_QR, self::DEMO_MSG, self::DEMO_RETOUR, self::DEMO_SITE];
+    /** Invitation dans une entreprise Équipe (docs/plans/2026-12-07_comptes-equipe) : 7 jours, une fois, par /rejoindre. */
+    public const INVITATION = 'invitation';
     public const DEMANDES_PAR_HEURE = 3;
-    private const DUREES = [self::OUBLI => '+1 hour', self::ACCES => '+7 days', self::DEMO_QR => '+1 hour', self::DEMO_MSG => '+24 hours',
+    private const DUREES = [self::OUBLI => '+1 hour', self::ACCES => '+7 days', self::INVITATION => '+7 days', self::DEMO_QR => '+1 hour', self::DEMO_MSG => '+24 hours',
         self::DEMO_SITE => '+7 days'];
     private const FORMAT_JETON = '/^[A-Za-z0-9_-]{43}$/';
 
@@ -49,6 +52,7 @@ final class LiensAcces
         private readonly LoggerInterface $journal,
         private readonly string $adresseApplication,
         private readonly string $nomApplication,
+        private readonly ?DepotPersonnes $personnes = null,
     ) {
     }
 
@@ -59,15 +63,21 @@ final class LiensAcces
     public function demanderOubli(string $courriel): void
     {
         $artisan = $this->artisans->parCourriel($courriel);
-        if ($artisan === null || $artisan['demo'] === 1) {
+        // Un membre d'une entreprise Équipe retrouve le sien de la même façon ; une invitée attend son lien d'invitation.
+        $membre = $artisan === null ? $this->personnes?->parCourriel($courriel) : null;
+        if ($membre !== null && $membre['statut'] === DepotPersonnes::MEMBRE && $membre['courriel'] !== null) {
+            $destinataire = ['id' => $membre['artisan_id'], 'personne' => $membre['id'], 'courriel' => $membre['courriel']];
+        } elseif ($artisan !== null && $artisan['demo'] !== 1) {
+            $destinataire = ['id' => $artisan['id'], 'personne' => null, 'courriel' => $artisan['courriel']];
+        } else {
             return;
         }
         $maintenant = $this->horloge->now();
-        if ($this->liens->compterDepuis($artisan['id'], self::OUBLI, $maintenant->modify('-1 hour')) >= self::DEMANDES_PAR_HEURE) {
-            $this->journal->info("offreGen, mot de passe oublié : plafond de demandes atteint pour le compte {$artisan['id']}.");
+        if ($this->liens->compterDepuis($destinataire['id'], self::OUBLI, $maintenant->modify('-1 hour'), $destinataire['personne']) >= self::DEMANDES_PAR_HEURE) {
+            $this->journal->info("offreGen, mot de passe oublié : plafond de demandes atteint pour le compte {$destinataire['id']}.");
             return;
         }
-        $lien = $this->lien($this->emettre($artisan['id'], self::OUBLI));
+        $lien = $this->lien($this->emettre($destinataire['id'], self::OUBLI, $destinataire['personne']));
         // Textes relus par l'agent XtraDev les 2026-11-18 et 2026-11-23, corrigés par Xavier le 2026-12-02 (relecture des
         // textes) ; mise en forme : maquette v8, validée le 23.11.
         (new Courriel(
@@ -78,7 +88,7 @@ final class LiensAcces
             $lien,
             ['Le lien sert une seule fois et est valable une heure.'],
             "Vous n'avez rien demandé\u{00A0}? Ignorez ce courriel, votre mot de passe ne change pas.",
-        ))->envoyer($this->messagerie, $artisan['courriel'], $this->nomApplication, $this->adresseApplication);
+        ))->envoyer($this->messagerie, $destinataire['courriel'], $this->nomApplication, $this->adresseApplication);
     }
 
     /** Accès d'un compte que Xavier vient de créer : l'artisan choisit lui-même son mot de passe (A3 = A). */
@@ -114,13 +124,66 @@ final class LiensAcces
             return null;
         }
         $lien = $this->liens->valide(self::empreinte($jeton), $this->horloge->now());
-        // Un lien de démo ouvre une démo : il ne sert jamais à choisir un mot de passe.
-        return $lien === null || in_array($lien['motif'], self::MOTIFS_DEMO, true) ? null : $lien['artisan_id'];
+        // Un lien de démo ouvre une démo, une invitation passe par /rejoindre : ni l'un ni l'autre ne sert ici.
+        return $lien === null || in_array($lien['motif'], [...self::MOTIFS_DEMO, self::INVITATION], true) ? null : $lien['artisan_id'];
+    }
+
+    /** Le lien d'une invitation : l'ancien de cette personne ne vaut plus (renvoi). @return string le jeton */
+    public function emettreInvitation(int $artisanId, int $personneId): string
+    {
+        // Les liens précédents de cette invitée tombent ; ils restent comptés dans le plafond des envois.
+        $this->liens->annulerTout($artisanId, $this->horloge->now(), $personneId);
+        return $this->emettre($artisanId, self::INVITATION, $personneId);
+    }
+
+    /** L'entreprise d'un lien d'invitation, même périmé ; null pour un jeton inconnu. */
+    public function entrepriseDUneInvitation(string $jeton): ?int
+    {
+        return preg_match(self::FORMAT_JETON, $jeton) === 1 ? $this->liens->entrepriseDUneInvitation(self::empreinte($jeton)) : null;
+    }
+
+    /** L'invitée que désigne un lien d'invitation encore bon ; null sinon (expiré, déjà servi, inventé). */
+    public function invitationDuLien(string $jeton): ?int
+    {
+        if (preg_match(self::FORMAT_JETON, $jeton) !== 1) {
+            return null;
+        }
+        $lien = $this->liens->valide(self::empreinte($jeton), $this->horloge->now());
+        return $lien !== null && $lien['motif'] === self::INVITATION ? $lien['personne_id'] : null;
     }
 
     /**
-     * @return array{artisan: int, version: int, motif: string}|null le compte, son nouveau numéro de session et le motif
-     *     du lien (oubli ou accès) ; null si le lien a expiré, a déjà servi ou n'existe pas
+     * Consomme le lien d'invitation et fait de l'invitée un membre, dans une même transaction : deux clics en même
+     * temps n'en font qu'un.
+     *
+     * @param \Closure(int): (array{artisan: int, personne: int, version: int}|null) $rejoindre
+     * @return array{artisan: int, personne: int, version: int}|null
+     */
+    public function utiliserInvitation(string $jeton, \Closure $rejoindre): ?array
+    {
+        $maintenant = $this->horloge->now();
+        return $this->base->transaction(function () use ($jeton, $rejoindre, $maintenant): ?array {
+            $lien = $this->liens->valide(self::empreinte($jeton), $maintenant);
+            if ($lien === null || $lien['motif'] !== self::INVITATION || $lien['personne_id'] === null || $this->liens->marquerUtilise($lien['id'], $maintenant) !== 1) {
+                return null;
+            }
+            return $rejoindre($lien['personne_id']);
+        });
+    }
+
+    /** Le membre que désigne un lien encore bon ; null pour le lien d'un titulaire, ou un lien qui ne vaut rien. */
+    public function personneDuLien(string $jeton): ?int
+    {
+        if (preg_match(self::FORMAT_JETON, $jeton) !== 1) {
+            return null;
+        }
+        return $this->liens->valide(self::empreinte($jeton), $this->horloge->now())['personne_id'] ?? null;
+    }
+
+    /**
+     * @return array{artisan: int, version: int, motif: string, personne: int|null}|null le compte, son nouveau numéro de
+     *     session, le motif du lien (oubli ou accès) et le membre qu'il désigne (null : le titulaire) ; null si le lien a
+     *     expiré, a déjà servi ou n'existe pas
      */
     public function utiliser(string $jeton, string $motDePasse): ?array
     {
@@ -132,13 +195,18 @@ final class LiensAcces
         $maintenant = $this->horloge->now();
         return $this->base->transaction(function () use ($jeton, $hache, $maintenant): ?array {
             $lien = $this->liens->valide(self::empreinte($jeton), $maintenant);
-            if ($lien === null || in_array($lien['motif'], self::MOTIFS_DEMO, true) || $this->liens->marquerUtilise($lien['id'], $maintenant) !== 1) {
+            if ($lien === null || in_array($lien['motif'], [...self::MOTIFS_DEMO, self::INVITATION], true) || $this->liens->marquerUtilise($lien['id'], $maintenant) !== 1) {
                 return null;
             }
-            $this->liens->annulerTout($lien['artisan_id'], $maintenant);
+            $this->liens->annulerTout($lien['artisan_id'], $maintenant, $lien['personne_id']);
+            if ($lien['personne_id'] !== null) {
+                // Un membre retiré entre-temps : son lien ne vaut plus rien.
+                $version = $this->personnes?->remplacerMotDePasse($lien['personne_id'], $hache);
+                return $version === null ? null : ['artisan' => $lien['artisan_id'], 'version' => $version, 'motif' => $lien['motif'], 'personne' => $lien['personne_id']];
+            }
             $version = $this->artisans->remplacerMotDePasse($lien['artisan_id'], $hache)
                 ?? throw new \LogicException('Mot de passe non remplacé sans condition de version.');
-            return ['artisan' => $lien['artisan_id'], 'version' => $version, 'motif' => $lien['motif']];
+            return ['artisan' => $lien['artisan_id'], 'version' => $version, 'motif' => $lien['motif'], 'personne' => null];
         });
     }
 
@@ -146,20 +214,26 @@ final class LiensAcces
      * Le mot de passe vient de changer (réglages ou « Mot de passe oublié », Xavier, 2026-11-24). Pas pour le premier
      * choix d'un mot de passe (lien d'accès) : rien n'a changé pour la personne. Rien pour une démonstration.
      */
-    public function prevenirMotDePasseChange(int $artisanId): void
+    public function prevenirMotDePasseChange(int $artisanId, ?int $personneId = null): void
     {
-        $artisan = $this->artisans->parId($artisanId);
-        if ($artisan === null || $artisan['demo'] === 1) {
+        if ($personneId !== null) {
+            $membre = $this->personnes?->parId($personneId);
+            $courriel = $membre !== null && $membre['artisan_id'] === $artisanId ? $membre['courriel'] : null;
+        } else {
+            $artisan = $this->artisans->parId($artisanId);
+            $courriel = $artisan === null || $artisan['demo'] === 1 ? null : $artisan['courriel'];
+        }
+        if ($courriel === null) {
             return;
         }
         Courriel::motDePasseChange($this->horloge->now())
-            ->envoyer($this->messagerie, $artisan['courriel'], $this->nomApplication, $this->adresseApplication);
+            ->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
     }
 
-    /** Mot de passe changé dans les réglages : un lien encore ouvert ne doit plus le remplacer. */
-    public function annulerTout(int $artisanId): void
+    /** Mot de passe changé dans les réglages : un lien encore ouvert de cette personne ne doit plus le remplacer. */
+    public function annulerTout(int $artisanId, ?int $personneId = null): void
     {
-        $this->liens->annulerTout($artisanId, $this->horloge->now());
+        $this->liens->annulerTout($artisanId, $this->horloge->now(), $personneId);
     }
 
     /**
@@ -286,11 +360,11 @@ final class LiensAcces
         return $this->liens->compterDepuis($artisanId, self::DEMO_RETOUR, $this->horloge->now()->modify('-60 days')) > 0;
     }
 
-    private function emettre(int $artisanId, string $motif): string
+    private function emettre(int $artisanId, string $motif, ?int $personneId = null): string
     {
         $jeton = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
         $maintenant = $this->horloge->now();
-        $this->liens->creer($artisanId, self::empreinte($jeton), $motif, $maintenant, $maintenant->modify(self::DUREES[$motif]));
+        $this->liens->creer($artisanId, self::empreinte($jeton), $motif, $maintenant, $maintenant->modify(self::DUREES[$motif]), $personneId);
         return $jeton;
     }
 

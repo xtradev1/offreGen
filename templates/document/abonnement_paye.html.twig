@@ -61,7 +61,8 @@
       </tr></table>
       <table class="c-lignes">
         <tr><th>Désignation</th><th class="n">Montant CHF</th></tr>
-        <tr><td><span class="c-produit">{{ produit }}</span><br><span class="c-sous">{{ rythme }}</span></td><td class="n">{{ montant|montant }}</td></tr>
+        <tr><td><span class="c-produit">{{ produit }}</span><br><span class="c-sous">{{ rythme }}</span></td><td class="n">{{ (montant + (deduction.centimes ?? 0))|montant }}</td></tr>
+        {% if deduction %}<tr><td>Solo non utilisé, {{ deduction.jours }} jour{{ deduction.jours > 1 ? 's' }}</td><td class="n">− {{ deduction.centimes|montant }}</td></tr>{% endif %}
         <tr class="c-tot"><td>Total</td><td class="n">CHF&nbsp;{{ montant|montant }}</td></tr>
       </table>
       <div class="c-tva">TVA&nbsp;: non assujettie</div>

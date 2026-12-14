@@ -9,7 +9,7 @@ namespace OffreGen\Donnees;
  * Seule lecture hors portée sur les enregistrements : le traitement agit pour tous les artisans.
  * Chaque écriture exige le jeton du verrou : un traiteur qui a perdu son verrou n'écrit plus rien.
  *
- * @phpstan-type ATraiter array{id: int, artisan_id: int, uuid: string, fichier: string|null, fichiers_suite: string|null, statut: string, transcription_ref: string|null, transcription_depuis: string|null, transcription: string|null, tentatives: int}
+ * @phpstan-type ATraiter array{id: int, artisan_id: int, personne_id: int|null, uuid: string, fichier: string|null, fichiers_suite: string|null, statut: string, transcription_ref: string|null, transcription_depuis: string|null, transcription: string|null, tentatives: int}
  */
 final class FileTraitement
 {
@@ -128,7 +128,7 @@ final class FileTraitement
     {
         /** @var ATraiter|null */
         return $this->base->un(
-            'SELECT id, artisan_id, uuid, fichier, fichiers_suite, statut, transcription_ref, transcription_depuis, transcription, tentatives FROM enregistrement WHERE uuid = :u',
+            'SELECT id, artisan_id, personne_id, uuid, fichier, fichiers_suite, statut, transcription_ref, transcription_depuis, transcription, tentatives FROM enregistrement WHERE uuid = :u',
             ['u' => $uuid],
         );
     }
