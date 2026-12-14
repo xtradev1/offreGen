@@ -212,6 +212,59 @@ final class AbonnementCodePromoTest extends TestCase
         self::assertSame(['POST Gateway/', 'PUT Subscription/77/', 'PUT Subscription/77/'], $this->verbes());
     }
 
+    /**
+     * Un code modifié ou arrêté après coup ne touche pas l'abonné qui l'a déjà (question de Xavier, 14 décembre 2026) :
+     * son prix réduit, son prix normal et ses prélèvements réduits restants sont écrits sur sa ligne. Les abonnements
+     * suivants prennent les nouvelles conditions.
+     */
+    public function testUnCodeModifieOuArreteNeChangeRienPourLAbonneQuiLeDeja(): void
+    {
+        $n = $this->connecte();
+        $n->get('/abonnement/nouveau?code=NOEL');
+        $n->post('/abonnement', ['rythme' => 'mois', 'code' => 'NOEL']);
+        $a = $this->dernier();
+        $numero = (string) $a['numero'];
+        $t = $n->c->traitementPayrexx();
+        self::assertSame('ouvert', $t->traiter(self::confirme(1001, $numero, 3120), self::a('2026-12-12 09:02:00')));
+
+        // L'administrateur passe NOEL à 50 % pendant 6 mois, change sa cible, puis l'arrête.
+        $codes = $n->c->codesPromo();
+        $noel = $codes->parCode('NOEL');
+        self::assertNotNull($noel);
+        $codes->modifier($noel['id'], ['mois' => 50, 'duree' => 6, 'an' => 0, 'cible' => 'abonnes', 'fin' => '2027-03-31']);
+        $codes->arreter($noel['id'], self::a('2026-12-20 10:00:00'));
+
+        // Sa ligne n'a pas bougé : 31.20, un prélèvement réduit encore, puis 39.
+        $a = $this->dernier();
+        self::assertSame([3120, 3900, 1], [(int) $a['montant_centimes'], (int) $a['prix_normal_centimes'], (int) $a['reduit_restant']]);
+        $ecran = self::lisible((string) $n->get('/abonnement')->getContent());
+        self::assertStringContainsString('Prix réduit encore 1 fois, puis CHF 39', $ecran);
+        self::assertStringContainsString('CHF 31.20', $ecran);
+
+        // Le prélèvement suivant, à l'ancien prix réduit, est accepté ; c'était le dernier : le prix normal part chez Payrexx.
+        self::assertSame('renouvele', $t->traiter(self::confirme(1002, $numero, 3120), self::a('2027-01-12 03:10:00')));
+        self::assertSame(['POST Gateway/', 'PUT Subscription/77/'], $this->verbes());
+        self::assertSame('3900', $this->montant(1), 'le prix normal noté le jour du paiement, pas un prix recalculé');
+        self::assertSame([3900, null, 0], [(int) $this->dernier()['montant_centimes'], $this->dernier()['prix_normal_centimes'], (int) $this->dernier()['reduit_restant']]);
+        self::assertSame(['3120', '3120'], $this->colonne("SELECT montant_centimes FROM paiement_abonnement WHERE abonnement_id = {$a['id']} ORDER BY id"));
+    }
+
+    /** Les conditions modifiées valent pour l'abonnement suivant. */
+    public function testUnCodeModifieVautPourLesAbonnementsSuivants(): void
+    {
+        $codes = Monde::conteneur($this->horloge, self::PAYREXX)->codesPromo();
+        $noel = $codes->parCode('NOEL');
+        self::assertNotNull($noel);
+        $codes->modifier($noel['id'], ['mois' => 50, 'duree' => 6, 'an' => 0, 'cible' => 'tous', 'fin' => '2027-03-31']);
+        $n = $this->connecte();
+        $page = self::lisible((string) $n->get('/abonnement/nouveau?code=NOEL')->getContent());
+        self::assertStringContainsString('<b class="abo-prix">CHF 19.50</b><span>par mois</span><small>6 mois, puis CHF 39</small>', $page);
+        $n->post('/abonnement', ['rythme' => 'mois', 'code' => 'NOEL']);
+        self::assertSame('1950', $this->montant(0));
+        $a = $this->dernier();
+        self::assertSame([1950, 3900, 6], [(int) $a['montant_centimes'], (int) $a['prix_normal_centimes'], (int) $a['reduit_restant']]);
+    }
+
     public function testUnCodeArreteEntreLAffichageEtLePaiementEstRefuse(): void
     {
         $n = $this->connecte();
