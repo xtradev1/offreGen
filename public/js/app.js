@@ -2240,6 +2240,13 @@ function brancherAuto(form) {
       const npa = g.querySelector('[data-a="npa"]');
       if (badge && npa) badge.hidden = npa.value.trim() !== '';
     });
+    // Un choix attendu (la TVA) : son badge et son orange tombent dès qu'une case est enregistrée.
+    form.querySelectorAll('fieldset[data-attendu]').forEach((g) => {
+      const choisi = !!g.querySelector('input:checked');
+      g.classList.toggle('manque', !choisi);
+      const badge = g.querySelector('legend .badge.manque');
+      if (badge) badge.hidden = choisi;
+    });
   };
 
   const afficherErreurs = (erreurs) => {
