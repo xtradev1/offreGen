@@ -3972,3 +3972,31 @@ document.addEventListener('input', (e) => {
   const champ = e.target instanceof HTMLInputElement && e.target.name === 'quantite' ? e.target.closest('.champ-u.qte') : null;
   if (champ) champ.classList.toggle('q-long', e.target.value.trim().length > 3);
 });
+
+// D-0389 (Xavier, 15.12) : Phrases du document. Un ton coché remplit les quatre phrases avant l'enregistrement
+// automatique (brancherAuto, qui écoute le formulaire : ce gestionnaire, à la capture, passe avant lui) et montre son
+// aperçu ; « Mes phrases » ouvre les champs ; Offre ou Facture choisit les deux champs montrés.
+document.addEventListener('change', (e) => {
+  const choix = e.target;
+  if (!(choix instanceof HTMLInputElement) || choix.name !== 'lettre_ton') return;
+  const zone = choix.closest('[data-phrases-tons]');
+  if (!zone) return;
+  const mes = choix.value === 'mes';
+  if (!mes) {
+    [['od', 'lettre_offre_debut'], ['of', 'lettre_offre_fin'], ['fd', 'lettre_facture_debut'], ['ff', 'lettre_facture_fin']].forEach(([cle, nom]) => {
+      const champ = zone.querySelector('[name="' + nom + '"]');
+      if (champ) champ.value = choix.dataset[cle] || '';
+    });
+    zone.querySelector('[data-a-debut]').textContent = choix.dataset.od || '';
+    zone.querySelector('[data-a-fin]').textContent = choix.dataset.of || '';
+  }
+  zone.querySelector('[data-apercu-ton]').hidden = mes;
+  zone.querySelector('[data-mes-phrases]').hidden = !mes;
+}, true);
+document.addEventListener('click', (e) => {
+  const bouton = e.target instanceof Element ? e.target.closest('[data-doc-phrases]') : null;
+  const zone = bouton ? bouton.closest('[data-phrases-tons]') : null;
+  if (!zone) return;
+  zone.querySelectorAll('[data-doc-phrases]').forEach((b) => b.setAttribute('aria-pressed', String(b === bouton)));
+  zone.querySelectorAll('[data-pour-doc]').forEach((d) => { d.hidden = d.dataset.pourDoc !== bouton.dataset.docPhrases; });
+});

@@ -17,6 +17,9 @@
     <form id="{{ ident }}client" class="f-form" method="post" action="/clients/{{ k.id }}" data-auto>
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
       <p class="auto-etat" data-auto-etat aria-live="polite"></p>
+{# D-0390 (Xavier, 15.12) : Madame, Monsieur ou Autre, pour la formule d'appel « selon le client » ; cochée d'avance
+         quand le nom le dit (SaisieClient::deviner). #}
+      <div class="puces civilite" role="radiogroup" aria-label="Civilité">{% for v, nom in {madame: 'Madame', monsieur: 'Monsieur', '': 'Autre'} %}<label class="puce"><input type="radio" name="civilite" value="{{ v }}"{% if (champs.civilite ?? '') == v %} checked{% endif %}>{{ nom }}</label>{% endfor %}</div>
       <div class="champ"><label for="{{ ident }}nom">Nom <span class="obligatoire" aria-hidden="true">*</span></label><input id="{{ ident }}nom" name="nom" value="{{ champs.nom }}" maxlength="190" aria-required="true" autocomplete="off"{{ f.invalide(erreurs, 'nom') }}>{{ f.erreur(erreurs, 'nom') }}</div>
       {% include '_adresse.html.twig' with {p: 'adresse_', ident: ident, manque: false, ancienne: champs.adresse_ancienne ?? '', ancienne_texte: null} %}
       <div class="champ"><label for="{{ ident }}telephone">Téléphone</label><input id="{{ ident }}telephone" name="telephone" type="tel" value="{{ champs.telephone }}" inputmode="tel" autocomplete="off" placeholder="+41 79 000 00 00"{{ f.invalide(erreurs, 'telephone') }}>{{ f.erreur(erreurs, 'telephone') }}</div>

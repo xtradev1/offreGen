@@ -25,6 +25,11 @@
     {% if suite ?? null %}<input type="hidden" name="suite" value="{{ suite }}">{% endif %}
     {% if dictee ?? false %}<input type="hidden" name="dictee" value="1"><input type="hidden" name="adresse_ancienne" value="{{ champs.adresse_ancienne ?? '' }}">{% endif %}
     {% if k %}<p class="auto-etat" data-auto-etat aria-live="polite"></p>{% endif %}
+    {# D-0390 (Xavier, 15.12) : Madame, Monsieur ou Autre, pour la formule d'appel « selon le client » ; cochée d'avance
+       quand la dictée ou le nom le dit (SaisieClient::deviner). #}
+    <div class="puces civilite" role="radiogroup" aria-label="Civilité">
+      {% for v, nom in {madame: 'Madame', monsieur: 'Monsieur', '': 'Autre'} %}<label class="puce"><input type="radio" name="civilite" value="{{ v }}"{% if (champs.civilite ?? '') == v %} checked{% endif %}>{{ nom }}</label>{% endfor %}
+    </div>
     <div class="champ">
       <label for="nom">Nom <span class="obligatoire" aria-hidden="true">*</span></label>
       <input id="nom" name="nom" value="{{ champs.nom }}" maxlength="190" aria-required="true" autocomplete="off"{% if not k %} data-premier{% endif %}{{ f.invalide(erreurs, 'nom') }}>

@@ -38,7 +38,9 @@ final class DepotReglages
             $l['validite_jours'], $type, $l['paiement_jours'], $acomptes, $l['iban'] ?? '', $l['contact_nom'] ?? '',
             new PhrasesLettre($l['lettre_appel'] === 'client', $l['lettre_offre_debut'] ?? '', $l['lettre_offre_fin'] ?? '',
                 $l['lettre_facture_debut'] ?? '', $l['lettre_facture_fin'] ?? '',
-                PhrasesLettre::reecritesDepuisJson($l['phrases_document']), $l['lettre_partout'] === 1),
+                // D-0387, D-0396 (15.12) : les phrases tirées de l'offre ne se réécrivent plus, et le début et la fin vont
+                // dans les douze modèles ; les colonnes phrases_document et lettre_partout ne sont plus lues.
+                [], true),
             // Un escompte sans délai (ou l'inverse) ne vaut rien : pas d'escompte.
             $l['escompte_jours'] > 0 ? $l['escompte_pour_dix_mille'] : 0, $l['escompte_pour_dix_mille'] > 0 ? $l['escompte_jours'] : 0,
             $l['tva_pour_dix_mille'] !== null,

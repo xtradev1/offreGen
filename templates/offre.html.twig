@@ -155,10 +155,11 @@
         <button class="lien" type="submit" data-sans-js>Enregistrer</button></form>
       {% endif %}
       {% set textes_remplis = (offre.texte_avant ?? '') != '' or (offre.texte_apres ?? '') != '' %}
-      {% set lettre = m.modele == 'lettre' %}
+      {# D-0396 : le début s'écrit dans les douze modèles ; le champ le montre toujours, avec la civilité du client (D-0390). #}
+      {% set appel = (offre.client_civilite ?? null) ? ((offre.client_civilite == 'madame' ? 'Madame ' : 'Monsieur ') ~ offre.client_nom) : offre.client_nom %}
       <details class="textes-o" id="avant-lignes"{% if textes_remplis %} open{% endif %}><summary>Textes au-dessus et en dessous</summary>
-        {{ o.texte(offre, 'avant', 'Au-dessus des lignes', lettre ? r.lettre.texte('offre_debut', offre.client_nom, activite()) : 'Facultatif') }}
-        {{ o.texte(offre, 'apres', 'En dessous du total', lettre ? 'Facultatif, avant la formule de politesse' : 'Facultatif') }}
+        {{ o.texte(offre, 'avant', 'Au-dessus des lignes', r.lettre.texte('offre_debut', appel, activite())) }}
+        {{ o.texte(offre, 'apres', 'En dessous du total', 'Facultatif, avant la formule de politesse') }}
       </details>
       {# Règle de simplicité (S4, mesure du 10.12) : un lien, plus une phrase. #}<small class="muted"><a href="/reglages/conditions?offre={{ offre.id }}">Conditions par défaut</a></small>
     </section>

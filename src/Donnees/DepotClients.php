@@ -16,14 +16,14 @@ use OffreGen\Client\Rapprochement;
  * champs séparés que la migration n'a pas su découper y garde son ancien texte jusqu'à ce que l'adresse soit
  * tapée en champs.
  *
- * @phpstan-type Client array{id: int, nom: string, adresse: string|null, rue: string|null, numero: string|null, npa: string|null, localite: string|null, pays: string|null, telephone: string|null, courriel: string|null}
+ * @phpstan-type Client array{id: int, nom: string, civilite: string|null, adresse: string|null, rue: string|null, numero: string|null, npa: string|null, localite: string|null, pays: string|null, telephone: string|null, courriel: string|null}
  * @phpstan-type ClientListe array{id: int, nom: string, adresse: string|null, rue: string|null, numero: string|null, npa: string|null, localite: string|null, pays: string|null, telephone: string|null, courriel: string|null, nb_offres: int, derniere: string|null}
  * @phpstan-type OffreDuClient array{id: int, numero: int, titre: string, cree_le: string, archivee_le: string|null, rabais: string|null, tva_figee: int|null, arrondi_fige: int|null}
- * @phpstan-type FicheClient array{nom: string, adresse: Adresse, ancienne?: string|null, telephone: string|null, courriel: string|null, exemple?: bool}
+ * @phpstan-type FicheClient array{nom: string, civilite?: string|null, adresse: Adresse, ancienne?: string|null, telephone: string|null, courriel: string|null, exemple?: bool}
  */
 final class DepotClients
 {
-    private const COLONNES = 'c.id, c.nom, c.adresse, c.rue, c.numero, c.npa, c.localite, c.pays, c.telephone, c.courriel';
+    private const COLONNES = 'c.id, c.nom, c.civilite, c.adresse, c.rue, c.numero, c.npa, c.localite, c.pays, c.telephone, c.courriel';
 
     public function __construct(private readonly Base $base, private readonly Portee $portee)
     {
@@ -77,9 +77,9 @@ final class DepotClients
     public function creer(array $f, \DateTimeImmutable $quand): int
     {
         $this->base->ecrire(
-            'INSERT INTO client (artisan_id, nom, rue, numero, npa, localite, pays, adresse, telephone, courriel, cree_le, exemple)
-             VALUES (:a, :n, :rue, :numero, :npa, :localite, :pays, :ad, :t, :c, :q, :ex)',
-            $f['adresse']->versBase('') + ['a' => $this->portee->artisanId, 'n' => $f['nom'], 'ad' => self::texte($f['adresse']) ?? ($f['ancienne'] ?? null),
+            'INSERT INTO client (artisan_id, nom, civilite, rue, numero, npa, localite, pays, adresse, telephone, courriel, cree_le, exemple)
+             VALUES (:a, :n, :civ, :rue, :numero, :npa, :localite, :pays, :ad, :t, :c, :q, :ex)',
+            $f['adresse']->versBase('') + ['a' => $this->portee->artisanId, 'n' => $f['nom'], 'civ' => $f['civilite'] ?? null, 'ad' => self::texte($f['adresse']) ?? ($f['ancienne'] ?? null),
              't' => $f['telephone'], 'c' => $f['courriel'], 'q' => Dates::versBase($quand), 'ex' => ($f['exemple'] ?? false) ? 1 : 0],
         );
         return $this->base->dernierId();
@@ -98,10 +98,10 @@ final class DepotClients
         // Sans adresse en champs, ni avant ni maintenant : le texte d'avant les champs séparés reste à reprendre.
         $texte = $f['adresse']->estVide() && $avant['npa'] === null ? $avant['adresse'] : self::texte($f['adresse']);
         $this->base->ecrire(
-            'UPDATE client SET nom = :n, rue = :rue, numero = :numero, npa = :npa, localite = :localite, pays = :pays, adresse = :ad,
+            'UPDATE client SET nom = :n, civilite = :civ, rue = :rue, numero = :numero, npa = :npa, localite = :localite, pays = :pays, adresse = :ad,
                     telephone = :t, courriel = :c, modifie_le = :q, exemple = 0
              WHERE id = :id AND artisan_id = :a',
-            $f['adresse']->versBase('') + ['n' => $f['nom'], 'ad' => $texte, 't' => $f['telephone'], 'c' => $f['courriel'],
+            $f['adresse']->versBase('') + ['n' => $f['nom'], 'civ' => $f['civilite'] ?? null, 'ad' => $texte, 't' => $f['telephone'], 'c' => $f['courriel'],
              'q' => Dates::versBase($quand), 'id' => $id, 'a' => $this->portee->artisanId],
         );
         return true;
