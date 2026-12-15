@@ -384,3 +384,17 @@ body.rf .bascules .interrupteur > span small { display: block; margin-top: 4px; 
    garde le vert de la ligne retenue (app.css, .note.choix). */
 body.rf .note.choix .case.interrupteur { gap: 12px; }
 body.rf .note.choix .interrupteur input:checked ~ span { color: var(--ok); }
+
+/* 15.12 : sur iPhone, Safari dessine un champ de date à sa façon, moins haut et pas toujours sur toute la largeur
+   (l'échéance de la facture, la date de la visite, Xavier). Sur un écran tactile, il prend le dessin des autres champs ;
+   le calendrier du téléphone s'ouvre toujours au toucher. La souris garde le sélecteur du navigateur. */
+@media (pointer: coarse) {
+  body.rf input:is([type=date], [type=time], [type=datetime-local]) { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-height: 48px; }
+  body.rf input:is([type=date], [type=time], [type=datetime-local])::-webkit-date-and-time-value { text-align: left; min-height: 24px; }
+}
+
+/* D-0394 : le détail de l'offre (le crayon). « Chantier » se lisait comme un libellé de plus, collé à « Adresse du
+   chantier » : il prend le titre de groupe des réglages (.groupe-r), 24 px au-dessus. */
+body.rf #entete fieldset.groupe > legend { margin: 24px 0 8px; padding: 0; font: 700 13px/1.3 "Inter", system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+/* Règle 2 : sur PC, le formulaire garde la largeur d'une colonne de lecture (880 px), calé à gauche. */
+@media (min-width: 1024px) { body.rf form#entete { max-width: 880px; } }

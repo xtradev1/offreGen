@@ -23,5 +23,5 @@
     <a class="btn" href="/factures/{{ f.id }}">Corriger les lignes</a>
     <button class="btn primary" type="submit" form="creer-facture-doc">Créer la facture</button>
   </div>
-  <form id="creer-facture-doc" method="post" action="/factures/{{ f.id }}/emettre"><input type="hidden" name="_csrf" value="{{ csrf() }}"></form>
+  <form id="creer-facture-doc" method="post" action="/factures/{{ f.id }}/emettre"{% if sans_iban ?? false %} data-sans-iban{% endif %}><input type="hidden" name="_csrf" value="{{ csrf() }}"></form>
 {% endblock %}

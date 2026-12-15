@@ -269,7 +269,7 @@ final class SuiviOffreControleur
             $relue = $this->offre($requete, $parametres);
             $cle = (self::etats($this->c, $this->portee($requete), [$relue], [])[$relue['id']] ?? null)?->cle;
             Flash::dire($requete, 'info', match (true) {
-                // D-0190 : « Annuler la réponse » (anciennement « Remettre en attente »).
+                // D-0395 (15.12, remplace D-0190) : « Remettre en attente ».
                 $offre['acceptee_le'] !== null => "Réponse annulée\u{00A0}: vous pouvez modifier l'offre.",
                 $cle === 'a_relancer' => "Réponse annulée. Envoyée il y a plus d'une semaine, l'offre est à relancer.",
                 default => "Réponse annulée\u{00A0}: l'offre attend la réponse du client.",

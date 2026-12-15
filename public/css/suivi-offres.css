@@ -124,7 +124,8 @@ section.suivi .btn.principal { width: 100%; min-height: 64px; gap: 12px; font-si
 .suivi-avance summary { list-style: none; }
 .suivi-avance summary::-webkit-details-marker { display: none; }
 .suivi-avance[open] > summary > svg:last-child { transform: rotate(90deg); }
-.suivi-avance > :not(summary) { margin-left: 52px; margin-right: 16px; }
+/* D-0392 (Xavier, 15.12) : ouvert, le contenu part de l'icône de la rangée (16 px), plus de son texte (52 px). */
+.suivi-avance > :not(summary) { margin-left: 16px; margin-right: 16px; }
 .suivi-gestes { display: grid; gap: 8px; padding: 12px 0 4px; }
 .suivi-gestes form { display: grid; margin: 0; }
 .suivi-gestes .btn { min-height: 56px; width: 100%; }
