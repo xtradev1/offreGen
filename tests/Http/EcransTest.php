@@ -462,7 +462,7 @@ final class EcransTest extends TestCase
         // Bornée à la grille : sur la page entière, ces « .*? » épuisent la limite de PCRE. Abonnement (compte gratuit ou
         // abonné seulement) n'est pas sur ce compte de test.
         self::assertSame(1, preg_match('#<nav class="reglages-m".*?</nav>#s', $plus, $grille));
-        self::assertMatchesRegularExpression('#Au quotidien</h2>.*?href="/catalogue".*?href="/chiffres".*?href="/import".*?Vos offres</h2>.*?href="/reglages/entreprise".*?href="/reglages/marque".*?href="/reglages/conditions".*?href="/reglages/tva".*?href="/reglages/phrases".*?Votre compte</h2>.*?href="/reglages/courriels".*?href="/reglages/mot-de-passe".*?Se déconnecter#s', $grille[0]);
+        self::assertMatchesRegularExpression('#Au quotidien</h2>.*?href="/catalogue".*?href="/chiffres".*?href="/import".*?Vos offres</h2>.*?href="/reglages/entreprise".*?href="/reglages/marque".*?href="/reglages/conditions".*?href="/reglages/tva".*?href="/reglages/phrases".*?Votre compte</h2>.*?href="/reglages/courriels".*?href="/reglages/mot-de-passe".*?Se déconnecter#s', $grille[0] ?? '');
         self::assertStringContainsString('<h1>Réglages</h1>', $plus);
         // D-0212 : un point jaune, sans texte, sur la case où il reste quelque chose à faire ; plus de « 1 sans prix ».
         self::assertStringNotContainsString('sans prix</span>', $plus);
