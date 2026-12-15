@@ -312,3 +312,29 @@ body.rf .liste-rub .groupe-r { margin: 16px 12px 4px; }
 body.rf .feuille .rub-ouverte > .page-head, body.rf .feuille .rub-ouverte .liste-rub, body.rf .feuille .rub-ouverte .compte { display: none !important; }
 body.rf .feuille .rub-ouverte .reglages { display: block; }
 body.rf .feuille .rub-ouverte .carte.form-cote { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+
+/* 15.12, la « ligne moche en haut » (Xavier, deux captures iPhone) : à l'ouverture, la fenêtre prend le focus (app.js,
+   afficher) ; Safari le compte « visible » et body.rf :focus-visible (refonte-app.css) l'entourait d'un anneau gris de
+   2 px, plus fort que .feuille:focus (app.css). La fenêtre est un conteneur : pas d'anneau. Reproduit sous WebKit. */
+body.rf .feuille:focus, body.rf .feuille:focus-visible { outline: none; }
+
+/* 15.12, « à compléter » en orange (Xavier : « en un coup d'œil, on voit ») : le point orange de la grille (D-0212)
+   se retrouve dans la rubrique, sur le badge et sur le cadre de chaque champ qui manque (IBAN, IDE, adresse, TVA). */
+body.rf { --a-faire: #D49A00; }
+body.rf .badge.manque { display: inline-flex; align-items: center; gap: 4px; background: var(--warn-soft); color: var(--warn); }
+body.rf .badge.manque[hidden] { display: none; }
+body.rf .badge.manque::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--a-faire); }
+body.rf .champ :is(input, textarea).manque,
+body.rf fieldset[data-adresse]:has(> legend [data-adresse-badge]:not([hidden])) :is(input:not([type=hidden]), select) { border-color: var(--a-faire); box-shadow: inset 0 0 0 1px var(--a-faire); }
+/* Un choix à faire (la TVA) : chaque rond cerclé d'orange, à sa taille ; le rond du système revient une fois choisi. */
+body.rf fieldset.manque[data-attendu] input[type=radio] { -webkit-appearance: none; appearance: none; box-sizing: border-box; border: 2px solid var(--a-faire); border-radius: 50%; background: var(--surface); }
+/* Mes prix : le prix manquant prend l'orange du point de la grille (il était rouge). Dans une offre, un prix manquant
+   reste une erreur, en rouge (règle 11). */
+body.rf .prix-box.manque { border-color: var(--a-faire); background: var(--warn-soft); box-shadow: inset 0 0 0 1px var(--a-faire); }
+body.rf .prix-box.manque input::placeholder { color: var(--warn); }
+
+/* 15.12, Importer un fichier (Xavier : « le premier, il a une espèce de cadre ») : après un toucher, le focus posé par
+   le code porte data-sans-anneau (fluide.js, focusDoux ; app.js, rendreFocus). Safari le compte :focus-visible et
+   « body.rf .choix-ligne:focus-visible » (0,3,1) battait « :root [data-sans-anneau]:focus-visible » (0,3,0) : anneau gris
+   de 3 px sur « Une dictée enregistrée ». Le marqueur l'emporte partout ; au clavier, rien ne change (pas de marqueur). */
+body.rf [data-sans-anneau]:focus-visible { outline: none !important; }
