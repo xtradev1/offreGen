@@ -19,6 +19,8 @@ final class AlertesPayrexx
         'silence' => 'Payrexx ne donne pas de nouvelle d\'un abonnement 24 heures après son échéance. Personne n\'est bloqué : à vérifier chez Payrexx, puis ouvrir ou fermer la dictée du compte.',
         'failed' => 'Payrexx a abandonné un abonnement après des prélèvements refusés.',
         'api' => 'Un appel à l\'API de Payrexx a échoué.',
+        // Registre D-0410 : la série d'essais est finie, Dicta ne redemande plus rien sur ce moyen.
+        'essais' => 'Dicta a cessé de prélever un abonnement : tous ses essais ont été refusés. La dictée du compte reste fermée jusqu\'à un nouveau moyen de paiement ou un paiement du client.',
         'webhook' => 'Un webhook de Payrexx a été refusé ou n\'a pas pu être traité.',
         'inconnu' => 'Un webhook de Payrexx désigne un abonnement que Dicta ne connaît pas.',
         'montant' => 'Un paiement confirmé ne porte pas le montant, la devise ou la page attendus : rien ne s\'est ouvert, à vérifier chez Payrexx.',

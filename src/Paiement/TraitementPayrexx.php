@@ -107,14 +107,14 @@ final class TraitementPayrexx
             $enregistrement = $resume['objet'] === 'transaction' && $resume['statut'] === 'authorized' && $id !== null;
             $resultat = match (true) {
                 $ligne === null => 'inconnu',
-                $enregistrement => $this->enregistrer($ligne, $id, $moyen),
+                $enregistrement => $this->enregistrer($ligne, $id, $moyen, $recu),
                 default => $this->appliquer($ligne, $resume['objet'], (string) $resume['statut'], $abonnementPayrexx, $paiement, $calendrier['jusqu_au'], $recu),
             };
             // Un premier paiement prélevé sur l'enregistrement (chargeOnAuthorization) porte celui-ci : il est noté s'il
             // n'est pas arrivé par son propre webhook.
             $preAutorisation = WebhookPayrexx::preAutorisation($donnees);
             if ($ligne !== null && $resultat === 'ouvert' && $preAutorisation !== null && $ligne['payrexx_jeton'] === null) {
-                $this->depot->noterJeton($ligne['id'], $preAutorisation, $moyen['marque'], $moyen['fin_carte']);
+                $this->depot->noterJeton($ligne['id'], $preAutorisation, $moyen['marque'], $moyen['fin_carte'], $recu);
             }
             if ($resume['objet'] === 'transaction' && $id !== null && $resume['statut'] !== null) {
                 $this->depot->issuePrelevement($id, $resume['statut'], $recu);
@@ -263,12 +263,12 @@ final class TraitementPayrexx
      * @param array{marque: string|null, fin_carte: string|null} $moyen
      * @return 'enregistre'|'note'
      */
-    private function enregistrer(array $ligne, int $transaction, array $moyen): string
+    private function enregistrer(array $ligne, int $transaction, array $moyen, \DateTimeImmutable $recu): string
     {
         if ($ligne['statut'] !== Abonnement::ATTENTE && $ligne['statut'] !== Abonnement::PAYE) {
             return 'note';
         }
-        $this->depot->noterJeton($ligne['id'], $transaction, $moyen['marque'], $moyen['fin_carte']);
+        $this->depot->noterJeton($ligne['id'], $transaction, $moyen['marque'], $moyen['fin_carte'], $recu);
         return 'enregistre';
     }
 

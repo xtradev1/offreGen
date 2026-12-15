@@ -329,47 +329,94 @@ final class DepotPayrexx
      * Le moyen de paiement enregistré chez Payrexx (registre D-0399) : la transaction « authorized » que Dicta prélève
      * ensuite. Un nouvel enregistrement (changement de moyen) remplace l'ancien.
      */
-    public function noterJeton(int $id, int $jeton, ?string $marque, ?string $finCarte): void
+    public function noterJeton(int $id, int $jeton, ?string $marque, ?string $finCarte, \DateTimeImmutable $quand): void
     {
-        $this->base->ecrire("UPDATE abonnement SET payrexx_jeton = :j, jeton_marque = :m, jeton_fin_carte = :f WHERE id = :id AND moyen = 'payrexx'",
-            ['j' => $jeton, 'm' => $marque, 'f' => $finCarte, 'id' => $id]);
+        // jeton_le (D-0410) : un nouveau moyen ouvre une nouvelle série d'essais ; le même moyen renvoyé ne la rouvre pas.
+        // jeton_le d'abord : MariaDB lit les colonnes déjà modifiées par les affectations de gauche.
+        $this->base->ecrire("UPDATE abonnement SET jeton_le = IF(payrexx_jeton <=> :j2, jeton_le, :q), payrexx_jeton = :j, jeton_marque = :m,
+                jeton_fin_carte = :f WHERE id = :id AND moyen = 'payrexx'",
+            ['j' => $jeton, 'j2' => $jeton, 'm' => $marque, 'f' => $finCarte, 'q' => Dates::versBase($quand), 'id' => $id]);
     }
 
     /**
-     * Les abonnements à prélever (registre D-0399) : payés, avec un moyen enregistré, sans refus en cours ni arrêt, arrivés
-     * à leur échéance (fin, jour de Zurich), et dont cette échéance n'a pas encore de prélèvement. $seul : un abonnement.
+     * Les statuts d'un essai de prélèvement où aucun argent n'a été pris : refusé, en erreur chez Payrexx, annulé, ou
+     * appel sans réponse sûre (« erreur », notée par Dicta). Seul un essai ainsi terminé laisse partir le suivant.
+     */
+    public const ESSAI_SANS_ARGENT = ['declined', 'error', 'failed', 'cancelled', 'erreur'];
+
+    /** La ligne qui clôt une série d'essais : plus rien ne part sur ce moyen pour cette échéance. */
+    public const ESSAIS_CLOS = 'abandonne';
+
+    /**
+     * Les abonnements à prélever (registres D-0399, D-0410) : payés, avec un moyen enregistré, sans arrêt, arrivés à leur
+     * échéance (fin, jour de Zurich), dont l'échéance n'est ni payée ni en cours chez Payrexx. Un essai refusé ou en
+     * erreur laisse partir le suivant : $premierDelai après le premier essai, $delai après chacun des autres. Un nouveau
+     * moyen de paiement ouvre une nouvelle série, tout de suite. $seul : un abonnement.
      *
-     * @return list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int}>
+     * Une échéance dont un essai a été confirmé (ou remboursé, contesté) ne se redemande jamais : ce statut bloque, et le
+     * webhook confirmé fait avancer la période.
+     *
+     * rang : le dernier rang d'essai de l'échéance ; essais : les essais de la série en cours (moyen actuel).
+     *
+     * @return list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int, rang: int, essais: int}>
      */
-    public function aPrelever(\DateTimeImmutable $maintenant, ?int $seul = null): array
+    public function aPrelever(\DateTimeImmutable $maintenant, ?int $seul = null, string $premierDelai = '12 hours', string $delai = '24 hours'): array
     {
-        /** @var list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int}> */
-        return $this->base->lire(
-            "SELECT ab.id, ab.numero, ab.formule, ab.rythme, ab.montant_centimes, ab.fin, ab.payrexx_jeton
-             FROM abonnement ab
-             WHERE ab.moyen = 'payrexx' AND ab.statut = :paye AND ab.payrexx_jeton IS NOT NULL AND ab.refuse_le IS NULL
-               AND (ab.payrexx_statut IS NULL OR ab.payrexx_statut NOT IN ('in_notice', 'cancelled', 'failed'))
-               AND ab.fin <= :jour AND (:seul IS NULL OR ab.id = :seul2)
-               AND NOT EXISTS (SELECT 1 FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin)
-             ORDER BY ab.id",
-            ['paye' => Regles::PAYE, 'jour' => Regles::jour($maintenant)->format('Y-m-d'), 'seul' => $seul, 'seul2' => $seul],
+        $sansArgent = "'" . implode("', '", self::ESSAI_SANS_ARGENT) . "'";
+        $serie = "FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin AND p.statut <> '" . self::ESSAIS_CLOS . "'
+                  AND (ab.jeton_le IS NULL OR p.demande_le >= ab.jeton_le)";
+        // Un quart d'heure de marge : la tâche horaire tourne à la même minute, l'essai suivant ne glisse pas d'une heure.
+        $marge = ' +15 minutes';
+        /** @var list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int, rang: int|string, essais: int|string}> $lignes */
+        $lignes = $this->base->lire(
+            "SELECT x.id, x.numero, x.formule, x.rythme, x.montant_centimes, x.fin, x.payrexx_jeton, x.rang, x.essais FROM (
+               SELECT ab.id, ab.numero, ab.formule, ab.rythme, ab.montant_centimes, ab.fin, ab.payrexx_jeton,
+                 (SELECT COALESCE(MAX(p.tentative), 0) FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin) AS rang,
+                 (SELECT COUNT(*) $serie) AS essais,
+                 (SELECT MAX(p.demande_le) $serie) AS dernier
+               FROM abonnement ab
+               WHERE ab.moyen = 'payrexx' AND ab.statut = :paye AND ab.payrexx_jeton IS NOT NULL
+                 AND (ab.payrexx_statut IS NULL OR ab.payrexx_statut NOT IN ('in_notice', 'cancelled', 'failed'))
+                 AND ab.fin <= :jour AND (:seul IS NULL OR ab.id = :seul2)
+                 AND NOT EXISTS (SELECT 1 FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin
+                   AND p.statut NOT IN ($sansArgent)
+                   AND NOT (p.statut = '" . self::ESSAIS_CLOS . "' AND ab.jeton_le IS NOT NULL AND p.demande_le < ab.jeton_le))
+             ) x
+             WHERE x.essais = 0 OR (x.essais = 1 AND x.dernier <= :apres1) OR (x.essais >= 2 AND x.dernier <= :apres2)
+             ORDER BY x.id",
+            ['paye' => Regles::PAYE, 'jour' => Regles::jour($maintenant)->format('Y-m-d'), 'seul' => $seul, 'seul2' => $seul,
+                'apres1' => Dates::versBase($maintenant->modify("-$premierDelai$marge")), 'apres2' => Dates::versBase($maintenant->modify("-$delai$marge"))],
         );
+        return array_map(static fn (array $l): array => ['rang' => (int) $l['rang'], 'essais' => (int) $l['essais']] + $l, $lignes);
     }
 
     /**
-     * Réserve le prélèvement d'une échéance AVANT l'appel à Payrexx : la clé unique (abonnement, échéance) refuse le
-     * second. L'identifiant de la réservation, ou null si cette échéance a déjà la sienne.
+     * Clôt la série d'essais d'une échéance (D-0410) : une ligne « abandonne » au rang suivant, écrite une fois. Vrai si
+     * elle vient d'être écrite (Xavier est alerté une fois).
      */
-    public function reserverPrelevement(int $abonnementId, string $echeance, int $centimes, \DateTimeImmutable $quand): ?int
+    public function cloreEssais(int $abonnementId, string $echeance, int $centimes, int $rang, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire(
+            "INSERT IGNORE INTO prelevement (abonnement_id, echeance, tentative, montant_centimes, statut, demande_le) VALUES (:a, :e, :r, :m, :s, :q)",
+            ['a' => $abonnementId, 'e' => $echeance, 'r' => $rang, 'm' => $centimes, 's' => self::ESSAIS_CLOS, 'q' => Dates::versBase($quand)],
+        ) === 1;
+    }
+
+    /**
+     * Réserve un essai de prélèvement AVANT l'appel à Payrexx : la clé unique (abonnement, échéance, rang) refuse un
+     * second essai du même rang. L'identifiant de la réservation, ou null si cet essai a déjà la sienne.
+     */
+    public function reserverPrelevement(int $abonnementId, string $echeance, int $centimes, \DateTimeImmutable $quand, int $tentative = 1): ?int
     {
         $ecrit = $this->base->ecrire(
-            "INSERT IGNORE INTO prelevement (abonnement_id, echeance, montant_centimes, statut, demande_le) VALUES (:a, :e, :m, 'demande', :q)",
-            ['a' => $abonnementId, 'e' => $echeance, 'm' => $centimes, 'q' => Dates::versBase($quand)],
+            "INSERT IGNORE INTO prelevement (abonnement_id, echeance, tentative, montant_centimes, statut, demande_le) VALUES (:a, :e, :r, :m, 'demande', :q)",
+            ['a' => $abonnementId, 'e' => $echeance, 'r' => $tentative, 'm' => $centimes, 'q' => Dates::versBase($quand)],
         );
         if ($ecrit !== 1) {
             return null;
         }
-        $id = $this->base->valeur('SELECT id FROM prelevement WHERE abonnement_id = :a AND echeance = :e', ['a' => $abonnementId, 'e' => $echeance]);
+        $id = $this->base->valeur('SELECT id FROM prelevement WHERE abonnement_id = :a AND echeance = :e AND tentative = :r',
+            ['a' => $abonnementId, 'e' => $echeance, 'r' => $tentative]);
         return $id === null ? null : (int) $id;
     }
 
@@ -420,7 +467,7 @@ final class DepotPayrexx
     /**
      * Les prélèvements confirmés d'un abonnement, pour l'administration (remboursement, registre D-0401).
      *
-     * @return list<array{id: int, numero: string, montant_centimes: int, paye_le: string, transaction_id: int, marque: string|null, fin_carte: string|null, rembourse_centimes: int|null, rembourse_le: string|null}>
+     * @return list<array{id: int, numero: string, montant_centimes: int, paye_le: string, transaction_id: int, marque: string|null, fin_carte: string|null, rembourse_centimes: int|null, rembourse_le: string|null, rembourse_demande_le: string|null}>
      */
     public function paiements(int $abonnementId): array
     {

@@ -151,19 +151,134 @@ final class PrelevementPayrexxTest extends TestCase
         self::assertSame(['ouvert', 'renouvele'], $this->avis);
     }
 
-    public function testUnPrelevementRefuseFermeLaDictee(): void
+    /** Une réponse de Payrexx à un essai : la transaction $id, avec ce statut. */
+    private function reponse(int $id, string $statut): void
+    {
+        $this->reponses[] = new MockResponse('{"status":"success","data":[{"id":' . $id . ',"status":"' . $statut . '"}]}');
+    }
+
+    /** @return list<string> les jetons prélevés, dans l'ordre (Transaction/{jeton}/ en POST) */
+    private function essais(): array
+    {
+        return array_values(array_map(static fn (array $a): string => (string) preg_replace('#^.*/Transaction/(\d+)/.*$#', '$1', $a['url']),
+            array_filter($this->appels, static fn (array $a): bool => $a['verbe'] === 'POST')));
+    }
+
+    public function testUnRefusFermeLaDicteeEtDictaRedemande12HeuresApres(): void
     {
         $this->ouvrir();
-        $this->reponses[] = new MockResponse('{"status":"success","data":[{"id":900,"status":"declined"}]}');
-        $this->prelevement()->preleverTout(self::a('2027-01-06 23:30:00'));
+        $this->reponse(900, 'declined');
+        $prelevement = $this->prelevement();
+        $prelevement->preleverTout(self::a('2027-01-06 23:30:00'));
         self::assertSame('refuse', $this->webhook(900, 'declined', [], '2027-01-06 23:31:00'));
         self::assertNotNull($this->ligne()['refuse_le']);
         self::assertSame(['ouvert', 'refuse'], $this->avis);
-        // Refusé : la tâche suivante ne prélève plus rien, le client paie lui-même (« Payer »).
-        self::assertSame(0, $this->prelevement()->preleverTout(self::a('2027-01-08 05:00:00'))['demandes']);
+        // D-0410 : rien avant 12 heures, puis un deuxième essai sur le même moyen.
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-07 10:30:00'))['demandes']);
+        $this->reponse(901, 'waiting');
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-07 11:30:00'))['demandes']);
+        self::assertSame(['800', '800'], $this->essais());
+        $rangs = BaseDeTest::pdo()->query('SELECT tentative FROM prelevement ORDER BY id');
+        self::assertNotFalse($rangs);
+        self::assertSame([1, 2], array_map('intval', $rangs->fetchAll(\PDO::FETCH_COLUMN)));
+        // Payé au deuxième essai : la dictée rouvre, un seul courriel de refus est parti.
+        self::assertSame('renouvele', $this->webhook(901, 'confirmed', ['preAuthorizationId' => 800], '2027-01-07 11:31:00'));
+        self::assertNull($this->ligne()['refuse_le']);
+        self::assertSame('2027-02-07', $this->ligne()['fin']);
+        self::assertSame(['ouvert', 'refuse', 'renouvele'], $this->avis);
     }
 
-    public function testUneErreurDAppelNeRelanceRienEtAlerte(): void
+    /** D-0410 : 12 heures, puis toutes les 24 heures, ESSAIS essais en tout ; puis une alerte, une seule, et plus rien. */
+    public function testLesEssaisSuiventToutesLes24HeuresPuisSArretent(): void
+    {
+        $this->ouvrir();
+        $prelevement = $this->prelevement();
+        $this->reponse(900, 'declined');
+        $prelevement->preleverTout(self::a('2027-01-06 23:30:00'));
+        $quand = self::a('2027-01-07 11:30:00');
+        for ($essai = 2; $essai <= PrelevementPayrexx::ESSAIS; $essai++) {
+            // Une heure avant son heure, l'essai ne part pas.
+            self::assertSame(0, $prelevement->preleverTout($quand->modify('-1 hour'))['demandes'], "essai $essai trop tôt");
+            $this->reponse(900 + $essai, 'declined');
+            self::assertSame(1, $prelevement->preleverTout($quand)['demandes'], "essai $essai");
+            $quand = $quand->modify('+24 hours');
+        }
+        self::assertCount(PrelevementPayrexx::ESSAIS, $this->essais());
+        self::assertSame([], $this->alertes);
+        // Le jour d'après, la série se clôt : une alerte, aucun prélèvement ; ni le lendemain, ni la semaine suivante.
+        self::assertSame(0, $prelevement->preleverTout($quand)['demandes']);
+        self::assertSame(0, $prelevement->preleverTout($quand->modify('+1 day'))['demandes']);
+        self::assertSame(0, $prelevement->preleverTout($quand->modify('+7 days'))['demandes']);
+        self::assertCount(PrelevementPayrexx::ESSAIS, $this->essais());
+        self::assertSame(['essais'], array_column($this->alertes, 0));
+    }
+
+    /** Un nouveau moyen enregistré par le client : un essai part tout de suite, et une nouvelle série commence. */
+    public function testUnNouveauMoyenRelanceToutDeSuite(): void
+    {
+        $this->ouvrir();
+        $prelevement = $this->prelevement();
+        $this->reponse(900, 'declined');
+        $prelevement->preleverTout(self::a('2027-01-06 23:30:00'));
+        self::assertSame('enregistre', $this->traitement->traiter(['transaction' => ['id' => 950, 'status' => 'authorized', 'amount' => 0,
+            'referenceId' => $this->reference(), 'payment' => ['brand' => 'twint']]], self::a('2027-01-07 02:10:00')));
+        $this->reponse(901, 'waiting');
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-07 02:35:00'))['demandes'], 'sans attendre 12 heures');
+        self::assertSame(['800', '950'], $this->essais());
+        // Le même moyen renvoyé par Payrexx (webhook rejoué) ne rouvre pas de série.
+        $jetonLe = $this->ligne()['jeton_le'];
+        $this->depot->noterJeton((int) $this->abonnement['id'], 950, 'twint', null, self::a('2027-01-07 03:00:00'));
+        self::assertSame($jetonLe, $this->ligne()['jeton_le']);
+    }
+
+    /** Une série close repart avec un nouveau moyen. */
+    public function testUneSerieCloseRepartAvecUnNouveauMoyen(): void
+    {
+        $this->ouvrir();
+        $id = (int) $this->abonnement['id'];
+        for ($r = 1; $r <= PrelevementPayrexx::ESSAIS; $r++) {
+            BaseDeTest::pdo()->exec("INSERT INTO prelevement (abonnement_id, echeance, tentative, montant_centimes, transaction_id, statut, demande_le)
+                VALUES ($id, '2027-01-07', $r, 3900, " . (900 + $r) . ", 'declined', '2027-01-0" . min(9, $r) . " 10:00:00')");
+        }
+        $prelevement = $this->prelevement();
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-10 11:00:00'))['demandes']);
+        self::assertSame(['essais'], array_column($this->alertes, 0));
+        $this->traitement->traiter(['transaction' => ['id' => 960, 'status' => 'authorized', 'amount' => 0, 'referenceId' => $this->reference(),
+            'payment' => ['brand' => 'mastercard', 'cardLast4' => '4444']]], self::a('2027-01-11 08:00:00'));
+        $this->reponse(970, 'waiting');
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-11 08:35:00'))['demandes']);
+        self::assertSame(['960'], $this->essais());
+        self::assertSame(PrelevementPayrexx::ESSAIS + 2, (int) BaseDeTest::ligne("SELECT MAX(tentative) AS r FROM prelevement WHERE abonnement_id = $id")['r']);
+    }
+
+    /** L'argent pris ne se redemande jamais : un essai confirmé, même sans renouvellement (montant faux), bloque la suite. */
+    public function testUnEssaiConfirmeNeSeRedemandeJamais(): void
+    {
+        $this->ouvrir();
+        $prelevement = $this->prelevement();
+        $this->reponse(900, 'waiting');
+        $prelevement->preleverTout(self::a('2027-01-06 23:30:00'));
+        self::assertSame('montant_faux', $this->traitement->traiter(['transaction' => ['id' => 900, 'status' => 'confirmed', 'amount' => 100,
+            'referenceId' => $this->reference(), 'invoice' => ['currency' => 'CHF']]], self::a('2027-01-06 23:31:00')));
+        self::assertSame('2027-01-07', $this->ligne()['fin']);
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-08 12:00:00'))['demandes']);
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-12 12:00:00'))['demandes']);
+        self::assertSame(['800'], $this->essais());
+    }
+
+    /** Un essai encore en cours chez Payrexx (sans issue) : aucun autre ne part, la transaction est relue. */
+    public function testUnEssaiEnCoursBloqueLeSuivant(): void
+    {
+        $this->ouvrir();
+        $prelevement = $this->prelevement();
+        $this->reponse(900, 'waiting');
+        $prelevement->preleverTout(self::a('2027-01-06 23:30:00'));
+        $this->reponse(900, 'waiting');
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-07 12:00:00'))['demandes']);
+        self::assertSame(['POST', 'GET'], array_column($this->appels, 'verbe'));
+    }
+
+    public function testUneErreurDAppelAlerteEtSeRedemande12HeuresApres(): void
     {
         $this->ouvrir();
         $this->reponses[] = new MockResponse('{"status":"error","message":"panne"}', ['http_code' => 502]);
@@ -173,6 +288,23 @@ final class PrelevementPayrexxTest extends TestCase
         self::assertCount(1, $this->appels);
         self::assertSame('api', $this->alertes[0][0]);
         self::assertStringContainsString('à vérifier chez Payrexx', $this->alertes[0][1]);
+        // Pas de webhook d'un paiement passé quand même : nouvel essai à son heure.
+        $this->reponse(901, 'waiting');
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-07 11:30:00'))['demandes']);
+        // Avec le webhook d'un paiement passé, la période a avancé : rien ne repart.
+    }
+
+    public function testUnPaiementPasseMalgreLErreurArreteLesEssais(): void
+    {
+        $this->ouvrir();
+        $this->reponses[] = new MockResponse('', ['error' => 'délai dépassé']);
+        $prelevement = $this->prelevement();
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-06 23:30:00'))['erreurs']);
+        // Payrexx avait pris l'argent : son webhook arrive, la période avance.
+        self::assertSame('renouvele', $this->webhook(905, 'confirmed', ['preAuthorizationId' => 800], '2027-01-06 23:40:00'));
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-07 12:00:00'))['demandes']);
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-08 12:00:00'))['demandes']);
+        self::assertCount(1, $this->appels);
     }
 
     public function testUnArretOuUnAbonnementTenuParPayrexxNeSePreleventPas(): void
