@@ -698,6 +698,33 @@ final class ReglagesControleur
             'offre_retour' => $offreRetour,
             // La grille du téléphone (refonte/_reglages_cases.html.twig) : le point jaune de « Mes prix ».
             'sans_prix' => $choisi ? 0 : count(array_filter($this->c->produits($portee)->tous(), static fn (array $p): bool => $p['prix_centimes'] === 0)),
+            // Les rubriques préparées d'avance au téléphone (D-0379) : leur version, sur la grille seulement.
+            'version_reglages' => $choisi || $etape !== null ? '' : $this->versionReglages($portee),
         ]), $code);
+    }
+
+    /**
+     * La version de ce que montrent les rubriques de la grille (D-0379, piste A de MAQUETTE-chargement) : le téléphone
+     * garde les rubriques préparées d'avance et ne les redemande que si elle change. Elle change avec un réglage, le logo
+     * ou le modèle, l'abonnement ou l'essai, les offres (le bilan de l'essai), et chaque jour (Xavier : « que si un changement a eu lieu ou une fois par jour »). Les colonnes secrètes du compte n'y
+     * entrent pas, même hachées. La session n'y entre pas : le jeton des formulaires change de masque à chaque page,
+     * et le service worker efface les copies à chaque connexion et déconnexion (sw.js, ENTREES).
+     */
+    private function versionReglages(Portee $portee): string
+    {
+        $id = $portee->artisanId;
+        $compte = array_filter($this->c->artisans()->parId($id) ?? [], static fn (string $cle): bool => preg_match('/passe|jeton|secret|cle|code|totp/i', $cle) !== 1, ARRAY_FILTER_USE_KEY);
+        $offres = $this->c->offres($portee)->liste();
+        return substr(sha1((string) json_encode([
+            $compte,
+            serialize($this->c->reglages($portee)->lire()),
+            serialize($this->c->reglages($portee)->lireMarque()),
+            $this->c->reglages($portee)->courrielOffrePrete(),
+            $this->c->etatCompteGratuit($id),
+            $this->c->droitDeDicter()->pour($id)['abonnement']['etat'] ?? null,
+            count($offres),
+            max(array_merge([''], array_map(static fn (array $o): string => $o['modifiee_le'] ?? '', $offres))),
+            $this->c->horloge()->now()->format('Y-m-d'),
+        ])), 0, 16);
     }
 }

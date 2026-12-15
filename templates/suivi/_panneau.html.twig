@@ -115,7 +115,7 @@
     {% endif %}
     {% if etat.close %}
       <form method="post" action="/offres/{{ id }}/reponse"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="reponse" value="attente">
-        <button class="rangee" type="submit">{{ s.icone('attente') }}<span>Annuler la réponse</span>{{ s.icone('chevron') }}</button></form>
+        <button class="rangee" type="submit">{{ s.icone('attente') }}<span>Remettre en attente</span>{{ s.icone('chevron') }}</button></form>
     {% endif %}
     {# Chantier 2026-12-05_audit-ux (SPEC, point 19) : ce qui touche aux versions vit ici, fermé par défaut. L'artisan qui
        ne l'ouvre jamais n'a rien à comprendre ; celui qui en a besoin y trouve chaque PDF sorti. #}

@@ -508,8 +508,11 @@ final class FactureControleur
             return new RedirectResponse('/factures/' . $f['id'] . '/apercu', 303);
         }
         $d = $this->donnees($requete, $f);
+        // D-0276 : le brouillon crée la facture lui aussi ; sans IBAN, la même fenêtre prévient (Xavier, 15.12 : « à aucun
+        // moment ça m'a fait la remarque », après « Corriger des lignes »).
         return new Response($this->c->twig()->render('facture.html.twig', $d + ['raisons' => self::raisonsDeNePasEmettre($d),
-            'catalogue' => LigneControleur::catalogue($this->c, $this->portee($requete))]));
+            'catalogue' => LigneControleur::catalogue($this->c, $this->portee($requete)), 'sans_iban' => $this->sansIban($requete),
+            'unites' => \OffreGen\Offre\Saisie::UNITES]));
     }
 
     /**
@@ -524,7 +527,13 @@ final class FactureControleur
         if ($f['statut'] !== DepotFactures::BROUILLON) {
             return new RedirectResponse('/factures/' . $f['id'] . '/apercu', 303);
         }
-        return new Response($this->c->twig()->render('facture_document.html.twig', $this->vueDocument($requete, $f)));
+        return new Response($this->c->twig()->render('facture_document.html.twig', $this->vueDocument($requete, $f) + ['sans_iban' => $this->sansIban($requete)]));
+    }
+
+    /** Pas d'IBAN dans les réglages : la facture se créerait sans QR-facture (D-0276). */
+    private function sansIban(Request $requete): bool
+    {
+        return $this->c->reglages($this->portee($requete))->lire()->iban === '';
     }
 
     /**

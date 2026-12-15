@@ -371,10 +371,10 @@ final class SuiviOffreGestesTest extends TestCase
         self::assertContains('Classer sans réponse', self::gestes($panneau, false));
         self::assertStringContainsString('<span class="status info">Relancée</span>', $panneau);
         self::assertStringContainsString('<b>Prochain rappel le 14 novembre</b>', $panneau);
-        // Acceptée : ni relance ni réponse ; « Annuler la réponse » en rangée.
+        // Acceptée : ni relance ni réponse ; « Remettre en attente » en rangée.
         $this->geste('/reponse', ['reponse' => 'acceptee']);
         $panneau = $this->panneau();
-        self::assertSame(['Voir l\'offre', 'Renvoyer l\'offre', 'Annuler la réponse'], array_slice(self::gestes($panneau), 0, 3));
+        self::assertSame(['Voir l\'offre', 'Renvoyer l\'offre', 'Remettre en attente'], array_slice(self::gestes($panneau), 0, 3));
         self::assertStringNotContainsString('Votre client a répondu', $panneau);
         self::assertStringNotContainsString('btn primary principal', $panneau);
         self::assertStringContainsString('<span class="status relue">Acceptée</span>', $panneau);
@@ -392,7 +392,7 @@ final class SuiviOffreGestesTest extends TestCase
         self::assertSame(['Relancer le client', 'Offre acceptée', 'Offre refusée', 'Classer sans réponse', 'Je ne l\'ai pas envoyée', 'Voir l\'offre envoyée', 'Autres options · Versions, historique'], self::gestes($panneau));
     }
 
-    /** Refusée : la carte dit le motif ; « Annuler la réponse » en rangée, aucune action principale. */
+    /** Refusée : la carte dit le motif ; « Remettre en attente » en rangée, aucune action principale. */
     public function testUneOffreRefusee(): void
     {
         $this->envoyer();
@@ -400,7 +400,7 @@ final class SuiviOffreGestesTest extends TestCase
         $panneau = $this->panneau();
         self::assertStringContainsString('<span class="status annulee">Refusée</span>', $panneau);
         self::assertStringContainsString("<b>Refusée le 07.11.2026\u{00A0}: trop cher.</b>", $panneau);
-        self::assertSame(['Voir l\'offre', 'Renvoyer l\'offre', 'Annuler la réponse'], array_slice(self::gestes($panneau), 0, 3));
+        self::assertSame(['Voir l\'offre', 'Renvoyer l\'offre', 'Remettre en attente'], array_slice(self::gestes($panneau), 0, 3));
         self::assertStringNotContainsString('btn primary principal', $panneau);
     }
 

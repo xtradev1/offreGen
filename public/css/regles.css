@@ -114,6 +114,9 @@ body.rf :is(#lignes, #options) .champ-u.fige .unite-fige { color: var(--muted); 
   body.rf :is(#lignes, #options) .champ-u :is(input, select), body.rf :is(#lignes, #options) .champ-u.fige :is(.fige-v, .unite-fige) { font-size: 16px; }
   /* La quantité calée à droite dans une zone de trois chiffres : les unités tombent en colonne (D-0326, version B). */
   body.rf :is(#lignes, #options) .champ-u.qte input.saisie { flex: 0 0 auto; width: calc(3ch + 20px) !important; height: 100%; padding: 0 8px 0 12px; text-align: right; }
+  /* Une quantité de plus de trois caractères (« 12.5 », « 1250 ») élargit sa zone au lieu d'être coupée (« 12.! »,
+     Xavier, 15.12) ; les quantités courtes gardent leurs unités en colonne. */
+  body.rf :is(#lignes, #options) .champ-u.qte.q-long input.saisie { width: calc(3ch + 24px) !important; padding: 0 4px 0 6px; }
   body.rf :is(#lignes, #options) .champ-u.qte select { flex: 1 1 0; width: auto; min-width: 0; height: 100%; margin: 0; padding: 0 12px 0 0; text-overflow: ellipsis; }
   body.rf :is(#lignes, #options) .champ-u.p input.saisie { flex: 1 1 0; height: 100%; padding: 0 12px; text-align: right; }
   /* Un montant de 100'000 francs et plus passe sous les champs, calé à droite (D-0324). */
@@ -312,3 +315,106 @@ body.rf .liste-rub .groupe-r { margin: 16px 12px 4px; }
 body.rf .feuille .rub-ouverte > .page-head, body.rf .feuille .rub-ouverte .liste-rub, body.rf .feuille .rub-ouverte .compte { display: none !important; }
 body.rf .feuille .rub-ouverte .reglages { display: block; }
 body.rf .feuille .rub-ouverte .carte.form-cote { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+
+/* 15.12, la « ligne moche en haut » (Xavier, deux captures iPhone) : à l'ouverture, la fenêtre prend le focus (app.js,
+   afficher) ; Safari le compte « visible » et body.rf :focus-visible (refonte-app.css) l'entourait d'un anneau gris de
+   2 px, plus fort que .feuille:focus (app.css). La fenêtre est un conteneur : pas d'anneau. Reproduit sous WebKit. */
+body.rf .feuille:focus, body.rf .feuille:focus-visible { outline: none; }
+
+/* 15.12, « à compléter » en orange (Xavier : « en un coup d'œil, on voit ») : le point orange de la grille (D-0212)
+   se retrouve dans la rubrique, sur le badge et sur le cadre de chaque champ qui manque (IBAN, IDE, adresse, TVA). */
+body.rf { --a-faire: #D49A00; }
+body.rf .badge.manque { display: inline-flex; align-items: center; gap: 4px; background: var(--warn-soft); color: var(--warn); }
+body.rf .badge.manque[hidden] { display: none; }
+body.rf .badge.manque::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--a-faire); }
+body.rf .champ :is(input, textarea).manque,
+body.rf fieldset[data-adresse]:has(> legend [data-adresse-badge]:not([hidden])) :is(input:not([type=hidden]), select) { border-color: var(--a-faire); box-shadow: inset 0 0 0 1px var(--a-faire); }
+/* Un choix à faire (la TVA) : chaque rond cerclé d'orange, à sa taille ; le rond du système revient une fois choisi. */
+body.rf fieldset.manque[data-attendu] input[type=radio] { -webkit-appearance: none; appearance: none; box-sizing: border-box; border: 2px solid var(--a-faire); border-radius: 50%; background: var(--surface); }
+/* Mes prix : le prix manquant prend l'orange du point de la grille (il était rouge). Dans une offre, un prix manquant
+   reste une erreur, en rouge (règle 11). */
+body.rf .prix-box.manque { border-color: var(--a-faire); background: var(--warn-soft); box-shadow: inset 0 0 0 1px var(--a-faire); }
+body.rf .prix-box.manque input::placeholder { color: var(--warn); }
+
+/* 15.12, Importer un fichier (Xavier : « le premier, il a une espèce de cadre ») : après un toucher, le focus posé par
+   le code porte data-sans-anneau (fluide.js, focusDoux ; app.js, rendreFocus). Safari le compte :focus-visible et
+   « body.rf .choix-ligne:focus-visible » (0,3,1) battait « :root [data-sans-anneau]:focus-visible » (0,3,0) : anneau gris
+   de 3 px sur « Une dictée enregistrée ». Le marqueur l'emporte partout ; au clavier, rien ne change (pas de marqueur). */
+body.rf [data-sans-anneau]:focus-visible { outline: none !important; }
+
+/* 15.12, Abonnement d'un compte en essai (D-0378) : ce qui reste (texte et jauge du ruban), ce qui a été chiffré, ce que
+   Solo apporte, puis le bouton. Échelle : 4, 8, 16, 24. */
+body.rf .essai-etat { display: grid; gap: 4px; margin: 0 0 16px; }
+body.rf .essai-reste { margin: 0; font-size: 17px; line-height: 1.35; }
+body.rf .essai-bilan { margin: 0; color: var(--muted); font-size: 15px; }
+body.rf .essai-solo { margin: 0 0 16px; font-size: 15px; color: var(--muted); }
+body.rf .essai-solo b { color: var(--ink); }
+
+/* 15.12, une fenêtre prend la hauteur de son contenu (D-0378) et s'arrête, comme la grande, à 12 px du haut. */
+@media (max-width: 1023px) {
+  body.rf .feuille.cadre { max-height: calc(100% - 12px); }
+}
+
+/* 15.12, les rubriques des réglages se ressemblent (Xavier : « reprendre le design des différents réglages », D-0378).
+   (1) Un seul bord pour les champs : l'escompte (.ligne-cond) et les textes longs gardaient le gris foncé d'app.css
+   (--bord), les autres champs ont le beige de la refonte (--line-fort). (2) Dans une fenêtre du téléphone, un bouton est
+   le même qu'il soit un <button> ou un lien <a> : « body.rf:not(.ancien) button { font: inherit } » (refonte.css) faisait
+   des <button> en 16 px maigre et des <a> en 14,5 px gras. (3) L'action d'une rubrique prend toute la largeur, comme
+   « Envoyer ma demande » (règle 2 : pleine largeur au téléphone). (4) Mot de passe : la phrase sous les champs perd sa
+   marge en plus (48 px de vide au lieu de 32). */
+body.rf :is(.champ textarea, .ligne-cond input) { border-color: var(--line-fort); }
+@media (max-width: 1023px) {
+  body.rf .feuille .btn { font-weight: 600; font-size: 16px; }
+  body.rf .feuille .rub-ouverte .form-pied { display: block; }
+  body.rf .feuille .rub-ouverte :is(.form-pied .btn, .achat .btn.principal) { width: 100%; min-width: 0; min-height: 48px; }
+  body.rf .feuille .rub-ouverte .form-cote > p.muted { margin: 0; }
+}
+
+/* 15.12, des interrupteurs à la façon d'Apple plutôt que des cases à cocher (Xavier : « un truc qui est ouvert ou
+   fermé »). L'interrupteur du prototype (.interrupteur, refonte.css : l'escompte de l'offre) prend la taille de celui
+   d'iOS, 51 sur 31 px, avec un rond qui glisse. Éteint : un fond clair bordé (le bord garde le contraste de 3 pour 1 d'un
+   contrôle) ; allumé : la couleur de Dicta. .bascules : des rangées de réglages, le texte à gauche, l'interrupteur à
+   droite, un filet entre deux. */
+body.rf .interrupteur i { width: 51px; height: 31px; border: 0; border-radius: 16px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--bord); transition: background .2s ease, box-shadow .2s ease; }
+body.rf .interrupteur i::after { top: 2px; left: 2px; width: 27px; height: 27px; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .2s ease; }
+body.rf .interrupteur input:checked + i { background: var(--ink); box-shadow: none; }
+body.rf .interrupteur input:checked + i::after { transform: translateX(20px); }
+body.rf .bascules { display: grid; }
+body.rf .bascules .interrupteur { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 12px 0; font-size: 16px; line-height: 1.35; }
+body.rf .bascules .interrupteur + .interrupteur { border-top: 1px solid var(--line); }
+body.rf .bascules .interrupteur > span small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+/* « Retenue par le client » sur une ligne d'option (D-0382) : l'interrupteur devant le texte, comme l'escompte ; le texte
+   garde le vert de la ligne retenue (app.css, .note.choix). */
+body.rf .note.choix .case.interrupteur { gap: 12px; }
+body.rf .note.choix .interrupteur input:checked ~ span { color: var(--ok); }
+
+/* 15.12 : sur iPhone, Safari dessine un champ de date à sa façon, moins haut et pas toujours sur toute la largeur
+   (l'échéance de la facture, la date de la visite, Xavier). Sur un écran tactile, il prend le dessin des autres champs ;
+   le calendrier du téléphone s'ouvre toujours au toucher. La souris garde le sélecteur du navigateur. */
+@media (pointer: coarse) {
+  body.rf input:is([type=date], [type=time], [type=datetime-local]) { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-height: 48px; }
+  body.rf input:is([type=date], [type=time], [type=datetime-local])::-webkit-date-and-time-value { text-align: left; min-height: 24px; }
+}
+
+/* D-0394 : le détail de l'offre (le crayon). « Chantier » se lisait comme un libellé de plus, collé à « Adresse du
+   chantier » : il prend le titre de groupe des réglages (.groupe-r), 24 px au-dessus. */
+body.rf #entete fieldset.groupe > legend { margin: 24px 0 8px; padding: 0; font: 700 13px/1.3 "Inter", system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+/* Règle 2 : sur PC, le formulaire garde la largeur d'une colonne de lecture (880 px), calé à gauche. */
+@media (min-width: 1024px) { body.rf form#entete { max-width: 880px; } }
+
+/* D-0393 : le brouillon de facture, document à côté sur PC (body.doc-a-cote, --doc : min(42vw, 680px)). La colonne des
+   lignes n'a plus que 500 px environ : la désignation prend sa propre rangée, les chiffres passent dessous, comme au
+   téléphone ; sinon elle tenait en 60 px, un mot par ligne (contrôle du 15.12, règle 10). */
+@media (min-width: 1024px) {
+  body.rf.doc-a-cote .carte.lignes .lg.tete { display: none; }
+  body.rf.doc-a-cote :is(#lignes, #options) .lg.row { grid-template-columns: 132px minmax(0, 1fr) 88px 40px; row-gap: 4px; padding: 8px 16px; }
+  body.rf.doc-a-cote :is(#lignes, #options) .lg.row > .des { grid-column: 1 / 4; grid-row: 1; }
+  body.rf.doc-a-cote :is(#lignes, #options) .lg.row > .qte { grid-column: 1; grid-row: 2; }
+  body.rf.doc-a-cote :is(#lignes, #options) .lg.row > .p { grid-column: 2; grid-row: 2; justify-self: start; width: 104px; }
+  body.rf.doc-a-cote :is(#lignes, #options) .lg.row > .tot { grid-column: 3; grid-row: 2; align-self: center; text-align: right; }
+  body.rf.doc-a-cote :is(#lignes, #options) .lg.row > form.suppr-ligne { grid-column: 4; grid-row: 1; justify-self: end; }
+  body.rf.doc-a-cote #lignes .piece { grid-template-columns: minmax(0, 1fr) 88px 40px; }
+  body.rf.doc-a-cote #lignes .piece h3 { grid-column: 1; }
+  body.rf.doc-a-cote #lignes .piece span { grid-column: 2; }
+  body.rf.doc-a-cote #lignes .piece i { grid-column: 3; }
+}

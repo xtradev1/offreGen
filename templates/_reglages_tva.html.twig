@@ -1,7 +1,7 @@
 {% import '_reglages_macros.html.twig' as f %}
 <div class="card">
-  <fieldset class="groupe">
-    <legend>TVA de l'entreprise</legend>
+  <fieldset class="groupe{% if champs.tva == '' %} manque{% endif %}" data-attendu>
+    <legend>TVA de l'entreprise{% if champs.tva == '' %} <span class="badge manque">à compléter</span>{% endif %}</legend>
     <label class="radio"><input type="radio" name="tva" value="810"{% if champs.tva == '810' %} checked{% endif %}>
       <span>8,1&nbsp;%, taux normal<small>La plupart des {{ mots().travaux }} et des fournitures.</small></span></label>
     <label class="radio"><input type="radio" name="tva" value="260"{% if champs.tva == '260' %} checked{% endif %}>
@@ -17,8 +17,7 @@
     <legend>Arrondi</legend>
     {# Case décochée : le champ caché envoie 0 ; cochée, la case envoie 1 après lui et l'emporte. #}
     <input type="hidden" name="arrondi" value="0">
-    <label class="check"><input type="checkbox" name="arrondi" value="1"{% if arrondi %} checked{% endif %}>
-      <span>Arrondir le total aux 5 centimes<small>L'écart s'affiche sur la ligne «&nbsp;Arrondi&nbsp;».</small></span></label>
+    <div class="bascules"><label class="interrupteur"><span>Arrondir le total aux 5 centimes<small>L'écart s'affiche sur la ligne «&nbsp;Arrondi&nbsp;».</small></span><input type="checkbox" name="arrondi" value="1"{% if arrondi %} checked{% endif %}><i aria-hidden="true"></i></label></div>
   </fieldset>
   <p class="muted petit">Changer la TVA ou l'arrondi change aussi le total des offres déjà faites.</p>
 </div>

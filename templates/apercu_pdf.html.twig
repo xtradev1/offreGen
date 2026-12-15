@@ -19,7 +19,7 @@
 
 {% block contenu %}
   {% set fac = facture ?? null %}
-  {% if fac and fac.f.statut == 'annulee' %}<p class="alerte bad">Facture annulée le {{ fac.f.annulee_le|jour }}. Son numéro n'est pas repris.</p>{% endif %}
+  {% if fac and fac.f.statut == 'annulee' %}<p class="alerte bad">Facture annulée le {{ fac.f.annulee_le|jour }}.</p>{% endif %}
   {# D-0229 (2) : après un acompte, les testeurs du 10.12 cherchaient l'offre en haut de l'écran ; le lien du panneau est sous le PDF. #}
   {% if fac %}<a class="vers-offre" href="/offres/{{ fac.f.offre_id }}">Revenir à l'offre n°&nbsp;{{ fac.f.offre_numero }}</a>{% endif %}
   <div class="pdf-zone">

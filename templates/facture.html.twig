@@ -22,8 +22,23 @@
   {# Toujours là, caché sans ligne sans prix : un morceau de page (chantier sans rechargement) peut le faire paraître. #}
   <p class="alerte bad" id="manque-facture"{% if manque == 0 %} hidden{% endif %}>{% if manque > 0 %}{{ manque }} ligne{{ manque > 1 ? 's' : '' }} sans prix&nbsp;: à compléter avant de créer la facture.{% endif %}</p>
 
-  {% include '_lignes.html.twig' with {base: '/factures/' ~ f.id, modifiable: true, libre: false, vide: "Aucune ligne. « + », en bas, en ajoute une."} %}
-  {% include '_ajout_pc.html.twig' with {base: '/factures/' ~ f.id} %}
+  {# D-0393 (Xavier, 15.12) : les lignes du brouillon ont le dessin de celles de l'offre (refonte/_ligne.html.twig) ; pas
+     de « Pas dans mes prix » ni de « Mettre à jour mes prix » ici (ranger: false) : on corrige une facture, pas ses prix. #}
+  <section class="carte lignes">
+    <div class="lg tete" aria-hidden="true"><span>Désignation</span><span class="d">Quantité et unité</span><span class="d">Prix unitaire</span><span class="d">Montant</span><span></span></div>
+    <div id="lignes">
+    {% for g in groupes %}
+      <div class="piece cat"{% if g.id is defined %} id="{{ g.id }}"{% endif %}><h3>{{ g.nom }}</h3><span{% if g.par_piece ?? false %} class="st"{% endif %}>{% if g.par_piece ?? false %}{{ g.total|montant }}{% endif %}</span><i></i></div>
+      {% for r in g.lignes %}
+        {% include 'refonte/_ligne.html.twig' with {r: r, sorte: (r.remplacee ?? false) ? 'remplacee' : 'ligne', base: '/factures/' ~ f.id, modifiable: true, ranger: false} %}
+        {% for v in r.variantes ?? [] %}{% include 'refonte/_ligne.html.twig' with {r: v, sorte: 'variante', ref: r, base: '/factures/' ~ f.id, modifiable: true, ranger: false} %}{% endfor %}
+      {% endfor %}
+    {% else %}
+      <p class="vide">Aucune ligne. « + », en bas, en ajoute une.</p>
+    {% endfor %}
+    </div>
+    <div class="ajout-zone">{% include '_ajout_pc.html.twig' with {base: '/factures/' ~ f.id} %}</div>
+  </section>
 
   <div class="totals" id="totaux">
     {% set avec_tva = montants.par_taux|filter(g => g.taux > 0)|length > 0 %}
@@ -42,7 +57,7 @@
   </div>
   <p class="muted petit">Corrigez les quantités réelles, ajoutez les {{ mots().travaux }} en plus. L'offre ne change pas.</p>
   <a class="lien-apercu mobile-seul" href="/factures/{{ f.id }}/document">Voir l'aperçu de la facture</a>
-  <form id="creer-facture" method="post" action="/factures/{{ f.id }}/emettre">
+  <form id="creer-facture" method="post" action="/factures/{{ f.id }}/emettre"{% if sans_iban ?? false %} data-sans-iban{% endif %}>
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
   </form>
 {% endblock %}
