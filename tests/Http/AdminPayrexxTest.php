@@ -281,4 +281,17 @@ final class AdminPayrexxTest extends TestCase
         self::assertSame([], $this->appels);
         self::assertSame(['rembourse_le' => null, 'rembourse_demande_le' => null, 'rembourse_centimes' => null], $this->remboursement($paiement));
     }
+
+    /** D-0415 : la fiche dit où en sont les essais de prélèvement de l'échéance, à l'administrateur seul. */
+    public function testLaFicheDitOuEnSontLesEssais(): void
+    {
+        BaseDeTest::pdo()->exec("INSERT INTO prelevement (abonnement_id, echeance, tentative, montant_centimes, transaction_id, statut, demande_le) VALUES
+            ({$this->abonnement}, '2027-01-07', 1, 3900, 900, 'declined', '2027-01-06 23:35:00'),
+            ({$this->abonnement}, '2027-01-07', 2, 3900, 901, 'declined', '2027-01-07 11:35:00')");
+        $fiche = self::lisible((string) $this->navigateur()->get('/admin/artisans/' . $this->jeu->a)->getContent());
+        self::assertStringContainsString('<dt>Essais</dt><dd>2 sur 8, prochain le 08.01.2027 12:35</dd>', $fiche);
+        foreach (['moderateur', 'commercial'] as $role) {
+            self::assertStringNotContainsString('2 sur 8', (string) $this->navigateur($role)->get('/admin/artisans/' . $this->jeu->a)->getContent(), $role);
+        }
+    }
 }

@@ -340,9 +340,14 @@ final class DepotPayrexx
 
     /**
      * Les statuts d'un essai de prélèvement où aucun argent n'a été pris : refusé, en erreur chez Payrexx, annulé, ou
-     * appel sans réponse sûre (« erreur », notée par Dicta). Seul un essai ainsi terminé laisse partir le suivant.
+     * appel resté sans réponse et cherché ensuite chez Payrexx sans rien trouver (« introuvable », noté par Dicta). Seul
+     * un essai ainsi terminé laisse partir le suivant. Un appel sans réponse (« erreur ») bloque jusqu'à cette recherche :
+     * Payrexx a peut-être pris l'argent.
      */
-    public const ESSAI_SANS_ARGENT = ['declined', 'error', 'failed', 'cancelled', 'erreur'];
+    public const ESSAI_SANS_ARGENT = ['declined', 'error', 'failed', 'cancelled', 'introuvable'];
+
+    /** L'essai dont l'appel est resté sans réponse sûre : à chercher chez Payrexx avant tout autre essai. */
+    public const ESSAI_A_VERIFIER = 'erreur';
 
     /** La ligne qui clôt une série d'essais : plus rien ne part sur ce moyen pour cette échéance. */
     public const ESSAIS_CLOS = 'abandonne';
@@ -418,6 +423,61 @@ final class DepotPayrexx
         $id = $this->base->valeur('SELECT id FROM prelevement WHERE abonnement_id = :a AND echeance = :e AND tentative = :r',
             ['a' => $abonnementId, 'e' => $echeance, 'r' => $tentative]);
         return $id === null ? null : (int) $id;
+    }
+
+    /**
+     * Les essais restés sans réponse sûre de Payrexx et pas encore cherchés chez lui ($seul : un abonnement).
+     *
+     * @return list<array{id: int, abonnement_id: int, numero: string, montant_centimes: int, demande_le: string}>
+     */
+    public function essaisAVerifier(?int $seul = null): array
+    {
+        /** @var list<array{id: int|string, abonnement_id: int|string, numero: string, montant_centimes: int|string, demande_le: string}> $lignes */
+        $lignes = $this->base->lire(
+            'SELECT p.id, p.abonnement_id, ab.numero, p.montant_centimes, p.demande_le FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id
+             WHERE p.statut = :s AND p.transaction_id IS NULL AND (:seul IS NULL OR p.abonnement_id = :seul2) ORDER BY p.id',
+            ['s' => self::ESSAI_A_VERIFIER, 'seul' => $seul, 'seul2' => $seul],
+        );
+        return array_map(static fn (array $l): array => ['id' => (int) $l['id'], 'abonnement_id' => (int) $l['abonnement_id'], 'numero' => $l['numero'],
+            'montant_centimes' => (int) $l['montant_centimes'], 'demande_le' => $l['demande_le']], $lignes);
+    }
+
+    /** Vrai si cette transaction de Payrexx est déjà rattachée à un essai. */
+    public function transactionDUnEssai(int $transaction): bool
+    {
+        return $this->base->valeur('SELECT 1 FROM prelevement WHERE transaction_id = :t', ['t' => $transaction]) !== false;
+    }
+
+    /**
+     * Ce que la recherche chez Payrexx a donné pour un essai sans réponse : la transaction retrouvée et son statut, ou
+     * « introuvable ». Écrit une fois : seul un essai encore « erreur » change.
+     */
+    public function noterRecherche(int $prelevementId, ?int $transaction, string $statut, string $detail, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire(
+            "UPDATE prelevement SET transaction_id = :t, statut = :s, detail = LEFT(CONCAT_WS(' ; ', detail, :d), 255), repondu_le = :q
+             WHERE id = :id AND statut = :avant AND transaction_id IS NULL",
+            ['t' => $transaction, 's' => substr($statut, 0, 16), 'd' => $detail, 'q' => Dates::versBase($quand), 'id' => $prelevementId,
+                'avant' => self::ESSAI_A_VERIFIER],
+        ) === 1;
+    }
+
+    /**
+     * Les essais de l'échéance en cours d'un abonnement, pour la fiche (D-0415), et la date du moyen enregistré.
+     *
+     * @return array{jeton_le: string|null, essais: list<array{tentative: int, statut: string, demande_le: string}>}
+     */
+    public function essaisDeLEcheance(int $abonnementId): array
+    {
+        $jetonLe = $this->base->valeur('SELECT jeton_le FROM abonnement WHERE id = :id', ['id' => $abonnementId]);
+        /** @var list<array{tentative: int|string, statut: string, demande_le: string}> $lignes */
+        $lignes = $this->base->lire(
+            'SELECT p.tentative, p.statut, p.demande_le FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id AND p.echeance = ab.fin
+             WHERE p.abonnement_id = :id ORDER BY p.tentative',
+            ['id' => $abonnementId],
+        );
+        return ['jeton_le' => is_string($jetonLe) ? $jetonLe : null,
+            'essais' => array_map(static fn (array $l): array => ['tentative' => (int) $l['tentative'], 'statut' => $l['statut'], 'demande_le' => $l['demande_le']], $lignes)];
     }
 
     /** La réponse de Payrexx à un prélèvement : la transaction créée et son statut, ou l'erreur. */

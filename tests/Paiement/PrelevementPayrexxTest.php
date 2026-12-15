@@ -278,20 +278,105 @@ final class PrelevementPayrexxTest extends TestCase
         self::assertSame(['POST', 'GET'], array_column($this->appels, 'verbe'));
     }
 
+    /** @param list<array<string, mixed>> $transactions la réponse de Payrexx à la recherche par référence */
+    private function liste(array $transactions): void
+    {
+        $this->reponses[] = new MockResponse((string) json_encode(['status' => 'success', 'data' => $transactions]));
+    }
+
+    /** @return array<string, mixed> l'essai de ce rang */
+    private function essai(int $rang): array
+    {
+        return BaseDeTest::ligne('SELECT * FROM prelevement WHERE abonnement_id = ' . (int) $this->abonnement['id'] . ' AND tentative = ' . $rang);
+    }
+
     public function testUneErreurDAppelAlerteEtSeRedemande12HeuresApres(): void
     {
         $this->ouvrir();
         $this->reponses[] = new MockResponse('{"status":"error","message":"panne"}', ['http_code' => 502]);
         $prelevement = $this->prelevement();
         self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-06 23:30:00'))['erreurs']);
-        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-07 05:00:00'))['demandes']);
-        self::assertCount(1, $this->appels);
         self::assertSame('api', $this->alertes[0][0]);
-        self::assertStringContainsString('à vérifier chez Payrexx', $this->alertes[0][1]);
-        // Pas de webhook d'un paiement passé quand même : nouvel essai à son heure.
+        self::assertStringContainsString('avant tout nouvel essai', $this->alertes[0][1]);
+        // L'heure suivante, Dicta cherche l'essai chez Payrexx : rien, l'essai ne bloque plus.
+        $this->liste([]);
+        $bilan = $prelevement->preleverTout(self::a('2027-01-07 00:30:00'));
+        self::assertSame([0, 1], [$bilan['demandes'], $bilan['verifies']]);
+        self::assertSame(['POST', 'GET'], array_column($this->appels, 'verbe'));
+        $u = parse_url($this->appels[1]['url']);
+        self::assertSame('/v1.19/Transaction/', $u['path'] ?? null);
+        parse_str($u['query'] ?? '', $q);
+        self::assertSame(['instance' => 'xtradev', 'filterReference' => $this->reference(), 'limit' => '100', 'orderByTime' => 'ASC',
+            'filterDatetimeUtcGreaterThan' => '2027-01-06 23:29:00', 'filterDatetimeUtcLessThan' => '2027-01-07 00:30:00'], $q);
+        self::assertSame('introuvable', $this->essai(1)['statut']);
+        // Le deuxième essai part à son heure, une seule recherche a eu lieu.
         $this->reponse(901, 'waiting');
         self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-07 11:30:00'))['demandes']);
-        // Avec le webhook d'un paiement passé, la période a avancé : rien ne repart.
+        self::assertSame(['POST', 'GET', 'POST'], array_column($this->appels, 'verbe'));
+    }
+
+    /** Le trou du 15 décembre : délai dépassé, Payrexx a pris l'argent et son webhook s'est perdu. Rien ne repart. */
+    public function testUnPaiementPrisSansReponseNiWebhookSeRetrouveEtNeSePrelevePasDeuxFois(): void
+    {
+        $this->ouvrir();
+        $this->reponses[] = new MockResponse('', ['error' => 'délai dépassé']);
+        $prelevement = $this->prelevement();
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-06 23:30:00'))['erreurs']);
+        // Une transaction d'un autre montant ou d'une autre référence ne compte pas ; la bonne est retrouvée.
+        $this->liste([
+            ['id' => 903, 'status' => 'confirmed', 'amount' => 100, 'referenceId' => $this->reference()],
+            ['id' => 904, 'status' => 'confirmed', 'amount' => 3900, 'referenceId' => 'test-AUTRE'],
+            ['id' => 905, 'status' => 'confirmed', 'amount' => 3900, 'referenceId' => $this->reference(), 'invoice' => ['currency' => 'CHF']],
+        ]);
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-07 00:30:00'))['verifies']);
+        $essai = $this->essai(1);
+        self::assertSame([905, 'confirmed'], [(int) $essai['transaction_id'], $essai['statut']]);
+        // La période a avancé comme avec le webhook : facture notée, courriel de renouvellement, plus aucun essai.
+        self::assertSame('2027-02-07', $this->ligne()['fin']);
+        self::assertSame(['ouvert', 'renouvele'], $this->avis);
+        self::assertSame(1, (int) BaseDeTest::ligne('SELECT COUNT(*) AS n FROM paiement_abonnement WHERE transaction_id = 905')['n']);
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-07 11:30:00'))['demandes']);
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-09 11:30:00'))['demandes']);
+        self::assertSame(['800'], $this->essais());
+    }
+
+    /** Payrexx injoignable pour la recherche aussi : aucun nouvel essai, même un nouveau moyen n'en lance pas. */
+    public function testSansRechercheAboutieAucunNouvelEssai(): void
+    {
+        $this->ouvrir();
+        $this->reponses[] = new MockResponse('', ['error' => 'délai dépassé']);
+        $prelevement = $this->prelevement();
+        $prelevement->preleverTout(self::a('2027-01-06 23:30:00'));
+        $this->traitement->traiter(['transaction' => ['id' => 950, 'status' => 'authorized', 'amount' => 0, 'referenceId' => $this->reference(),
+            'payment' => ['brand' => 'twint']]], self::a('2027-01-07 02:10:00'));
+        foreach (['2027-01-07 11:30:00', '2027-01-08 11:30:00', '2027-01-09 11:30:00'] as $quand) {
+            $this->reponses[] = new MockResponse('', ['error' => 'délai dépassé']);
+            $bilan = $prelevement->preleverTout(self::a($quand));
+            self::assertSame([0, 0], [$bilan['demandes'], $bilan['verifies']], $quand);
+        }
+        self::assertSame(['800'], $this->essais());
+        self::assertSame(DepotPayrexx::ESSAI_A_VERIFIER, $this->essai(1)['statut']);
+        self::assertStringContainsString('aucun nouvel essai', $this->alertes[1][1]);
+        // Payrexx répond enfin, rien trouvé : le nouveau moyen est prélevé.
+        $this->liste([]);
+        $this->reponse(951, 'waiting');
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-09 12:30:00'))['demandes']);
+        self::assertSame(['800', '950'], $this->essais());
+    }
+
+    /** Retrouvée en cours chez Payrexx : l'essai attend sa réponse et la relecture le suit, rien d'autre ne part. */
+    public function testUneTransactionRetrouveeEnCoursBloqueLaSuite(): void
+    {
+        $this->ouvrir();
+        $this->reponses[] = new MockResponse('', ['error' => 'délai dépassé']);
+        $prelevement = $this->prelevement();
+        $prelevement->preleverTout(self::a('2027-01-06 23:30:00'));
+        $this->liste([['id' => 906, 'status' => 'waiting', 'amount' => 3900, 'referenceId' => $this->reference()]]);
+        $prelevement->preleverTout(self::a('2027-01-07 00:30:00'));
+        self::assertSame([906, 'waiting'], [(int) $this->essai(1)['transaction_id'], $this->essai(1)['statut']]);
+        $this->reponse(906, 'waiting');
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-07 11:30:00'))['demandes']);
+        self::assertSame(['800'], $this->essais());
     }
 
     public function testUnPaiementPasseMalgreLErreurArreteLesEssais(): void
@@ -302,9 +387,42 @@ final class PrelevementPayrexxTest extends TestCase
         self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-06 23:30:00'))['erreurs']);
         // Payrexx avait pris l'argent : son webhook arrive, la période avance.
         self::assertSame('renouvele', $this->webhook(905, 'confirmed', ['preAuthorizationId' => 800], '2027-01-06 23:40:00'));
+        // La recherche retrouve la même transaction : rien ne se compte deux fois.
+        $this->liste([['id' => 905, 'status' => 'confirmed', 'amount' => 3900, 'referenceId' => $this->reference(), 'invoice' => ['currency' => 'CHF']]]);
         self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-07 12:00:00'))['demandes']);
         self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-08 12:00:00'))['demandes']);
-        self::assertCount(1, $this->appels);
+        self::assertSame('2027-02-07', $this->ligne()['fin']);
+        self::assertSame(['ouvert', 'renouvele'], $this->avis);
+        self::assertSame(['POST', 'GET'], array_column($this->appels, 'verbe'));
+    }
+
+    /** La ligne « Essais » de la fiche (D-0415). */
+    public function testLaLigneEssaisDeLaFiche(): void
+    {
+        $this->ouvrir();
+        $id = (int) $this->abonnement['id'];
+        $clair = fn (string $quand): ?string => PrelevementPayrexx::essaisEnClair($this->depot->essaisDeLEcheance($id), self::a($quand));
+        self::assertNull($clair('2027-01-06 23:00:00'));
+        $prelevement = $this->prelevement();
+        $this->reponse(900, 'waiting');
+        $prelevement->preleverTout(self::a('2027-01-06 23:35:00'));
+        self::assertSame('1 sur 8, réponse de Payrexx attendue', $clair('2027-01-06 23:36:00'));
+        $this->webhook(900, 'declined', [], '2027-01-06 23:36:00');
+        // 23:35 UTC le 6 janvier, plus 12 heures : 12:35 à Zurich le 7.
+        self::assertSame('1 sur 8, prochain le 07.01.2027 12:35', $clair('2027-01-07 00:00:00'));
+        self::assertSame("1 sur 8, prochain dans l'heure", $clair('2027-01-07 11:40:00'));
+        $this->reponses[] = new MockResponse('', ['error' => 'délai dépassé']);
+        $prelevement->preleverTout(self::a('2027-01-07 11:35:00'));
+        self::assertSame('2 sur 8, recherche chez Payrexx en cours', $clair('2027-01-07 11:40:00'));
+        $this->liste([]);
+        $prelevement->preleverTout(self::a('2027-01-07 12:35:00'));
+        self::assertSame('2 sur 8, prochain le 08.01.2027 12:35', $clair('2027-01-07 12:40:00'));
+        BaseDeTest::pdo()->exec("INSERT INTO prelevement (abonnement_id, echeance, tentative, montant_centimes, statut, demande_le)
+            VALUES ($id, '2027-01-07', 3, 3900, 'abandonne', '2027-01-08 11:35:00')");
+        self::assertSame("2 sur 8, arrêtés jusqu'à un nouveau moyen de paiement", $clair('2027-01-08 12:00:00'));
+        $this->traitement->traiter(['transaction' => ['id' => 950, 'status' => 'authorized', 'amount' => 0, 'referenceId' => $this->reference(),
+            'payment' => ['brand' => 'twint']]], self::a('2027-01-08 13:00:00'));
+        self::assertSame("0 sur 8, prochain dans l'heure", $clair('2027-01-08 13:05:00'));
     }
 
     public function testUnArretOuUnAbonnementTenuParPayrexxNeSePreleventPas(): void

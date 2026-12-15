@@ -95,6 +95,7 @@
           <dt>Facture</dt><dd>{% if role.value == 'administrateur' %}<a class="lien" href="/admin/abonnements/{{ a.id }}/facture.pdf">{{ a.numero }}</a>{% else %}{{ a.numero }}{% endif %}</dd>
           {% if a.paye_le %}<dt>Payé le</dt><dd>{{ a.paye_le|jour }}</dd>{% endif %}
           {% if a.refuse_le %}<dt>Refusé le</dt><dd><b class="err">{{ a.refuse_clair }}</b></dd>{% endif %}
+          {% if a.essais %}<dt>Essais</dt><dd>{{ a.essais }}</dd>{% endif %}
         </dl>
         {% if a.paiements is not empty %}<p class="abo-sous">Paiements</p>{{ _self.paiements(a, role) }}{% endif %}
         {% if role.value == 'administrateur' %}

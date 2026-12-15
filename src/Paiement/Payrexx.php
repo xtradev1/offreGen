@@ -134,6 +134,21 @@ final class Payrexx
         return $this->appeler('POST', 'Transaction', $jeton, ['amount' => $centimes, 'currency' => 'CHF', 'purpose' => $libelle, 'referenceId' => $reference]);
     }
 
+    /**
+     * Les transactions d'une référence créées dans une fenêtre de temps (GET Transaction/, référence v1.19 lue le 15
+     * décembre : filterReference, sans correspondance partielle ; filterDatetimeUtc*, en UTC, bornes exclues ; 100 au
+     * plus). Sert à retrouver un prélèvement dont l'appel est resté sans réponse.
+     *
+     * @return array<mixed>
+     */
+    public function transactions(string $reference, \DateTimeImmutable $apres, \DateTimeImmutable $avant): array
+    {
+        $utc = new \DateTimeZone('UTC');
+        return $this->appeler('GET', 'Transaction', null, [], '', ['filterReference' => $reference, 'limit' => 100, 'orderByTime' => 'ASC',
+            'filterDatetimeUtcGreaterThan' => $apres->setTimezone($utc)->format('Y-m-d H:i:s'),
+            'filterDatetimeUtcLessThan' => $avant->setTimezone($utc)->format('Y-m-d H:i:s')]);
+    }
+
     /** @return array<mixed> une transaction (GET Transaction/{id}) */
     public function transaction(int $id): array
     {
@@ -153,13 +168,14 @@ final class Payrexx
 
     /**
      * @param array<string, mixed> $champs envoyés en application/x-www-form-urlencoded
+     * @param array<string, string|int> $requete ajoutés à l'adresse, après l'instance
      * @return array<mixed> le champ « data » de la réponse
      */
-    private function appeler(string $verbe, string $objet, ?int $id = null, array $champs = [], string $action = ''): array
+    private function appeler(string $verbe, string $objet, ?int $id = null, array $champs = [], string $action = '', array $requete = []): array
     {
         $options = [
             'headers' => ['X-API-KEY' => $this->cle, 'Accept' => 'application/json'],
-            'query' => ['instance' => $this->instance],
+            'query' => ['instance' => $this->instance] + $requete,
             'timeout' => 15,
             'max_duration' => 30,
         ];

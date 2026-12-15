@@ -17,9 +17,11 @@ use OffreGen\Donnees\DepotPayrexx;
  * nouveau moyen enregistré par le client ouvre une nouvelle série, tout de suite. Un essai en cours chez Payrexx (sans
  * issue) ne laisse partir aucun autre ; un essai confirmé fait avancer la période, l'échéance n'est plus jamais demandée.
  *
- * Une erreur de l'appel (Payrexx injoignable, réponse illisible) alerte Xavier : l'argent a peut-être été pris. Le webhook
- * d'un paiement passé quand même fait avancer la période avant l'essai suivant ; s'il se perd, l'essai suivant peut
- * prélever une seconde fois (à rembourser depuis la fiche).
+ * Une erreur de l'appel (Payrexx injoignable, délai dépassé, réponse illisible) alerte Xavier : l'argent a peut-être été
+ * pris. L'essai bloque l'échéance jusqu'à ce que Dicta l'ait cherché chez Payrexx (verifier, au début de chaque passage :
+ * les transactions de la référence créées autour de l'appel). Retrouvé, il prend le statut de sa transaction (confirmé :
+ * la période avance, rien ne repart) ; introuvable, la série continue à son heure. Payrexx toujours injoignable : aucun
+ * nouvel essai.
  *
  * L'issue arrive par le webhook de la transaction (TraitementPayrexx : confirmée, la période avance ; refusée, le refus
  * de toujours). Sans webhook au bout de 30 minutes, la transaction est relue (rattraper).
@@ -45,11 +47,11 @@ final class PrelevementPayrexx
     /**
      * Prélève les abonnements arrivés à échéance ($seul : un seul), puis relit les prélèvements restés sans issue.
      *
-     * @return array{demandes: int, erreurs: int, relus: int}
+     * @return array{demandes: int, erreurs: int, relus: int, verifies: int}
      */
     public function preleverTout(\DateTimeImmutable $maintenant, ?int $seul = null): array
     {
-        $bilan = ['demandes' => 0, 'erreurs' => 0, 'relus' => 0];
+        $bilan = ['demandes' => 0, 'erreurs' => 0, 'relus' => 0, 'verifies' => $this->verifier($maintenant, $seul)];
         foreach ($this->depot->aPrelever($maintenant, $seul, self::PREMIER_DELAI, self::DELAI) as $abonnement) {
             if ($abonnement['essais'] >= self::ESSAIS) {
                 if ($this->depot->cloreEssais($abonnement['id'], $abonnement['fin'], $abonnement['montant_centimes'], $abonnement['rang'] + 1, $maintenant)) {
@@ -95,20 +97,111 @@ final class PrelevementPayrexx
         } catch (\Throwable $e) {
             $this->depot->noterPrelevement($reservation, null, 'erreur', $e->getMessage(), $maintenant);
             $this->alertes->signaler('api', "prélèvement de {$abonnement['numero']} (échéance du {$abonnement['fin']}, essai " . ($abonnement['rang'] + 1)
-                . ") sans réponse sûre de Payrexx, à vérifier chez Payrexx ; nouvel essai automatique si rien n'est confirmé d'ici là\u{00A0}: " . $e->getMessage(), $maintenant);
+                . ") sans réponse sûre de Payrexx ; Dicta le cherche chez Payrexx avant tout nouvel essai\u{00A0}: " . $e->getMessage(), $maintenant);
             return 'erreur';
         }
         $transaction = is_array($donnees[0] ?? null) ? $donnees[0] : $donnees;
         $id = WebhookPayrexx::entier($transaction['id'] ?? null);
         $statut = is_string($transaction['status'] ?? null) ? $transaction['status'] : 'demande';
         if ($id === null) {
-            // Sans transaction, rien à relire : l'essai compte comme en erreur, le suivant partira à son heure.
+            // Sans transaction, rien à relire : l'essai compte comme en erreur, cherché chez Payrexx avant le suivant.
             $this->depot->noterPrelevement($reservation, null, 'erreur', "réponse sans transaction ($statut)", $maintenant);
             $this->alertes->signaler('api', "prélèvement de {$abonnement['numero']} : Payrexx n'a pas rendu de transaction, à vérifier chez Payrexx", $maintenant);
             return 'erreur';
         }
         $this->depot->noterPrelevement($reservation, $id, $statut, null, $maintenant);
         return 'demande';
+    }
+
+    /**
+     * Les essais restés sans réponse sûre : leur transaction est cherchée chez Payrexx par la référence, créée entre une
+     * minute avant l'essai et une heure après. Retrouvée, l'essai prend son statut et une issue connue est traitée comme
+     * un webhook (confirmée : la période avance) ; introuvable, l'essai ne bloque plus. Payrexx injoignable : l'essai reste
+     * à vérifier, Xavier est alerté, aucun nouvel essai ne part. Le nombre d'essais tranchés.
+     */
+    public function verifier(\DateTimeImmutable $maintenant, ?int $seul = null): int
+    {
+        if ($this->payrexx === null || $this->simule) {
+            return 0;
+        }
+        $tranches = 0;
+        foreach ($this->depot->essaisAVerifier($seul) as $essai) {
+            $reference = $this->prefixe . '-' . $essai['numero'];
+            $demande = \OffreGen\Donnees\Dates::depuisBase($essai['demande_le']);
+            try {
+                $donnees = $this->payrexx->transactions($reference, $demande->modify('-1 minute'), $demande->modify('+1 hour'));
+            } catch (PayrexxRefus $e) {
+                $this->alertes->signaler('api', "prélèvement de {$essai['numero']} sans réponse sûre, introuvable faute de réponse de Payrexx ; aucun nouvel essai avant\u{00A0}: " . $e->getMessage(), $maintenant);
+                continue;
+            }
+            $retrouvee = null;
+            foreach (array_is_list($donnees) ? $donnees : [$donnees] as $t) {
+                $id = is_array($t) ? WebhookPayrexx::entier($t['id'] ?? null) : null;
+                if ($id !== null && ($t['referenceId'] ?? null) === $reference && WebhookPayrexx::entier($t['amount'] ?? null) === $essai['montant_centimes']
+                    && !$this->depot->transactionDUnEssai($id)) {
+                    $retrouvee = ['id' => $id, 'statut' => is_string($t['status'] ?? null) ? $t['status'] : 'demande', 'transaction' => $t];
+                    break;
+                }
+            }
+            if ($retrouvee === null) {
+                $this->depot->noterRecherche($essai['id'], null, 'introuvable', 'aucune transaction chez Payrexx', $maintenant);
+                $tranches++;
+                continue;
+            }
+            if (!$this->depot->noterRecherche($essai['id'], $retrouvee['id'], $retrouvee['statut'], 'transaction retrouvée chez Payrexx', $maintenant)) {
+                continue;
+            }
+            $tranches++;
+            if (in_array($retrouvee['statut'], ['confirmed', ...TraitementPayrexx::REFUS], true)) {
+                $this->traitement->traiter(['transaction' => $retrouvee['transaction']], $maintenant, false);
+            }
+        }
+        return $tranches;
+    }
+
+    /**
+     * La ligne « Essais » de la fiche (D-0415) : où en est la série d'essais de l'échéance en cours, en clair, ou null
+     * quand aucun essai n'est parti pour elle.
+     *
+     * @param array{jeton_le: string|null, essais: list<array{tentative: int, statut: string, demande_le: string}>} $echeance
+     */
+    public static function essaisEnClair(array $echeance, \DateTimeImmutable $maintenant): ?string
+    {
+        $essais = $echeance['essais'];
+        if ($essais === []) {
+            return null;
+        }
+        $jetonLe = $echeance['jeton_le'];
+        $serie = array_values(array_filter($essais, static fn (array $e): bool => $e['statut'] !== DepotPayrexx::ESSAIS_CLOS
+            && ($jetonLe === null || $e['demande_le'] >= $jetonLe)));
+        $n = count($serie);
+        $sur = $n . ' sur ' . self::ESSAIS;
+        foreach ($essais as $e) {
+            if ($e['statut'] === DepotPayrexx::ESSAIS_CLOS && ($jetonLe === null || $e['demande_le'] >= $jetonLe)) {
+                return $sur . ", arrêtés jusqu'à un nouveau moyen de paiement";
+            }
+        }
+        foreach ($essais as $e) {
+            if ($e['statut'] === DepotPayrexx::ESSAI_A_VERIFIER) {
+                return $sur . ', recherche chez Payrexx en cours';
+            }
+        }
+        foreach ($essais as $e) {
+            if ($e['statut'] === 'demande' || in_array($e['statut'], ['waiting', 'processing', 'initiated', 'authorized', 'reserved', 'uncaptured'], true)) {
+                return $sur . ', réponse de Payrexx attendue';
+            }
+            if ($e['statut'] !== DepotPayrexx::ESSAIS_CLOS && !in_array($e['statut'], DepotPayrexx::ESSAI_SANS_ARGENT, true)) {
+                return $sur . ', arrêtés, paiement à vérifier chez Payrexx';
+            }
+        }
+        if ($n >= self::ESSAIS) {
+            return $sur . ", arrêtés jusqu'à un nouveau moyen de paiement";
+        }
+        if ($n === 0) {
+            return $sur . ", prochain dans l'heure";
+        }
+        $prochain = \OffreGen\Donnees\Dates::depuisBase(max(array_column($serie, 'demande_le')))->modify($n === 1 ? self::PREMIER_DELAI : self::DELAI);
+        return $prochain <= $maintenant ? $sur . ", prochain dans l'heure" : $sur . ', prochain le ' . \OffreGen\Http\Formats::date(\OffreGen\Donnees\Dates::versBase($prochain));
     }
 
     /**

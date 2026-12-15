@@ -647,7 +647,10 @@ final class AdminControleur
                 + ['suivi' => $a['moyen'] === 'payrexx' ? $this->c->depotPayrexx()->suivi($a['id']) : [],
                    // Les prélèvements confirmés, à rembourser au besoin (registre D-0401).
                    'paiements' => $a['moyen'] === 'payrexx' && $this->role() === Role::Administrateur ? array_map(static fn (array $p): array => $p
-                       + ['moyen_clair' => \OffreGen\Http\Controleur\AbonnementControleur::nomDuMoyen($p['marque'], $p['fin_carte'])], $this->c->depotPayrexx()->paiements($a['id'])) : []],
+                       + ['moyen_clair' => \OffreGen\Http\Controleur\AbonnementControleur::nomDuMoyen($p['marque'], $p['fin_carte'])], $this->c->depotPayrexx()->paiements($a['id'])) : [],
+                   // Les essais de prélèvement de l'échéance en cours (D-0415).
+                   'essais' => $a['moyen'] === 'payrexx' && $this->role() === Role::Administrateur
+                       ? \OffreGen\Paiement\PrelevementPayrexx::essaisEnClair($this->c->depotPayrexx()->essaisDeLEcheance($a['id']), $this->maintenant()) : null],
                 $this->c->abonnementsEquipe()->duCompte($this->portee(), $compte['id'])),
             'ajouts' => ArtisansEquipe::ajoutsPossibles($this->role(), $compte),
             'metier' => self::metier($compte),

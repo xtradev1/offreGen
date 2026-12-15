@@ -24,7 +24,7 @@ if ($verrou === false || !flock($verrou, LOCK_EX | LOCK_NB)) {
     exit(0);
 }
 $bilan = $c->prelevementPayrexx()->preleverTout(\DateTimeImmutable::createFromInterface($c->horloge()->now()));
-if ($bilan['demandes'] + $bilan['erreurs'] + $bilan['relus'] > 0) {
-    printf("Prélèvements demandés : %d, erreurs : %d, relus : %d\n", $bilan['demandes'], $bilan['erreurs'], $bilan['relus']);
+if ($bilan['demandes'] + $bilan['erreurs'] + $bilan['relus'] + $bilan['verifies'] > 0) {
+    printf("Prélèvements demandés : %d, erreurs : %d, relus : %d, cherchés chez Payrexx : %d\n", $bilan['demandes'], $bilan['erreurs'], $bilan['relus'], $bilan['verifies']);
 }
 exit($bilan['erreurs'] > 0 ? 1 : 0);
