@@ -25,6 +25,31 @@ final class DepotImports
         return $this->base->dernierId();
     }
 
+    /**
+     * Crée l'import si le compte en a fait moins de $max depuis $depuis. La ligne du compte est verrouillée le temps de
+     * compter et d'écrire : deux demandes simultanées ne passent pas ensemble (audit du 2026-12-15).
+     */
+    public function creerSousPlafond(\DateTimeImmutable $maintenant, \DateTimeImmutable $depuis, int $max): ?int
+    {
+        return $this->base->transaction(function () use ($maintenant, $depuis, $max): ?int {
+            $this->base->valeur('SELECT id FROM artisan WHERE id = :a FOR UPDATE', ['a' => $this->portee->artisanId]);
+            return $this->creesDepuis($depuis) >= $max ? null : $this->creer($maintenant);
+        });
+    }
+
+    /**
+     * Compte une lecture avant l'appel au modèle, réussie ou non (audit du 2026-12-15, H6) : une seule requête, donc
+     * des demandes simultanées ne dépassent ni le nombre d'offres ni celui des lectures.
+     */
+    public function reserverLecture(int $id, int $offresMax, int $tentativesMax): bool
+    {
+        return $this->base->ecrire(
+            "UPDATE import_catalogue SET tentatives = tentatives + 1
+             WHERE id = :id AND artisan_id = :a AND etat = 'lecture' AND offres < :o AND tentatives < :t",
+            ['id' => $id, 'a' => $this->portee->artisanId, 'o' => $offresMax, 't' => $tentativesMax],
+        ) === 1;
+    }
+
     /** Les imports créés depuis cette date, annulés compris : la lecture a coûté. */
     public function creesDepuis(\DateTimeImmutable $depuis): int
     {
@@ -51,12 +76,12 @@ final class DepotImports
     }
 
     /** Range les lignes lues d'une offre de plus ; seulement pendant la lecture. */
-    public function ajouterLecture(int $id, LectureOffre $lecture): bool
+    public function ajouterLecture(int $id, LectureOffre $lecture, int $offresMax): bool
     {
-        return $this->base->transaction(function () use ($id, $lecture): bool {
+        return $this->base->transaction(function () use ($id, $lecture, $offresMax): bool {
             $import = $this->base->un("SELECT offres FROM import_catalogue WHERE id = :id AND artisan_id = :a AND etat = 'lecture' FOR UPDATE",
                 ['id' => $id, 'a' => $this->portee->artisanId]);
-            if ($import === null) {
+            if ($import === null || (int) $import['offres'] >= $offresMax) {
                 return false;
             }
             $offre = (int) $import['offres'];

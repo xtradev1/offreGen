@@ -28,6 +28,36 @@ final class ConteneurTest extends TestCase
         self::assertSame('vu', Conteneur::lireEnvironnement(dirname(__DIR__, 2))['OFFREGEN_SONDE_SERVEUR'] ?? null);
     }
 
+    /** Audit du 2026-12-15 : un .env sans ligne APP_ENV donnait « dev », page de paiement simulée comprise. */
+    public function testUnFichierEnvSansAppEnvVautProduction(): void
+    {
+        $racine = sys_get_temp_dir() . '/offregen-env-' . bin2hex(random_bytes(4));
+        mkdir($racine);
+        file_put_contents($racine . '/.env', "PAYREXX_MODE=simule\n");
+        // phpunit.xml pose APP_ENV=test : retiré le temps de lire ce fichier, comme sur un serveur qui ne pose rien.
+        $garde = [$_SERVER['APP_ENV'] ?? null, $_ENV['APP_ENV'] ?? null, getenv('APP_ENV')];
+        unset($_SERVER['APP_ENV'], $_ENV['APP_ENV'], $_SERVER['SYMFONY_DOTENV_VARS'], $_ENV['SYMFONY_DOTENV_VARS']);
+        putenv('APP_ENV');
+        try {
+            $conteneur = Conteneur::depuisEnvironnement($racine);
+            self::assertSame('prod', $conteneur->environnement());
+            self::assertFalse($conteneur->payrexxSimule());
+        } finally {
+            unset($_SERVER['PAYREXX_MODE'], $_ENV['PAYREXX_MODE'], $_SERVER['SYMFONY_DOTENV_VARS'], $_ENV['SYMFONY_DOTENV_VARS']);
+            if (is_string($garde[0])) {
+                $_SERVER['APP_ENV'] = $garde[0];
+            }
+            if (is_string($garde[1])) {
+                $_ENV['APP_ENV'] = $garde[1];
+            }
+            if (is_string($garde[2])) {
+                putenv('APP_ENV=' . $garde[2]);
+            }
+            unlink($racine . '/.env');
+            rmdir($racine);
+        }
+    }
+
     public function testUneVariableDuSystemeLEmporteSurLeFichierEnv(): void
     {
         // Constaté le 2026-11-12 : sous php -S, TRANSCRIPTION=factice posé au lancement était ignoré,

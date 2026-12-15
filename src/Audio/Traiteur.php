@@ -48,6 +48,11 @@ final class Traiteur
     /** Juste après l'import : une dictée courte est transcrite dans ce délai, l'offre suit sans attendre cron. */
     public const ATTENTE_IMMEDIATE_SECONDES = 90;
     /**
+     * Temps laissé au processus qui attend déjà une dictée pour rendre son tour : il finit souvent à l'instant où le
+     * visiteur de l'essai choisit son métier, et le suivant doit alors rédiger l'offre sans attendre cron.
+     */
+    public const PATIENCE_TOUR_SECONDES = 2;
+    /**
      * Rythme des redemandes du texte (Xavier, 2026-11-25) : chaque seconde pendant les ATTENTE_RAPIDE_SECONDES premières
      * secondes, puis toutes les INTERVALLE_LENT_SECONDES (1,5 s, Xavier, 2026-11-25 ; 3 s au premier jet). Le texte
      * arrive en général en moins de 10 s ; une attente qui traîne n'envoie pas une requête par seconde chez Infomaniak
@@ -91,14 +96,26 @@ final class Traiteur
      */
     public function avancer(string $uuid, int $attenteSecondes = 0, string $processus = Chronometre::CRON): string
     {
-        $debut = $this->horloge->now();
-        $limite = $debut->modify("+$attenteSecondes seconds");
-        while (true) {
-            $statut = $this->avancerUneFois($uuid, $processus);
-            if ($statut !== Statut::TRANSCRIPTION || $this->horloge->now() >= $limite) {
-                return $statut;
+        if ($attenteSecondes <= 0) {
+            return $this->avancerUneFois($uuid, $processus);
+        }
+        // Audit du 2026-12-15 (H1) : un seul processus attend une dictée. Sans ce tour, chaque requête qui relançait le
+        // traitement (le choix du métier de l'essai, renvoyé en boucle par un inconnu) gardait un processus PHP 90 s.
+        if (!$this->file->prendreAttente($uuid, self::PATIENCE_TOUR_SECONDES)) {
+            return $this->file->lire($uuid)['statut'] ?? 'inconnu';
+        }
+        try {
+            $debut = $this->horloge->now();
+            $limite = $debut->modify("+$attenteSecondes seconds");
+            while (true) {
+                $statut = $this->avancerUneFois($uuid, $processus);
+                if ($statut !== Statut::TRANSCRIPTION || $this->horloge->now() >= $limite) {
+                    return $statut;
+                }
+                $this->horloge->sleep(self::intervalle($debut, $this->horloge->now()));
             }
-            $this->horloge->sleep(self::intervalle($debut, $this->horloge->now()));
+        } finally {
+            $this->file->rendreAttente($uuid);
         }
     }
 

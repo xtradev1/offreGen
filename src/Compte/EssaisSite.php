@@ -108,11 +108,7 @@ final class EssaisSite
      */
     public static function empreinteIp(string $ip, \DateTimeInterface $jour, string $cle): string
     {
-        $binaire = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false ? false : inet_pton($ip);
-        if (is_string($binaire) && strlen($binaire) === 16) {
-            $ip = 'v6:' . bin2hex(substr($binaire, 0, 8));
-        }
-        return hash_hmac('sha256', $ip . '|' . $jour->format('Y-m-d'), $cle);
+        return hash_hmac('sha256', \OffreGen\Systeme\BlocIp::de($ip) . '|' . $jour->format('Y-m-d'), $cle);
     }
 
     /**

@@ -36,6 +36,11 @@ final class ImportCatalogueControleur
 {
     public const PAR_MOIS = 3;
     public const OFFRES_MAX = 5;
+    /**
+     * Lectures demandées par import, échecs compris (audit du 2026-12-15, H6) : une lecture ratée se retente, dans
+     * cette limite. Au plus trente appels au modèle par mois et par compte.
+     */
+    public const LECTURES_MAX = 10;
     /** Le texte JSON d'une offre envoyé par le navigateur : 80 000 caractères au plus, accents et échappements compris. */
     private const CORPS_MAX = 400_000;
 
@@ -77,10 +82,11 @@ final class ImportCatalogueControleur
         if ($this->demoTerminee($requete)) {
             return new JsonResponse(['erreur' => ImportControleur::DEMO_TERMINEE], 410);
         }
-        if ($this->restants($requete) <= 0) {
+        $id = $this->imports($requete)->creerSousPlafond($this->c->horloge()->now(), $this->debutDuMois(), self::PAR_MOIS);
+        if ($id === null) {
             return new JsonResponse(['erreur' => sprintf("Vous avez fait vos %d imports de ce mois. Le prochain est possible dès le %s.", self::PAR_MOIS, $this->prochainMois())], 429);
         }
-        return new JsonResponse(['id' => $this->imports($requete)->creer($this->c->horloge()->now())], 201);
+        return new JsonResponse(['id' => $id], 201);
     }
 
     /** @param array<string, string> $parametres */
@@ -100,6 +106,10 @@ final class ImportCatalogueControleur
             return new JsonResponse(['erreur' => 'Le texte de cette offre est illisible.'], 422);
         }
         /** @var list<string> $texte */
+        // Comptée avant l'appel : une lecture en échec a coûté elle aussi.
+        if (!$depot->reserverLecture($import['id'], self::OFFRES_MAX, self::LECTURES_MAX)) {
+            return new JsonResponse(['erreur' => "Trop d'essais sur cet import. Commencez-en un nouveau."], 429);
+        }
         // Lecture pendant la requête : 25 s au plus mesurées chez Infomaniak pour un devis de huit pages, relance comprise.
         set_time_limit(300);
         try {
@@ -110,7 +120,7 @@ final class ImportCatalogueControleur
             $this->c->journal()->warning('offreGen, import du catalogue : lecture d\'une offre en échec (' . $e::class . ').');
             return new JsonResponse(['erreur' => 'La lecture a échoué. Réessayez dans un moment.'], 502);
         }
-        if (!$depot->ajouterLecture($import['id'], $lecture)) {
+        if (!$depot->ajouterLecture($import['id'], $lecture, self::OFFRES_MAX)) {
             return new JsonResponse(['erreur' => sprintf('%d offres au plus par import.', self::OFFRES_MAX)], 409);
         }
         return new JsonResponse(['lignes' => count($lecture->lignes)]);

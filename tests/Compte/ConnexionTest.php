@@ -79,6 +79,18 @@ final class ConnexionTest extends TestCase
         self::assertSame(303, $this->navigateur('198.51.100.2')->connecter('b@exemple.ch')->getStatusCode());
     }
 
+    /** Audit du 2026-12-15 (H4) : en IPv6, changer d'adresse dans son préfixe /64 remettait le compteur à zéro. */
+    public function testLeBlocageViseToutLePrefixeDUneAdresseIpv6(): void
+    {
+        for ($i = 1; $i <= 5; $i++) {
+            $this->navigateur("2001:db8:1:2::$i")->connecter("inconnu$i@exemple.ch", 'faux-mot-de-passe');
+        }
+        self::assertSame(429, $this->navigateur('2001:db8:1:2:aaaa:bbbb:cccc:dddd')->connecter('a@exemple.ch')->getStatusCode());
+        // Le préfixe voisin n'est pas touché, et l'adresse exacte reste au journal.
+        self::assertSame(303, $this->navigateur('2001:db8:1:3::1')->connecter('a@exemple.ch')->getStatusCode());
+        self::assertSame(1, BaseDeTest::compter('journal_connexion', "ip = '2001:db8:1:2::1' AND ip_bloc = 'v6:20010db800010002'"));
+    }
+
     public function testLeBlocageCesseApresQuinzeMinutes(): void
     {
         $n = $this->navigateur();
@@ -104,6 +116,22 @@ final class ConnexionTest extends TestCase
         $n->get('/connexion');
         $reponse = $n->post('/connexion', ['courriel' => 'a@exemple.ch', 'mot_de_passe' => Jeu::MOT_DE_PASSE, '_csrf' => 'invente']);
         self::assertSame(403, $reponse->getStatusCode());
+    }
+
+    /** Audit du 2026-12-15 (A09) : ces refus ne laissaient aucune trace. Un inconnu sans session n'écrit rien. */
+    public function testUnRefusFaitAUnCompteConnecteResteAuJournalDeSecurite(): void
+    {
+        $this->navigateur()->get('/admin');
+        self::assertSame(0, BaseDeTest::compter('journal_securite'));
+
+        $n = $this->navigateur('203.0.113.7');
+        $n->connecter('a@exemple.ch');
+        self::assertSame(404, $n->get('/admin')->getStatusCode());
+        self::assertSame(403, $n->post('/reglages', ['activite' => 'prestations'], avecJeton: false)->getStatusCode());
+        $lignes = BaseDeTest::lire('SELECT genre, detail, ip FROM journal_securite ORDER BY id');
+        self::assertSame(['acces_refuse', 'jeton_refuse'], array_column($lignes, 'genre'));
+        self::assertSame('203.0.113.7', $lignes[0]['ip']);
+        self::assertStringStartsWith('GET admin', (string) $lignes[0]['detail']);
     }
 
     public function testRouteArtisanSansSessionRedirigeVersConnexion(): void

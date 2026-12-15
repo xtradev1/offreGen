@@ -174,7 +174,7 @@ done
 val() { grep -E "^$1=" partage/.env | tail -1 | cut -d= -f2- | sed -e "s/^['\"]//" -e "s/['\"]\$//"; }
 vaut() { [ "$(val "$1")" = "$2" ] || dire "$1 doit valoir $2."; }
 rempli() { [ -n "$(val "$1")" ] || dire "$1 est vide."; }
-case "$(val APP_ENV)" in ''|prod) ;; *) dire "APP_ENV doit valoir prod (ou être absent)." ;; esac
+vaut APP_ENV prod
 vaut APP_URL "$url"
 vaut MESSAGERIE smtp
 rempli MAILER_DSN

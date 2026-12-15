@@ -195,6 +195,34 @@ final class ImportCatalogueEcranTest extends TestCase
         $this->json("/import-catalogue/$autre/offres", ['lignes' => (string) json_encode([1, 2])], 422);
     }
 
+    /** Audit du 2026-12-15 (H6) : une lecture en échec ne comptait nulle part et se redemandait sans fin. */
+    public function testChaqueLectureDemandeeCompteMemeEnEchec(): void
+    {
+        $this->a->get('/import-catalogue');
+        $id = $this->json('/import-catalogue', [], 201)['id'];
+        self::assertIsInt($id);
+        $this->json("/import-catalogue/$id/offres", ['lignes' => (string) json_encode(self::OFFRE_1)]);
+        self::assertSame(1, BaseDeTest::ligne("SELECT tentatives FROM import_catalogue WHERE id = $id")['tentatives']);
+        // Neuf lectures en échec de plus : la onzième demande n'atteint plus le modèle, et rien n'est rangé.
+        BaseDeTest::pdo()->exec('UPDATE import_catalogue SET tentatives = ' . ImportCatalogueControleur::LECTURES_MAX . " WHERE id = $id");
+        $erreur = $this->json("/import-catalogue/$id/offres", ['lignes' => (string) json_encode(self::OFFRE_2)], 429)['erreur'];
+        self::assertSame("Trop d'essais sur cet import. Commencez-en un nouveau.", $erreur);
+        self::assertSame(['offres' => 1, 'tentatives' => ImportCatalogueControleur::LECTURES_MAX],
+            BaseDeTest::ligne("SELECT offres, tentatives FROM import_catalogue WHERE id = $id"));
+    }
+
+    /** Le plafond du mois se vérifie sous le verrou du compte, à l'écriture : deux demandes simultanées ne passent pas. */
+    public function testLeQuatriemeImportDuMoisNeSeCreePas(): void
+    {
+        $depot = new \OffreGen\Donnees\DepotImports($this->jeu->base, new Portee($this->jeu->a));
+        $debut = new \DateTimeImmutable('2026-11-01 00:00:00', new \DateTimeZone('UTC'));
+        for ($i = 0; $i < ImportCatalogueControleur::PAR_MOIS; $i++) {
+            self::assertIsInt($depot->creerSousPlafond($this->horloge->now(), $debut, ImportCatalogueControleur::PAR_MOIS));
+        }
+        self::assertNull($depot->creerSousPlafond($this->horloge->now(), $debut, ImportCatalogueControleur::PAR_MOIS));
+        self::assertSame(ImportCatalogueControleur::PAR_MOIS, BaseDeTest::compter('import_catalogue', "artisan_id = {$this->jeu->a}"));
+    }
+
     public function testUnImportIntegreNeSeRelitPasEtNeSIntegrePasDeuxFois(): void
     {
         $id = $this->importer([self::OFFRE_2]);

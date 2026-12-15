@@ -380,6 +380,24 @@ final class EssaiSiteTest extends TestCase
         self::assertStringNotContainsString('Entreprise A', $pdf);
     }
 
+    /**
+     * Audit du 2026-12-15 : le compte d'un visiteur porte une date de fin de démo. Un membre de l'équipe qui voit tous
+     * les comptes s'émettait un lien d'entrée, lisait l'offre dictée et prenait le compte, sans trace.
+     */
+    public function testLEquipeNeSEmetAucunLienVersLeCompteDUnVisiteur(): void
+    {
+        $this->dicter($this->visiteur());
+        $id = (int) BaseDeTest::ligne('SELECT artisan_id FROM essai_site')['artisan_id'];
+        BaseDeTest::pdo()->exec("UPDATE artisan SET administrateur = 1 WHERE courriel = 'a@exemple.ch'");
+        $admin = new Navigateur(Monde::conteneur($this->horloge, $this->dossiers->env()));
+        self::assertSame(303, $admin->connecter('a@exemple.ch')->getStatusCode());
+
+        self::assertSame(404, $admin->get("/admin/artisans/$id/qr")->getStatusCode());
+        $admin->get('/admin/demos/nouvelle');
+        self::assertSame(404, $admin->post("/admin/artisans/$id/message", [])->getStatusCode());
+        self::assertSame(0, BaseDeTest::compter('jeton_acces', "artisan_id = $id"));
+    }
+
     public function testLeVisiteurCorrigeSonOffre(): void
     {
         $n = $this->visiteur();

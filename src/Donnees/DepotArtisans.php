@@ -44,6 +44,22 @@ final class DepotArtisans
         return (string) $this->base->valeur("SELECT COALESCE(NULLIF(TRIM(contact_nom), ''), entreprise) FROM artisan WHERE id = :id", ['id' => $id]);
     }
 
+    /**
+     * Le tour d'un compte (audit du 2026-12-15) : ce qui se compte puis s'écrit pour lui, comme son plafond de dictées,
+     * ne se joue pas à deux en même temps. Verrou de la connexion, rendu par la base si le processus meurt.
+     *
+     * @param int $patienceSecondes temps laissé à la requête d'avant pour finir
+     */
+    public function prendreTour(int $id, int $patienceSecondes): bool
+    {
+        return (int) $this->base->valeur('SELECT GET_LOCK(:n, :t)', ['n' => 'offregen-compte-' . $id, 't' => $patienceSecondes]) === 1;
+    }
+
+    public function rendreTour(int $id): void
+    {
+        $this->base->valeur('SELECT RELEASE_LOCK(:n)', ['n' => 'offregen-compte-' . $id]);
+    }
+
     /** @return Artisan|null */
     public function parId(int $id): ?array
     {
