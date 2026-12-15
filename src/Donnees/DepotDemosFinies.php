@@ -76,6 +76,31 @@ final class DepotDemosFinies
      * @param bool $gratuit un compte gratuit sans mot de passe (gratuitsSansMotDePasseAvant) ; sinon une démo finie
      * @throws \RuntimeException si le compte n'est plus ce qu'il était à la lecture (rien n'est effacé)
      */
+    /**
+     * Un compte fermé depuis plus de 30 jours (comptes Équipe, D-0111) : ses offres, clients, factures, dictées et
+     * personnes partent, ses adresses se libèrent. Ses abonnements sont les factures de Dicta, à garder : s'il en a, la
+     * ligne du compte reste, anonymisée (plus d'adresse de connexion, de mot de passe, de contact ni d'IBAN) ; sinon elle
+     * part aussi.
+     */
+    public function effacerFerme(int $id, \DateTimeImmutable $limite): void
+    {
+        $this->base->transaction(function () use ($id, $limite): void {
+            if ($this->base->valeur('SELECT id FROM artisan WHERE id = :a AND ferme_le IS NOT NULL AND ferme_le <= :l FOR UPDATE', ['a' => $id, 'l' => Dates::versBase($limite)]) === null) {
+                throw new \RuntimeException("le compte $id a été rouvert pendant la suppression, rien n'est effacé");
+            }
+            foreach (self::EFFACER as $sql) {
+                $this->base->ecrire($sql, ['a' => $id]);
+            }
+            $this->base->ecrire('DELETE FROM personne WHERE artisan_id = :a', ['a' => $id]);
+            if ((int) $this->base->valeur('SELECT COUNT(*) FROM abonnement WHERE artisan_id = :a', ['a' => $id]) === 0) {
+                $this->base->ecrire('DELETE FROM artisan WHERE id = :a', ['a' => $id]);
+                return;
+            }
+            $this->base->ecrire("UPDATE artisan SET courriel = CONCAT('efface-', id, '@efface.invalid'), mot_de_passe = '*', contact_nom = NULL,
+                courriel_contact = NULL, telephone = NULL, iban = NULL, logo_fichier = NULL, courriel_saisi = NULL, version_session = version_session + 1 WHERE id = :a", ['a' => $id]);
+        });
+    }
+
     public function effacer(int $id, \DateTimeImmutable $limite, bool $gratuit = false): void
     {
         $this->base->transaction(function () use ($id, $limite, $gratuit): void {

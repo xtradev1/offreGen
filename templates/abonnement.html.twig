@@ -30,7 +30,7 @@
       <p class="abonne" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>{{ texte('ab.ouvert', {offres: quota_mois}) }}</span></p>
     {% endif %}
     <div class="card etat-abonnement">
-      <b>Dicta Solo, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}</b>
+      <b>Dicta {{ abonnement.formule == 'equipe' ? 'Équipe' : 'Solo' }}, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}</b>
       {% if compteur %}<span>{{ compteur.dictees }} offre{{ compteur.dictees > 1 ? 's' : '' }} sur {{ compteur.quota }}, repart le {{ compteur.repart }}</span>{% endif %}
       {% if etat == 'actif' and not arrete %}<span>Prochain paiement&nbsp;: {{ fin }}, {{ montant }}</span>{% endif %}
       {# Une réduction en cours (code de promotion, registre D-0338) : ce qu'il en reste, puis le prix normal. #}
@@ -72,20 +72,36 @@
         <a class="btn primary large" href="/abonnement">Garder</a>
       </details>
     {% endif %}
+    {# Comptes Équipe (prototype validé le 14.12, D-0357) : un Solo payé passe à Équipe, le non utilisé déduit. #}
+    {% if passage_possible ?? false %}
+      <div class="abo-plus">
+        <b>Équipe</b>
+        <p>100 offres par mois, 3 utilisateurs.</p>
+        <a class="btn primary" href="/abonnement/passage" data-en-feuille>Passer à Équipe</a>
+      </div>
+    {% endif %}
+    {# Comptes Équipe (prototype validé le 14.12, D-0358) : l'abonnement Équipe payé, l'invitation se propose ici. #}
+    {% if (places_libres ?? 0) > 0 and etat == 'actif' %}
+      <div class="encart-equipe">
+        <b>Invitez vos collègues</b>
+        <p>{{ places_libres }} place{{ places_libres > 1 ? 's libres' : ' libre' }}.</p>
+        <a class="btn primary" href="/equipe/inviter">Inviter</a>
+      </div>
+    {% endif %}
     {% if simule and etat in ['actif', 'refuse'] and not arrete %}<p class="liens"><a class="lien" href="/payrexx/simule/{{ abonnement.numero }}">Site de test&nbsp;: simuler le prochain prélèvement</a></p>{% endif %}
   {% elseif abonnement is null %}
     {% if epuise %}<p>{{ offres == 1 ? texte('ab.sans.un') : texte('ab.sans', {offres: offres}) }}</p>{% endif %}
     <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S'abonner</a>
   {% else %}
     {% if abonnement.statut == 'paye' %}
-      <p class="abonne" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Vous êtes abonné à Dicta Solo. {{ quota_mois }} offres par mois.</span></p>
+      <p class="abonne" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Vous êtes abonné à Dicta {{ abonnement.formule == 'equipe' ? 'Équipe' : 'Solo' }}. {{ quota_mois }} offres par mois.</span></p>
     {% elseif etat == 'actif' %}
       <h2>Votre abonnement est ouvert</h2>
       <p>Vous pouvez dicter dès maintenant&nbsp;: {{ quota_mois }} offres par mois.</p>
     {% endif %}
     {% if refus %}<p class="alerte warn" role="status">{{ refus }}</p>{% endif %}
     <div class="card etat-abonnement">
-      <b>Dicta Solo, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}, jusqu'au {{ abonnement.fin|jour_en_clair }}</b>
+      <b>Dicta {{ abonnement.formule == 'equipe' ? 'Équipe' : 'Solo' }}, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}, jusqu'au {{ abonnement.fin|jour_en_clair }}</b>
       {% if compteur %}<span>{{ compteur.dictees }} offre{{ compteur.dictees > 1 ? 's' : '' }} dictée{{ compteur.dictees > 1 ? 's' : '' }} sur {{ compteur.quota }} jusqu'au {{ compteur.jusqu }}</span>{% endif %}
       <span>Facture du {{ demande }}&nbsp;: {% if abonnement.statut == 'paye' %}payée{% else %}à payer d'ici le {{ echeance }}{% endif %}</span>
     </div>

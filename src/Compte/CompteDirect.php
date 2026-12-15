@@ -78,9 +78,10 @@ final class CompteDirect
     {
         $signataire = $this->textes->enClair('cg.b.signature');
         $existant = $this->artisans->parCourriel($courriel);
-        if ($existant !== null) {
+        // Une adresse de membre d'une entreprise Équipe est déjà un compte : même réponse qu'à un titulaire.
+        if ($existant !== null || $this->artisans->adressePrise($courriel)) {
             // Un compte de démonstration a une adresse inventée : personne ne lirait ce courriel (LiensAcces::demanderOubli).
-            if ($existant['demo'] !== 1) {
+            if (($existant['demo'] ?? 0) !== 1) {
                 Courriel::compteDejaOuvert(rtrim($this->adresseApplication, '/') . '/connexion', $signataire, $this->repondreA)
                     ->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
             }

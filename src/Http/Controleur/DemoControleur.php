@@ -113,7 +113,7 @@ final class DemoControleur
         // session de la démo est neuve : ce qu'il faut en garder se lit avant, et se pose après.
         $membre = null;
         $connecte = $this->c->authentification()->artisanConnecte($requete);
-        if ($connecte !== null && $demo['entrainement'] === 1 && $demo['cree_par'] === $connecte) {
+        if ($connecte !== null && $this->c->authentification()->personneConnectee($requete) === null && $demo['entrainement'] === 1 && $demo['cree_par'] === $connecte) {
             $compte = $this->c->artisans()->parId($connecte);
             $membre = $compte === null ? null : ['id' => $compte['id'], 'version' => $compte['version_session'], 'guide' => $requete->getSession()->get(AdminControleur::GUIDE_EQUIPE) === true];
         }
@@ -233,7 +233,7 @@ final class DemoControleur
         $saisi = trim($requete->request->getString('courriel'));
         try {
             $courriel = $saisi === '' ? throw new \InvalidArgumentException('Indiquez votre courriel.') : Demos::courrielDuVisiteur($saisi);
-            if ($this->c->artisans()->parCourriel($courriel) !== null) {
+            if ($this->c->artisans()->adressePrise($courriel)) {
                 throw new \InvalidArgumentException('Un compte existe déjà avec ce courriel. Indiquez-en un autre ou connectez-vous à ce compte.');
             }
             // Le mois gratuit commence au toucher (lot B de l'administration, T1) ; E1 de Xavier, 2026-11-23.

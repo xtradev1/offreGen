@@ -534,7 +534,65 @@ final class AdminControleur
             'ajouts' => ArtisansEquipe::ajoutsPossibles($this->role(), $compte),
             'metier' => self::metier($compte),
             'erreur' => $erreur,
+            // Comptes Équipe (lot 10) : le titulaire et les personnes de l'entreprise ; la fermeture et sa date d'effacement.
+            'personnes' => $this->c->personnes()->deLEntreprise(new \OffreGen\Donnees\Portee($compte['id'])),
+            'titulaire_nom' => $this->c->artisans()->nomDuTitulaire($compte['id']),
+            'ferme' => $this->fermeture($compte['id']),
         ], $code);
+    }
+
+    /** @return array{le: string, efface_le: string}|null la fermeture du compte, ou null s'il est ouvert */
+    private function fermeture(int $id): ?array
+    {
+        $fermeLe = $this->c->artisans()->parId($id)['ferme_le'] ?? null;
+        if ($fermeLe === null) {
+            return null;
+        }
+        $le = \OffreGen\Donnees\Dates::depuisBase($fermeLe);
+        return ['le' => Formats::dateLongue($fermeLe), 'efface_le' => Formats::dateLongue(\OffreGen\Compte\FermetureCompte::effacementLe($le)->format('Y-m-d H:i:s'))];
+    }
+
+    /**
+     * Fermer un compte à la demande de son titulaire (D-0111) : administrateur seulement.
+     *
+     * @param array<string, string> $p
+     */
+    public function fermerCompte(Request $requete, array $p): Response
+    {
+        $id = $this->compteDeLaPortee($p);
+        Flash::dire($requete, 'info', $this->c->fermetureCompte()->fermer($id) ? 'Compte fermé.' : 'Ce compte ne se ferme pas ici.');
+        return new RedirectResponse("/admin/artisans/$id", 303);
+    }
+
+    /** @param array<string, string> $p */
+    public function rouvrirCompte(Request $requete, array $p): Response
+    {
+        $id = $this->compteDeLaPortee($p);
+        Flash::dire($requete, 'info', $this->c->fermetureCompte()->rouvrir($id) ? 'Compte rouvert.' : 'Ce compte était déjà ouvert.');
+        return new RedirectResponse("/admin/artisans/$id", 303);
+    }
+
+    /**
+     * Un membre devient titulaire (D-0362, H1) : administrateur seulement.
+     *
+     * @param array<string, string> $p
+     */
+    public function changerDeTitulaire(Request $requete, array $p): Response
+    {
+        $id = $this->compteDeLaPortee($p);
+        $fait = (new \OffreGen\Donnees\DepotFermetures($this->c->base()))->changerDeTitulaire($id, $requete->request->getInt('personne'));
+        Flash::dire($requete, 'info', $fait ? 'Nouveau titulaire enregistré. Leurs sessions sont fermées.' : 'Ce changement de titulaire est impossible.');
+        return new RedirectResponse("/admin/artisans/$id", 303);
+    }
+
+    /** @param array<string, string> $p */
+    private function compteDeLaPortee(array $p): int
+    {
+        $id = (int) $p['id'];
+        if ($this->c->depotEquipe()->artisan($this->portee(), $id) === null) {
+            throw new PageIntrouvable();
+        }
+        return $id;
     }
 
     /** @param array<string, string> $p */

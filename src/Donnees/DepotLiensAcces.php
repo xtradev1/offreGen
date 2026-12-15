@@ -14,29 +14,38 @@ final class DepotLiensAcces
     {
     }
 
-    public function creer(int $artisanId, string $empreinte, string $motif, \DateTimeImmutable $quand, \DateTimeImmutable $expire): void
+    /** $personneId : le lien d'un membre ou d'une invitée d'une entreprise Équipe ; null, celui du titulaire. */
+    public function creer(int $artisanId, string $empreinte, string $motif, \DateTimeImmutable $quand, \DateTimeImmutable $expire, ?int $personneId = null): void
     {
         $this->base->ecrire(
-            'INSERT INTO jeton_acces (artisan_id, empreinte, motif, cree_le, expire_le) VALUES (:a, :e, :m, :q, :x)',
-            ['a' => $artisanId, 'e' => $empreinte, 'm' => $motif, 'q' => Dates::versBase($quand), 'x' => Dates::versBase($expire)],
+            'INSERT INTO jeton_acces (artisan_id, personne_id, empreinte, motif, cree_le, expire_le) VALUES (:a, :p, :e, :m, :q, :x)',
+            ['a' => $artisanId, 'p' => $personneId, 'e' => $empreinte, 'm' => $motif, 'q' => Dates::versBase($quand), 'x' => Dates::versBase($expire)],
         );
     }
 
-    /** @return array{id: int, artisan_id: int, motif: string}|null le lien ni utilisé ni expiré */
+    /** @return array{id: int, artisan_id: int, personne_id: int|null, motif: string}|null le lien ni utilisé ni expiré */
     public function valide(string $empreinte, \DateTimeImmutable $maintenant): ?array
     {
-        /** @var array{id: int, artisan_id: int, motif: string}|null */
+        /** @var array{id: int, artisan_id: int, personne_id: int|null, motif: string}|null */
         return $this->base->un(
-            'SELECT id, artisan_id, motif FROM jeton_acces WHERE empreinte = :e AND utilise_le IS NULL AND expire_le > :m',
+            'SELECT id, artisan_id, personne_id, motif FROM jeton_acces WHERE empreinte = :e AND utilise_le IS NULL AND expire_le > :m',
             ['e' => $empreinte, 'm' => Dates::versBase($maintenant)],
         );
     }
 
-    public function compterDepuis(int $artisanId, string $motif, \DateTimeImmutable $depuis): int
+    /** $personneId : compter les liens d'un membre ; null, ceux du titulaire. */
+    /** L'entreprise d'un lien d'invitation, servi, expiré ou non : la page du lien périmé dit qui invitait. */
+    public function entrepriseDUneInvitation(string $empreinte): ?int
+    {
+        $id = $this->base->valeur("SELECT artisan_id FROM jeton_acces WHERE empreinte = :e AND motif = 'invitation'", ['e' => $empreinte]);
+        return $id === null || $id === false ? null : (int) $id;
+    }
+
+    public function compterDepuis(int $artisanId, string $motif, \DateTimeImmutable $depuis, ?int $personneId = null): int
     {
         return (int) $this->base->valeur(
-            'SELECT COUNT(*) FROM jeton_acces WHERE artisan_id = :a AND motif = :m AND cree_le > :d',
-            ['a' => $artisanId, 'm' => $motif, 'd' => Dates::versBase($depuis)],
+            'SELECT COUNT(*) FROM jeton_acces WHERE artisan_id = :a AND personne_id <=> :p AND motif = :m AND cree_le > :d',
+            ['a' => $artisanId, 'p' => $personneId, 'm' => $motif, 'd' => Dates::versBase($depuis)],
         );
     }
 
@@ -55,9 +64,13 @@ final class DepotLiensAcces
         );
     }
 
-    /** Ferme tous les liens encore ouverts d'un compte. */
-    public function annulerTout(int $artisanId, \DateTimeImmutable $quand): void
+    /**
+     * Ferme tous les liens encore ouverts d'une personne : le titulaire ($personneId null) ou un membre. Les liens des
+     * autres personnes de l'entreprise (une invitation en cours) restent ouverts.
+     */
+    public function annulerTout(int $artisanId, \DateTimeImmutable $quand, ?int $personneId = null): void
     {
-        $this->base->ecrire('UPDATE jeton_acces SET utilise_le = :q WHERE artisan_id = :a AND utilise_le IS NULL', ['q' => Dates::versBase($quand), 'a' => $artisanId]);
+        $this->base->ecrire('UPDATE jeton_acces SET utilise_le = :q WHERE artisan_id = :a AND personne_id <=> :p AND utilise_le IS NULL',
+            ['q' => Dates::versBase($quand), 'a' => $artisanId, 'p' => $personneId]);
     }
 }

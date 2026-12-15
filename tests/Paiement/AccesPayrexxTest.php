@@ -44,8 +44,7 @@ final class AccesPayrexxTest extends TestCase
         yield 'Équipe jamais payée : pas de sursis non plus (D-0045)' => [['formule' => 'equipe', 'statut' => 'attente', 'paye_le' => null, 'payrexx_statut' => null], '2026-12-07 09:05:00', 'attente'];
         yield 'échéance passée sans nouvelle : personne n\'est bloqué (B1, D-0043)' => [[], '2027-01-12 10:00:00', 'actif'];
         yield 'Solo refusé : bloqué dès la seconde (B3)' => [['refuse_le' => '2027-01-07 02:00:00'], '2027-01-07 02:00:01', 'refuse'];
-        yield 'Équipe refusée : sursis à 47 h 59' => [['formule' => 'equipe', 'refuse_le' => '2027-01-07 02:00:00'], '2027-01-09 01:59:59', 'sursis'];
-        yield 'Équipe refusée : bloquée à 48 h' => [['formule' => 'equipe', 'refuse_le' => '2027-01-07 02:00:00'], '2027-01-09 02:00:00', 'refuse'];
+        yield 'Équipe refusée : bloquée dès la seconde, comme Solo (D-0269)' => [['formule' => 'equipe', 'refuse_le' => '2027-01-07 02:00:00'], '2027-01-07 02:00:01', 'refuse'];
         yield 'renouvellement arrêté : ouvert jusqu\'au bout de la période' => [['payrexx_statut' => 'in_notice'], '2027-01-07 22:00:00', 'actif'];
         yield 'renouvellement arrêté : fini le lendemain, sans attente (D-0044)' => [['payrexx_statut' => 'in_notice'], '2027-01-07 23:00:00', 'termine'];
         yield 'résilié : même règle' => [['payrexx_statut' => 'cancelled'], '2027-01-08 10:00:00', 'termine'];
@@ -90,14 +89,14 @@ final class AccesPayrexxTest extends TestCase
     public function testLaFinDuSursis(): void
     {
         self::assertNull(AccesPayrexx::finDuSursis(self::abonnement(['refuse_le' => '2027-01-07 02:00:00'])), 'Solo : aucun sursis');
-        self::assertEquals(self::a('2027-01-09 02:00:00'), AccesPayrexx::finDuSursis(self::abonnement(['formule' => 'equipe', 'refuse_le' => '2027-01-07 02:00:00'])));
+        self::assertNull(AccesPayrexx::finDuSursis(self::abonnement(['formule' => 'equipe', 'refuse_le' => '2027-01-07 02:00:00'])), 'Équipe : aucun sursis (D-0269)');
         self::assertNull(AccesPayrexx::finDuSursis(self::abonnement(['formule' => 'equipe'])), 'pas de refus');
     }
 
-    /** D-0041 et SPEC B3 : Équipe, 100 offres et 2 jours ; Solo, 25 offres et aucun jour. */
+    /** D-0041 ; D-0269 : Équipe, 100 offres et aucun jour de grâce ; Solo, 25 offres et aucun jour. */
     public function testLesReglagesDesFormules(): void
     {
         self::assertSame([25, 0], [Abonnement::offres('solo'), Abonnement::graceJours('solo')]);
-        self::assertSame([100, 2], [Abonnement::offres('equipe'), Abonnement::graceJours('equipe')]);
+        self::assertSame([100, 0], [Abonnement::offres('equipe'), Abonnement::graceJours('equipe')]);
     }
 }

@@ -38,6 +38,11 @@ final class ColonnesAbonnementTest extends TestCase
             'prix_normal_centimes' => ['int(10) unsigned', 'YES', 'NULL'],
             'reduit_restant' => ['smallint(5) unsigned', 'NO', '0'],
         ], self::colonnes('abonnement', "COLUMN_NAME IN ('code_promo_id', 'prix_normal_centimes', 'reduit_restant')"));
+        // Comptes Équipe (lot 6, D-0357) : la déduction du passage de Solo à Équipe, pour la facture.
+        self::assertSame([
+            'deduction_centimes' => ['int(10) unsigned', 'YES', 'NULL'],
+            'deduction_jours' => ['smallint(5) unsigned', 'YES', 'NULL'],
+        ], self::colonnes('abonnement', "COLUMN_NAME IN ('deduction_centimes', 'deduction_jours')"));
     }
 
     public function testLaTableDesAbonnementsALesColonnesDuPlan(): void
@@ -58,7 +63,7 @@ final class ColonnesAbonnementTest extends TestCase
             'reference' => ['varchar(32)', 'YES', 'NULL'],
             'rythme' => ['varchar(8)', 'NO', null],
             'statut' => ['varchar(8)', 'NO', "'attente'"],
-        ], self::colonnes('abonnement', "COLUMN_NAME NOT IN ('moyen', 'nouvelle_le', 'payrexx_abonnement_id', 'payrexx_page_id', 'payrexx_statut', 'refuse_le', 'verifie_le', 'code_promo_id', 'prix_normal_centimes', 'reduit_restant')"));
+        ], self::colonnes('abonnement', "COLUMN_NAME NOT IN ('moyen', 'nouvelle_le', 'payrexx_abonnement_id', 'payrexx_page_id', 'payrexx_statut', 'refuse_le', 'verifie_le', 'code_promo_id', 'prix_normal_centimes', 'reduit_restant', 'deduction_centimes', 'deduction_jours')"));
         // Les colonnes de Payrexx (docs/plans/2026-11-23_paiement-payrexx, lot 1) : ColonnesPayrexxTest.
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OffreGen\Compte;
 
 use OffreGen\Donnees\DepotArtisans;
+use OffreGen\Donnees\DepotPersonnes;
 use OffreGen\Donnees\JournalConnexions;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,6 +14,10 @@ use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 /**
  * Connexion par courriel et mot de passe, gardée dans la session.
  * Après ESSAIS_MAX échecs en FENETRE_MINUTES (même courriel ou même adresse IP), plus aucun essai n'est vérifié.
+ *
+ * Comptes Équipe (docs/plans/2026-12-07_comptes-equipe/PLAN.md) : un membre se connecte avec l'adresse de sa ligne
+ * `personne`. Sa session porte l'entreprise (artisan_id), sa personne et le numéro de session de la personne. Sans
+ * personne dans la session, c'est le titulaire, comme avant.
  */
 final class Authentification
 {
@@ -21,6 +26,9 @@ final class Authentification
     private const CLE_SESSION = 'artisan_id';
     private const CLE_VERSION = 'version_session';
     private const CLE_ATTENTE = 'second_facteur_attente';
+    private const CLE_PERSONNE = 'personne_id';
+    /** L'entreprise d'un membre qui vient d'être retiré : la page de connexion le lui dit une fois (D-0362, G1). */
+    private const CLE_RETIRE = 'acces_retire';
 
     /**
      * Hachage d'un mot de passe aléatoire jeté, aux paramètres des vrais : un courriel inconnu coûte
@@ -36,6 +44,7 @@ final class Authentification
         private readonly SecondFacteur $secondFacteur,
         /** @var (\Closure(int, int, int): void)|null appelé quand des codes faux bloquent un compte : id, nombre, minutes */
         private readonly ?\Closure $surBlocage = null,
+        private readonly ?DepotPersonnes $personnes = null,
     ) {
     }
 
@@ -52,6 +61,21 @@ final class Authentification
         }
 
         $artisan = $this->artisans->parCourriel($courriel);
+        // Un compte fermé par l'administration (D-0111) : personne n'y entre plus, ni le titulaire ni ses membres.
+        if ($artisan !== null && $artisan['ferme_le'] !== null) {
+            // La même durée qu'un mauvais mot de passe : la réponse ne dit pas qu'un compte fermé existe à cette adresse.
+            $this->hacheur->verify($artisan['mot_de_passe'], $motDePasse);
+            $this->journal->noter($artisan['id'], $courriel, $ip, false, $maintenant);
+            return ResultatConnexion::Refusee;
+        }
+        // Pas de titulaire à cette adresse : un membre, peut-être. Une invitée qui n'a pas rejoint n'a pas de mot de passe.
+        $membre = $artisan === null ? $this->personnes?->parCourriel($courriel) : null;
+        if ($membre !== null && ($membre['statut'] !== DepotPersonnes::MEMBRE || $membre['mot_de_passe'] === null)) {
+            $membre = null;
+        }
+        if ($membre !== null) {
+            return $this->connecterMembre($requete, $membre, $courriel, $motDePasse, $ip, $maintenant);
+        }
         $hache = $artisan['mot_de_passe'] ?? self::HACHE_FACTICE;
         // Vérifier d'abord, toujours : même coût que le compte existe ou non.
         $correct = $this->hacheur->verify($hache, $motDePasse);
@@ -73,6 +97,25 @@ final class Authentification
     }
 
     /**
+     * @param array{id: int, artisan_id: int, mot_de_passe: string|null, version_session: int} $membre
+     */
+    private function connecterMembre(Request $requete, array $membre, string $courriel, string $motDePasse, string $ip, \DateTimeImmutable $maintenant): ResultatConnexion
+    {
+        $hache = $membre['mot_de_passe'] ?? self::HACHE_FACTICE;
+        $ferme = ($this->artisans->parId($membre['artisan_id'])['ferme_le'] ?? null) !== null;
+        if (!$this->hacheur->verify($hache, $motDePasse) || $ferme) {
+            $this->journal->noter($membre['artisan_id'], $courriel, $ip, false, $maintenant);
+            return ResultatConnexion::Refusee;
+        }
+        if ($this->hacheur->needsRehash($hache)) {
+            $this->personnes?->rehacher($membre['id'], $this->hacheur->hash($motDePasse));
+        }
+        $this->ouvrirSession($requete, $membre['artisan_id'], $membre['version_session'], false, null, $membre['id']);
+        $this->journal->noter($membre['artisan_id'], $courriel, $ip, true, $maintenant);
+        return ResultatConnexion::Reussie;
+    }
+
+    /**
      * Session neuve : une session posée avant par un tiers ne sert à rien, et rien de la session d'avant (message en
      * attente, jeton CSRF) ne passe au compte qui entre (revue du 2026-11-18, M5). Sert aussi après un lien d'accès.
      *
@@ -80,12 +123,14 @@ final class Authentification
      * passent ici. Quand le compte doit taper un code, la session ne reçoit que l'attente : artisanConnecte() rend null,
      * le noyau ferme toutes les pages, /connexion mène à /connexion/code. $secondFacteurPasse : le code vient d'être tapé,
      * ou la session d'avant l'avait passé (retour d'une démo d'entraînement). $apres : la page où mener après le code.
+     * $personneId : un membre d'une entreprise Équipe ; $versionSession est alors le numéro de sa personne. Le second
+     * facteur, réservé à l'équipe de Dicta (SecondFacteur::exige), ne le concerne pas.
      */
-    public function ouvrirSession(Request $requete, int $artisanId, int $versionSession, bool $secondFacteurPasse = false, ?string $apres = null): Ouverture
+    public function ouvrirSession(Request $requete, int $artisanId, int $versionSession, bool $secondFacteurPasse = false, ?string $apres = null, ?int $personneId = null): Ouverture
     {
         $session = $requete->getSession();
         // Le témoin de l'appareil se lit avant de vider la session : il est dans la requête, pas dans la session.
-        $exige = !$secondFacteurPasse && $this->secondFacteur->exige($artisanId, $requete);
+        $exige = $personneId === null && !$secondFacteurPasse && $this->secondFacteur->exige($artisanId, $requete);
         $session->invalidate();
         if ($exige) {
             $session->set(self::CLE_ATTENTE, ['id' => $artisanId, 'version' => $versionSession, 'depuis' => $this->horloge->now()->getTimestamp(), 'apres' => $apres, 'cle_neuve' => null]);
@@ -93,6 +138,9 @@ final class Authentification
         }
         $session->set(self::CLE_SESSION, $artisanId);
         $session->set(self::CLE_VERSION, $versionSession);
+        if ($personneId !== null) {
+            $session->set(self::CLE_PERSONNE, $personneId);
+        }
         return Ouverture::Ouverte;
     }
 
@@ -208,8 +256,8 @@ final class Authentification
      */
     public function verifierMotDePasseActuel(Request $requete, int $artisanId, string $motDePasse): ResultatConnexion
     {
-        $artisan = $this->artisans->parId($artisanId);
-        if ($artisan === null) {
+        $artisan = $this->compteDeLaSession($requete, $artisanId);
+        if ($artisan === null || $artisan['mot_de_passe'] === null) {
             return ResultatConnexion::Refusee;
         }
         $ip = $requete->getClientIp() ?? '0.0.0.0';
@@ -225,13 +273,38 @@ final class Authentification
     }
 
     /**
+     * L'adresse et le mot de passe de qui est connecté : le membre de la session, ou le titulaire.
+     *
+     * @return array{courriel: string, mot_de_passe: string|null}|null
+     */
+    private function compteDeLaSession(Request $requete, int $artisanId): ?array
+    {
+        $personneId = $this->personneConnectee($requete);
+        if ($personneId !== null) {
+            $p = $this->personnes?->parId($personneId);
+            return $p === null || $p['artisan_id'] !== $artisanId || $p['courriel'] === null ? null : ['courriel' => $p['courriel'], 'mot_de_passe' => $p['mot_de_passe']];
+        }
+        $a = $this->artisans->parId($artisanId);
+        return $a === null ? null : ['courriel' => $a['courriel'], 'mot_de_passe' => $a['mot_de_passe']];
+    }
+
+    /** L'adresse de qui est connecté (membre ou titulaire), pour l'écran du mot de passe et ses courriels. */
+    public function courrielDeLaSession(Request $requete, int $artisanId): string
+    {
+        return $this->compteDeLaSession($requete, $artisanId)['courriel'] ?? '';
+    }
+
+    /**
      * Nouveau mot de passe choisi dans les réglages : cette session reste ouverte, les autres tombent (M6).
      * Refusé si le numéro de session a changé depuis l'ouverture de cette session (un lien d'oubli a servi).
      */
     public function remplacerMotDePasse(Request $requete, int $artisanId, string $nouveau): bool
     {
         $attendue = $requete->getSession()->get(self::CLE_VERSION, 0);
-        $version = $this->artisans->remplacerMotDePasse($artisanId, $this->hacheur->hash($nouveau), is_int($attendue) ? $attendue : 0);
+        $personneId = $this->personneConnectee($requete);
+        $version = $personneId !== null
+            ? $this->personnes?->remplacerMotDePasse($personneId, $this->hacheur->hash($nouveau), is_int($attendue) ? $attendue : 0)
+            : $this->artisans->remplacerMotDePasse($artisanId, $this->hacheur->hash($nouveau), is_int($attendue) ? $attendue : 0);
         if ($version === null) {
             return false;
         }
@@ -258,11 +331,46 @@ final class Authentification
         $artisan = $this->artisans->parId($id);
         // Sans numéro (session ouverte avant le 2026-11-18) : 0, celui de tout compte qui n'a jamais changé de mot de passe.
         $version = $requete->getSession()->get(self::CLE_VERSION, 0);
-        if ($artisan === null || $version !== $artisan['version_session']) {
+        $personneId = $requete->getSession()->get(self::CLE_PERSONNE);
+        $personne = null;
+        if (is_int($personneId)) {
+            // Un membre : sa personne existe encore, dans cette entreprise, toujours membre, au même numéro de session.
+            $personne = $this->personnes?->parId($personneId);
+            $valide = $artisan !== null && $personne !== null && $personne['artisan_id'] === $id
+                && $personne['statut'] === DepotPersonnes::MEMBRE && $version === $personne['version_session'];
+        } else {
+            $valide = $artisan !== null && $version === $artisan['version_session'];
+        }
+        // Un compte fermé (D-0111) : la session tombe, quel que soit son numéro.
+        $valide = $valide && ($artisan['ferme_le'] ?? null) === null;
+        if (!$valide) {
             $requete->getSession()->invalidate();
+            if ($personne !== null && $personne['statut'] === DepotPersonnes::RETIREE && $artisan !== null) {
+                $requete->getSession()->set(self::CLE_RETIRE, $artisan['entreprise']);
+            }
             return null;
         }
         return $id;
+    }
+
+    /** L'entreprise d'où ce membre vient d'être retiré, lue une seule fois ; null sinon. */
+    public function accesRetire(Request $requete): ?string
+    {
+        if (!$requete->hasSession()) {
+            return null;
+        }
+        $entreprise = $requete->getSession()->remove(self::CLE_RETIRE);
+        return is_string($entreprise) ? $entreprise : null;
+    }
+
+    /** Le membre de la session ; null pour le titulaire ou sans session. À lire après artisanConnecte(). */
+    public function personneConnectee(Request $requete): ?int
+    {
+        if (!$requete->hasSession()) {
+            return null;
+        }
+        $id = $requete->getSession()->get(self::CLE_PERSONNE);
+        return is_int($id) ? $id : null;
     }
 
     /** Relu en base à chaque requête : un droit retiré ferme les pages au clic suivant. */

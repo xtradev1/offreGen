@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% set sans_menu = true %}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/connexion.css') }}">{% endblock %}
+
+{# L'arrivée d'une invitée (comptes Équipe, prototype validé le 14.12, D1 ; textes relus par l'agent XtraDev) : son nom,
+   son adresse en lecture seule, son mot de passe, et elle entre dans les offres de l'entreprise. Lien expiré, déjà
+   servi ou annulé : aucun bouton, elle n'a pas encore de mot de passe (choix du 14.12). #}
+{% block titre %}{{ perime ? 'Ce lien a expiré' : 'Rejoindre ' ~ entreprise }} · {{ nom_application }}{% endblock %}
+{% block entete %}{{ perime ? 'Ce lien a expiré' : 'Rejoindre ' ~ entreprise }}{% endblock %}
+
+{% block contenu %}
+  {% if perime %}
+    <p>{{ titulaire ? 'Demandez une nouvelle invitation à ' ~ titulaire ~ '.' : 'Demandez une nouvelle invitation.' }}</p>
+  {% else %}
+    {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
+    <p>Invitation de {{ titulaire }}.</p>
+    <form id="rejoindre" method="post" action="{{ action }}">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <div class="champ">
+        <label for="nom">Prénom et nom</label>
+        <input id="nom" name="nom" value="{{ nom }}" maxlength="120" autocomplete="name" required>
+      </div>
+      {% include '_mot_de_passe_compte.html.twig' %}
+      {% include '_mot_de_passe_champs.html.twig' with {seul: true} %}
+    </form>
+  {% endif %}
+{% endblock %}
+
+{% block actions %}
+  {% if not perime %}<div class="actionbar"><button class="btn primary" type="submit" form="rejoindre">Rejoindre</button></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OffreGen\Tests\Http;
+
+use OffreGen\Tests\Outils\BaseDeTest;
+use OffreGen\Tests\Outils\Jeu;
+use OffreGen\Tests\Outils\Monde;
+use OffreGen\Tests\Outils\Navigateur;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+
+/**
+ * Comptes Équipe (docs/plans/2026-12-07_comptes-equipe/PLAN.md, lot 8 ; D-0046, D-0109, D-0110, D-0361) : ce que voit
+ * un membre. Pas de « Mes prix », des réglages à lui (courriels, mot de passe), qui gère l'entreprise, et un message
+ * clair quand l'abonnement n'est pas payé.
+ */
+final class VueMembreTest extends TestCase
+{
+    private const MOT_DE_PASSE_LEA = 'Lea-mot-de-passe-2026';
+
+    private Jeu $jeu;
+    private int $lea;
+
+    protected function setUp(): void
+    {
+        $this->jeu = new Jeu();
+        // Un client réel est né compte gratuit (offres_max posé) : c'est là que l'abonnement règle la dictée (DroitDeDicter).
+        BaseDeTest::pdo()->exec("UPDATE artisan SET contact_nom = 'Camille Test', offres_max = 5 WHERE id = {$this->jeu->a}");
+        BaseDeTest::pdo()->exec("INSERT INTO abonnement (artisan_id, formule, rythme, montant_centimes, numero, demande_le, debut, fin, echeance, statut, paye_le, moyen, payrexx_statut)
+            VALUES ({$this->jeu->a}, 'equipe', 'mois', 7900, 'DICTA-TEST-0001', '2026-12-01 09:00:00', '2026-12-01', '2027-01-01', '2026-12-06', 'paye', '2026-12-01 09:05:00', 'payrexx', 'active')");
+        $requete = BaseDeTest::pdo()->prepare("INSERT INTO personne (artisan_id, courriel, nom, mot_de_passe, statut, invitee_le, rejoint_le)
+            VALUES (:a, 'lea@exemple.ch', 'Léa Essai', :h, 'membre', '2026-12-10 09:00:00', '2026-12-10 09:30:00')");
+        $requete->execute(['a' => $this->jeu->a, 'h' => password_hash(self::MOT_DE_PASSE_LEA, PASSWORD_ARGON2ID)]);
+        $this->lea = (int) BaseDeTest::pdo()->lastInsertId();
+    }
+
+    private function lea(): Navigateur
+    {
+        $n = new Navigateur(Monde::conteneur(new MockClock('2026-12-14 10:00:00', 'UTC')));
+        self::assertSame(303, $n->connecter('lea@exemple.ch', self::MOT_DE_PASSE_LEA)->getStatusCode());
+        return $n;
+    }
+
+    public function testLeMenuDUnMembreNAPasMesPrix(): void
+    {
+        $page = (string) $this->lea()->get('/')->getContent();
+        self::assertStringNotContainsString('href="/catalogue"', $page);
+        self::assertStringContainsString('href="/reglages"', $page);
+    }
+
+    public function testLesReglagesDUnMembre(): void
+    {
+        $page = (string) $this->lea()->get('/reglages/courriels')->getContent();
+        self::assertStringContainsString('Entreprise et abonnement', $page);
+        self::assertStringContainsString('gérés par Camille Test.', $page);
+        foreach (['/reglages/entreprise', '/reglages/marque', '/abonnement', '/catalogue', '/reglages/equipe'] as $lien) {
+            self::assertStringNotContainsString('href="' . $lien . '"', $page, "$lien dans les réglages d'un membre");
+        }
+        self::assertStringContainsString('href="/reglages/mot-de-passe"', $page);
+        $grille = (string) $this->lea()->get('/reglages')->getContent();
+        self::assertStringContainsString('lea@exemple.ch', $grille);
+        self::assertStringNotContainsString('>a@exemple.ch<', $grille, 'l’adresse du titulaire');
+        // Ses courriels à lui ; le suivi de la semaine va au titulaire (D-0110).
+        self::assertStringNotContainsString('name="suivi"', $page);
+    }
+
+    public function testUnMembreRegleSesCourrielsSansToucherAuxSiensDuTitulaire(): void
+    {
+        $lea = $this->lea();
+        $lea->get('/reglages/courriels');
+        self::assertSame(303, $lea->post('/reglages/courriels', ['dictee_echec' => '1'])->getStatusCode());
+        self::assertSame(['courriel_offre_prete' => 0, 'courriel_dictee_echec' => 1], BaseDeTest::ligne("SELECT courriel_offre_prete, courriel_dictee_echec FROM personne WHERE id = $this->lea"));
+        self::assertSame(['courriel_offre_prete' => 1, 'courriel_suivi' => 1], BaseDeTest::ligne("SELECT courriel_offre_prete, courriel_suivi FROM artisan WHERE id = {$this->jeu->a}"));
+    }
+
+    public function testAbonnementNonPayeLeMembreSaitPourquoiEtAQuiParler(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET refuse_le = '2026-12-13 03:00:00' WHERE artisan_id = {$this->jeu->a}");
+        $page = (string) $this->lea()->get('/')->getContent();
+        self::assertStringContainsString('<b>Abonnement non payé, dictée fermée.</b> Voir avec Camille Test.', $page);
+        self::assertStringContainsString('aria-label="Abonnement non payé, dictée fermée."', $page);
+        self::assertStringNotContainsString('href="/abonnement', $page, 'un membre ne paie pas');
+    }
+
+    public function testLeTitulaireGardeSonMenu(): void
+    {
+        $n = new Navigateur(Monde::conteneur(new MockClock('2026-12-14 10:00:00', 'UTC')));
+        $n->connecter('a@exemple.ch');
+        $page = (string) $n->get('/')->getContent();
+        self::assertStringContainsString('href="/catalogue"', $page);
+        self::assertStringNotContainsString('Abonnement non payé', $page);
+    }
+}

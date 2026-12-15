@@ -805,3 +805,43 @@ body.rf .rub .point-manque { display: inline-block; width: 8px; height: 8px; mar
 body.rf .rub small.manque { color: var(--warn); }
 /* Aperçu d une facture sur PC : sa barre a deux rangées de boutons, la page A4 se règle sur la hauteur qui reste. */
 @media (min-width: 1024px) { .apercu-pdf .pdf-zone:has(.panneau-facture) .pdf-pages { width: clamp(380px, calc((100vh - 392px) / 1.4142), 760px); } }
+
+/* Comptes Équipe (docs/plans/2026-12-07_comptes-equipe ; prototype validé le 14.12). Échelle d'espacement de Dicta :
+   4, 8, 12, 16, 24, 32 px ; couleurs de app.css. */
+/* La rubrique Équipe : les places prises, puis une ligne par personne, l'action à droite. */
+body.rf .places { margin: 0 0 12px; color: var(--muted); }
+body.rf .membres { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; }
+body.rf .membres li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+body.rf .membres li:first-child { border-top: 0; }
+body.rf .membres .avatar { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--chip); font-weight: 700; font-size: 14px; }
+body.rf .membres .avatar.vide { background: none; border: 1px dashed var(--bord); color: var(--muted); }
+body.rf .membres .qui { flex: 1; min-width: 0; }
+body.rf .membres .qui b { display: block; }
+body.rf .membres .qui small { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+body.rf .membres .act-m { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-left: auto; }
+body.rf .membres .act-b { display: flex; gap: 8px; }
+body.rf .membres .act-b form { margin: 0; }
+@media (max-width: 1023px) {
+  body.rf .membres li:has(.act-b) .act-m { width: 100%; justify-content: flex-start; }
+}
+/* L'encart « Invitez vos collègues » (abonnement Équipe payé) et l'offre de passer à Équipe. */
+body.rf .encart-equipe, body.rf .abo-plus { display: grid; gap: 8px; justify-items: start; margin: 16px 0 0; padding: 16px; border-radius: 12px; }
+body.rf .encart-equipe { background: var(--ok-soft); }
+body.rf .abo-plus { border: 1px solid var(--line); }
+body.rf .encart-equipe p, body.rf .abo-plus p { margin: 0; }
+/* Le calcul du passage de Solo à Équipe (D-0357) : trois lignes, le total en gras. */
+.calcul-passage { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 16px 0; padding: 12px 16px; border-radius: 12px; background: var(--chip); font-variant-numeric: tabular-nums; }
+.calcul-passage dt { color: var(--muted); }
+.calcul-passage dd { margin: 0; text-align: right; font-weight: 600; }
+.calcul-passage .total { padding-top: 8px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 700; }
+/* Le sélecteur « Mes offres » / « Toutes » (D-0359) et « Dicté par » dans la liste. */
+body.rf .vue-offres { display: inline-flex; gap: 4px; margin: 0 0 16px; padding: 4px; border-radius: 12px; background: var(--chip); }
+body.rf .vue-offres button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+body.rf .vue-offres button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--bord); }
+@media (max-width: 1023px) {
+  body.rf .vue-offres { display: flex; }
+  body.rf .vue-offres button { flex: 1; min-height: 44px; }
+}
+body.rf .o-par { color: var(--muted); }
+/* Les réglages d'un membre : qui gère l'entreprise, sous ses deux rubriques. */
+body.rf .liste-rub .geres { margin: 8px 12px; }

@@ -132,6 +132,10 @@ final class Noyau
                     return $route->visiteur !== null ? ($route->visiteur)($requete) : new RedirectResponse('/connexion', 303);
                 }
                 $requete->attributes->set('_artisan', $artisan);
+                // Comptes Équipe : les pages du titulaire n'existent pas pour un membre (ReserveAuTitulaire).
+                if (ReserveAuTitulaire::route($route->nom) && $this->garde->personne($requete) !== null) {
+                    return $this->erreur(404, 'Page introuvable');
+                }
             }
             if (in_array($route->droit, Route::RESERVES, true)) {
                 // 404 et non 403 ni renvoi à la connexion : la page n'existe pour personne d'autre.

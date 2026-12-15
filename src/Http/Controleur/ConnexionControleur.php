@@ -27,7 +27,7 @@ final class ConnexionControleur
         if ($this->authentification->attente($requete) !== null) {
             return new RedirectResponse('/connexion/code', 303);
         }
-        return $this->page('', null, 200);
+        return $this->page('', null, 200, $this->authentification->accesRetire($requete));
     }
 
     public function soumettre(Request $requete): Response
@@ -54,8 +54,8 @@ final class ConnexionControleur
         return new RedirectResponse('/connexion', 303, ['Clear-Site-Data' => '"cache"']);
     }
 
-    private function page(string $courriel, ?string $erreur, int $code): Response
+    private function page(string $courriel, ?string $erreur, int $code, ?string $retire = null): Response
     {
-        return new Response($this->twig->render('connexion.html.twig', ['courriel' => $courriel, 'erreur' => $erreur]), $code);
+        return new Response($this->twig->render('connexion.html.twig', ['courriel' => $courriel, 'erreur' => $erreur, 'retire' => $retire]), $code);
     }
 }

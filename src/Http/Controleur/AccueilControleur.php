@@ -64,6 +64,27 @@ final class AccueilControleur
     {
     }
 
+    /**
+     * La vue d'une entreprise Équipe qui a des membres (D-0359) ; null pour un compte seul. moi : le membre connecté, null
+     * pour le titulaire ; noms : le prénom de chaque personne, 0 pour le titulaire.
+     *
+     * @return array{vue: string, moi: int|null, noms: array<int, string>}|null
+     */
+    private function vueEquipe(Portee $portee): ?array
+    {
+        $personnes = $this->c->personnes();
+        $moi = $this->c->garde()->personneCourante();
+        if ($moi === null && !$personnes->aDesMembres($portee)) {
+            return null;
+        }
+        $prenom = static fn (string $nom): string => explode(' ', trim($nom))[0];
+        $noms = [0 => $prenom($this->c->artisans()->nomDuTitulaire($portee->artisanId))];
+        foreach ($personnes->noms($portee) as $id => $nom) {
+            $noms[$id] = $prenom($nom);
+        }
+        return ['vue' => $personnes->vue($portee, $moi) ?? ($moi === null ? 'toutes' : 'miennes'), 'moi' => $moi, 'noms' => $noms];
+    }
+
     public function liste(Request $requete): Response
     {
         $portee = new Portee($requete->attributes->getInt('_artisan'));
@@ -92,18 +113,38 @@ final class AccueilControleur
             $this->c->droitDeDicter()->oublier();
             $requete->getSession()->set('payrexx_attendu', true);
         }
+        // Comptes Équipe : un passage de Solo à Équipe attend son paiement à côté du Solo, qui reste en vigueur ; son
+        // webhook perdu se rattrape de la même façon (revue du 14.12).
+        // Une requête de plus, seulement pour un Solo payé par Payrexx : lui seul peut avoir un passage en attente.
+        $soloPaye = ($courant['formule'] ?? null) === 'solo' && ($courant['moyen'] ?? null) === 'payrexx' && ($courant['statut'] ?? null) === 'paye' && ($courant['etat'] ?? null) === 'actif';
+        $tentative = $soloPaye ? $this->c->abonnements($portee)->courant() : null;
+        if ($tentative !== null && $tentative['deduction_centimes'] !== null && $tentative['id'] !== ($courant['id'] ?? null)
+            && \OffreGen\Paiement\RattrapagePayrexx::aDemander($tentative, $maintenant)
+            && $this->c->rattrapagePayrexx()->rattraper($tentative, $maintenant) === \OffreGen\Paiement\RattrapagePayrexx::OUVERT) {
+            $this->c->droitDeDicter()->oublier();
+            $requete->getSession()->set('payrexx_attendu', true);
+        }
         // Payrexx (maquette validée, P1 B) : revenu de la page de paiement, « Abonnement ouvert » dès que le webhook a ouvert
         // l'abonnement ; d'ici là, le ruban dit « Paiement en cours de confirmation. » (docs/plans/2026-11-23_paiement-payrexx).
         if ($requete->getSession()->get('payrexx_attendu') === true) {
             $vu = $this->c->droitDeDicter()->pour($portee->artisanId)['abonnement'] ?? null;
-            if (($vu['etat'] ?? null) === 'actif') {
+            $attendue = $requete->getSession()->get('payrexx_formule');
+            if (($vu['etat'] ?? null) === 'actif' && ($attendue === null || ($vu['formule'] ?? null) === $attendue)) {
                 $requete->getSession()->remove('payrexx_attendu');
+                $requete->getSession()->remove('payrexx_formule');
                 \OffreGen\Http\Flash::dire($requete, 'info', $this->c->textes()->enClair('ab.ouvert', ['offres' => \OffreGen\Compte\Abonnement::offres((string) $vu['formule'])]));
             }
         }
         $depot = $this->c->offres($portee);
         $offres = $depot->liste();
         $archives = $depot->archives();
+        // Comptes Équipe (D-0359) : à plusieurs, « Mes offres » ou « Toutes » ; la vue choisie filtre toute la page.
+        $equipe = $this->vueEquipe($portee);
+        if ($equipe !== null && $equipe['vue'] === 'miennes') {
+            $moi = $equipe['moi'];
+            $offres = array_values(array_filter($offres, static fn (array $o): bool => $o['dicte_par'] === $moi));
+            $archives = array_values(array_filter($archives, static fn (array $o): bool => $o['dicte_par'] === $moi));
+        }
         [$totaux, $aRelire] = self::totauxEtARelire($this->c, $portee, [...$offres, ...$archives]);
         $tri = $requete->query->getString('tri');
         $tri = array_key_exists($tri, self::TRIS) ? $tri : 'recent';
@@ -167,7 +208,13 @@ final class AccueilControleur
         }
 
         $enCours = $this->c->enregistrements($portee)->enCours();
+        // « Mes offres » (D-0359) : les dictées en cours du membre seulement, comme ses offres.
+        if ($equipe !== null && $equipe['vue'] === 'miennes') {
+            $moi = $equipe['moi'];
+            $enCours = array_values(array_filter($enCours, static fn (array $e): bool => $e['personne_id'] === $moi));
+        }
         return new Response($this->c->twig()->render('accueil.html.twig', [
+            'equipe' => $equipe,
             'entreprise' => $artisan['entreprise'] ?? '',
             'demo' => ($artisan['demo'] ?? 0) === 1,
             'en_preparation' => array_values(array_filter($enCours, static fn (array $e): bool => $e['statut'] !== Statut::ECHEC)),

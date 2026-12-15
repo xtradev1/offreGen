@@ -583,10 +583,10 @@ final class CompteGratuitTest extends TestCase
         foreach ([
             '<h1>Les formules</h1>', '<h2 class="formules-titre">Choisissez votre formule</h2>', 'Moins de temps sur vos offres. Plus de temps pour votre métier.',
             'Prix de lancement*', '<b>Au mois</b><small>Sans engagement</small>', "<b>À l'année</b><small>Facturation annuelle</small>",
-            '>Solo</h3>', 'Une personne pour gérer vos offres.', '<b>39</b> <span>francs par mois</span>', 'Au mois, sans engagement.', '25 offres par mois', '1 utilisateur',
+            '>Solo</h3>', 'Une personne pour gérer vos offres.', '<b>39</b> <span>francs par mois</span>', 'Facturé chaque mois', 'Sans engagement.', '25 offres par mois', '1 utilisateur',
             "Moins cher qu'une heure de votre temps.",
             '>Équipe</h3>', 'Gérez vos offres à plusieurs.', '<b>79</b> <span>francs par mois</span>', '100 offres par mois', '3 utilisateurs',
-            'Réserver un appel', "Bientôt disponible.", 'Inclus dans toutes les formules',
+            'Choisir Équipe', 'Inclus dans toutes les formules',
             'Besoin de plus ?', 'Plus de 100 offres par mois ou davantage de collaborateurs ?', 'Parlons-en',
             '* Prix de lancement réservé aux 50 premiers clients, conservé tant que votre abonnement reste actif.', "Prix en CHF. TVA en sus dès l'assujettissement.",
             'href="/demander-un-appel"', 'Voir mes offres',
@@ -599,9 +599,10 @@ final class CompteGratuitTest extends TestCase
         }
         self::assertStringNotContainsString('Sur mesure', $page);
         self::assertStringNotContainsString('pour 3 personnes', $page);
-        // Le parcours d'achat (lot 5) : « Choisir Solo » ouvre la fenêtre d'abonnement ; Équipe reste sur appel.
+        // Le parcours d'achat (lot 5) : « Choisir Solo » ouvre la fenêtre d'abonnement ; depuis les comptes Équipe
+        // (prototype validé le 14.12), « Choisir Équipe » aussi.
         self::assertStringContainsString('Choisir Solo', $page);
-        self::assertStringNotContainsString('Choisir Équipe', $page);
+        self::assertStringContainsString('Choisir Équipe', $page);
         self::assertStringNotContainsString('Vous avez utilisé', $page);
         // Réservée à un compte connecté.
         self::assertSame('/connexion', $this->navigateur(null, '198.51.100.50')->get('/formules')->headers->get('Location'));

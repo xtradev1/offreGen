@@ -88,8 +88,10 @@ final class AbonnementTest extends TestCase
     {
         self::assertSame(3900, Abonnement::montant('solo', 'mois'));
         self::assertSame(42000, Abonnement::montant('solo', 'an'));
+        // Comptes Équipe : Équipe se prend en ligne (D-0308 : 79 par mois, 852 par an).
+        self::assertSame([7900, 85200], [Abonnement::montant('equipe', 'mois'), Abonnement::montant('equipe', 'an')]);
         $this->expectException(\InvalidArgumentException::class);
-        Abonnement::montant('equipe', 'mois');
+        Abonnement::montant('sur_mesure', 'mois');
     }
 
     public function testEnAttenteLeCompteEstAbonneJusquALEcheanceIncluse(): void
