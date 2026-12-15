@@ -44,7 +44,7 @@
     <form class="note choix" method="post" action="{{ lien }}/retenue" data-choix>
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
       <input type="hidden" name="retenue" value="0">
-      <label class="case"><input type="checkbox" name="retenue" value="1"{% if l.retenue %} checked{% endif %} data-envoi-change><span>{% if not l.retenue %}Retenue par le client{% elseif sorte == 'option' %}Retenue, dans le total{% else %}Retenue, à la place{% endif %}</span></label>
+      <label class="case interrupteur"><input type="checkbox" name="retenue" value="1"{% if l.retenue %} checked{% endif %} data-envoi-change><i aria-hidden="true"></i><span>{% if not l.retenue %}Retenue par le client{% elseif sorte == 'option' %}Retenue, dans le total{% else %}Retenue, à la place{% endif %}</span></label>
       <button class="okbtn" type="submit" data-sans-js><span>Enregistrer</span></button>
     </form>
   {% endif %}

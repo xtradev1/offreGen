@@ -27,9 +27,11 @@
      seul en bas. Tout monte dans la fenêtre au toucher (D-0369, data-monte), sauf « Au quotidien » : Mes prix, Mes chiffres
      et Importer gardent leur geste (Xavier, 15.12 : Abonnement et Demander un appel aussi en fenêtre). La fenêtre prend le titre de la page (« Conditions de
      l'offre ») : il ne change pas quand elle arrive. #}
-  {% set monte = ' data-en-feuille data-monte="' %}
+  {# data-court : la fenêtre prend la hauteur de son contenu (D-0378), elle ne monte pas d'office en grand. #}
+  {% set monte = ' data-en-feuille data-court data-monte="' %}
   <div class="mobile-seul">
-  <nav class="reglages-m" aria-label="Réglages">
+  {# data-version : les rubriques préparées d'avance ne servent que si elle n'a pas changé (D-0379, app.js). #}
+  <nav class="reglages-m" aria-label="Réglages"{% if version_reglages ?? '' %} data-version="{{ version_reglages }}"{% endif %}>
     <h2 class="groupe-r">Au quotidien</h2>
     <div class="cases-r">
     {{ c.case('/catalogue', ic.prix, 'Mes prix', sans_prix ? (sans_prix > 1 ? sans_prix ~ ' prix manquants' : '1 prix manquant') : '', '') }}

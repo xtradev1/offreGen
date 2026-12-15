@@ -338,3 +338,49 @@ body.rf .prix-box.manque input::placeholder { color: var(--warn); }
    « body.rf .choix-ligne:focus-visible » (0,3,1) battait « :root [data-sans-anneau]:focus-visible » (0,3,0) : anneau gris
    de 3 px sur « Une dictée enregistrée ». Le marqueur l'emporte partout ; au clavier, rien ne change (pas de marqueur). */
 body.rf [data-sans-anneau]:focus-visible { outline: none !important; }
+
+/* 15.12, Abonnement d'un compte en essai (D-0378) : ce qui reste (texte et jauge du ruban), ce qui a été chiffré, ce que
+   Solo apporte, puis le bouton. Échelle : 4, 8, 16, 24. */
+body.rf .essai-etat { display: grid; gap: 4px; margin: 0 0 16px; }
+body.rf .essai-reste { margin: 0; font-size: 17px; line-height: 1.35; }
+body.rf .essai-bilan { margin: 0; color: var(--muted); font-size: 15px; }
+body.rf .essai-solo { margin: 0 0 16px; font-size: 15px; color: var(--muted); }
+body.rf .essai-solo b { color: var(--ink); }
+
+/* 15.12, une fenêtre prend la hauteur de son contenu (D-0378) et s'arrête, comme la grande, à 12 px du haut. */
+@media (max-width: 1023px) {
+  body.rf .feuille.cadre { max-height: calc(100% - 12px); }
+}
+
+/* 15.12, les rubriques des réglages se ressemblent (Xavier : « reprendre le design des différents réglages », D-0378).
+   (1) Un seul bord pour les champs : l'escompte (.ligne-cond) et les textes longs gardaient le gris foncé d'app.css
+   (--bord), les autres champs ont le beige de la refonte (--line-fort). (2) Dans une fenêtre du téléphone, un bouton est
+   le même qu'il soit un <button> ou un lien <a> : « body.rf:not(.ancien) button { font: inherit } » (refonte.css) faisait
+   des <button> en 16 px maigre et des <a> en 14,5 px gras. (3) L'action d'une rubrique prend toute la largeur, comme
+   « Envoyer ma demande » (règle 2 : pleine largeur au téléphone). (4) Mot de passe : la phrase sous les champs perd sa
+   marge en plus (48 px de vide au lieu de 32). */
+body.rf :is(.champ textarea, .ligne-cond input) { border-color: var(--line-fort); }
+@media (max-width: 1023px) {
+  body.rf .feuille .btn { font-weight: 600; font-size: 16px; }
+  body.rf .feuille .rub-ouverte .form-pied { display: block; }
+  body.rf .feuille .rub-ouverte :is(.form-pied .btn, .achat .btn.principal) { width: 100%; min-width: 0; min-height: 48px; }
+  body.rf .feuille .rub-ouverte .form-cote > p.muted { margin: 0; }
+}
+
+/* 15.12, des interrupteurs à la façon d'Apple plutôt que des cases à cocher (Xavier : « un truc qui est ouvert ou
+   fermé »). L'interrupteur du prototype (.interrupteur, refonte.css : l'escompte de l'offre) prend la taille de celui
+   d'iOS, 51 sur 31 px, avec un rond qui glisse. Éteint : un fond clair bordé (le bord garde le contraste de 3 pour 1 d'un
+   contrôle) ; allumé : la couleur de Dicta. .bascules : des rangées de réglages, le texte à gauche, l'interrupteur à
+   droite, un filet entre deux. */
+body.rf .interrupteur i { width: 51px; height: 31px; border: 0; border-radius: 16px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--bord); transition: background .2s ease, box-shadow .2s ease; }
+body.rf .interrupteur i::after { top: 2px; left: 2px; width: 27px; height: 27px; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .2s ease; }
+body.rf .interrupteur input:checked + i { background: var(--ink); box-shadow: none; }
+body.rf .interrupteur input:checked + i::after { transform: translateX(20px); }
+body.rf .bascules { display: grid; }
+body.rf .bascules .interrupteur { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 12px 0; font-size: 16px; line-height: 1.35; }
+body.rf .bascules .interrupteur + .interrupteur { border-top: 1px solid var(--line); }
+body.rf .bascules .interrupteur > span small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+/* « Retenue par le client » sur une ligne d'option (D-0382) : l'interrupteur devant le texte, comme l'escompte ; le texte
+   garde le vert de la ligne retenue (app.css, .note.choix). */
+body.rf .note.choix .case.interrupteur { gap: 12px; }
+body.rf .note.choix .interrupteur input:checked ~ span { color: var(--ok); }

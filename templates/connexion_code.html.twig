@@ -15,7 +15,8 @@
       <label for="code">Code à 6 chiffres</label>
       <input id="code" name="code" class="code-2fa" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="000 000" required autofocus{% if erreur %} aria-invalid="true"{% endif %}>
     </div>
-    <label class="case-2fa"><input type="checkbox" name="retenir" value="1"{% if retenir %} checked{% endif %}> Se souvenir de cet appareil 60 jours</label>
+    {# Un interrupteur plutôt qu'une case (Xavier, 15.12, D-0382) : connexion.css. #}
+    <label class="case-2fa interrupteur"><span>Se souvenir de cet appareil 60 jours</span><input type="checkbox" name="retenir" value="1"{% if retenir %} checked{% endif %}><i aria-hidden="true"></i></label>
   </form>
   <p><a class="lien" href="/connexion/secours">Utiliser un code de secours</a></p>
   <form method="post" action="/connexion/abandon" class="muted">

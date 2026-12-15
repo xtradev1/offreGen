@@ -329,6 +329,8 @@ return static function (Conteneur $c): array {
     // Rubrique « Courriels » des réglages de l'artisan (2026-11-23).
     $routes[] = new Route('reglages_courriels', '/reglages/courriels', ['GET'], static fn (Request $r): Response => (new ReglagesCourrielsControleur($c))->afficher($r), Route::ARTISAN);
     $routes[] = new Route('reglages_courriels_enregistrer', '/reglages/courriels', ['POST'], static fn (Request $r): Response => (new ReglagesCourrielsControleur($c))->enregistrer($r), Route::ARTISAN);
+    // Le temps d'ouverture d'une fenêtre des réglages, mesuré par le téléphone (D-0379, piste D).
+    $routes[] = new Route('mesure_ouverture', '/mesures/ouverture', ['POST'], static fn (Request $r): Response => (new \OffreGen\Http\Controleur\MesuresControleur($c))->ouverture($r), Route::ARTISAN);
     $routes[] = new Route('admin_plus_nom', '/admin/plus/nom', ['POST'], static fn (Request $r): Response => $admin()->plusNom($r), Route::EQUIPE);
     $routes[] = new Route('admin_plus', '/admin/plus', ['GET'], static fn (): Response => $admin()->plus(), Route::EQUIPE);
     // Rubrique « Sécurité » de chaque membre (second facteur, S1 A de Xavier, 2026-12-02).

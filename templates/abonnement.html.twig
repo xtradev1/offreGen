@@ -55,8 +55,20 @@
     {% endif %}
     {% if simule and etat in ['actif', 'refuse'] and not arrete %}<p class="liens"><a class="lien" href="/payrexx/simule/{{ abonnement.numero }}">Site de test&nbsp;: simuler le prochain prélèvement</a></p>{% endif %}
   {% elseif abonnement is null %}
-    {% if epuise %}<p>{{ offres == 1 ? texte('ab.sans.un') : texte('ab.sans', {offres: offres}) }}</p>{% endif %}
-    <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S'abonner</a>
+    {# Compte en essai (Xavier, 15.12, D-0378) : les offres gratuites qui restent, avec la jauge du ruban ; ce qui a été
+       chiffré, comme la carte de la liste ; ce que Solo apporte. Textes déjà relus (ab.*) ; « S'abonner » et la phrase des offres utilisées restent ceux du
+       parcours d'achat (6 décembre). #}
+    {% if gratuit %}
+      <div class="essai-etat">
+        <p class="essai-reste">{% if epuise %}{{ offres == 1 ? texte('ab.sans.un') : texte('ab.sans', {offres: offres}) }}{% else %}{{ gratuit.restantes == 1 ? texte('ab.ruban.derniere') : texte('ab.ruban.reste', {n: gratuit.restantes}) }}<span class="jauge-offres" aria-hidden="true">{% for i in 1..gratuit.offres %}<i{% if i <= gratuit.restantes %} class="on"{% endif %}></i>{% endfor %}</span>{% endif %}</p>
+        {% if bilan %}<p class="essai-bilan">{{ bilan.offres == 1 ? texte('ab.carte.chiffre.un', {chf: bilan.centimes|chf_rond}) : texte('ab.carte.chiffre', {chf: bilan.centimes|chf_rond, n: bilan.offres}) }}{% if bilan.minutes > 0 %} · {{ bilan.minutes == 1 ? texte('ab.carte.minutes.un') : texte('ab.carte.minutes', {m: bilan.minutes}) }}{% endif %}</p>{% endif %}
+      </div>
+      <p class="essai-solo"><b>Dicta Solo</b> · {{ quota_mois }} offres par mois · 1 utilisateur</p>
+      <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S'abonner</a>
+    {% else %}
+      {% if epuise %}<p>{{ offres == 1 ? texte('ab.sans.un') : texte('ab.sans', {offres: offres}) }}</p>{% endif %}
+      <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S'abonner</a>
+    {% endif %}
   {% else %}
     {% if abonnement.statut == 'paye' %}
       <p class="abonne" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Vous êtes abonné à Dicta Solo. {{ quota_mois }} offres par mois.</span></p>
