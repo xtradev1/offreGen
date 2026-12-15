@@ -24,7 +24,8 @@ use OffreGen\Donnees\DepotPayrexx;
  * nouvel essai.
  *
  * L'issue arrive par le webhook de la transaction (TraitementPayrexx : confirmée, la période avance ; refusée, le refus
- * de toujours). Sans webhook au bout de 30 minutes, la transaction est relue (rattraper).
+ * de toujours). Sans webhook, la transaction est relue 1, 5, 15 et 60 minutes après l'essai, puis chaque heure (rattraper,
+ * D-0418) ; un essai sans réponse est cherché au même rythme (verifier). La tâche tourne chaque minute.
  */
 final class PrelevementPayrexx
 {
@@ -33,6 +34,11 @@ final class PrelevementPayrexx
     /** Le délai entre le premier essai et le deuxième, puis entre les suivants (D-0410, mots de Xavier). */
     public const PREMIER_DELAI = '12 hours';
     public const DELAI = '24 hours';
+    /**
+     * Les lectures d'un essai sans issue chez Payrexx, en minutes après l'essai (registre D-0418) ; ensuite, chaque
+     * heure. Un paiement passé dont l'avis s'est perdu rouvre la dictée au plus tard une minute après.
+     */
+    public const LECTURES = [1, 5, 15, 60];
 
     public function __construct(
         private readonly DepotPayrexx $depot,
@@ -126,6 +132,10 @@ final class PrelevementPayrexx
         }
         $tranches = 0;
         foreach ($this->depot->essaisAVerifier($seul) as $essai) {
+            if (!self::lectureDue($essai['demande_le'], $essai['relu_le'], $maintenant)) {
+                continue;
+            }
+            $this->depot->noterLecture($essai['id'], $maintenant);
             $reference = $this->prefixe . '-' . $essai['numero'];
             $demande = \OffreGen\Donnees\Dates::depuisBase($essai['demande_le']);
             try {
@@ -157,6 +167,30 @@ final class PrelevementPayrexx
             }
         }
         return $tranches;
+    }
+
+    /**
+     * Vrai si l'essai parti à $demandeLe doit être relu maintenant : une étape de LECTURES (puis chaque heure) est passée
+     * depuis la dernière lecture. Une tâche manquée ne rattrape pas les étapes sautées : une lecture suffit.
+     */
+    public static function lectureDue(string $demandeLe, ?string $reluLe, \DateTimeImmutable $maintenant): bool
+    {
+        $demande = \OffreGen\Donnees\Dates::depuisBase($demandeLe);
+        $minutes = intdiv($maintenant->getTimestamp() - $demande->getTimestamp(), 60);
+        $etape = null;
+        foreach (self::LECTURES as $m) {
+            if ($minutes >= $m) {
+                $etape = $m;
+            }
+        }
+        if ($etape === null) {
+            return false;
+        }
+        $derniere = (int) self::LECTURES[count(self::LECTURES) - 1];
+        if ($minutes >= $derniere) {
+            $etape = $derniere + intdiv($minutes - $derniere, 60) * 60;
+        }
+        return $reluLe === null || \OffreGen\Donnees\Dates::depuisBase($reluLe) < $demande->modify("+$etape minutes");
     }
 
     /**
@@ -205,7 +239,8 @@ final class PrelevementPayrexx
     }
 
     /**
-     * Les prélèvements sans webhook depuis 30 minutes : la transaction est relue et traitée comme un webhook. Un webhook
+     * Les prélèvements sans webhook : la transaction est relue 1, 5, 15 et 60 minutes après l'essai, puis chaque heure
+     * pendant trois jours (D-0418), et traitée comme un webhook. Un webhook
      * qui arrive ensuite est reconnu comme rejoué.
      */
     public function rattraper(\DateTimeImmutable $maintenant): int
@@ -215,6 +250,10 @@ final class PrelevementPayrexx
         }
         $relus = 0;
         foreach ($this->depot->prelevementsSansIssue($maintenant) as $p) {
+            if (!self::lectureDue($p['demande_le'], $p['relu_le'], $maintenant)) {
+                continue;
+            }
+            $this->depot->noterLecture($p['id'], $maintenant);
             try {
                 $donnees = $this->payrexx->transaction($p['transaction_id']);
             } catch (PayrexxRefus $e) {

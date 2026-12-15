@@ -195,7 +195,7 @@ vente reste à la QR-facture (`VENTE_*`) ou à l'appel.
    fiche du compte dans l'administration ; `php-8.5 bin/payrexx webhooks 5` montre les webhooks (« authorized » puis
    « confirmed »), la fiche le paiement et le remboursement, l'écran Abonnement le moyen enregistré.
 7. Prélèvements par Dicta (registre D-0399) : `crontab -l` montre la ligne `bin/prelever` de la production (posée par le
-   script de déploiement, chaque heure à la 35e minute). Une échéance ne se prélève qu'une fois (table `prelevement`).
+   script de déploiement, chaque minute, registre D-0418). Une échéance ne se prélève qu'une fois (table `prelevement`).
 8. Avant le passage en Live, le site de test sort du compte de production : second compte de test chez Payrexx (clés
    dans le `.env` du test), sinon `PAYREXX_*` retiré du `.env` du test (paiement fermé), au choix de Xavier.
 

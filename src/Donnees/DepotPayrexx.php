@@ -370,8 +370,6 @@ final class DepotPayrexx
         $sansArgent = "'" . implode("', '", self::ESSAI_SANS_ARGENT) . "'";
         $serie = "FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin AND p.statut <> '" . self::ESSAIS_CLOS . "'
                   AND (ab.jeton_le IS NULL OR p.demande_le >= ab.jeton_le)";
-        // Un quart d'heure de marge : la tâche horaire tourne à la même minute, l'essai suivant ne glisse pas d'une heure.
-        $marge = ' +15 minutes';
         /** @var list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int, rang: int|string, essais: int|string}> $lignes */
         $lignes = $this->base->lire(
             "SELECT x.id, x.numero, x.formule, x.rythme, x.montant_centimes, x.fin, x.payrexx_jeton, x.rang, x.essais FROM (
@@ -390,7 +388,7 @@ final class DepotPayrexx
              WHERE x.essais = 0 OR (x.essais = 1 AND x.dernier <= :apres1) OR (x.essais >= 2 AND x.dernier <= :apres2)
              ORDER BY x.id",
             ['paye' => Regles::PAYE, 'jour' => Regles::jour($maintenant)->format('Y-m-d'), 'seul' => $seul, 'seul2' => $seul,
-                'apres1' => Dates::versBase($maintenant->modify("-$premierDelai$marge")), 'apres2' => Dates::versBase($maintenant->modify("-$delai$marge"))],
+                'apres1' => Dates::versBase($maintenant->modify("-$premierDelai")), 'apres2' => Dates::versBase($maintenant->modify("-$delai"))],
         );
         return array_map(static fn (array $l): array => ['rang' => (int) $l['rang'], 'essais' => (int) $l['essais']] + $l, $lignes);
     }
@@ -428,18 +426,18 @@ final class DepotPayrexx
     /**
      * Les essais restés sans réponse sûre de Payrexx et pas encore cherchés chez lui ($seul : un abonnement).
      *
-     * @return list<array{id: int, abonnement_id: int, numero: string, montant_centimes: int, demande_le: string}>
+     * @return list<array{id: int, abonnement_id: int, numero: string, montant_centimes: int, demande_le: string, relu_le: string|null}>
      */
     public function essaisAVerifier(?int $seul = null): array
     {
-        /** @var list<array{id: int|string, abonnement_id: int|string, numero: string, montant_centimes: int|string, demande_le: string}> $lignes */
+        /** @var list<array{id: int|string, abonnement_id: int|string, numero: string, montant_centimes: int|string, demande_le: string, relu_le: string|null}> $lignes */
         $lignes = $this->base->lire(
-            'SELECT p.id, p.abonnement_id, ab.numero, p.montant_centimes, p.demande_le FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id
+            'SELECT p.id, p.abonnement_id, ab.numero, p.montant_centimes, p.demande_le, p.relu_le FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id
              WHERE p.statut = :s AND p.transaction_id IS NULL AND (:seul IS NULL OR p.abonnement_id = :seul2) ORDER BY p.id',
             ['s' => self::ESSAI_A_VERIFIER, 'seul' => $seul, 'seul2' => $seul],
         );
         return array_map(static fn (array $l): array => ['id' => (int) $l['id'], 'abonnement_id' => (int) $l['abonnement_id'], 'numero' => $l['numero'],
-            'montant_centimes' => (int) $l['montant_centimes'], 'demande_le' => $l['demande_le']], $lignes);
+            'montant_centimes' => (int) $l['montant_centimes'], 'demande_le' => $l['demande_le'], 'relu_le' => $l['relu_le']], $lignes);
     }
 
     /** Vrai si cette transaction de Payrexx est déjà rattachée à un essai. */
@@ -495,19 +493,26 @@ final class DepotPayrexx
     }
 
     /**
-     * Les prélèvements partis sans issue connue depuis $minutes : le webhook s'est perdu, Dicta relit la transaction.
+     * Les prélèvements partis depuis une minute au moins, sans issue connue, des trois derniers jours : le webhook
+     * tarde ou s'est perdu, Dicta relit la transaction quand sa lecture est due (PrelevementPayrexx::lectureDue).
      *
-     * @return list<array{id: int, transaction_id: int, numero: string}>
+     * @return list<array{id: int, transaction_id: int, numero: string, demande_le: string, relu_le: string|null}>
      */
-    public function prelevementsSansIssue(\DateTimeImmutable $maintenant, int $minutes = 30): array
+    public function prelevementsSansIssue(\DateTimeImmutable $maintenant): array
     {
-        /** @var list<array{id: int, transaction_id: int, numero: string}> */
+        /** @var list<array{id: int, transaction_id: int, numero: string, demande_le: string, relu_le: string|null}> */
         return $this->base->lire(
-            "SELECT p.id, p.transaction_id, ab.numero FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id
+            "SELECT p.id, p.transaction_id, ab.numero, p.demande_le, p.relu_le FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id
              WHERE p.transaction_id IS NOT NULL AND p.statut IN ('demande', 'waiting', 'processing', 'initiated', 'authorized', 'reserved', 'uncaptured')
                AND p.demande_le <= :avant AND p.demande_le >= :depuis ORDER BY p.id",
-            ['avant' => Dates::versBase($maintenant->modify("-$minutes minutes")), 'depuis' => Dates::versBase($maintenant->modify('-3 days'))],
+            ['avant' => Dates::versBase($maintenant->modify('-1 minute')), 'depuis' => Dates::versBase($maintenant->modify('-3 days'))],
         );
+    }
+
+    /** La lecture d'un essai chez Payrexx, notée avant l'appel : la suivante attend son heure, même si celle-ci échoue. */
+    public function noterLecture(int $prelevementId, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire('UPDATE prelevement SET relu_le = :q WHERE id = :id', ['q' => Dates::versBase($quand), 'id' => $prelevementId]);
     }
 
     /**

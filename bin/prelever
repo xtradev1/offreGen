@@ -3,7 +3,7 @@
 
 declare(strict_types=1);
 
-// Lancé par cron chaque heure : prélève les abonnements arrivés à échéance sur leur moyen de paiement enregistré chez
+// Lancé par cron chaque minute (registre D-0418) : prélève les abonnements arrivés à échéance sur leur moyen de paiement enregistré chez
 // Payrexx (registre D-0399), puis relit les prélèvements restés sans webhook. Sans réglage Payrexx, ne fait rien.
 // Usage : bin/prelever
 

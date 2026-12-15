@@ -109,7 +109,8 @@ final class ColonnesPayrexxTest extends TestCase
             'jeton_marque' => ['varchar(24)', 'YES', 'NULL'],
             'payrexx_jeton' => ['int(10) unsigned', 'YES', 'NULL'],
         ], self::colonnes('abonnement', "COLUMN_NAME IN ('payrexx_jeton', 'jeton_marque', 'jeton_fin_carte', 'jeton_le')"));
-        self::assertSame(['tentative' => ['tinyint(3) unsigned', 'NO', '1']], self::colonnes('prelevement', "COLUMN_NAME = 'tentative'"));
+        self::assertSame(['relu_le' => ['datetime', 'YES', 'NULL'], 'tentative' => ['tinyint(3) unsigned', 'NO', '1']],
+            self::colonnes('prelevement', "COLUMN_NAME IN ('tentative', 'relu_le')"));
         self::assertSame(3, BaseDeTest::compter('information_schema.STATISTICS',
             "TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'prelevement' AND INDEX_NAME = 'uq_prelevement_tentative' AND NON_UNIQUE = 0"));
         self::assertSame(0, BaseDeTest::compter('information_schema.STATISTICS',

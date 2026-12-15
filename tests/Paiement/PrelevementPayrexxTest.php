@@ -500,4 +500,49 @@ final class PrelevementPayrexxTest extends TestCase
         self::assertSame('1', $champs['preAuthorization']);
         self::assertArrayNotHasKey('chargeOnAuthorization', $champs);
     }
+
+    /** D-0418 : un essai sans issue se relit 1, 5, 15 et 60 minutes après l'essai, puis chaque heure ; une fois par étape. */
+    public function testLeCalendrierDesLectures(): void
+    {
+        $demande = '2027-01-06 23:00:00';
+        $due = static fn (string $quand, ?string $relu = null): bool => PrelevementPayrexx::lectureDue($demande, $relu, self::a($quand));
+        self::assertFalse($due('2027-01-06 23:00:59'));
+        self::assertTrue($due('2027-01-06 23:01:00'));
+        self::assertFalse($due('2027-01-06 23:04:00', '2027-01-06 23:01:00'));
+        self::assertTrue($due('2027-01-06 23:05:00', '2027-01-06 23:01:00'));
+        self::assertFalse($due('2027-01-06 23:14:00', '2027-01-06 23:05:00'));
+        self::assertTrue($due('2027-01-06 23:15:00', '2027-01-06 23:05:00'));
+        self::assertFalse($due('2027-01-06 23:59:00', '2027-01-06 23:15:00'));
+        self::assertTrue($due('2027-01-07 00:00:00', '2027-01-06 23:15:00'));
+        self::assertFalse($due('2027-01-07 00:59:00', '2027-01-07 00:00:00'));
+        self::assertTrue($due('2027-01-07 01:00:00', '2027-01-07 00:00:00'));
+        // Des étapes sautées (tâche arrêtée) : une seule lecture, pas une par étape manquée.
+        self::assertTrue($due('2027-01-07 05:30:00', '2027-01-06 23:01:00'));
+        self::assertFalse($due('2027-01-07 05:31:00', '2027-01-07 05:30:00'));
+    }
+
+    /** D-0418 : l'avis de Payrexx se perd ; la tâche de chaque minute relit la transaction une minute après l'essai. */
+    public function testUnPaiementSansAvisSeLitUneMinuteApres(): void
+    {
+        $this->ouvrir();
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET refuse_le = '2027-01-06 23:00:00' WHERE id = " . (int) $this->abonnement['id']);
+        $this->reponse(900, 'waiting');
+        $prelevement = $this->prelevement();
+        $prelevement->preleverTout(self::a('2027-01-07 05:00:00'));
+        // Les minutes suivantes : rien avant 1 minute, une lecture à 1 minute, aucune entre 1 et 5.
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-07 05:00:30'))['relus']);
+        $this->reponse(900, 'waiting');
+        $prelevement->preleverTout(self::a('2027-01-07 05:01:00'));
+        foreach (['05:02:00', '05:03:00', '05:04:00'] as $minute) {
+            $prelevement->preleverTout(self::a('2027-01-07 ' . $minute));
+        }
+        self::assertSame(['POST', 'GET'], array_column($this->appels, 'verbe'));
+        // À 5 minutes, Payrexx dit « confirmé » : la période avance, la dictée rouvre.
+        $this->reponses[] = new MockResponse((string) json_encode(['status' => 'success', 'data' => [['id' => 900, 'status' => 'confirmed', 'amount' => 3900,
+            'referenceId' => $this->reference(), 'invoice' => ['currency' => 'CHF']]]]));
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-07 05:05:00'))['relus']);
+        self::assertSame('2027-02-07', $this->ligne()['fin']);
+        self::assertNull($this->ligne()['refuse_le']);
+        self::assertSame(['POST', 'GET', 'GET'], array_column($this->appels, 'verbe'));
+    }
 }
