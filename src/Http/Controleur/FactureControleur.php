@@ -511,7 +511,8 @@ final class FactureControleur
         // D-0276 : le brouillon crée la facture lui aussi ; sans IBAN, la même fenêtre prévient (Xavier, 15.12 : « à aucun
         // moment ça m'a fait la remarque », après « Corriger des lignes »).
         return new Response($this->c->twig()->render('facture.html.twig', $d + ['raisons' => self::raisonsDeNePasEmettre($d),
-            'catalogue' => LigneControleur::catalogue($this->c, $this->portee($requete)), 'sans_iban' => $this->sansIban($requete)]));
+            'catalogue' => LigneControleur::catalogue($this->c, $this->portee($requete)), 'sans_iban' => $this->sansIban($requete),
+            'unites' => \OffreGen\Offre\Saisie::UNITES]));
     }
 
     /**

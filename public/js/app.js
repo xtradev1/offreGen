@@ -3965,3 +3965,10 @@ document.addEventListener('click', (e) => {
     })
     .catch(() => { window.location.assign(lien.href); });
 }, true);
+
+// La zone de la quantité s'élargit pendant la frappe dès le quatrième caractère (« 12.5 »), comme au chargement
+// (refonte/_ligne.html.twig, q-long) : elle coupait le chiffre (Xavier, 15.12).
+document.addEventListener('input', (e) => {
+  const champ = e.target instanceof HTMLInputElement && e.target.name === 'quantite' ? e.target.closest('.champ-u.qte') : null;
+  if (champ) champ.classList.toggle('q-long', e.target.value.trim().length > 3);
+});
