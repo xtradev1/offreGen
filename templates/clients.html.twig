@@ -16,7 +16,7 @@
     <div class="t"><h1>Clients</h1><p id="compte-clients">{{ clients|length }} client{{ clients|length > 1 ? 's' }}</p></div>
     <div class="actions">
       {% if clients|length > 1 %}<form class="recherche" method="get" action="/clients" role="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="kq" name="q" type="search" placeholder="Chercher un client" autocomplete="off" aria-label="Chercher un client" data-filtre="#klist"></form>{% endif %}
-      <a class="btn garder" href="/clients/nouveau" data-en-feuille><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouveau client</a>
+      <a class="btn garder" href="/clients/nouveau" data-en-feuille data-monte="Nouveau client"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nouveau client</a>
     </div>
   </header>
   {% if k %}

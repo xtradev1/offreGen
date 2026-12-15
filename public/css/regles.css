@@ -275,6 +275,28 @@ body.rf .panneau-facture .paiement-facture :is(.annuler-facture, .etat-paye, .et
   /* Cible de la poignée : 44 px de haut (règle 13), par-dessus le haut du titre ; la croix reste au-dessus. */
   body.rf .feuille.cadre .poignee::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 44px; z-index: 1; }
   body.rf .feuille.cadre .sh-h > .x { position: relative; z-index: 2; }
-  body.rf .feuille.cadre.haute { height: 92%; }
+  /* 15.12 : à 92 %, le haut de la fenêtre tombait sur le bord de l'en-tête noir (61 px) ; ses coins arrondis en
+     montraient un liseré noir (capture de Xavier). À 12 px du haut, le bord reste dans le ruban de l'essai ou dans
+     l'en-tête, jamais sur leur limite. */
+  body.rf .feuille.cadre.haute { height: calc(100% - 12px); max-height: none; }
   body.rf .feuille .fiche-fenetre .fiche { position: static; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 }
+
+/* 15.12, Mes prix au téléphone (Xavier) : (1) les champs se touchent sur 48 px, unité et catégorie comprises, tous de la
+   même hauteur (règle 13 : 48 px pour un champ au téléphone ; ils faisaient 42 à 44). (2) Une liste n'a plus l'apparence
+   du système : Safari y dessine un dégradé et un reflet en haut ; la flèche est dessinée ici (dégradés : la CSP refuse
+   une image en ligne). La liste des catégories d'une rangée (.cat-sel) et l'unité d'une ligne gardent leurs règles. */
+@media (max-width: 1023px) {
+  body.rf :is(.champ, .fiche .champ) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select) { min-height: 48px; }
+  body.rf :is(.champ, .feuille, .fiche) select:not(.cat-sel) {
+    appearance: none; -webkit-appearance: none; padding-right: 40px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+}
+
+/* 15.12 : Safari (iPhone) dessine une ombre intérieure le long du haut d'un champ de texte tant qu'il garde l'apparence
+   du système (« une petite bordure bizarre en haut quand je clique », Xavier). Les champs de texte n'en ont plus ; les
+   dates gardent leur sélecteur. */
+body.rf :is(input:not([type]), input[type=text], input[type=tel], input[type=email], input[type=number], input[type=search], input[type=password], input[type=url], textarea) { -webkit-appearance: none; appearance: none; }

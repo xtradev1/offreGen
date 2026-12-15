@@ -1707,8 +1707,8 @@ function fichesEnFenetre() {
     setTimeout(() => { if (enRoute.get(cle) === demande) enRoute.delete(cle); }, 3000);
   };
   document.addEventListener('touchstart', (e) => {
-    const a = e.target.closest && e.target.closest('a[data-fiche-m]');
-    if (a && auTelephone()) demanderTot(a.dataset.ficheM);
+    const a = e.target.closest && e.target.closest('a[data-fiche-m], a[data-en-feuille][data-monte]');
+    if (a && auTelephone()) demanderTot(a.dataset.ficheM || a.href);
   }, { passive: true });
   const charger = (url) => {
     const prete = prechargees.get(cleDe(url));
@@ -1906,6 +1906,15 @@ function fichesEnFenetre() {
       declencheur = a;
       monterAvant(a.querySelector('b') ? a.querySelector('b').textContent.trim() : '');
       charger(a.dataset.ficheM);
+      return;
+    }
+    // data-monte (Xavier, 15.12, Mes prix) : au téléphone, la fenêtre monte au toucher avec ce titre, à sa hauteur finale ;
+    // la page arrive pendant la montée, comme la fiche d'un client.
+    if (a.hasAttribute('data-en-feuille') && a.dataset.monte && auTelephone()) {
+      e.preventDefault();
+      declencheur = a;
+      monterAvant(a.dataset.monte);
+      charger(a.href);
       return;
     }
     // data-en-feuille-pc : une fenêtre au milieu sur PC seulement (la ligne, l'objet, E8) ; au téléphone, la page.
