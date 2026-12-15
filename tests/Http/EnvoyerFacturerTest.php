@@ -193,6 +193,13 @@ final class EnvoyerFacturerTest extends TestCase
         self::assertStringContainsString('Une facture en brouillon attend pour cette offre', $facturer);
         self::assertStringContainsString('<a class="btn primary" href="/factures/' . $id . '" data-sortir>Reprendre le brouillon</a>', $facturer);
         self::assertStringNotContainsString('facturée en entier', $facturer);
+
+        // D-0276 sur le brouillon (Xavier, 15.12) : ses deux « Créer la facture » préviennent aussi qu'il manque l'IBAN.
+        self::assertStringContainsString('<form id="creer-facture" method="post" action="/factures/' . $id . '/emettre" data-sans-iban>', $this->page('/factures/' . $id));
+        self::assertStringContainsString('<form id="creer-facture-doc" method="post" action="/factures/' . $id . '/emettre" data-sans-iban>', $this->page('/factures/' . $id . '/document'));
+        BaseDeTest::pdo()->exec("UPDATE artisan SET iban = 'CH9300762011623852957' WHERE id = {$this->jeu->a}");
+        self::assertStringContainsString('<form id="creer-facture" method="post" action="/factures/' . $id . '/emettre">', $this->page('/factures/' . $id));
+        self::assertStringContainsString('<form id="creer-facture-doc" method="post" action="/factures/' . $id . '/emettre">', $this->page('/factures/' . $id . '/document'));
     }
 
     /** E5 : « Corriger des lignes » ouvre un brouillon de la finale, sans numéro ; un acompte n'en a pas besoin. */

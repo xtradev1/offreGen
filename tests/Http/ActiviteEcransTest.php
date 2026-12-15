@@ -80,7 +80,8 @@ final class ActiviteEcransTest extends TestCase
             '<label for="visite_le">Date de l&#039;échange</label>'] as $attendu) {
             self::assertStringContainsString($attendu, $page);
         }
-        self::assertStringContainsString('Par exemple&nbsp;: Licences des logiciels.', $page);
+        // D-0394 : l'exemple du métier passe de la phrase d'aide, retirée, au texte indicatif du champ.
+        self::assertStringContainsString('placeholder="Licences des logiciels"', $page);
         // « Chantier » reste dans une aide : c'est le nom d'un modèle de document (Marque::MODELES).
         foreach (['Adresse du chantier', 'Contact sur place', 'Début des travaux', 'Date de la visite', 'Peinture de finition'] as $absent) {
             self::assertStringNotContainsString($absent, $page);

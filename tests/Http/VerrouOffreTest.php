@@ -80,7 +80,7 @@ final class VerrouOffreTest extends TestCase
         foreach ($this->routesDeLOffre('GET') as $r) {
             $reponse = $this->a->get($this->chemin($r->chemin));
             self::assertSame(200, $reponse->getStatusCode(), $r->nom);
-            self::assertStringContainsString('Annuler la réponse et modifier', (string) $reponse->getContent(), $r->nom);
+            self::assertStringContainsString('Remettre en attente et modifier', (string) $reponse->getContent(), $r->nom);
         }
     }
 

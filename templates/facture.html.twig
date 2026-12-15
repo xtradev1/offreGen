@@ -42,7 +42,7 @@
   </div>
   <p class="muted petit">Corrigez les quantités réelles, ajoutez les {{ mots().travaux }} en plus. L'offre ne change pas.</p>
   <a class="lien-apercu mobile-seul" href="/factures/{{ f.id }}/document">Voir l'aperçu de la facture</a>
-  <form id="creer-facture" method="post" action="/factures/{{ f.id }}/emettre">
+  <form id="creer-facture" method="post" action="/factures/{{ f.id }}/emettre"{% if sans_iban ?? false %} data-sans-iban{% endif %}>
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
   </form>
 {% endblock %}
