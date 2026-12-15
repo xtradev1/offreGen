@@ -92,6 +92,7 @@ final class ColonnesPayrexxTest extends TestCase
             'numero' => ['varchar(24)', 'NO', null],
             'paye_le' => ['datetime', 'NO', null],
             'rembourse_centimes' => ['int(10) unsigned', 'YES', 'NULL'],
+            'rembourse_demande_le' => ['datetime', 'YES', 'NULL'],
             'rembourse_le' => ['datetime', 'YES', 'NULL'],
             'transaction_id' => ['int(10) unsigned', 'NO', null],
         ], self::colonnes('paiement_abonnement'));

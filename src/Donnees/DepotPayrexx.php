@@ -424,9 +424,9 @@ final class DepotPayrexx
      */
     public function paiements(int $abonnementId): array
     {
-        /** @var list<array{id: int, numero: string, montant_centimes: int, paye_le: string, transaction_id: int, marque: string|null, fin_carte: string|null, rembourse_centimes: int|null, rembourse_le: string|null}> */
+        /** @var list<array{id: int, numero: string, montant_centimes: int, paye_le: string, transaction_id: int, marque: string|null, fin_carte: string|null, rembourse_centimes: int|null, rembourse_le: string|null, rembourse_demande_le: string|null}> */
         return $this->base->lire(
-            'SELECT id, numero, montant_centimes, paye_le, transaction_id, marque, fin_carte, rembourse_centimes, rembourse_le FROM paiement_abonnement WHERE abonnement_id = :a ORDER BY id DESC',
+            'SELECT id, numero, montant_centimes, paye_le, transaction_id, marque, fin_carte, rembourse_centimes, rembourse_le, rembourse_demande_le FROM paiement_abonnement WHERE abonnement_id = :a ORDER BY id DESC',
             ['a' => $abonnementId],
         );
     }
@@ -434,16 +434,32 @@ final class DepotPayrexx
     /**
      * Un prélèvement à rembourser : sa transaction, son montant, le compte.
      *
-     * @return array{id: int, numero: string, montant_centimes: int, transaction_id: int, rembourse_le: string|null, abonnement_id: int, artisan_id: int}|null
+     * @return array{id: int, numero: string, montant_centimes: int, transaction_id: int, rembourse_le: string|null, rembourse_demande_le: string|null, abonnement_id: int, artisan_id: int}|null
      */
     public function paiementARembourser(int $paiementId): ?array
     {
-        /** @var array{id: int, numero: string, montant_centimes: int, transaction_id: int, rembourse_le: string|null, abonnement_id: int, artisan_id: int}|null */
+        /** @var array{id: int, numero: string, montant_centimes: int, transaction_id: int, rembourse_le: string|null, rembourse_demande_le: string|null, abonnement_id: int, artisan_id: int}|null */
         return $this->base->un(
-            "SELECT p.id, p.numero, p.montant_centimes, p.transaction_id, p.rembourse_le, p.abonnement_id, ab.artisan_id
+            "SELECT p.id, p.numero, p.montant_centimes, p.transaction_id, p.rembourse_le, p.rembourse_demande_le, p.abonnement_id, ab.artisan_id
              FROM paiement_abonnement p JOIN abonnement ab ON ab.id = p.abonnement_id WHERE p.id = :id AND ab.moyen = 'payrexx'",
             ['id' => $paiementId],
         );
+    }
+
+    /**
+     * Réserve le remboursement AVANT l'appel à Payrexx (D-0407) : une seule écriture passe, même avec deux clics ou deux
+     * onglets. Faux si le paiement est déjà remboursé ou si une demande est en cours.
+     */
+    public function reserverRemboursement(int $paiementId, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire('UPDATE paiement_abonnement SET rembourse_demande_le = :q WHERE id = :id AND rembourse_le IS NULL AND rembourse_demande_le IS NULL',
+            ['q' => Dates::versBase($quand), 'id' => $paiementId]) === 1;
+    }
+
+    /** Payrexx a refusé le remboursement : rien n'est parti, la réservation tombe. */
+    public function libererRemboursement(int $paiementId): void
+    {
+        $this->base->ecrire('UPDATE paiement_abonnement SET rembourse_demande_le = NULL WHERE id = :id AND rembourse_le IS NULL', ['id' => $paiementId]);
     }
 
     /** Le remboursement est accepté par Payrexx : noté une fois. Faux s'il l'était déjà. */

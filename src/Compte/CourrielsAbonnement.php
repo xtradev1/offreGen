@@ -246,13 +246,13 @@ final class CourrielsAbonnement
         ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
     }
 
-    /** Un nouveau moyen de paiement enregistré, rien de prélevé (D-0405, mots de Xavier). $moyen : « PostFinance Pay », « Visa ···· 4242 ». */
+    /** Un nouveau moyen de paiement enregistré (D-0405, D-0407, mots de Xavier). $moyen : « PostFinance Pay », « Visa ···· 4242 ». */
     public function envoyerMoyen(string $formule, string $moyen, string $courriel): void
     {
         (new Courriel(
             'Nouveau moyen de paiement enregistré',
             'Votre nouveau moyen de paiement a bien été enregistré.',
-            'Les prochains paiements de votre abonnement Dicta ' . Abonnement::nom($formule) . " passeront par $moyen. Rien n'a été prélevé.",
+            'Les prochains paiements de votre abonnement Dicta ' . Abonnement::nom($formule) . " passeront par $moyen.",
             'Ouvrir Dicta',
             $this->adresseApplication . '/abonnement',
             [],

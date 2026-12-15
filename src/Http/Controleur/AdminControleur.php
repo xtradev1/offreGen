@@ -552,20 +552,35 @@ final class AdminControleur
         if ($this->c->depotEquipe()->artisan($this->portee(), $paiement['artisan_id']) === null) {
             throw new PageIntrouvable();
         }
+        // La route est déjà à l'administrateur seul (Route::ADMIN) ; l'argent se vérifie une seconde fois ici (D-0407).
+        if ($this->role() !== Role::Administrateur) {
+            throw new PageIntrouvable();
+        }
         if ($paiement['rembourse_le'] !== null) {
             throw new Conflit('Ce paiement est déjà remboursé.');
         }
         $retour = new RedirectResponse("/admin/artisans/{$paiement['artisan_id']}", 303);
-        if (!$this->c->payrexxSimule()) {
-            $payrexx = $this->c->payrexx();
-            if ($payrexx === null) {
-                Flash::dire($requete, 'info', "Payrexx n'est pas réglé ici.");
-                return $retour;
-            }
+        $payrexx = $this->c->payrexxSimule() ? null : $this->c->payrexx();
+        if (!$this->c->payrexxSimule() && $payrexx === null) {
+            Flash::dire($requete, 'info', "Payrexx n'est pas réglé ici.");
+            return $retour;
+        }
+        // Un seul remboursement par paiement, le montant payé et rien de plus : la réservation passe avant l'appel.
+        if (!$this->c->depotPayrexx()->reserverRemboursement($paiement['id'], $this->maintenant())) {
+            throw new Conflit('Un remboursement de ce paiement est déjà demandé.');
+        }
+        if ($payrexx !== null) {
             try {
                 $payrexx->rembourser($paiement['transaction_id']);
             } catch (\OffreGen\Paiement\PayrexxRefus $e) {
-                $this->c->journal()->error("Payrexx : remboursement de {$paiement['numero']} refusé : " . $e->getMessage());
+                $this->c->journal()->error("Payrexx : remboursement de {$paiement['numero']} sans succès : " . $e->getMessage());
+                if ($e->getCode() === 0) {
+                    // Payrexx n'a pas répondu : le remboursement est peut-être parti. La réservation reste, pas de second essai.
+                    $this->c->journalAdmin()->noter($this->acteur(), $paiement['artisan_id'], 'paiement_rembourse_incertain', $paiement['numero'], $this->maintenant());
+                    Flash::dire($requete, 'info', "Payrexx n'a pas répondu. Vérifiez {$paiement['numero']} dans la console de Payrexx avant tout autre geste.");
+                    return $retour;
+                }
+                $this->c->depotPayrexx()->libererRemboursement($paiement['id']);
                 Flash::dire($requete, 'info', "Remboursement refusé par Payrexx\u{00A0}: " . $e->getMessage());
                 return $retour;
             }
