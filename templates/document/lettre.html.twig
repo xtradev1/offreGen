@@ -33,13 +33,13 @@
     <div class="doc-fin">
       {% if facture %}
         <div class="doc-txt doc-apres">{{ b.phrases_fin(_context, {forme: 'texte', merci: false}) }}</div>
-        <div class="doc-txt">{{ r.lettre.texte('facture_fin', client_appel, activite) }}</div>
+        <div class="doc-txt">{{ r.lettre.texte('facture_fin', client_appel, activite)|sans_mot_seul }}</div>
         {% if qr and (not pdf or (qr_place ?? null) in ['essai', 'bas']) %}<div class="doc-mentions">{{ r.entreprise }}{% if r.ide %} · {{ r.ide }}{% if avec_tva %} TVA{% endif %}{% endif %}</div>{% endif %}
       {% else %}
         <div class="doc-txt doc-apres">{{ b.phrases_fin(_context, {forme: 'texte', non_compris: true}) }}</div>
         {# Le texte après les lignes, avant la formule de politesse, qui reste (D16 A). #}
-        {% if offre.texte_apres %}<div class="doc-txt">{{ offre.texte_apres|nl2br }}</div>{% endif %}
-        <div class="doc-txt">{{ r.lettre.texte('offre_fin', client_appel, activite) }}</div>
+        {% if offre.texte_apres %}<div class="doc-txt">{{ offre.texte_apres|sans_mot_seul|nl2br }}</div>{% endif %}
+        <div class="doc-txt">{{ r.lettre.texte('offre_fin', client_appel, activite)|sans_mot_seul }}</div>
       {% endif %}
       <table class="doc-sign"><tr>
         <td>{{ r.entreprise }}<div class="doc-sig-nom">{{ r.contactNom }}</div></td>

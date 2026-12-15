@@ -251,7 +251,7 @@
 
 {# La phrase de fin, avant les signatures, dans les douze modèles (D-0396). #}
 {% macro fin(d) %}
-  {% if d.r.lettre.partout %}<div class="doc-txt doc-fin-txt">{{ d.r.lettre.texte(d.facture ? 'facture_fin' : 'offre_fin', d.client_appel, d.activite) }}</div>{% endif %}
+  {% if d.r.lettre.partout %}<div class="doc-txt doc-fin-txt">{{ d.r.lettre.texte(d.facture ? 'facture_fin' : 'offre_fin', d.client_appel, d.activite)|sans_mot_seul }}</div>{% endif %}
   {# Facture d'une page : la section de paiement prend la place du pied (document_pdf.html.twig) ; le nom et le
      numéro IDE de l'entreprise, que le pied portait, se disent ici, en dernier. L'IBAN est dans la section. #}
   {% if d.facture and d.qr and (not d.pdf or (d.qr_place ?? null) in ['essai', 'bas']) %}<div class="doc-mentions">{{ d.r.entreprise }}{% if d.r.ide %} · {{ d.r.ide }}{% if d.avec_tva %} TVA{% endif %}{% endif %}</div>{% endif %}
