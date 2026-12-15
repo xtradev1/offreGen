@@ -18,12 +18,16 @@
 <section class="carte liste-rub cache-m" id="liste-rub">
   {% set aCompleter = sommaire.rubriques|length - sommaire.completes %}
   <div class="progres"><i><b class="p{{ (sommaire.completes * 100 / sommaire.rubriques|length)|round(-1) }}"></b></i>{{ aCompleter == 0 ? 'Tout est complet' : aCompleter ~ ' rubrique' ~ (aCompleter > 1 ? 's') ~ ' à compléter' }}</div>
-  {% for cle, x in sommaire.rubriques %}{{ r.rub(cle, '/reglages/' ~ cle, x.titre, x.resume, actuelle, icones, chev, not x.complete) }}{% endfor %}
+  {# Même ordre que la grille du téléphone (D-0370) ; Mes chiffres et Importer un fichier sont dans le menu de gauche. #}
+  <h2 class="groupe-r">Au quotidien</h2>
+  {{ r.rub('prix', '/catalogue', 'Mes prix', 'Produits, heure de régie, déplacement', actuelle, icones, chev, false) }}
+  <h2 class="groupe-r">Vos offres</h2>
+  {% for cle in ['entreprise', 'marque', 'conditions', 'tva', 'phrases'] %}{% if sommaire.rubriques[cle] is defined %}{% set x = sommaire.rubriques[cle] %}{{ r.rub(cle, '/reglages/' ~ cle, x.titre, x.resume, actuelle, icones, chev, not x.complete) }}{% endif %}{% endfor %}
   {% if not sommaire.demo %}
+    <h2 class="groupe-r">Votre compte</h2>
     {% set g = compte_gratuit() %}{% set ab = abonnement() %}
     {% if g or ab %}{% set resume_ab %}{% if ab and ab.etat in ['actif', 'retard'] %}Dicta Solo, {{ ab.rythme == 'an' ? "à l'année" : 'au mois' }}, jusqu'au {{ ab.fin|jour_en_clair }}{% elseif g.epuise %}{{ g.offres == 1 ? texte('ab.sans.un') : texte('ab.sans', {offres: g.offres}) }}{% else %}{{ (g.restantes == 1 ? texte('ab.ruban.derniere') : texte('ab.ruban.reste', {n: g.restantes}))|striptags }}{% endif %}{% endset %}{{ r.rub('abonnement', '/abonnement', 'Abonnement', resume_ab, actuelle, icones, chev, false) }}{% endif %}
     {{ r.rub('courriels', '/reglages/courriels', 'Courriels', sommaire.courriels, actuelle, icones, chev, false) }}
     {{ r.rub('mot-de-passe', '/reglages/mot-de-passe', 'Mot de passe', 'Changer votre mot de passe', actuelle, icones, chev, false) }}
   {% endif %}
-  {{ r.rub('prix', '/catalogue', 'Mes prix', 'Produits, heure de régie, déplacement', actuelle, icones, chev, false) }}
 </section>

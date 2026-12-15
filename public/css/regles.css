@@ -300,3 +300,15 @@ body.rf .panneau-facture .paiement-facture :is(.annuler-facture, .etat-paye, .et
    du système (« une petite bordure bizarre en haut quand je clique », Xavier). Les champs de texte n'en ont plus ; les
    dates gardent leur sélecteur. */
 body.rf :is(input:not([type]), input[type=text], input[type=tel], input[type=email], input[type=number], input[type=search], input[type=password], input[type=url], textarea) { -webkit-appearance: none; appearance: none; }
+
+/* 15.12, Réglages (D-0369, D-0370) : (1) trois groupes titrés, sur la grille du téléphone et dans la liste du PC ;
+   « Se déconnecter » seul en bas. (2) Une rubrique dans la fenêtre : ni en-tête de page, ni liste des rubriques, ni
+   carte autour du formulaire ; le titre de la fenêtre suffit. */
+body.rf .groupe-r { margin: 24px 0 8px; font: 700 13px/1.3 "Inter", system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+body.rf .reglages-m > .groupe-r:first-child { margin-top: 8px; }
+body.rf .reglages-m > .sortie-r { margin-top: 24px; }
+body.rf .liste-rub .groupe-r { margin: 16px 12px 4px; }
+/* !important : l'en-tête du téléphone est un .mobile-seul, que refonte.css affiche avec !important. */
+body.rf .feuille .rub-ouverte > .page-head, body.rf .feuille .rub-ouverte .liste-rub, body.rf .feuille .rub-ouverte .compte { display: none !important; }
+body.rf .feuille .rub-ouverte .reglages { display: block; }
+body.rf .feuille .rub-ouverte .carte.form-cote { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }

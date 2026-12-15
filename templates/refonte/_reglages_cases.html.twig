@@ -23,20 +23,35 @@
   } %}
   {% set courts = {entreprise: 'Mon entreprise', marque: 'Ma marque', phrases: 'Phrases', conditions: 'Conditions', tva: 'TVA et arrondi'} %}
   {% set role = role_equipe() %}
+  {# Ordre du menu (D-0370, Xavier, 15.12) : trois groupes titrés, du plus utilisé au réglé une fois ; « Se déconnecter »
+     seul en bas. Les rubriques d'un formulaire montent dans la fenêtre au toucher (D-0369, data-monte) ; Mes prix, Mes
+     chiffres et Abonnement restent des écrans. La fenêtre prend le titre de la page (« Conditions de
+     l'offre ») : il ne change pas quand elle arrive. #}
+  {% set monte = ' data-en-feuille data-monte="' %}
   <div class="mobile-seul">
-  <nav class="cases-r" aria-label="Réglages">
+  <nav class="reglages-m" aria-label="Réglages">
+    <h2 class="groupe-r">Au quotidien</h2>
+    <div class="cases-r">
     {{ c.case('/catalogue', ic.prix, 'Mes prix', sans_prix ? (sans_prix > 1 ? sans_prix ~ ' prix manquants' : '1 prix manquant') : '', '') }}
-    {% for cle, x in sommaire.rubriques %}{{ c.case('/reglages/' ~ cle, ic[cle], courts[cle] ?? x.titre, x.complete ? '' : 'à compléter', '') }}{% endfor %}
-    {% if not sommaire.demo %}
-      {% if compte_gratuit() or abonnement() %}{{ c.case('/abonnement', ic.abonnement, 'Abonnement', '', '') }}{% endif %}
-      {{ c.case('/reglages/courriels', ic.courriels, 'Courriels', '', '') }}
-      {{ c.case('/reglages/mot-de-passe', ic.passe, 'Mot de passe', '', '') }}
-    {% endif %}
     {{ c.case('/chiffres', ic.chiffres, 'Mes chiffres', '', '') }}
     {{ c.case('/import', ic.importer, 'Importer un fichier', '', ' data-importer data-importer-choix') }}
-    {% if not role and (demo() or essai()) %}{{ c.case('/demander-un-appel', ic.aide, 'Demander un appel', '', '') }}{% endif %}
-    {% if role %}{{ c.case('/admin', ic.equipe, role.espace, '', '') }}{% endif %}
-    <form method="post" action="/deconnexion" class="plus-form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="case-r sortir" type="submit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">{{ ic.sortir|raw }}</svg><b>Se déconnecter</b></button></form>
+    </div>
+    <h2 class="groupe-r">Vos offres</h2>
+    <div class="cases-r">
+    {% for cle in ['entreprise', 'marque', 'conditions', 'tva', 'phrases'] %}{% if sommaire.rubriques[cle] is defined %}{% set x = sommaire.rubriques[cle] %}{{ c.case('/reglages/' ~ cle, ic[cle], courts[cle] ?? x.titre, x.complete ? '' : 'à compléter', monte ~ x.titre ~ '"') }}{% endif %}{% endfor %}
+    </div>
+    {% set compte %}
+      {% if not sommaire.demo %}
+        {% if compte_gratuit() or abonnement() %}{{ c.case('/abonnement', ic.abonnement, 'Abonnement', '', '') }}{% endif %}
+        {{ c.case('/reglages/courriels', ic.courriels, 'Courriels', '', monte ~ 'Courriels"') }}
+        {{ c.case('/reglages/mot-de-passe', ic.passe, 'Mot de passe', '', monte ~ 'Mot de passe"') }}
+      {% endif %}
+      {% if not role and (demo() or essai()) %}{{ c.case('/demander-un-appel', ic.aide, 'Demander un appel', '', '') }}{% endif %}
+      {% if role %}{{ c.case('/admin', ic.equipe, role.espace, '', '') }}{% endif %}
+    {% endset %}
+    {% if compte|trim %}<h2 class="groupe-r">Votre compte</h2>
+    <div class="cases-r">{{ compte }}</div>{% endif %}
+    <div class="cases-r sortie-r"><form method="post" action="/deconnexion" class="plus-form"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="case-r sortir" type="submit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">{{ ic.sortir|raw }}</svg><b>Se déconnecter</b></button></form></div>
   </nav>
   <p class="muted compte-m">{{ sommaire.courriel }}{% if demo() %} (démonstration){% endif %}</p>
   </div>
