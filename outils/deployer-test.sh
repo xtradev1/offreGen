@@ -181,7 +181,10 @@ gratuits="*/10 * * * * cd \$HOME/$app/current && test -f bin/rappeler-gratuits &
 # aurait effacé les tâches de la production à chaque déploiement du test.
 # Récapitulatif de Xavier (registre D-0084) : chaque matin à 7 h 05, seulement s'il y a du nouveau. Même garde « test -f ».
 recap="5 7 * * * cd \$HOME/$app/current && test -f bin/recapituler && $php bin/recapituler >> \$HOME/$app/partage/var/log/cron.log 2>&1"
-( crontab -l 2>/dev/null | grep -v -F "/$app/" || true; echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres"; echo "$gratuits"; echo "$recap" ) | crontab -
+# Prélèvements par Dicta (registre D-0399) : chaque heure à la 35e minute, les abonnements arrivés à échéance sont
+# prélevés sur leur moyen enregistré chez Payrexx ; une échéance ne part qu'une fois (clé unique). Sans Payrexx réglé, rien.
+prelever="35 * * * * cd \$HOME/$app/current && test -f bin/prelever && $php bin/prelever >> \$HOME/$app/partage/var/log/cron.log 2>&1"
+( crontab -l 2>/dev/null | grep -v -F "/$app/" || true; echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres"; echo "$gratuits"; echo "$recap"; echo "$prelever" ) | crontab -
 echo "$precedent"
 DISTANT
 )"

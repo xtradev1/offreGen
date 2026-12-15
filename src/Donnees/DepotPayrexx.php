@@ -16,14 +16,33 @@ use OffreGen\Compte\Abonnement as Regles;
  * paye_le garde le premier paiement (la garantie de 30 jours le lit, DepotAbonnements::premierPaiement) ; l'historique
  * des prélèvements est dans payrexx_evenement.
  *
- * @phpstan-type LignePayrexx array{id: int, artisan_id: int, formule: string, rythme: string, statut: string, numero: string, montant_centimes: int, debut: string, fin: string, paye_le: string|null, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, prix_normal_centimes: int|null, reduit_restant: int, refuse_le: string|null}
+ * @phpstan-type LignePayrexx array{id: int, artisan_id: int, formule: string, rythme: string, statut: string, numero: string, montant_centimes: int, debut: string, fin: string, paye_le: string|null, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, prix_normal_centimes: int|null, reduit_restant: int, refuse_le: string|null, payrexx_jeton: int|null}
  */
 final class DepotPayrexx
 {
-    private const COLONNES = 'id, artisan_id, formule, rythme, statut, numero, montant_centimes, debut, fin, paye_le, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, prix_normal_centimes, reduit_restant';
+    private const COLONNES = 'id, artisan_id, formule, rythme, statut, numero, montant_centimes, debut, fin, paye_le, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, prix_normal_centimes, reduit_restant, payrexx_jeton';
 
-    public function __construct(private readonly Base $base)
+    /**
+     * @param string|null $intervalleTest la durée d'une période sur le site de test (PAYREXX_INTERVALLE_TEST, mode test,
+     *                                    « P1D ») : Dicta prélève lui-même (registre D-0399), c'est donc lui qui raccourcit
+     *                                    ses périodes pour qu'un renouvellement s'essaie sans attendre un mois
+     */
+    public function __construct(private readonly Base $base, private readonly ?string $intervalleTest = null)
     {
+    }
+
+    /**
+     * La période qui part de $debut sur le site de test, ou null hors test.
+     *
+     * @return array{debut: \DateTimeImmutable, fin: \DateTimeImmutable}|null
+     */
+    private function periodeDeTest(\DateTimeImmutable $debut): ?array
+    {
+        if ($this->intervalleTest === null || preg_match('/^P\d{1,3}[DWMY]$/', $this->intervalleTest) !== 1) {
+            return null;
+        }
+        $jour = Regles::jour($debut);
+        return ['debut' => $jour, 'fin' => $jour->add(new \DateInterval($this->intervalleTest))];
     }
 
     /**
@@ -104,7 +123,7 @@ final class DepotPayrexx
         if ($ligne === null || $ligne['statut'] !== Regles::ATTENTE) {
             return false;
         }
-        $periode = Regles::periode($ligne['rythme'], $quand);
+        $periode = $this->periodeDeTest($quand) ?? Regles::periode($ligne['rythme'], $quand);
         if ($prochainPayrexx !== null && $prochainPayrexx > $periode['debut']->format('Y-m-d')) {
             $periode['fin'] = new \DateTimeImmutable($prochainPayrexx, new \DateTimeZone('Europe/Zurich'));
         }
@@ -135,9 +154,9 @@ final class DepotPayrexx
         $jourEcheance = $echeancePayrexx !== null && $echeancePayrexx > $ligne['debut'] ? $echeancePayrexx : $ligne['fin'];
         $echeance = new \DateTimeImmutable($jourEcheance, new \DateTimeZone('Europe/Zurich'));
         $ancre = $ligne['paye_le'] === null ? $echeance : Dates::depuisBase($ligne['paye_le']);
-        $periode = Regles::periodeAncree($ligne['rythme'], $ancre, $echeance);
+        $periode = $this->periodeDeTest($echeance) ?? Regles::periodeAncree($ligne['rythme'], $ancre, $echeance);
         if (Regles::jour($quand) > $periode['fin']) {
-            $periode = Regles::periodeAncree($ligne['rythme'], $ancre, $quand);
+            $periode = $this->periodeDeTest($quand) ?? Regles::periodeAncree($ligne['rythme'], $ancre, $quand);
         }
         $this->base->ecrire(
             "UPDATE abonnement SET debut = :de, fin = :fi, refuse_le = NULL, verifie_le = NULL, nouvelle_le = :q, payrexx_statut = 'active'
@@ -304,6 +323,134 @@ final class DepotPayrexx
              FROM paiement_abonnement p JOIN abonnement a ON a.id = p.abonnement_id WHERE p.abonnement_id = :a AND p.transaction_id = :t',
             ['a' => $abonnementId, 't' => $transaction],
         );
+    }
+
+    /**
+     * Le moyen de paiement enregistré chez Payrexx (registre D-0399) : la transaction « authorized » que Dicta prélève
+     * ensuite. Un nouvel enregistrement (changement de moyen) remplace l'ancien.
+     */
+    public function noterJeton(int $id, int $jeton, ?string $marque, ?string $finCarte): void
+    {
+        $this->base->ecrire("UPDATE abonnement SET payrexx_jeton = :j, jeton_marque = :m, jeton_fin_carte = :f WHERE id = :id AND moyen = 'payrexx'",
+            ['j' => $jeton, 'm' => $marque, 'f' => $finCarte, 'id' => $id]);
+    }
+
+    /**
+     * Les abonnements à prélever (registre D-0399) : payés, avec un moyen enregistré, sans refus en cours ni arrêt, arrivés
+     * à leur échéance (fin, jour de Zurich), et dont cette échéance n'a pas encore de prélèvement. $seul : un abonnement.
+     *
+     * @return list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int}>
+     */
+    public function aPrelever(\DateTimeImmutable $maintenant, ?int $seul = null): array
+    {
+        /** @var list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int}> */
+        return $this->base->lire(
+            "SELECT ab.id, ab.numero, ab.formule, ab.rythme, ab.montant_centimes, ab.fin, ab.payrexx_jeton
+             FROM abonnement ab
+             WHERE ab.moyen = 'payrexx' AND ab.statut = :paye AND ab.payrexx_jeton IS NOT NULL AND ab.refuse_le IS NULL
+               AND (ab.payrexx_statut IS NULL OR ab.payrexx_statut NOT IN ('in_notice', 'cancelled', 'failed'))
+               AND ab.fin <= :jour AND (:seul IS NULL OR ab.id = :seul2)
+               AND NOT EXISTS (SELECT 1 FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin)
+             ORDER BY ab.id",
+            ['paye' => Regles::PAYE, 'jour' => Regles::jour($maintenant)->format('Y-m-d'), 'seul' => $seul, 'seul2' => $seul],
+        );
+    }
+
+    /**
+     * Réserve le prélèvement d'une échéance AVANT l'appel à Payrexx : la clé unique (abonnement, échéance) refuse le
+     * second. L'identifiant de la réservation, ou null si cette échéance a déjà la sienne.
+     */
+    public function reserverPrelevement(int $abonnementId, string $echeance, int $centimes, \DateTimeImmutable $quand): ?int
+    {
+        $ecrit = $this->base->ecrire(
+            "INSERT IGNORE INTO prelevement (abonnement_id, echeance, montant_centimes, statut, demande_le) VALUES (:a, :e, :m, 'demande', :q)",
+            ['a' => $abonnementId, 'e' => $echeance, 'm' => $centimes, 'q' => Dates::versBase($quand)],
+        );
+        if ($ecrit !== 1) {
+            return null;
+        }
+        $id = $this->base->valeur('SELECT id FROM prelevement WHERE abonnement_id = :a AND echeance = :e', ['a' => $abonnementId, 'e' => $echeance]);
+        return $id === null ? null : (int) $id;
+    }
+
+    /** La réponse de Payrexx à un prélèvement : la transaction créée et son statut, ou l'erreur. */
+    public function noterPrelevement(int $prelevementId, ?int $transaction, string $statut, ?string $detail, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire('UPDATE prelevement SET transaction_id = :t, statut = :s, detail = :d, repondu_le = :q WHERE id = :id',
+            ['t' => $transaction, 's' => substr($statut, 0, 16), 'd' => $detail === null ? null : mb_substr($detail, 0, 255), 'q' => Dates::versBase($quand), 'id' => $prelevementId]);
+    }
+
+    /** Le webhook (ou la relecture) d'une transaction de prélèvement : son statut final. */
+    public function issuePrelevement(int $transaction, string $statut, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire('UPDATE prelevement SET statut = :s, repondu_le = :q WHERE transaction_id = :t',
+            ['s' => substr($statut, 0, 16), 'q' => Dates::versBase($quand), 't' => $transaction]);
+    }
+
+    /**
+     * Les prélèvements partis sans issue connue depuis $minutes : le webhook s'est perdu, Dicta relit la transaction.
+     *
+     * @return list<array{id: int, transaction_id: int, numero: string}>
+     */
+    public function prelevementsSansIssue(\DateTimeImmutable $maintenant, int $minutes = 30): array
+    {
+        /** @var list<array{id: int, transaction_id: int, numero: string}> */
+        return $this->base->lire(
+            "SELECT p.id, p.transaction_id, ab.numero FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id
+             WHERE p.transaction_id IS NOT NULL AND p.statut IN ('demande', 'waiting', 'processing', 'initiated', 'authorized', 'reserved', 'uncaptured')
+               AND p.demande_le <= :avant AND p.demande_le >= :depuis ORDER BY p.id",
+            ['avant' => Dates::versBase($maintenant->modify("-$minutes minutes")), 'depuis' => Dates::versBase($maintenant->modify('-3 days'))],
+        );
+    }
+
+    /**
+     * Site de test seulement (« Prélever maintenant ») : l'échéance de l'abonnement passe à aujourd'hui, pour que le
+     * prélèvement suivant parte sans attendre. Faux si l'abonnement n'est pas prélevable.
+     */
+    public function echeanceAujourdhui(int $id, \DateTimeImmutable $maintenant): bool
+    {
+        $jour = Regles::jour($maintenant)->format('Y-m-d');
+        return $this->base->ecrire(
+            "UPDATE abonnement SET fin = :j WHERE id = :id AND moyen = 'payrexx' AND statut = :paye AND payrexx_jeton IS NOT NULL AND fin > :j2
+               AND debut <= :j3",
+            ['j' => $jour, 'j2' => $jour, 'j3' => $jour, 'id' => $id, 'paye' => Regles::PAYE],
+        ) === 1 || (bool) $this->base->valeur("SELECT 1 FROM abonnement WHERE id = :id AND fin = :j AND payrexx_jeton IS NOT NULL", ['id' => $id, 'j' => $jour]);
+    }
+
+    /**
+     * Les prélèvements confirmés d'un abonnement, pour l'administration (remboursement, registre D-0401).
+     *
+     * @return list<array{id: int, numero: string, montant_centimes: int, paye_le: string, transaction_id: int, rembourse_centimes: int|null, rembourse_le: string|null}>
+     */
+    public function paiements(int $abonnementId): array
+    {
+        /** @var list<array{id: int, numero: string, montant_centimes: int, paye_le: string, transaction_id: int, rembourse_centimes: int|null, rembourse_le: string|null}> */
+        return $this->base->lire(
+            'SELECT id, numero, montant_centimes, paye_le, transaction_id, rembourse_centimes, rembourse_le FROM paiement_abonnement WHERE abonnement_id = :a ORDER BY id DESC',
+            ['a' => $abonnementId],
+        );
+    }
+
+    /**
+     * Un prélèvement à rembourser : sa transaction, son montant, le compte.
+     *
+     * @return array{id: int, numero: string, montant_centimes: int, transaction_id: int, rembourse_le: string|null, abonnement_id: int, artisan_id: int}|null
+     */
+    public function paiementARembourser(int $paiementId): ?array
+    {
+        /** @var array{id: int, numero: string, montant_centimes: int, transaction_id: int, rembourse_le: string|null, abonnement_id: int, artisan_id: int}|null */
+        return $this->base->un(
+            "SELECT p.id, p.numero, p.montant_centimes, p.transaction_id, p.rembourse_le, p.abonnement_id, ab.artisan_id
+             FROM paiement_abonnement p JOIN abonnement ab ON ab.id = p.abonnement_id WHERE p.id = :id AND ab.moyen = 'payrexx'",
+            ['id' => $paiementId],
+        );
+    }
+
+    /** Le remboursement est accepté par Payrexx : noté une fois. Faux s'il l'était déjà. */
+    public function noterRemboursement(int $paiementId, int $centimes, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire('UPDATE paiement_abonnement SET rembourse_centimes = :c, rembourse_le = :q WHERE id = :id AND rembourse_le IS NULL',
+            ['c' => $centimes, 'q' => Dates::versBase($quand), 'id' => $paiementId]) === 1;
     }
 
     /** La page de paiement créée pour cet abonnement (Payrexx::creerPage). */

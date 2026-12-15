@@ -144,6 +144,13 @@ final class AbonnementControleur
     public function afficher(Request $requete): Response
     {
         $id = $requete->attributes->getInt('_artisan');
+        // Retour de la page de changement de moyen (Payrexx ajoute payrexx=paye, echec ou abandon).
+        if ($requete->query->getString('moyen') === '1') {
+            if ($requete->query->getString('payrexx') === 'paye') {
+                Flash::dire($requete, 'info', 'Moyen de paiement enregistré.');
+            }
+            return new RedirectResponse('/abonnement', 303);
+        }
         $portee = new Portee($id);
         $abonnement = $this->enCours($id);
         if ($abonnement === null) {
@@ -371,8 +378,8 @@ final class AbonnementControleur
         $requete->getSession()->set(self::JETON_RETOUR, $jeton);
         try {
             $donnees = $payrexx->creerPage($abonnement['montant_centimes'], $this->c->prefixePayrexx() . '-' . $abonnement['numero'],
-                'Abonnement Dicta ' . Abonnement::nom($this->formule) . ', ' . ($rythme === 'an' ? 'annuel' : 'mensuel'), $this->adresseDeRetour($requete) . '?t=' . $jeton, $this->periodicite($rythme), [],
-                $this->c->artisans()->parId($id)['courriel'] ?? null);
+                'Abonnement Dicta ' . Abonnement::nom($this->formule) . ', ' . ($rythme === 'an' ? 'annuel' : 'mensuel'), $this->adresseDeRetour($requete) . '?t=' . $jeton, null, [],
+                $this->c->artisans()->parId($id)['courriel'] ?? null, true);
             $page = is_array($donnees[0] ?? null) ? $donnees[0] : $donnees;
             $lien = is_string($page['link'] ?? null) && self::chezPayrexx($page['link']) ? $page['link'] : throw new PayrexxRefus('Page de paiement sans lien chez Payrexx.');
         } catch (PayrexxRefus $e) {
@@ -505,7 +512,55 @@ final class AbonnementControleur
             'refuse_le' => $abonnement['refuse_le'] === null ? null : Abonnement::dateEnClair(Dates::depuisBase($abonnement['refuse_le']), $maintenant),
             'simule' => $this->c->payrexxSimule(),
             'refus' => $droit['ouvert'] ? null : $droit['refus'],
+            // Le moyen enregistré chez Payrexx, que Dicta prélève (registre D-0399) ; null pour un ancien abonnement Payrexx.
+            'moyen' => $abonnement['payrexx_jeton'] === null ? null : self::nomDuMoyen($abonnement['jeton_marque'], $abonnement['jeton_fin_carte']),
         ];
+    }
+
+    /** « Visa ···· 4242 », « TWINT », « Carte » : le moyen enregistré, en clair. */
+    public static function nomDuMoyen(?string $marque, ?string $finCarte): string
+    {
+        $nom = match ($marque) {
+            null, '' => 'Carte',
+            'twint' => 'TWINT',
+            'visa' => 'Visa',
+            'mastercard' => 'Mastercard',
+            'american_express', 'amex' => 'American Express',
+            'postfinance_card', 'postfinance' => 'PostFinance',
+            default => ucfirst(str_replace('_', ' ', $marque)),
+        };
+        return $finCarte === null || $finCarte === '' ? $nom : $nom . " \u{00B7}\u{00B7}\u{00B7}\u{00B7} " . $finCarte;
+    }
+
+    /**
+     * « Changer de moyen de paiement » (registre D-0266, D-0399) : une page de Payrexx à CHF 0 enregistre la nouvelle carte
+     * ou le TWINT ; son webhook (« authorized ») le note sur l'abonnement, et le prochain prélèvement le prend. Rien
+     * n'est prélevé, l'abonnement ne change pas.
+     */
+    public function moyen(Request $requete): Response
+    {
+        $id = $requete->attributes->getInt('_artisan');
+        $abonnement = $this->enCours($id);
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
+        $payrexx = $this->c->payrexx();
+        if ($abonnement === null || $abonnement['moyen'] !== 'payrexx' || $abonnement['statut'] !== Abonnement::PAYE || $payrexx === null
+            || $abonnement['payrexx_jeton'] === null || Abonnement::etat($abonnement, $maintenant) !== 'actif') {
+            return new RedirectResponse('/abonnement', 303);
+        }
+        $racine = $this->c->parametre('PAYREXX_RETOUR_URL', $this->c->parametre('APP_URL'));
+        $retour = rtrim($racine !== '' ? $racine : $requete->getSchemeAndHttpHost(), '/') . '/abonnement?moyen=1';
+        try {
+            $donnees = $payrexx->creerPage(0, $this->c->prefixePayrexx() . '-' . $abonnement['numero'], 'Dicta, moyen de paiement', $retour, null, [],
+                $this->c->artisans()->parId($id)['courriel'] ?? null, true);
+            $page = is_array($donnees[0] ?? null) ? $donnees[0] : $donnees;
+            $lien = is_string($page['link'] ?? null) && self::chezPayrexx($page['link']) ? $page['link'] : throw new PayrexxRefus('Page sans lien chez Payrexx.');
+        } catch (PayrexxRefus $e) {
+            $this->c->journal()->error('Payrexx : page de changement de moyen refusée (' . $e->getCode() . ') : ' . $e->getMessage());
+            $this->c->alertesPayrexx()->signaler('api', 'changement de moyen de ' . $abonnement['numero'] . ' : ' . $e->getMessage(), $maintenant);
+            Flash::dire($requete, 'info', 'Indisponible pour le moment. Réessayez dans quelques minutes.');
+            return new RedirectResponse('/abonnement', 303);
+        }
+        return new RedirectResponse($lien, 303);
     }
 
     /**
@@ -576,11 +631,13 @@ final class AbonnementControleur
         if ($lu === null || $lu['refus'] !== null || $lu['reduction'] === null) {
             return new RedirectResponse('/abonnement?code=' . rawurlencode($saisi), 303);
         }
-        if (!$this->c->payrexxSimule()) {
+        // Un abonnement prélevé par Dicta (registre D-0399) prend le prix réduit sur sa ligne seule ; un ancien abonnement
+        // tenu par Payrexx (site de test) le reçoit encore chez Payrexx.
+        if (!$this->c->payrexxSimule() && $abonnement['payrexx_abonnement_id'] !== null) {
             try {
                 $payrexx = $this->c->payrexx();
-                if ($payrexx === null || $abonnement['payrexx_abonnement_id'] === null) {
-                    throw new PayrexxRefus('Abonnement Payrexx inconnu.');
+                if ($payrexx === null) {
+                    throw new PayrexxRefus('Payrexx non réglé.');
                 }
                 $payrexx->modifierMontant($abonnement['payrexx_abonnement_id'], $lu['reduction']['montant']);
             } catch (PayrexxRefus $e) {
@@ -609,10 +666,11 @@ final class AbonnementControleur
         }
         $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
         $payrexx = $this->c->payrexx();
-        if (!$this->c->payrexxSimule()) {
+        // Prélevé par Dicta (registre D-0399) : arrêter, c'est ne plus prélever, rien à dire à Payrexx.
+        if (!$this->c->payrexxSimule() && $abonnement['payrexx_abonnement_id'] !== null) {
             try {
-                if ($payrexx === null || $abonnement['payrexx_abonnement_id'] === null) {
-                    throw new PayrexxRefus('Abonnement Payrexx inconnu.');
+                if ($payrexx === null) {
+                    throw new PayrexxRefus('Payrexx non réglé.');
                 }
                 $payrexx->resilier($abonnement['payrexx_abonnement_id']);
             } catch (PayrexxRefus $e) {
@@ -735,19 +793,6 @@ final class AbonnementControleur
         $morceaux = parse_url($url);
         $hote = is_array($morceaux) ? strtolower((string) ($morceaux['host'] ?? '')) : '';
         return ($morceaux['scheme'] ?? '') === 'https' && ($hote === 'payrexx.com' || str_ends_with($hote, '.payrexx.com'));
-    }
-
-    /**
-     * Le rythme chez Payrexx : un mois ou un an, sans préavis. En mode test seulement, PAYREXX_INTERVALLE_TEST (P1D) fait
-     * renouveler chaque jour (SPEC E1).
-     *
-     * @return array{intervalle: string, periode: string, preavis: string}
-     */
-    private function periodicite(string $rythme): array
-    {
-        $test = $this->c->parametre('PAYREXX_MODE') === 'test' ? $this->c->parametre('PAYREXX_INTERVALLE_TEST') : '';
-        $duree = preg_match('/^P\d+[DMY]$/', $test) === 1 ? $test : ($rythme === 'an' ? 'P1Y' : 'P1M');
-        return ['intervalle' => $duree, 'periode' => $duree, 'preavis' => 'P0D'];
     }
 
     /**

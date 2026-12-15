@@ -33,10 +33,11 @@ final class PrixNormalPayrexx
         if ($ligne === null) {
             return;
         }
-        if (!$this->simule) {
+        // Prélevé par Dicta (registre D-0399, pas de numéro d'abonnement chez Payrexx) : la ligne seule porte le prix.
+        if (!$this->simule && $ligne['payrexx_abonnement_id'] !== null) {
             try {
-                if ($this->payrexx === null || $ligne['payrexx_abonnement_id'] === null) {
-                    throw new PayrexxRefus("Payrexx n'est pas réglé ici, ou l'abonnement n'y a pas de numéro.");
+                if ($this->payrexx === null) {
+                    throw new PayrexxRefus("Payrexx n'est pas réglé ici.");
                 }
                 $this->payrexx->modifierMontant($ligne['payrexx_abonnement_id'], $ligne['prix_normal_centimes']);
             } catch (\Throwable $e) {

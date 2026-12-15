@@ -513,6 +513,76 @@ final class AdminControleur
         return $reponse;
     }
 
+    /**
+     * « Rembourser » (registre D-0401) : le prélèvement entier, par l'API de Payrexx (POST Transaction/{id}/refund).
+     * L'abonnement ne change pas : l'arrêter, c'est « Annuler » ou l'artisan lui-même.
+     *
+     * @param array<string, string> $p
+     */
+    public function paiementRembourser(Request $requete, array $p): RedirectResponse
+    {
+        $paiement = $this->c->depotPayrexx()->paiementARembourser(Parametres::id($p, 'id')) ?? throw new PageIntrouvable();
+        if ($this->c->depotEquipe()->artisan($this->portee(), $paiement['artisan_id']) === null) {
+            throw new PageIntrouvable();
+        }
+        if ($paiement['rembourse_le'] !== null) {
+            throw new Conflit('Ce paiement est déjà remboursé.');
+        }
+        $retour = new RedirectResponse("/admin/artisans/{$paiement['artisan_id']}", 303);
+        if (!$this->c->payrexxSimule()) {
+            $payrexx = $this->c->payrexx();
+            if ($payrexx === null) {
+                Flash::dire($requete, 'info', "Payrexx n'est pas réglé ici.");
+                return $retour;
+            }
+            try {
+                $payrexx->rembourser($paiement['transaction_id']);
+            } catch (\OffreGen\Paiement\PayrexxRefus $e) {
+                $this->c->journal()->error("Payrexx : remboursement de {$paiement['numero']} refusé : " . $e->getMessage());
+                Flash::dire($requete, 'info', "Remboursement refusé par Payrexx\u{00A0}: " . $e->getMessage());
+                return $retour;
+            }
+        }
+        $this->c->depotPayrexx()->noterRemboursement($paiement['id'], $paiement['montant_centimes'], $this->maintenant());
+        $this->c->journalAdmin()->noter($this->acteur(), $paiement['artisan_id'], 'paiement_rembourse', $paiement['numero'], $this->maintenant());
+        Flash::dire($requete, 'info', "{$paiement['numero']} remboursé\u{00A0}: " . Abonnement::prix($paiement['montant_centimes']) . '.');
+        return $retour;
+    }
+
+    /** Le site de test, et lui seul : Payrexx en mode test ou simulé, jamais le préfixe de la production. */
+    private function prelevementDeTest(): bool
+    {
+        return in_array($this->c->parametre('PAYREXX_MODE'), ['test', 'simule'], true) && $this->c->prefixePayrexx() !== 'dicta';
+    }
+
+    /**
+     * « Prélever maintenant », site de test seulement (registre D-0399) : l'échéance passe à aujourd'hui et le
+     * prélèvement part tout de suite, comme la tâche de la nuit. Une échéance ne se prélève qu'une fois.
+     *
+     * @param array<string, string> $p
+     */
+    public function abonnementPrelever(Request $requete, array $p): RedirectResponse
+    {
+        if (!$this->prelevementDeTest()) {
+            throw new PageIntrouvable();
+        }
+        $abonnement = $this->c->abonnementsEquipe()->parId($this->portee(), Parametres::id($p, 'id')) ?? throw new PageIntrouvable();
+        $retour = new RedirectResponse("/admin/artisans/{$abonnement['artisan_id']}", 303);
+        if (!$this->c->depotPayrexx()->echeanceAujourdhui($abonnement['id'], $this->maintenant())) {
+            Flash::dire($requete, 'info', "Rien à prélever\u{00A0}: abonnement sans moyen enregistré, ou pas encore commencé.");
+            return $retour;
+        }
+        $this->c->droitDeDicter()->oublier();
+        $bilan = $this->c->prelevementPayrexx()->preleverTout($this->maintenant(), $abonnement['id']);
+        $this->c->journalAdmin()->noter($this->acteur(), $abonnement['artisan_id'], 'prelevement_test', $abonnement['numero'], $this->maintenant());
+        Flash::dire($requete, 'info', match (true) {
+            $bilan['demandes'] > 0 => 'Prélèvement demandé à Payrexx. Rechargez la page dans une minute.',
+            $bilan['erreurs'] > 0 => "Prélèvement en erreur\u{00A0}: voir l'alerte reçue.",
+            default => "Rien à prélever\u{00A0}: l'échéance d'aujourd'hui l'a déjà été.",
+        });
+        return $retour;
+    }
+
     private function maintenant(): \DateTimeImmutable
     {
         return \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
@@ -529,7 +599,9 @@ final class AdminControleur
             'evenements' => $this->c->depotEquipe()->evenements($compte['id']),
             // Le bloc « Abonnement » (parcours d'achat, SPEC E3) : ses gestes et sa facture, à l'administrateur seul.
             'abonnements' => array_map(fn (array $a): array => $a + self::vueAbonnement($a, $this->maintenant())
-                + ['suivi' => $a['moyen'] === 'payrexx' ? $this->c->depotPayrexx()->suivi($a['id']) : []],
+                + ['suivi' => $a['moyen'] === 'payrexx' ? $this->c->depotPayrexx()->suivi($a['id']) : [],
+                   // Les prélèvements confirmés, à rembourser au besoin (registre D-0401).
+                   'paiements' => $a['moyen'] === 'payrexx' && $this->role() === Role::Administrateur ? $this->c->depotPayrexx()->paiements($a['id']) : []],
                 $this->c->abonnementsEquipe()->duCompte($this->portee(), $compte['id'])),
             'ajouts' => ArtisansEquipe::ajoutsPossibles($this->role(), $compte),
             'metier' => self::metier($compte),
@@ -538,6 +610,7 @@ final class AdminControleur
             'personnes' => $this->c->personnes()->deLEntreprise(new \OffreGen\Donnees\Portee($compte['id'])),
             'titulaire_nom' => $this->c->artisans()->nomDuTitulaire($compte['id']),
             'ferme' => $this->fermeture($compte['id']),
+            'prelever_test' => $this->prelevementDeTest(),
         ], $code);
     }
 

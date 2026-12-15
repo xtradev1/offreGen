@@ -140,8 +140,8 @@ final class AbonnementReprisePayrexxTest extends TestCase
         self::assertNotSame($ancien, (int) $nouveau['id']);
         self::assertSame(['payrexx', 'attente', 'mois', 3900], [$nouveau['moyen'], $nouveau['statut'], $nouveau['rythme'], (int) $nouveau['montant_centimes']]);
         self::assertSame(['POST Gateway/'], $this->verbes());
-        self::assertSame(['3900', 'test-' . $nouveau['numero'], 'P1M'],
-            [$this->appels[0]['champs']['amount'], $this->appels[0]['champs']['referenceId'], $this->appels[0]['champs']['subscriptionInterval']]);
+        self::assertSame(['3900', 'test-' . $nouveau['numero'], '1'],
+            [$this->appels[0]['champs']['amount'], $this->appels[0]['champs']['referenceId'], $this->appels[0]['champs']['preAuthorization']]);
         self::assertSame('paye', $this->ligne($ancien)['statut'], "l'abonnement refusé ne bouge pas avant le paiement");
         $attente = $n->c->droitDeDicter()->pour($this->jeu->a);
         self::assertSame([false, 'attente'], [$attente['ouvert'], $attente['motif']], 'tentative en cours sur un refus : toujours bloqué');

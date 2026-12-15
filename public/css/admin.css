@@ -298,3 +298,8 @@ body.admin.rf .admin-tete.avec-action .btn { min-height: 44px; }
   .table-admin.codes-table { display: table; }
   .plus.codes-cartes { display: none; }
 }
+
+/* Prélèvements confirmés d'un abonnement, avec « Rembourser » (registre D-0401). */
+.paiements-admin { list-style: none; margin: 0 0 12px; padding: 0; }
+.paiements-admin li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--bord); }
+.paiements-admin li:first-child { border-top: 0; }

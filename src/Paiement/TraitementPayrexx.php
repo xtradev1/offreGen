@@ -64,7 +64,7 @@ final class TraitementPayrexx
      * @param array<mixed> $donnees le corps du webhook, lu (WebhookPayrexx::lire)
      * @param bool $webhook faux pour une transaction relue par l'API (RattrapagePayrexx) : elle ne porte pas forcément le
      *                      calendrier de l'abonnement, son absence n'alerte pas
-     * @return 'ouvert'|'renouvele'|'refuse'|'premier_refuse'|'paye_apres_abandon'|'montant_faux'|'statut'|'failed'|'note'|'rejoue'|'autre_site'|'inconnu'
+     * @return 'ouvert'|'renouvele'|'refuse'|'premier_refuse'|'paye_apres_abandon'|'montant_faux'|'statut'|'failed'|'note'|'rejoue'|'autre_site'|'inconnu'|'enregistre'
      */
     public function traiter(array $donnees, \DateTimeImmutable $recu, bool $webhook = true): string
     {
@@ -97,12 +97,28 @@ final class TraitementPayrexx
         }
         // Noter l'envoi, l'appliquer et noter le résultat ensemble (revue sécurité, 4) : un échec annule tout, et le renvoi
         // de Payrexx est traité, pas classé « rejoue ».
-        $resultat = $this->depot->enTransaction(function () use ($cle, $note, $ligne, $resume, $id, $abonnementPayrexx, $paiement, $moyen, $calendrier, $recu): string {
+        $resultat = $this->depot->enTransaction(function () use ($cle, $note, $ligne, $resume, $id, $abonnementPayrexx, $paiement, $moyen, $calendrier, $recu, $donnees): string {
             $evenement = $this->depot->enregistrerEvenement($cle, $note, $ligne['id'] ?? null, $recu);
             if ($evenement === null) {
                 return 'rejoue';
             }
-            $resultat = $ligne === null ? 'inconnu' : $this->appliquer($ligne, $resume['objet'], (string) $resume['statut'], $abonnementPayrexx, $paiement, $calendrier['jusqu_au'], $recu);
+            // Le moyen de paiement enregistré (registre D-0399) : la transaction « authorized » est celle que Dicta prélève
+            // ensuite ; au premier paiement comme au changement de moyen, elle remplace la précédente.
+            $enregistrement = $resume['objet'] === 'transaction' && $resume['statut'] === 'authorized' && $id !== null;
+            $resultat = match (true) {
+                $ligne === null => 'inconnu',
+                $enregistrement => $this->enregistrer($ligne, $id, $moyen),
+                default => $this->appliquer($ligne, $resume['objet'], (string) $resume['statut'], $abonnementPayrexx, $paiement, $calendrier['jusqu_au'], $recu),
+            };
+            // Un premier paiement prélevé sur l'enregistrement (chargeOnAuthorization) porte celui-ci : il est noté s'il
+            // n'est pas arrivé par son propre webhook.
+            $preAutorisation = WebhookPayrexx::preAutorisation($donnees);
+            if ($ligne !== null && $resultat === 'ouvert' && $preAutorisation !== null && $ligne['payrexx_jeton'] === null) {
+                $this->depot->noterJeton($ligne['id'], $preAutorisation, $moyen['marque'], $moyen['fin_carte']);
+            }
+            if ($resume['objet'] === 'transaction' && $id !== null && $resume['statut'] !== null) {
+                $this->depot->issuePrelevement($id, $resume['statut'], $recu);
+            }
             // La facture de ce prélèvement (registre D-0228) : notée avec la période que le paiement vient d'ouvrir.
             if ($ligne !== null && $id !== null && $paiement['montant'] !== null && ($resultat === 'ouvert' || $resultat === 'renouvele')) {
                 $this->depot->noterPaiement($ligne['id'], $id, $paiement['montant'], $recu, $moyen['marque'], $moyen['fin_carte']);
@@ -142,7 +158,8 @@ final class TraitementPayrexx
         if ($sorte !== null && $this->alerter !== null) {
             ($this->alerter)($sorte, $resume['objet'] . ' ' . (string) $id . ', référence ' . (string) $resume['reference'] . ($ligne === null ? '' : ', abonnement ' . $ligne['numero']));
         }
-        if ($ligne !== null && ($resultat === 'ouvert' || $resultat === 'renouvele') && $this->alerter !== null) {
+        // Le calendrier n'existe que pour un abonnement tenu par Payrexx : un prélèvement de Dicta n'en porte aucun.
+        if ($ligne !== null && $abonnementPayrexx !== null && ($resultat === 'ouvert' || $resultat === 'renouvele') && $this->alerter !== null) {
             $ecart = $this->ecartDeCalendrier($ligne, $resultat, $calendrier, $recu, $webhook);
             if ($ecart !== null) {
                 ($this->alerter)('date', 'abonnement ' . $ligne['numero'] . ' (transaction ' . (string) $id . ') : ' . $ecart);
@@ -238,6 +255,20 @@ final class TraitementPayrexx
             return 'statut';
         }
         return 'note';
+    }
+
+    /**
+     * @param array{id: int, statut: string} $ligne
+     * @param array{marque: string|null, fin_carte: string|null} $moyen
+     * @return 'enregistre'|'note'
+     */
+    private function enregistrer(array $ligne, int $transaction, array $moyen): string
+    {
+        if ($ligne['statut'] !== Abonnement::ATTENTE && $ligne['statut'] !== Abonnement::PAYE) {
+            return 'note';
+        }
+        $this->depot->noterJeton($ligne['id'], $transaction, $moyen['marque'], $moyen['fin_carte']);
+        return 'enregistre';
     }
 
     /** @param array{objet: string, id: int|null, statut: string|null, reference: string|null} $note */

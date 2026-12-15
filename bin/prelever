@@ -1,0 +1,30 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Lancé par cron chaque heure : prélève les abonnements arrivés à échéance sur leur moyen de paiement enregistré chez
+// Payrexx (registre D-0399), puis relit les prélèvements restés sans webhook. Sans réglage Payrexx, ne fait rien.
+// Usage : bin/prelever
+
+use OffreGen\Http\Conteneur;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$c = Conteneur::depuisEnvironnement(dirname(__DIR__));
+if ($c->payrexx() === null && !$c->payrexxSimule()) {
+    exit(0);
+}
+// Une seule tâche à la fois : la clé unique des prélèvements protège déjà de tout doublon, le verrou évite le travail double.
+$verrou = fopen(sys_get_temp_dir() . '/dicta-prelever-' . md5(dirname(__DIR__)) . '.lock', 'c');
+if ($verrou === false || !flock($verrou, LOCK_EX | LOCK_NB)) {
+    exit(0);
+}
+$bilan = $c->prelevementPayrexx()->preleverTout(\DateTimeImmutable::createFromInterface($c->horloge()->now()));
+if ($bilan['demandes'] + $bilan['erreurs'] + $bilan['relus'] > 0) {
+    printf("Prélèvements demandés : %d, erreurs : %d, relus : %d\n", $bilan['demandes'], $bilan['erreurs'], $bilan['relus']);
+}
+exit($bilan['erreurs'] > 0 ? 1 : 0);

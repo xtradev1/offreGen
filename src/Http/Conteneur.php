@@ -557,7 +557,9 @@ final class Conteneur
     /** Les abonnements payés par Payrexx, vus du webhook (docs/plans/2026-11-23_paiement-payrexx, lot 3). */
     public function depotPayrexx(): \OffreGen\Donnees\DepotPayrexx
     {
-        return $this->une(\OffreGen\Donnees\DepotPayrexx::class, fn (): \OffreGen\Donnees\DepotPayrexx => new \OffreGen\Donnees\DepotPayrexx($this->base()));
+        // Sur le site de test, Dicta raccourcit lui-même ses périodes (PAYREXX_INTERVALLE_TEST, registre D-0399).
+        $intervalle = $this->parametre('PAYREXX_MODE') === 'test' ? $this->parametre('PAYREXX_INTERVALLE_TEST') : '';
+        return $this->une(\OffreGen\Donnees\DepotPayrexx::class, fn (): \OffreGen\Donnees\DepotPayrexx => new \OffreGen\Donnees\DepotPayrexx($this->base(), $intervalle !== '' ? $intervalle : null));
     }
 
     /**
@@ -612,6 +614,13 @@ final class Conteneur
             function (int $abonnementId, \DateTimeImmutable $quand): void {
                 $this->prixNormalPayrexx()->apresPaiement($abonnementId, $quand);
             }));
+    }
+
+    /** Les prélèvements lancés par Dicta sur le moyen de paiement enregistré (bin/prelever, registre D-0399). */
+    public function prelevementPayrexx(): \OffreGen\Paiement\PrelevementPayrexx
+    {
+        return $this->une(\OffreGen\Paiement\PrelevementPayrexx::class, fn (): \OffreGen\Paiement\PrelevementPayrexx => new \OffreGen\Paiement\PrelevementPayrexx(
+            $this->depotPayrexx(), $this->payrexx(), $this->traitementPayrexx(), $this->alertesPayrexx(), $this->prefixePayrexx(), $this->payrexxSimule()));
     }
 
     /** La fin d'une réduction : le prix normal revient chez Payrexx après le dernier prélèvement réduit (registre D-0318). */

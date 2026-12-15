@@ -8,8 +8,7 @@ use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * L'API REST de Payrexx, pour l'essai en mode test (docs/plans/2026-11-23_paiement-payrexx/ESSAI.md). Rien dans
- * l'application ne l'appelle encore : seule la commande bin/payrexx s'en sert.
+ * L'API REST de Payrexx : pages de paiement, prélèvement d'un moyen enregistré, remboursement.
  *
  * Lu le 2026-12-07 dans developers.payrexx.com/reference/rest-api : clé dans l'en-tête X-API-KEY (méthode recommandée),
  * instance en paramètre de la requête, version 1.19. Les pages d'abonnement sont marquées « Experimental documentation
@@ -39,9 +38,12 @@ final class Payrexx
      * @param array{intervalle: string, periode: string, preavis: string}|null $abonnement durées ISO 8601 (P1M, P1Y, P1D)
      * @param list<string> $moyens noms des moyens de paiement à montrer (vide : ceux du compte)
      * @param string|null $courriel l'adresse du client, préremplie sur la page et reprise pour les courriels de Payrexx
+     * @param bool $enregistrer le moyen de paiement reste enregistré chez Payrexx et Dicta le prélève lui-même ensuite
+     *                          (registre D-0399) : preAuthorization ; avec un montant, chargeOnAuthorization le prélève
+     *                          aussitôt ; à 0, la carte ou le TWINT est seulement enregistré (changement de moyen)
      * @return array<mixed>
      */
-    public function creerPage(int $centimes, string $reference, string $libelle, string $retour, ?array $abonnement = null, array $moyens = [], ?string $courriel = null): array
+    public function creerPage(int $centimes, string $reference, string $libelle, string $retour, ?array $abonnement = null, array $moyens = [], ?string $courriel = null, bool $enregistrer = false): array
     {
         $champs = [
             'amount' => $centimes,
@@ -63,7 +65,12 @@ final class Payrexx
         if ($courriel !== null && $courriel !== '') {
             $champs['fields'] = ['email' => ['value' => $courriel]];
         }
-        if ($abonnement !== null) {
+        if ($enregistrer) {
+            $champs['preAuthorization'] = 1;
+            if ($centimes > 0) {
+                $champs['chargeOnAuthorization'] = 1;
+            }
+        } elseif ($abonnement !== null) {
             $champs += [
                 'subscriptionState' => 1,
                 'subscriptionInterval' => $abonnement['intervalle'],
@@ -116,10 +123,39 @@ final class Payrexx
     }
 
     /**
+     * Prélève un moyen de paiement enregistré (registre D-0399) : POST Transaction/{id} sur la transaction
+     * d'enregistrement, essayé le 10 décembre (carte et TWINT, deux prélèvements chacun). Payrexx crée une transaction
+     * neuve, qui porte $reference ; son webhook suit.
+     *
+     * @return array<mixed> la transaction créée (id, status…)
+     */
+    public function prelever(int $jeton, int $centimes, string $reference, string $libelle): array
+    {
+        return $this->appeler('POST', 'Transaction', $jeton, ['amount' => $centimes, 'currency' => 'CHF', 'purpose' => $libelle, 'referenceId' => $reference]);
+    }
+
+    /** @return array<mixed> une transaction (GET Transaction/{id}) */
+    public function transaction(int $id): array
+    {
+        return $this->appeler('GET', 'Transaction', $id);
+    }
+
+    /**
+     * Rembourse une transaction (POST Transaction/{id}/refund, lu le 15 décembre dans la référence v1.19) : tout, ou
+     * $centimes. Un moyen qui ne se rembourse pas répond 403 « not_refundable ».
+     *
+     * @return array<mixed> la transaction de remboursement (status refunded, partially-refunded ou refund_pending)
+     */
+    public function rembourser(int $transaction, ?int $centimes = null): array
+    {
+        return $this->appeler('POST', 'Transaction', $transaction, $centimes === null ? [] : ['amount' => $centimes], 'refund');
+    }
+
+    /**
      * @param array<string, mixed> $champs envoyés en application/x-www-form-urlencoded
      * @return array<mixed> le champ « data » de la réponse
      */
-    private function appeler(string $verbe, string $objet, ?int $id = null, array $champs = []): array
+    private function appeler(string $verbe, string $objet, ?int $id = null, array $champs = [], string $action = ''): array
     {
         $options = [
             'headers' => ['X-API-KEY' => $this->cle, 'Accept' => 'application/json'],
@@ -134,7 +170,7 @@ final class Payrexx
             $options['body'] = http_build_query($champs, '', '&', \PHP_QUERY_RFC3986);
         }
         try {
-            $reponse = $this->http->request($verbe, $this->url . $objet . '/' . ($id !== null ? $id . '/' : ''), $options);
+            $reponse = $this->http->request($verbe, $this->url . $objet . '/' . ($id !== null ? $id . '/' : '') . ($action !== '' ? $action . '/' : ''), $options);
             $code = $reponse->getStatusCode();
             $texte = $reponse->getContent(false);
         } catch (TransportExceptionInterface $e) {

@@ -40,9 +40,10 @@ final class FermetureCompte
         }
         foreach ($this->depot->abonnementsAArreter($artisanId, $maintenant) as $abonnement) {
             try {
-                if (!$this->simule) {
-                    if ($this->payrexx === null || $abonnement['payrexx_abonnement_id'] === null) {
-                        throw new PayrexxRefus("Payrexx n'est pas réglé ici, ou l'abonnement n'y a pas de numéro.");
+                // Prélevé par Dicta (registre D-0399) : noter l'arrêt suffit, plus aucun prélèvement ne part.
+                if (!$this->simule && $abonnement['payrexx_abonnement_id'] !== null) {
+                    if ($this->payrexx === null) {
+                        throw new PayrexxRefus("Payrexx n'est pas réglé ici.");
                     }
                     $this->payrexx->resilier($abonnement['payrexx_abonnement_id']);
                 }

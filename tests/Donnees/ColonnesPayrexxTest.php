@@ -91,10 +91,24 @@ final class ColonnesPayrexxTest extends TestCase
             'montant_centimes' => ['int(10) unsigned', 'NO', null],
             'numero' => ['varchar(24)', 'NO', null],
             'paye_le' => ['datetime', 'NO', null],
+            'rembourse_centimes' => ['int(10) unsigned', 'YES', 'NULL'],
+            'rembourse_le' => ['datetime', 'YES', 'NULL'],
             'transaction_id' => ['int(10) unsigned', 'NO', null],
         ], self::colonnes('paiement_abonnement'));
         self::assertSame(2, BaseDeTest::compter('information_schema.STATISTICS',
             "TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'paiement_abonnement' AND COLUMN_NAME IN ('transaction_id', 'numero') AND NON_UNIQUE = 0"));
+    }
+
+    /** Prélèvements par Dicta (registre D-0399) : le moyen enregistré, une échéance prélevée une seule fois. */
+    public function testUneEcheanceNeSePreleveQuUneFois(): void
+    {
+        self::assertSame([
+            'jeton_fin_carte' => ['char(4)', 'YES', 'NULL'],
+            'jeton_marque' => ['varchar(24)', 'YES', 'NULL'],
+            'payrexx_jeton' => ['int(10) unsigned', 'YES', 'NULL'],
+        ], self::colonnes('abonnement', "COLUMN_NAME IN ('payrexx_jeton', 'jeton_marque', 'jeton_fin_carte')"));
+        self::assertSame(2, BaseDeTest::compter('information_schema.STATISTICS',
+            "TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'prelevement' AND INDEX_NAME = 'uq_prelevement_echeance' AND NON_UNIQUE = 0"));
     }
 
     /** SPEC F : un courriel par sorte et par heure, qui compte les cas. */

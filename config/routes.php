@@ -298,6 +298,9 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('admin_artisan_vu', '/admin/artisans/{id}/vu', ['POST'], static fn (Request $r, array $p): Response => $admin()->artisanVu($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_abonnement_paye', '/admin/abonnements/{id}/paye', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementPaye($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_abonnement_annuler', '/admin/abonnements/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementAnnuler($r, $p), Route::ADMIN);
+    // Prélèvements par Dicta (registre D-0399, D-0401) : rembourser un prélèvement ; sur le site de test, prélever tout de suite.
+    $routes[] = new Route('admin_paiement_rembourser', '/admin/paiements/{id}/rembourser', ['POST'], static fn (Request $r, array $p): Response => $admin()->paiementRembourser($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_abonnement_prelever', '/admin/abonnements/{id}/prelever', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementPrelever($r, $p), Route::ADMIN);
     // Payrexx (docs/plans/2026-11-23_paiement-payrexx, SPEC D2) : reprendre la main sur un compte, ou sur tous.
     $routes[] = new Route('admin_dictee_ouverte', '/admin/artisans/{id}/dictee-ouverte', ['POST'], static fn (Request $r, array $p): Response => $admin()->dicteeOuverte($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_dictee_fermee', '/admin/artisans/{id}/dictee-fermee', ['POST'], static fn (Request $r, array $p): Response => $admin()->dicteeFermee($r, $p), Route::ADMIN);
@@ -385,6 +388,8 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('abonnement_retour', '/abonnement/retour', ['GET'], static fn (Request $r): Response => $abonnement()->retour($r), Route::ARTISAN);
     // Payrexx (lot 7) : arrêter le renouvellement, changer de carte, la demande « Sur mesure ».
     $routes[] = new Route('abonnement_arreter', '/abonnement/arreter', ['POST'], static fn (Request $r): Response => $abonnement()->arreter($r), Route::ARTISAN);
+    // Changer de moyen de paiement (registre D-0399) : une page de Payrexx à CHF 0 enregistre la nouvelle carte ou le TWINT.
+    $routes[] = new Route('abonnement_moyen', '/abonnement/moyen', ['POST'], static fn (Request $r): Response => $abonnement()->moyen($r), Route::ARTISAN);
     // « Payer » après un prélèvement refusé (registre D-0270) : une nouvelle page de paiement, l'ancien abonnement résilié au paiement confirmé.
     $routes[] = new Route('abonnement_payer', '/abonnement/payer', ['POST'], static fn (Request $r): Response => $abonnement()->payer($r), Route::ARTISAN);
     // Un abonné en cours prend un code de promotion (registre D-0338).

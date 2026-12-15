@@ -33,6 +33,7 @@
       <b>Dicta {{ abonnement.formule == 'equipe' ? 'Équipe' : 'Solo' }}, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}</b>
       {% if compteur %}<span>{{ compteur.dictees }} offre{{ compteur.dictees > 1 ? 's' : '' }} sur {{ compteur.quota }}, repart le {{ compteur.repart }}</span>{% endif %}
       {% if etat == 'actif' and not arrete %}<span>Prochain paiement&nbsp;: {{ fin }}, {{ montant }}</span>{% endif %}
+      {% if moyen ?? null %}<span>{{ moyen }}</span>{% endif %}
       {# Une réduction en cours (code de promotion, registre D-0338) : ce qu'il en reste, puis le prix normal. #}
       {% if reduction and etat == 'actif' and not arrete %}<span>{% if reduction.restant > 0 %}Prix réduit encore {{ reduction.restant }}&nbsp;fois, puis {{ reduction.normal }}{% else %}Ensuite&nbsp;: {{ reduction.normal }}{% endif %}</span>{% endif %}
     </div>
@@ -61,6 +62,13 @@
       </form>
       <p class="muted centre">Carte ou TWINT, celui de votre choix.</p>
     {% elseif etat == 'actif' and not arrete %}
+      {% if moyen ?? null %}
+      {# Changer de moyen de paiement (registre D-0266, D-0399) : une page de Payrexx enregistre le nouveau, rien n'est prélevé. #}
+      <form method="post" action="/abonnement/moyen" data-natif>
+        <input type="hidden" name="_csrf" value="{{ csrf() }}">
+        <button class="btn" type="submit">Changer de moyen de paiement</button>
+      </form>
+      {% endif %}
       <details class="annuler-abonnement">
         <summary class="lien">Arrêter le renouvellement</summary>
         <p><b>Arrêter le renouvellement&nbsp;?</b></p>

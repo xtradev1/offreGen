@@ -37,6 +37,11 @@ final class VerificationPayrexx
         $fin = (string) $abonnement['fin'];
         $this->depot->noterVerification($id, $maintenant);
         $quoi = (string) $abonnement['numero'] . ', échéance du ' . $fin;
+        if ($payrexxId === null && ($abonnement['payrexx_jeton'] ?? null) !== null) {
+            // Prélevé par Dicta (registre D-0399) : 24 heures après l'échéance, ni prélèvement confirmé ni refus.
+            $this->alertes->signaler('silence', $quoi . ' : prélèvement de Dicta sans issue (bin/prelever tourne-t-il ?)', $maintenant);
+            return;
+        }
         if ($this->payrexx === null || $payrexxId === null) {
             $this->alertes->signaler('silence', $quoi . ' (Payrexx non joignable d\'ici)', $maintenant);
             return;
