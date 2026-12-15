@@ -238,19 +238,24 @@
 {% macro debut(d) %}
   {% set p = d.r.lettre %}
   {% if p.partout %}
-    <div class="doc-txt">{{ p.appel(d.client_nom) }}</div>
-    {% if d.facture %}<div class="doc-txt">{{ p.texte('facture_debut', d.client_nom, d.activite) }}</div>
+    <div class="doc-txt doc-appel">{{ p.appel(d.client_appel) }}</div>
+    {% if d.facture %}<div class="doc-txt">{{ p.texte('facture_debut', d.client_appel, d.activite) }}</div>
     {% else %}
       {% set visite = d.chantier and d.chantier.visite ? p.ecrire('visite', {'date': d.chantier.visite|date_longue}, d.activite) : null %}
-      <div class="doc-txt">{% if d.offre.texte_avant %}{{ d.offre.texte_avant|nl2br }}{% else %}{{ p.texte('offre_debut', d.client_nom, d.activite) }}{% endif %}{% if visite %} {{ visite|phrase }}{% endif %}</div>
+      <div class="doc-txt">{% if d.offre.texte_avant %}{{ d.offre.texte_avant|nl2br }}{% else %}{{ p.texte('offre_debut', d.client_appel, d.activite) }}{% endif %}{% if visite %} {{ visite|phrase }}{% endif %}</div>
     {% endif %}
   {% else %}
     {{ _self.texte(d, 'avant') }}
   {% endif %}
 {% endmacro %}
 
-{# La phrase de fin, avant les signatures, quand l'artisan la veut dans les douze modèles (M4 B). #}
-{% macro fin(d) %}{% if d.r.lettre.partout %}<div class="doc-txt doc-fin-txt">{{ d.r.lettre.texte(d.facture ? 'facture_fin' : 'offre_fin', d.client_nom, d.activite) }}</div>{% endif %}{% endmacro %}
+{# La phrase de fin, avant les signatures, dans les douze modèles (D-0396). #}
+{% macro fin(d) %}
+  {% if d.r.lettre.partout %}<div class="doc-txt doc-fin-txt">{{ d.r.lettre.texte(d.facture ? 'facture_fin' : 'offre_fin', d.client_appel, d.activite) }}</div>{% endif %}
+  {# Facture d'une page : la section de paiement prend la place du pied (document_pdf.html.twig) ; le nom et le
+     numéro IDE de l'entreprise, que le pied portait, se disent ici, en dernier. L'IBAN est dans la section. #}
+  {% if d.facture and d.qr and (not d.pdf or (d.qr_place ?? null) in ['essai', 'bas']) %}<div class="doc-mentions">{{ d.r.entreprise }}{% if d.r.ide %} · {{ d.r.ide }}{% if d.avec_tva %} TVA{% endif %}{% endif %}</div>{% endif %}
+{% endmacro %}
 
 {# Les conditions de l'offre, ou les mentions de la facture. o : pile (l'une sous l'autre, pour une colonne étroite),
    delais (faux : le modèle dit ailleurs le début et la durée des travaux). « Non compris » garde sa liste titrée tant
@@ -261,14 +266,14 @@
   {# Une facture n'a pas de conditions à accepter : ses deux mentions vont sans titre. #}
   {% set titre %}{% if not d.facture %}<div class="doc-lab">Conditions</div>{% endif %}{% endset %}
   {% set non %}{% if not nc_phrase and d.chantier and d.chantier.nonCompris %}<div class="doc-lab">Non compris</div><ul>{% for x in d.chantier.nonCompris %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}{% endset %}
-  {% if o.pile ?? false %}
+  {% if d.facture %}
+    {# Une facture : ses mentions en une phrase suivie, comme une lettre (D-0396, place des phrases de début et de fin). #}
+    <div class="doc-condt{{ (o.pile ?? false) ? ' doc-condt-p' : '' }}">{{ _self.phrases_fin(d, {forme: 'texte', merci: not d.r.lettre.partout}) }}</div>
+  {% elseif o.pile ?? false %}
     <div class="doc-condp">{{ titre }}<ul>{{ liste }}</ul>{{ non }}</div>
   {% else %}
     <table class="doc-cond"><tr><td>{{ titre }}<ul>{{ liste }}</ul></td>{% if non|trim %}<td>{{ non }}</td>{% endif %}</tr></table>
   {% endif %}
-  {# Facture d'une page : la section de paiement prend la place du pied (document_pdf.html.twig) ; le nom et le
-     numéro IDE de l'entreprise, que le pied portait, se disent ici. L'IBAN est dans la section. #}
-  {% if d.facture and d.qr and (not d.pdf or (d.qr_place ?? null) in ['essai', 'bas']) %}<div class="doc-mentions">{{ d.r.entreprise }}{% if d.r.ide %} · {{ d.r.ide }}{% if d.avec_tva %} TVA{% endif %}{% endif %}</div>{% endif %}
 {% endmacro %}
 
 {# La place du client pour signer l'offre. #}

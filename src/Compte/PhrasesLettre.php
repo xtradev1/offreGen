@@ -245,59 +245,13 @@ final readonly class PhrasesLettre
             // La phrase actuelle, telle que l'écran la montre à cette activité, n'est pas recopiée.
             $textes[$cle] = $t === $activite->dire(self::ACTUELLES[$cle]) ? '' : $t;
         }
-        // Les phrases tirées de l'offre : champ phrase_<clé>.
-        $reecrites = [];
-        foreach (self::DOCUMENT as $cle => $p) {
-            $champ = 'phrase_' . $cle;
-            $saisi = $champs[$champ] ?? '';
-            if (!mb_check_encoding($saisi, 'UTF-8')) {
-                $erreurs[$champ] = 'Ce texte contient des caractères illisibles.';
-                continue;
-            }
-            $t = trim((string) preg_replace('/\s+/u', ' ', $saisi));
-            if ($t === '' || $t === self::origine($cle, $activite)) {
-                continue;
-            }
-            $erreur = self::erreurPastilles($t, $p['pastilles'], $p['requises']);
-            if (mb_strlen($t) > self::LONGUEUR) {
-                $erreur = self::LONGUEUR . ' caractères au plus.';
-            }
-            if ($erreur !== null) {
-                $erreurs[$champ] = $erreur;
-                continue;
-            }
-            $reecrites[$cle] = $t;
-        }
         if ($erreurs !== []) {
             return [null, $erreurs];
         }
+        // D-0387 (Xavier, 15.12) : les phrases tirées de l'offre ne se réécrivent plus ; D-0396 : le début et la fin
+        // s'écrivent dans les douze modèles, sans choix.
         return [new self(($champs['lettre_appel'] ?? '') === 'client', $textes['offre_debut'], $textes['offre_fin'], $textes['facture_debut'], $textes['facture_fin'],
-            $reecrites, ($champs['lettre_partout'] ?? '') === '1'), []];
-    }
-
-    /**
-     * Une pastille que la phrase ne connaît pas, ou une pastille requise retirée : la donnée de l'offre se perdrait.
-     *
-     * @param list<string> $pastilles
-     * @param list<string> $requises
-     */
-    private static function erreurPastilles(string $t, array $pastilles, array $requises): ?string
-    {
-        preg_match_all('/\[([^\]]*)\]/u', $t, $trouvees);
-        $noms = array_map(static fn (string $x): string => mb_strtolower(trim($x)), $trouvees[1]);
-        foreach ($noms as $i => $nom) {
-            if (!in_array($nom, $pastilles, true)) {
-                $connues = $pastilles === [] ? "Cette phrase n'en a pas."
-                    : (count($pastilles) > 1 ? 'Celles' : 'Celle') . " de cette phrase\u{00A0}: " . implode(', ', array_map(static fn (string $x): string => "[$x]", $pastilles)) . '.';
-                return "Pastille inconnue\u{00A0}: [" . trim($trouvees[1][$i]) . "]. $connues";
-            }
-        }
-        foreach ($requises as $requise) {
-            if (!in_array($requise, $noms, true)) {
-                return "Gardez la pastille [$requise]\u{00A0}: c'est elle qui écrit la donnée de l'offre.";
-            }
-        }
-        return null;
+            [], true), []];
     }
 
     /** @return array<string, string> les champs de l'écran : chaque phrase telle que la lettre l'écrit, sans les insécables */
@@ -308,11 +262,7 @@ final readonly class PhrasesLettre
             'lettre_offre_debut' => $this->offreDebut === '' ? $actuelles['offre_debut'] : $this->offreDebut,
             'lettre_offre_fin' => $this->offreFin === '' ? $actuelles['offre_fin'] : $this->offreFin,
             'lettre_facture_debut' => $this->factureDebut === '' ? $actuelles['facture_debut'] : $this->factureDebut,
-            'lettre_facture_fin' => $this->factureFin === '' ? $actuelles['facture_fin'] : $this->factureFin,
-            'lettre_partout' => $this->partout ? '1' : '0'];
-        foreach (array_keys(self::DOCUMENT) as $cle) {
-            $champs['phrase_' . $cle] = $this->reecrites[$cle] ?? self::origine($cle, $activite);
-        }
+            'lettre_facture_fin' => $this->factureFin === '' ? $actuelles['facture_fin'] : $this->factureFin];
         return $champs;
     }
 
@@ -335,6 +285,59 @@ final readonly class PhrasesLettre
     public static function tournures(Activite $activite): array
     {
         return array_map(static fn (array $phrases): array => array_map($activite->dire(...), $phrases), self::TOURNURES);
+    }
+
+    /**
+     * Trois tons, chacun une tournure de TOURNURES par phrase (D-0389, Xavier, 15.12 : « par défaut ils ne vont pas
+     * changer les choses ») : Classique, les phrases de l'application ; Soutenu, la lettre d'affaires ; Direct, court et
+     * cordial. Le rang de la tournure, dans l'ordre offre_debut, offre_fin, facture_debut, facture_fin.
+     */
+    private const TONS = [
+        'classique' => ['Classique', 'Simple et poli', [0, 0, 0, 0]],
+        'soutenu' => ['Soutenu', "La lettre d'affaires", [1, 1, 2, 2]],
+        'direct' => ['Direct', 'Court et cordial', [2, 2, 1, 1]],
+    ];
+
+    /**
+     * Les tons de l'écran, leurs phrases dans les mots de l'activité.
+     *
+     * @return array<string, array{nom: string, mot: string, phrases: array{offre_debut: string, offre_fin: string, facture_debut: string, facture_fin: string}}>
+     */
+    public static function tons(Activite $activite): array
+    {
+        $tournures = self::tournures($activite);
+        $tons = [];
+        foreach (self::TONS as $cle => [$nom, $mot, $rangs]) {
+            $phrases = ['offre_debut' => '', 'offre_fin' => '', 'facture_debut' => '', 'facture_fin' => ''];
+            foreach (array_keys($phrases) as $i => $phrase) {
+                $phrases[$phrase] = $tournures[$phrase][$rangs[$i]];
+            }
+            $tons[$cle] = ['nom' => $nom, 'mot' => $mot, 'phrases' => $phrases];
+        }
+        return $tons;
+    }
+
+    /** Le ton dont les quatre phrases sont celles réglées ; « mes » quand l'artisan a écrit les siennes. */
+    public function ton(Activite $activite): string
+    {
+        $reglees = ['offre_debut' => $this->offreDebut, 'offre_fin' => $this->offreFin, 'facture_debut' => $this->factureDebut, 'facture_fin' => $this->factureFin];
+        $actuelles = self::actuelles($activite);
+        foreach ($reglees as $cle => $t) {
+            $reglees[$cle] = $t === '' ? $actuelles[$cle] : $t;
+        }
+        foreach (self::tons($activite) as $cle => $ton) {
+            if ($ton['phrases'] === $reglees) {
+                return $cle;
+            }
+        }
+        return 'mes';
+    }
+
+    /** Le nom du ton réglé, pour la grille des réglages. */
+    public function nomDuTon(Activite $activite): string
+    {
+        $ton = $this->ton($activite);
+        return $ton === 'mes' ? 'Mes phrases' : self::TONS[$ton][0];
     }
 
     /** « Madame », « Monsieur », ou « Madame, Monsieur » : selon le début du nom du client, si l'artisan l'a choisi. */

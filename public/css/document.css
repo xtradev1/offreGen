@@ -33,8 +33,8 @@ body.pdf { margin: 0; font: 12px/1.45 Roboto, Arial, sans-serif; color: #1b1f24;
 .doc-coord { font-size: 10.5px; line-height: 1.5; color: #4b525b; }
 .doc-coord b { color: #1b1f24; font-size: 12px; }
 .doc-adresse { margin: 0 0 0 382px; font-size: 12.5px; line-height: 1.5; height: 70px; }
-.doc-infos { margin: 12px 0; }
-.doc-infos td { padding: 7px 12px 7px 0; font-size: 11.5px; }
+.doc-infos { margin: 12px 0 8px; }
+.doc-infos td { padding: 5px 12px 5px 0; font-size: 11.5px; }
 /* Un tableau à largeur propre s'écrit « table.doc-x » : « .doc table { width: 100% } » l'emporte sur une classe seule. */
 /* Gris des textes secondaires : #4b525b, 7,9 sur le blanc (mesuré). Le #5a616b de la maquette donnait 5,5 à la sonde de
    contraste : sous le seuil de 7 pour des libellés de 9 px. */
@@ -42,8 +42,8 @@ body.pdf { margin: 0; font: 12px/1.45 Roboto, Arial, sans-serif; color: #1b1f24;
    face (Roboto n'a pas de 600) retombe sur DejaVu Sans dans le PDF. */
 .doc-lig th { text-align: left; font-size: 9.5px; text-transform: uppercase; letter-spacing: .06em; padding: 7px 6px; font-weight: 700; }
 .doc-lig th.n { text-align: right; }
-.doc-lig td { padding: 4.5px 6px; border-bottom: 1px solid #e3e6ea; }
-.doc-lig .doc-grp td { font-weight: 700; padding-top: 10px; border-bottom: 0; }
+.doc-lig td { padding: 3.5px 6px; border-bottom: 1px solid #e3e6ea; }
+.doc-lig .doc-grp td { font-weight: 700; padding-top: 8px; border-bottom: 0; }
 .doc-lig .doc-st td { border-bottom: 0; color: #4b525b; text-align: right; padding-top: 4px; }
 .doc-lig .doc-pos { width: 38px; color: #4b525b; }
 .doc-lig .doc-u { width: 44px; color: #4b525b; }
@@ -61,16 +61,16 @@ table.doc-avec { margin-top: 6px; }
 .doc-tva { color: #4b525b; }
 table.doc-totaux { width: 300px; margin: 12px 0 0 366px; }
 .doc-totaux td { padding: 3.5px 6px; }
-.doc-tt td { font-weight: 700; font-size: 15px; padding-top: 8px; padding-bottom: 8px; }
+.doc-tt td { font-weight: 700; font-size: 15px; padding-top: 6px; padding-bottom: 6px; }
 /* Le montant avec l'escompte (Xavier, 2026-11-23) : sous le total, entre les lignes et le total. */
 .doc-esc td { font-size: 13px; font-weight: 700; padding-top: 4px; border: 0; }
-.doc-cond { margin-top: 16px; font-size: 10.5px; color: #2c3138; }
+.doc-cond { margin-top: 12px; font-size: 10.5px; color: #2c3138; }
 .doc-cond td { width: 58%; padding-right: 18px; }
 .doc-cond td + td { width: 42%; padding-right: 0; }
 .doc-cond ul, .doc-condp ul { margin: 3px 0 0; padding-left: 15px; }
 .doc-condp ul { margin-bottom: 8px; }
-.doc-mentions { margin-top: 8px; font-size: 9.5px; color: #4b525b; }
-.doc-sign { margin-top: 12px; }
+.doc-mentions { margin-top: 6px; font-size: 9.5px; color: #4b525b; }
+.doc-sign { margin-top: 8px; }
 .doc-sign td { width: 50%; padding-right: 28px; font-size: 10.5px; }
 .doc-sig-nom { height: 28px; padding-top: 4px; font-size: 12px; font-weight: 700; }
 .doc-sig-esp { height: 32px; }
@@ -93,7 +93,11 @@ table.doc-totaux { width: 300px; margin: 12px 0 0 366px; }
 .pdf .doc-serre table.doc-totaux { margin-top: 8px; }
 .pdf .doc-serre .doc-options { margin-top: 8px; }
 .pdf .doc-serre .doc-cond, .pdf .doc-serre .doc-condp { margin-top: 8px; }
-.pdf .doc-serre .doc-sign { margin-top: 6px; }
+.pdf .doc-serre .doc-sign { margin-top: 4px; }
+/* Le début et la fin de lettre (D-0396) se resserrent avec le reste ; Lettre garde ses règles, plus bas. */
+.pdf .doc-serre .doc-txt { margin-bottom: 4px; }
+.pdf .doc-serre .doc-appel { margin-bottom: 2px; }
+.pdf .doc-serre .doc-fin-txt { margin-top: 4px; }
 .pdf .doc-serre .doc-sig-esp { height: 24px; }
 /* Lettre : sa signature et ses paragraphes gardent plus d'air ; resserrés à part (l'adresse ne bouge pas). */
 .pdf .doc-serre.m-lettre .doc-concerne { margin: 14px 0 8px; }
@@ -132,7 +136,7 @@ table.doc-pied { position: absolute; left: 64px; bottom: 26px; width: 666px; bor
 .m-bandeau .doc-objet { font-size: 14px; font-weight: 700; margin-top: 4px; }
 .m-bandeau .doc-infos td { border-left: 3px solid; padding-left: 10px; }
 .m-bandeau .doc-lig .doc-grp td { font: 600 15px/1.2 "Barlow Condensed", Arial, sans-serif; text-transform: uppercase; letter-spacing: .04em; }
-.m-bandeau .doc-tt td { padding: 9px 8px; font-size: 16px; }
+.m-bandeau .doc-tt td { padding: 7px 8px; font-size: 16px; }
 /* Hauteur dite : sans elle, dompdf pose la bande fixe sous le bord de la page. */
 table.doc-bas { position: absolute; left: 0; bottom: 0; width: 794px; height: 34px; border-collapse: collapse; font: 9.5px/1.45 Roboto, Arial, sans-serif; }
 .doc-bas td { height: 24px; padding: 10px 0 0 64px; vertical-align: top; color: #fff; }
@@ -186,14 +190,14 @@ table.doc-cart { border: 1.5px solid #1b1f24; margin: 6px 0 16px; }
 .m-moderne .doc-adresse { margin-top: 57px; height: 66px; }
 .m-moderne .doc-titre { font: 800 40px/1 Archivo, Arial, sans-serif; letter-spacing: -.01em; }
 .m-moderne .doc-objet { font: 600 15px/1.3 Archivo, Arial, sans-serif; margin-top: 6px; }
-.m-moderne .doc-infos { margin: 14px 0 10px; }
-.m-moderne .doc-infos td { padding: 10px 12px; }
+.m-moderne .doc-infos { margin: 12px 0 8px; }
+.m-moderne .doc-infos td { padding: 8px 12px; }
 .m-moderne .doc-lig th { color: #4b525b; border-bottom: 1.5px solid #1b1f24; }
 .m-moderne .doc-lig td { border-bottom: 0; }
 .m-moderne .doc-lig .doc-grp td { font: 700 10px/1.3 Archivo, Arial, sans-serif; text-transform: uppercase; letter-spacing: .1em; padding-bottom: 4px; }
 .m-moderne .doc-lig .doc-grp td.n { color: #1b1f24; font: 700 12px/1.3 Roboto, Arial, sans-serif; letter-spacing: 0; text-transform: none; }
-.m-moderne .doc-tt td { color: #1b1f24; border-top: 2px solid #1b1f24; padding: 8px 10px; font: 700 15px/1.2 Archivo, Arial, sans-serif; }
-.m-moderne .doc-tt td:first-child { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding-top: 11px; }
+.m-moderne .doc-tt td { color: #1b1f24; border-top: 2px solid #1b1f24; padding: 6px 10px; font: 700 15px/1.2 Archivo, Arial, sans-serif; }
+.m-moderne .doc-tt td:first-child { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding-top: 9px; }
 
 /* Épuré : de larges marges, un trait de couleur, peu de filets. */
 .m-epure .doc-in { padding: 14px 82px 0; }
@@ -201,14 +205,14 @@ table.doc-cart { border: 1.5px solid #1b1f24; margin: 6px 0 16px; }
 .m-epure .doc-trait { width: 44px; height: 4px; margin: 0 0 14px; }
 .m-epure .doc-titre { font-size: 19px; font-weight: 700; }
 .m-epure .doc-objet { color: #4b525b; margin: 2px 0; font-size: 13px; }
-.m-epure .doc-meta { color: #4b525b; font-size: 11px; margin-bottom: 20px; }
+.m-epure .doc-meta { color: #4b525b; font-size: 11px; margin-bottom: 16px; }
 .m-epure .doc-lig th { color: #4b525b; font-weight: 400; border-bottom: 1px solid #d9dde2; }
-.m-epure .doc-lig td { border-bottom: 0; padding: 6.5px 6px; }
+.m-epure .doc-lig td { border-bottom: 0; padding: 5px 6px; }
 .m-epure .doc-lig .doc-grp td { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: #4b525b; border-top: 1px solid #e3e6ea; padding-top: 10px; padding-bottom: 2px; }
 .m-epure .doc-lig .doc-grp:first-child td { border-top: 0; }
 .m-epure .doc-totaux { width: 280px; margin-left: 350px; border-top: 1px solid #1b1f24; }
-.m-epure .doc-tt td { font-size: 16px; padding-top: 10px; }
-.m-epure .doc-tt td:first-child { font-size: 12px; font-weight: 700; padding-top: 14px; }
+.m-epure .doc-tt td { font-size: 16px; padding-top: 8px; }
+.m-epure .doc-tt td:first-child { font-size: 12px; font-weight: 700; padding-top: 12px; }
 .m-epure .doc-pied { left: 82px; width: 630px; border-top: 0; }
 
 /* Lettre : l'offre écrite comme un courrier, en empattements ; l'adresse à gauche, pour une enveloppe à fenêtre à gauche. */
@@ -226,12 +230,20 @@ table.doc-cart { border: 1.5px solid #1b1f24; margin: 6px 0 16px; }
 .doc-texte { margin: 8px 0 12px; }
 /* Formule d'appel, début et fin dans les autres modèles que Lettre (M4 B, 2026-11-23). Lettre garde les siennes, plus haut. */
 .doc-txt { margin-bottom: 8px; }
-.doc-fin-txt { margin: 12px 0 0; }
+.doc-appel { margin-bottom: 4px; }
+.doc-fin-txt { margin: 8px 0 0; }
+/* Les mentions d'une facture en une phrase suivie (D-0396) : la taille et la couleur des conditions d'une offre. */
+.doc-condt { margin-top: 12px; font-size: 10.5px; color: #2c3138; }
+.pdf .doc-serre .doc-condt { margin-top: 8px; }
 .doc-representant { margin-top: 4px; font-size: 0.85em; color: #555; }
 .m-lettre .doc-lig { font-size: 11.5px; margin-top: 4px; }
+.m-lettre .doc-lig td { padding-top: 4.5px; padding-bottom: 4.5px; }
+/* Lettre portait déjà le début et la fin : elle garde ses espacements d'avant le resserrement des autres modèles (D-0396). */
+.m-lettre .doc-lig .doc-grp td { padding-top: 10px; }
+.m-lettre .doc-mentions { margin-top: 8px; }
 .m-lettre .doc-lig th { border-top: 1px solid #1b1f24; border-bottom: 1px solid #1b1f24; }
 .m-lettre .doc-totaux { font-size: 11.5px; margin-left: 339px; }
-.m-lettre .doc-tt td { border-top: 1px solid #1b1f24; border-bottom: 3px double #1b1f24; font-size: 14px; }
+.m-lettre .doc-tt td { border-top: 1px solid #1b1f24; border-bottom: 3px double #1b1f24; font-size: 14px; padding-top: 8px; padding-bottom: 8px; }
 .m-lettre .doc-apres { margin-top: 16px; }
 .m-lettre .doc-sign { margin-top: 12px; }
 .m-lettre .doc-sign td { font-size: 12px; }
@@ -290,11 +302,11 @@ table.doc-bloc-tot { margin-top: 0; }
 .m-chantier .doc-barre { height: 6px; margin: 12px 0 35px; }
 table.doc-fiche { width: 330px; border: 1.5px solid; }
 .doc-fiche th { text-align: left; font: 600 14px/1.2 "Barlow Condensed", Arial, sans-serif; text-transform: uppercase; letter-spacing: .1em; padding: 5px 10px; }
-.doc-fiche td { padding: 4px 10px; font-size: 11px; border-top: 1px solid #e3e6ea; }
+.doc-fiche td { padding: 3px 10px; font-size: 11px; border-top: 1px solid #e3e6ea; }
 .doc-fiche td:first-child { width: 104px; color: #3a4049; font-size: 10px; }
 .m-chantier .doc-adresse { margin: 4px 0 0 49px; height: auto; }
 .m-chantier .doc-ref { margin: 14px 0 0 49px; font-size: 11px; color: #4b525b; }
-.m-chantier .doc-titre { font: 700 28px/1.05 "Barlow Condensed", Arial, sans-serif; text-transform: uppercase; letter-spacing: .01em; margin: 16px 0 6px; }
+.m-chantier .doc-titre { font: 700 28px/1.05 "Barlow Condensed", Arial, sans-serif; text-transform: uppercase; letter-spacing: .01em; margin: 12px 0 6px; }
 .m-chantier .doc-lig th { border-bottom: 1.5px solid #1b1f24; }
 .m-chantier .doc-lig th.n { width: 112px; }
 .m-chantier .doc-lig .doc-grp td { font: 600 14px/1.2 "Barlow Condensed", Arial, sans-serif; text-transform: uppercase; letter-spacing: .08em; padding: 5px 6px; border-top: 8px solid #fff; }

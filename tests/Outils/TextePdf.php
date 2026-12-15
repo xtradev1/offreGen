@@ -13,10 +13,14 @@ final class TextePdf
     /** @return list<string> le texte de chaque page */
     public static function pages(string $pdf): array
     {
-        preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $pdf, $flux);
+        // Le dernier octet d'un flux compressé peut être un retour chariot : on l'essaie avec, puis sans (fin de ligne CRLF).
+        preg_match_all('/stream\r?\n(.*?)\nendstream/s', $pdf, $flux);
         $pages = [];
         foreach ($flux[1] as $brut) {
             $clair = @gzuncompress($brut);
+            if ($clair === false && str_ends_with($brut, "\r")) {
+                $clair = @gzuncompress(substr($brut, 0, -1));
+            }
             if ($clair === false || !str_contains($clair, ' TJ')) {
                 continue;
             }

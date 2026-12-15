@@ -33,7 +33,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class ClientControleur
 {
-    private const CHAMPS = ['nom', 'adresse_rue', 'adresse_numero', 'adresse_npa', 'adresse_localite', 'adresse_pays', 'telephone', 'courriel'];
+    private const CHAMPS = ['nom', 'civilite', 'adresse_rue', 'adresse_numero', 'adresse_npa', 'adresse_localite', 'adresse_pays', 'telephone', 'courriel'];
 
     public function __construct(private readonly Conteneur $c)
     {
@@ -97,7 +97,7 @@ final class ClientControleur
         $offres = [];
         $a = DepotClients::adresse($k);
         $champs ??= [
-            'nom' => $k['nom'], 'adresse_rue' => $a->rue, 'adresse_numero' => $a->numero, 'adresse_npa' => $a->npa,
+            'nom' => $k['nom'], 'civilite' => $k['civilite'] ?? SaisieClient::deviner($k['nom']) ?? '', 'adresse_rue' => $a->rue, 'adresse_numero' => $a->numero, 'adresse_npa' => $a->npa,
             'adresse_localite' => $a->localite, 'adresse_pays' => $a->pays,
             'adresse_ancienne' => $a->estVide() ? ($k['adresse'] ?? '') : '',
             'telephone' => Telephone::formater($k['telephone'] ?? ''), 'courriel' => $k['courriel'] ?? '',
@@ -179,11 +179,12 @@ final class ClientControleur
         $offre = $this->offreDemandee($requete, $requete->query->getString('offre'));
         $champs = array_fill_keys(self::CHAMPS, '');
         $champs['nom'] = mb_substr($requete->query->getString('nom'), 0, 190);
+        $champs['civilite'] = SaisieClient::deviner($champs['nom']) ?? '';
         $dictee = $requete->query->getString('dictee') === '1' && $offre !== null && $offre['client_id'] === null && $offre['client_dicte'] !== null;
         if ($dictee) {
             $d = self::depuisLaDictee($offre);
             $a = $d['adresse'];
-            $champs = ['nom' => $d['nom'], 'adresse_rue' => $a->rue, 'adresse_numero' => $a->numero, 'adresse_npa' => $a->npa,
+            $champs = ['nom' => $d['nom'], 'civilite' => SaisieClient::deviner($d['nom']) ?? '', 'adresse_rue' => $a->rue, 'adresse_numero' => $a->numero, 'adresse_npa' => $a->npa,
                        'adresse_localite' => $a->localite, 'adresse_pays' => $a->pays, 'adresse_ancienne' => $d['ancienne'] ?? '',
                        'telephone' => '', 'courriel' => ''];
         }
@@ -281,6 +282,10 @@ final class ClientControleur
                 return new JsonResponse(['ok' => false, 'erreurs' => $e->erreurs], 422);
             }
             return self::enFenetre($requete) ? $this->fenetre($requete, $k, $champs, $e->erreurs, 422) : $this->ecran($requete, $k, true, $champs, $e->erreurs, 422);
+        }
+        // Un formulaire qui n'envoie pas la civilité (un écran d'avant le 15.12) la laisse telle quelle.
+        if (!$requete->request->has('civilite')) {
+            $f['civilite'] = $k['civilite'];
         }
         $this->clients($requete)->modifier($k['id'], $f, $this->c->horloge()->now());
         if ($json) {

@@ -61,41 +61,56 @@ final class PhrasesRubriqueTest extends TestCase
         self::assertStringNotContainsString('name="phrase_', $etape);
     }
 
-    public function testLaRubriquePortePhrasesEtFormuleDAppel(): void
+    /** D-0389 : trois tons et « Mes phrases », les quatre phrases, la formule d'appel ; plus les phrases tirées de l'offre. */
+    public function testLaRubriquePorteLesTonsEtLaFormuleDAppel(): void
     {
         $page = $this->page('/reglages/phrases');
-        self::assertStringContainsString('<fieldset class="groupe phrases-doc">', $page);
-        self::assertStringContainsString('Phrases du document', $page);
+        self::assertStringContainsString('<fieldset class="groupe phrases-tons" data-phrases-tons>', $page);
+        foreach (['classique', 'soutenu', 'direct', 'mes'] as $ton) {
+            self::assertMatchesRegularExpression('#<input type="radio" name="lettre_ton" value="' . $ton . '"#', $page, $ton);
+        }
+        self::assertMatchesRegularExpression('#name="lettre_ton" value="classique" checked#', $page, 'un compte qui n\'a rien réglé est en Classique');
         foreach (['lettre_offre_debut', 'lettre_offre_fin', 'lettre_facture_debut', 'lettre_facture_fin'] as $champ) {
             self::assertStringContainsString('name="' . $champ . '"', $page, $champ);
         }
-        self::assertSame(count(PhrasesLettre::DOCUMENT), preg_match_all('#<textarea id="phrase_[a-z_]+" name="phrase_#', $page));
+        self::assertStringContainsString('<input type="hidden" name="lettre_appel" value="fixe"><input type="checkbox" name="lettre_appel" value="client">', $page);
+        self::assertStringNotContainsString('name="phrase_', $page, 'D-0387');
+        self::assertStringNotContainsString('name="lettre_partout"', $page, 'D-0396');
         self::assertStringContainsString('<input type="hidden" name="retour" value="/reglages/phrases">', $page);
         self::assertStringNotContainsString('name="modele"', $page, 'la marque reste dans sa rubrique');
     }
 
-    public function testLeSommaireLaMontreSousMaMarqueAvecSonResume(): void
+    /** Le sommaire dit le ton réglé ; un ton choisi revient coché, une phrase à soi coche « Mes phrases ». */
+    public function testLeSommaireDitLeTon(): void
     {
         $sommaire = $this->page('/reglages');
         self::assertMatchesRegularExpression('#href="/reglages/marque".*href="/reglages/phrases".*href="/reglages/conditions"#s', $sommaire);
         self::assertSame(1, preg_match('#<a class="rub" href="/reglages/phrases".*?<small>([^<]*)</small>#s', $sommaire, $m));
-        self::assertSame('Dans Lettre seulement', $m[1] ?? null);
+        self::assertSame('Classique', $m[1] ?? null);
 
+        $soutenu = PhrasesLettre::tons(\OffreGen\Compte\Activite::Batiment)['soutenu']['phrases'];
         $this->page('/reglages/phrases');
-        $this->a->post('/reglages', ['lettre_partout' => '1', 'phrase_validite' => "Prix tenus jusqu'au [date].", 'retour' => '/reglages/phrases']);
+        $this->a->post('/reglages', ['lettre_offre_debut' => $soutenu['offre_debut'], 'lettre_offre_fin' => $soutenu['offre_fin'],
+            'lettre_facture_debut' => $soutenu['facture_debut'], 'lettre_facture_fin' => $soutenu['facture_fin'], 'retour' => '/reglages/phrases']);
         self::assertSame(1, preg_match('#<a class="rub" href="/reglages/phrases".*?<small>([^<]*)</small>#s', $this->page('/reglages'), $m));
-        self::assertSame("Dans les douze modèles · 1 phrase réécrite", html_entity_decode($m[1] ?? '', ENT_QUOTES));
+        self::assertSame('Soutenu', $m[1] ?? null);
+        self::assertMatchesRegularExpression('#name="lettre_ton" value="soutenu" checked#', $this->page('/reglages/phrases'));
+
+        $this->a->post('/reglages', ['lettre_offre_debut' => 'Voici notre offre.', 'retour' => '/reglages/phrases']);
+        self::assertSame(1, preg_match('#<a class="rub" href="/reglages/phrases".*?<small>([^<]*)</small>#s', $this->page('/reglages'), $m));
+        self::assertSame('Mes phrases', $m[1] ?? null);
+        self::assertMatchesRegularExpression('#name="lettre_ton" value="mes" checked#', $this->page('/reglages/phrases'));
     }
 
-    /** Une phrase réécrite survit à un enregistrement de Ma marque, qui ne l'envoie plus. */
+    /** Une phrase à soi survit à un enregistrement de Ma marque, qui ne l'envoie pas. */
     public function testEnregistrerMaMarqueGardeLesPhrases(): void
     {
         $this->page('/reglages/phrases');
-        $r = $this->a->post('/reglages', ['phrase_validite' => "Prix tenus jusqu'au [date].", 'lettre_offre_debut' => 'Voici notre offre.', 'retour' => '/reglages/phrases']);
+        $r = $this->a->post('/reglages', ['lettre_offre_debut' => 'Voici notre offre.', 'retour' => '/reglages/phrases']);
         self::assertSame('/reglages/phrases', $r->headers->get('Location'));
         $this->page('/reglages/marque');
         self::assertSame(303, $this->a->post('/reglages', ['modele' => 'bandeau', 'couleur_choix' => '#0C616D', 'retour' => '/reglages/marque'])->getStatusCode());
-        $l = BaseDeTest::ligne("SELECT phrases_document, lettre_offre_debut, modele FROM artisan WHERE id = {$this->jeu->a}");
-        self::assertSame(['phrases_document' => '{"validite":"Prix tenus jusqu\'au [date]."}', 'lettre_offre_debut' => 'Voici notre offre.', 'modele' => 'bandeau'], $l);
+        $l = BaseDeTest::ligne("SELECT lettre_offre_debut, modele FROM artisan WHERE id = {$this->jeu->a}");
+        self::assertSame(['lettre_offre_debut' => 'Voici notre offre.', 'modele' => 'bandeau'], $l);
     }
 }

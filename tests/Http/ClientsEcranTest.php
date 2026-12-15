@@ -360,4 +360,20 @@ final class ClientsEcranTest extends TestCase
         $this->page($this->offreA() . '/client');
         self::assertSame($this->offreA(), $this->a->post($this->offreA() . '/client', ['client' => (string) $this->jeu->client['a'], 'suite' => 'https://ailleurs.example'])->headers->get('Location'));
     }
+
+    /** D-0390 : la civilité s'enregistre avec la fiche ; un formulaire qui ne l'envoie pas la garde. */
+    public function testLaCiviliteSEnregistreEtSeGarde(): void
+    {
+        $id = $this->fiche('Rossi');
+        $this->page("/clients/$id");
+        self::assertSame(303, $this->a->post("/clients/$id", ['nom' => 'Rossi', 'civilite' => 'monsieur'])->getStatusCode());
+        self::assertSame('monsieur', BaseDeTest::ligne("SELECT civilite FROM client WHERE id = $id")['civilite']);
+        $this->page("/clients/$id");
+        $this->a->post("/clients/$id", ['nom' => 'Rossi', 'telephone' => '079 555 44 10']);
+        self::assertSame('monsieur', BaseDeTest::ligne("SELECT civilite FROM client WHERE id = $id")['civilite'], 'sans le champ, elle reste');
+        $this->page("/clients/$id");
+        $this->a->post("/clients/$id", ['nom' => 'Rossi', 'civilite' => '']);
+        self::assertNull(BaseDeTest::ligne("SELECT civilite FROM client WHERE id = $id")['civilite'], '« Autre »');
+        self::assertMatchesRegularExpression('#<input type="radio" name="civilite" value="" checked>Autre#', $this->page("/clients/$id"));
+    }
 }

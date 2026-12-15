@@ -38,7 +38,7 @@ final class ReglagesControleur
                             'paiement_type', 'paiement_jours_choix', 'paiement_jours', 'paiement_acomptes_choix', 'paiement_acomptes',
                             'escompte_pourcent', 'escompte_jours',
                             'modele', 'couleur_choix', 'couleur',
-                            'lettre_appel', 'lettre_offre_debut', 'lettre_offre_fin', 'lettre_facture_debut', 'lettre_facture_fin', 'lettre_partout',
+                            'lettre_appel', 'lettre_offre_debut', 'lettre_offre_fin', 'lettre_facture_debut', 'lettre_facture_fin',
                             'activite'];
 
     /**
@@ -95,7 +95,7 @@ final class ReglagesControleur
                     : mb_strtoupper(mb_substr(self::enumeration($manque), 0, 1)) . mb_substr(self::enumeration($manque), 1)
                         . (count($manque) > 1 ? ' manquants' : ($manque === ['adresse'] ? ' manquante' : ' manquant'))],
             'marque' => ['complete' => true, 'resume' => ($m->logo !== null ? 'Logo' : 'Sans logo') . ' · modèle ' . Marque::MODELES[$m->modele]],
-            'phrases' => ['complete' => true, 'resume' => self::resumePhrases($r->lettre)],
+            'phrases' => ['complete' => true, 'resume' => $r->lettre->nomDuTon($c->activiteCourante())],
             'conditions' => ['complete' => true, 'resume' => 'Valable ' . $r->validiteJours . ' jours · ' . $r->resumePaiement()],
             'tva' => ['complete' => $r->tvaDefinie,
                 'resume' => (!$r->tvaDefinie ? 'TVA non définie' : ($r->tvaPourDixMille > 0 ? 'Assujetti ' . Formats::taux($r->tvaPourDixMille) : 'Non assujetti')) . ' · ' . ($r->arrondiCinqCentimes ? 'arrondi aux 5 centimes' : 'au centime')],
@@ -396,9 +396,7 @@ final class ReglagesControleur
         // comparer à celles d'une activité qui change ici les ferait enregistrer comme tapées (revue du 2026-11-22).
         $activiteAvant = Activite::lire($champs['activite']);
         $recus = $requete->request;
-        // Les phrases du document : un champ phrase_<clé> par phrase de PhrasesLettre::DOCUMENT.
-        $phrases = array_map(static fn (string $cle): string => 'phrase_' . $cle, array_keys(PhrasesLettre::DOCUMENT));
-        foreach ([...self::CHAMPS, ...$phrases] as $nom) {
+        foreach (self::CHAMPS as $nom) {
             if ($recus->has($nom)) {
                 $champs[$nom] = $recus->getString($nom);
             }
@@ -450,30 +448,6 @@ final class ReglagesControleur
             }
         }
         return [$erreurs, $champs, $arrondi];
-    }
-
-    /**
-     * Les phrases du document à l'écran de « Ma marque », par document : nom, moment, pastilles et phrase d'origine dans
-     * les mots de l'activité (MAQUETTE-lettre-phrases-auto.html, M3 A : repliées).
-     *
-     * @return array{offre: list<array{cle: string, nom: string, quand: string, pastilles: list<string>, origine: string}>, facture: list<array{cle: string, nom: string, quand: string, pastilles: list<string>, origine: string}>}
-     */
-    private static function phrasesDocument(Activite $activite): array
-    {
-        $phrases = ['offre' => [], 'facture' => []];
-        foreach (PhrasesLettre::DOCUMENT as $cle => $p) {
-            $phrases[$p['doc']][] = ['cle' => $cle, 'nom' => PhrasesLettre::nomPhrase($cle, $activite), 'quand' => $p['quand'],
-                'pastilles' => $p['pastilles'], 'origine' => PhrasesLettre::origine($cle, $activite)];
-        }
-        return $phrases;
-    }
-
-    /** « Dans Lettre seulement », ou « Dans les douze modèles · 2 phrases réécrites ». */
-    private static function resumePhrases(PhrasesLettre $p): string
-    {
-        $reecrites = count(array_intersect_key($p->reecrites, PhrasesLettre::DOCUMENT));
-        return ($p->partout ? 'Dans les douze modèles' : 'Dans Lettre seulement')
-            . ($reecrites > 0 ? ' · ' . $reecrites . ' phrase' . ($reecrites > 1 ? 's réécrites' : ' réécrite') : '');
     }
 
     /**
@@ -673,8 +647,8 @@ final class ReglagesControleur
             'propose' => $this->modelePropose($portee),
             'vignettes' => in_array('marque', $sections, true) ? $this->vignettes($portee, $marque) : [],
             'proposees' => Marque::TEINTES,
-            'tournures' => PhrasesLettre::tournures($this->c->activiteCourante()),
-            'phrases' => self::phrasesDocument($this->c->activiteCourante()),
+            'tons' => PhrasesLettre::tons($this->c->activiteCourante()),
+            'ton' => $this->c->reglages($portee)->lire()->lettre->ton($this->c->activiteCourante()),
             'activites' => Activite::cases(),
             'avis' => self::avisCouleur($champs),
             // Nom et IDE figés, repris du registre du commerce (R20).

@@ -129,7 +129,7 @@ final class ConditionsOffreTest extends TestCase
         $this->envoyer($this->offre . '/textes', ['ou' => 'apres', 'texte' => 'Travaux possibles dès janvier.']);
         self::assertSame("Suite à notre visite du 3 novembre.\nVoici notre offre.", BaseDeTest::ligne("SELECT texte_avant FROM offre WHERE id = {$this->jeu->offre['a']}")['texte_avant']);
         $doc = $this->page($this->offre . '/document');
-        self::assertStringContainsString('<div class="doc-texte doc-texte-avant">Suite à notre visite du 3 novembre.<br />', $doc);
+        self::assertStringContainsString('<div class="doc-txt">Suite à notre visite du 3 novembre.<br />', $doc);
         $texte = $this->texteDuDocument();
         $avant = mb_strpos($texte, 'Voici notre offre.');
         $ligne = mb_strpos($texte, 'Peinture murale a');

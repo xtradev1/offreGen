@@ -54,7 +54,8 @@ final class PdfSerreTest extends TestCase
     public function testUneOffreQuiDebordeDePeuTientSurUnePageResserree(): void
     {
         $pdf = $this->c->documentPdf();
-        $vue = $this->vue(5);
+        // Quatre postes : avec le début et la fin de lettre (D-0396), le bloc de fin passe juste en page 2.
+        $vue = $this->vue(4);
         self::assertSame(2, $pdf->pages(OffreControleur::htmlPdf($this->c, $vue)), 'sans resserrer, le bloc de fin passe en page 2');
         self::assertSame(1, $pdf->pages(OffreControleur::htmlPdf($this->c, ['serre' => true] + $vue)));
         $pages = TextePdf::pages(OffreControleur::rendrePdf($this->c, $vue));
