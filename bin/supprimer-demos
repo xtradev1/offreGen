@@ -26,4 +26,7 @@ echo "{$fermes['effaces']} compte(s) fermé(s) effacé(s), {$fermes['erreurs']} 
 echo $c->essaisSite()->purger() . " essai(s) du site effacé(s).\n";
 // Les parcours des affiches restés sans compte, 12 mois après leur scan (chantier 2026-12-11_affiches-qr, D-0262).
 echo $c->parcours()->purger() . " parcours d'affiche effacé(s).\n";
+// Durées de conservation (audit du 2026-12-15, D-0414) : journal des connexions, contacts du site, prospects sans suite.
+$purge = (new \OffreGen\Donnees\Conservation($c->base()))->purger($c->horloge()->now());
+echo "{$purge['connexions']} connexion(s), {$purge['contacts']} contact(s) du site et {$purge['prospects']} fiche(s) de prospect effacé(s) à leur terme.\n";
 exit($resultat['erreurs'] > 0 ? 1 : 0);

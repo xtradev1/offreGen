@@ -32,7 +32,7 @@ final class BaseDeTest
         $env['SECOND_FACTEUR_CLE'] = base64_encode(str_repeat('t', 32));
         // Indexation fermée et pages juridiques lisibles, quel que soit le .env du poste : les tests qui regardent
         // l'autre état le demandent eux-mêmes (ReferencementTest, PagesJuridiquesEnCoursTest).
-        unset($env['INDEXABLE']);
+        unset($env['INDEXABLE'], $env['ESSAIS_PAR_JOUR']);
         $env['PAGES_JURIDIQUES'] = 'publiees';
         // Réservation des démos ouverte : ContactSiteTest regarde aussi l'état coupé.
         $env['DEMOS_RESERVABLES'] = '1';

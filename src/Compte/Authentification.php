@@ -23,6 +23,8 @@ final class Authentification
 {
     public const ESSAIS_MAX = 5;
     public const FENETRE_MINUTES = 15;
+    public const ESSAIS_RESEAU_MAX = 20;
+    public const ESSAIS_COURRIEL_MAX = 20;
     private const CLE_SESSION = 'artisan_id';
     private const CLE_VERSION = 'version_session';
     private const CLE_ATTENTE = 'second_facteur_attente';
@@ -48,15 +50,32 @@ final class Authentification
     ) {
     }
 
+    /**
+     * Le frein, à trois seuils (audit du 2026-12-15, registres D-0414 et D-0419).
+     * - ESSAIS_MAX échecs en FENETRE_MINUTES sur ce courriel depuis ce réseau : ce courriel est fermé depuis ce réseau
+     *   seulement. Avant, cinq mauvais mots de passe tapés par n'importe qui sur l'adresse d'un artisan le tenaient
+     *   dehors, lui, où qu'il soit ; et deux artisans sur le même Wi-Fi se bloquaient l'un l'autre.
+     * - ESSAIS_RESEAU_MAX échecs en FENETRE_MINUTES depuis ce réseau, tous courriels confondus : le réseau est fermé
+     *   (un mot de passe essayé sur beaucoup de comptes).
+     * - ESSAIS_COURRIEL_MAX échecs en une heure sur ce courriel, tous réseaux confondus : le courriel est fermé (une
+     *   attaque répartie sur beaucoup d'adresses).
+     */
+    private function tropDEchecs(string $courriel, string $ip, \DateTimeImmutable $maintenant): bool
+    {
+        $fenetre = $maintenant->modify('-' . self::FENETRE_MINUTES . ' minutes');
+        return $this->journal->echecsDuCouple($courriel, $ip, $fenetre) >= self::ESSAIS_MAX
+            || $this->journal->echecsDuReseau($ip, $fenetre) >= self::ESSAIS_RESEAU_MAX
+            || $this->journal->echecsDuCourriel($courriel, $maintenant->modify('-1 hour')) >= self::ESSAIS_COURRIEL_MAX;
+    }
+
     public function connecter(Request $requete, string $courriel, string $motDePasse): ResultatConnexion
     {
         $ip = $requete->getClientIp() ?? '0.0.0.0';
         $maintenant = $this->horloge->now();
-        $depuis = $maintenant->modify('-' . self::FENETRE_MINUTES . ' minutes');
 
         // Un essai refusé pendant le blocage n'est pas noté (revue du 2026-11-18, M3) : noté comme un échec, il
         // prolongeait le blocage, et quiconque connaît le courriel d'un artisan pouvait le tenir dehors.
-        if ($this->journal->echecsRecents($courriel, $ip, $depuis) >= self::ESSAIS_MAX) {
+        if ($this->tropDEchecs($courriel, $ip, $maintenant)) {
             return ResultatConnexion::TropDEssais;
         }
 
@@ -223,7 +242,7 @@ final class Authentification
         }
         $ip = $requete->getClientIp() ?? '0.0.0.0';
         $maintenant = $this->horloge->now();
-        if ($this->journal->echecsRecents($artisan['courriel'], $ip, $maintenant->modify('-' . self::FENETRE_MINUTES . ' minutes')) >= self::ESSAIS_MAX) {
+        if ($this->tropDEchecs($artisan['courriel'], $ip, $maintenant)) {
             return ResultatConnexion::TropDEssais;
         }
         if (!$verifier()) {
@@ -262,7 +281,7 @@ final class Authentification
         }
         $ip = $requete->getClientIp() ?? '0.0.0.0';
         $maintenant = $this->horloge->now();
-        if ($this->journal->echecsRecents($artisan['courriel'], $ip, $maintenant->modify('-' . self::FENETRE_MINUTES . ' minutes')) >= self::ESSAIS_MAX) {
+        if ($this->tropDEchecs($artisan['courriel'], $ip, $maintenant)) {
             return ResultatConnexion::TropDEssais;
         }
         if (!$this->hacheur->verify($artisan['mot_de_passe'], $motDePasse)) {

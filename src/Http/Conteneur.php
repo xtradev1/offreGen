@@ -1195,7 +1195,22 @@ final class Conteneur
             $this->depotEquipe(),
             $this->horloge(),
             $this->parcours(),
+            $this->essaisParJour(),
         ));
+    }
+
+    /** Le plafond du jour des offres d'essai de la page de vente : ESSAIS_PAR_JOUR du .env, 300 sans réglage lisible. */
+    public function essaisParJour(): int
+    {
+        $regle = $this->parametre('ESSAIS_PAR_JOUR');
+        return ctype_digit($regle) && (int) $regle > 0 ? (int) $regle : EssaisSite::PAR_JOUR;
+    }
+
+    /** La surveillance de sécurité, lancée chaque heure par bin/surveiller (registres D-0420 et D-0421). */
+    public function surveillanceSecurite(): \OffreGen\Compte\SurveillanceSecurite
+    {
+        return new \OffreGen\Compte\SurveillanceSecurite(new \OffreGen\Donnees\DepotSurveillance($this->base()), $this->messagerie(), $this->horloge(),
+            $this->parametre('ALERTES_A'), $this->parametre('APP_URL', 'http://localhost:8000'), $this->essaisParJour());
     }
 
     /** Le compte gratuit demandé sans passer par l'essai (page « /compte-gratuit »). */

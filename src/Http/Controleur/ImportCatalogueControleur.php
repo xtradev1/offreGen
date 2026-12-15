@@ -108,6 +108,9 @@ final class ImportCatalogueControleur
         /** @var list<string> $texte */
         // Comptée avant l'appel : une lecture en échec a coûté elle aussi.
         if (!$depot->reserverLecture($import['id'], self::OFFRES_MAX, self::LECTURES_MAX)) {
+            // La surveillance de sécurité le relève dans l'heure (registre D-0421).
+            $this->c->noterSecurite($requete, $this->portee($requete)->artisanId, $this->c->garde()->personne($requete),
+                \OffreGen\Donnees\JournalSecurite::IMPORT_EPUISE, (string) $import['id']);
             return new JsonResponse(['erreur' => "Trop d'essais sur cet import. Commencez-en un nouveau."], 429);
         }
         // Lecture pendant la requête : 25 s au plus mesurées chez Infomaniak pour un devis de huit pages, relance comprise.

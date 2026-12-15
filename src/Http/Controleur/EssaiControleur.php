@@ -174,7 +174,7 @@ final class EssaiControleur
             return;
         }
         $adresse = rtrim($this->c->parametre('APP_URL', 'http://localhost:8000'), '/');
-        Courriel::offreDuSite($pdf['client'], $lien, $pdf['prix_gardes'],
+        Courriel::offreDuSite($lien, $pdf['prix_gardes'],
             $this->c->textes()->enClair('cg.b.signature'), $this->c->adresseDeContact())
             ->envoyerAvecPiece($this->c->messagerie(), $courriel, $this->c->nomApplication(), $adresse, $pdf['nom'], $pdf['contenu']);
     }

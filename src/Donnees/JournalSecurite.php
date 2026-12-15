@@ -13,6 +13,7 @@ final class JournalSecurite
     public const ACCES_REFUSE = 'acces_refuse';
     public const JETON_REFUSE = 'jeton_refuse';
     public const MOT_DE_PASSE_CHANGE = 'mot_de_passe_change';
+    public const IMPORT_EPUISE = 'import_epuise';
 
     public function __construct(private readonly Base $base)
     {

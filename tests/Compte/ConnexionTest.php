@@ -70,10 +70,13 @@ final class ConnexionTest extends TestCase
 
     public function testLeBlocageViseAussiLAdresseIp(): void
     {
+        // Un mot de passe essayé sur beaucoup de comptes : le réseau se ferme au vingtième échec (D-0419).
         $n = $this->navigateur('203.0.113.7');
-        for ($i = 0; $i < 5; $i++) {
+        for ($i = 0; $i < 19; $i++) {
             $n->connecter("inconnu$i@exemple.ch", 'faux');
         }
+        self::assertSame(303, $this->navigateur('203.0.113.7')->connecter('b@exemple.ch')->getStatusCode(), 'Dix-neuf échecs ne ferment pas le réseau.');
+        $n->connecter('inconnu19@exemple.ch', 'faux');
         self::assertSame(429, $n->connecter('a@exemple.ch')->getStatusCode());
         // Une autre adresse, pour un autre courriel, n'est pas bloquée.
         self::assertSame(303, $this->navigateur('198.51.100.2')->connecter('b@exemple.ch')->getStatusCode());
@@ -83,12 +86,47 @@ final class ConnexionTest extends TestCase
     public function testLeBlocageViseToutLePrefixeDUneAdresseIpv6(): void
     {
         for ($i = 1; $i <= 5; $i++) {
-            $this->navigateur("2001:db8:1:2::$i")->connecter("inconnu$i@exemple.ch", 'faux-mot-de-passe');
+            $this->navigateur("2001:db8:1:2::$i")->connecter('a@exemple.ch', 'faux-mot-de-passe');
         }
         self::assertSame(429, $this->navigateur('2001:db8:1:2:aaaa:bbbb:cccc:dddd')->connecter('a@exemple.ch')->getStatusCode());
         // Le préfixe voisin n'est pas touché, et l'adresse exacte reste au journal.
         self::assertSame(303, $this->navigateur('2001:db8:1:3::1')->connecter('a@exemple.ch')->getStatusCode());
         self::assertSame(1, BaseDeTest::compter('journal_connexion', "ip = '2001:db8:1:2::1' AND ip_bloc = 'v6:20010db800010002'"));
+    }
+
+    /**
+     * Audit du 2026-12-15 (D-0414, réponse A) : cinq mauvais mots de passe tapés par un tiers sur l'adresse d'un artisan
+     * le tenaient dehors, lui aussi. Le blocage vise le réseau d'où viennent les échecs.
+     */
+    public function testUnTiersNeBloquePasLArtisanDepuisUnAutreReseau(): void
+    {
+        $tiers = $this->navigateur('203.0.113.7');
+        for ($i = 0; $i < 5; $i++) {
+            $tiers->connecter('a@exemple.ch', 'faux-mot-de-passe');
+        }
+        self::assertSame(429, $tiers->connecter('a@exemple.ch')->getStatusCode());
+        self::assertSame(303, $this->navigateur('198.51.100.2')->connecter('a@exemple.ch')->getStatusCode());
+    }
+
+    /** Deux artisans sur le Wi-Fi d'un atelier (Xavier, 2026-12-15, D-0419) : celui qui rate cinq fois attend seul. */
+    public function testSurUnReseauPartageCeluiQuiSeTrompeAttendSeul(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->navigateur('203.0.113.7')->connecter('a@exemple.ch', 'faux-mot-de-passe');
+        }
+        self::assertSame(429, $this->navigateur('203.0.113.7')->connecter('a@exemple.ch')->getStatusCode());
+        self::assertSame(303, $this->navigateur('203.0.113.7')->connecter('b@exemple.ch')->getStatusCode());
+    }
+
+    /** Une attaque répartie : vingt échecs en une heure sur le même courriel, d'où qu'ils viennent, ferment le courriel. */
+    public function testVingtEchecsEnUneHeureFermentLeCourrielPourTousLesReseaux(): void
+    {
+        for ($i = 1; $i <= 20; $i++) {
+            self::assertSame(200, $this->navigateur("198.51.100.$i")->connecter('a@exemple.ch', 'faux-mot-de-passe')->getStatusCode());
+        }
+        self::assertSame(429, $this->navigateur('203.0.113.99')->connecter('a@exemple.ch')->getStatusCode());
+        $this->horloge->modify('+61 minutes');
+        self::assertSame(303, $this->navigateur('203.0.113.99')->connecter('a@exemple.ch')->getStatusCode());
     }
 
     public function testLeBlocageCesseApresQuinzeMinutes(): void

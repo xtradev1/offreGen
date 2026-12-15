@@ -232,15 +232,16 @@ final readonly class Courriel
      * 2026-11-27_site-vente ; textes de la maquette du courriel, relus le 28 et le 29.11). Le PDF est joint par
      * envoyerAvecPiece. Le bouton ouvre l'écran « Créer mon compte gratuit », son adresse déjà remplie.
      *
-     * @param string|null $client le client de l'offre, tel qu'il a été dicté ; null : l'offre n'en nomme pas
+     * Objet et titre fixes (audit du 2026-12-15, registre D-0414) : le nom du client dicté par un inconnu n'y entre
+     * plus, il reste dans le PDF. Ce courriel part à une adresse que personne n'a confirmée.
+     *
      * @param bool $prixGardes le visiteur a mis au moins un prix à lui (Xavier, 2026-11-29, C2 A)
      */
-    public static function offreDuSite(?string $client, string $lienCompte, bool $prixGardes, string $signataire, string $repondreA): self
+    public static function offreDuSite(string $lienCompte, bool $prixGardes, string $signataire, string $repondreA): self
     {
-        $pour = $client === null || trim($client) === '' ? '' : ' pour ' . trim($client);
         return new self(
-            'Votre offre' . $pour,
-            "Voici votre offre$pour, en PDF",
+            'Votre offre',
+            'Voici votre offre, en PDF',
             $prixGardes
                 ? "Gardez vos prix.\n\nCette offre porte les prix que vous avez mis. Votre compte gratuit les reprend dans vos prochaines offres et vous donne 5\u{00A0}offres de plus."
                 : "Mettez vos prix et votre logo.\n\nLes prix de cette offre sont des prix d'exemple. Votre compte gratuit la reprend\u{00A0}: vous y mettez vos prix et vous avez 5\u{00A0}offres de plus.",

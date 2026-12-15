@@ -25,15 +25,32 @@ final class JournalConnexions
     }
 
     /**
-     * Échecs depuis $depuis pour ce courriel ou depuis cette adresse IP. Une adresse IPv6 compte pour son préfixe /64
-     * (ip_bloc, audit du 2026-12-15) ; la colonne ip garde l'adresse exacte, pour savoir d'où l'on s'est connecté.
+     * Échecs depuis $depuis venus du réseau de cette adresse IP, quel que soit le courriel essayé. Une adresse IPv6
+     * compte pour son préfixe /64 (ip_bloc, audit du 2026-12-15) ; la colonne ip garde l'adresse exacte.
      */
-    public function echecsRecents(string $courriel, string $ip, \DateTimeImmutable $depuis): int
+    public function echecsDuReseau(string $ip, \DateTimeImmutable $depuis): int
     {
         return (int) $this->base->valeur(
-            'SELECT COUNT(*) FROM journal_connexion
-             WHERE reussi = 0 AND quand >= :d AND (courriel_essaye = :c OR ip_bloc = :b)',
+            'SELECT COUNT(*) FROM journal_connexion WHERE reussi = 0 AND quand >= :d AND ip_bloc = :b',
+            ['d' => Dates::versBase($depuis), 'b' => BlocIp::de($ip)],
+        );
+    }
+
+    /** Échecs depuis $depuis sur ce courriel, venus du réseau de cette adresse IP. */
+    public function echecsDuCouple(string $courriel, string $ip, \DateTimeImmutable $depuis): int
+    {
+        return (int) $this->base->valeur(
+            'SELECT COUNT(*) FROM journal_connexion WHERE reussi = 0 AND quand >= :d AND courriel_essaye = :c AND ip_bloc = :b',
             ['d' => Dates::versBase($depuis), 'c' => DepotArtisans::normaliser($courriel), 'b' => BlocIp::de($ip)],
+        );
+    }
+
+    /** Échecs depuis $depuis sur ce courriel, tous réseaux confondus. */
+    public function echecsDuCourriel(string $courriel, \DateTimeImmutable $depuis): int
+    {
+        return (int) $this->base->valeur(
+            'SELECT COUNT(*) FROM journal_connexion WHERE reussi = 0 AND quand >= :d AND courriel_essaye = :c',
+            ['d' => Dates::versBase($depuis), 'c' => DepotArtisans::normaliser($courriel)],
         );
     }
 }
