@@ -11,8 +11,7 @@
 {% block contenu %}
   <p><b>{% if nom %}{{ nom }}, de {{ nom_application }}, vous rappelle.{% else %}{{ nom_application }} vous rappelle.{% endif %}</b></p>
   {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
-  {# data-feuille-haute : ouverte depuis les réglages du téléphone, la fenêtre garde sa hauteur (D-0369, 15.12). #}
-  <form id="appel" method="post" action="/demander-un-appel" data-feuille-haute>
+  <form id="appel" method="post" action="/demander-un-appel">
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
     <div class="champ">
       <label for="telephone">Votre numéro de téléphone</label>

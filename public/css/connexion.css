@@ -68,3 +68,13 @@ button.lien { background: none; border: 0; padding: 0; font: inherit; color: inh
   /* L'écran d'après n'a pas de barre d'actions : la carte se ferme sur la note. */
   .app.app-seule .screen:has(.consigne-compte) { padding-bottom: 24px; }
 }
+
+/* 15.12 (D-0382) : « Se souvenir de cet appareil » en interrupteur, le même que dans l'application (regles.css) ; cet
+   écran n'est pas un écran refait (pas de body.rf), il a donc le sien. */
+.case-2fa.interrupteur { justify-content: space-between; cursor: pointer; }
+.case-2fa.interrupteur input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.case-2fa.interrupteur i { flex: none; position: relative; width: 51px; height: 31px; border-radius: 16px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--bord); transition: background .2s ease, box-shadow .2s ease; }
+.case-2fa.interrupteur i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .2s ease; }
+.case-2fa.interrupteur input:checked + i { background: var(--ink); box-shadow: none; }
+.case-2fa.interrupteur input:checked + i::after { transform: translateX(20px); }
+.case-2fa.interrupteur input:focus-visible + i { outline: 2px solid var(--ink); outline-offset: 2px; }

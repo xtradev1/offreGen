@@ -7,6 +7,7 @@ namespace OffreGen\Http\Controleur;
 use OffreGen\Compte\Abonnement;
 use OffreGen\Compte\Prorata;
 use OffreGen\Compte\CodePromo;
+use OffreGen\Compte\BilanGratuit;
 use OffreGen\Compte\CompteGratuit;
 use OffreGen\Donnees\Dates;
 use OffreGen\Donnees\Portee;
@@ -148,7 +149,10 @@ final class AbonnementControleur
         $abonnement = $this->enCours($id);
         if ($abonnement === null) {
             $gratuit = $this->c->etatCompteGratuit($id);
+            // Compte en essai (Xavier, 15.12, D-0378) : ce qui reste, ce qui a été chiffré, ce que Solo apporte.
+            $bilan = $gratuit === null ? null : BilanGratuit::calculer($this->c->offres($portee), $this->c->reglages($portee), $this->c->enregistrements($portee));
             return $this->page('abonnement.html.twig', ['abonnement' => null, 'epuise' => $gratuit !== null && $gratuit['epuise'], 'offres' => $gratuit['offres'] ?? 0,
+                'gratuit' => $gratuit, 'bilan' => $bilan !== null && $bilan['offres'] > 0 ? $bilan : null, 'quota_mois' => Abonnement::offres('solo'),
                 'paiements' => $this->paiementsVus($portee)]);
         }
         $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());

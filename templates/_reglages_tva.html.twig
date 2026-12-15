@@ -17,8 +17,7 @@
     <legend>Arrondi</legend>
     {# Case décochée : le champ caché envoie 0 ; cochée, la case envoie 1 après lui et l'emporte. #}
     <input type="hidden" name="arrondi" value="0">
-    <label class="check"><input type="checkbox" name="arrondi" value="1"{% if arrondi %} checked{% endif %}>
-      <span>Arrondir le total aux 5 centimes<small>L'écart s'affiche sur la ligne «&nbsp;Arrondi&nbsp;».</small></span></label>
+    <div class="bascules"><label class="interrupteur"><span>Arrondir le total aux 5 centimes<small>L'écart s'affiche sur la ligne «&nbsp;Arrondi&nbsp;».</small></span><input type="checkbox" name="arrondi" value="1"{% if arrondi %} checked{% endif %}><i aria-hidden="true"></i></label></div>
   </fieldset>
   <p class="muted petit">Changer la TVA ou l'arrondi change aussi le total des offres déjà faites.</p>
 </div>

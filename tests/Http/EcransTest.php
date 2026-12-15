@@ -453,11 +453,14 @@ final class EcransTest extends TestCase
         self::assertStringContainsString('href="/catalogue"', $plus);
         // D-0205 : l'onglet « Réglages » ouvre tout de suite les rubriques, sans entrée « Réglages » intermédiaire.
         self::assertStringNotContainsString('<a class="case-r" href="/reglages">', $plus);
-        // D-0369 : au téléphone, ces rubriques montent dans la fenêtre au toucher (data-monte, avec leur titre).
+        // D-0369 : au téléphone, ces rubriques montent dans la fenêtre au toucher (data-monte, avec leur titre), à la
+        // hauteur de leur contenu (data-court, D-0378) ; la grille porte la version des rubriques préparées (D-0379).
         foreach (['entreprise' => 'Mon entreprise', 'marque' => 'Ma marque', 'phrases' => 'Phrases du document', 'conditions' => "Conditions de l'offre", 'tva' => 'TVA et arrondi', 'courriels' => 'Courriels', 'mot-de-passe' => 'Mot de passe'] as $rubrique => $titre) {
-            self::assertStringContainsString('<a class="case-r" href="/reglages/' . $rubrique . '" data-en-feuille data-monte="' . $titre . '">', $plus);
+            self::assertStringContainsString('<a class="case-r" href="/reglages/' . $rubrique . '" data-en-feuille data-court data-monte="' . $titre . '">', $plus);
         }
         self::assertStringContainsString('<div class="feuille-fond" data-feuille-page hidden data-rafraichir=".reglages-m">', $plus);
+        self::assertMatchesRegularExpression('#<nav class="reglages-m" aria-label="Réglages" data-version="[0-9a-f]{16}">#', $plus);
+        self::assertStringContainsString(substr((string) preg_replace('#.*data-version="([0-9a-f]{16})".*#s', '$1', $plus), 0, 16), $this->page('/reglages'), 'même version tant que rien ne change');
         // D-0370 : trois groupes, dans cet ordre ; Mes chiffres et Importer avec Mes prix, Abonnement avec le compte.
         // Bornée à la grille : sur la page entière, ces « .*? » épuisent la limite de PCRE. Abonnement (compte gratuit ou
         // abonné seulement) n'est pas sur ce compte de test.

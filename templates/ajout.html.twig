@@ -146,8 +146,7 @@
         {% if erreurs.rabais is not defined %}{{ f.erreur(erreurs, 'prix') }}{% endif %}
       </div>
       <div class="card">
-        <label class="check"><input type="checkbox" name="garder" value="1"{% if erreurs.categorie is defined %} checked{% endif %}>
-          <span>Garder aussi dans mes prix</span></label>
+        <div class="bascules"><label class="interrupteur"><span>Garder aussi dans mes prix</span><input type="checkbox" name="garder" value="1"{% if erreurs.categorie is defined %} checked{% endif %}><i aria-hidden="true"></i></label></div>
         <div class="champ">
           <label for="libre-categorie">Catégorie</label>
           <select id="libre-categorie" name="categorie">

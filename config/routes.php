@@ -348,6 +348,8 @@ return static function (Conteneur $c): array {
     // L'arrivée d'une invitée, par le lien de son courriel : publique, le jeton vaut 7 jours et sert une fois.
     $routes[] = new Route('rejoindre', '/rejoindre/{jeton}', ['GET'], static fn (Request $r, array $p): Response => $collegues()->arrivee($r, $p), Route::PUBLIC);
     $routes[] = new Route('rejoindre_envoyer', '/rejoindre/{jeton}', ['POST'], static fn (Request $r, array $p): Response => $collegues()->rejoindre($r, $p), Route::PUBLIC);
+    // Le temps d'ouverture d'une fenêtre des réglages, mesuré par le téléphone (D-0379, piste D).
+    $routes[] = new Route('mesure_ouverture', '/mesures/ouverture', ['POST'], static fn (Request $r): Response => (new \OffreGen\Http\Controleur\MesuresControleur($c))->ouverture($r), Route::ARTISAN);
     $routes[] = new Route('admin_plus_nom', '/admin/plus/nom', ['POST'], static fn (Request $r): Response => $admin()->plusNom($r), Route::EQUIPE);
     $routes[] = new Route('admin_plus', '/admin/plus', ['GET'], static fn (): Response => $admin()->plus(), Route::EQUIPE);
     // Rubrique « Sécurité » de chaque membre (second facteur, S1 A de Xavier, 2026-12-02).

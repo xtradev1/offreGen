@@ -1620,10 +1620,30 @@ function fichesEnFenetre() {
     zone.addEventListener('touchcancel', finGlisse);
   });
 
+  // Une fenêtre déjà ouverte dont le contenu change de hauteur s'y ajuste en douceur, sans saut (Xavier, 15.12, D-0378).
+  const ajusterHauteur = (avant) => {
+    const apres = boite.getBoundingClientRect().height;
+    if (!avant || Math.abs(apres - avant) < 4 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const transition = getComputedStyle(boite).transition;
+    boite.style.height = avant + 'px';
+    void boite.offsetHeight;
+    boite.style.transition = (transition && transition !== 'all 0s ease 0s' ? transition + ', ' : '') + 'height .25s cubic-bezier(.2, .8, .2, 1)';
+    boite.style.height = apres + 'px';
+    const fin = (e) => {
+      if (e && e.propertyName !== 'height') return;
+      boite.removeEventListener('transitionend', fin);
+      boite.style.height = '';
+      boite.style.transition = '';
+    };
+    boite.addEventListener('transitionend', fin);
+    setTimeout(fin, 400);
+  };
+
   const afficher = (html) => {
     const page = new DOMParser().parseFromString(html, 'text/html');
     const contenu = page.querySelector('main.screen');
     if (!contenu) return false;
+    const hauteurAvant = calques.ouvert() === calque ? boite.getBoundingClientRect().height : 0;
     const h1 = page.querySelector('header.bar h1');
     titre.textContent = h1 ? h1.textContent.trim() : '';
     // Les feuilles de style de la page chargée (le document de la facture, la couleur de l'artisan).
@@ -1648,6 +1668,8 @@ function fichesEnFenetre() {
     corps.querySelectorAll('input[type=file][data-envoi-auto]').forEach((champ) => {
       champ.addEventListener('change', () => { if (champ.files && champ.files.length && champ.form) champ.form.requestSubmit(); });
     });
+    // Après les branchements : ils cachent ou montrent des champs (« Autre », l'adresse), la hauteur n'est juste qu'ici.
+    ajusterHauteur(hauteurAvant);
     const dejaOuverte = calques.ouvert() === calque;
     if (!dejaOuverte) calques.ouvrir(calque);
     // Nouveau produit : la désignation s'ouvre au clavier. Champ refusé : il reçoit le focus.
@@ -1658,12 +1680,13 @@ function fichesEnFenetre() {
 
   // La fenêtre monte au toucher, avant que la fiche arrive (Xavier, 14.12 : « l'ouverture doit être plus fluide ») : son
   // titre est déjà là, sa hauteur est celle de la fiche ; le contenu se pose pendant la montée, rien ne saute.
-  const monterAvant = (texte) => {
+  const monterAvant = (texte, court = false) => {
     titre.textContent = texte;
     corps.replaceChildren();
     pied.replaceChildren();
     boite.classList.remove('large');
-    boite.classList.add('haute');
+    // data-court (les réglages, D-0378) : la fenêtre prend la hauteur de son contenu ; elle s'y ajuste à son arrivée.
+    boite.classList.toggle('haute', !court);
     if (calques.ouvert() !== calque) calques.ouvrir(calque);
   };
 
@@ -1692,8 +1715,58 @@ function fichesEnFenetre() {
   }
   if (document.readyState === 'complete') prechargerAjout(); else window.addEventListener('load', prechargerAjout, { once: true });
 
-  // Accept : le service worker garde la fenêtre comme une page (lot 4), elle s'ouvre ensuite sans réseau.
-  const demander = (url) => fetch(url, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
+  // Piste A de MAQUETTE-chargement (D-0379) : au téléphone, les rubriques de la grille des réglages sont préparées
+  // d'avance par le service worker (sw.js, « garder »), marquées de la version de la grille. Au toucher, une copie de la
+  // même version et de moins d'un jour s'ouvre sans réseau ; sinon, le réseau, comme avant. La version change avec un
+  // réglage, l'abonnement, la session et chaque jour (ReglagesControleur::versionReglages) ; un changement fait dans la
+  // fenêtre efface aussitôt la copie de sa rubrique.
+  const grille = document.querySelector('.reglages-m[data-version]');
+  const compteId = document.body.dataset.compte || '';
+  const cleDePage = (url) => { const u = new URL(url, window.location.href); return u.pathname + u.search; };
+  const deLaGrille = (url) => !!grille && [...grille.querySelectorAll('a[data-monte]')].some((a) => cleDePage(a.href) === cleDePage(url));
+  const pagesGardees = () => (window.caches && compteId ? caches.open('offregen-pages-' + compteId) : Promise.reject(new Error('sans cache')));
+  const copiePrete = (url) => (!deLaGrille(url) ? Promise.resolve(null) : pagesGardees()
+    .then((c) => c.match(cleDePage(url)))
+    .then((r) => {
+      if (!r || r.headers.get('X-Version-Garde') !== grille.dataset.version) return null;
+      if (!(Date.now() - Date.parse(r.headers.get('X-Garde-Le') || '') < 86400000)) return null;
+      return r.text();
+    })
+    .catch(() => null));
+  if (grille && auTelephone() && navigator.serviceWorker) {
+    navigator.serviceWorker.ready.then((r) => {
+      if (!r.active) return;
+      const pages = [...grille.querySelectorAll('a[data-monte]')].map((a) => ({ adresse: cleDePage(a.href), version: grille.dataset.version }));
+      r.active.postMessage({ type: 'garder', pages });
+    }).catch(() => { /* sans service worker : chaque rubrique se demande au toucher */ });
+  }
+  // Piste D (D-0379) : le temps du toucher au contenu à l'écran, envoyé au serveur du test (MesuresControleur), pour
+  // remplacer les estimations de MAQUETTE-chargement par les chiffres de l'iPhone. Rubriques de la grille seulement.
+  const mesurerOuverture = (url, source, debut) => {
+    if (!deLaGrille(url) || !navigator.sendBeacon) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const donnees = new FormData();
+      const jeton = document.querySelector('input[name="_csrf"]');
+      if (!jeton) return;
+      donnees.set('_csrf', jeton.value);
+      donnees.set('page', cleDePage(url));
+      donnees.set('source', source);
+      donnees.set('ms', String(Math.min(99999, Math.round(performance.now() - debut))));
+      donnees.set('connexion', ((navigator.connection && navigator.connection.effectiveType) || '').slice(0, 12));
+      navigator.sendBeacon('/mesures/ouverture', donnees);
+    }));
+  };
+  let rubriqueOuverte = null;
+  const oublierCopie = () => {
+    if (!rubriqueOuverte) return;
+    const cle = cleDePage(rubriqueOuverte);
+    pagesGardees().then((c) => c.delete(cle)).catch(() => {});
+  };
+  ['input', 'change', 'submit', 'enregistre'].forEach((type) => fond.addEventListener(type, oublierCopie, true));
+
+  // Accept : le service worker garde la fenêtre comme une page (lot 4), elle s'ouvre ensuite sans réseau. Une rubrique de
+  // la grille porte sa version : la copie que le service worker en garde reste bonne pour le prochain toucher.
+  const demander = (url) => fetch(url, { credentials: 'same-origin', headers: Object.assign({ Accept: 'text/html' }, deLaGrille(url) ? { 'X-Version-Garde': grille.dataset.version } : {}) })
     .then((r) => {
       // 503 du service worker : pas de réseau, et la fenêtre n'a pas été gardée dans le téléphone.
       if (r.status === 503 && navigator.serviceWorker && navigator.serviceWorker.controller) throw new TypeError('hors réseau');
@@ -1918,8 +1991,14 @@ function fichesEnFenetre() {
     if (a.hasAttribute('data-en-feuille') && a.dataset.monte && auTelephone()) {
       e.preventDefault();
       declencheur = a;
-      monterAvant(a.dataset.monte);
-      charger(a.href);
+      rubriqueOuverte = deLaGrille(a.href) ? a.href : null;
+      const debut = performance.now();
+      // Une rubrique préparée d'avance (D-0379) s'ouvre avec son contenu ; sinon la fenêtre monte et le réseau suit.
+      copiePrete(a.href).then((html) => {
+        if (html && afficher(html)) { mesurerOuverture(a.href, 'copie', debut); return; }
+        monterAvant(a.dataset.monte, a.hasAttribute('data-court'));
+        charger(a.href).then(() => { if (corps.childElementCount) mesurerOuverture(a.href, 'reseau', debut); });
+      });
       return;
     }
     // data-en-feuille-pc : une fenêtre au milieu sur PC seulement (la ligne, l'objet, E8) ; au téléphone, la page.
