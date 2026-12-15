@@ -5,6 +5,22 @@
 // Même règle que Catalogue\Recherche::normaliser côté serveur : minuscules, sans accents.
 const normaliser = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/\p{Mn}+/gu, '').replace(/\s+/g, ' ').trim();
 
+// Les enregistrements partis, et ceux qui attendent la fin de la frappe. Une rubrique des réglages rouverte aussitôt
+// après un changement se redemande après eux : demandée avant, elle arrivait avec l'ancienne valeur (Xavier, 15.12).
+const enregistrements = new Set();
+const enAttenteDeFrappe = new Set();
+const suivreEnregistrement = (promesse) => {
+  enregistrements.add(promesse);
+  promesse.catch(() => {}).finally(() => enregistrements.delete(promesse));
+  return promesse;
+};
+const enregistrementsFinis = () => {
+  enAttenteDeFrappe.forEach((envoyerTout) => envoyerTout());
+  if (!enregistrements.size) return Promise.resolve();
+  // Un envoi peut en relancer un autre (une saisie arrivée pendant le premier) : on attend jusqu'au dernier.
+  return Promise.all([...enregistrements].map((p) => p.catch(() => {}))).then(enregistrementsFinis);
+};
+
 // Corrections de quantité et de prix sur l'offre : dans fluide.js depuis le 2026-11-24 (SR-1), branchées dès l'en-tête
 // de la page. Ici, les boutons prévus pour qui n'a pas JavaScript (choix du client) se cachent.
 function corrections() {
@@ -1672,7 +1688,13 @@ function fichesEnFenetre() {
     // Après les branchements : ils cachent ou montrent des champs (« Autre », l'adresse), la hauteur n'est juste qu'ici.
     ajusterHauteur(hauteurAvant);
     const dejaOuverte = calques.ouvert() === calque;
-    if (!dejaOuverte) calques.ouvrir(calque);
+    if (!dejaOuverte) {
+      calques.ouvrir(calque);
+      // Rouverte, la fenêtre repart du haut, comme neuve (Xavier, 15.12) : fermée, elle ignorait la remise à zéro faite
+      // plus haut et gardait le défilement de la fois d'avant.
+      corps.scrollTop = 0;
+      requestAnimationFrame(() => { corps.scrollTop = 0; });
+    }
     // Nouveau produit : la désignation s'ouvre au clavier. Champ refusé : il reçoit le focus.
     const cible = corps.querySelector('[aria-invalid="true"]') || corps.querySelector('[data-premier]') || boite;
     setTimeout(() => cible.focus({ preventScroll: true }), dejaOuverte ? 0 : DUREE_ANIMATION);
@@ -1734,13 +1756,40 @@ function fichesEnFenetre() {
       return r.text();
     })
     .catch(() => null));
-  if (grille && auTelephone() && navigator.serviceWorker) {
+  const preparerRubriques = () => {
+    if (!grille || !auTelephone() || !navigator.serviceWorker) return;
     navigator.serviceWorker.ready.then((r) => {
       if (!r.active) return;
       const pages = [...grille.querySelectorAll('a[data-monte]')].map((a) => ({ adresse: cleDePage(a.href), version: grille.dataset.version }));
       r.active.postMessage({ type: 'garder', pages });
     }).catch(() => { /* sans service worker : chaque rubrique se demande au toucher */ });
-  }
+  };
+  preparerRubriques();
+  // Un changement fait dans la fenêtre périme toutes les copies, celles déjà gardées et celles encore en route (une
+  // demande partie au toucher, avant le changement, se gardait après lui avec l'ancienne valeur, Xavier, 15.12) : la
+  // grille prend une version à elle, que seules les pages demandées après les enregistrements portent.
+  let versionServeur = grille ? grille.dataset.version : '';
+  let changements = 0;
+  const perimerCopies = () => {
+    if (!grille) return;
+    changements += 1;
+    grille.dataset.version = versionServeur + '.' + changements;
+  };
+  // La grille rechargée à la fermeture (rafraichir) apporte la version du serveur. Les copies des rubriques partent
+  // d'abord : l'une d'elles, demandée avant le changement, peut porter cette même version (un réglage remis comme avant)
+  // avec l'ancienne valeur. Elles se refont ensuite à la nouvelle version.
+  const adopterVersion = (version) => {
+    if (!grille || !version) return;
+    const n = changements;
+    const adresses = [...grille.querySelectorAll('a[data-monte]')].map((a) => cleDePage(a.href));
+    pagesGardees().then((c) => Promise.all(adresses.map((a) => c.delete(a)))).catch(() => {}).then(() => {
+      // Un autre changement pendant l'effacement : la version reçue est déjà dépassée.
+      if (n !== changements) return;
+      versionServeur = version;
+      grille.dataset.version = version;
+      preparerRubriques();
+    });
+  };
   // Piste D (D-0379) : le temps du toucher au contenu à l'écran, envoyé au serveur du test (MesuresControleur), pour
   // remplacer les estimations de MAQUETTE-chargement par les chiffres de l'iPhone. Rubriques de la grille seulement.
   const mesurerOuverture = (url, source, debut) => {
@@ -1760,6 +1809,10 @@ function fichesEnFenetre() {
   let rubriqueOuverte = null;
   const oublierCopie = () => {
     if (!rubriqueOuverte) return;
+    perimerCopies();
+    // La demande partie au toucher est reprise par l'ouverture pendant 3 secondes : faite avant le changement, elle
+    // rouvrait la rubrique avec l'ancienne valeur (« il faut attendre 1 ou 2 secondes », Xavier, 15.12).
+    enRoute.clear();
     const cle = cleDePage(rubriqueOuverte);
     pagesGardees().then((c) => c.delete(cle)).catch(() => {});
   };
@@ -1767,7 +1820,8 @@ function fichesEnFenetre() {
 
   // Accept : le service worker garde la fenêtre comme une page (lot 4), elle s'ouvre ensuite sans réseau. Une rubrique de
   // la grille porte sa version : la copie que le service worker en garde reste bonne pour le prochain toucher.
-  const demander = (url) => fetch(url, { credentials: 'same-origin', headers: Object.assign({ Accept: 'text/html' }, deLaGrille(url) ? { 'X-Version-Garde': grille.dataset.version } : {}) })
+  const demander = (url) => (deLaGrille(url) ? enregistrementsFinis() : Promise.resolve())
+    .then(() => fetch(url, { credentials: 'same-origin', headers: Object.assign({ Accept: 'text/html' }, deLaGrille(url) ? { 'X-Version-Garde': grille.dataset.version } : {}) }))
     .then((r) => {
       // 503 du service worker : pas de réseau, et la fenêtre n'a pas été gardée dans le téléphone.
       if (r.status === 503 && navigator.serviceWorker && navigator.serviceWorker.controller) throw new TypeError('hors réseau');
@@ -1946,6 +2000,7 @@ function fichesEnFenetre() {
           const neuf = page.querySelector(s);
           const vieux = document.querySelector(s);
           if (neuf && vieux) vieux.replaceChildren(...neuf.childNodes);
+          if (neuf && vieux === grille) adopterVersion(neuf.dataset.version);
         });
         const champ = document.querySelector(recherche);
         const neufChamp = page.querySelector(recherche);
@@ -2066,7 +2121,7 @@ function fichesEnFenetre() {
     // Le bouton touché compte (« Corriger des lignes » contre « Créer la facture ») : FormData seul l'oublie.
     const donnees = new FormData(form);
     if (e.submitter && e.submitter.name) donnees.set(e.submitter.name, e.submitter.value);
-    fetch(form.action, { method: 'POST', body: donnees, credentials: 'same-origin' })
+    suivreEnregistrement(fetch(form.action, { method: 'POST', body: donnees, credentials: 'same-origin' }))
       .then((r) => r.text().then((html) => {
         if (r.ok && r.redirected) aChange = true;
         // Une fiche qui mène ailleurs une fois envoyée (la facture créée, son PDF) : on y va. Avant la liste derrière : la
@@ -2345,7 +2400,14 @@ function brancherAuto(form) {
   let enCours = false;
   let encore = false;
   const corps = () => new FormData(form);
-  const envoyer = async () => {
+  const envoyer = () => suivreEnregistrement(envoyerMaintenant());
+  // Une rubrique redemandée n'attend pas la fin de la pause de frappe : ce qui est tapé part tout de suite.
+  const envoyerSiFrappe = () => {
+    if (minuterie) envoyer();
+    else if (!form.isConnected && !enCours) enAttenteDeFrappe.delete(envoyerSiFrappe);
+  };
+  enAttenteDeFrappe.add(envoyerSiFrappe);
+  const envoyerMaintenant = async () => {
     clearTimeout(minuterie);
     minuterie = null;
     if (enCours) { encore = true; return; }
