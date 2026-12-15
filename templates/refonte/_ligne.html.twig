@@ -21,9 +21,10 @@
     <div class="des-meta">{% if sorte == 'option' %}<span class="option-tag">Option{% if l.piece is not null %} · {{ l.piece }}{% endif %}</span>{% elseif sorte == 'variante' %}<span class="option-tag">Variante</span>{% elseif sorte == 'remplacee' %}<span class="option-tag">Remplacée par la variante retenue</span>{% endif %}{% if offerte %}<span class="option-tag offert">Offert</span>{% endif %}</div>
   </div>
   {% if modifiable %}
-    <form class="champ-u qte q" method="post" action="{{ lien }}">
+    {% set q = l.quantite_milliemes|saisie_quantite %}
+    <form class="champ-u qte q{% if q|length > 3 %} q-long{% endif %}" method="post" action="{{ lien }}">
       <input type="hidden" name="_csrf" value="{{ csrf() }}">
-      <input class="saisie" name="quantite" value="{{ l.quantite_milliemes|saisie_quantite }}" inputmode="decimal" autocomplete="off" required aria-label="Quantité, {{ l.designation }}" data-envoi-change>
+      <input class="saisie" name="quantite" value="{{ q }}" inputmode="decimal" autocomplete="off" required aria-label="Quantité, {{ l.designation }}" data-envoi-change>
       <select name="unite" aria-label="Unité, {{ l.designation }}" data-envoi-change>{% for u in unites %}<option{% if u == l.unite %} selected{% endif %}>{{ u }}</option>{% endfor %}{% if l.unite not in unites %}<option selected>{{ l.unite }}</option>{% endif %}</select>
     </form>
     <form class="champ-u p{% if manque %} manque{% endif %}" method="post" action="{{ lien }}">
