@@ -1,4 +1,6 @@
 {% extends 'base.html.twig' %}
+{# La grille du téléphone a sa fenêtre : les rubriques y montent (D-0369). Elle sert aussi « S'abonner ». #}
+{% set feuille_propre = not assistant and not choisi %}
 
 {# Une rubrique des réglages, seule à l'écran ; ou une étape de l'assistant du premier lancement
    (assistant défini). Dans les réglages, chaque changement s'enregistre seul et l'écran dit « Modification sauvegardée » (app.js, data-auto,
@@ -15,7 +17,7 @@
 {% block ecran_classe %} gris{% endblock %}
 
 {% block contenu %}
-  {% if not assistant %}<div class="page{{ choisi ? ' rub-ouverte' : ' page-reglages-m' }}">
+  {% if not assistant %}<div class="page{{ choisi ? ' rub-ouverte' : ' page-reglages-m' }}"{% if choisi %} data-feuille-haute{% endif %}>
   <header class="page-head tete-liste"><div class="t">{% if offre_retour %}<a class="fil" href="/offres/{{ offre_retour }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Retour à l'offre</a>{% endif %}<h1>Réglages</h1></div></header>
   <header class="page-head tete-fiche mobile-seul"><div class="t">{% if offre_retour %}<a class="fil" href="/offres/{{ offre_retour }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Retour à l'offre</a>{% else %}<a class="fil" href="/reglages"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Réglages</a>{% endif %}<h1>{{ titre }}</h1></div></header>
   {% if not choisi %}{% include 'refonte/_reglages_cases.html.twig' %}{% endif %}
@@ -50,6 +52,7 @@
 {% endblock %}
 
 {% block actions %}
+  {% if not assistant and not choisi %}{% include '_feuille.html.twig' with {options: {rafraichir: '.reglages-m'}} %}{% endif %}
   {% if assistant %}<div class="actionbar">
     {% if assistant %}
       {# Le même bouton à chaque étape, « Continuer » (D-0285) ; la cinquième n'a que « Terminer », « Importer mes

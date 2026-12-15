@@ -1643,6 +1643,11 @@ function fichesEnFenetre() {
     corps.querySelectorAll('form[data-auto]').forEach(brancherAuto);
     corps.querySelectorAll('input[data-filtre]').forEach(brancherFiltre);
     corps.querySelectorAll('form[data-facturer]').forEach(brancherFacturer);
+    // Le logo de Ma marque dans la fenêtre (D-0369) : le fichier choisi part tout de suite, comme sur la page
+    // (envoisAutomatiques), mais par l'envoi de la fenêtre, qui y recharge la rubrique avec le nouveau logo.
+    corps.querySelectorAll('input[type=file][data-envoi-auto]').forEach((champ) => {
+      champ.addEventListener('change', () => { if (champ.files && champ.files.length && champ.form) champ.form.requestSubmit(); });
+    });
     const dejaOuverte = calques.ouvert() === calque;
     if (!dejaOuverte) calques.ouvrir(calque);
     // Nouveau produit : la désignation s'ouvre au clavier. Champ refusé : il reçoit le focus.
