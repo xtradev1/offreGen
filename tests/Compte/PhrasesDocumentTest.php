@@ -60,70 +60,16 @@ final class PhrasesDocumentTest extends TestCase
         self::assertSame("Lieu\u{00A0}: Rue du Test 9.", $p->ecrire('chantier', ['adresse' => 'Rue du Test 9'], Activite::Exterieur));
     }
 
-    public function testUnePhraseReecriteGardeLaDonneeAuBonEndroit(): void
+    /** D-0396 (15.12) : la formule d'appel, le début et la fin vont dans les douze modèles, sans choix ; D-0387 : une phrase
+     * tirée de l'offre envoyée par un ancien écran n'est plus prise. */
+    public function testLesPhrasesVontPartoutSansChoix(): void
     {
-        [$p, $erreurs] = PhrasesLettre::depuisSaisie(['phrase_debut' => 'Nous débuterons les travaux la [début], sauf intempéries.',
-            'phrase_visite' => '  Nous sommes venus le [Date] ; merci !  ', 'phrase_validite' => '', 'phrase_prix_tva' => 'Prix en francs suisses, TVA comprise dans le total.']);
-        self::assertSame([], $erreurs);
-        self::assertNotNull($p);
-        self::assertSame('Nous débuterons les travaux la semaine 3, 2027, sauf intempéries.', $p->ecrire('debut', ['début' => 'semaine 3, 2027']));
-        self::assertSame("Nous sommes venus le 12 novembre 2026\u{00A0}; merci\u{00A0}!", $p->ecrire('visite', ['date' => '12 novembre 2026']),
-            'pastille sans égard aux majuscules, espaces insécables posés');
-        self::assertSame("Offre valable jusqu'au 06.01.2027.", $p->ecrire('validite', ['date' => '06.01.2027']), 'M2 A : vidée, la phrase d\'origine');
-        self::assertSame(['visite' => 'Nous sommes venus le [Date] ; merci !', 'debut' => 'Nous débuterons les travaux la [début], sauf intempéries.'], $p->reecrites,
-            "ni la phrase vidée ni celle d'origine ne sont recopiées : elles suivront si l'application les change");
-        self::assertTrue($p->estReecrite('debut'));
-        self::assertFalse($p->estReecrite('validite'));
-    }
-
-    public function testUnePastilleAuDebutPrendLaMajuscule(): void
-    {
-        [$p] = PhrasesLettre::depuisSaisie(['phrase_paiement' => '[paiement], par virement.']);
-        self::assertNotNull($p);
-        self::assertSame('À 30 jours, par virement.', $p->ecrire('paiement', ['paiement' => 'à 30 jours']));
-    }
-
-    /** Une pastille inconnue, ou la pastille qui écrit la donnée retirée : refusé, la donnée de l'offre ne se perd pas. */
-    public function testPastilleInconnueOuManquanteRefusee(): void
-    {
-        [$p, $erreurs] = PhrasesLettre::depuisSaisie(['phrase_visite' => 'Nous sommes venus le [date visite].',
-            'phrase_validite' => 'Offre valable trois mois.', 'phrase_merci' => 'Merci [client].', 'phrase_debut' => str_repeat('a', 501),
-            'phrase_duree' => "Durée \xC3\x28"]);
-        self::assertNull($p);
-        self::assertSame([
-            'phrase_visite' => "Pastille inconnue\u{00A0}: [date visite]. Celle de cette phrase\u{00A0}: [date].",
-            'phrase_debut' => '500 caractères au plus.',
-            'phrase_duree' => 'Ce texte contient des caractères illisibles.',
-            'phrase_validite' => "Gardez la pastille [date]\u{00A0}: c'est elle qui écrit la donnée de l'offre.",
-            'phrase_merci' => "Pastille inconnue\u{00A0}: [client]. Cette phrase n'en a pas.",
-        ], $erreurs);
-    }
-
-    /** La formule d'appel, le début et la fin : dans la Lettre seulement, ou dans les douze modèles (M4 B). */
-    public function testLesPhrasesDeLettrePartoutAuChoix(): void
-    {
-        self::assertFalse((new PhrasesLettre())->partout, 'par défaut, la Lettre seulement : les autres modèles ne changent pas');
-        [$p] = PhrasesLettre::depuisSaisie(['lettre_partout' => '1']);
+        [$p] = PhrasesLettre::depuisSaisie(['lettre_partout' => '0', 'phrase_merci' => 'Grand merci.']);
         self::assertNotNull($p);
         self::assertTrue($p->partout);
-        [$p] = PhrasesLettre::depuisSaisie(['lettre_partout' => 'n\'importe quoi']);
-        self::assertNotNull($p);
-        self::assertFalse($p->partout);
-    }
-
-    public function testLesChampsDeLEcranEtLeJson(): void
-    {
-        [$p] = PhrasesLettre::depuisSaisie(['lettre_partout' => '1', 'phrase_merci' => 'Grand merci.']);
-        self::assertNotNull($p);
-        $champs = $p->versChamps(Activite::Prestations);
-        self::assertSame('1', $champs['lettre_partout']);
-        self::assertSame('Grand merci.', $champs['phrase_merci']);
-        self::assertSame('Échange du [date].', $champs['phrase_visite'], "le champ montre la phrase d'origine, pastilles comprises");
-        self::assertSame('{"merci":"Grand merci."}', $p->reecritesJson());
-        self::assertNull((new PhrasesLettre())->reecritesJson());
-        self::assertSame(['merci' => 'Grand merci.'], PhrasesLettre::reecritesDepuisJson('{"merci":"Grand merci.","inconnue":"x","debut":3}'));
-        self::assertSame([], PhrasesLettre::reecritesDepuisJson('pas du json'));
-        self::assertSame([], PhrasesLettre::reecritesDepuisJson(null));
+        self::assertSame([], $p->reecrites);
+        self::assertArrayNotHasKey('lettre_partout', $p->versChamps());
+        self::assertArrayNotHasKey('phrase_merci', $p->versChamps());
     }
 
     /** Chaque phrase a un nom, son moment, et ses pastilles sont dans sa phrase d'origine. */
