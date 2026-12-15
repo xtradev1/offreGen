@@ -1,0 +1,38 @@
+{% extends 'refonte/reglages_cadre.html.twig' %}
+
+{# Rubrique « Équipe » des réglages (chantier 2026-12-07_comptes-equipe, prototype validé le 14.12, D-0358) : les
+   personnes de l'entreprise, le titulaire d'abord, et les places prises. Une invitation en attente prend une place ;
+   « Renvoyer » et « Annuler l'invitation » sont sur sa ligne. Retirer un membre passe par une page de confirmation. #}
+{% block titre %}Équipe · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/reglages">Réglages</a>{% endblock %}
+{% block entete %}Équipe{% endblock %}
+{% set cle = 'equipe' %}
+
+{% block rubrique %}
+  <p class="places">{{ prises }} place{{ prises > 1 ? 's prises' : ' prise' }} sur {{ places }}</p>
+  <ul class="membres">
+    {% for p in personnes %}
+      <li>
+        <span class="avatar{{ p.statut == 'invitee' ? ' vide' }}" aria-hidden="true">{{ p.nom|split(' ')|map(m => m|first)|join|slice(0, 2)|upper }}</span>
+        <span class="qui"><b>{{ p.nom }}</b><small>{{ p.courriel }}</small></span>
+        <span class="act-m">
+          {% if p.statut == 'titulaire' %}
+            <span class="etat">Titulaire</span>
+          {% elseif p.statut == 'invitee' %}
+            <span class="etat attente">{{ p.jusqu_au > maintenant ? 'Invitée jusqu’au ' ~ p.jusqu_au|date_fr('dd.MM') : 'Invitation expirée' }}</span>
+            <span class="act-b">
+              <form method="post" action="/equipe/{{ p.id }}/renvoyer"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn petit" type="submit">Renvoyer</button></form>
+              <form method="post" action="/equipe/{{ p.id }}/annuler"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn petit" type="submit">Annuler l’invitation</button></form>
+            </span>
+          {% else %}
+            <a class="btn petit danger" href="/equipe/{{ p.id }}/retirer" aria-label="Retirer {{ p.nom }}">Retirer</a>
+          {% endif %}
+        </span>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}
+
+{% block pied %}
+  {% if prises < places %}<a class="btn primary" href="/equipe/inviter">Inviter une personne</a>{% else %}<p class="muted">Les {{ places }} places sont prises.</p>{% endif %}
+{% endblock %}

@@ -19,8 +19,12 @@
      reprend. Un autre compte au plafond (essai, démo) garde son micro : il ne s'abonne pas ici. #}
   {% set droit_onglets = droit_de_dicter() %}
   {% set ferme_onglets = droit_onglets and not droit_onglets.ouvert and (compte_gratuit() or abonnement()) ? droit_onglets.motif : null %}
+  {# Comptes Équipe (D-0361) : un membre ne paie pas ; dictée fermée faute de paiement, le micro le dit, sans lien. #}
+  {% set membre_ferme = membre() and ferme_onglets in ['refuse', 'retard', 'termine', 'attente'] %}
   {% set cadenas %}<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>{% endset %}
-  {% if ferme_onglets in ['gratuit', 'termine'] %}
+  {% if membre_ferme %}
+  <button class="micro-central verrou" type="button" disabled aria-label="Abonnement non payé, dictée fermée.">{{ cadenas }}<em class="bulle mobile-seul">Dictée fermée</em><b class="pc-seul">Dictée fermée</b></button>
+  {% elseif ferme_onglets in ['gratuit', 'termine'] %}
   <a class="micro-central verrou" href="/abonnement/nouveau" data-en-feuille aria-label="{{ texte('ab.micro') }}">{{ cadenas }}<em class="bulle mobile-seul">{{ texte('ab.micro') }}</em><b class="pc-seul">{{ texte('ab.micro') }}</b></a>
   {% elseif ferme_onglets == 'refuse' %}
   {# Payrexx, prélèvement refusé (maquette validée ; registre D-0270) : le micro ouvre la fenêtre de refus et son bouton « Payer ». #}
@@ -36,8 +40,8 @@
   {% endif %}
   <a href="/factures"{% if actif == 'factures' %} aria-current="page"{% endif %}>
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Factures</a>
-  <a class="pc-seul" href="/catalogue"{% if actif == 'catalogue' %} aria-current="page"{% endif %}>
-    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Mes prix</a>
+  {% if not membre() %}<a class="pc-seul" href="/catalogue"{% if actif == 'catalogue' %} aria-current="page"{% endif %}>
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Mes prix</a>{% endif %}
   <a class="pc-seul" href="/reglages"{% if actif == 'reglages' %} aria-current="page"{% endif %}>
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Réglages</a>
   <a class="mobile-seul" href="/reglages"{% if dans_plus %} aria-current="page"{% endif %}>

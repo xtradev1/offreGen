@@ -11,12 +11,12 @@ use OffreGen\Facture\QrFacture;
  * Les abonnements d'un compte (docs/plans/2026-12-06_parcours-achat, lot 2) : la demande, la facture et son paiement.
  * Porté par compte : l'abonnement d'un autre compte n'existe pas ici.
  *
- * @phpstan-type LignePaiement array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string}
- * @phpstan-type LigneAbonnement array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, moyen: string, code_promo_id: int|null, prix_normal_centimes: int|null, reduit_restant: int, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null, nouvelle_le: string|null, verifie_le: string|null, dictee_avant_paiement: int, dictee_ouverte_jusqu_au: string|null, dictee_fermee_le: string|null, payrexx_panne: int|null}
+ * @phpstan-type LignePaiement array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string, deduction_centimes: int|null, deduction_jours: int|null, premier: int}
+ * @phpstan-type LigneAbonnement array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, moyen: string, code_promo_id: int|null, prix_normal_centimes: int|null, reduit_restant: int, deduction_centimes: int|null, deduction_jours: int|null, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null, nouvelle_le: string|null, verifie_le: string|null, dictee_avant_paiement: int, dictee_ouverte_jusqu_au: string|null, dictee_fermee_le: string|null, payrexx_panne: int|null}
  */
 final class DepotAbonnements
 {
-    private const COLONNES = 'id, artisan_id, formule, rythme, montant_centimes, numero, reference, demande_le, debut, fin, echeance, statut, paye_le, marque_par, annule_le, moyen, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, nouvelle_le, verifie_le, code_promo_id, prix_normal_centimes, reduit_restant';
+    private const COLONNES = 'id, artisan_id, formule, rythme, montant_centimes, numero, reference, demande_le, debut, fin, echeance, statut, paye_le, marque_par, annule_le, moyen, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, nouvelle_le, verifie_le, code_promo_id, prix_normal_centimes, reduit_restant, deduction_centimes, deduction_jours';
 
     /**
      * 1 si l'abonnement de cette table (son alias dans la requête) peut ouvrir la dictée avant son paiement, 0 sinon
@@ -53,7 +53,8 @@ final class DepotAbonnements
     public const PREFIXE = 'DICTA-';
 
     /** Les prélèvements confirmés par Payrexx des abonnements du compte, chacun avec ce que dit sa facture (D-0228). */
-    private const PAIEMENTS = 'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, a.formule, a.rythme
+    private const PAIEMENTS = 'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, a.formule, a.rythme,
+        a.deduction_centimes, a.deduction_jours, p.id = (SELECT MIN(p2.id) FROM paiement_abonnement p2 WHERE p2.abonnement_id = p.abonnement_id) AS premier
         FROM paiement_abonnement p JOIN abonnement a ON a.id = p.abonnement_id WHERE a.artisan_id = :a';
 
     public function __construct(private readonly Base $base, private readonly Portee $portee)
@@ -81,22 +82,26 @@ final class DepotAbonnements
      *
      * @param array{code_id: int, montant: int, normal: int, periodes: int}|null $reduction un code de promotion accepté
      *        (Compte\CodePromo::reduction) : le prix réduit, le prix normal et le nombre de prélèvements réduits
+     * @param array{centimes: int, jours: int}|null $passage le passage d'un Solo payé à Équipe (comptes Équipe, D-0357) :
+     *        la tentative se pose à côté de Solo, qui court jusqu'au paiement confirmé ; la part non utilisée de Solo est
+     *        déduite du premier prélèvement, puis le prix normal revient (PrixNormalPayrexx).
      * @return LigneAbonnement
      * @throws \DomainException un abonnement court déjà
      */
-    public function ouvrirPayrexx(string $formule, string $rythme, \DateTimeImmutable $maintenant, bool $reprise = false, ?array $reduction = null): array
+    public function ouvrirPayrexx(string $formule, string $rythme, \DateTimeImmutable $maintenant, bool $reprise = false, ?array $reduction = null, ?array $passage = null): array
     {
-        return $this->inserer($formule, $rythme, $maintenant, '', 'payrexx', $reprise, $reduction);
+        return $this->inserer($formule, $rythme, $maintenant, '', 'payrexx', $reprise, $reduction, $passage);
     }
 
     /**
      * @param 'qr'|'payrexx' $moyen
      * @param bool $reprise « Payer » après un prélèvement refusé (registre D-0270) : la tentative se pose par-dessus
      *                      l'abonnement refusé, qui reste tel quel tant que le paiement n'est pas confirmé
-     * @param array{code_id: int, montant: int, normal: int, periodes: int}|null $reduction
+     * @param array{code_id: int|null, montant: int, normal: int, periodes: int}|null $reduction
+     * @param array{centimes: int, jours: int}|null $passage
      * @return LigneAbonnement
      */
-    private function inserer(string $formule, string $rythme, \DateTimeImmutable $maintenant, string $iban, string $moyen, bool $reprise = false, ?array $reduction = null): array
+    private function inserer(string $formule, string $rythme, \DateTimeImmutable $maintenant, string $iban, string $moyen, bool $reprise = false, ?array $reduction = null, ?array $passage = null): array
     {
         $montant = Regles::montant($formule, $rythme);
         $periode = Regles::periode($rythme, $maintenant);
@@ -106,7 +111,7 @@ final class DepotAbonnements
         // tranche un interblocage ; le perdant réessaie (aReessayer).
         for ($essai = 1; ; $essai++) {
             try {
-                return $this->base->transaction(function () use ($formule, $rythme, $montant, $periode, $echeance, $annee, $maintenant, $iban, $moyen, $reprise, $reduction): array {
+                return $this->base->transaction(function () use ($formule, $rythme, $montant, $periode, $echeance, $annee, $maintenant, $iban, $moyen, $reprise, $reduction, $passage): array {
                     $this->base->valeur('SELECT id FROM artisan WHERE id = :a FOR UPDATE', ['a' => $this->portee->artisanId]);
                     $courant = $this->courant();
                     if ($moyen === 'payrexx' && $courant !== null && $courant['moyen'] === 'payrexx' && $courant['statut'] === Regles::ATTENTE) {
@@ -116,7 +121,16 @@ final class DepotAbonnements
                     }
                     $etat = $courant === null ? null : Regles::etat($courant, $maintenant);
                     $aReprendre = $reprise && $courant !== null && $courant['moyen'] === 'payrexx' && $etat === 'refuse';
-                    if ($etat !== null && Regles::court($etat) && !$aReprendre) {
+                    // Le passage de Solo à Équipe se pose à côté d'un Solo payé qui court, par Payrexx seulement.
+                    $passer = $passage !== null && $formule === 'equipe' && $moyen === 'payrexx' && $courant !== null && $courant['formule'] === 'solo'
+                        && $courant['moyen'] === 'payrexx' && $courant['statut'] === Regles::PAYE && $etat === 'actif';
+                    if ($passage !== null && !$passer) {
+                        throw new \DomainException('Aucun Solo payé à faire passer à Équipe.');
+                    }
+                    if ($passage !== null) {
+                        $reduction = ['code_id' => null, 'montant' => max(0, $montant - $passage['centimes']), 'normal' => $montant, 'periodes' => 1];
+                    }
+                    if ($etat !== null && Regles::court($etat) && !$aReprendre && !$passer) {
                         throw new \DomainException('Un abonnement court déjà.');
                     }
                     $numero = $this->numeroSuivant($annee);
@@ -143,6 +157,10 @@ final class DepotAbonnements
                          'c' => $reduction['code_id'] ?? null, 'pn' => $reduction['normal'] ?? null, 'rr' => $reduction['periodes'] ?? 0],
                     );
                     $id = $this->base->dernierId();
+                    if ($passage !== null) {
+                        $this->base->ecrire('UPDATE abonnement SET deduction_centimes = :c, deduction_jours = :j WHERE id = :id AND artisan_id = :a',
+                            ['c' => $passage['centimes'], 'j' => $passage['jours'], 'id' => $id, 'a' => $this->portee->artisanId]);
+                    }
                     $reference = $iban === '' ? null : QrFacture::reference($iban, $id, $numero);
                     $this->base->ecrire('UPDATE abonnement SET reference = :ref WHERE id = :id AND artisan_id = :a',
                         ['ref' => $reference, 'id' => $id, 'a' => $this->portee->artisanId]);
@@ -232,6 +250,13 @@ final class DepotAbonnements
     public function enVigueur(\DateTimeImmutable $maintenant): ?array
     {
         $courant = $this->courant();
+        // Un passage de Solo à Équipe en attente de paiement : Solo court jusqu'au paiement confirmé (Q1 A, comptes Équipe).
+        if ($courant !== null && $courant['moyen'] === 'payrexx' && $courant['statut'] === Regles::ATTENTE && $courant['deduction_centimes'] !== null) {
+            $solo = $this->dernierPaye();
+            if ($solo !== null && $solo['id'] !== $courant['id'] && Regles::etat($solo, $maintenant) === 'actif') {
+                return $solo;
+            }
+        }
         if ($courant === null || $courant['moyen'] !== 'payrexx' || $courant['statut'] !== Regles::ATTENTE || Regles::etat($courant, $maintenant) !== 'annule') {
             return $courant;
         }

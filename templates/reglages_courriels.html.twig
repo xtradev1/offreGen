@@ -18,9 +18,12 @@
       <span>Me prévenir par courriel quand une offre est prête</span></label>
     <label class="check"><input type="checkbox" name="dictee_echec" value="1"{% if dictee_echec %} checked{% endif %}>
       <span>Me prévenir par courriel quand une dictée n'a pas pu être traitée</span></label>
-    {# Le suivi des offres (chantier 2026-11-28_relance-offres, SPEC point 27) : coché par défaut. #}
+    {# Le suivi des offres (chantier 2026-11-28_relance-offres, SPEC point 27) : coché par défaut. Null pour un membre :
+       les relances de la semaine vont au titulaire (D-0110). #}
+    {% if suivi is not null %}
     <label class="check"><input type="checkbox" name="suivi" value="1"{% if suivi %} checked{% endif %}>
       <span>Le lundi et le mercredi, mes offres à relancer</span></label>
+    {% endif %}
     {# Les rappels de fin d'offres gratuites (parcours d'achat, SPEC D3) : cochés par défaut, pour un compte gratuit
        sans abonnement en attente ou payé (null sinon : pas de case). #}
     {% if rappels_gratuits is not null %}

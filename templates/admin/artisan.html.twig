@@ -37,6 +37,34 @@
   {% endif %}
   {# Le bloc « Abonnement » (parcours d'achat, SPEC E3) : formule, période, facture, statut ; la facture en PDF et les
      gestes « Marquer payé » et « Annuler », à l'administrateur seul. #}
+  {# Comptes Équipe (lot 10 ; D-0111, D-0362) : les personnes de l'entreprise, changer de titulaire, fermer, rouvrir. #}
+  {% if ferme %}
+    <p class="alerte warn" role="status"><b>Fermé le {{ ferme.le }}.</b> Données effacées le {{ ferme.efface_le }}.</p>
+    {% if role.value == 'administrateur' %}
+    <form method="post" action="/admin/artisans/{{ compte.id }}/rouvrir"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit">Rouvrir</button></form>
+    {% endif %}
+  {% endif %}
+  {% if personnes is not empty %}
+    <section class="card" aria-labelledby="titre-utilisateurs">
+      <h2 id="titre-utilisateurs">Utilisateurs</h2>
+      <ul class="utilisateurs">
+        <li><b>{{ titulaire_nom }}</b> · {{ compte.courriel }} · Titulaire</li>
+        {% for p in personnes %}
+          <li><b>{{ p.nom }}</b> · {{ p.courriel }} · {{ p.statut == 'membre' ? 'Membre' : 'Invitée' }}
+            {% if p.statut == 'membre' and not ferme and role.value == 'administrateur' %}
+            <form method="post" action="/admin/artisans/{{ compte.id }}/titulaire" data-confirmer="{{ p.nom }} devient titulaire&nbsp;?" data-confirmer-oui="Confirmer" data-confirmer-non="Garder"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="personne" value="{{ p.id }}"><button class="btn petit" type="submit">Faire titulaire</button></form>
+            {% endif %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+  {% if not ferme and compte.demo != 1 and role.value == 'administrateur' %}
+    <section class="card" aria-labelledby="titre-fermer">
+      <h2 id="titre-fermer">Fermer le compte</h2>
+      <p class="muted">À la demande du titulaire. L'accès est coupé tout de suite, le renouvellement s'arrête, les données sont effacées 30&nbsp;jours après.</p>
+      <form method="post" action="/admin/artisans/{{ compte.id }}/fermer" data-confirmer="Fermer {{ compte.entreprise }}&nbsp;?" data-confirmer-oui="Fermer le compte" data-confirmer-non="Garder" data-confirmer-danger><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn danger" type="submit">Fermer le compte</button></form>
+    </section>
+  {% endif %}
   {% if abonnements is not empty %}
     <section class="card" aria-labelledby="titre-abonnement">
       <h2 id="titre-abonnement">Abonnement</h2>

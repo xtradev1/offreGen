@@ -58,7 +58,7 @@ final class AvisAbonnement
         }
     }
 
-    /** @param array{id: int, artisan_id: int, courriel: string, formule: string, rythme: string, fin: string, prix_normal_centimes: int|null, reduit_restant: int} $abonnement */
+    /** @param array{id: int, artisan_id: int, courriel: string, formule: string, rythme: string, fin: string, prix_normal_centimes: int|null, reduit_restant: int, deduction_centimes: int|null} $abonnement */
     private function facture(string $sorte, array $abonnement, ?int $transaction): void
     {
         $paiement = $transaction === null ? null : $this->depot->paiementDe($abonnement['id'], $transaction);
@@ -69,7 +69,8 @@ final class AvisAbonnement
         if ($sorte === self::OUVERT) {
             // Un code de promotion : lu avant que le dernier prélèvement réduit remette le prix normal (TraitementPayrexx).
             $tarif = null;
-            if ($abonnement['prix_normal_centimes'] !== null) {
+            // Le passage de Solo à Équipe (D-0357) réduit aussi le premier prélèvement : c'est une déduction, pas un tarif.
+            if ($abonnement['prix_normal_centimes'] !== null && $abonnement['deduction_centimes'] === null) {
                 $retour = new \DateTimeImmutable($abonnement['fin'], new \DateTimeZone('Europe/Zurich'));
                 for ($i = 0; $i < $abonnement['reduit_restant']; $i++) {
                     $retour = Abonnement::periode($abonnement['rythme'], $retour)['fin'];

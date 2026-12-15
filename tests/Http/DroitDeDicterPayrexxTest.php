@@ -73,13 +73,11 @@ final class DroitDeDicterPayrexxTest extends TestCase
         self::assertSame([false, 'gratuit'], array_slice($this->droit(), 0, 2));
     }
 
-    /** D-0066 : Équipe refusée, pendant le délai de grâce, 10 offres au plus (10 % de 100), puis la dictée attend le paiement. */
-    public function testLeDelaiDeGraceDonneDixPourCent(): void
+    /** D-0269 (remplace le délai de D-0066) : Équipe refusée ferme la dictée tout de suite, comme Solo. */
+    public function testEquipeRefuseeFermeLaDicteeToutDeSuite(): void
     {
         $this->poser("formule = 'equipe', refuse_le = '2027-01-07 03:00:00'");
-        $this->horloge->modify('2027-01-08 10:00:00');
-        self::assertSame([true, null, null], $this->droit());
-        $this->dicter(10, '2027-01-07 12:00:00');
+        $this->horloge->modify('2027-01-07 03:00:01');
         self::assertSame([false, 'refuse'], array_slice($this->droit(), 0, 2));
         self::assertSame(10, \OffreGen\Compte\DroitDeDicter::offresDeGrace('equipe'));
         self::assertSame(3, \OffreGen\Compte\DroitDeDicter::offresDeGrace('solo'));

@@ -31,11 +31,14 @@ final class Abonnement
         // Registre D-0295 (11 décembre 2026). Lancement : Solo 39 par mois, 35 par mois à l'année (420) ; Équipe 79 et 71
         // (852). Plein tarif au mois : 49 et 99. Le plein tarif à l'année (Solo 528) n'a pas encore sa place ici.
         'solo' => ['mois' => 3900, 'an' => 42000, 'plein' => 4900, 'offres' => 25, 'grace_jours' => 0],
-        'equipe' => ['mois' => 7900, 'an' => 85200, 'plein' => 9900, 'offres' => 100, 'grace_jours' => 2],
+        // D-0269 : plus de délai de grâce, Équipe refusée se ferme comme Solo (comptes Équipe, SPEC du 14.12).
+        'equipe' => ['mois' => 7900, 'an' => 85200, 'plein' => 9900, 'offres' => 100, 'grace_jours' => 0],
     ];
 
-    /** Les formules qui se prennent dans l'application ; Équipe reste sur appel (SPEC, hors périmètre). */
-    public const EN_LIGNE = ['solo'];
+    /** Les formules qui se prennent dans l'application (Équipe depuis le chantier des comptes Équipe, D-0356). */
+    public const EN_LIGNE = ['solo', 'equipe'];
+    /** Les personnes que chaque formule réunit, titulaire compris (constante tant que les formules ne sont pas réglables). */
+    public const UTILISATEURS = ['solo' => 1, 'equipe' => 3];
     /** Xavier, 2026-12-06 : 5 jours au lieu de 10, la dictée s'ouvrant dès la demande. */
     public const JOURS_POUR_PAYER = 5;
 
@@ -87,6 +90,12 @@ final class Abonnement
     }
 
     /** Le montant facturé d'une formule qui se prend dans l'application (EN_LIGNE), pour ce rythme. */
+    /** « Solo », « Équipe » : le nom affiché d'une formule. */
+    public static function nom(string $formule): string
+    {
+        return $formule === 'equipe' ? 'Équipe' : 'Solo';
+    }
+
     public static function montant(string $formule, string $rythme): int
     {
         if (!in_array($formule, self::EN_LIGNE, true) || !isset(self::MOIS[$rythme])) {
@@ -132,7 +141,7 @@ final class Abonnement
         return $garde ? min($refuse['montant_centimes'], $duJour) : $duJour;
     }
 
-    /** Les jours de dictée laissés après un prélèvement refusé (SPEC Payrexx B3) : Solo 0, Équipe 2. */
+    /** Les jours de dictée laissés après un prélèvement refusé (SPEC Payrexx B3 ; D-0269) : 0 pour toutes les formules. */
     public static function graceJours(string $formule): int
     {
         return self::FORMULES[$formule]['grace_jours'] ?? throw new \InvalidArgumentException("Formule inconnue\u{00A0}: $formule");

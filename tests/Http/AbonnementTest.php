@@ -338,7 +338,7 @@ final class AbonnementTest extends TestCase
             self::assertStringContainsString($attendu, $formules, $attendu);
         }
         $mois = self::lisible((string) $n->get('/formules')->getContent());
-        foreach (['<b>39</b> <span>francs par mois</span>', '<b>79</b> <span>francs par mois</span>', 'Au mois, sans engagement.'] as $attendu) {
+        foreach (['<b>39</b> <span>francs par mois</span>', '<b>79</b> <span>francs par mois</span>', 'Facturé chaque mois', 'Sans engagement.'] as $attendu) {
             self::assertStringContainsString($attendu, $mois, $attendu);
         }
     }

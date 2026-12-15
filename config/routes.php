@@ -13,6 +13,7 @@ use OffreGen\Http\Controleur\AppelControleur;
 use OffreGen\Http\Controleur\ProspectControleur;
 use OffreGen\Http\Controleur\AdresseControleur;
 use OffreGen\Http\Controleur\CatalogueControleur;
+use OffreGen\Http\Controleur\ColleguesControleur;
 use OffreGen\Http\Controleur\ClientControleur;
 use OffreGen\Http\Controleur\ConditionsControleur;
 use OffreGen\Http\Controleur\LigneCatalogueControleur;
@@ -241,6 +242,7 @@ return static function (Conteneur $c): array {
         new Route('clients', '/clients', ['GET'], static fn (Request $r): Response => $client()->liste($r), Route::ARTISAN),
         new Route('client_creer', '/clients', ['POST'], static fn (Request $r): Response => $client()->creer($r), Route::ARTISAN),
         new Route('client_nouveau', '/clients/nouveau', ['GET'], static fn (Request $r): Response => $client()->nouveau($r), Route::ARTISAN),
+        new Route('client_fiche', '/clients/{id}/fiche', ['GET'], static fn (Request $r, array $p): Response => $client()->ficheEnFenetre($r, $p), Route::ARTISAN),
         new Route('client', '/clients/{id}', ['GET'], static fn (Request $r, array $p): Response => $client()->afficher($r, $p), Route::ARTISAN),
         new Route('client_modifier', '/clients/{id}', ['POST'], static fn (Request $r, array $p): Response => $client()->modifier($r, $p), Route::ARTISAN),
         new Route('client_supprimer', '/clients/{id}/supprimer', ['POST'], static fn (Request $r, array $p): Response => $client()->supprimer($r, $p), Route::ARTISAN),
@@ -317,6 +319,10 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('admin_demo_nouvelle', '/admin/demos/nouvelle', ['GET'], static fn (): Response => $admin()->demoNouvelle(), Route::EQUIPE);
     $routes[] = new Route('admin_demo_creer', '/admin/demos', ['POST'], static fn (Request $r): Response => $admin()->demoCreer($r), Route::EQUIPE);
     $routes[] = new Route('admin_demo_qr', '/admin/artisans/{id}/qr', ['GET'], static fn (Request $r, array $p): Response => $admin()->demoQr($p), Route::EQUIPE);
+    // Comptes Équipe (lot 10 ; D-0111, D-0362) : fermer, rouvrir, changer de titulaire. Administrateur seulement.
+    $routes[] = new Route('admin_compte_fermer', '/admin/artisans/{id}/fermer', ['POST'], static fn (Request $r, array $p): Response => $admin()->fermerCompte($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_compte_rouvrir', '/admin/artisans/{id}/rouvrir', ['POST'], static fn (Request $r, array $p): Response => $admin()->rouvrirCompte($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_compte_titulaire', '/admin/artisans/{id}/titulaire', ['POST'], static fn (Request $r, array $p): Response => $admin()->changerDeTitulaire($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_demo_message', '/admin/artisans/{id}/message', ['POST'], static fn (Request $r, array $p): Response => $admin()->demoMessage($p), Route::EQUIPE);
     $routes[] = new Route('demo_entrer', '/d/{jeton}', ['GET'], static fn (Request $r, array $p): Response => $demo()->entrer($r, $p), Route::PUBLIC);
     $routes[] = new Route('essai_passage', '/passer-a-l-essai', ['GET'], static fn (Request $r): Response => $demo()->passage($r), Route::ARTISAN);
@@ -328,6 +334,20 @@ return static function (Conteneur $c): array {
     // Rubrique « Courriels » des réglages de l'artisan (2026-11-23).
     $routes[] = new Route('reglages_courriels', '/reglages/courriels', ['GET'], static fn (Request $r): Response => (new ReglagesCourrielsControleur($c))->afficher($r), Route::ARTISAN);
     $routes[] = new Route('reglages_courriels_enregistrer', '/reglages/courriels', ['POST'], static fn (Request $r): Response => (new ReglagesCourrielsControleur($c))->enregistrer($r), Route::ARTISAN);
+    // Rubrique « Équipe » : les personnes d'une entreprise abonnée à Équipe (chantier 2026-12-07_comptes-equipe).
+    $collegues = static fn (): ColleguesControleur => new ColleguesControleur($c);
+    $routes[] = new Route('reglages_equipe', '/reglages/equipe', ['GET'], static fn (Request $r): Response => $collegues()->afficher($r), Route::ARTISAN);
+    $routes[] = new Route('equipe_inviter', '/equipe/inviter', ['GET'], static fn (Request $r): Response => $collegues()->formulaire($r), Route::ARTISAN);
+    $routes[] = new Route('equipe_inviter_envoyer', '/equipe/inviter', ['POST'], static fn (Request $r): Response => $collegues()->inviter($r), Route::ARTISAN);
+    $routes[] = new Route('equipe_renvoyer', '/equipe/{id}/renvoyer', ['POST'], static fn (Request $r, array $p): Response => $collegues()->renvoyer($r, $p), Route::ARTISAN);
+    $routes[] = new Route('equipe_annuler', '/equipe/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $collegues()->annuler($r, $p), Route::ARTISAN);
+    $routes[] = new Route('equipe_retrait', '/equipe/{id}/retirer', ['GET'], static fn (Request $r, array $p): Response => $collegues()->confirmerRetrait($r, $p), Route::ARTISAN);
+    $routes[] = new Route('equipe_retirer', '/equipe/{id}/retirer', ['POST'], static fn (Request $r, array $p): Response => $collegues()->retirer($r, $p), Route::ARTISAN);
+    // « Mes offres » / « Toutes » (D-0359) : pour chaque personne connectée, titulaire ou membre.
+    $routes[] = new Route('offres_vue', '/offres/vue', ['POST'], static fn (Request $r): Response => $collegues()->vue($r), Route::ARTISAN);
+    // L'arrivée d'une invitée, par le lien de son courriel : publique, le jeton vaut 7 jours et sert une fois.
+    $routes[] = new Route('rejoindre', '/rejoindre/{jeton}', ['GET'], static fn (Request $r, array $p): Response => $collegues()->arrivee($r, $p), Route::PUBLIC);
+    $routes[] = new Route('rejoindre_envoyer', '/rejoindre/{jeton}', ['POST'], static fn (Request $r, array $p): Response => $collegues()->rejoindre($r, $p), Route::PUBLIC);
     $routes[] = new Route('admin_plus_nom', '/admin/plus/nom', ['POST'], static fn (Request $r): Response => $admin()->plusNom($r), Route::EQUIPE);
     $routes[] = new Route('admin_plus', '/admin/plus', ['GET'], static fn (): Response => $admin()->plus(), Route::EQUIPE);
     // Rubrique « Sécurité » de chaque membre (second facteur, S1 A de Xavier, 2026-12-02).
@@ -357,6 +377,9 @@ return static function (Conteneur $c): array {
     $abonnement = static fn (): AbonnementControleur => new AbonnementControleur($c);
     $routes[] = new Route('abonnement_nouveau', '/abonnement/nouveau', ['GET'], static fn (Request $r): Response => $abonnement()->nouveau($r), Route::ARTISAN);
     $routes[] = new Route('abonnement_creer', '/abonnement', ['POST'], static fn (Request $r): Response => $abonnement()->creer($r), Route::ARTISAN);
+    // Le passage de Solo à Équipe (comptes Équipe, lot 6 ; D-0357, D-0364).
+    $routes[] = new Route('abonnement_passage', '/abonnement/passage', ['GET'], static fn (Request $r): Response => $abonnement()->passage($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_passer', '/abonnement/passage', ['POST'], static fn (Request $r): Response => $abonnement()->passer($r), Route::ARTISAN);
     $routes[] = new Route('abonnement', '/abonnement', ['GET'], static fn (Request $r): Response => $abonnement()->afficher($r), Route::ARTISAN);
     // Le retour de la page de paiement de Payrexx (docs/plans/2026-11-23_paiement-payrexx, lot 5).
     $routes[] = new Route('abonnement_retour', '/abonnement/retour', ['GET'], static fn (Request $r): Response => $abonnement()->retour($r), Route::ARTISAN);

@@ -135,6 +135,7 @@ final class IsolationRoutesTest extends TestCase
             'import_catalogue_voir' => ['/import-catalogue/' . $this->import['a'], '/import-catalogue/' . $this->import['b']],
             'produit_suppression' => ['/catalogue/' . $this->jeu->produit['a'] . '/supprimer', '/catalogue/' . $this->jeu->produit['b'] . '/supprimer'],
             'client' => ['/clients/' . $this->jeu->client['a'], '/clients/' . $this->jeu->client['b']],
+            'client_fiche' => ['/clients/' . $this->jeu->client['a'] . '/fiche', '/clients/' . $this->jeu->client['b'] . '/fiche'],
             'offre_client' => ['/offres/' . $this->jeu->offre['a'] . '/client', '/offres/' . $this->jeu->offre['b'] . '/client'],
             'offre_facturer' => ['/offres/' . $this->jeu->offre['a'] . '/facturer', '/offres/' . $this->jeu->offre['b'] . '/facturer'],
             'offre_facturer_apercu' => ['/offres/' . $this->jeu->offre['a'] . '/facturer/apercu', '/offres/' . $this->jeu->offre['b'] . '/facturer/apercu'],
@@ -265,6 +266,12 @@ final class IsolationRoutesTest extends TestCase
         // Page du mode simulé de Payrexx : 404 pour tous hors PAYREXX_MODE=simule (ce test-ci), d'où un cas ici sans effet ;
         // en mode simulé, la page d'un autre compte répond 404 :
         'payrexx_simule' => PayrexxSimuleTest::class . '::testLaPageDUnAutreCompteEstIntrouvable',
+        // Les personnes d'une entreprise Équipe (comptes Équipe, lot 4) : il faut deux entreprises abonnées à Équipe, ce que
+        // ce jeu n'a pas ; le titulaire A ne touche à aucune personne de B :
+        'equipe_renvoyer' => ColleguesTest::class . '::testUnTitulaireNeTouchePasAuxPersonnesDUneAutreEntreprise',
+        'equipe_annuler' => ColleguesTest::class . '::testUnTitulaireNeTouchePasAuxPersonnesDUneAutreEntreprise',
+        'equipe_retrait' => ColleguesTest::class . '::testUnTitulaireNeTouchePasAuxPersonnesDUneAutreEntreprise',
+        'equipe_retirer' => ColleguesTest::class . '::testUnTitulaireNeTouchePasAuxPersonnesDUneAutreEntreprise',
     ];
 
     public function testChaqueRouteAParametreAUnCas(): void

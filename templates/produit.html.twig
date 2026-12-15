@@ -14,7 +14,8 @@
 {% block contenu %}
   {% import _self as f %}
   {% if erreurs is not empty %}<p class="alerte bad" role="alert">Le produit n'est pas enregistré&nbsp;: corrigez les champs signalés.</p>{% endif %}
-  <form id="produit" method="post" action="{{ p ? '/catalogue/' ~ p.id : '/catalogue' }}">
+  {# data-feuille-haute : au téléphone, la fenêtre monte au toucher à sa hauteur finale (data-monte du lien, Xavier, 15.12). #}
+  <form id="produit" method="post" action="{{ p ? '/catalogue/' ~ p.id : '/catalogue' }}" data-feuille-haute>
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
     <div class="champ">
       <label for="designation">Nom du produit</label>

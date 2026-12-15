@@ -51,7 +51,7 @@ final class MotDePasseControleur
         if ($artisan === null) {
             return $this->page('mot_de_passe_perime.html.twig', [], 410);
         }
-        return $this->page('mot_de_passe_nouveau.html.twig', ['action' => '/mot-de-passe/' . $p['jeton'], 'erreur' => null, 'courriel_compte' => $this->courriel($artisan)] + $this->creation($artisan));
+        return $this->page('mot_de_passe_nouveau.html.twig', ['action' => '/mot-de-passe/' . $p['jeton'], 'erreur' => null, 'courriel_compte' => $this->courrielDuLien($p['jeton'], $artisan)] + $this->creation($artisan, $p['jeton']));
     }
 
     /** @param array<string, string> $p */
@@ -62,12 +62,12 @@ final class MotDePasseControleur
         if ($artisan === null) {
             return $this->page('mot_de_passe_perime.html.twig', [], 410);
         }
-        $creation = $this->creation($artisan);
+        $creation = $this->creation($artisan, $p['jeton']);
         $motDePasse = $requete->request->getString('mot_de_passe');
         // Un seul champ quand le client crée son premier mot de passe : il n'y a rien à confirmer.
         $erreur = MotDePasse::erreur($motDePasse, $creation['creation'] ? $motDePasse : $requete->request->getString('confirmation'));
         if ($erreur !== null) {
-            return $this->page('mot_de_passe_nouveau.html.twig', ['action' => $action, 'erreur' => $erreur, 'courriel_compte' => $this->courriel($artisan)] + $creation, 422);
+            return $this->page('mot_de_passe_nouveau.html.twig', ['action' => $action, 'erreur' => $erreur, 'courriel_compte' => $this->courrielDuLien($p['jeton'], $artisan)] + $creation, 422);
         }
         $resultat = $this->c->liensAcces()->utiliser($p['jeton'], $motDePasse);
         if ($resultat === null) {
@@ -75,9 +75,9 @@ final class MotDePasseControleur
         }
         // Un compte d'équipe tape ensuite son code : un lien d'oubli ne contourne pas le second facteur (SPEC 3).
         $apres = $creation['offre'] !== null ? '/offres/' . $creation['offre'] : null;
-        $ouverture = $this->c->authentification()->ouvrirSession($requete, $resultat['artisan'], $resultat['version'], false, $apres);
+        $ouverture = $this->c->authentification()->ouvrirSession($requete, $resultat['artisan'], $resultat['version'], false, $apres, $resultat['personne']);
         if ($resultat['motif'] === LiensAcces::OUBLI) {
-            $this->c->apresReponse()->ajouter(fn () => $this->c->liensAcces()->prevenirMotDePasseChange($resultat['artisan']));
+            $this->c->apresReponse()->ajouter(fn () => $this->c->liensAcces()->prevenirMotDePasseChange($resultat['artisan'], $resultat['personne']));
         }
         Flash::dire($requete, 'info', 'Mot de passe enregistré.');
         if ($ouverture === Ouverture::CodeAttendu) {
@@ -93,8 +93,12 @@ final class MotDePasseControleur
      *
      * @return array{creation: bool, offre: int|null}
      */
-    private function creation(int $artisanId): array
+    private function creation(int $artisanId, string $jeton): array
     {
+        // Le lien d'un membre (comptes Équipe) : l'état « premier mot de passe » est celui du titulaire, pas le sien.
+        if ($this->c->liensAcces()->personneDuLien($jeton) !== null) {
+            return ['creation' => false, 'offre' => null];
+        }
         $compte = $this->c->artisans()->parId($artisanId);
         if ($compte === null || $compte['acces_en_attente'] !== 1 || !CompteGratuit::est($compte)) {
             return ['creation' => false, 'offre' => null];
@@ -104,7 +108,7 @@ final class MotDePasseControleur
 
     public function reglages(Request $requete): Response
     {
-        return $this->demonstration() ?? $this->page('reglages_mot_de_passe.html.twig', ['erreur' => null, 'courriel_compte' => $this->courriel($this->c->garde()->artisanCourant())]);
+        return $this->demonstration() ?? $this->page('reglages_mot_de_passe.html.twig', ['erreur' => null, 'courriel_compte' => $this->courrielConnecte($requete)]);
     }
 
     public function changer(Request $requete): Response
@@ -117,20 +121,21 @@ final class MotDePasseControleur
         $nouveau = $requete->request->getString('mot_de_passe');
         $actuel = $this->c->authentification()->verifierMotDePasseActuel($requete, $artisan, $requete->request->getString('ancien'));
         if ($actuel === ResultatConnexion::TropDEssais) {
-            return $this->page('reglages_mot_de_passe.html.twig', ['erreur' => "Trop d'essais. Réessayez dans " . Authentification::FENETRE_MINUTES . ' minutes.', 'courriel_compte' => $this->courriel($artisan)], 429);
+            return $this->page('reglages_mot_de_passe.html.twig', ['erreur' => "Trop d'essais. Réessayez dans " . Authentification::FENETRE_MINUTES . ' minutes.', 'courriel_compte' => $this->courrielConnecte($requete)], 429);
         }
         $erreur = $actuel === ResultatConnexion::Reussie
             ? MotDePasse::erreur($nouveau, $requete->request->getString('confirmation'))
             : 'Le mot de passe actuel est faux.';
         if ($erreur !== null) {
-            return $this->page('reglages_mot_de_passe.html.twig', ['erreur' => $erreur, 'courriel_compte' => $this->courriel($artisan)], 422);
+            return $this->page('reglages_mot_de_passe.html.twig', ['erreur' => $erreur, 'courriel_compte' => $this->courrielConnecte($requete)], 422);
         }
         if (!$this->c->authentification()->remplacerMotDePasse($requete, $artisan, $nouveau)) {
             // Un lien d'oubli a servi pendant ce temps : celui-là l'emporte, cette session n'est plus la bonne.
             return new RedirectResponse('/connexion', 303);
         }
-        $this->c->liensAcces()->annulerTout($artisan);
-        $this->c->apresReponse()->ajouter(fn () => $this->c->liensAcces()->prevenirMotDePasseChange($artisan));
+        $personne = $this->c->authentification()->personneConnectee($requete);
+        $this->c->liensAcces()->annulerTout($artisan, $personne);
+        $this->c->apresReponse()->ajouter(fn () => $this->c->liensAcces()->prevenirMotDePasseChange($artisan, $personne));
         Flash::dire($requete, 'info', 'Mot de passe changé. Les autres appareils sont déconnectés.');
         return new RedirectResponse('/reglages', 303);
     }
@@ -143,6 +148,20 @@ final class MotDePasseControleur
             return null;
         }
         return new Response($this->c->twig()->render('erreur.html.twig', ['code' => 403, 'titre' => 'Mot de passe fixe pour un compte de démonstration']), 403);
+    }
+
+    /** L'adresse de qui est connecté, titulaire ou membre (comptes Équipe). */
+    private function courrielConnecte(Request $requete): string
+    {
+        $artisan = $this->c->garde()->artisanCourant();
+        return $artisan === null ? '' : $this->c->authentification()->courrielDeLaSession($requete, $artisan);
+    }
+
+    /** L'adresse du lien : celle du membre qu'il désigne, sinon celle du titulaire. */
+    private function courrielDuLien(string $jeton, int $artisanId): string
+    {
+        $personne = $this->c->liensAcces()->personneDuLien($jeton);
+        return $personne === null ? $this->courriel($artisanId) : ($this->c->personnes()->parId($personne)['courriel'] ?? '');
     }
 
     /** L'adresse affichée en lecture seule au-dessus des champs, pour les gestionnaires de mots de passe. */

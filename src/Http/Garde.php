@@ -98,9 +98,30 @@ final class Garde
         return $this->authentification->artisanConnecte($requete);
     }
 
+    /**
+     * Le rôle d'équipe de Dicta, porté par la ligne `artisan` : un membre d'une entreprise Équipe n'hérite jamais de
+     * celui de son titulaire.
+     */
     public function role(int $artisanId): ?Role
     {
+        $requete = $this->pile->getCurrentRequest();
+        if ($requete !== null && $this->authentification->personneConnectee($requete) !== null) {
+            return null;
+        }
         return $this->authentification->role($artisanId);
+    }
+
+    /** Le membre de la session de cette requête ; null pour le titulaire. À lire après artisan(). */
+    public function personne(Request $requete): ?int
+    {
+        return $this->authentification->personneConnectee($requete);
+    }
+
+    /** Le membre connecté ; null pour le titulaire (chantier des comptes Équipe). */
+    public function personneCourante(): ?int
+    {
+        $requete = $this->pile->getCurrentRequest();
+        return $requete === null ? null : $this->authentification->personneConnectee($requete);
     }
 
     /** Rôle de la requête en cours, posé par le noyau sur les pages d'administration ; null ailleurs. */

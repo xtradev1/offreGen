@@ -395,19 +395,21 @@ final class ParcoursAchatTest extends TestCase
         self::assertStringContainsString('<nav class="bascule" aria-label="Rythme de paiement"><a href="/formules?rythme=mois" aria-current="true"><b>Au mois</b><small>Sans engagement</small></a><a href="/formules?rythme=an"><b>À l\'année</b><small>Facturation annuelle</small></a></nav>', $page);
         self::assertStringContainsString('<h2 class="formules-titre">Choisissez votre formule</h2>', $page);
         self::assertStringContainsString('<a class="btn primary" href="/abonnement/nouveau?rythme=mois" data-en-feuille>Choisir Solo</a>', $page);
-        self::assertStringNotContainsString('Choisir Équipe', $page);
+        // Comptes Équipe (prototype validé le 14.12) : Équipe s'achète comme Solo.
+        self::assertStringContainsString('<a class="btn" href="/abonnement/nouveau?formule=equipe&rythme=mois" data-en-feuille>Choisir Équipe</a>', $page);
         self::assertStringContainsString('<b>30 jours satisfait ou remboursé</b>', $page);
         self::assertStringContainsString('<span>Sur votre premier abonnement.</span>', $page);
-        // Équipe et « Besoin de plus ? » : sur appel. La carte qui se choisit est encadrée.
-        self::assertSame(1, substr_count($page, '<a class="btn" href="/demander-un-appel">Réserver un appel</a>'));
+        // « Besoin de plus ? » reste sur appel. La carte recommandée est encadrée.
+        self::assertSame(0, substr_count($page, '<a class="btn" href="/demander-un-appel">Réserver un appel</a>'));
         self::assertStringContainsString('<a class="btn" href="/demander-un-appel">Parlons-en<svg', $page);
         self::assertSame(1, substr_count($page, '<section class="card formule en-avant" aria-labelledby="formule-solo">'));
         $texte = self::texte($page);
-        self::assertStringContainsString('Une personne pour gérer vos offres. 39 francs par mois Au mois, sans engagement.', $texte);
-        self::assertStringContainsString('Gérez vos offres à plusieurs. 79 francs par mois Au mois, sans engagement.', $texte);
+        // D-0356 : le montant facturé sous le prix, puis l'économie ou « Sans engagement. ».
+        self::assertStringContainsString('Une personne pour gérer vos offres. 39 francs par mois Facturé chaque mois Sans engagement.', $texte);
+        self::assertStringContainsString('Gérez vos offres à plusieurs. 79 francs par mois Facturé chaque mois Sans engagement.', $texte);
         $an = self::texte($this->page($n, '/formules?rythme=an'));
-        self::assertStringContainsString('Une personne pour gérer vos offres. 35 francs par mois Économisez 48 francs par an 420 francs facturés annuellement.', $an);
-        self::assertStringContainsString('Gérez vos offres à plusieurs. 71 francs par mois Économisez 96 francs par an 852 francs facturés annuellement.', $an);
+        self::assertStringContainsString('Une personne pour gérer vos offres. 35 francs par mois 420 francs facturés annuellement. Économisez 48 francs par an', $an);
+        self::assertStringContainsString('Gérez vos offres à plusieurs. 71 francs par mois 852 francs facturés annuellement. Économisez 96 francs par an', $an);
         self::assertStringContainsString('href="/abonnement/nouveau?rythme=an" data-en-feuille>Choisir Solo</a>', $this->page($n, '/formules?rythme=an'));
     }
 

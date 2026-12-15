@@ -36,6 +36,7 @@ use OffreGen\Audio\TranscripteurFactice;
 use OffreGen\Audio\ValidateurAudio;
 use OffreGen\Compte\Activite;
 use OffreGen\Compte\Authentification;
+use OffreGen\Compte\Collegues;
 use OffreGen\Compte\AlertesSecondFacteur;
 use OffreGen\Compte\Coffre;
 use OffreGen\Compte\Comptes;
@@ -57,6 +58,7 @@ use OffreGen\Compte\LiensAcces;
 use OffreGen\Donnees\DepotLiensAcces;
 use OffreGen\Donnees\Base;
 use OffreGen\Donnees\DepotArtisans;
+use OffreGen\Donnees\DepotPersonnes;
 use OffreGen\Donnees\DepotClients;
 use OffreGen\Donnees\DepotFactures;
 use OffreGen\Donnees\DepotEnregistrements;
@@ -284,6 +286,26 @@ final class Conteneur
         return $this->une(DepotArtisans::class, fn (): DepotArtisans => new DepotArtisans($this->base()));
     }
 
+    public function collegues(): Collegues
+    {
+        return $this->une(Collegues::class, fn (): Collegues => new Collegues(
+            $this->personnes(),
+            $this->artisans(),
+            $this->liensAcces(),
+            $this->messagerie(),
+            $this->hacheur(),
+            $this->horloge(),
+            $this->parametre('APP_URL', 'http://localhost:8000'),
+            $this->nomApplication(),
+        ));
+    }
+
+    /** Les membres et les invitées des entreprises Équipe (docs/plans/2026-12-07_comptes-equipe). */
+    public function personnes(): DepotPersonnes
+    {
+        return $this->une(DepotPersonnes::class, fn (): DepotPersonnes => new DepotPersonnes($this->base()));
+    }
+
     public function authentification(): Authentification
     {
         return $this->une(Authentification::class, fn (): Authentification => new Authentification(
@@ -293,6 +315,7 @@ final class Conteneur
             $this->horloge(),
             $this->secondFacteur(),
             fn (int $id, int $nombre, int $minutes) => $this->alertesSecondFacteur()->bloque($id, $nombre, $minutes),
+            $this->personnes(),
         ));
     }
 
@@ -422,6 +445,7 @@ final class Conteneur
             $this->journal(),
             $this->parametre('APP_URL', 'http://localhost:8000'),
             $this->nomApplication(),
+            $this->personnes(),
         ));
     }
 
@@ -796,7 +820,7 @@ final class Conteneur
             // Le rôle d'équipe du compte connecté : l'entrée « Administration » de « Plus » et du menu n'existe que pour lui.
             $twig->addFunction(new TwigFunction('role_equipe', function (): ?Role {
                 $id = $this->garde()->artisanCourant();
-                return $id === null ? null : $this->authentification()->role($id);
+                return $id === null ? null : $this->garde()->role($id);
             }));
             // Le ruban d'une démo créée par l'équipe : jours restants. Null pour tout autre compte, démonstration
             // partagée comprise (sans date de fin) : elle ne se passe pas à l'essai depuis l'écran.
@@ -852,6 +876,12 @@ final class Conteneur
             $twig->addFunction(new TwigFunction('compte_gratuit', function (): ?array {
                 $id = $this->garde()->artisanCourant();
                 return $id === null ? null : $this->etatCompteGratuit($id);
+            }));
+            // Comptes Équipe (lot 8) : vrai quand c'est un membre qui est connecté, et le nom de qui gère l'entreprise.
+            $twig->addFunction(new TwigFunction('membre', fn (): bool => $this->garde()->personneCourante() !== null));
+            $twig->addFunction(new TwigFunction('titulaire_nom', function (): string {
+                $id = $this->garde()->artisanCourant();
+                return $id === null ? '' : $this->artisans()->nomDuTitulaire($id);
             }));
             // Le droit de dicter du compte connecté (parcours d'achat, lot 2) : la feuille de dictée montre son refus.
             $twig->addFunction(new TwigFunction('droit_de_dicter', function (): ?array {
@@ -1209,6 +1239,18 @@ final class Conteneur
     }
 
     /** Les démos finies depuis 30 jours, supprimées chaque nuit (bin/supprimer-demos). */
+    public function fermetureCompte(): \OffreGen\Compte\FermetureCompte
+    {
+        return $this->une(\OffreGen\Compte\FermetureCompte::class, fn (): \OffreGen\Compte\FermetureCompte => new \OffreGen\Compte\FermetureCompte(
+            new \OffreGen\Donnees\DepotFermetures($this->base()),
+            $this->depotPayrexx(),
+            $this->payrexx(),
+            $this->alertesPayrexx(),
+            $this->horloge(),
+            $this->payrexxSimule(),
+        ));
+    }
+
     public function suppressionDemos(): SuppressionDemos
     {
         return $this->une(SuppressionDemos::class, fn (): SuppressionDemos => new SuppressionDemos(

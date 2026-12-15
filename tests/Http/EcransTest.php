@@ -109,7 +109,7 @@ final class EcransTest extends TestCase
         self::assertStringContainsString('value="18.50"', $page);
         self::assertStringContainsString('aria-current="page">', $page);
         // D-0218 : au téléphone, une rangée par produit ; le nom ouvre la fiche, la catégorie et l'unité se lisent dessous.
-        self::assertMatchesRegularExpression('#<a class="prod-ouvre" href="/catalogue/\d+" data-en-feuille><b>Peinture murale a</b><small>Peinture&nbsp;· par m²</small></a>#', $page);
+        self::assertMatchesRegularExpression('#<a class="prod-ouvre" href="/catalogue/\d+" data-en-feuille data-monte="Modifier le produit"><b>Peinture murale a</b><small>Peinture&nbsp;· par m²</small></a>#', $page);
         $cherche = $this->page('/catalogue?q=MURALE');
         self::assertMatchesRegularExpression('/data-texte="peinture murale a peinture" data-cat="Peinture">/', $cherche);
         $rien = $this->page('/catalogue?q=fa%C3%A7ade');
@@ -453,9 +453,16 @@ final class EcransTest extends TestCase
         self::assertStringContainsString('href="/catalogue"', $plus);
         // D-0205 : l'onglet « Réglages » ouvre tout de suite les rubriques, sans entrée « Réglages » intermédiaire.
         self::assertStringNotContainsString('<a class="case-r" href="/reglages">', $plus);
-        foreach (['entreprise', 'marque', 'phrases', 'conditions', 'tva', 'courriels', 'mot-de-passe'] as $rubrique) {
-            self::assertStringContainsString('<a class="case-r" href="/reglages/' . $rubrique . '">', $plus);
+        // D-0369 : au téléphone, ces rubriques montent dans la fenêtre au toucher (data-monte, avec leur titre).
+        foreach (['entreprise' => 'Mon entreprise', 'marque' => 'Ma marque', 'phrases' => 'Phrases du document', 'conditions' => "Conditions de l'offre", 'tva' => 'TVA et arrondi', 'courriels' => 'Courriels', 'mot-de-passe' => 'Mot de passe'] as $rubrique => $titre) {
+            self::assertStringContainsString('<a class="case-r" href="/reglages/' . $rubrique . '" data-en-feuille data-monte="' . $titre . '">', $plus);
         }
+        self::assertStringContainsString('<div class="feuille-fond" data-feuille-page hidden data-rafraichir=".reglages-m">', $plus);
+        // D-0370 : trois groupes, dans cet ordre ; Mes chiffres et Importer avec Mes prix, Abonnement avec le compte.
+        // Bornée à la grille : sur la page entière, ces « .*? » épuisent la limite de PCRE. Abonnement (compte gratuit ou
+        // abonné seulement) n'est pas sur ce compte de test.
+        self::assertSame(1, preg_match('#<nav class="reglages-m".*?</nav>#s', $plus, $grille));
+        self::assertMatchesRegularExpression('#Au quotidien</h2>.*?href="/catalogue".*?href="/chiffres".*?href="/import".*?Vos offres</h2>.*?href="/reglages/entreprise".*?href="/reglages/marque".*?href="/reglages/conditions".*?href="/reglages/tva".*?href="/reglages/phrases".*?Votre compte</h2>.*?href="/reglages/courriels".*?href="/reglages/mot-de-passe".*?Se déconnecter#s', $grille[0] ?? '');
         self::assertStringContainsString('<h1>Réglages</h1>', $plus);
         // D-0212 : un point jaune, sans texte, sur la case où il reste quelque chose à faire ; plus de « 1 sans prix ».
         self::assertStringNotContainsString('sans prix</span>', $plus);
@@ -466,7 +473,7 @@ final class EcransTest extends TestCase
         // Analyse des parcours (Xavier, 2026-11-26) : « Se déconnecter » une seule fois au téléphone, en lien discret au
         // bas de « Plus », avec l'adresse du compte ; les Réglages ne le gardent que sur PC, où « Plus » n'existe pas.
         // Refonte 2026-12 (prototype, Plus) : « Se déconnecter » en bouton discret, l'adresse du compte dessous.
-        self::assertMatchesRegularExpression('#<form method="post" action="/deconnexion" class="plus-form">.*?<button class="case-r sortir" type="submit">.*?Se déconnecter</b></button></form>\s*</nav>\s*<p class="muted compte-m">a@exemple\.ch#s', $plus);
+        self::assertMatchesRegularExpression('#<form method="post" action="/deconnexion" class="plus-form">.*?<button class="case-r sortir" type="submit">.*?Se déconnecter</b></button></form></div>\s*</nav>\s*<p class="muted compte-m">a@exemple\.ch#s', $plus);
         self::assertStringNotContainsString('<button class="btn large" type="submit">Se déconnecter</button>', $plus);
         self::assertStringContainsString('<form class="compte pc-seul" method="post" action="/deconnexion">', $this->page('/reglages'));
         foreach (['/reglages', '/catalogue', '/reglages', '/reglages/entreprise'] as $chemin) {
@@ -482,8 +489,8 @@ final class EcransTest extends TestCase
         // La fermeture remet à jour la liste, les catégories et le compte des produits (campagne Haiku, 09.12).
         self::assertStringContainsString('<div class="feuille-fond" data-feuille-page data-rafraichir="#clist,#categories,#compte-produits" hidden>', $liste);
         // Refonte 2026-12 : la fiche entière s'ouvre par « reconnu par » / « mots reconnus ».
-        self::assertMatchesRegularExpression('#<a class="lien-doux" href="/catalogue/\d+" data-en-feuille>#', $liste);
-        self::assertStringContainsString('href="/catalogue/nouveau" data-en-feuille>', $liste);
+        self::assertMatchesRegularExpression('#<a class="lien-doux" href="/catalogue/\d+" data-en-feuille data-monte="Modifier le produit">#', $liste);
+        self::assertStringContainsString('href="/catalogue/nouveau" data-en-feuille data-monte="Nouveau produit">', $liste);
         // Catégorie choisie : les autres produits restent cachés même quand on tape dans la recherche.
         $sols = $this->page('/catalogue?cat=Sols');
         self::assertMatchesRegularExpression('#data-texte="[^"]*peinture[^"]*" data-cat="[^"]*" data-hors-cat hidden>#', $sols);

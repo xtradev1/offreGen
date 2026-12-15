@@ -12,6 +12,20 @@
 // options : oui et non (libellés des boutons), detail (une phrase sous la question), danger (bouton rouge).
 // Une fenêtre de Dicta à plusieurs choix (campagne du 10.12 : « Importer un fichier »). Rend le rang du choix touché, ou
 // null si la fenêtre est refermée (croix, Échap, toucher à côté).
+// Dernier geste : un toucher ou un clic, ou le clavier. Un focus posé par script après un toucher garde data-sans-anneau
+// (app.css) : Safari dessine l'anneau sur tout focus par script, le cadre restait autour du premier choix (Xavier, 15.12).
+let gesteAuPointeur = false;
+document.addEventListener('pointerdown', () => { gesteAuPointeur = true; }, true);
+document.addEventListener('keydown', () => { gesteAuPointeur = false; }, true);
+const focusDoux = (el) => {
+  if (!el) return;
+  if (gesteAuPointeur) {
+    el.setAttribute('data-sans-anneau', '');
+    el.addEventListener('blur', () => el.removeAttribute('data-sans-anneau'), { once: true });
+  }
+  el.focus({ preventScroll: true });
+};
+
 window.choisir = (titre, choix) => new Promise((repondre) => {
   const ICONES = {
     micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -49,7 +63,7 @@ window.choisir = (titre, choix) => new Promise((repondre) => {
   fond.addEventListener('click', (e) => { if (e.target === fond) finir(null); });
   document.addEventListener('keydown', clavier, true);
   document.body.appendChild(fond);
-  requestAnimationFrame(() => { fond.classList.add('ouvert'); const premier = corps.querySelector('button'); if (premier) premier.focus({ preventScroll: true }); });
+  requestAnimationFrame(() => { fond.classList.add('ouvert'); focusDoux(corps.querySelector('button')); });
 });
 
 window.demander = (question, options = {}) => new Promise((repondre) => {
@@ -90,7 +104,7 @@ window.demander = (question, options = {}) => new Promise((repondre) => {
   fond.addEventListener('click', (e) => { if (e.target === fond) finir(false); });
   document.addEventListener('keydown', clavier, true);
   document.body.appendChild(fond);
-  requestAnimationFrame(() => { fond.classList.add('ouvert'); non.focus({ preventScroll: true }); });
+  requestAnimationFrame(() => { fond.classList.add('ouvert'); focusDoux(non); });
 });
 
 const fluide = (() => {

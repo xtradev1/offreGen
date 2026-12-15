@@ -51,7 +51,7 @@ final class Comptes
         if (trim($entreprise) === '') {
             throw new \InvalidArgumentException('Entreprise manquante.');
         }
-        if ($this->artisans->parCourriel($courriel) !== null) {
+        if ($this->artisans->adressePrise($courriel)) {
             throw new \InvalidArgumentException("Un compte existe déjà pour $courriel.");
         }
         if ($plafond !== null && $plafond < 1) {
@@ -135,7 +135,7 @@ final class Comptes
         if (filter_var($courrielArtisan, FILTER_VALIDATE_EMAIL) === false) {
             throw new \InvalidArgumentException("Courriel invalide : $courrielArtisan");
         }
-        if ($courrielArtisan !== $artisan['courriel'] && $this->artisans->parCourriel($courrielArtisan) !== null) {
+        if ($courrielArtisan !== $artisan['courriel'] && $this->artisans->adressePrise($courrielArtisan)) {
             throw new \InvalidArgumentException("Un compte existe déjà pour $courrielArtisan.");
         }
         $motDePasse = self::genererMotDePasse();

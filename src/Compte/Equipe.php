@@ -43,6 +43,9 @@ final class Equipe
         }
         return $this->base->transaction(function () use ($acteurId, $nom, $courriel, $role, $offres): array {
             $existant = $this->artisans->parCourriel($courriel);
+            if ($existant === null && $this->artisans->adressePrise($courriel)) {
+                throw new \InvalidArgumentException("Cette adresse sert déjà à un membre d'une entreprise cliente.");
+            }
             if ($existant !== null) {
                 if ($existant['demo'] === 1) {
                     throw new \InvalidArgumentException("Un compte de démonstration ne rejoint pas l'équipe.");
