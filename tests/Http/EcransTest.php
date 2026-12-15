@@ -109,7 +109,7 @@ final class EcransTest extends TestCase
         self::assertStringContainsString('value="18.50"', $page);
         self::assertStringContainsString('aria-current="page">', $page);
         // D-0218 : au téléphone, une rangée par produit ; le nom ouvre la fiche, la catégorie et l'unité se lisent dessous.
-        self::assertMatchesRegularExpression('#<a class="prod-ouvre" href="/catalogue/\d+" data-en-feuille><b>Peinture murale a</b><small>Peinture&nbsp;· par m²</small></a>#', $page);
+        self::assertMatchesRegularExpression('#<a class="prod-ouvre" href="/catalogue/\d+" data-en-feuille data-monte="Modifier le produit"><b>Peinture murale a</b><small>Peinture&nbsp;· par m²</small></a>#', $page);
         $cherche = $this->page('/catalogue?q=MURALE');
         self::assertMatchesRegularExpression('/data-texte="peinture murale a peinture" data-cat="Peinture">/', $cherche);
         $rien = $this->page('/catalogue?q=fa%C3%A7ade');
@@ -482,8 +482,8 @@ final class EcransTest extends TestCase
         // La fermeture remet à jour la liste, les catégories et le compte des produits (campagne Haiku, 09.12).
         self::assertStringContainsString('<div class="feuille-fond" data-feuille-page data-rafraichir="#clist,#categories,#compte-produits" hidden>', $liste);
         // Refonte 2026-12 : la fiche entière s'ouvre par « reconnu par » / « mots reconnus ».
-        self::assertMatchesRegularExpression('#<a class="lien-doux" href="/catalogue/\d+" data-en-feuille>#', $liste);
-        self::assertStringContainsString('href="/catalogue/nouveau" data-en-feuille>', $liste);
+        self::assertMatchesRegularExpression('#<a class="lien-doux" href="/catalogue/\d+" data-en-feuille data-monte="Modifier le produit">#', $liste);
+        self::assertStringContainsString('href="/catalogue/nouveau" data-en-feuille data-monte="Nouveau produit">', $liste);
         // Catégorie choisie : les autres produits restent cachés même quand on tape dans la recherche.
         $sols = $this->page('/catalogue?cat=Sols');
         self::assertMatchesRegularExpression('#data-texte="[^"]*peinture[^"]*" data-cat="[^"]*" data-hors-cat hidden>#', $sols);
