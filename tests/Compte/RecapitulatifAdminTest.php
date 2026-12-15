@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace OffreGen\Tests\Compte;
 
+use OffreGen\Compte\CodePromo;
 use OffreGen\Compte\CourrielsAbonnement;
 use OffreGen\Compte\RecapitulatifAdmin;
 use OffreGen\Donnees\DepotAbonnements;
 use OffreGen\Donnees\DepotArtisans;
+use OffreGen\Donnees\DepotCodesPromo;
 use OffreGen\Donnees\DepotPayrexx;
 use OffreGen\Donnees\DepotRecapitulatif;
 use OffreGen\Donnees\Portee;
@@ -56,10 +58,10 @@ final class RecapitulatifAdminTest extends TestCase
         return $ligne['id'];
     }
 
-    private function evenement(string $cle, int $abonnement, string $objet, string $statut, string $resultat, string $quandUtc): void
+    private function evenement(string $cle, int $abonnement, string $objet, string $statut, string $resultat, string $quandUtc, int $objetId = 1): void
     {
         $depot = new DepotPayrexx($this->jeu->base);
-        $id = $depot->enregistrerEvenement($cle, ['objet' => $objet, 'id' => 1, 'statut' => $statut, 'reference' => null], $abonnement, self::utc($quandUtc));
+        $id = $depot->enregistrerEvenement($cle, ['objet' => $objet, 'id' => $objetId, 'statut' => $statut, 'reference' => null], $abonnement, self::utc($quandUtc));
         self::assertNotNull($id);
         $depot->noterResultat($id, $resultat);
     }
@@ -143,6 +145,57 @@ final class RecapitulatifAdminTest extends TestCase
         self::assertNotNull($contenu);
         self::assertSame('1 autre changement.', $contenu['texte']);
         self::assertSame('Abonnements repris' . self::NB . ':', $contenu['lignes'][0]);
+    }
+
+    /** Un abonnement pris avec un code, payé et prélevé : le prélèvement est noté au prix réduit, puis la réduction s'use. */
+    private function abonneAvecCode(int $artisan, int $code, int $duree, int $transaction, string $quandUtc): int
+    {
+        $reduction = CodePromo::reduction(['id' => $code, 'mois_pourcent' => 20, 'duree_mois' => $duree, 'an_pourcent' => 0], 'mois', 3900);
+        $ligne = (new DepotAbonnements($this->jeu->base, new Portee($artisan)))->ouvrirPayrexx('solo', 'mois', self::utc($quandUtc), false, $reduction);
+        (new DepotPayrexx($this->jeu->base))->confirmerPremier($ligne['id'], 500 + $artisan, self::utc($quandUtc));
+        $this->preleve($ligne['id'], $transaction, 3120, $quandUtc);
+        return $ligne['id'];
+    }
+
+    /** Un prélèvement confirmé, comme le note le webhook : la facture, une période réduite de moins, le prix normal remis à la fin. */
+    private function preleve(int $abonnement, int $transaction, int $centimes, string $quandUtc): void
+    {
+        $depot = new DepotPayrexx($this->jeu->base);
+        $depot->noterPaiement($abonnement, $transaction, $centimes, self::utc($quandUtc), 'twint', null);
+        $depot->compterPeriodeReduite($abonnement);
+        $depot->ramenerAuPrixNormal($abonnement);
+    }
+
+    /**
+     * Le récapitulatif donne le montant prélevé et le code (D-0375). Le prix de l'abonnement repasse à CHF 39 dès que la
+     * réduction est usée : le lire montrait CHF 39 à Xavier pour des clients prélevés à CHF 31.20 (essais du 14.12).
+     */
+    public function testLeMontantPreleveEtLeCodePlutotQueLePrixDuJour(): void
+    {
+        $codes = new DepotCodesPromo($this->jeu->base);
+        $unMois = $codes->creer(['code' => 'ESSAI1', 'mois' => 20, 'duree' => 1, 'an' => 0, 'cible' => 'tous', 'fin' => '2027-01-31'], self::utc('2026-11-01 08:00:00'));
+        $deuxMois = $codes->creer(['code' => 'ESSAI2', 'mois' => 20, 'duree' => 2, 'an' => 0, 'cible' => 'tous', 'fin' => '2027-01-31'], self::utc('2026-11-01 08:00:00'));
+
+        // A : un mois réduit, payé le 8 décembre ; son prix est déjà revenu à CHF 39.
+        $this->abonneAvecCode($this->jeu->a, $unMois, 1, 9001, '2026-12-08 09:00:00');
+        // B : deux mois réduits depuis le 8 novembre ; le second prélèvement réduit tombe le 8 décembre, puis CHF 39.
+        $b = $this->abonneAvecCode($this->jeu->b, $deuxMois, 2, 9002, '2026-11-08 09:00:00');
+        $this->preleve($b, 9003, 3120, '2026-12-08 12:00:00');
+        $this->evenement('r1', $b, 'transaction', 'confirmed', 'renouvele', '2026-12-08 12:00:00', 9003);
+        $this->preleve($b, 9004, 3900, '2026-12-08 13:00:00');
+        $this->evenement('r2', $b, 'transaction', 'confirmed', 'renouvele', '2026-12-08 13:00:00', 9004);
+
+        $contenu = $this->recap('2026-12-09 06:05:00')->contenu();
+
+        self::assertNotNull($contenu);
+        self::assertSame('Dicta' . self::NB . ': 1 nouvel abonné (CHF' . self::NB . '31.20), 2 autres changements', $contenu['sujet']);
+        self::assertSame([
+            'Nouveaux abonnés' . self::NB . ':',
+            '- Entreprise A, Solo au mois, CHF' . self::NB . '31.20 avec ESSAI1, par carte',
+            'Renouvelés' . self::NB . ':',
+            '- Entreprise B, Solo au mois, CHF' . self::NB . '31.20 avec ESSAI2',
+            '- Entreprise B, Solo au mois, CHF' . self::NB . '39',
+        ], $contenu['lignes']);
     }
 }
 

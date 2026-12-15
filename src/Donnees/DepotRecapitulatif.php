@@ -10,11 +10,19 @@ namespace OffreGen\Donnees;
  * de démonstration n'y figurent pas.
  *
  * @phpstan-type CompteNouveau array{id: int, entreprise: string, courriel: string}
- * @phpstan-type AbonnementPaye array{artisan_id: int, entreprise: string, formule: string, rythme: string, montant_centimes: int, moyen: string, deja_abonne: int}
- * @phpstan-type EvenementPayrexx array{artisan_id: int, entreprise: string, resultat: string, statut: string|null, formule: string, rythme: string, montant_centimes: int}
+ * Le montant est celui du prélèvement quand Payrexx l'a confirmé (paiement_abonnement), sinon le prix de l'abonnement :
+ * avec un code de promotion, ce prix repasse au prix normal dès la fin de la réduction (registre D-0375). Le code n'est
+ * donné que pour un prélèvement réduit.
+ *
+ * @phpstan-type AbonnementPaye array{artisan_id: int, entreprise: string, formule: string, rythme: string, montant_centimes: int, code: string|null, moyen: string, deja_abonne: int}
+ * @phpstan-type EvenementPayrexx array{artisan_id: int, entreprise: string, resultat: string, statut: string|null, formule: string, rythme: string, montant_centimes: int, code: string|null}
  */
 final class DepotRecapitulatif
 {
+    /** Le montant prélevé (alias p de paiement_abonnement) et le code (alias cp) d'un prélèvement réduit. */
+    private const MONTANT = 'COALESCE(p.montant_centimes, ab.montant_centimes) AS montant_centimes,
+        IF(p.montant_centimes < COALESCE(ab.prix_normal_centimes, ab.montant_centimes), cp.code, NULL) AS code';
+
     public function __construct(private readonly Base $base)
     {
     }
@@ -41,9 +49,11 @@ final class DepotRecapitulatif
     {
         /** @var list<AbonnementPaye> */
         return $this->base->lire(
-            'SELECT ab.artisan_id, ar.entreprise, ab.formule, ab.rythme, ab.montant_centimes, ab.moyen,
+            'SELECT ab.artisan_id, ar.entreprise, ab.formule, ab.rythme, ab.moyen, ' . self::MONTANT . ',
                     EXISTS (SELECT 1 FROM abonnement av WHERE av.artisan_id = ab.artisan_id AND av.paye_le IS NOT NULL AND av.paye_le < ab.paye_le) AS deja_abonne
              FROM abonnement ab JOIN artisan ar ON ar.id = ab.artisan_id
+             LEFT JOIN paiement_abonnement p ON p.id = (SELECT MIN(p1.id) FROM paiement_abonnement p1 WHERE p1.abonnement_id = ab.id)
+             LEFT JOIN code_promo cp ON cp.id = ab.code_promo_id
              WHERE ar.demo = 0 AND ab.paye_le >= :de AND ab.paye_le < :a
              ORDER BY ab.paye_le, ab.id',
             ['de' => Dates::versBase($de), 'a' => Dates::versBase($a)],
@@ -60,10 +70,12 @@ final class DepotRecapitulatif
     {
         /** @var list<EvenementPayrexx> */
         return $this->base->lire(
-            "SELECT ab.artisan_id, ar.entreprise, e.resultat, e.statut, ab.formule, ab.rythme, ab.montant_centimes
+            "SELECT ab.artisan_id, ar.entreprise, e.resultat, e.statut, ab.formule, ab.rythme, " . self::MONTANT . "
              FROM payrexx_evenement e
              JOIN abonnement ab ON ab.id = e.abonnement_id
              JOIN artisan ar ON ar.id = ab.artisan_id
+             LEFT JOIN paiement_abonnement p ON e.objet = 'transaction' AND p.transaction_id = e.objet_id AND p.abonnement_id = ab.id
+             LEFT JOIN code_promo cp ON cp.id = ab.code_promo_id
              WHERE ar.demo = 0 AND e.recu_le >= :de AND e.recu_le < :a
                AND (e.resultat IN ('renouvele', 'refuse') OR (e.resultat = 'statut' AND e.statut = 'cancelled'))
              ORDER BY e.id",

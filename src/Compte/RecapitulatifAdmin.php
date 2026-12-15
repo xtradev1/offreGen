@@ -94,7 +94,8 @@ final class RecapitulatifAdmin
                 $lignes[] = '- ' . $ligne($e);
             }
         };
-        $abonnement = static fn (array $p): string => $p['entreprise'] . ', ' . self::formule($p['formule'], $p['rythme']) . ', ' . Abonnement::prix((int) $p['montant_centimes']);
+        $abonnement = static fn (array $p): string => $p['entreprise'] . ', ' . self::formule($p['formule'], $p['rythme']) . ', ' . Abonnement::prix((int) $p['montant_centimes'])
+            . (($p['code'] ?? null) !== null ? ' avec ' . $p['code'] : '');
         $section('Nouveaux abonnés', $nouveaux, static fn (array $p): string => $abonnement($p) . ($p['moyen'] === 'payrexx' ? ', par carte' : ', par QR-facture'));
         $section('Comptes gratuits', $gratuits, static fn (array $g): string => $g['entreprise'] . ' (' . $g['courriel'] . ')');
         $section('Abonnements repris', $repris, $abonnement);
