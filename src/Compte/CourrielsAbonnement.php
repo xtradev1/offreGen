@@ -230,6 +230,38 @@ final class CourrielsAbonnement
         ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
     }
 
+    /** Un prélèvement remboursé depuis l'administration (maquette validée le 15 décembre, D-0405). */
+    public function envoyerRembourse(string $numero, int $centimes, string $courriel): void
+    {
+        (new Courriel(
+            'Remboursement de ' . Abonnement::prix($centimes),
+            'Remboursement effectué.',
+            'Dicta vous a remboursé ' . Abonnement::prix($centimes) . " (facture $numero). Le montant revient sur votre moyen de paiement d'ici quelques jours.",
+            'Ouvrir Dicta',
+            $this->adresseApplication . '/abonnement',
+            [],
+            null,
+            null,
+            $this->contact,
+        ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /** Un nouveau moyen de paiement enregistré, rien de prélevé (D-0405, mots de Xavier). $moyen : « PostFinance Pay », « Visa ···· 4242 ». */
+    public function envoyerMoyen(string $formule, string $moyen, string $courriel): void
+    {
+        (new Courriel(
+            'Nouveau moyen de paiement enregistré',
+            'Votre nouveau moyen de paiement a bien été enregistré.',
+            'Les prochains paiements de votre abonnement Dicta ' . Abonnement::nom($formule) . " passeront par $moyen. Rien n'a été prélevé.",
+            'Ouvrir Dicta',
+            $this->adresseApplication . '/abonnement',
+            [],
+            null,
+            null,
+            $this->contact,
+        ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
+    }
+
     /**
      * Renouvellement arrêté, par l'artisan ou depuis Payrexx (registre D-0268). $fin : le dernier jour payé (AAAA-MM-JJ).
      */

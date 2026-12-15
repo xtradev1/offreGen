@@ -383,8 +383,8 @@ final class AdminControleur
     /**
      * Ce que l'équipe lit d'un abonnement : son état, sa période et son échéance en clair.
      *
-     * @param array{rythme: string, statut: string, debut: string, fin: string, echeance: string, montant_centimes: int, dictee_avant_paiement: int, nouvelle_le?: string|null, refuse_le?: string|null} $a
-     * @return array{etat: string, du: string, au: string, echeance_clair: string, prix: string, nouvelle_clair: string|null, refuse_clair: string|null}
+     * @param array{rythme: string, statut: string, debut: string, fin: string, echeance: string, montant_centimes: int, dictee_avant_paiement: int, nouvelle_le?: string|null, refuse_le?: string|null, payrexx_statut?: string|null, payrexx_jeton?: int|null, jeton_marque?: string|null, jeton_fin_carte?: string|null} $a
+     * @return array{etat: string, du: string, au: string, echeance_clair: string, prix: string, nouvelle_clair: string|null, refuse_clair: string|null, pastille: array{texte: string, sorte: string}, moyen_clair: string|null}
      */
     private static function vueAbonnement(array $a, \DateTimeImmutable $maintenant): array
     {
@@ -392,7 +392,34 @@ final class AdminControleur
             'echeance_clair' => Abonnement::dateEnClair($a['echeance'], $maintenant), 'prix' => Abonnement::prix($a['montant_centimes']),
             // Payrexx (docs/plans/2026-11-23_paiement-payrexx, SPEC D1) : le dernier signe et le refus, en clair.
             'nouvelle_clair' => ($a['nouvelle_le'] ?? null) === null ? null : Abonnement::dateEnClair(\OffreGen\Donnees\Dates::depuisBase($a['nouvelle_le']), $maintenant),
-            'refuse_clair' => ($a['refuse_le'] ?? null) === null ? null : Abonnement::dateEnClair(\OffreGen\Donnees\Dates::depuisBase($a['refuse_le']), $maintenant)];
+            'refuse_clair' => ($a['refuse_le'] ?? null) === null ? null : Abonnement::dateEnClair(\OffreGen\Donnees\Dates::depuisBase($a['refuse_le']), $maintenant),
+            // Le bloc refait (maquette validée le 15 décembre, D-0405) : l'état en pastille, le moyen enregistré.
+            'pastille' => self::pastille($a, $maintenant),
+            'moyen_clair' => ($a['payrexx_jeton'] ?? null) === null ? null
+                : \OffreGen\Http\Controleur\AbonnementControleur::nomDuMoyen($a['jeton_marque'] ?? null, $a['jeton_fin_carte'] ?? null)];
+    }
+
+    /**
+     * L'état d'un abonnement en un mot et sa couleur (maquette du 15 décembre) : actif, refuse, neutre.
+     *
+     * @param array<string, mixed> $a
+     * @return array{texte: string, sorte: string}
+     */
+    private static function pastille(array $a, \DateTimeImmutable $maintenant): array
+    {
+        $etat = Abonnement::etat($a, $maintenant);
+        $arrete = in_array($a['payrexx_statut'] ?? null, \OffreGen\Paiement\AccesPayrexx::FINIS, true);
+        return match (true) {
+            $a['statut'] === Abonnement::ANNULE => ['texte' => 'Annulé', 'sorte' => 'neutre'],
+            $etat === 'refuse', $etat === 'sursis' => ['texte' => 'Refusé', 'sorte' => 'refuse'],
+            $etat === 'retard' => ['texte' => 'En retard', 'sorte' => 'refuse'],
+            $etat === 'termine' => ['texte' => 'Terminé', 'sorte' => 'neutre'],
+            // Une QR-facture pas encore payée dicte déjà (dictée avant paiement) : elle reste « En attente ».
+            $etat === 'attente', $a['statut'] === Abonnement::ATTENTE => ['texte' => 'En attente', 'sorte' => 'neutre'],
+            $etat === 'ferme' => ['texte' => 'Dictée fermée', 'sorte' => 'refuse'],
+            $arrete => ['texte' => 'Arrêté', 'sorte' => 'neutre'],
+            default => ['texte' => 'Actif', 'sorte' => 'actif'],
+        };
     }
 
     /**
@@ -543,7 +570,10 @@ final class AdminControleur
                 return $retour;
             }
         }
-        $this->c->depotPayrexx()->noterRemboursement($paiement['id'], $paiement['montant_centimes'], $this->maintenant());
+        if ($this->c->depotPayrexx()->noterRemboursement($paiement['id'], $paiement['montant_centimes'], $this->maintenant())) {
+            $avis = $this->c->avisAbonnement();
+            $this->c->apresReponse()->ajouter(static fn () => $avis->rembourse($paiement['abonnement_id'], $paiement['numero'], $paiement['montant_centimes']));
+        }
         $this->c->journalAdmin()->noter($this->acteur(), $paiement['artisan_id'], 'paiement_rembourse', $paiement['numero'], $this->maintenant());
         Flash::dire($requete, 'info', "{$paiement['numero']} remboursé\u{00A0}: " . Abonnement::prix($paiement['montant_centimes']) . '.');
         return $retour;
@@ -601,7 +631,8 @@ final class AdminControleur
             'abonnements' => array_map(fn (array $a): array => $a + self::vueAbonnement($a, $this->maintenant())
                 + ['suivi' => $a['moyen'] === 'payrexx' ? $this->c->depotPayrexx()->suivi($a['id']) : [],
                    // Les prélèvements confirmés, à rembourser au besoin (registre D-0401).
-                   'paiements' => $a['moyen'] === 'payrexx' && $this->role() === Role::Administrateur ? $this->c->depotPayrexx()->paiements($a['id']) : []],
+                   'paiements' => $a['moyen'] === 'payrexx' && $this->role() === Role::Administrateur ? array_map(static fn (array $p): array => $p
+                       + ['moyen_clair' => \OffreGen\Http\Controleur\AbonnementControleur::nomDuMoyen($p['marque'], $p['fin_carte'])], $this->c->depotPayrexx()->paiements($a['id'])) : []],
                 $this->c->abonnementsEquipe()->duCompte($this->portee(), $compte['id'])),
             'ajouts' => ArtisansEquipe::ajoutsPossibles($this->role(), $compte),
             'metier' => self::metier($compte),

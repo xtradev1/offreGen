@@ -137,7 +137,7 @@ final class AdminAbonnementsTest extends TestCase
             self::assertStringContainsString($attendu, $page, $attendu);
         }
         $fiche = self::lisible((string) $n->get("/admin/artisans/{$this->jeu->a}")->getContent());
-        foreach (['Abonnement', 'Dicta Solo, au mois', 'du 6 décembre 2026 au 6 janvier 2027', 'DICTA-2026-0001', 'En attente',
+        foreach (['Abonnement', 'Solo, au mois', '6 décembre 2026 au 6 janvier 2027', 'DICTA-2026-0001', 'En attente',
                      "action=\"/admin/abonnements/{$abonnement['id']}/paye\"", 'Marquer payé', "action=\"/admin/abonnements/{$abonnement['id']}/annuler\"",
                      "href=\"/admin/abonnements/{$abonnement['id']}/facture.pdf\""] as $attendu) {
             self::assertStringContainsString($attendu, $fiche, $attendu);
@@ -152,7 +152,7 @@ final class AdminAbonnementsTest extends TestCase
         $paiements = self::lisible((string) $n->get('/admin/artisans?type=paiements')->getContent());
         self::assertStringContainsString('0 paiement à vérifier', $paiements);
         self::assertStringNotContainsString('Facture DICTA-2026-0001 ·', $paiements);
-        self::assertStringContainsString('Payée le 08.12.2026', self::lisible((string) $n->get("/admin/artisans/{$this->jeu->a}")->getContent()));
+        self::assertStringContainsString('<dt>Payé le</dt><dd>08.12.2026', self::lisible((string) $n->get("/admin/artisans/{$this->jeu->a}")->getContent()));
 
         $n->c->apresReponse()->executer();
         $courriels = $this->dossiers->courriels();
@@ -177,7 +177,7 @@ final class AdminAbonnementsTest extends TestCase
         $ligne = BaseDeTest::ligne("SELECT statut, annule_le, marque_par FROM abonnement WHERE id = {$abonnement['id']}");
         self::assertSame(['annule', '2026-12-06 10:00:00', $this->equipe], [$ligne['statut'], $ligne['annule_le'], $ligne['marque_par']]);
         self::assertFalse($n->c->droitDeDicter()->pour($this->jeu->a)['ouvert']);
-        self::assertStringContainsString('Annulée le 06.12.2026', self::lisible((string) $n->get("/admin/artisans/{$this->jeu->a}")->getContent()));
+        self::assertStringContainsString('annulé le 06.12.2026', self::lisible((string) $n->get("/admin/artisans/{$this->jeu->a}")->getContent()));
     }
 
     public function testLaFactureEnPdfPourLAdministrateur(): void

@@ -299,7 +299,27 @@ body.admin.rf .admin-tete.avec-action .btn { min-height: 44px; }
   .plus.codes-cartes { display: none; }
 }
 
-/* Prélèvements confirmés d'un abonnement, avec « Rembourser » (registre D-0401). */
-.paiements-admin { list-style: none; margin: 0 0 12px; padding: 0; }
-.paiements-admin li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--bord); }
-.paiements-admin li:first-child { border-top: 0; }
+/* Le bloc « Abonnement » de la fiche (maquette validée le 15 décembre, D-0405). */
+.abo-admin .abo-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.abo-admin .abo-tete b { font-family: var(--titre); font-size: 18px; }
+.abo-admin .etat { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; white-space: nowrap; background: var(--chip); color: var(--ink); }
+.abo-admin .etat.actif { background: var(--ok-soft); color: var(--ok); }
+.abo-admin .etat.refuse { background: var(--bad-soft); color: var(--bad); }
+.abo-infos { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0 0 16px; font-size: 15px; }
+.abo-infos dt { color: var(--muted); }
+.abo-infos dd { margin: 0; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+.abo-infos .lien { min-height: 0; padding: 0; margin: 0; display: inline; }
+.abo-sous { font-family: var(--titre); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 8px; }
+.abo-paiements { list-style: none; margin: 0 0 12px; padding: 0; border: 1px solid var(--line); border-radius: 12px; }
+.abo-paiements li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 12px; border-top: 1px solid var(--line); }
+.abo-paiements li:first-child { border-top: 0; }
+.abo-paiements .montant { font-weight: 700; font-variant-numeric: tabular-nums; }
+.abo-paiements .detail { grid-column: 1; color: var(--muted); font-size: 14px; }
+.abo-paiements .geste { grid-row: 1 / span 2; grid-column: 2; }
+.abo-paiements .rembourse { font-size: 13px; color: var(--muted); }
+.abo-gestes { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.abo-dictee { border-top: 1px solid var(--line); margin: 16px 0 0; padding: 16px 0 0; }
+.abo-dictee p { margin: 0 0 8px; }
+.abo-precedents { margin: 16px 0 0; border-top: 1px solid var(--line); padding: 12px 0 0; }
+.abo-precedents summary { cursor: pointer; color: var(--muted); min-height: 44px; display: flex; align-items: center; }
+.abo-precedents p { margin: 8px 0; font-size: 14px; }

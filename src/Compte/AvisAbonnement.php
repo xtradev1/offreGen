@@ -22,6 +22,8 @@ final class AvisAbonnement
     public const RENOUVELE = 'renouvele';
     public const REFUSE = 'refuse';
     public const ARRETE = 'arrete';
+    /** Un nouveau moyen de paiement enregistré sur un abonnement payé (D-0405). */
+    public const MOYEN = 'moyen';
 
     /**
      * @param \Closure(array{numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string}, int): string $pdf
@@ -51,10 +53,26 @@ final class AvisAbonnement
                 self::REFUSE => $this->courriels->envoyerRefuse($abonnement['montant_centimes'],
                     $abonnement['refuse_le'] === null ? null : Dates::depuisBase($abonnement['refuse_le']), $abonnement['courriel']),
                 self::ARRETE => $this->courriels->envoyerArrete($abonnement['formule'], $abonnement['fin'], $abonnement['courriel']),
+                self::MOYEN => $this->courriels->envoyerMoyen($abonnement['formule'],
+                    \OffreGen\Http\Controleur\AbonnementControleur::nomDuMoyen($abonnement['jeton_marque'], $abonnement['jeton_fin_carte']), $abonnement['courriel']),
                 default => null,
             };
         } catch (\Throwable $e) {
             $this->journal->error("Abonnement {$abonnement['numero']}\u{00A0}: le courriel « $sorte » n'est pas parti\u{00A0}: " . $e->getMessage());
+        }
+    }
+
+    /** Un prélèvement remboursé depuis l'administration (D-0405) : le courriel au titulaire. */
+    public function rembourse(int $abonnementId, string $numero, int $centimes): void
+    {
+        $abonnement = $this->depot->pourAvis($abonnementId);
+        if ($abonnement === null) {
+            return;
+        }
+        try {
+            $this->courriels->envoyerRembourse($numero, $centimes, $abonnement['courriel']);
+        } catch (\Throwable $e) {
+            $this->journal->error("Abonnement {$abonnement['numero']}\u{00A0}: le courriel du remboursement n'est pas parti\u{00A0}: " . $e->getMessage());
         }
     }
 

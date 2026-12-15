@@ -190,6 +190,8 @@ final class PrelevementPayrexxTest extends TestCase
             'payment' => ['brand' => 'twint']]], self::a('2026-12-20 10:00:00')));
         $ligne = $this->ligne();
         self::assertSame(950, (int) $ligne['payrexx_jeton']);
+        // D-0405 : un nouveau moyen sur un abonnement payé écrit au client ; l'enregistrement du premier paiement, non.
+        self::assertSame(['ouvert', 'moyen'], $this->avis);
         self::assertSame('twint', $ligne['jeton_marque']);
         self::assertNull($ligne['jeton_fin_carte']);
         self::assertSame('2027-01-07', $ligne['fin']);

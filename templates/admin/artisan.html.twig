@@ -66,54 +66,70 @@
     </section>
   {% endif %}
   {% if abonnements is not empty %}
-    <section class="card" aria-labelledby="titre-abonnement">
+    {# Le bloc « Abonnement » (maquette validée le 15 décembre, D-0405) : l'abonnement en cours en haut, son état en
+       pastille, quatre informations, un paiement par ligne avec « Rembourser » ; les précédents repliés. #}
+    {% set courant = abonnements|filter(a => a.statut != 'annule')|first %}
+    {% set precedents = abonnements|filter(a => courant is same as(false) or a.id != courant.id) %}
+    {% macro paiements(a, role) %}
+      {% if a.paiements is not empty %}
+        <ul class="abo-paiements">
+          {% for pa in a.paiements %}
+            <li><span class="montant">CHF {{ (pa.montant_centimes / 100)|number_format(2, '.', "'") }}</span>
+              <span class="geste">{% if pa.rembourse_le %}<span class="rembourse">Remboursé le {{ pa.rembourse_le|jour }}</span>{% elseif role.value == 'administrateur' %}<form method="post" action="/admin/paiements/{{ pa.id }}/rembourser" data-confirmer="Rembourser {{ pa.numero }}&nbsp;?" data-confirmer-oui="Rembourser" data-confirmer-non="Garder" data-confirmer-danger><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn petit" type="submit">Rembourser</button></form>{% endif %}</span>
+              <span class="detail">{{ pa.paye_le|jour }} · {{ pa.moyen_clair }} · {{ pa.numero }}</span></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endmacro %}
+    <section class="card abo-admin" aria-labelledby="titre-abonnement">
       <h2 id="titre-abonnement">Abonnement</h2>
-      {% for a in abonnements %}
-        <div class="abonnement-equipe">
-          <p><b>Dicta {{ a.formule|capitalize }}, {{ a.rythme == 'an' ? "à l'année" : 'au mois' }}</b> · du {{ a.du }} au {{ a.au }}</p>
-          <p>Facture {% if role.value == 'administrateur' %}<a class="lien" href="/admin/abonnements/{{ a.id }}/facture.pdf">{{ a.numero }}</a>{% else %}{{ a.numero }}{% endif %} · {{ a.prix }}
-            {% if a.moyen == 'payrexx' %}· Payrexx{% if a.payrexx_statut %} ({{ a.payrexx_statut }}){% endif %}{% if a.refuse_le %} · <b class="err">prélèvement refusé le {{ a.refuse_clair }}</b>{% endif %}{% if a.nouvelle_clair %} · dernier signe le {{ a.nouvelle_clair }}{% endif %}{% endif %}
-            · {% if a.statut == 'paye' %}Payée le {{ a.paye_le|jour }}{% elseif a.statut == 'annule' and a.moyen == 'payrexx' %}{# Jamais payé (essais du 8 décembre) : dire que rien n'est passé. #}{{ a.suivi|filter(e => e.resultat == 'premier_refuse')|length > 0 ? 'Premier paiement refusé' : 'Paiement pas abouti' }} le {{ a.annule_le|jour }}, rien de prélevé{% elseif a.statut == 'annule' %}Annulée le {{ a.annule_le|jour }}{% elseif a.etat == 'retard' %}<b class="err">En retard</b>, à payer d'ici le {{ a.echeance_clair }}{% else %}En attente, à payer d'ici le {{ a.echeance_clair }}{% endif %}{% if a.etat == 'termine' and a.statut != 'annule' %} · période finie{% endif %}</p>
-          {% if a.suivi is not empty %}
-            {# Suivi des paiements (registre D-0068) : des retards réguliers se bloquent à la main, « Fermer la dictée ». #}
-            {% set libelles = {ouvert: 'payé', premier_refuse: 'premier paiement refusé',renouvele: 'renouvelé', refuse: 'prélèvement refusé', failed: 'abandonné par Payrexx', montant_faux: 'montant inattendu', paye_apres_abandon: 'payé après abandon'} %}
-            <p class="muted">Paiements&nbsp;: {% for e in a.suivi %}{{ e.recu_le|jour }} {{ libelles[e.resultat] ?? e.resultat }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
-          {% endif %}
-          {% if a.paiements is not empty %}
-            {# Les prélèvements confirmés (registre D-0401) : « Rembourser » rend le montant entier par Payrexx. #}
-            <ul class="paiements-admin">
-              {% for pa in a.paiements %}
-                <li><span>{{ pa.numero }} · CHF {{ (pa.montant_centimes / 100)|number_format(2, '.', "'") }} · {{ pa.paye_le|jour }}{% if pa.rembourse_le %} · <b>remboursé le {{ pa.rembourse_le|jour }}</b>{% endif %}</span>
-                  {% if not pa.rembourse_le %}<form method="post" action="/admin/paiements/{{ pa.id }}/rembourser" data-confirmer="Rembourser {{ pa.numero }}&nbsp;?" data-confirmer-oui="Rembourser" data-confirmer-non="Garder" data-confirmer-danger><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn petit" type="submit">Rembourser</button></form>{% endif %}
-                </li>
-              {% endfor %}
-            </ul>
-          {% endif %}
-          {% if prelever_test and a.moyen == 'payrexx' and a.statut == 'paye' %}
-            <form method="post" action="/admin/abonnements/{{ a.id }}/prelever"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit">Prélever maintenant (site de test)</button></form>
-          {% endif %}
-          {% if role.value == 'administrateur' and a.statut != 'annule' %}
-            <div class="actions-demo">
-              {% if a.statut == 'attente' and a.moyen == 'qr' %}
-                <form method="post" action="/admin/abonnements/{{ a.id }}/paye"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn primary" type="submit">Marquer payé</button></form>
-              {% endif %}
-              <form method="post" action="/admin/abonnements/{{ a.id }}/annuler"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit">Annuler</button></form>
-            </div>
-          {% endif %}
-        </div>
-      {% endfor %}
+      {% if courant %}
+        {% set a = courant %}
+        <div class="abo-tete"><b>{{ a.formule == 'equipe' ? 'Équipe' : 'Solo' }}, {{ a.rythme == 'an' ? "à l'année" : 'au mois' }}</b><span class="etat {{ a.pastille.sorte }}">{{ a.pastille.texte }}</span></div>
+        <dl class="abo-infos">
+          <dt>Période</dt><dd>{{ a.du }} au {{ a.au }}</dd>
+          {% if a.moyen == 'payrexx' and a.statut == 'paye' and a.pastille.texte == 'Actif' %}<dt>Prochain paiement</dt><dd>{{ a.au }}, {{ a.prix }}</dd>
+          {% elseif a.moyen == 'qr' and a.statut == 'attente' %}<dt>À payer d'ici</dt><dd>{{ a.echeance_clair }}, {{ a.prix }}</dd>
+          {% else %}<dt>Prix</dt><dd>{{ a.prix }}</dd>{% endif %}
+          <dt>Moyen</dt><dd>{{ a.moyen == 'qr' ? 'QR-facture' : (a.moyen_clair ?? 'Payrexx') }}</dd>
+          <dt>Facture</dt><dd>{% if role.value == 'administrateur' %}<a class="lien" href="/admin/abonnements/{{ a.id }}/facture.pdf">{{ a.numero }}</a>{% else %}{{ a.numero }}{% endif %}</dd>
+          {% if a.paye_le %}<dt>Payé le</dt><dd>{{ a.paye_le|jour }}</dd>{% endif %}
+          {% if a.refuse_le %}<dt>Refusé le</dt><dd><b class="err">{{ a.refuse_clair }}</b></dd>{% endif %}
+        </dl>
+        {% if a.paiements is not empty %}<p class="abo-sous">Paiements</p>{{ _self.paiements(a, role) }}{% endif %}
+        {% if role.value == 'administrateur' %}
+          <div class="abo-gestes">
+            {% if a.statut == 'attente' and a.moyen == 'qr' %}
+              <form method="post" action="/admin/abonnements/{{ a.id }}/paye"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn primary" type="submit">Marquer payé</button></form>
+            {% endif %}
+            {% if prelever_test and a.moyen == 'payrexx' and a.statut == 'paye' %}
+              <form method="post" action="/admin/abonnements/{{ a.id }}/prelever"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit">Prélever maintenant (test)</button></form>
+            {% endif %}
+            <form method="post" action="/admin/abonnements/{{ a.id }}/annuler" data-confirmer="Annuler {{ a.numero }}&nbsp;?" data-confirmer-oui="Annuler l'abonnement" data-confirmer-non="Garder" data-confirmer-danger><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit">Annuler l'abonnement</button></form>
+          </div>
+        {% endif %}
+      {% endif %}
       {% if role.value == 'administrateur' and abonnements|filter(a => a.moyen == 'payrexx')|length > 0 %}
-        {# SPEC D2 : reprendre la main quand Payrexx ne dit rien, ou dit faux. Les dérogations du compte viennent avec chaque
-           ligne d'abonnement (DepotAbonnements::payrexx). #}
+        {# SPEC D2 : reprendre la main quand les paiements ne disent rien, ou disent faux. #}
         {% set derogation = {ouverte: (abonnements|first).dictee_ouverte_jusqu_au, fermee: (abonnements|first).dictee_fermee_le} %}
-        <div class="abonnement-equipe">
-          <p>{% if derogation.fermee %}<b class="err">Dictée fermée par l'administration.</b>{% elseif derogation.ouverte %}Dictée ouverte par l'administration jusqu'au {{ derogation.ouverte|jour }}.{% else %}Dictée réglée par Payrexx.{% endif %}</p>
+        <div class="abo-dictee">
+          <p>{% if derogation.fermee %}<b class="err">Dictée fermée par l'administration.</b>{% elseif derogation.ouverte %}Dictée ouverte par l'administration jusqu'au {{ derogation.ouverte|jour }}.{% else %}Dictée&nbsp;: réglée par les paiements.{% endif %}</p>
           <div class="actions-demo">
-            <form class="ouvrir-jusqu" method="post" action="/admin/artisans/{{ compte.id }}/dictee-ouverte"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="date" name="jusqu_au" aria-label="Jusqu'au" required><button class="btn" type="submit">Ouvrir la dictée jusqu'au</button></form>
+            <form class="ouvrir-jusqu" method="post" action="/admin/artisans/{{ compte.id }}/dictee-ouverte"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="date" name="jusqu_au" aria-label="Jusqu'au" required><button class="btn" type="submit">Ouvrir jusqu'au</button></form>
             {% if derogation.ouverte %}<form method="post" action="/admin/artisans/{{ compte.id }}/dictee-ouverte"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="jusqu_au" value=""><button class="btn" type="submit">Retirer l'ouverture</button></form>{% endif %}
             <form method="post" action="/admin/artisans/{{ compte.id }}/dictee-fermee"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="fermer" value="{{ derogation.fermee ? '0' : '1' }}"><button class="btn" type="submit">{{ derogation.fermee ? 'Rouvrir la dictée' : 'Fermer la dictée' }}</button></form>
           </div>
         </div>
+      {% endif %}
+      {% if precedents is not empty %}
+        <details class="abo-precedents">
+          <summary>Abonnements précédents ({{ precedents|length }})</summary>
+          {% for a in precedents %}
+            <p><b>{{ a.formule == 'equipe' ? 'Équipe' : 'Solo' }}, {{ a.rythme == 'an' ? "à l'année" : 'au mois' }}</b> · {{ a.numero }} ·
+              {% if a.statut == 'annule' and a.moyen == 'payrexx' %}{{ a.suivi|filter(e => e.resultat == 'premier_refuse')|length > 0 ? 'premier paiement refusé' : 'paiement pas abouti' }}, rien de prélevé{% elseif a.statut == 'annule' %}annulé le {{ a.annule_le|jour }}{% elseif a.payrexx_statut == 'cancelled' %}arrêté{% else %}{{ a.pastille.texte|lower }}{% endif %}</p>
+            {{ _self.paiements(a, role) }}
+          {% endfor %}
+        </details>
       {% endif %}
     </section>
   {% endif %}

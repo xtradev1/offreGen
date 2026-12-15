@@ -69,9 +69,10 @@ final class AdminPayrexxTest extends TestCase
     public function testLaFicheDitCeQueDitPayrexxSansMarquerPaye(): void
     {
         $page = self::lisible((string) $this->navigateur()->get('/admin/artisans/' . $this->jeu->a)->getContent());
-        self::assertStringContainsString('Payrexx (overdue)', $page);
-        self::assertStringContainsString('prélèvement refusé le', $page);
-        self::assertStringContainsString("Ouvrir la dictée jusqu'au", $page);
+        // Bloc refait (D-0405) : l'état en pastille, la date du refus dans les informations.
+        self::assertStringContainsString('<span class="etat refuse">Refusé</span>', $page);
+        self::assertStringContainsString('<dt>Refusé le</dt>', $page);
+        self::assertStringContainsString("Ouvrir jusqu'au", $page);
         self::assertStringContainsString('Fermer la dictée', $page);
         self::assertStringNotContainsString('Marquer payé', $page, 'SPEC D1 : réservé à la QR-facture');
         // « Paiements à vérifier » : les QR-factures seulement.
@@ -93,8 +94,9 @@ final class AdminPayrexxTest extends TestCase
         BaseDeTest::pdo()->exec("INSERT INTO payrexx_evenement (cle, objet, objet_id, statut, reference, abonnement_id, recu_le, resultat)
             VALUES ('essai-premier-refus', 'transaction', 1, 'declined', 'x', {$this->abonnement}, '2027-01-08 09:00:00', 'premier_refuse')");
         $fiche = self::lisible((string) $n->get('/admin/artisans/' . $this->jeu->a)->getContent());
-        self::assertStringContainsString('Premier paiement refusé le 08.01.2027, rien de prélevé', $fiche);
-        self::assertStringContainsString('Paiements : 08.01.2027 premier paiement refusé', $fiche);
+        // Bloc refait (D-0405) : un abonnement jamais payé passe dans « Abonnements précédents ».
+        self::assertStringContainsString('Abonnements précédents (1)', $fiche);
+        self::assertStringContainsString('premier paiement refusé, rien de prélevé', $fiche);
         self::assertStringNotContainsString('u00a0', $fiche);
         self::assertStringNotContainsString('badge role">Abonné<', self::lisible((string) $n->get('/admin/artisans')->getContent()));
     }

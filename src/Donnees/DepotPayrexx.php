@@ -295,14 +295,14 @@ final class DepotPayrexx
     /**
      * Ce qu'il faut pour écrire au titulaire d'un abonnement (Compte\AvisAbonnement, registre D-0268).
      *
-     * @return array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null, prix_normal_centimes: int|null, reduit_restant: int, deduction_centimes: int|null}|null
+     * @return array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null, prix_normal_centimes: int|null, reduit_restant: int, deduction_centimes: int|null, jeton_marque: string|null, jeton_fin_carte: string|null}|null
      */
     public function pourAvis(int $id): ?array
     {
-        /** @var array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null, prix_normal_centimes: int|null, reduit_restant: int, deduction_centimes: int|null}|null */
+        /** @var array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null, prix_normal_centimes: int|null, reduit_restant: int, deduction_centimes: int|null, jeton_marque: string|null, jeton_fin_carte: string|null}|null */
         return $this->base->un(
             "SELECT ab.id, ab.artisan_id, a.courriel, ab.numero, ab.formule, ab.rythme, ab.montant_centimes, ab.fin, ab.refuse_le,
-                    ab.prix_normal_centimes, ab.reduit_restant, ab.deduction_centimes
+                    ab.prix_normal_centimes, ab.reduit_restant, ab.deduction_centimes, ab.jeton_marque, ab.jeton_fin_carte
              FROM abonnement ab JOIN artisan a ON a.id = ab.artisan_id WHERE ab.id = :id AND ab.moyen = 'payrexx'",
             ['id' => $id],
         );
@@ -420,13 +420,13 @@ final class DepotPayrexx
     /**
      * Les prélèvements confirmés d'un abonnement, pour l'administration (remboursement, registre D-0401).
      *
-     * @return list<array{id: int, numero: string, montant_centimes: int, paye_le: string, transaction_id: int, rembourse_centimes: int|null, rembourse_le: string|null}>
+     * @return list<array{id: int, numero: string, montant_centimes: int, paye_le: string, transaction_id: int, marque: string|null, fin_carte: string|null, rembourse_centimes: int|null, rembourse_le: string|null}>
      */
     public function paiements(int $abonnementId): array
     {
-        /** @var list<array{id: int, numero: string, montant_centimes: int, paye_le: string, transaction_id: int, rembourse_centimes: int|null, rembourse_le: string|null}> */
+        /** @var list<array{id: int, numero: string, montant_centimes: int, paye_le: string, transaction_id: int, marque: string|null, fin_carte: string|null, rembourse_centimes: int|null, rembourse_le: string|null}> */
         return $this->base->lire(
-            'SELECT id, numero, montant_centimes, paye_le, transaction_id, rembourse_centimes, rembourse_le FROM paiement_abonnement WHERE abonnement_id = :a ORDER BY id DESC',
+            'SELECT id, numero, montant_centimes, paye_le, transaction_id, marque, fin_carte, rembourse_centimes, rembourse_le FROM paiement_abonnement WHERE abonnement_id = :a ORDER BY id DESC',
             ['a' => $abonnementId],
         );
     }

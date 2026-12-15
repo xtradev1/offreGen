@@ -145,6 +145,7 @@ final class TraitementPayrexx
             $resultat === 'ouvert', $resultat === 'renouvele' => $resultat,
             ($resultat === 'refuse' || $resultat === 'failed') && $this->premierRefus => 'refuse',
             $resultat === 'statut' && $this->vientDArreter => 'arrete',
+            $resultat === 'enregistre' && $ligne['statut'] === Abonnement::PAYE => 'moyen',
             default => null,
         };
         if ($avis !== null && $ligne !== null && $this->avertir !== null) {

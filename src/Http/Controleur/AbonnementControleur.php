@@ -530,8 +530,9 @@ final class AbonnementControleur
             'visa' => 'Visa',
             'mastercard' => 'Mastercard',
             'american_express', 'amex' => 'American Express',
-            'postfinance_card', 'postfinance' => 'PostFinance',
-            default => ucfirst(str_replace('_', ' ', $marque)),
+            'postfinance_card', 'postfinance', 'post-finance-card' => 'PostFinance Card',
+            'post-finance-pay', 'postfinance-pay', 'postfinance_pay' => 'PostFinance Pay',
+            default => ucfirst(str_replace(['_', '-'], ' ', $marque)),
         };
         return $finCarte === null || $finCarte === '' ? $nom : $nom . " \u{00B7}\u{00B7}\u{00B7}\u{00B7} " . $finCarte;
     }
