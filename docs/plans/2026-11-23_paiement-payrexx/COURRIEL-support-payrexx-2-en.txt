@@ -1,0 +1,20 @@
+Subject: Re: Subscriptions through the API (instance xtradev): tokenization and test account
+
+Hello,
+
+Thank you for your answer. I will follow your recommendation: Dicta will manage the subscriptions, and Payrexx will save the payment method and charge it.
+
+Changing the payment method
+1. How should a customer replace their saved payment method (new card, expired card, deleted TWINT)? My plan: I create a new Gateway with preAuthorization=1 and amount=0, then I charge the new pre-authorized transaction and stop using the old one. Is this right? Should I cancel the old tokenization, and how?
+2. Do you send a webhook when a saved card expires or when a customer removes the saved method in their TWINT app? Or do I only find out when a charge fails?
+
+Charges without the customer
+3. When I charge a saved card for a renewal, can the bank still ask for 3-D Secure? If so, does the charge fail because the customer is not there? Which status do I receive when a charge is declined?
+
+Test account
+4. Yes, please set up the test account. How long does the free trial last, and what does the test account cost afterwards?
+
+Best regards,
+Xavier Freléchoz
+XtraDev, Delémont
++41 78 893 46 26
