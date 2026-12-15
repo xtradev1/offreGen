@@ -1623,7 +1623,8 @@ function fichesEnFenetre() {
   // Une fenêtre déjà ouverte dont le contenu change de hauteur s'y ajuste en douceur, sans saut (Xavier, 15.12, D-0378).
   const ajusterHauteur = (avant) => {
     const apres = boite.getBoundingClientRect().height;
-    if (!avant || Math.abs(apres - avant) < 4 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Animations réduites : app.css coupe les transitions de la fenêtre (!important), la hauteur change d'un coup.
+    if (!avant || Math.abs(apres - avant) < 4) return;
     const transition = getComputedStyle(boite).transition;
     boite.style.height = avant + 'px';
     void boite.offsetHeight;
