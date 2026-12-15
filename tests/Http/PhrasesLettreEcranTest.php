@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OffreGen\Tests\Http;
 
 use OffreGen\Compte\PhrasesLettre;
+use OffreGen\Http\Formats;
 use OffreGen\Tests\Outils\BaseDeTest;
 use OffreGen\Tests\Outils\Dossiers;
 use OffreGen\Tests\Outils\Jeu;
@@ -71,7 +72,7 @@ final class PhrasesLettreEcranTest extends TestCase
         $doc = $this->page('/offres/' . $this->jeu->offre['a'] . '/document');
         self::assertStringContainsString('<div class="doc-txt doc-appel">Madame,</div>', $doc);
         self::assertStringContainsString('Comme convenu, voici notre offre pour les travaux suivants.', $doc);
-        self::assertStringContainsString(htmlspecialchars("Dans l'attente de votre réponse, nous vous prions d'agréer, Madame, nos salutations distinguées.", ENT_QUOTES), $doc);
+        self::assertStringContainsString(htmlspecialchars(Formats::sansMotSeul("Dans l'attente de votre réponse, nous vous prions d'agréer, Madame, nos salutations distinguées."), ENT_QUOTES), $doc);
         self::assertStringNotContainsString('Nous vous remettons notre offre', $doc);
 
         // Une autre rubrique enregistrée ensuite garde les phrases.

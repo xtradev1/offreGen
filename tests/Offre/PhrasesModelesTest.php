@@ -7,6 +7,7 @@ namespace OffreGen\Tests\Offre;
 use OffreGen\Compte\Marque;
 use OffreGen\Compte\PhrasesLettre;
 use OffreGen\Http\Conteneur;
+use OffreGen\Http\Formats;
 use OffreGen\Tests\Outils\BaseDeTest;
 use OffreGen\Tests\Outils\FactureDEssai;
 use OffreGen\Tests\Outils\Jeu;
@@ -53,10 +54,11 @@ final class PhrasesModelesTest extends TestCase
         $html = $this->offre($modele);
         self::assertStringContainsString('<div class="doc-txt doc-appel">Madame, Monsieur,</div>', $html);
         self::assertStringContainsString(PhrasesLettre::ACTUELLES['offre_debut'], $html);
-        self::assertStringContainsString(PhrasesLettre::ACTUELLES['offre_fin'], $html);
+        // La fin finit sans mot seul : son dernier mot est lié au précédent.
+        self::assertStringContainsString(Formats::sansMotSeul(PhrasesLettre::ACTUELLES['offre_fin']), $html);
         $facture = FactureDEssai::html($this->c, $this->jeu, new Marque($modele, '#1D4E89'), 1, 'essai');
         self::assertStringContainsString(PhrasesLettre::ACTUELLES['facture_debut'], $facture);
-        self::assertStringContainsString(PhrasesLettre::ACTUELLES['facture_fin'], $facture);
+        self::assertStringContainsString(Formats::sansMotSeul(PhrasesLettre::ACTUELLES['facture_fin']), $facture);
     }
 
     /** Un ton choisi (D-0389) s'écrit dans chaque modèle : ici Soutenu. */
@@ -69,7 +71,7 @@ final class PhrasesModelesTest extends TestCase
             . " WHERE id = {$this->jeu->a}");
         $html = $this->offre($modele);
         self::assertStringContainsString($soutenu['offre_debut'], $html);
-        self::assertStringContainsString(htmlspecialchars($soutenu['offre_fin'], ENT_QUOTES), $html);
+        self::assertStringContainsString(htmlspecialchars(Formats::sansMotSeul($soutenu['offre_fin']), ENT_QUOTES), $html);
     }
 
     /** D-0387 : une phrase réécrite avant le 15.12 ne s'écrit plus ; le document reprend celle de l'application. */
