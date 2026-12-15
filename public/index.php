@@ -68,3 +68,12 @@ if ($conteneur->apresReponse()->nombre() > 0) {
     }
     $conteneur->apresReponse()->executer();
 }
+
+// La mémoire de pointe de la requête (Xavier, 15.12, avant de ramener memory_limit de 2048 à 512 Mo) : au-delà de
+// 32 Mo, une ligne « info » dans var/log/app.log, la méthode et le chemin seuls (sans paramètres ni données).
+$pointe = memory_get_peak_usage(true);
+if ($pointe > 32 * 1024 * 1024) {
+    $chemin = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH);
+    $conteneur->journal()->info(sprintf('offreGen, mémoire de pointe : %d Mo, %s %s', intdiv($pointe, 1048576),
+        preg_replace('/[^A-Z]/', '', (string) ($_SERVER['REQUEST_METHOD'] ?? '')), is_string($chemin) ? substr($chemin, 0, 120) : '?'));
+}
