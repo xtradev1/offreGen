@@ -86,7 +86,7 @@ final class FactureAbonnement
      * Le PDF de la facture d'un prélèvement confirmé par Payrexx (registre D-0228) : même en-tête, la ligne « Dicta
      * Solo, du … au … », le total, « TVA : non assujettie », et à la place de l'échéance le jour et le moyen du paiement.
      *
-     * @param array{numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string, deduction_centimes?: int|null, deduction_jours?: int|null, premier?: int} $paiement
+     * @param array{numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string, deduction_centimes?: int|null, deduction_jours?: int|null, premier?: int, prix_normal_centimes?: int|string|null, code_promo?: string|null, remise_pourcent?: int|string|null} $paiement
      */
     public function pdfPayee(array $paiement, Reglages $debiteur): string
     {
@@ -103,6 +103,11 @@ final class FactureAbonnement
             'produit' => 'Dicta ' . Abonnement::nom($paiement['formule']),
             // Le premier prélèvement d'un passage de Solo à Équipe (D-0357) : Équipe, Solo non utilisé, total.
             'deduction' => ($paiement['premier'] ?? 0) === 1 && isset($paiement['deduction_centimes']) ? ['centimes' => $paiement['deduction_centimes'], 'jours' => (int) ($paiement['deduction_jours'] ?? 0)] : null,
+            // Payé au prix réduit d'un code (D-0470) : le code, son pourcentage et la réduction en francs.
+            'remise' => ($paiement['code_promo'] ?? null) !== null && ($paiement['prix_normal_centimes'] ?? null) !== null
+                ? ['code' => (string) $paiement['code_promo'], 'pourcent' => (int) ($paiement['remise_pourcent'] ?? 0),
+                   'centimes' => (int) $paiement['prix_normal_centimes'] - $paiement['montant_centimes']]
+                : null,
             'rythme' => 'Abonnement ' . ($paiement['rythme'] === 'an' ? 'annuel' : 'mensuel'),
             'periode_1' => 'du ' . Formats::dateLongue($paiement['debut']),
             'periode_2' => 'au ' . Formats::dateLongue($paiement['fin']),

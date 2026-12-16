@@ -83,6 +83,8 @@ final class ColonnesPayrexxTest extends TestCase
     {
         self::assertSame([
             'abonnement_id' => ['int(10) unsigned', 'NO', null],
+            // Réduction d'un code au moment du paiement (D-0470).
+            'code_promo' => ['varchar(20)', 'YES', 'NULL'],
             'debut' => ['date', 'NO', null],
             'fin' => ['date', 'NO', null],
             'fin_carte' => ['char(4)', 'YES', 'NULL'],
@@ -93,9 +95,11 @@ final class ColonnesPayrexxTest extends TestCase
             'montant_centimes' => ['int(10) unsigned', 'NO', null],
             'numero' => ['varchar(24)', 'NO', null],
             'paye_le' => ['datetime', 'NO', null],
+            'prix_normal_centimes' => ['int(10) unsigned', 'YES', 'NULL'],
             'rembourse_centimes' => ['int(10) unsigned', 'YES', 'NULL'],
             'rembourse_demande_le' => ['datetime', 'YES', 'NULL'],
             'rembourse_le' => ['datetime', 'YES', 'NULL'],
+            'remise_pourcent' => ['tinyint(3) unsigned', 'YES', 'NULL'],
             'transaction_id' => ['int(10) unsigned', 'NO', null],
         ], self::colonnes('paiement_abonnement'));
         self::assertSame(2, BaseDeTest::compter('information_schema.STATISTICS',

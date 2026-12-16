@@ -292,13 +292,27 @@ final class DepotPayrexx
     {
         $ligne = $this->ligne($id) ?? throw new \LogicException("Abonnement Payrexx introuvable\u{00A0}: $id");
         $rang = (int) $this->base->valeur('SELECT COUNT(*) FROM paiement_abonnement WHERE abonnement_id = :a', ['a' => $id]) + 1;
+        // Payé au prix réduit d'un code (D-0470) : la facture garde le prix normal, le code et son pourcentage, que
+        // l'abonnement efface à la fin de la réduction. Lu avant compterPeriodeReduite et le retour au prix normal.
+        /** @var array{prix_normal_centimes: int|string, code: string, pourcent: int|string}|null $remise */
+        $remise = $this->base->un(
+            "SELECT a.prix_normal_centimes, c.code, IF(a.rythme = 'an', c.an_pourcent, c.mois_pourcent) AS pourcent
+             FROM abonnement a JOIN code_promo c ON c.id = a.code_promo_id WHERE a.id = :id AND a.prix_normal_centimes IS NOT NULL",
+            ['id' => $id],
+        );
+        if ($remise !== null && $centimes >= (int) $remise['prix_normal_centimes']) {
+            $remise = null;
+        }
         $this->base->ecrire(
-            'INSERT IGNORE INTO paiement_abonnement (abonnement_id, transaction_id, numero, montant_centimes, paye_le, debut, fin, marque, fin_carte, formule)
-             VALUES (:a, :t, :n, :m, :q, :de, :fi, :ma, :fc, :fo)',
+            'INSERT IGNORE INTO paiement_abonnement (abonnement_id, transaction_id, numero, montant_centimes, paye_le, debut, fin, marque, fin_carte, formule,
+                    prix_normal_centimes, code_promo, remise_pourcent)
+             VALUES (:a, :t, :n, :m, :q, :de, :fi, :ma, :fc, :fo, :pn, :cp, :rp)',
             ['a' => $id, 't' => $transaction, 'n' => $rang === 1 ? $ligne['numero'] : sprintf('%s-%02d', $ligne['numero'], $rang), 'm' => $centimes,
              'q' => Dates::versBase($quand), 'de' => $ligne['debut'], 'fi' => $ligne['fin'], 'ma' => $marque, 'fc' => $finCarte,
              // La période que ce paiement ouvre est déjà de Solo (passage programmé, D-0432) : la facture le dit.
-             'fo' => $ligne['passage_solo_le'] !== null && $ligne['passage_solo_le'] <= $ligne['debut'] ? 'solo' : null],
+             'fo' => $ligne['passage_solo_le'] !== null && $ligne['passage_solo_le'] <= $ligne['debut'] ? 'solo' : null,
+             'pn' => $remise === null ? null : (int) $remise['prix_normal_centimes'], 'cp' => $remise['code'] ?? null,
+             'rp' => $remise === null ? null : (int) $remise['pourcent']],
         );
     }
 
@@ -435,9 +449,10 @@ final class DepotPayrexx
      */
     public function paiementDe(int $abonnementId, int $transaction): ?array
     {
-        /** @var array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string, deduction_centimes: int|null, deduction_jours: int|null, premier: int}|null */
+        /** @var array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string, deduction_centimes: int|null, deduction_jours: int|null, premier: int, prix_normal_centimes: int|null, code_promo: string|null, remise_pourcent: int|null}|null */
         return $this->base->un(
             'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, COALESCE(p.formule, a.formule) AS formule, a.rythme, a.deduction_centimes, a.deduction_jours,
+                    p.prix_normal_centimes, p.code_promo, p.remise_pourcent,
                     p.id = (SELECT MIN(p2.id) FROM paiement_abonnement p2 WHERE p2.abonnement_id = p.abonnement_id) AS premier
              FROM paiement_abonnement p JOIN abonnement a ON a.id = p.abonnement_id WHERE p.abonnement_id = :a AND p.transaction_id = :t',
             ['a' => $abonnementId, 't' => $transaction],
