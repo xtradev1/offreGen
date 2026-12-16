@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+{% set onglet = 'reglages' %}
+{% block ecran_classe %} etroit{% endblock %}
+{% set sans_ruban = true %}
+
+{# « Garder Équipe » après un passage à Solo programmé (D-0435) : une confirmation, puis le passage est annulé. #}
+{% block titre %}Garder Équipe · {{ nom_application }}{% endblock %}
+{% block entete %}Vous souhaitez finalement garder Équipe ?{% endblock %}
+
+{% block contenu %}
+  <div class="achat">
+    <form method="post" action="/abonnement/garder">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <div class="actions-solo">
+        <a class="btn" href="/abonnement">Annuler</a>
+        <button class="btn primary" type="submit">Garder Équipe</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

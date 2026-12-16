@@ -290,6 +290,96 @@ final class AbonnementControleur
         ];
     }
 
+    /** Passer d'Équipe à Solo (D-0432, maquette validée le 16.12, D-0435) : la fenêtre ; sinon l'écran Abonnement. */
+    public function solo(Request $requete): Response
+    {
+        $calcul = $this->calculSolo($requete->attributes->getInt('_artisan'));
+        return $calcul === null ? new RedirectResponse('/abonnement', 303) : $this->page('abonnement_solo.html.twig', $calcul);
+    }
+
+    /** Programme le passage : rien ne change avant le jour venu ; le titulaire reçoit un courriel. Case « J'ai compris » requise. */
+    public function programmerSolo(Request $requete): Response
+    {
+        $calcul = $this->calculSolo($requete->attributes->getInt('_artisan'));
+        if ($calcul === null || $requete->request->getString('compris') !== '1') {
+            return new RedirectResponse($calcul === null ? '/abonnement' : '/abonnement/solo', 303);
+        }
+        if ($this->c->depotPayrexx()->programmerSolo($calcul['abonnement_id'], $calcul['effet_jour'])) {
+            $avis = $this->c->avisAbonnement();
+            $this->c->apresReponse()->ajouter(static fn () => $avis->passageSolo($calcul['abonnement_id'], $calcul['liste_noms'], $calcul['effet_jour'], $calcul['limite_jour']));
+        }
+        return new RedirectResponse('/abonnement', 303);
+    }
+
+    /** « Garder Équipe » (D-0435) : la petite fenêtre de confirmation ; sans passage annulable, l'écran Abonnement. */
+    public function garder(Request $requete): Response
+    {
+        return $this->passageProgramme($requete->attributes->getInt('_artisan')) === null ? new RedirectResponse('/abonnement', 303)
+            : $this->page('abonnement_garder.html.twig', []);
+    }
+
+    public function garderEquipe(Request $requete): Response
+    {
+        $abonnement = $this->passageProgramme($requete->attributes->getInt('_artisan'));
+        if ($abonnement !== null && $this->c->depotPayrexx()->garderEquipe($abonnement['id'])) {
+            Flash::dire($requete, 'info', 'Vous gardez Équipe.');
+        }
+        return new RedirectResponse('/abonnement', 303);
+    }
+
+    /**
+     * L'abonnement dont le passage à Solo s'annule encore : programmé, et la période de Solo pas encore prélevée.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function passageProgramme(int $id): ?array
+    {
+        $abonnement = $this->enCours($id);
+        return $abonnement !== null && $abonnement['moyen'] === 'payrexx' && $abonnement['passage_solo_le'] !== null
+            && $abonnement['passage_solo_le'] >= $abonnement['fin'] ? $abonnement : null;
+    }
+
+    /**
+     * Ce que dit la fenêtre du passage à Solo, ou null quand il n'est pas possible : Équipe payé, prélevé par Dicta, qui
+     * court sans refus ni arrêt, sans passage déjà programmé. Conditions générales art. 7.8 : une demande reçue après le
+     * quatrième jour qui précède le début d'une période prend effet au terme de cette période.
+     *
+     * @return array{abonnement_id: int, effet: string, effet_jour: string, limite_jour: string, noms: string, plusieurs: bool, liste_noms: list<string>, offres_solo: int, offres_equipe: int, prix_solo: string, par: string, deja: string|null}|null
+     */
+    private function calculSolo(int $id): ?array
+    {
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
+        $ab = $this->enCours($id);
+        if ($ab === null || $ab['moyen'] !== 'payrexx' || $ab['formule'] !== 'equipe' || $ab['statut'] !== Abonnement::PAYE || $ab['payrexx_jeton'] === null
+            || $ab['passage_solo_le'] !== null || $ab['refuse_le'] !== null || in_array($ab['payrexx_statut'], \OffreGen\Paiement\AccesPayrexx::FINIS, true)
+            || Abonnement::etat($ab, $maintenant) !== 'actif') {
+            return null;
+        }
+        $depot = $this->c->depotPayrexx();
+        $aujourdhui = Abonnement::jour($maintenant);
+        $echeance = new \DateTimeImmutable($ab['fin'], new \DateTimeZone('Europe/Zurich'));
+        $effet = $aujourdhui > $echeance->modify('-' . ($depot->avanceJours() + 1) . ' days') ? Abonnement::periode($ab['rythme'], $echeance)['fin'] : $echeance;
+        $portee = new Portee($id);
+        $noms = array_map(static fn (array $p): string => $p['nom'], $this->c->personnes()->deLEntreprise($portee));
+        // La période suivante déjà prélevée (prélèvement anticipé, D-0429) : la fenêtre le dit.
+        $dernier = $this->c->abonnements($portee)->paiements(1)[0] ?? null;
+        $deja = $dernier !== null && $dernier['debut'] > $aujourdhui->format('Y-m-d') ? Abonnement::dateEnClair(Dates::depuisBase($dernier['paye_le']), $maintenant) : null;
+        return [
+            'abonnement_id' => $ab['id'],
+            'effet' => Abonnement::dateEnClair($effet, $maintenant),
+            'effet_jour' => $effet->format('Y-m-d'),
+            'limite_jour' => $effet->modify('-' . $depot->avanceJours() . ' days')->format('Y-m-d'),
+            'noms' => \OffreGen\Compte\CourrielsAbonnement::enumerer($noms),
+            'plusieurs' => count($noms) > 1,
+            'liste_noms' => $noms,
+            'offres_solo' => Abonnement::offres('solo'),
+            'offres_equipe' => Abonnement::offres('equipe'),
+            'prix_solo' => Abonnement::prix(Abonnement::montant('solo', $ab['rythme'])),
+            'par' => $ab['rythme'] === 'an' ? 'par an' : 'par mois',
+            'deja' => $deja,
+        ];
+    }
+
     /** @param array<string, string> $parametres */
     public function pdf(Request $requete, array $parametres): Response
     {
@@ -521,7 +611,12 @@ final class AbonnementControleur
             'fin' => Abonnement::dateEnClair($abonnement['fin'], $maintenant),
             'prochain' => Abonnement::dateEnClair($prochain, $maintenant),
             // Refusé : le bouton « Payer » dit le montant que la nouvelle page demandera (Abonnement::montantDeReprise).
-            'montant' => Abonnement::prix($etat === 'refuse' ? Abonnement::montantDeReprise($abonnement, $maintenant) : $abonnement['montant_centimes']),
+            'montant' => Abonnement::prix($etat === 'refuse' ? Abonnement::montantDeReprise($abonnement, $maintenant) : \OffreGen\Donnees\DepotPayrexx::montantDu($abonnement)),
+            // Passage d'Équipe à Solo (D-0432, D-0435) : sa date, le prochain paiement au prix de Solo, les deux liens.
+            'passage_solo' => $abonnement['passage_solo_le'] === null ? null : Abonnement::dateEnClair($abonnement['passage_solo_le'], $maintenant),
+            'solo_suivant' => \OffreGen\Donnees\DepotPayrexx::passeASolo($abonnement),
+            'solo_possible' => $this->calculSolo($abonnement['artisan_id']) !== null,
+            'garder_possible' => $this->passageProgramme($abonnement['artisan_id']) !== null,
             'refuse_le' => $abonnement['refuse_le'] === null ? null : Abonnement::dateEnClair(Dates::depuisBase($abonnement['refuse_le']), $maintenant),
             'simule' => $this->c->payrexxSimule(),
             'refus' => $droit['ouvert'] ? null : $droit['refus'],

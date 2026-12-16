@@ -16,11 +16,11 @@ use OffreGen\Compte\Abonnement as Regles;
  * paye_le garde le premier paiement (la garantie de 30 jours le lit, DepotAbonnements::premierPaiement) ; l'historique
  * des prélèvements est dans payrexx_evenement.
  *
- * @phpstan-type LignePayrexx array{id: int, artisan_id: int, formule: string, rythme: string, statut: string, numero: string, montant_centimes: int, debut: string, fin: string, paye_le: string|null, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, prix_normal_centimes: int|null, reduit_restant: int, refuse_le: string|null, payrexx_jeton: int|null}
+ * @phpstan-type LignePayrexx array{id: int, artisan_id: int, formule: string, rythme: string, statut: string, numero: string, montant_centimes: int, debut: string, fin: string, paye_le: string|null, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, prix_normal_centimes: int|null, reduit_restant: int, refuse_le: string|null, payrexx_jeton: int|null, passage_solo_le: string|null}
  */
 final class DepotPayrexx
 {
-    private const COLONNES = 'id, artisan_id, formule, rythme, statut, numero, montant_centimes, debut, fin, paye_le, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, prix_normal_centimes, reduit_restant, payrexx_jeton';
+    private const COLONNES = 'id, artisan_id, formule, rythme, statut, numero, montant_centimes, debut, fin, paye_le, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, prix_normal_centimes, reduit_restant, payrexx_jeton, passage_solo_le';
 
     /**
      * @param string|null $intervalleTest la durée d'une période sur le site de test (PAYREXX_INTERVALLE_TEST, mode test,
@@ -45,6 +45,91 @@ final class DepotPayrexx
         }
         $jours = (int) $m[1] * ['D' => 1, 'W' => 7, 'M' => 28, 'Y' => 365][$m[2]];
         return max(0, min(self::AVANCE_JOURS, $jours - 1));
+    }
+
+    /**
+     * Le montant dû à l'échéance (fin) : celui de Solo quand le passage à Solo tombe à cette échéance ou avant (D-0432),
+     * sinon celui de l'abonnement.
+     *
+     * @param array{rythme: string, fin: string, montant_centimes: int|string, passage_solo_le?: string|null} $ligne
+     */
+    public static function montantDu(array $ligne): int
+    {
+        return self::passeASolo($ligne) ? Regles::montant('solo', $ligne['rythme']) : (int) $ligne['montant_centimes'];
+    }
+
+    /**
+     * Vrai si l'échéance (fin) ouvre une période de Solo : le passage tombe à cette échéance ou avant.
+     *
+     * @param array{fin: string, passage_solo_le?: string|null} $ligne
+     */
+    public static function passeASolo(array $ligne): bool
+    {
+        $passage = $ligne['passage_solo_le'] ?? null;
+        return $passage !== null && $passage !== '' && $passage <= $ligne['fin'];
+    }
+
+    /** Programme le passage à Solo (D-0432) : un abonnement Équipe payé, sans passage déjà programmé. Vrai si écrit. */
+    public function programmerSolo(int $id, string $jour): bool
+    {
+        return $this->base->ecrire(
+            "UPDATE abonnement SET passage_solo_le = :j WHERE id = :id AND formule = 'equipe' AND statut = :paye AND moyen = 'payrexx' AND passage_solo_le IS NULL",
+            ['j' => $jour, 'id' => $id, 'paye' => Regles::PAYE],
+        ) === 1;
+    }
+
+    /**
+     * « Garder Équipe » (D-0435) : annule le passage tant que la période de Solo n'est pas prélevée, c'est-à-dire tant que
+     * le passage tombe à l'échéance ou après. Vrai si annulé.
+     */
+    public function garderEquipe(int $id): bool
+    {
+        return $this->base->ecrire(
+            "UPDATE abonnement SET passage_solo_le = NULL WHERE id = :id AND moyen = 'payrexx' AND passage_solo_le IS NOT NULL AND passage_solo_le >= fin",
+            ['id' => $id],
+        ) === 1;
+    }
+
+    /**
+     * Applique les passages à Solo arrivés à leur jour (D-0432, D-0435) : l'abonnement devient Solo, au prix de Solo ;
+     * les membres sont retirés (leur connexion dit « Ce compte n'est plus valable ») et les invitations annulées. Une
+     * fois par abonnement : passage_solo_le repasse à NULL. Le nombre d'abonnements passés.
+     */
+    public function appliquerPassagesSolo(\DateTimeImmutable $maintenant): int
+    {
+        /** @var list<array{id: int|string, artisan_id: int|string, rythme: string}> $lignes */
+        $lignes = $this->base->lire(
+            "SELECT id, artisan_id, rythme FROM abonnement WHERE moyen = 'payrexx' AND statut = :paye AND passage_solo_le IS NOT NULL AND passage_solo_le <= :jour",
+            ['paye' => Regles::PAYE, 'jour' => Regles::jour($maintenant)->format('Y-m-d')],
+        );
+        $passes = 0;
+        foreach ($lignes as $l) {
+            $passes += $this->base->transaction(function () use ($l, $maintenant): int {
+                $fait = $this->base->ecrire(
+                    "UPDATE abonnement SET formule = 'solo', montant_centimes = :m, prix_normal_centimes = NULL, reduit_restant = 0, passage_solo_le = NULL
+                     WHERE id = :id AND passage_solo_le IS NOT NULL",
+                    ['m' => Regles::montant('solo', $l['rythme']), 'id' => (int) $l['id']],
+                ) === 1;
+                if (!$fait) {
+                    return 0;
+                }
+                $a = (int) $l['artisan_id'];
+                $this->base->ecrire(
+                    'UPDATE personne SET statut = :r, courriel = NULL, mot_de_passe = NULL, version_session = version_session + 1, retiree_le = :q, motif_retrait = :motif
+                     WHERE artisan_id = :a AND statut = :m',
+                    ['r' => DepotPersonnes::RETIREE, 'q' => Dates::versBase($maintenant), 'motif' => 'solo', 'a' => $a, 'm' => DepotPersonnes::MEMBRE],
+                );
+                $this->base->ecrire(
+                    'UPDATE jeton_acces SET utilise_le = :q WHERE artisan_id = :a AND utilise_le IS NULL
+                       AND personne_id IN (SELECT id FROM personne WHERE artisan_id = :a2 AND statut = :i)',
+                    ['q' => Dates::versBase($maintenant), 'a' => $a, 'a2' => $a, 'i' => DepotPersonnes::INVITEE],
+                );
+                $this->base->ecrire('UPDATE personne SET statut = :n, courriel = NULL WHERE artisan_id = :a AND statut = :i',
+                    ['n' => DepotPersonnes::ANNULEE, 'a' => $a, 'i' => DepotPersonnes::INVITEE]);
+                return 1;
+            });
+        }
+        return $passes;
     }
 
     /** Les jours de la garantie de remboursement (conditions générales art. 8.1). */
@@ -208,10 +293,12 @@ final class DepotPayrexx
         $ligne = $this->ligne($id) ?? throw new \LogicException("Abonnement Payrexx introuvable\u{00A0}: $id");
         $rang = (int) $this->base->valeur('SELECT COUNT(*) FROM paiement_abonnement WHERE abonnement_id = :a', ['a' => $id]) + 1;
         $this->base->ecrire(
-            'INSERT IGNORE INTO paiement_abonnement (abonnement_id, transaction_id, numero, montant_centimes, paye_le, debut, fin, marque, fin_carte)
-             VALUES (:a, :t, :n, :m, :q, :de, :fi, :ma, :fc)',
+            'INSERT IGNORE INTO paiement_abonnement (abonnement_id, transaction_id, numero, montant_centimes, paye_le, debut, fin, marque, fin_carte, formule)
+             VALUES (:a, :t, :n, :m, :q, :de, :fi, :ma, :fc, :fo)',
             ['a' => $id, 't' => $transaction, 'n' => $rang === 1 ? $ligne['numero'] : sprintf('%s-%02d', $ligne['numero'], $rang), 'm' => $centimes,
-             'q' => Dates::versBase($quand), 'de' => $ligne['debut'], 'fi' => $ligne['fin'], 'ma' => $marque, 'fc' => $finCarte],
+             'q' => Dates::versBase($quand), 'de' => $ligne['debut'], 'fi' => $ligne['fin'], 'ma' => $marque, 'fc' => $finCarte,
+             // La période que ce paiement ouvre est déjà de Solo (passage programmé, D-0432) : la facture le dit.
+             'fo' => $ligne['passage_solo_le'] !== null && $ligne['passage_solo_le'] <= $ligne['debut'] ? 'solo' : null],
         );
     }
 
@@ -350,7 +437,7 @@ final class DepotPayrexx
     {
         /** @var array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string, deduction_centimes: int|null, deduction_jours: int|null, premier: int}|null */
         return $this->base->un(
-            'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, a.formule, a.rythme, a.deduction_centimes, a.deduction_jours,
+            'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, COALESCE(p.formule, a.formule) AS formule, a.rythme, a.deduction_centimes, a.deduction_jours,
                     p.id = (SELECT MIN(p2.id) FROM paiement_abonnement p2 WHERE p2.abonnement_id = p.abonnement_id) AS premier
              FROM paiement_abonnement p JOIN abonnement a ON a.id = p.abonnement_id WHERE p.abonnement_id = :a AND p.transaction_id = :t',
             ['a' => $abonnementId, 't' => $transaction],
@@ -412,10 +499,10 @@ final class DepotPayrexx
             : Dates::versBase($maintenant->modify('-' . self::GARANTIE_JOURS . ' days'));
         $serie = "FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin AND p.statut <> '" . self::ESSAIS_CLOS . "'
                   AND (ab.jeton_le IS NULL OR p.demande_le >= ab.jeton_le)";
-        /** @var list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int, rang: int|string, essais: int|string}> $lignes */
+        /** @var list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int, passage_solo_le: string|null, rang: int|string, essais: int|string}> $lignes */
         $lignes = $this->base->lire(
-            "SELECT x.id, x.numero, x.formule, x.rythme, x.montant_centimes, x.fin, x.payrexx_jeton, x.rang, x.essais FROM (
-               SELECT ab.id, ab.numero, ab.formule, ab.rythme, ab.montant_centimes, ab.fin, ab.payrexx_jeton,
+            "SELECT x.id, x.numero, x.formule, x.rythme, x.montant_centimes, x.fin, x.payrexx_jeton, x.passage_solo_le, x.rang, x.essais FROM (
+               SELECT ab.id, ab.numero, ab.formule, ab.rythme, ab.montant_centimes, ab.fin, ab.payrexx_jeton, ab.passage_solo_le,
                  (SELECT COALESCE(MAX(p.tentative), 0) FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin) AS rang,
                  (SELECT COUNT(*) $serie) AS essais,
                  (SELECT MAX(p.demande_le) $serie) AS dernier
@@ -434,7 +521,9 @@ final class DepotPayrexx
                 'garantie' => $garantie, 'garantie2' => $garantie,
                 'apres1' => Dates::versBase($maintenant->modify("-$premierDelai")), 'apres2' => Dates::versBase($maintenant->modify("-$delai"))],
         );
-        return array_map(static fn (array $l): array => ['rang' => (int) $l['rang'], 'essais' => (int) $l['essais']] + $l, $lignes);
+        // Passage à Solo à cette échéance (D-0432) : prélevé au prix de Solo, sous le nom de Solo.
+        return array_map(static fn (array $l): array => ['rang' => (int) $l['rang'], 'essais' => (int) $l['essais'],
+            'montant_centimes' => self::montantDu($l), 'formule' => self::passeASolo($l) ? 'solo' : $l['formule']] + $l, $lignes);
     }
 
     /**

@@ -125,3 +125,12 @@ body:has([data-feuille-page].ouvert .achat) :is(.guide-anneau, .guide-bulle, .gu
 .abo-choix.abo-compact .abo-carte small { margin-top: 0; }
 .abo-choix.abo-compact .abo-badge { margin-top: 4px; }
 .abo-choix.abo-compact .abo-coche { top: 8px; right: 8px; }
+
+/* Passer d'Équipe à Solo (D-0435) : la liste de ce qui se perd, la case « J'ai compris » ; le bouton reste éteint tant
+   qu'elle n'est pas cochée (required la rend obligatoire sans :has). */
+.pertes { margin: 0 0 16px; padding-left: 20px; }
+.pertes li { margin: 0 0 8px; }
+.case-solo { display: flex; gap: 12px; align-items: center; min-height: 48px; margin: 0 0 16px; font-weight: 600; cursor: pointer; }
+.case-solo input { width: 24px; height: 24px; margin: 0; flex: none; }
+form.solo:has(input[name="compris"]:not(:checked)) button[type="submit"] { opacity: .45; pointer-events: none; }
+.actions-solo { display: flex; gap: 8px; flex-wrap: wrap; }

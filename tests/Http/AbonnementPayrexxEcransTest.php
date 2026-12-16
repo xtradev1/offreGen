@@ -134,6 +134,48 @@ final class AbonnementPayrexxEcransTest extends TestCase
         self::assertFalse($this->connecte()->c->droitDeDicter()->pour($this->jeu->a)['ouvert']);
     }
 
+    /** Passage d'Équipe à Solo (D-0432, D-0435) : la fenêtre, la case « J'ai compris », puis « Garder Équipe ». */
+    public function testPasserDEquipeASoloPuisGarderEquipe(): void
+    {
+        $id = $this->abonne("formule = 'equipe', montant_centimes = 7900, payrexx_jeton = 800");
+        BaseDeTest::pdo()->exec("INSERT INTO personne (artisan_id, courriel, nom, mot_de_passe, statut, invitee_le, rejoint_le)
+            VALUES ({$this->jeu->a}, 'noe@exemple.ch', 'Noé Essai', 'x', 'membre', '2026-12-08 09:00:00', '2026-12-08 09:30:00')");
+        $n = $this->connecte();
+        self::assertStringContainsString('href="/abonnement/solo" data-en-feuille>Passer à Solo', (string) $n->get('/abonnement')->getContent());
+        $fenetre = self::lisible(strip_tags((string) $n->get('/abonnement/solo')->getContent()));
+        foreach (["Noé Essai perd l'accès le 7 janvier 2027. Ses offres restent dans votre compte.", '25 offres par mois au lieu de 100.',
+                  "L'abonnement Équipe court jusqu'au 7 janvier 2027. Ensuite, CHF 39 par mois.", "J'ai compris que mon équipe perd l'accès.",
+                  'Passer à Solo', 'Garder Équipe'] as $texte) {
+            self::assertStringContainsString($texte, $fenetre);
+        }
+        self::assertStringNotContainsString('remboursement', $fenetre);
+        // Sans la case cochée, rien ne se programme.
+        self::assertSame('/abonnement/solo', $n->post('/abonnement/solo', [])->headers->get('Location'));
+        self::assertNull(BaseDeTest::ligne("SELECT passage_solo_le FROM abonnement WHERE id = $id")['passage_solo_le']);
+        $n->get('/abonnement/solo');
+        self::assertSame('/abonnement', $n->post('/abonnement/solo', ['compris' => '1'])->headers->get('Location'));
+        self::assertSame('2027-01-07', BaseDeTest::ligne("SELECT passage_solo_le FROM abonnement WHERE id = $id")['passage_solo_le']);
+        $page = self::lisible((string) $n->get('/abonnement')->getContent());
+        self::assertStringContainsString('Passage à Solo le 7 janvier 2027.', $page);
+        // Garantie de 30 jours depuis le 7 décembre (D-0431) : le prélèvement au prix de Solo part le 6 janvier.
+        self::assertStringContainsString('Prochain paiement : 6 janvier 2027, CHF 39 (Solo)', $page);
+        self::assertStringNotContainsString('href="/abonnement/solo"', $page);
+        self::assertStringContainsString('href="/abonnement/garder" data-en-feuille>Garder Équipe', $page);
+        self::assertStringContainsString('Vous souhaitez finalement garder Équipe', self::lisible((string) $n->get('/abonnement/garder')->getContent()));
+        $n->post('/abonnement/garder', []);
+        self::assertNull(BaseDeTest::ligne("SELECT passage_solo_le FROM abonnement WHERE id = $id")['passage_solo_le']);
+        self::assertStringContainsString('Prochain paiement : 6 janvier 2027, CHF 79', self::lisible((string) $n->get('/abonnement')->getContent()));
+    }
+
+    /** Conditions générales art. 7.8 : moins de 4 jours avant l'échéance, le passage glisse au terme de la période suivante. */
+    public function testPasserASoloMoinsDe4JoursAvantGlisseDUnePeriode(): void
+    {
+        $this->abonne("formule = 'equipe', montant_centimes = 7900, payrexx_jeton = 800");
+        $this->horloge->modify('2027-01-04 10:00:00');
+        $fenetre = self::lisible((string) $this->connecte()->get('/abonnement/solo')->getContent());
+        self::assertStringContainsString("L'abonnement Équipe court jusqu'au 7 février.", $fenetre);
+    }
+
     /** D-0026, D-0044 : arrêté, l'accès court jusqu'au bout de la période. */
     public function testArreterLeRenouvellement(): void
     {

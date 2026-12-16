@@ -9,7 +9,7 @@ namespace OffreGen\Donnees;
  * titulaire reste la ligne `artisan`. Hors portée pour la connexion (on cherche une adresse avant de savoir qui entre) ;
  * chaque lecture d'une liste ou d'une personne précise exige l'entreprise.
  *
- * @phpstan-type Personne array{id: int, artisan_id: int, courriel: string|null, nom: string, mot_de_passe: string|null, statut: string, version_session: int, invitee_le: string, rejoint_le: string|null, retiree_le: string|null, vue_offres: string|null, courriel_offre_prete: int, courriel_dictee_echec: int}
+ * @phpstan-type Personne array{id: int, artisan_id: int, courriel: string|null, nom: string, mot_de_passe: string|null, statut: string, version_session: int, invitee_le: string, rejoint_le: string|null, retiree_le: string|null, vue_offres: string|null, courriel_offre_prete: int, courriel_dictee_echec: int, motif_retrait: string|null}
  */
 final class DepotPersonnes
 {
@@ -19,7 +19,7 @@ final class DepotPersonnes
     /** Une invitation annulée : la ligne reste pour compter les envois (Compte\Collegues::INVITATIONS_PAR_JOUR). */
     public const ANNULEE = 'annulee';
 
-    private const COLONNES = 'id, artisan_id, courriel, nom, mot_de_passe, statut, version_session, invitee_le, rejoint_le, retiree_le, vue_offres, courriel_offre_prete, courriel_dictee_echec';
+    private const COLONNES = 'id, artisan_id, courriel, nom, mot_de_passe, statut, version_session, invitee_le, rejoint_le, retiree_le, vue_offres, courriel_offre_prete, courriel_dictee_echec, motif_retrait';
 
     public function __construct(private readonly Base $base)
     {

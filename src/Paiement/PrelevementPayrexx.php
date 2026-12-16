@@ -57,6 +57,10 @@ final class PrelevementPayrexx
      */
     public function preleverTout(\DateTimeImmutable $maintenant, ?int $seul = null): array
     {
+        // Passage à Solo (D-0432) : appliqué le jour venu, avant tout prélèvement ($seul : pour un abonnement, rien).
+        if ($seul === null) {
+            $this->depot->appliquerPassagesSolo($maintenant);
+        }
         $bilan = ['demandes' => 0, 'erreurs' => 0, 'relus' => 0, 'verifies' => $this->verifier($maintenant, $seul)];
         foreach ($this->depot->aPrelever($maintenant, $seul, self::PREMIER_DELAI, self::DELAI) as $abonnement) {
             if ($abonnement['essais'] >= self::ESSAIS) {

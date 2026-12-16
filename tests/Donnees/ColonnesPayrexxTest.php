@@ -86,6 +86,8 @@ final class ColonnesPayrexxTest extends TestCase
             'debut' => ['date', 'NO', null],
             'fin' => ['date', 'NO', null],
             'fin_carte' => ['char(4)', 'YES', 'NULL'],
+            // Passage d'Équipe à Solo (D-0432) : la formule payée, quand elle diffère de celle de l'abonnement.
+            'formule' => ['varchar(16)', 'YES', 'NULL'],
             'id' => ['int(10) unsigned', 'NO', null],
             'marque' => ['varchar(24)', 'YES', 'NULL'],
             'montant_centimes' => ['int(10) unsigned', 'NO', null],
@@ -109,6 +111,9 @@ final class ColonnesPayrexxTest extends TestCase
             'jeton_marque' => ['varchar(24)', 'YES', 'NULL'],
             'payrexx_jeton' => ['int(10) unsigned', 'YES', 'NULL'],
         ], self::colonnes('abonnement', "COLUMN_NAME IN ('payrexx_jeton', 'jeton_marque', 'jeton_fin_carte', 'jeton_le')"));
+        // Passage d'Équipe à Solo (D-0432) : le jour du passage ; un membre retiré par lui.
+        self::assertSame(['passage_solo_le' => ['date', 'YES', 'NULL']], self::colonnes('abonnement', "COLUMN_NAME = 'passage_solo_le'"));
+        self::assertSame(['motif_retrait' => ['varchar(16)', 'YES', 'NULL']], self::colonnes('personne', "COLUMN_NAME = 'motif_retrait'"));
         self::assertSame(['relu_le' => ['datetime', 'YES', 'NULL'], 'tentative' => ['tinyint(3) unsigned', 'NO', '1']],
             self::colonnes('prelevement', "COLUMN_NAME IN ('tentative', 'relu_le')"));
         self::assertSame(3, BaseDeTest::compter('information_schema.STATISTICS',

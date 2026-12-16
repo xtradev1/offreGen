@@ -233,6 +233,47 @@ final class CourrielsAbonnement
         ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
     }
 
+    /**
+     * Passage d'Équipe à Solo programmé (D-0432 ; maquette validée le 16 décembre, D-0435).
+     *
+     * @param list<string> $noms les personnes qui perdent l'accès
+     * @param string $effet le jour du passage (Y-m-d)
+     * @param string $limite le dernier jour où « Garder Équipe » l'annule (Y-m-d)
+     */
+    public function envoyerPassageSolo(string $effet, array $noms, int $centimes, string $rythme, string $limite, string $courriel): void
+    {
+        $maintenant = $this->horloge->now();
+        $date = Abonnement::dateEnClair($effet, $maintenant);
+        $qui = self::enumerer($noms);
+        $plusieurs = count($noms) > 1;
+        (new Courriel(
+            'Passage à Solo le ' . $date,
+            'Passage à Solo le ' . $date . '.',
+            "Votre abonnement passe à Solo le $date. Jusque-là, rien ne change.\n\n"
+                . ($qui === '' ? '' : "Ce jour-là, $qui " . ($plusieurs ? 'perdent' : 'perd') . " l'accès à Dicta. " . ($plusieurs ? 'Leurs' : 'Ses') . ' offres restent dans votre compte. ')
+                . 'Ensuite, ' . Abonnement::prix($centimes) . ($rythme === 'an' ? ' par an.' : ' par mois.'),
+            'Ouvrir Dicta',
+            $this->adresseApplication . '/abonnement',
+            ["Vous changez d'avis" . self::NB . '? «' . self::NB . 'Garder Équipe' . self::NB . '» dans Abonnement, avant le ' . Abonnement::dateEnClair($limite, $maintenant) . '.'],
+            null,
+            null,
+            $this->contact,
+        ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /**
+     * « Noé Essai », « Noé Essai et Léa Essai », « A, B et C ».
+     *
+     * @param list<string> $noms
+     */
+    public static function enumerer(array $noms): string
+    {
+        if (count($noms) < 2) {
+            return implode('', $noms);
+        }
+        return implode(', ', array_slice($noms, 0, -1)) . ' et ' . $noms[count($noms) - 1];
+    }
+
     /** Un prélèvement remboursé depuis l'administration (maquette validée le 15 décembre, D-0405). */
     public function envoyerRembourse(string $numero, int $centimes, string $courriel): void
     {

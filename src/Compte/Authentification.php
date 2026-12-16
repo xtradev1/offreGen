@@ -29,6 +29,8 @@ final class Authentification
     private const CLE_PERSONNE = 'personne_id';
     /** L'entreprise d'un membre qui vient d'être retiré : la page de connexion le lui dit une fois (D-0362, G1). */
     private const CLE_RETIRE = 'acces_retire';
+    /** Un membre retiré par le passage à Solo (D-0435) : la connexion dit seulement que ce compte n'est plus valable. */
+    private const CLE_FINI = 'acces_fini';
 
     /**
      * Hachage d'un mot de passe aléatoire jeté, aux paramètres des vrais : un courriel inconnu coûte
@@ -346,7 +348,11 @@ final class Authentification
         if (!$valide) {
             $requete->getSession()->invalidate();
             if ($personne !== null && $personne['statut'] === DepotPersonnes::RETIREE && $artisan !== null) {
-                $requete->getSession()->set(self::CLE_RETIRE, $artisan['entreprise']);
+                if (($personne['motif_retrait'] ?? null) === 'solo') {
+                    $requete->getSession()->set(self::CLE_FINI, true);
+                } else {
+                    $requete->getSession()->set(self::CLE_RETIRE, $artisan['entreprise']);
+                }
             }
             return null;
         }
@@ -361,6 +367,12 @@ final class Authentification
         }
         $entreprise = $requete->getSession()->remove(self::CLE_RETIRE);
         return is_string($entreprise) ? $entreprise : null;
+    }
+
+    /** Vrai, une seule fois, pour un membre que le passage à Solo vient de retirer (D-0435). */
+    public function accesFini(Request $requete): bool
+    {
+        return $requete->hasSession() && $requete->getSession()->remove(self::CLE_FINI) === true;
     }
 
     /** Le membre de la session ; null pour le titulaire ou sans session. À lire après artisanConnecte(). */

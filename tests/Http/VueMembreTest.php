@@ -97,6 +97,17 @@ final class VueMembreTest extends TestCase
         self::assertStringNotContainsString('href="/abonnement', $page, 'un membre ne paie pas');
     }
 
+    /** Retiré par le passage à Solo (D-0435) : la connexion dit le minimum, sans parler d'équipe. */
+    public function testUnMembreRetireParLePassageASoloLitQueCeCompteNEstPlusValable(): void
+    {
+        $n = $this->lea();
+        BaseDeTest::pdo()->exec("UPDATE personne SET statut = 'retiree', courriel = NULL, mot_de_passe = NULL, version_session = version_session + 1, motif_retrait = 'solo' WHERE id = {$this->lea}");
+        $n->get('/reglages/courriels');
+        $page = (string) $n->get('/connexion')->getContent();
+        self::assertStringContainsString("Ce compte n'est plus valable. Voyez avec votre responsable.", html_entity_decode($page, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        self::assertStringNotContainsString('a été retiré', $page);
+    }
+
     public function testLeTitulaireGardeSonMenu(): void
     {
         $n = new Navigateur(Monde::conteneur(new MockClock('2026-12-14 10:00:00', 'UTC')));

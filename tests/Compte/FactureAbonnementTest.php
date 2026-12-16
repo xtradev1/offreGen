@@ -45,7 +45,7 @@ final class FactureAbonnementTest extends TestCase
             'debut' => '2026-12-06', 'fin' => '2027-12-06', 'echeance' => '2026-12-16', 'statut' => $statut, 'paye_le' => null, 'marque_par' => null, 'annule_le' => null,
             'moyen' => 'qr', 'payrexx_page_id' => null, 'payrexx_abonnement_id' => null, 'payrexx_statut' => null, 'refuse_le' => null, 'nouvelle_le' => null,
             'verifie_le' => null, 'code_promo_id' => null, 'prix_normal_centimes' => null, 'reduit_restant' => 0, 'dictee_avant_paiement' => 1, 'dictee_ouverte_jusqu_au' => null, 'dictee_fermee_le' => null, 'payrexx_panne' => 0, 'deduction_centimes' => null, 'deduction_jours' => null,
-            'payrexx_jeton' => null, 'jeton_marque' => null, 'jeton_fin_carte' => null];
+            'payrexx_jeton' => null, 'jeton_marque' => null, 'jeton_fin_carte' => null, 'passage_solo_le' => null];
     }
 
     private static function debiteur(string $nom = 'Peinture Morel Sàrl', ?Adresse $adresse = null): Reglages
