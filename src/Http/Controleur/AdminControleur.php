@@ -783,6 +783,8 @@ final class AdminControleur
     {
         $demo = $this->demo((int) $p['id']);
         $lien = $this->c->liensAcces()->emettreDemo($demo['id'], LiensAcces::DEMO_QR);
+        // Un lien d'entrée ouvre une session sur le compte : qui l'a émis se lit au journal (audit du 2026-12-15).
+        $this->c->journalAdmin()->noter($this->acteur(), $demo['id'], 'lien_demo', LiensAcces::DEMO_QR, $this->maintenant());
         // Sa démo d'entraînement : « Ouvrir la démo sur cet appareil » est un formulaire POST (le lien en GET n'écrit
         // rien ; revue du 2026-11-22), et le guide y montre son étape 4. Un compte gratuit préparé n'a pas ce bouton : le
         // client le crée sur son téléphone (lot 13, R3 ; G-2).
@@ -800,6 +802,7 @@ final class AdminControleur
     {
         $demo = $this->demo((int) $p['id']);
         $lien = $this->c->liensAcces()->emettreDemo($demo['id'], LiensAcces::DEMO_MSG);
+        $this->c->journalAdmin()->noter($this->acteur(), $demo['id'], 'lien_demo', LiensAcces::DEMO_MSG, $this->maintenant());
         // « première visite » ou « première offre » : le prospect lit ce message, dans les mots de l'activité de son métier.
         $message = self::messageDemo($this->c->nomApplication(), $lien, Activite::duMetier($demo['metier'])->mots()['premiere']);
         return $this->page('admin/demo_message.html.twig', ['actif' => 'artisans', 'titre' => $demo['entreprise'], 'compte' => $demo, 'metier' => self::metier($demo), 'message' => $message]);
@@ -1114,6 +1117,12 @@ final class AdminControleur
         $compte = $this->c->depotEquipe()->artisan($this->portee(), $id);
         // Une démonstration partagée (sans date de fin) ne s'ouvre pas par un lien : son mot de passe circule déjà.
         if ($compte === null || $compte['demo'] !== 1 || $compte['demo_fin'] === null) {
+            throw new PageIntrouvable();
+        }
+        // Audit du 2026-12-15 : le compte d'un visiteur de la page de vente porte une date de fin de démo, et un membre
+        // pouvait s'émettre un lien pour y entrer, lire l'offre dictée et prendre le compte. Son seul lien part par
+        // courriel, à l'adresse que le visiteur a donnée (EssaisSite::lienDuCompte).
+        if ($compte['visiteur'] === 1) {
             throw new PageIntrouvable();
         }
         return $compte;

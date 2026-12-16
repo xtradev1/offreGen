@@ -380,6 +380,40 @@ final class EssaiSiteTest extends TestCase
         self::assertStringNotContainsString('Entreprise A', $pdf);
     }
 
+    /**
+     * Audit du 2026-12-15 : le compte d'un visiteur porte une date de fin de démo. Un membre de l'équipe qui voit tous
+     * les comptes s'émettait un lien d'entrée, lisait l'offre dictée et prenait le compte, sans trace.
+     */
+    public function testLEquipeNeSEmetAucunLienVersLeCompteDUnVisiteur(): void
+    {
+        $this->dicter($this->visiteur());
+        $id = (int) BaseDeTest::ligne('SELECT artisan_id FROM essai_site')['artisan_id'];
+        BaseDeTest::pdo()->exec("UPDATE artisan SET administrateur = 1 WHERE courriel = 'a@exemple.ch'");
+        $admin = new Navigateur(Monde::conteneur($this->horloge, $this->dossiers->env()));
+        self::assertSame(303, $admin->connecter('a@exemple.ch')->getStatusCode());
+
+        self::assertSame(404, $admin->get("/admin/artisans/$id/qr")->getStatusCode());
+        $admin->get('/admin/demos/nouvelle');
+        self::assertSame(404, $admin->post("/admin/artisans/$id/message", [])->getStatusCode());
+        self::assertSame(0, BaseDeTest::compter('jeton_acces', "artisan_id = $id"));
+    }
+
+    /** Xavier, 2026-12-15 (D-0423) : le plafond du jour de tout le site se règle, pour ne pas fermer la page à de vrais visiteurs. */
+    public function testLePlafondDuJourSeReglePourToutLeSite(): void
+    {
+        $regle = fn (string $ip, string $plafond): Navigateur => new Navigateur(Monde::conteneur($this->horloge, $this->dossiers->env() + ['ESSAIS_PAR_JOUR' => $plafond]), $ip);
+        // Chaque navigateur reste en variable : l'outil d'envoi garde son jeton par objet.
+        $premier = $regle('203.0.113.7', '1');
+        self::assertSame('pret', $this->offre($premier)['etat']);
+        $second = $regle('198.51.100.2', '1');
+        $refus = $this->dicter($second);
+        self::assertSame(429, $refus->getStatusCode(), (string) $refus->getContent());
+        // Le plafond relevé, le visiteur suivant passe ; un réglage illisible vaut 300.
+        $troisieme = $regle('198.51.100.3', '2');
+        self::assertSame(201, $this->dicter($troisieme)->getStatusCode());
+        self::assertSame(300, $regle('198.51.100.4', 'beaucoup')->c->essaisParJour());
+    }
+
     public function testLeVisiteurCorrigeSonOffre(): void
     {
         $n = $this->visiteur();
@@ -442,6 +476,8 @@ final class EssaiSiteTest extends TestCase
 
         self::assertSame(422, $this->poster($n, '/essai/courriel', ['courriel' => 'pas-une-adresse'])->getStatusCode());
         self::assertSame(422, $this->poster($n, '/essai/courriel', ['courriel' => '  '])->getStatusCode());
+        // Le client dicté par le visiteur : un inconnu y met ce qu'il veut.
+        BaseDeTest::pdo()->exec("UPDATE offre SET client_id = NULL, client_dicte = 'Banque cantonale' ORDER BY id DESC LIMIT 1");
         $reponse = $this->poster($n, '/essai/courriel', ['courriel' => ' Paul@Morand.Example ']);
         self::assertSame(200, $reponse->getStatusCode(), (string) $reponse->getContent());
         self::assertSame('paul@morand.example', self::json($reponse)['courriel']);
@@ -455,6 +491,11 @@ final class EssaiSiteTest extends TestCase
         self::assertStringContainsString('To: paul@morand.example', $eml);
         self::assertStringContainsString('Content-Type: application/pdf; name="Offre-1.pdf"', $eml);
         self::assertStringContainsString('Gardez vos prix.', $eml, 'Il a mis un prix à lui.');
+        // Audit du 2026-12-15 (D-0414) : l'objet et le titre ne portent plus le nom du client dicté par un inconnu.
+        self::assertSame(1, preg_match('/^Subject: (.*)\r$/m', $eml, $objet));
+        self::assertSame('Votre offre', iconv_mime_decode($objet[1] ?? '', 0, 'UTF-8'));
+        self::assertStringContainsString('Voici votre offre, en PDF', $eml);
+        self::assertStringNotContainsString('pour Banque cantonale', $eml);
         self::assertSame(1, preg_match('#http://localhost:8000(/d/[A-Za-z0-9_-]{43})#', $eml, $m));
         self::assertSame(1, preg_match('/filename="Offre-1\.pdf"\r\nContent-Transfer-Encoding: base64\r\n\r\n([A-Za-z0-9+\/=\r\n]+)--/', $eml, $piece));
         self::assertStringContainsString('Peinture Morand', implode("\n", TextePdf::pages((string) base64_decode($piece[1] ?? '', true))));

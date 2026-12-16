@@ -408,6 +408,30 @@ final class TraiteurTest extends TestCase
         self::assertSame(1, $jamais->demarrages);
     }
 
+    /**
+     * Audit du 2026-12-15 (H1) : chaque requête qui relançait le traitement gardait un processus PHP jusqu'à 90 s et
+     * redemandait le texte à Infomaniak. Tant qu'un processus attend déjà cette dictée, un second rend la main sans
+     * rien demander ni attendre.
+     */
+    public function testUneSeuleAttenteParDictee(): void
+    {
+        $autre = BaseDeTest::fabrique()->pdo();
+        $pris = $autre->query("SELECT GET_LOCK('offregen-attente-" . self::UUID . "', 0)");
+        self::assertNotFalse($pris);
+        self::assertSame(1, (int) $pris->fetchColumn());
+        $lent = new TranscripteurLent();
+        self::assertSame(Statut::RECU, $this->traiteur($lent)->avancer(self::UUID, Traiteur::ATTENTE_IMMEDIATE_SECONDES));
+        self::assertSame('2026-11-07 10:00:00', $this->horloge->now()->format('Y-m-d H:i:s'));
+        self::assertSame(0, $lent->demarrages);
+
+        // L'attente rendue, le suivant prend son tour ; cron, lui, ne passe jamais par ce tour.
+        $autre->query("SELECT RELEASE_LOCK('offregen-attente-" . self::UUID . "')");
+        self::assertSame(Statut::TRANSCRIPTION, $this->traiteur($lent)->avancer(self::UUID, Traiteur::ATTENTE_IMMEDIATE_SECONDES));
+        self::assertSame(1, $lent->demarrages);
+        $autre->query("SELECT GET_LOCK('offregen-attente-" . self::UUID . "', 0)");
+        self::assertSame(Statut::TRANSCRIPTION, $this->traiteur($lent)->avancer(self::UUID));
+    }
+
     /** Un refus d'Infomaniak pendant la redemande du texte : la dictée attend, et l'erreur part en alerte (2026-11-25). */
     public function testUnRefusDInfomaniakPendantLAttenteDuTextePartEnAlerte(): void
     {

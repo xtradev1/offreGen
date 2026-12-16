@@ -58,6 +58,28 @@ final class FileTraitement
             'plus_ancienne' => is_string($r['plus_ancienne'] ?? null) ? $r['plus_ancienne'] : null];
     }
 
+    /**
+     * Le tour d'attente d'une dictée (audit du 2026-12-15, H1) : un seul processus à la fois redemande son texte en
+     * boucle après la réponse. Verrou de la connexion, rendu par la base à sa fermeture : un processus tué ne le garde pas.
+     *
+     * @param int $patienceSecondes temps laissé au processus d'avant pour rendre son tour
+     */
+    public function prendreAttente(string $uuid, int $patienceSecondes): bool
+    {
+        return (int) $this->base->valeur('SELECT GET_LOCK(:n, :t)', ['n' => self::nomAttente($uuid), 't' => $patienceSecondes]) === 1;
+    }
+
+    public function rendreAttente(string $uuid): void
+    {
+        $this->base->valeur('SELECT RELEASE_LOCK(:n)', ['n' => self::nomAttente($uuid)]);
+    }
+
+    /** 64 caractères au plus pour la base : 17 et les 36 d'un uuid. */
+    private static function nomAttente(string $uuid): string
+    {
+        return 'offregen-attente-' . $uuid;
+    }
+
     /** Prend le verrou si personne ne le tient ; une seule requête, donc un seul gagnant. */
     public function prendreVerrou(string $uuid, string $jeton, \DateTimeImmutable $jusqua, \DateTimeImmutable $maintenant): bool
     {

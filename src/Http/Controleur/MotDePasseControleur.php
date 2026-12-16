@@ -77,6 +77,7 @@ final class MotDePasseControleur
         $apres = $creation['offre'] !== null ? '/offres/' . $creation['offre'] : null;
         $ouverture = $this->c->authentification()->ouvrirSession($requete, $resultat['artisan'], $resultat['version'], false, $apres, $resultat['personne']);
         if ($resultat['motif'] === LiensAcces::OUBLI) {
+            $this->c->noterSecurite($requete, $resultat['artisan'], $resultat['personne'], \OffreGen\Donnees\JournalSecurite::MOT_DE_PASSE_CHANGE, 'lien');
             $this->c->apresReponse()->ajouter(fn () => $this->c->liensAcces()->prevenirMotDePasseChange($resultat['artisan'], $resultat['personne']));
         }
         Flash::dire($requete, 'info', 'Mot de passe enregistré.');
@@ -135,6 +136,7 @@ final class MotDePasseControleur
         }
         $personne = $this->c->authentification()->personneConnectee($requete);
         $this->c->liensAcces()->annulerTout($artisan, $personne);
+        $this->c->noterSecurite($requete, $artisan, $personne, \OffreGen\Donnees\JournalSecurite::MOT_DE_PASSE_CHANGE, 'reglages');
         $this->c->apresReponse()->ajouter(fn () => $this->c->liensAcces()->prevenirMotDePasseChange($artisan, $personne));
         Flash::dire($requete, 'info', 'Mot de passe changé. Les autres appareils sont déconnectés.');
         return new RedirectResponse('/reglages', 303);

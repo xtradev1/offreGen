@@ -24,6 +24,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class ImportControleur
 {
+    /** Temps laissé à une autre dictée du même compte pour finir de s'écrire, avant de rendre « Réessayez ». */
+    private const PATIENCE_TOUR_SECONDES = 3;
+
     /** Le refus d'une démo finie, repris par la feuille de dictée (_nouvelle_offre.html.twig, data-epuise). */
     public const DEMO_TERMINEE = "Votre démo est terminée. Pour dicter ou importer de nouveau, passez à l'essai.";
 
@@ -144,14 +147,35 @@ final class ImportControleur
             // Sous-chantier 31 : navigateur, origine et durée (mesurée ici quand ffprobe tourne, sinon celle du téléphone).
             $dureeMs = $duree !== null ? (int) round($duree * 1000) : self::entier($requete->request->getString('duree_ms'), 1, 2 * 3600 * 1000);
             $origine = in_array($requete->request->getString('origine'), ['micro', 'fichier'], true) ? $requete->request->getString('origine') : null;
-            $id = $enregistrements->creer($uuid, $nomOrigine, $audios[0]->mime, $taille, $ranges[0], $this->c->horloge()->now(), $cle,
-                array_slice($ranges, 1), $requete->headers->get('User-Agent'), $origine, $dureeMs, $debit, $this->c->garde()->personneCourante());
+            // Audit du 2026-12-15 : le plafond se lisait en tête d'envoi et la dictée s'écrivait ici, sans verrou entre les
+            // deux. Plusieurs sessions du même compte passaient ensemble sous le plafond. Le droit se relit ici, la ligne
+            // tour du compte tenu : une dictée à la fois se compte et s'écrit.
+            $id = null;
+            if ($this->c->artisans()->prendreTour($portee->artisanId, self::PATIENCE_TOUR_SECONDES)) {
+                try {
+                    $this->c->droitDeDicter()->oublier();
+                    if ($this->refusDuCompte($portee) === null) {
+                        $id = $enregistrements->creer($uuid, $nomOrigine, $audios[0]->mime, $taille, $ranges[0], $this->c->horloge()->now(), $cle,
+                            array_slice($ranges, 1), $requete->headers->get('User-Agent'), $origine, $dureeMs, $debit, $this->c->garde()->personneCourante());
+                    }
+                } finally {
+                    $this->c->artisans()->rendreTour($portee->artisanId);
+                }
+            }
         } catch (\Throwable $e) {
             // Sans ligne en base, les fichiers ne seraient jamais traités ni purgés.
             foreach ($ranges as $relatif) {
                 $stockage->supprimer($relatif);
             }
             throw $e;
+        }
+        if ($id === null) {
+            // Une autre dictée du compte a pris la dernière place entre-temps, ou tient encore son tour : rien n'est gardé.
+            foreach ($ranges as $relatif) {
+                $stockage->supprimer($relatif);
+            }
+            $oublier();
+            return $this->page(...($this->refusDuCompte($portee) ?? ["L'envoi a été interrompu. Réessayez.", 422]));
         }
         $oublier();
 

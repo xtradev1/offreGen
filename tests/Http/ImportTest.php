@@ -154,6 +154,32 @@ final class ImportTest extends TestCase
         self::assertSame($avant, BaseDeTest::compter('enregistrement'));
     }
 
+    /**
+     * Audit du 2026-12-15 : le plafond se lisait en tête d'envoi, la dictée s'écrivait plus loin, sans verrou. Une
+     * dictée attend désormais le tour de son compte : tenu ici par une autre connexion, comme le ferait une autre
+     * session en train de compter et d'écrire, l'envoi ne garde rien.
+     */
+    public function testLaDicteeSEcritAuTourDeSonCompte(): void
+    {
+        $n = $this->navigateurConnecte();
+        $autre = BaseDeTest::fabrique()->pdo();
+        $tenu = $autre->query("SELECT GET_LOCK('offregen-compte-{$this->jeu->a}', 0)");
+        self::assertNotFalse($tenu);
+        self::assertSame(1, (int) $tenu->fetchColumn());
+        $avant = BaseDeTest::compter('enregistrement');
+
+        self::assertSame(422, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
+        self::assertSame($avant, BaseDeTest::compter('enregistrement'));
+        self::assertSame([], glob($this->dossiers->env()['AUDIO_DOSSIER'] . "/{$this->jeu->a}/*") ?: [], 'Aucun fichier ne reste sans sa ligne.');
+
+        $rendu = $autre->query("SELECT RELEASE_LOCK('offregen-compte-{$this->jeu->a}')");
+        self::assertNotFalse($rendu);
+        $rendu->fetchAll();
+        $n->get('/');
+        self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
+        self::assertSame($avant + 1, BaseDeTest::compter('enregistrement'));
+    }
+
     public function testCompteDEssaiEpuiseLeMicroPrevientAvantDeParler(): void
     {
         // Prévenir avant la dictée : refuser à l'envoi ferait perdre 30 minutes de parole.

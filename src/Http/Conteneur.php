@@ -154,7 +154,9 @@ final class Conteneur
     public static function lireEnvironnement(string $racine): array
     {
         if (is_file($racine . '/.env')) {
-            (new Dotenv())->usePutenv(false)->bootEnv($racine . '/.env', 'dev');
+            // Audit du 2026-12-15 : sans ligne APP_ENV, le fichier donnait « dev » et le repli « prod » d'environnement()
+            // ne servait jamais. Un poste de développement écrit APP_ENV=dev (.env.example).
+            (new Dotenv())->usePutenv(false)->bootEnv($racine . '/.env', 'prod');
         }
         $env = [];
         // getenv() en dernier : Dotenv écrit les valeurs du .env dans $_ENV et $_SERVER sans voir les variables
@@ -322,6 +324,19 @@ final class Conteneur
     public function comptes(): Comptes
     {
         return $this->une(Comptes::class, fn (): Comptes => new Comptes($this->base(), $this->artisans(), $this->hacheur(), $this->stockageAudio(), $this->horloge()));
+    }
+
+    /**
+     * Une ligne au journal de sécurité, pour le compte de la session. Jamais bloquant : un journal en panne ne change
+     * pas la réponse faite à la personne.
+     */
+    public function noterSecurite(Request $requete, int $artisanId, ?int $personneId, string $genre, ?string $detail = null): void
+    {
+        try {
+            (new \OffreGen\Donnees\JournalSecurite($this->base()))->noter($artisanId, $personneId, $genre, $detail, $requete->getClientIp() ?? '0.0.0.0', $this->horloge()->now());
+        } catch (\Throwable $e) {
+            $this->journal()->warning('offreGen, journal de sécurité : ' . $e::class);
+        }
     }
 
     public function journalAdmin(): JournalAdmin
@@ -1198,7 +1213,22 @@ final class Conteneur
             $this->depotEquipe(),
             $this->horloge(),
             $this->parcours(),
+            $this->essaisParJour(),
         ));
+    }
+
+    /** Le plafond du jour des offres d'essai de la page de vente : ESSAIS_PAR_JOUR du .env, 300 sans réglage lisible. */
+    public function essaisParJour(): int
+    {
+        $regle = $this->parametre('ESSAIS_PAR_JOUR');
+        return ctype_digit($regle) && (int) $regle > 0 ? (int) $regle : EssaisSite::PAR_JOUR;
+    }
+
+    /** La surveillance de sécurité, lancée chaque heure par bin/surveiller (registres D-0420 et D-0421). */
+    public function surveillanceSecurite(): \OffreGen\Compte\SurveillanceSecurite
+    {
+        return new \OffreGen\Compte\SurveillanceSecurite(new \OffreGen\Donnees\DepotSurveillance($this->base()), $this->messagerie(), $this->horloge(),
+            $this->parametre('ALERTES_A'), $this->parametre('APP_URL', 'http://localhost:8000'), $this->essaisParJour());
     }
 
     /** Le compte gratuit demandé sans passer par l'essai (page « /compte-gratuit »). */
@@ -1351,7 +1381,8 @@ final class Conteneur
             $declarer = require $this->racine . '/config/routes.php';
             return new Noyau($declarer($this), $this->twig(), $this->garde(), fn (string $m) => $this->journal()->error($m),
                 fn (int $artisan): DepotEnvois => new DepotEnvois($this->base(), new Portee($artisan)),
-                fn (): \DateTimeImmutable => $this->horloge()->now());
+                fn (): \DateTimeImmutable => $this->horloge()->now(),
+                fn (Request $r, int $artisan, string $genre, string $detail) => $this->noterSecurite($r, $artisan, $this->garde()->personne($r), $genre, $detail));
         });
     }
 }

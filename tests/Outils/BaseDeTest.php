@@ -32,7 +32,7 @@ final class BaseDeTest
         $env['SECOND_FACTEUR_CLE'] = base64_encode(str_repeat('t', 32));
         // Indexation fermée et pages juridiques lisibles, quel que soit le .env du poste : les tests qui regardent
         // l'autre état le demandent eux-mêmes (ReferencementTest, PagesJuridiquesEnCoursTest).
-        unset($env['INDEXABLE']);
+        unset($env['INDEXABLE'], $env['ESSAIS_PAR_JOUR']);
         $env['PAGES_JURIDIQUES'] = 'publiees';
         // Réservation des démos ouverte : ContactSiteTest regarde aussi l'état coupé.
         $env['DEMOS_RESERVABLES'] = '1';
@@ -92,7 +92,7 @@ final class BaseDeTest
         $pdo->exec('UPDATE artisan SET cree_par = NULL, apporte_par = NULL');
         // Les essais de la page de vente survivent à leur compte (artisan_id remis à NULL) : ils partent en premier,
         // juste après les parcours des affiches qui les désignent (leurs étapes partent avec eux, ON DELETE CASCADE).
-        foreach (['parcours', 'affiche_remise', 'affiche', 'affiche_lot', 'affiche_lieu', 'essai_site', 'contact_site', 'prospect_note', 'prospect', 'import_ligne', 'import_catalogue', 'facture_pdf', 'facture_ligne', 'facture', 'ligne', 'offre_evenement', 'offre', 'client', 'produit', 'dictee_etape', 'dictee_rejeu', 'enregistrement', 'journal_connexion', 'jeton_acces', 'personne', 'demande_appel', 'journal_admin', 'payrexx_evenement', 'alerte_payrexx', 'paiement_abonnement', 'abonnement', 'artisan'] as $table) {
+        foreach (['parcours', 'affiche_remise', 'affiche', 'affiche_lot', 'affiche_lieu', 'essai_site', 'contact_site', 'prospect_note', 'prospect', 'import_ligne', 'import_catalogue', 'facture_pdf', 'facture_ligne', 'facture', 'ligne', 'offre_evenement', 'offre', 'client', 'produit', 'dictee_etape', 'dictee_rejeu', 'enregistrement', 'journal_connexion', 'jeton_acces', 'personne', 'demande_appel', 'journal_admin', 'journal_securite', 'payrexx_evenement', 'alerte_payrexx', 'paiement_abonnement', 'abonnement', 'artisan'] as $table) {
             $pdo->exec("DELETE FROM $table");
         }
         // Les codes de secours et les appareils retenus partent avec les comptes (ON DELETE CASCADE). L'interrupteur du
