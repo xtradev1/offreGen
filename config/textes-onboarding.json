@@ -2223,13 +2223,13 @@
   "id": "ab.refus.quota.mois",
   "ecran": "Artisan · dictée refusée",
   "lecteur": "artisan",
-  "texte": "Vous avez dicté vos 25 offres de ce mois. Votre abonnement se termine le {fin}."
+  "texte": "Vous avez dicté vos {offres} offres de ce mois. Votre abonnement se termine le {fin}."
  },
  {
   "id": "ab.refus.quota.an",
   "ecran": "Artisan · dictée refusée",
   "lecteur": "artisan",
-  "texte": "Vous avez dicté vos 25 offres de ce mois. Le compteur repart le {date}."
+  "texte": "Vous avez dicté vos {offres} offres de ce mois. Le compteur repart le {date}."
  },
  {
   "id": "ab.ruban.reste",
