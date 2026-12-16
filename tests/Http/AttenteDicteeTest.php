@@ -31,7 +31,7 @@ final class AttenteDicteeTest extends TestCase
         $reponse = $this->a->get('/');
         self::assertSame(200, $reponse->getStatusCode());
         $page = (string) $reponse->getContent();
-        self::assertSame(1, preg_match('#<div class="attente" data-etat="envoi" hidden>(.*?)</div>\s*<div class="prete"#s', $page, $m), 'le bloc de l\'attente');
+        self::assertSame(1, preg_match('#<div class="attente" data-etat="envoi" hidden>(.*?)</div>\s*<div data-etat="court"#s', $page, $m), 'le bloc de l\'attente');
         $attente = $m[1] ?? '';
         self::assertStringContainsString("<div class=\"anneau\" data-anneau role=\"progressbar\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"0\" aria-label=\"Préparation de l'offre\">", $attente);
         self::assertStringContainsString('data-anneau-part', $attente);
