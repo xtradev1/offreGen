@@ -35,8 +35,8 @@
   <nav class="reglages-m" aria-label="Réglages"{% if version_reglages ?? '' %} data-version="{{ version_reglages }}"{% endif %}>
     <h2 class="groupe-r">Au quotidien</h2>
     <div class="cases-r">
-    {# Comptes Équipe (D-0109, I2) : un membre n'a ni Mes prix, ni Vos offres ; il règle ses courriels et son mot de passe. #}
-    {% if not membre() %}{{ c.case('/catalogue', ic.prix, 'Mes prix', sans_prix ? (sans_prix > 1 ? sans_prix ~ ' prix manquants' : '1 prix manquant') : '', '') }}{% endif %}
+    {# Comptes Équipe (D-0109, D-0438) : un membre a Mes prix, ses courriels et son mot de passe ; pas Vos offres. #}
+    {{ c.case('/catalogue', ic.prix, 'Mes prix', sans_prix ? (sans_prix > 1 ? sans_prix ~ ' prix manquants' : '1 prix manquant') : '', '') }}
     {{ c.case('/chiffres', ic.chiffres, 'Mes chiffres', '', '') }}
     {{ c.case('/import', ic.importer, 'Importer un fichier', '', ' data-importer data-importer-choix') }}
     </div>

@@ -66,8 +66,12 @@ final class ReserveAuTitulaireTest extends TestCase
         foreach (ReserveAuTitulaire::PREFIXES as $prefixe) {
             self::assertNotEmpty(array_filter(array_keys($routes), static fn (string $nom): bool => str_starts_with($nom, $prefixe)), "aucune route $prefixe");
         }
-        // Les cinq rubriques de l'entreprise, l'abonnement, le catalogue et l'équipe au moins.
-        self::assertGreaterThan(40, count($this->reservees($n)));
+        // Les cinq rubriques de l'entreprise, l'abonnement, l'import et l'équipe au moins ; plus le catalogue (D-0438).
+        self::assertGreaterThan(30, count($this->reservees($n)));
+        foreach (['catalogue', 'produit', 'produit_modifier', 'produit_supprimer', 'vos_prix', 'vos_prix_agir'] as $nom) {
+            self::assertFalse(ReserveAuTitulaire::route($nom), "$nom réservée au titulaire");
+        }
+        self::assertTrue(ReserveAuTitulaire::route('import_catalogue'));
     }
 
     public function testUnMembreRecoit404SurChaquePageDuTitulaire(): void
@@ -97,7 +101,7 @@ final class ReserveAuTitulaireTest extends TestCase
     public function testUnMembreGardeSesOffresSesCourrielsEtSonMotDePasse(): void
     {
         $lea = $this->navigateur('lea@exemple.ch', self::MOT_DE_PASSE_LEA);
-        foreach (['/', '/reglages/courriels', '/reglages/mot-de-passe', '/offres/' . $this->jeu->offre['a']] as $chemin) {
+        foreach (['/', '/reglages/courriels', '/reglages/mot-de-passe', '/offres/' . $this->jeu->offre['a'], '/catalogue', '/catalogue/' . $this->jeu->produit['a']] as $chemin) {
             self::assertSame(200, $lea->get($chemin)->getStatusCode(), "$chemin fermée au membre");
         }
         // L'onglet « Réglages » montre au membre ce qu'il peut régler, au téléphone comme sur PC.
