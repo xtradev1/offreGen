@@ -246,10 +246,12 @@ final class PageVenteTest extends TestCase
         foreach (['id="avis"', 'Montavon', 'Koller', 'Aubry', 'Ils dictent leurs offres.'] as $invente) {
             self::assertStringNotContainsString($invente, $page, $invente);
         }
+        // Pas de vidéo tant que Xavier ne l'a pas tournée (16.12) : le premier écran montre la dictée et l'offre qu'elle donne.
+        self::assertStringNotContainsString('bl-video', $page);
         self::assertMatchesRegularExpression('#<main class="bl">.*?<section id="marche".*?<section id="suivi".*?<section id="gain".*?<section id="image".*?<section id="suisse".*?<section id="tarifs".*?<section id="questions".*?<section id="appel".*?</main>#s', $page, 'Ordre des blocs.');
         self::assertSame(8, substr_count($page, '<details name="faq"'), 'Une seule réponse ouverte à la fois.');
         self::assertMatchesRegularExpression('#<section id="appel".*?data-onglet-vers="question".*?<div class="fin-form" hidden><div class="carte-form agenda" id="agenda">#s', $page);
-        foreach (['<p>Vidéo à venir</p>', '<h2>De vos paroles à votre offre.</h2>', '<p class="bl-chapeau">Plus de temps pour votre métier</p>',
+        foreach (['<b>Offre prête</b>', '<p class="bl-dit" data-bl="phrase">', '<h2>De vos paroles à votre offre.</h2>', '<p class="bl-chapeau">Plus de temps pour votre métier</p>',
                      '<h3>Retrouvez vos soirées.</h3>', '<h3>Facturez sans tout retaper.</h3>',
                      '<span data-v-out="offres">20</span>&nbsp;offres · <span data-v-out="minutes">35&nbsp;min</span> gagnées',
                      'data-v="35" data-min="5" data-max="60" data-u="min">35&nbsp;min', 'data-v="75" data-min="40" data-max="200" data-u="CHF">75&nbsp;CHF',
@@ -277,7 +279,7 @@ final class PageVenteTest extends TestCase
         self::assertStringContainsString("(a === 'prestations' ? 'un prestataire' : 'un artisan')", $metier, 'Une critique nomme le groupe, jamais le métier.');
         self::assertStringNotContainsString("texte($('.hero h1'), w.h1);", $metier, 'Le grand titre ne suit plus le métier touché.');
         // Le simulateur compte le prix au mois (capture 5 de Xavier, 2026-12-08).
-        self::assertSame(1, substr_count((string) file_get_contents($public . '/js/vente.js'), 'abo = solo ? 44 : 88'));
+        self::assertSame(1, substr_count((string) file_get_contents($public . '/js/vente.js'), 'abo = solo ? 39 : 79'));
         foreach (['/js/blocs.js', '/css/blocs.css'] as $fichier) {
             $contenu = (string) file_get_contents($public . $fichier);
             self::assertStringNotContainsString('Maquette', $contenu, $fichier);

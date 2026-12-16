@@ -30,7 +30,7 @@
 .vp-cat { color: var(--muted); font-size: 14px; }
 .vp-pas { font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); background: transparent; border: 1.5px solid var(--bord); border-radius: 12px; min-height: 48px; padding: 0 12px; white-space: nowrap; cursor: pointer; }
 .vp-nom { font-size: 23px; font-weight: 600; line-height: 1.2; margin: 0; overflow-wrap: anywhere; text-wrap: balance; }
-.vp-prix { display: flex; align-items: baseline; gap: 8px; padding: 8px 14px; border: 2px solid var(--marque); border-radius: 14px; background: var(--surface); }
+.vp-prix { display: flex; align-items: baseline; gap: 8px; padding: 8px 16px; border: 2px solid var(--marque); border-radius: 14px; background: var(--surface); }
 .vp-prix.faux { border-color: var(--bad); }
 .vp-prix .chf, .vp-prix .unite { font-size: 15px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .vp-prix input { flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 40px; font-weight: 700; line-height: 1.15; letter-spacing: -1px; font-variant-numeric: tabular-nums; padding: 0; min-height: 48px; }
@@ -48,17 +48,17 @@
 
 /* Bilan de fin. */
 .vp-bilan { list-style: none; margin: 16px 0 8px; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; text-align: left; }
-.vp-bilan li { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--line); font-size: 15px; }
+.vp-bilan li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 15px; }
 .vp-bilan li:first-child { border-top: 0; }
 .vp-bilan b { font-size: 17px; font-variant-numeric: tabular-nums; }
 .vp-lien { display: inline-flex; align-items: center; min-height: 48px; color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
 
 /* Bandeau de « Mes offres », et rappel d'une ligne (accueil après « Plus tard », catalogue). */
-.vp-bandeau { display: flex; flex-direction: column; gap: 6px; background: var(--warn-soft); color: var(--warn); border-radius: 14px; padding: 14px; margin: 8px 0 12px; }
+.vp-bandeau { display: flex; flex-direction: column; gap: 8px; background: var(--warn-soft); color: var(--warn); border-radius: 14px; padding: 16px; margin: 8px 0 12px; }
 .vp-bandeau b { font-size: 17px; }
 .vp-bandeau span { font-size: 14px; }
-.vp-bandeau-gestes { display: flex; gap: 8px; margin-top: 6px; }
+.vp-bandeau-gestes { display: flex; gap: 8px; margin-top: 8px; }
 .vp-bandeau-gestes form { margin: 0; display: flex; flex: 1; }
 .vp-bandeau-gestes .btn { flex: 1; }
-.vp-rappel { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 0 6px 0 12px; margin: 8px 0; font-size: 14px; font-weight: 600; }
-.vp-rappel a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 10px; color: inherit; font-weight: 700; text-underline-offset: 3px; }
+.vp-rappel { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 0 8px 0 12px; margin: 8px 0; font-size: 14px; font-weight: 600; }
+.vp-rappel a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; color: inherit; font-weight: 700; text-underline-offset: 3px; }

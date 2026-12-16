@@ -79,7 +79,7 @@ final class PayrexxWebhookTest extends TestCase
         $autre = json_encode(['transaction' => ['id' => 9, 'status' => 'confirmed', 'invoice' => ['referenceId' => 'dicta-' . $abonnement['numero']]]], JSON_THROW_ON_ERROR);
         self::assertSame(200, $this->envoyer(['PAYREXX_CLE' => 'cle-api', 'PAYREXX_PREFIXE' => 'test'], $autre, hash_hmac('sha256', $autre, 'cle-api'))->getStatusCode());
         self::assertSame('attente', \OffreGen\Tests\Outils\BaseDeTest::ligne('SELECT statut FROM abonnement WHERE id = ' . (int) $abonnement['id'])['statut']);
-        $corps = json_encode(['transaction' => ['id' => 10, 'status' => 'confirmed', 'amount' => 4400, 'invoice' => ['referenceId' => 'test-' . $abonnement['numero'], 'currency' => 'CHF'], 'subscription' => ['id' => 77]]], JSON_THROW_ON_ERROR);
+        $corps = json_encode(['transaction' => ['id' => 10, 'status' => 'confirmed', 'amount' => 3900, 'invoice' => ['referenceId' => 'test-' . $abonnement['numero'], 'currency' => 'CHF'], 'subscription' => ['id' => 77]]], JSON_THROW_ON_ERROR);
         self::assertSame(200, $this->envoyer(['PAYREXX_CLE' => 'cle-api', 'PAYREXX_PREFIXE' => 'test'], $corps, hash_hmac('sha256', $corps, 'cle-api'))->getStatusCode());
         self::assertSame('paye', \OffreGen\Tests\Outils\BaseDeTest::ligne('SELECT statut FROM abonnement WHERE id = ' . (int) $abonnement['id'])['statut']);
     }

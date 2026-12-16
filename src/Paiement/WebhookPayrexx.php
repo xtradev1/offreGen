@@ -194,6 +194,18 @@ final class WebhookPayrexx
         return ['jusqu_au' => $lu !== false && $lu->format('Y-m-d') === $jour ? $jour : null, 'intervalle' => $intervalle];
     }
 
+    /**
+     * L'enregistrement dont une transaction est prélevée (transaction.preAuthorizationId, relevé dans les webhooks du 10
+     * décembre), ou null.
+     *
+     * @param array<mixed> $donnees
+     */
+    public static function preAutorisation(array $donnees): ?int
+    {
+        $t = $donnees['transaction'] ?? null;
+        return is_array($t) ? self::entier($t['preAuthorizationId'] ?? null) : null;
+    }
+
     /** Un identifiant de Payrexx en entier positif, ou null. */
     public static function entier(mixed $v): ?int
     {

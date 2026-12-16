@@ -27,10 +27,10 @@ final class EnregistrementAbriTest extends TestCase
     {
         $n = new Navigateur(Monde::conteneur());
         $n->connecter('a@exemple.ch');
-        self::assertStringContainsString("<body data-compte=\"{$this->jeu->a}\">", (string) $n->get('/')->getContent());
+        self::assertStringContainsString("<body data-compte=\"{$this->jeu->a}\"", (string) $n->get('/')->getContent());
         $b = new Navigateur(Monde::conteneur());
         $b->connecter('b@exemple.ch');
-        self::assertStringContainsString("<body data-compte=\"{$this->jeu->b}\">", (string) $b->get('/clients')->getContent());
+        self::assertStringContainsString("<body data-compte=\"{$this->jeu->b}\"", (string) $b->get('/clients')->getContent());
     }
 
     public function testSansSessionAucunCompte(): void
@@ -42,7 +42,7 @@ final class EnregistrementAbriTest extends TestCase
     {
         $n = new Navigateur(Monde::conteneur());
         $n->connecter('a@exemple.ch');
-        foreach (['/', '/clients', '/factures', '/reglages', '/import'] as $page) {
+        foreach (['/', '/clients', '/factures', '/reglages'] as $page) {
             $html = (string) $n->get($page)->getContent();
             self::assertStringContainsString('data-etat="reprise"', $html, $page);
             self::assertStringContainsString('data-reprise-envoyer', $html, $page);

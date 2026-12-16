@@ -54,8 +54,9 @@ final class PrixDicteTest extends TestCase
     public function testLaNoteDitLesDeuxPrixEtProposeDePrendreLePrixDicte(): void
     {
         $page = $this->page();
-        self::assertStringContainsString("Prix dicté 15.00, catalogue 18.50", $page);
-        self::assertMatchesRegularExpression("#<form class=\"note prix-dit\" method=\"post\" action=\"{$this->offre}/lignes/{$this->ligne}/prix-dicte\">.*Prendre 15.00</span></button>#s", $page);
+        // Refonte 2026-12 (D-0160) : « catalogue » devient « mes prix » ; le bouton n'a plus de span.
+        self::assertStringContainsString("Prix dicté 15.00, mes prix 18.50", $page);
+        self::assertMatchesRegularExpression("#<form class=\"note prix-dit\" method=\"post\" action=\"{$this->offre}/lignes/{$this->ligne}/prix-dicte\">.*Prendre 15.00</button>#s", $page);
     }
 
     public function testPrendreMetLePrixDicteEtDemandeSIlFautChangerLeCatalogue(): void
@@ -65,8 +66,14 @@ final class PrixDicteTest extends TestCase
         self::assertSame([1500, 1500, 0], array_map('intval', array_values($this->ligneEnBase())));
         self::assertSame(1850, $this->prixCatalogue(), 'le catalogue ne change pas sans réponse');
         $page = $this->page();
-        self::assertStringContainsString("Mettre aussi 15.00 au catalogue\u{00A0}?", $page);
+        // Refonte 2026-12 (D-0160) : la question « Mettre aussi 15.00 au catalogue ? » devient le formulaire
+        // « Mes prix : 18.50 / m² · Mettre à jour », qui poste vers /prix/catalogue.
+        self::assertMatchesRegularExpression("#<form class=\"note-tx\" method=\"post\" action=\"{$this->offre}/lignes/{$this->ligne}/prix/catalogue\">.*?Mes prix&nbsp;: 18\.50 / m² · <button class=\"note-act\" type=\"submit\"[^>]*>Mettre à jour</button>#s", $page);
         self::assertStringNotContainsString('Prendre 15.00', $page);
+        // Le formulaire met le prix de la ligne dans mes prix, puis disparaît.
+        self::assertSame(303, $this->a->post("{$this->offre}/lignes/{$this->ligne}/prix/catalogue", [])->getStatusCode());
+        self::assertSame(1500, $this->prixCatalogue());
+        self::assertStringNotContainsString('/prix/catalogue"', $this->page());
     }
 
     public function testOuiChangeLeCatalogueEtLaNoteDisparait(): void

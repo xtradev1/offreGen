@@ -10,11 +10,11 @@ use OffreGen\Compte\Activite;
  * Les comptes. Hors portée par nature : on cherche un compte avant de savoir qui est connecté.
  * Sert la connexion et les commandes de bin/, jamais une page qui liste des comptes.
  *
- * @phpstan-type Artisan array{id: int, courriel: string, mot_de_passe: string, entreprise: string, demo: int, plafond_jour: int|null, offres_max: int|null, administrateur: int, version_session: int, role: string|null, cree_par: int|null, demo_fin: string|null, essai_fin: string|null, offres_offertes: int, metier: string|null, metier_saisi: string|null, activite: string, courriel_offre_prete: int, courriel_dictee_echec: int, acces_en_attente: int, compte_gratuit_le: string|null, premiere_offre_courriel_le: string|null}
+ * @phpstan-type Artisan array{id: int, courriel: string, mot_de_passe: string, entreprise: string, demo: int, plafond_jour: int|null, offres_max: int|null, administrateur: int, version_session: int, role: string|null, cree_par: int|null, demo_fin: string|null, essai_fin: string|null, offres_offertes: int, metier: string|null, metier_saisi: string|null, activite: string, courriel_offre_prete: int, courriel_dictee_echec: int, acces_en_attente: int, compte_gratuit_le: string|null, premiere_offre_courriel_le: string|null, ferme_le: string|null}
  */
 final class DepotArtisans
 {
-    private const COLONNES = 'id, courriel, mot_de_passe, entreprise, demo, plafond_jour, offres_max, administrateur, version_session, role, cree_par, demo_fin, essai_fin, offres_offertes, metier, metier_saisi, activite, courriel_offre_prete, courriel_dictee_echec, acces_en_attente, compte_gratuit_le, premiere_offre_courriel_le';
+    private const COLONNES = 'id, courriel, mot_de_passe, entreprise, demo, plafond_jour, offres_max, administrateur, version_session, role, cree_par, demo_fin, essai_fin, offres_offertes, metier, metier_saisi, activite, courriel_offre_prete, courriel_dictee_echec, acces_en_attente, compte_gratuit_le, premiere_offre_courriel_le, ferme_le';
 
     public function __construct(private readonly Base $base)
     {
@@ -25,6 +25,39 @@ final class DepotArtisans
     {
         /** @var Artisan|null */
         return $this->base->un('SELECT ' . self::COLONNES . ' FROM artisan WHERE courriel = :c', ['c' => self::normaliser($courriel)]);
+    }
+
+    /**
+     * Vrai quand l'adresse sert déjà à un compte : un titulaire (cette table) ou un membre, une invitée d'une entreprise
+     * Équipe (table personne). Une adresse, un compte (D-0111) : chaque création de compte et chaque changement
+     * d'adresse le demande ici, les deux tables ne pouvant pas porter une clé unique commune.
+     */
+    public function adressePrise(string $courriel): bool
+    {
+        $c = self::normaliser($courriel);
+        return (int) $this->base->valeur('SELECT EXISTS(SELECT 1 FROM artisan WHERE courriel = :c) OR EXISTS(SELECT 1 FROM personne WHERE courriel = :c2)', ['c' => $c, 'c2' => $c]) === 1;
+    }
+
+    /** Le nom de la personne titulaire (« Contact » de Mon entreprise), sinon celui de l'entreprise. */
+    public function nomDuTitulaire(int $id): string
+    {
+        return (string) $this->base->valeur("SELECT COALESCE(NULLIF(TRIM(contact_nom), ''), entreprise) FROM artisan WHERE id = :id", ['id' => $id]);
+    }
+
+    /**
+     * Le tour d'un compte (audit du 2026-12-15) : ce qui se compte puis s'écrit pour lui, comme son plafond de dictées,
+     * ne se joue pas à deux en même temps. Verrou de la connexion, rendu par la base si le processus meurt.
+     *
+     * @param int $patienceSecondes temps laissé à la requête d'avant pour finir
+     */
+    public function prendreTour(int $id, int $patienceSecondes): bool
+    {
+        return (int) $this->base->valeur('SELECT GET_LOCK(:n, :t)', ['n' => 'offregen-compte-' . $id, 't' => $patienceSecondes]) === 1;
+    }
+
+    public function rendreTour(int $id): void
+    {
+        $this->base->valeur('SELECT RELEASE_LOCK(:n)', ['n' => 'offregen-compte-' . $id]);
     }
 
     /** @return Artisan|null */

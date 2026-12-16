@@ -67,15 +67,15 @@ final class AbonnementPayrexxEcransTest extends TestCase
     {
         $n = $this->connecte();
         $mois = self::lisible((string) $n->get('/abonnement/nouveau')->getContent());
-        foreach (['Vos prochaines offres, en quelques minutes', '20 offres par mois', 'Sans engagement', 'CHF 60 économisés par an', 'Prix hors TVA.',
-                  "S'abonner · CHF 44 / mois", 'Carte ou TWINT · Résiliable à tout moment', '30 jours satisfait ou remboursé', 'Sur mesure'] as $texte) {
+        foreach (['Vos prochaines offres, en quelques minutes', '25 offres par mois', 'Sans engagement', 'CHF 48 économisés par an', 'Prix hors TVA.',
+                  "S'abonner · CHF 39 / mois", 'Carte ou TWINT · Résiliable à tout moment', '30 jours satisfait ou remboursé', 'Sur mesure'] as $texte) {
             self::assertStringContainsString($texte, $mois);
         }
         self::assertStringNotContainsString('au lieu de', $mois, 'D-0042');
         self::assertStringContainsString('data-natif', $mois, 'le navigateur suit la redirection vers Payrexx');
         $an = self::lisible((string) $n->get('/abonnement/nouveau?rythme=an')->getContent());
-        self::assertStringContainsString("S'abonner · CHF 468 / an", $an);
-        self::assertStringContainsString('Carte ou TWINT · CHF 468 facturés annuellement', $an);
+        self::assertStringContainsString("S'abonner · CHF 420 / an", $an);
+        self::assertStringContainsString('Carte ou TWINT · CHF 420 facturés annuellement', $an);
     }
 
     /** Sans Payrexx ici, le navigateur bloquerait la redirection du formulaire vers la page de paiement. */
@@ -89,11 +89,91 @@ final class AbonnementPayrexxEcransTest extends TestCase
     {
         $this->abonne();
         $page = self::lisible((string) $this->connecte()->get('/abonnement')->getContent());
-        foreach (['Abonnement ouvert. 20 offres par mois.', 'Dicta Solo, au mois', 'repart le 7 janvier 2027', 'Prochain paiement : 7 janvier 2027, CHF 44',
-                  'Changer de carte', 'Arrêter le renouvellement', 'Reçus par courriel, envoyés par Payrexx.'] as $texte) {
+        foreach (['Abonnement ouvert. 25 offres par mois.', 'Dicta Solo, au mois', 'repart le 7 janvier 2027', 'Prochain paiement : 7 janvier 2027, CHF 39',
+                  'Arrêter le renouvellement'] as $texte) {
             self::assertStringContainsString($texte, $page);
         }
         self::assertStringNotContainsString('QR-facture', $page);
+    }
+
+    /** D-0429 : Dicta prélève 3 jours avant l'échéance ; D-0431 : le premier renouvellement, la garantie passée. */
+    public function testLeProchainPaiementTombeTroisJoursAvantLEcheance(): void
+    {
+        $id = $this->abonne('payrexx_jeton = 800');
+        $page = self::lisible((string) $this->connecte()->get('/abonnement')->getContent());
+        self::assertStringContainsString('Prochain paiement : 6 janvier 2027, CHF 39', $page, '30 jours après le 7 décembre');
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET paye_le = '2026-11-07 09:00:00' WHERE id = $id");
+        $page = self::lisible((string) $this->connecte()->get('/abonnement')->getContent());
+        self::assertStringContainsString('Prochain paiement : 4 janvier 2027, CHF 39', $page);
+    }
+
+    /** D-0431 : arrêté après le prélèvement de la période suivante, l'abonné dicte jusqu'au terme du mois payé. */
+    public function testArreterApresLePrelevementLaisseLeMoisPaye(): void
+    {
+        $id = $this->abonne("payrexx_jeton = 800, debut = '2027-01-07', fin = '2027-02-07'");
+        $this->horloge->modify('2027-01-05 10:00:00');
+        $n = $this->connecte();
+        self::assertStringContainsString("Vous dictez jusqu'au 7 février", self::lisible((string) $n->get('/abonnement')->getContent()));
+        $n->post('/abonnement/arreter', []);
+        $ligne = BaseDeTest::ligne("SELECT fin, payrexx_statut FROM abonnement WHERE id = $id");
+        self::assertSame(['fin' => '2027-02-07', 'payrexx_statut' => 'cancelled'], $ligne);
+    }
+
+    /** D-0429 : refusé avant l'échéance, la dictée reste ouverte et l'écran dit le jour où elle fermera. */
+    public function testRefuseAvantLEcheanceLaDicteeResteOuverte(): void
+    {
+        $this->abonne("payrexx_jeton = 800, refuse_le = '2027-01-03 23:30:00'");
+        $this->horloge->modify('2027-01-05 10:00:00');
+        $n = $this->connecte();
+        $page = self::lisible((string) $n->get('/abonnement')->getContent());
+        self::assertStringContainsString('refusé. Sans paiement, la dictée ferme le 7 janvier', $page);
+        self::assertStringContainsString('Changer de moyen de paiement', $page);
+        self::assertStringNotContainsString('Prochain paiement', $page);
+        self::assertTrue($n->c->droitDeDicter()->pour($this->jeu->a)['ouvert']);
+        $this->horloge->modify('2027-01-07 10:00:00');
+        self::assertFalse($this->connecte()->c->droitDeDicter()->pour($this->jeu->a)['ouvert']);
+    }
+
+    /** Passage d'Équipe à Solo (D-0432, D-0435) : la fenêtre, la case « J'ai compris », puis « Garder Équipe ». */
+    public function testPasserDEquipeASoloPuisGarderEquipe(): void
+    {
+        $id = $this->abonne("formule = 'equipe', montant_centimes = 7900, payrexx_jeton = 800");
+        BaseDeTest::pdo()->exec("INSERT INTO personne (artisan_id, courriel, nom, mot_de_passe, statut, invitee_le, rejoint_le)
+            VALUES ({$this->jeu->a}, 'noe@exemple.ch', 'Noé Essai', 'x', 'membre', '2026-12-08 09:00:00', '2026-12-08 09:30:00')");
+        $n = $this->connecte();
+        self::assertStringContainsString('href="/abonnement/solo" data-en-feuille>Passer à Solo', (string) $n->get('/abonnement')->getContent());
+        $fenetre = self::lisible(strip_tags((string) $n->get('/abonnement/solo')->getContent()));
+        foreach (["Noé Essai perd l'accès le 7 janvier 2027. Ses offres restent dans votre compte.", '25 offres par mois au lieu de 100.',
+                  "L'abonnement Équipe court jusqu'au 7 janvier 2027. Ensuite, CHF 39 par mois.", "J'ai compris que mon équipe perd l'accès.",
+                  'Passer à Solo', 'Garder Équipe'] as $texte) {
+            self::assertStringContainsString($texte, $fenetre);
+        }
+        self::assertStringNotContainsString('remboursement', $fenetre);
+        // Sans la case cochée, rien ne se programme.
+        self::assertSame('/abonnement/solo', $n->post('/abonnement/solo', [])->headers->get('Location'));
+        self::assertNull(BaseDeTest::ligne("SELECT passage_solo_le FROM abonnement WHERE id = $id")['passage_solo_le']);
+        $n->get('/abonnement/solo');
+        self::assertSame('/abonnement', $n->post('/abonnement/solo', ['compris' => '1'])->headers->get('Location'));
+        self::assertSame('2027-01-07', BaseDeTest::ligne("SELECT passage_solo_le FROM abonnement WHERE id = $id")['passage_solo_le']);
+        $page = self::lisible((string) $n->get('/abonnement')->getContent());
+        self::assertStringContainsString('Passage à Solo le 7 janvier 2027.', $page);
+        // Garantie de 30 jours depuis le 7 décembre (D-0431) : le prélèvement au prix de Solo part le 6 janvier.
+        self::assertStringContainsString('Prochain paiement : 6 janvier 2027, CHF 39 (Solo)', $page);
+        self::assertStringNotContainsString('href="/abonnement/solo"', $page);
+        self::assertStringContainsString('href="/abonnement/garder" data-en-feuille>Garder Équipe', $page);
+        self::assertStringContainsString('Vous souhaitez finalement garder Équipe', self::lisible((string) $n->get('/abonnement/garder')->getContent()));
+        $n->post('/abonnement/garder', []);
+        self::assertNull(BaseDeTest::ligne("SELECT passage_solo_le FROM abonnement WHERE id = $id")['passage_solo_le']);
+        self::assertStringContainsString('Prochain paiement : 6 janvier 2027, CHF 79', self::lisible((string) $n->get('/abonnement')->getContent()));
+    }
+
+    /** Conditions générales art. 7.8 : moins de 4 jours avant l'échéance, le passage glisse au terme de la période suivante. */
+    public function testPasserASoloMoinsDe4JoursAvantGlisseDUnePeriode(): void
+    {
+        $this->abonne("formule = 'equipe', montant_centimes = 7900, payrexx_jeton = 800");
+        $this->horloge->modify('2027-01-04 10:00:00');
+        $fenetre = self::lisible((string) $this->connecte()->get('/abonnement/solo')->getContent());
+        self::assertStringContainsString("L'abonnement Équipe court jusqu'au 7 février.", $fenetre);
     }
 
     /** D-0026, D-0044 : arrêté, l'accès court jusqu'au bout de la période. */
@@ -119,14 +199,19 @@ final class AbonnementPayrexxEcransTest extends TestCase
         $accueil = self::lisible((string) $n->get('/')->getContent());
         self::assertStringContainsString('Paiement refusé', $accueil);
         self::assertStringContainsString('href="/abonnement/refus" data-en-feuille data-ouvrir-seul="refus"', $accueil);
-        self::assertStringContainsString('href="/abonnement/carte"', $accueil, 'le micro mène au paiement');
+        self::assertStringContainsString('class="micro-central verrou" href="/abonnement/refus" data-en-feuille', $accueil, 'le micro mène au paiement');
         self::assertStringNotContainsString('chiffrés en', $accueil, 'un abonné refusé ne voit pas la carte de vente (recette du 7 décembre)');
         $feuille = self::lisible((string) $n->get('/abonnement/refus')->getContent());
         self::assertStringContainsString('La dictée est fermée. Vos offres restent accessibles.', $feuille);
-        self::assertStringContainsString('Changer de carte', $feuille);
+        // Registre D-0270 : un seul bouton, « Payer », avec le montant ; carte ou TWINT au choix.
+        self::assertStringContainsString('action="/abonnement/payer"', $feuille);
+        self::assertStringContainsString('Payer · CHF 39', $feuille);
+        self::assertStringContainsString('Carte ou TWINT, celui de votre choix.', $feuille);
+        self::assertStringNotContainsString('Changer de carte', $feuille);
         self::assertStringContainsString('Plus tard', $feuille);
-        // Mode simulé : « Changer de carte » mène à la page imitée, qui simule le prélèvement suivant.
-        self::assertStringStartsWith('/payrexx/simule/DICTA-2026-', (string) $n->get('/abonnement/carte')->headers->get('Location'));
+        // Mode simulé : « Payer » ouvre une nouvelle tentative, sur la page de paiement imitée.
+        $n->get('/abonnement/refus');
+        self::assertStringStartsWith('/payrexx/simule/DICTA-2027-', (string) $n->post('/abonnement/payer', [])->headers->get('Location'));
     }
 
     /** P1 B : de retour de Payrexx, « Abonnement ouvert » dès que l'abonnement l'est. */
@@ -137,7 +222,7 @@ final class AbonnementPayrexxEcransTest extends TestCase
         self::assertStringNotContainsString('Abonnement ouvert', self::lisible((string) $n->get('/')->getContent()), 'pas encore confirmé');
         $this->abonne();
         $n->c->droitDeDicter()->oublier();
-        self::assertStringContainsString('Abonnement ouvert. 20 offres par mois.', self::lisible((string) $n->get('/')->getContent()));
+        self::assertStringContainsString('Abonnement ouvert. 25 offres par mois.', self::lisible((string) $n->get('/')->getContent()));
         self::assertStringNotContainsString('Abonnement ouvert', self::lisible((string) $n->get('/')->getContent()), 'une seule fois');
     }
 

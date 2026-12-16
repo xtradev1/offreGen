@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Compte;
 
+use OffreGen\Affiche\Parcours;
 use OffreGen\Audio\AudioRefuse;
 use OffreGen\Audio\StockageAudio;
 use OffreGen\Audio\Uuid;
@@ -57,7 +58,8 @@ final class EssaisSite
      */
     public const ENVOIS_PAR_NAVIGATEUR = 6;
     public const ENVOIS_PAR_IP = 9;
-    public const ENVOIS_PAR_JOUR = 600;
+    /** Envois d'audio permis pour tout le site, par offre d'essai du plafond du jour : 600 pour 300. */
+    public const ENVOIS_PAR_ESSAI = 2;
     /** Une minute d'Opus pèse moins de 1 Mo, une minute d'AAC d'un iPhone un peu plus. */
     public const OCTETS_MAX = 2_000_000;
     /** Offres envoyées vers une même adresse en 24 heures : la page ne sert pas à remplir la boîte d'un tiers. */
@@ -89,6 +91,13 @@ final class EssaisSite
         private readonly LiensAcces $liens,
         private readonly DepotEquipe $equipe,
         private readonly ClockInterface $horloge,
+        /** Le suivi des affiches (docs/plans/2026-12-11_affiches-qr) : chaque étape d'un essai venu d'une affiche est datée. */
+        private readonly ?Parcours $parcours = null,
+        /**
+         * Le plafond du jour pour tout le site, réglable (Xavier, 2026-12-15, registre D-0423 : ne pas fermer la page
+         * de vente à de vrais visiteurs) : réglage ESSAIS_PAR_JOUR du .env. Les envois d'audio suivent.
+         */
+        private readonly int $parJour = self::PAR_JOUR,
     ) {
     }
 
@@ -105,11 +114,7 @@ final class EssaisSite
      */
     public static function empreinteIp(string $ip, \DateTimeInterface $jour, string $cle): string
     {
-        $binaire = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false ? false : inet_pton($ip);
-        if (is_string($binaire) && strlen($binaire) === 16) {
-            $ip = 'v6:' . bin2hex(substr($binaire, 0, 8));
-        }
-        return hash_hmac('sha256', $ip . '|' . $jour->format('Y-m-d'), $cle);
+        return hash_hmac('sha256', \OffreGen\Systeme\BlocIp::de($ip) . '|' . $jour->format('Y-m-d'), $cle);
     }
 
     /**
@@ -120,7 +125,7 @@ final class EssaisSite
      * @throws LimiteEssai trop d'envois aujourd'hui
      * @throws AudioRefuse fichier vide, trop gros ou qui n'est pas un enregistrement
      */
-    public function recevoir(string $navigateur, string $ip, UploadedFile $audio, ?string $metier, ?int $dureeMs, ?string $agent): string
+    public function recevoir(string $navigateur, string $ip, UploadedFile $audio, ?string $metier, ?int $dureeMs, ?string $agent, ?string $parcours = null): string
     {
         $maintenant = $this->maintenant();
         // Les offres d'essai du jour sont déjà dictées : inutile de transcrire une dictée que le choix du métier refuserait.
@@ -130,7 +135,7 @@ final class EssaisSite
         $range = null;
         try {
             $envois = $this->essais->envois($navigateur, $ip, $maintenant->modify('-24 hours'));
-            if ($envois['navigateur'] > self::ENVOIS_PAR_NAVIGATEUR || $envois['ip'] > self::ENVOIS_PAR_IP || $envois['tous'] > self::ENVOIS_PAR_JOUR) {
+            if ($envois['navigateur'] > self::ENVOIS_PAR_NAVIGATEUR || $envois['ip'] > self::ENVOIS_PAR_IP || $envois['tous'] > $this->parJour * self::ENVOIS_PAR_ESSAI) {
                 throw new LimiteEssai(LimiteEssai::ENVOIS, "Vous avez dicté vos offres d'essai du jour. Revenez demain, ou créez votre compte gratuit.");
             }
             $valide = $this->validateur->valider($audio);
@@ -151,6 +156,7 @@ final class EssaisSite
             $this->essais->oublier($essaiId);
             throw $e;
         }
+        $this->parcours?->rattacherEssai($parcours, $navigateur, $essaiId, $dureeMs);
         return $uuid;
     }
 
@@ -198,6 +204,7 @@ final class EssaisSite
             throw $e;
         }
         $this->nommer($artisanId, $entreprise);
+        $this->parcours?->noterDepuisEssai($essai['id'], 'metier', CatalogueFictif::libelles()[$metier]);
         return $uuid;
     }
 
@@ -219,7 +226,7 @@ final class EssaisSite
             return null;
         }
         $pris = $this->essais->essais($navigateur, $ip, $this->maintenant()->modify('-24 hours'));
-        $restants = max(0, min(self::PAR_NAVIGATEUR - $pris['navigateur'], self::PAR_IP - $pris['ip'], self::PAR_JOUR - $pris['tous']));
+        $restants = max(0, min(self::PAR_NAVIGATEUR - $pris['navigateur'], self::PAR_IP - $pris['ip'], $this->parJour - $pris['tous']));
         // Le compte est créé : il appartient à qui tient son adresse et sa session. Le témoin du navigateur n'en lit
         // plus rien (revue de sécurité du 2026-12-03). Pour ce navigateur il n'y a plus d'essai en cours : le micro
         // ouvre une nouvelle dictée, dans les limites du jour (Xavier, 2026-12-04 : seul « Se connecter » mène à la
@@ -392,6 +399,7 @@ final class EssaisSite
                 $this->liens->fermerLiensDuSite($artisanId);
             }
         });
+        $this->parcours?->noterDepuisEssai($visiteur['essai'], 'courriel', $courriel);
         return $courriel;
     }
 
@@ -428,6 +436,7 @@ final class EssaisSite
     public function compteCree(int $artisanId): void
     {
         $this->essais->noterCompte($artisanId, $this->maintenant());
+        $this->parcours?->noterCompte($artisanId);
     }
 
     /**
@@ -446,7 +455,7 @@ final class EssaisSite
     {
         // $dejaCompte : 1 quand l'essai en cours est déjà noté (choix du métier), 0 avant toute écriture (envoi).
         $essais = $this->essais->essais($navigateur, $ip, $maintenant->modify('-24 hours'));
-        if ($essais['navigateur'] - $dejaCompte >= self::PAR_NAVIGATEUR || $essais['ip'] - $dejaCompte >= self::PAR_IP || $essais['tous'] - $dejaCompte >= self::PAR_JOUR) {
+        if ($essais['navigateur'] - $dejaCompte >= self::PAR_NAVIGATEUR || $essais['ip'] - $dejaCompte >= self::PAR_IP || $essais['tous'] - $dejaCompte >= $this->parJour) {
             throw new LimiteEssai(LimiteEssai::ESSAIS, "Vous avez dicté vos offres d'essai du jour.");
         }
     }

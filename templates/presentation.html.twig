@@ -37,7 +37,17 @@
 <div class="appels essai-direct"><button type="button" class="btn p g bl-cta" data-essai><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="libelle-essai">{% endverbatim %}{% if connecte %}Ouvrir Dicta{% else %}Dicter ma première offre{% endif %}{% verbatim %}</span></button>
 {% endverbatim %}{% if not connecte %}{% verbatim %}<p class="rassure-c">Essai gratuit · Sans compte · Sans installation</p>{% endverbatim %}{% endif %}{% verbatim %}</div>
 </div>
-<div class="bl-visuel bl-video" role="img" aria-label="Emplacement de la vidéo de démonstration"><span class="bl-video-jouer" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span><p>Vidéo à venir</p></div>
+<div class="bl-visuel" role="img" aria-label="Une dictée et l’offre qu’elle donne">
+<p class="bl-etq">Votre dictée</p>
+<div class="bl-onde" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+<p class="bl-dit" data-bl="phrase">«&nbsp;Une installation, la préparation du matériel et trois heures de travail à nonante francs…&nbsp;»</p>
+<span class="bl-fleche" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>
+<div class="bl-offre">
+<p class="bl-offre-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><b>Offre prête</b><svg class="bl-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></p>
+<div class="bl-lignes" data-bl="lignes"><p><span>Installation</span><b>450.00</b></p><p><span>Préparation du matériel</span><b>120.00</b></p><p><span>Heures de travail, 3&nbsp;h à 90.00</span><b>270.00</b></p></div>
+<p class="bl-total"><span>Total</span><b data-bl="total">CHF&nbsp;840.00</b></p>
+</div>
+</div>
 </div>
 </div>
 
@@ -95,12 +105,12 @@
 <p class="bl-res-apres">chaque mois.</p>
 <dl class="bl-deux">
 <div><dd><span data-v-out="temps-fr">875&nbsp;francs</span></dd><dt>Valeur de ce temps</dt></div>
-<div><dd><span data-v-out="abo">44</span>&nbsp;francs</dd><dt>Prix mensuel · <span data-v-out="abo-nom">Dicta Solo</span></dt></div>
+<div><dd><span data-v-out="abo">39</span>&nbsp;francs</dd><dt>Prix mensuel · <span data-v-out="abo-nom">Dicta Solo</span></dt></div>
 </dl>
 <p class="bl-rentable"><span data-bl="rentable">Rentabilisé dès votre 2e&nbsp;offre du mois.</span></p>
 </div>
 <button type="button" class="btn p g bl-cta bl-large" data-essai><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="libelle-essai">{% endverbatim %}{% if connecte %}Ouvrir Dicta{% else %}Dicter ma première offre{% endif %}{% verbatim %}</span></button>
-<p class="bl-note" data-bl="equipe" hidden>Au-delà de 20&nbsp;offres par mois, le calcul prend la formule Équipe, à 88&nbsp;francs.</p>
+<p class="bl-note" data-bl="equipe" hidden>Au-delà de 25&nbsp;offres par mois, le calcul prend la formule Équipe, à 79&nbsp;francs.</p>
 <p class="bl-note">Simulation indicative. La valeur du temps économisé n'est pas un revenu garanti.</p>
 <details class="bl-relances">
 <summary><span><b>Et vos relances&nbsp;?</b> Estimez ce qu'elles peuvent rapporter.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary>
@@ -151,12 +161,12 @@
 <div class="rythme bl-rythme" role="group" aria-label="Rythme de paiement"><button type="button" data-rythme-choix="mois" aria-pressed="true">Au mois</button><button type="button" data-rythme-choix="an" aria-pressed="false">À l'année · Plus de&nbsp;10&nbsp;% d'économie</button></div>
 <div class="bl-formules">
 <article class="solo-f"><h3>Solo</h3><p class="bl-pour">Une personne pour gérer vos offres.</p>
-<p class="bl-prix"><b><span class="au-mois">44</span><span class="a-l-an">39</span></b> francs par mois</p>
-<p class="bl-fact"><span class="au-mois">Au mois, sans engagement.</span><span class="a-l-an">468&nbsp;francs facturés annuellement.</span></p>
-<ul><li>20&nbsp;offres par mois</li><li>1&nbsp;utilisateur</li></ul></article>
+<p class="bl-prix"><b><span class="au-mois">39</span><span class="a-l-an">35</span></b> francs par mois</p>
+<p class="bl-fact"><span class="au-mois">Au mois, sans engagement.</span><span class="a-l-an">420&nbsp;francs facturés annuellement.</span></p>
+<ul><li>25&nbsp;offres par mois</li><li>1&nbsp;utilisateur</li></ul></article>
 <article class="equipe-f"><h3>Équipe</h3><p class="bl-pour">Gérez vos offres à plusieurs.</p>
-<p class="bl-prix"><b><span class="au-mois">88</span><span class="a-l-an">79</span></b> francs par mois</p>
-<p class="bl-fact"><span class="au-mois">Au mois, sans engagement.</span><span class="a-l-an">948&nbsp;francs facturés annuellement.</span></p>
+<p class="bl-prix"><b><span class="au-mois">79</span><span class="a-l-an">71</span></b> francs par mois</p>
+<p class="bl-fact"><span class="au-mois">Au mois, sans engagement.</span><span class="a-l-an">852&nbsp;francs facturés annuellement.</span></p>
 <ul><li>100&nbsp;offres par mois</li><li>3&nbsp;utilisateurs</li></ul></article>
 </div>
 <button type="button" class="btn p g bl-cta bl-large" data-essai><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="libelle-essai">{% endverbatim %}{% if connecte %}Ouvrir Dicta{% else %}Dicter ma première offre{% endif %}{% verbatim %}</span></button>

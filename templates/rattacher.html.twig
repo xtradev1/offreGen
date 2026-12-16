@@ -23,7 +23,7 @@
           <span>{% if p.prix_centimes == 0 %}prix&nbsp;?{% else %}{{ p.prix_centimes|montant }}{% endif %} /&nbsp;{{ p.unite }}</span></button>
       </form>
     {% endfor %}
-    <p class="vide" data-aucun hidden>Rien dans le catalogue pour cette recherche.</p>
+    <p class="vide" data-aucun hidden>Rien dans mes prix pour cette recherche.</p>
   </div>
   {% if l.produit_id is null %}
     <p class="alerte info">«&nbsp;{{ l.designation }}&nbsp;» sera ajouté aux synonymes du produit choisi&nbsp;: la prochaine dictée le reconnaîtra. La ligne prend la désignation, l'unité et le prix du catalogue, et garde sa quantité.</p>

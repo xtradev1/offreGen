@@ -43,7 +43,7 @@ final class ImportCleTest extends TestCase
 
     private function envoyer(Navigateur $n, string $cle): string
     {
-        $n->get('/import');
+        $n->get('/');
         $reponse = $n->post('/import', ['cle' => $cle], ['audio' => $this->dossiers->envoi('visite.m4a')]);
         self::assertSame(303, $reponse->getStatusCode(), (string) $reponse->getContent());
         return (string) $reponse->headers->get('Location');
@@ -86,7 +86,7 @@ final class ImportCleTest extends TestCase
         $n = $this->navigateur();
         $premier = $this->envoyer($n, self::CLE);
         self::assertSame($premier, $this->envoyer($n, self::CLE));
-        $n->get('/import');
+        $n->get('/');
         $autre = $n->post('/import', ['cle' => '1763481234567-zzzzzzzz'], ['audio' => $this->dossiers->envoi('visite.m4a')]);
         self::assertSame(429, $autre->getStatusCode());
     }

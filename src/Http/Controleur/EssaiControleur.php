@@ -56,7 +56,7 @@ final class EssaiControleur
         $metier = $requete->request->getString('metier');
         try {
             $uuid = $this->c->essaisSite()->recevoir(EssaisSite::empreinte($temoin), $this->ip($requete), $fichier, $metier === '' ? null : $metier,
-                $duree, $requete->headers->get('User-Agent'));
+                $duree, $requete->headers->get('User-Agent'), $requete->request->getString('parcours') ?: null);
         } catch (LimiteEssai $e) {
             return self::json(['erreur' => $e->getMessage(), 'limite' => $e->genre], 429);
         } catch (AudioRefuse $e) {
@@ -174,7 +174,7 @@ final class EssaiControleur
             return;
         }
         $adresse = rtrim($this->c->parametre('APP_URL', 'http://localhost:8000'), '/');
-        Courriel::offreDuSite($pdf['client'], $lien, $pdf['prix_gardes'],
+        Courriel::offreDuSite($lien, $pdf['prix_gardes'],
             $this->c->textes()->enClair('cg.b.signature'), $this->c->adresseDeContact())
             ->envoyerAvecPiece($this->c->messagerie(), $courriel, $this->c->nomApplication(), $adresse, $pdf['nom'], $pdf['contenu']);
     }

@@ -133,11 +133,11 @@ final class AdminAbonnementsTest extends TestCase
         $abonnement = $this->abonner($this->jeu->a);
         $n = $this->navigateur('administrateur');
         $page = self::lisible((string) $n->get('/admin/artisans?type=paiements')->getContent());
-        foreach (['Entreprise A', 'DICTA-2026-0001', 'CHF 44', "à payer d'ici le 11 décembre", "href=\"/admin/artisans/{$this->jeu->a}\""] as $attendu) {
+        foreach (['Entreprise A', 'DICTA-2026-0001', 'CHF 39', "à payer d'ici le 11 décembre", "href=\"/admin/artisans/{$this->jeu->a}\""] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
         }
         $fiche = self::lisible((string) $n->get("/admin/artisans/{$this->jeu->a}")->getContent());
-        foreach (['Abonnement', 'Dicta Solo, au mois', 'du 6 décembre 2026 au 6 janvier 2027', 'DICTA-2026-0001', 'En attente',
+        foreach (['Abonnement', 'Solo, au mois', '6 décembre 2026 au 6 janvier 2027', 'DICTA-2026-0001', 'En attente',
                      "action=\"/admin/abonnements/{$abonnement['id']}/paye\"", 'Marquer payé', "action=\"/admin/abonnements/{$abonnement['id']}/annuler\"",
                      "href=\"/admin/abonnements/{$abonnement['id']}/facture.pdf\""] as $attendu) {
             self::assertStringContainsString($attendu, $fiche, $attendu);
@@ -152,7 +152,7 @@ final class AdminAbonnementsTest extends TestCase
         $paiements = self::lisible((string) $n->get('/admin/artisans?type=paiements')->getContent());
         self::assertStringContainsString('0 paiement à vérifier', $paiements);
         self::assertStringNotContainsString('Facture DICTA-2026-0001 ·', $paiements);
-        self::assertStringContainsString('Payée le 08.12.2026', self::lisible((string) $n->get("/admin/artisans/{$this->jeu->a}")->getContent()));
+        self::assertStringContainsString('<dt>Payé le</dt><dd>08.12.2026', self::lisible((string) $n->get("/admin/artisans/{$this->jeu->a}")->getContent()));
 
         $n->c->apresReponse()->executer();
         $courriels = $this->dossiers->courriels();
@@ -160,7 +160,7 @@ final class AdminAbonnementsTest extends TestCase
         $courriel = str_replace("\u{00A0}", ' ', (string) file_get_contents($courriels[0]));
         self::assertStringContainsString('To: a@exemple.ch', $courriel);
         self::assertStringContainsString('Subject: =?UTF-8?B?' . base64_encode('Paiement reçu, merci') . '?=', $courriel);
-        self::assertStringContainsString("Votre paiement de CHF 44 est arrivé. Votre abonnement Dicta Solo court jusqu'au 6 janvier 2027.", $courriel);
+        self::assertStringContainsString("Votre paiement de CHF 39 est arrivé. Votre abonnement Dicta Solo court jusqu'au 6 janvier 2027.", $courriel);
         // Une seconde fois : déjà payé, rien ne change, aucun courriel.
         $n->get("/admin/artisans/{$this->jeu->a}");
         self::assertSame(409, $n->post("/admin/abonnements/{$abonnement['id']}/paye", [])->getStatusCode());
@@ -177,7 +177,7 @@ final class AdminAbonnementsTest extends TestCase
         $ligne = BaseDeTest::ligne("SELECT statut, annule_le, marque_par FROM abonnement WHERE id = {$abonnement['id']}");
         self::assertSame(['annule', '2026-12-06 10:00:00', $this->equipe], [$ligne['statut'], $ligne['annule_le'], $ligne['marque_par']]);
         self::assertFalse($n->c->droitDeDicter()->pour($this->jeu->a)['ouvert']);
-        self::assertStringContainsString('Annulée le 06.12.2026', self::lisible((string) $n->get("/admin/artisans/{$this->jeu->a}")->getContent()));
+        self::assertStringContainsString('annulé le 06.12.2026', self::lisible((string) $n->get("/admin/artisans/{$this->jeu->a}")->getContent()));
     }
 
     public function testLaFactureEnPdfPourLAdministrateur(): void
@@ -228,7 +228,7 @@ final class AdminAbonnementsTest extends TestCase
         $n = new Navigateur(Monde::conteneur($this->horloge, $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0', 'DUREE_MIN_SECONDES' => '0',
             'COURRIELS_REPONSE_A' => 'contact@exemple.ch', 'APP_URL' => 'https://dicta.exemple.ch']));
         $n->connecter('a@exemple.ch');
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
         $n->c->apresReponse()->executer();
         $courriels = $this->dossiers->courriels();
@@ -241,7 +241,7 @@ final class AdminAbonnementsTest extends TestCase
         self::assertSame('2026-12-06 10:00:00', BaseDeTest::ligne("SELECT avis_plafond_le FROM artisan WHERE id = {$this->jeu->a}")['avis_plafond_le']);
         // Une offre rendue (échec) puis redictée ne renvoie pas l'avis.
         BaseDeTest::pdo()->exec("UPDATE enregistrement SET statut = 'echec' WHERE artisan_id = {$this->jeu->a} ORDER BY id DESC LIMIT 1");
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
         $n->c->apresReponse()->executer();
         self::assertCount(1, $this->dossiers->courriels());
@@ -284,7 +284,7 @@ final class AdminAbonnementsTest extends TestCase
     {
         $n = new Navigateur(Monde::conteneur($this->horloge, $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0', 'DUREE_MIN_SECONDES' => '0']));
         $n->connecter('b@exemple.ch');
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
         self::assertSame(0, $n->c->apresReponse()->nombre());
         self::assertNull(BaseDeTest::ligne("SELECT avis_plafond_le FROM artisan WHERE id = {$this->jeu->b}")['avis_plafond_le']);

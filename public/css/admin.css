@@ -222,3 +222,104 @@
 .prix-changes li b { font-weight: 600; }
 .prix-changes li small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; }
 .prix-changes .btn { width: 100%; }
+/* Suivi des affiches (docs/plans/2026-12-11_affiches-qr) : lots, aperçu, cartes du téléphone. Une carte a une bordure
+   entière ou aucune (Xavier, 2026-11-24). */
+.affiches-cartes { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; }
+.affiches-carte { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.affiches-carte b { display: block; font-size: 16px; }
+.affiches-carte small { display: block; color: var(--muted); font-size: 14px; }
+.affiches-apercu { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; margin: 0 0 12px; }
+.affiches-lieux { display: grid; gap: 8px; margin: 0 0 16px; }
+.affiches-lieux form { margin: 0; }
+.affiches-lieux .plus-ligne { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.affiches-lieux .plus-ligne.affiches-ici { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.affiches-carte.affiches-sans { background: transparent; border-style: dashed; }
+.affiches-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.affiches-tete .btn { flex: none; }
+.affiches-gris th, .affiches-gris td { color: var(--muted); }
+.affiches-total th, .affiches-total td { font-weight: 700; }
+.affiches-frise { list-style: none; margin: 0 0 16px; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.affiches-frise li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.affiches-frise li:first-child { border-top: 0; }
+.affiches-frise .affiches-heure { font-variant-numeric: tabular-nums; font-weight: 600; }
+.affiches-frise b { display: block; font-weight: 600; }
+.affiches-frise small { display: block; color: var(--muted); font-size: 14px; }
+.affiches-frise .affiches-pas b { color: var(--muted); font-weight: 500; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .admin .screen > .affiches-cartes, .admin .screen > .affiches-lieux, .admin .screen > .affiches-etroit { max-width: 480px; }
+  .admin .screen > .affiches-large, .admin .screen > .affiches-tete { max-width: 960px; }
+}
+
+/* Codes de promotion (registre D-0318, D-0338 ; écrans validés sur maquette le 12 décembre 2026, skill design-dicta).
+   Écrans refaits (body.admin.rf, miroirs d'échelle) : espacements 4, 8, 12, 16, 24, 32 px. */
+/* 16 px sous l'en-tête au téléphone, 24 px sur PC ; le retour part du même bord que le titre (règle 2) ; l'action
+   principale du téléphone fait 56 px, le bouton d'un en-tête 44 px (règle 9). */
+body.admin.rf .admin-tete { margin: 0 0 16px; }
+body.admin.rf .bar .back { padding-left: 0; }
+body.admin.rf .actionbar .btn { min-height: 56px; }
+body.admin.rf .admin-tete.avec-action .btn { min-height: 44px; }
+/* Le message sous un champ : l'erreur à l'endroit de l'erreur. */
+.admin .champ-etat { margin: 0; font-size: 14px; line-height: 1.4; }
+.admin .champ-etat.bad { color: var(--bad); }
+/* La liste : un tableau dès 1280 px, où chaque valeur tient sur une ligne ; en dessous, des rangées calées à gauche sur
+   560 px. L'en-tête garde la ligne de droite du bloc qu'il coiffe. Un petit bouton de 36 px dans une ligne de tableau. */
+.table-admin.codes-table { display: none; }
+.table-admin.codes-table :is(th, td) { padding: 12px; white-space: nowrap; }
+.table-admin .btn.petit { min-height: 36px; padding: 0 12px; font-size: 13.5px; border-radius: 10px; }
+.table-admin td.codes-action { width: 1%; text-align: right; }
+.table-admin td.codes-action form { margin: 0; }
+.table-admin tr.codes-termine > *, .plus-ligne.codes-termine b { color: var(--muted); }
+.plus-ligne > span { min-width: 0; }
+.plus-ligne b a { color: inherit; text-underline-offset: 3px; }
+.plus-ligne .codes-arreter { flex: none; margin: 0 0 0 auto; }
+.codes-vide { margin: 0; max-width: 480px; font-size: 16px; color: var(--muted); }
+/* Le formulaire : deux groupes séparés par un filet et 24 px ; 8 px entre un libellé et son champ, 16 px entre deux champs. */
+.codes-form .codes-nom { margin: 0 0 16px; font-size: 16px; }
+.codes-form .codes-cibles { margin: 0; }
+.codes-form .codes-cibles + .champ-etat { margin-top: 8px; }
+.codes-form .codes-groupe { margin: 24px 0 0; padding: 24px 0 0; border-top: 1px solid var(--line); }
+.codes-form .codes-groupe h2 { margin: 0 0 16px; font: 600 17px/1.2 var(--titre); }
+.codes-form .codes-groupe .champ { margin: 0; }
+.codes-form .codes-groupe .duo > .champ > * + * { margin-top: 8px; }
+.codes-form input[type="date"] { height: 48px; }
+.codes-apercu { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.codes-apercu b { color: var(--ink); font-weight: 600; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  body.admin.rf .admin-tete { margin-bottom: 24px; }
+  /* Depuis la refonte, l'en-tête du PC est clair : le rôle, écrit en blanc, ne s'y lisait plus. */
+  body.admin.rf .role-puce { color: var(--ink); }
+  .admin .screen > .codes-large { max-width: 560px; }
+  .admin .screen > .carte-admin.codes-form { padding: 24px; }
+  /* Le bouton garde sa largeur, calé à gauche (règle 2). */
+  .carte-admin.codes-form .btn.primary { width: auto; min-width: 200px; margin-top: 24px; }
+}
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  .admin .screen > .codes-large { max-width: 1000px; }
+  .table-admin.codes-table { display: table; }
+  .plus.codes-cartes { display: none; }
+}
+
+/* Le bloc « Abonnement » de la fiche (maquette validée le 15 décembre, D-0405). */
+.abo-admin .abo-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.abo-admin .abo-tete b { font-family: var(--titre); font-size: 18px; }
+.abo-admin .etat { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; white-space: nowrap; background: var(--chip); color: var(--ink); }
+.abo-admin .etat.actif { background: var(--ok-soft); color: var(--ok); }
+.abo-admin .etat.refuse { background: var(--bad-soft); color: var(--bad); }
+.abo-infos { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0 0 16px; font-size: 15px; }
+.abo-infos dt { color: var(--muted); }
+.abo-infos dd { margin: 0; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+.abo-infos .lien { min-height: 0; padding: 0; margin: 0; display: inline; }
+.abo-sous { font-family: var(--titre); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 8px; }
+.abo-paiements { list-style: none; margin: 0 0 12px; padding: 0; border: 1px solid var(--line); border-radius: 12px; }
+.abo-paiements li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 12px; border-top: 1px solid var(--line); }
+.abo-paiements li:first-child { border-top: 0; }
+.abo-paiements .montant { font-weight: 700; font-variant-numeric: tabular-nums; }
+.abo-paiements .detail { grid-column: 1; color: var(--muted); font-size: 14px; }
+.abo-paiements .geste { grid-row: 1 / span 2; grid-column: 2; }
+.abo-paiements .rembourse { font-size: 13px; color: var(--muted); }
+.abo-gestes { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.abo-dictee { border-top: 1px solid var(--line); margin: 16px 0 0; padding: 16px 0 0; }
+.abo-dictee p { margin: 0 0 8px; }
+.abo-precedents { margin: 16px 0 0; border-top: 1px solid var(--line); padding: 12px 0 0; }
+.abo-precedents summary { cursor: pointer; color: var(--muted); min-height: 44px; display: flex; align-items: center; }
+.abo-precedents p { margin: 8px 0; font-size: 14px; }

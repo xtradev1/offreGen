@@ -1,0 +1,55 @@
+{% extends 'admin/base.html.twig' %}
+
+{# « Nouveau code » et la modification d'un code (registre D-0223, D-0338 ; écran validé sur maquette le 12 décembre
+   2026, skill design-dicta). Un seul cadre ; deux groupes séparés par un filet et 24 px ; l'erreur sous son champ, trois
+   au plus ; le prix que paiera le client se lit sous les champs qui le décident (codes-promo.js le suit à la saisie).
+   Le nom d'un code existant ne se change pas. #}
+{% block retour %}<a class="back" href="/admin/codes">Codes de promotion</a>{% endblock %}
+{% block entete_html %}<script src="{{ fichier('/js/codes-promo.js') }}" defer></script>{% endblock %}
+
+{% macro champ(id, libelle, type, valeur, erreurs, attributs, aide) %}
+  <div class="champ">
+    <label for="c-{{ id }}">{{ libelle }}</label>
+    <input id="c-{{ id }}" name="{{ id }}" type="{{ type }}" value="{{ valeur }}" {{ attributs|raw }}{% if erreurs[id] is defined %} aria-invalid="true" aria-describedby="e-{{ id }}"{% endif %}>
+    {% if erreurs[id] is defined %}<p class="champ-etat bad" id="e-{{ id }}" role="alert">{{ erreurs[id] }}</p>{% elseif aide %}<small class="muted">{{ aide }}</small>{% endif %}
+  </div>
+{% endmacro %}
+
+{% block contenu %}
+  <div class="carte-admin codes-form">
+    <form id="code" method="post" action="{{ code ? '/admin/codes/' ~ code.id : '/admin/codes' }}" novalidate data-prix-mois="{{ normal.mois }}" data-prix-an="{{ normal.an }}">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      {% if code %}
+        <p class="codes-nom"><span class="libelle">Code</span><b>{{ code.code }}</b></p>
+      {% else %}
+        {{ _self.champ('code', 'Code', 'text', saisie.code, erreurs, 'maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"', 'Le client le tape avant de payer.') }}
+      {% endif %}
+      {{ _self.champ('fin', "Valable jusqu'au", 'date', saisie.fin, erreurs, 'min="' ~ aujourdhui ~ '"', '') }}
+      <span class="libelle" id="l-cible">Pour</span>
+      <fieldset class="metiers codes-cibles" aria-labelledby="l-cible"{% if erreurs.cible is defined %} aria-describedby="e-cible"{% endif %}>
+        {% for cle, nom in cibles %}<label><input type="radio" name="cible" value="{{ cle }}"{% if saisie.cible == cle %} checked{% endif %}><span>{{ nom }}</span></label>{% endfor %}
+      </fieldset>
+      {% if erreurs.cible is defined %}<p class="champ-etat bad" id="e-cible" role="alert">{{ erreurs.cible }}</p>{% endif %}
+      <div class="codes-groupe" role="group" aria-labelledby="g-mois">
+        <h2 id="g-mois">Au mois</h2>
+        <div class="duo">
+          {{ _self.champ('mois', 'Réduction, en %', 'number', saisie.mois, erreurs, 'inputmode="numeric" step="1" min="0" max="100"', '') }}
+          {{ _self.champ('duree', 'Durée, en mois', 'number', saisie.duree, erreurs, 'inputmode="numeric" step="1" min="1" max="' ~ duree_max ~ '"', '') }}
+        </div>
+        <p class="codes-apercu" data-apercu="mois" aria-live="polite">{% if apercu.mois %}<b>{{ apercu.mois.prix }}</b> par mois pendant {{ apercu.mois.duree }}&nbsp;mois, puis {{ apercu.mois.normal }}.{% else %}Le prix réduit s'affiche ici.{% endif %}</p>
+      </div>
+      <div class="codes-groupe" role="group" aria-labelledby="g-an">
+        <h2 id="g-an">À l'année</h2>
+        <div class="duo">
+          {{ _self.champ('an', 'Réduction, en %', 'number', saisie.an, erreurs, 'inputmode="numeric" step="1" min="0" max="100"', '') }}
+        </div>
+        <p class="codes-apercu" data-apercu="an" aria-live="polite">{% if apercu.an is null %}Le prix réduit s'affiche ici.{% elseif apercu.an.reduit %}<b>{{ apercu.an.prix }}</b> la première année, puis {{ apercu.an.normal }}.{% else %}<b>{{ apercu.an.normal }}</b> par an, sans réduction.{% endif %}</p>
+      </div>
+      <button class="btn primary pc-seul" type="submit">{{ code ? 'Enregistrer' : 'Créer le code' }}</button>
+    </form>
+  </div>
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="code">{{ code ? 'Enregistrer' : 'Créer le code' }}</button></div>
+{% endblock %}

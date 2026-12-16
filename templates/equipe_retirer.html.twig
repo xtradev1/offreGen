@@ -1,0 +1,15 @@
+{% extends 'refonte/reglages_cadre.html.twig' %}
+
+{# Retirer un membre (prototype validé le 14.12, D-0362) : ses offres restent à l'entreprise ; sa session tombe à la
+   requête suivante. #}
+{% block titre %}Retirer {{ personne.nom }} · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/reglages/equipe">Équipe</a>{% endblock %}
+{% block entete %}Retirer {{ personne.nom }}&nbsp;?{% endblock %}
+{% set cle = 'equipe' %}
+
+{% block rubrique %}
+  <p>Ses offres restent dans {{ entreprise }}.</p>
+  <form id="retirer" method="post" action="/equipe/{{ personne.id }}/retirer"><input type="hidden" name="_csrf" value="{{ csrf() }}"></form>
+{% endblock %}
+
+{% block pied %}<a class="btn" href="/reglages/equipe">Garder</a><button class="btn danger" type="submit" form="retirer">Retirer</button>{% endblock %}

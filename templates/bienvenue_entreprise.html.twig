@@ -11,6 +11,8 @@
 {% block titre %}Votre entreprise · {{ nom_application }}{% endblock %}
 {% block entete %}Bienvenue{% endblock %}
 {% block ecran_classe %} gris{% endblock %}
+{# La première étape comme les quatre suivantes : sans le menu, en colonne (elle seule l'affichait, visite du 2026-12-11). #}
+{% block onglets %}{% endblock %}
 
 {% block contenu %}
   {% set sous = {cherche: 'e.ent.sous.cherche', repris: 'e.ent.sous.repris', main: 'e.ent.sous.main'}[mode] %}

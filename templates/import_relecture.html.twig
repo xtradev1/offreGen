@@ -4,7 +4,7 @@
    choisir et le crayon. Rien n'entre au catalogue avant « Ajouter » ; une réponse manquante ramène la page, marquée. #}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/import-catalogue.css') }}"><script type="module" src="{{ fichier('/js/import-catalogue.js') }}"></script>{% endblock %}
 {% block titre %}Voici ce qu'on intègre · {{ nom_application }}{% endblock %}
-{% block retour %}<a class="back" href="/catalogue">Catalogue</a>{% endblock %}
+{% block retour %}<a class="back" href="/catalogue">Mes prix</a>{% endblock %}
 {% block entete %}Voici ce qu'on intègre{% endblock %}
 
 {% macro ligne(i, p, r, erreur, premiere, unites) %}
@@ -31,7 +31,7 @@
 {% block contenu %}
   <form class="ic" id="ic-form" method="post" action="/import-catalogue/{{ import.id }}" data-relecture>
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
-    <p class="ic-intro">Décochez ce que vous ne voulez pas dans votre catalogue. Le crayon corrige une ligne.</p>
+    <p class="ic-intro">Décochez ce que vous ne voulez pas dans vos prix. Le crayon corrige une ligne.</p>
     <p class="ic-resume"><span>{{ import.offres }} offre{% if import.offres > 1 %}s{% endif %}, {{ import.lignes }} lignes</span>{% if a_choisir %}<span class="att" data-a-choisir>{{ a_choisir }} prix à choisir</span>{% endif %}</p>
     {% if erreurs %}<p class="alerte bad" role="alert">Une réponse manque ou une saisie est fausse&nbsp;: voyez les lignes marquées.</p>{% endif %}
 
@@ -65,7 +65,7 @@
     {% endif %}
 
     {% if par_type.identique %}
-      <section class="ic-bloc"><h2>Déjà au catalogue, même prix <span>rien à faire</span></h2>
+      <section class="ic-bloc"><h2>Déjà dans mes prix, même prix <span>rien à faire</span></h2>
         <p class="ic-texte">{% for p in par_type.identique %}{{ p.designation }}, {{ p.prix|montant }}&nbsp;/&nbsp;{{ p.unite }}{{ loop.last ? '.' : ' ; ' }}{% endfor %}</p>
       </section>
     {% endif %}
@@ -80,7 +80,7 @@
 {% block actions %}
   <div class="actionbar">
     {% if par_type.choix or par_type.complete or par_type.nouveau or par_type.identique %}
-      <button class="btn primary" type="submit" form="ic-form" data-ajouter>Ajouter au catalogue</button>
+      <button class="btn primary" type="submit" form="ic-form" data-ajouter>Ajouter à mes prix</button>
     {% else %}
       <a class="btn primary" href="/import-catalogue">Choisir d'autres PDF</a>
     {% endif %}

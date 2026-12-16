@@ -2,14 +2,19 @@
 {% set sans_ruban = true %}
 
 {# La fenêtre du prélèvement refusé (docs/plans/2026-11-23_paiement-payrexx, maquette validée P2 B) : ouverte d'elle-même
-   une fois par onglet depuis le ruban (data-ouvrir-seul, app.js), rouverte par « Payer ». En page sans JavaScript. #}
+   une fois par onglet depuis le ruban (data-ouvrir-seul, app.js), rouverte par « Payer ». En page sans JavaScript.
+   Registre D-0270 : un seul bouton, « Payer », qui ouvre une nouvelle page de paiement (carte ou TWINT au choix). #}
 {% block titre %}{{ texte('ab.refus.feuille.titre') }} · {{ nom_application }}{% endblock %}
 {% block entete %}{{ texte('ab.refus.feuille.titre') }}{% endblock %}
 
 {% block contenu %}
   <div class="achat">
     <p>{{ texte('ab.refus.feuille.texte') }}</p>
-    <a class="btn primary large principal" href="/abonnement/carte" data-sortir>Changer de carte</a>
+    <form method="post" action="/abonnement/payer" data-natif>
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <button class="btn primary large principal" type="submit">Payer · {{ montant }}</button>
+    </form>
+    <p class="muted centre">Carte ou TWINT, celui de votre choix.</p>
     <p class="liens"><a class="lien" href="/" data-fermer>Plus tard</a></p>
   </div>
 {% endblock %}

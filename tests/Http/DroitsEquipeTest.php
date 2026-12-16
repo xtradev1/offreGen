@@ -117,11 +117,11 @@ final class DroitsEquipeTest extends TestCase
     public function testLEntreeNApparaitQuePourLEquipe(): void
     {
         foreach (['administrateur' => 'Administration', 'moderateur' => 'Espace modérateur', 'commercial' => 'Espace commercial'] as $role => $entree) {
-            $page = (string) $this->navigateur($role)->get('/plus')->getContent();
+            $page = (string) $this->navigateur($role)->get('/reglages')->getContent();
             self::assertStringContainsString('href="/admin"', $page);
             self::assertStringContainsString($entree, $page);
         }
-        self::assertStringNotContainsString('href="/admin"', (string) $this->navigateur('artisan')->get('/plus')->getContent());
+        self::assertStringNotContainsString('href="/admin"', (string) $this->navigateur('artisan')->get('/reglages')->getContent());
         self::assertStringNotContainsString('href="/admin"', (string) $this->navigateur('artisan')->get('/')->getContent());
     }
 

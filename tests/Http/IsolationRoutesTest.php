@@ -127,7 +127,6 @@ final class IsolationRoutesTest extends TestCase
             'offre_ajout' => ['/offres/' . $this->jeu->offre['a'] . '/ajouter', '/offres/' . $this->jeu->offre['b'] . '/ajouter'],
             'offre_apercu' => ['/offres/' . $this->jeu->offre['a'] . '/apercu', '/offres/' . $this->jeu->offre['b'] . '/apercu'],
             'facture_apercu' => ['/factures/' . $this->factureEmise['a'] . '/apercu', '/factures/' . $this->factureEmise['b'] . '/apercu'],
-            'offre_relire' => ['/offres/' . $this->jeu->offre['a'] . '/relire', '/offres/' . $this->jeu->offre['b'] . '/relire'],
             'ligne' => [$this->cheminLigne('a'), $this->cheminLigne('b')],
             'ligne_rattacher_choix' => [$this->cheminLigne('a', '/rattacher'), $this->cheminLigne('b', '/rattacher')],
             'ligne_catalogue' => [$this->cheminLigne('a', '/catalogue'), $this->cheminLigne('b', '/catalogue')],
@@ -135,6 +134,7 @@ final class IsolationRoutesTest extends TestCase
             'import_catalogue_voir' => ['/import-catalogue/' . $this->import['a'], '/import-catalogue/' . $this->import['b']],
             'produit_suppression' => ['/catalogue/' . $this->jeu->produit['a'] . '/supprimer', '/catalogue/' . $this->jeu->produit['b'] . '/supprimer'],
             'client' => ['/clients/' . $this->jeu->client['a'], '/clients/' . $this->jeu->client['b']],
+            'client_fiche' => ['/clients/' . $this->jeu->client['a'] . '/fiche', '/clients/' . $this->jeu->client['b'] . '/fiche'],
             'offre_client' => ['/offres/' . $this->jeu->offre['a'] . '/client', '/offres/' . $this->jeu->offre['b'] . '/client'],
             'offre_facturer' => ['/offres/' . $this->jeu->offre['a'] . '/facturer', '/offres/' . $this->jeu->offre['b'] . '/facturer'],
             'offre_facturer_apercu' => ['/offres/' . $this->jeu->offre['a'] . '/facturer/apercu', '/offres/' . $this->jeu->offre['b'] . '/facturer/apercu'],
@@ -192,15 +192,15 @@ final class IsolationRoutesTest extends TestCase
             'ligne_prix_dicte' => [$this->cheminLigne('b', '/prix-dicte'), []],
             'ligne_prix_dicte_catalogue' => [$this->cheminLigne('b', '/prix-dicte/catalogue'), ['choix' => 'oui']],
             'ligne_nom_catalogue' => [$this->cheminLigne('b', '/nom/catalogue'), ['choix' => 'oui']],
+            'ligne_prix_catalogue' => [$this->cheminLigne('b', '/prix/catalogue'), []],
             'offre_envoyee' => ['/offres/' . $this->jeu->offre['b'] . '/envoyee', []],
             'offre_sortir' => ['/offres/' . $this->jeu->offre['b'] . '/versions', []],
             'offre_version_reprendre' => ['/offres/' . $this->jeu->offre['b'] . '/versions/1/reprendre', []],
-            'offre_relire_valider' => ['/offres/' . $this->jeu->offre['b'] . '/relire/' . $this->ligne['b'], ['quantite' => '99', 'prix' => '1']],
-            'offre_relire_valider_ligne_de_b' => ['/offres/' . $this->jeu->offre['a'] . '/relire/' . $this->ligne['b'], ['quantite' => '99', 'prix' => '1']],
             'ligne_supprimer' => [$this->cheminLigne('b', '/supprimer'), []],
             'ligne_restaurer' => [$this->cheminLigne('b', '/restaurer'), []],
             'ligne_retenue' => [$this->cheminLigne('b', '/retenue'), ['retenue' => '1']],
             'produit_modifier' => ['/catalogue/' . $this->jeu->produit['b'], $produit],
+            'produit_sur_place' => ['/catalogue/' . $this->jeu->produit['b'] . '/sur-place', ['designation' => 'Volé', 'categorie' => 'X', 'prix' => '1', 'unite' => 'pce']],
             'produit_supprimer' => ['/catalogue/' . $this->jeu->produit['b'] . '/supprimer', []],
             'vos_prix_agir' => ['/vos-prix/' . $this->jeu->produit['b'], ['action' => 'retirer', 'prix' => '1']],
             'import_catalogue_integrer' => ['/import-catalogue/' . $this->import['b'], []],
@@ -220,6 +220,9 @@ final class IsolationRoutesTest extends TestCase
             'facture_emettre' => [$this->cheminFacture('b', '/emettre'), []],
             'facture_annuler' => ['/factures/' . $this->factureEmise['b'] . '/annuler', ['refaire' => '1']],
             'facture_envoyee' => ['/factures/' . $this->factureEmise['b'] . '/envoyee', []],
+            'facture_payee' => ['/factures/' . $this->factureEmise['b'] . '/payee', []],
+            'facture_a_encaisser' => ['/factures/' . $this->factureEmise['b'] . '/a-encaisser', []],
+            'facture_pas_envoyee' => ['/factures/' . $this->factureEmise['b'] . '/pas-envoyee', []],
             'facture_ligne_ajouter' => [$this->cheminFacture('b', '/lignes'), ['designation' => 'Volée', 'quantite' => '1', 'unite' => 'pce', 'prix' => '1']],
             'facture_ligne_corriger' => [$this->cheminLigneFacture('b'), ['quantite' => '99']],
             'facture_ligne_juste' => [$this->cheminLigneFacture('b', '/juste'), []],
@@ -255,11 +258,20 @@ final class IsolationRoutesTest extends TestCase
      * nomme le test qui prouve son isolation.
      */
     private const PARAMETRE_SANS_RESSOURCE = [
+        // L'ancienne relecture (D-0437) ne montre plus rien : elle renvoie A vers son offre (303, pas 200) et répond 404
+        // pour l'offre de B :
+        'offre_relire' => RelectureTest::class . '::testLaRelectureDUneOffreDUnAutreCompteResteIntrouvable',
         // {cle} est choisie par le téléphone ; les tranches se rangent sous l'artisan connecté, jamais sous un autre.
         'dictee_tranches' => ImportProgressifTest::class . '::testLesTranchesDUnArtisanNeServentPasAUnAutre',
         // Page du mode simulé de Payrexx : 404 pour tous hors PAYREXX_MODE=simule (ce test-ci), d'où un cas ici sans effet ;
         // en mode simulé, la page d'un autre compte répond 404 :
         'payrexx_simule' => PayrexxSimuleTest::class . '::testLaPageDUnAutreCompteEstIntrouvable',
+        // Les personnes d'une entreprise Équipe (comptes Équipe, lot 4) : il faut deux entreprises abonnées à Équipe, ce que
+        // ce jeu n'a pas ; le titulaire A ne touche à aucune personne de B :
+        'equipe_renvoyer' => ColleguesTest::class . '::testUnTitulaireNeTouchePasAuxPersonnesDUneAutreEntreprise',
+        'equipe_annuler' => ColleguesTest::class . '::testUnTitulaireNeTouchePasAuxPersonnesDUneAutreEntreprise',
+        'equipe_retrait' => ColleguesTest::class . '::testUnTitulaireNeTouchePasAuxPersonnesDUneAutreEntreprise',
+        'equipe_retirer' => ColleguesTest::class . '::testUnTitulaireNeTouchePasAuxPersonnesDUneAutreEntreprise',
     ];
 
     public function testChaqueRouteAParametreAUnCas(): void

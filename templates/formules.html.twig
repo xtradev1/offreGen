@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% set onglet = 'reglages' %}
 {% set sans_ruban = true %}
 
 {# Les formules (chantier onboarding, lot 13, R7 ; G-5 et H-1 de Xavier, 2026-11-28). Ouverte par le ruban d'un compte
@@ -15,10 +16,13 @@
    qu'un utilisateur (cg.d.equipe.bouton n'est pas rendu). Le prix barré du mois, la pastille et la phrase des 50
    premiers s'éteignent avec le prix de lancement (FormulesControleur::PRIX_DE_LANCEMENT).
    Prix et économies : FormulesControleur::formules, lus dans Compte\Abonnement. Les icônes sont décoratives. #}
+{# Refonte 2026-12 (visite du 11.12, D-0290) : le titre dans la page, avec le retour vers « Abonnement ». #}
+{% block corps_classe %}rf{% endblock %}
+{% block retour %}<a class="back" href="/abonnement">Abonnement</a>{% endblock %}
 {% block titre %}{{ texte('cg.d.titre') }} · {{ nom_application }}{% endblock %}
 {% block entete %}{{ texte('cg.d.titre') }}{% endblock %}
 {% block ecran_classe %} gris{% endblock %}
-{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/formules.css') }}">{% endblock %}
+{% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/formules.css') }}"><script src="{{ fichier('/js/formules.js') }}" defer></script>{% endblock %}
 
 {# Les icônes des quotas, celles de l'accueil. #}
 {% macro offres() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg>{% endmacro %}
@@ -26,6 +30,8 @@
 {% macro personnes() %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>{% endmacro %}
 
 {% block contenu %}
+  <div class="page lecture large">
+  <header class="page-head"><div class="t"><a class="fil" href="/abonnement"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Abonnement</a><h1>{{ texte('cg.d.titre') }}</h1></div></header>
   <div class="formules-page">
   {% if epuise %}
     <h2 class="formules-titre">{{ offres == 1 ? texte('cg.d.titre.fin.un') : texte('cg.d.titre.fin', {offres: offres}) }}</h2>
@@ -51,15 +57,18 @@
         <h3 id="formule-{{ f.cle }}">{{ texte('cg.d.' ~ f.cle ~ '.nom') }}</h3>
         <p class="formule-pour">{{ texte('cg.d.' ~ f.cle ~ '.pour') }}</p>
         <p class="formule-prix"><b>{{ prix }}</b> <span>{{ texte('cg.d.par.mois') }}</span></p>
-        {% if economie > 0 %}<p class="formule-economie">{{ texte('cg.d.economie', {montant: economie}) }}</p>{% endif %}
-        <p class="formule-annuel">{{ an ? texte('ab.formules.annuel', {total: f.total}) : texte('cg.d.sans.engagement') }}</p>
+        {# D-0356 : le montant facturé en petit, juste sous le prix ; autant de lignes au mois qu'à l'année, la carte garde
+           sa hauteur quand on change de rythme. #}
+        <p class="formule-annuel">{{ an ? texte('ab.formules.annuel', {total: f.total}) : texte('cg.d.facture.mois') }}</p>
+        {% if economie > 0 %}<p class="formule-economie">{{ texte('cg.d.economie', {montant: economie}) }}</p>{% else %}<p class="formule-sans">{{ texte('cg.d.sans.engagement.court') }}</p>{% endif %}
         {% if achat %}
           {% if f.cle == 'solo' %}
             <a class="btn primary" href="/abonnement/nouveau?rythme={{ rythme }}" data-en-feuille>{{ texte('cg.d.solo.bouton') }}</a>
+            <p class="formule-note">{{ texte('cg.d.solo.note') }}</p>
           {% else %}
-            <a class="btn" href="/demander-un-appel">{{ texte('cg.d.mesure.bouton') }}</a>
+            {# Comptes Équipe (prototype validé le 14.12) : Équipe s'achète dans l'application, comme Solo. #}
+            <a class="btn" href="/abonnement/nouveau?formule=equipe&amp;rythme={{ rythme }}" data-en-feuille>{{ texte('cg.d.equipe.bouton') }}</a>
           {% endif %}
-          <p class="formule-note">{{ texte('cg.d.' ~ f.cle ~ '.note') }}</p>
         {% endif %}
         <ul class="formule-quotas">
           <li>{{ _self.offres() }}<span>{{ texte('cg.d.' ~ f.cle ~ '.offres') }}</span></li>
@@ -68,6 +77,8 @@
       </section>
     {% endfor %}
   </div>
+  {# D-0356 : au téléphone, les cartes glissent ; un point par carte dit laquelle on voit (public/js/formules.js). #}
+  <div class="formules-points" role="group" aria-label="Formules">{% for f in formules %}<button type="button" aria-label="{{ texte('cg.d.' ~ f.cle ~ '.nom') }}" aria-current="{{ loop.first ? 'true' : 'false' }}"><i></i></button>{% endfor %}</div>
   <section class="card inclus" aria-labelledby="inclus-titre">
     <h3 id="inclus-titre">{{ texte('cg.d.inclus.titre') }}</h3>
     <ul>
@@ -94,6 +105,7 @@
     </div>
   {% endif %}
   <p class="formules-note">{% if lancement %}{{ texte('cg.d.lancement') }} {% endif %}{{ texte('cg.d.engagement') }}</p>
+  </div>
   </div>
 {% endblock %}
 

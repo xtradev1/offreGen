@@ -70,16 +70,16 @@ final class OffreParPieceTest extends TestCase
     {
         $page = $this->page($this->chemin);
         // Général, puis les pièces dans l'ordre dicté ; « chambre » rejoint « Chambre ».
-        self::assertMatchesRegularExpression('#<h5>Général <span class="st">180.00</span></h5>.*<h5>Salon <span class="st">1’406.00</span>.*<h5>Chambre <span class="st">840.00</span>#s', $page);
-        self::assertSame(1, substr_count($page, '<h5>Chambre '));
+        self::assertMatchesRegularExpression('#<h3>Général</h3><span class="st">180.00</span>.*<h3>Salon .*?</h3><span class="st">1’406.00</span>.*<h3>Chambre .*?</h3><span class="st">840.00</span>#s', $page);
+        self::assertSame(1, substr_count($page, '<h3>Chambre '));
         self::assertStringContainsString("href=\"{$this->chemin}/pieces?nom=Salon\"", $page);
-        self::assertStringNotContainsString('<h5>Peinture', $page, 'plus de catégorie quand la dictée donne des pièces');
+        self::assertStringNotContainsString('<h3>Peinture', $page, 'plus de catégorie quand la dictée donne des pièces');
     }
 
     public function testUneOffreSansPieceResteParCategorie(): void
     {
         $page = $this->page('/offres/' . $this->jeu->offre['a']);
-        self::assertStringContainsString('<h5>Peinture</h5>', $page);
+        self::assertStringContainsString('<h3>Peinture</h3>', $page);
         self::assertStringNotContainsString('/pieces?nom=', $page);
     }
 

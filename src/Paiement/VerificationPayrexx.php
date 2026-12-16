@@ -24,6 +24,8 @@ final class VerificationPayrexx
         private readonly DepotPayrexx $depot,
         private readonly ?Payrexx $payrexx,
         private readonly AlertesPayrexx $alertes,
+        /** @var (\Closure(string, int, int|null): void)|null un courriel au client (Compte\AvisAbonnement, registre D-0268) */
+        private readonly ?\Closure $avertir = null,
     ) {
     }
 
@@ -35,6 +37,11 @@ final class VerificationPayrexx
         $fin = (string) $abonnement['fin'];
         $this->depot->noterVerification($id, $maintenant);
         $quoi = (string) $abonnement['numero'] . ', échéance du ' . $fin;
+        if ($payrexxId === null && ($abonnement['payrexx_jeton'] ?? null) !== null) {
+            // Prélevé par Dicta (registre D-0399) : 24 heures après l'échéance, ni prélèvement confirmé ni refus.
+            $this->alertes->signaler('silence', $quoi . ' : prélèvement de Dicta sans issue (bin/prelever tourne-t-il ?)', $maintenant);
+            return;
+        }
         if ($this->payrexx === null || $payrexxId === null) {
             $this->alertes->signaler('silence', $quoi . ' (Payrexx non joignable d\'ici)', $maintenant);
             return;
@@ -49,7 +56,9 @@ final class VerificationPayrexx
         $statut = is_string($ligne['status'] ?? null) ? $ligne['status'] : '';
         if (in_array($statut, ['overdue', 'failed'], true)) {
             $this->depot->noterStatut($id, $statut, $maintenant);
-            $this->depot->refuser($id, $maintenant);
+            if ($this->depot->refuser($id, $maintenant) && $this->avertir !== null) {
+                ($this->avertir)('refuse', $id, null);
+            }
             return;
         }
         // Arrêté ou résilié chez Payrexx, webhook perdu : l'abonnement finit à sa date (D-0044), sans alerte (revue du 8 décembre, 5).

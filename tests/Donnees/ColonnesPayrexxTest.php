@@ -86,15 +86,40 @@ final class ColonnesPayrexxTest extends TestCase
             'debut' => ['date', 'NO', null],
             'fin' => ['date', 'NO', null],
             'fin_carte' => ['char(4)', 'YES', 'NULL'],
+            // Passage d'Équipe à Solo (D-0432) : la formule payée, quand elle diffère de celle de l'abonnement.
+            'formule' => ['varchar(16)', 'YES', 'NULL'],
             'id' => ['int(10) unsigned', 'NO', null],
             'marque' => ['varchar(24)', 'YES', 'NULL'],
             'montant_centimes' => ['int(10) unsigned', 'NO', null],
             'numero' => ['varchar(24)', 'NO', null],
             'paye_le' => ['datetime', 'NO', null],
+            'rembourse_centimes' => ['int(10) unsigned', 'YES', 'NULL'],
+            'rembourse_demande_le' => ['datetime', 'YES', 'NULL'],
+            'rembourse_le' => ['datetime', 'YES', 'NULL'],
             'transaction_id' => ['int(10) unsigned', 'NO', null],
         ], self::colonnes('paiement_abonnement'));
         self::assertSame(2, BaseDeTest::compter('information_schema.STATISTICS',
             "TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'paiement_abonnement' AND COLUMN_NAME IN ('transaction_id', 'numero') AND NON_UNIQUE = 0"));
+    }
+
+    /** Prélèvements par Dicta (registres D-0399, D-0410) : le moyen enregistré et sa date, un essai de chaque rang une seule fois. */
+    public function testUnEssaiDeChaqueRangNePartQuUneFois(): void
+    {
+        self::assertSame([
+            'jeton_fin_carte' => ['char(4)', 'YES', 'NULL'],
+            'jeton_le' => ['datetime', 'YES', 'NULL'],
+            'jeton_marque' => ['varchar(24)', 'YES', 'NULL'],
+            'payrexx_jeton' => ['int(10) unsigned', 'YES', 'NULL'],
+        ], self::colonnes('abonnement', "COLUMN_NAME IN ('payrexx_jeton', 'jeton_marque', 'jeton_fin_carte', 'jeton_le')"));
+        // Passage d'Équipe à Solo (D-0432) : le jour du passage ; un membre retiré par lui.
+        self::assertSame(['passage_solo_le' => ['date', 'YES', 'NULL']], self::colonnes('abonnement', "COLUMN_NAME = 'passage_solo_le'"));
+        self::assertSame(['motif_retrait' => ['varchar(16)', 'YES', 'NULL']], self::colonnes('personne', "COLUMN_NAME = 'motif_retrait'"));
+        self::assertSame(['relu_le' => ['datetime', 'YES', 'NULL'], 'tentative' => ['tinyint(3) unsigned', 'NO', '1']],
+            self::colonnes('prelevement', "COLUMN_NAME IN ('tentative', 'relu_le')"));
+        self::assertSame(3, BaseDeTest::compter('information_schema.STATISTICS',
+            "TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'prelevement' AND INDEX_NAME = 'uq_prelevement_tentative' AND NON_UNIQUE = 0"));
+        self::assertSame(0, BaseDeTest::compter('information_schema.STATISTICS',
+            "TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'prelevement' AND INDEX_NAME = 'uq_prelevement_echeance'"));
     }
 
     /** SPEC F : un courriel par sorte et par heure, qui compte les cas. */

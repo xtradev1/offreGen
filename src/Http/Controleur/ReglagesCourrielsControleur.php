@@ -26,18 +26,36 @@ final class ReglagesCourrielsControleur
     public function afficher(Request $requete): Response
     {
         $id = $requete->attributes->getInt('_artisan');
+        // Comptes Équipe : un membre règle ses propres courriels de dictée (D-0110) ; le suivi et les rappels vont au titulaire.
+        $membre = $this->membre($id);
+        if ($membre !== null) {
+            return new Response($this->c->twig()->render('reglages_courriels.html.twig', [
+                'offre_prete' => $membre['courriel_offre_prete'] === 1,
+                'dictee_echec' => $membre['courriel_dictee_echec'] === 1,
+                'suivi' => null,
+                'rappels_gratuits' => null,
+                'sommaire' => ReglagesControleur::sommaire($this->c, new Portee($id)),
+            ]));
+        }
         $reglages = $this->c->reglages(new Portee($id));
         return new Response($this->c->twig()->render('reglages_courriels.html.twig', [
             'offre_prete' => $reglages->courrielOffrePrete(),
             'dictee_echec' => $reglages->courrielDicteeEchec(),
             'suivi' => $reglages->courrielSuivi(),
             'rappels_gratuits' => $this->rappelsGratuits($id) ? $reglages->courrielRappelsGratuits() : null,
+            'sommaire' => ReglagesControleur::sommaire($this->c, new Portee($id)),
         ]));
     }
 
     public function enregistrer(Request $requete): Response
     {
         $id = $requete->attributes->getInt('_artisan');
+        $membre = $this->membre($id);
+        if ($membre !== null) {
+            $this->c->personnes()->changerCourriels(new Portee($id), $membre['id'], $requete->request->getString('offre_prete') === '1', $requete->request->getString('dictee_echec') === '1');
+            Flash::dire($requete, 'info', 'Enregistré.');
+            return new RedirectResponse('/reglages/courriels', 303);
+        }
         $reglages = $this->c->reglages(new Portee($id));
         $reglages->changerCourrielOffrePrete($requete->request->getString('offre_prete') === '1');
         $reglages->changerCourrielDicteeEchec($requete->request->getString('dictee_echec') === '1');
@@ -48,6 +66,14 @@ final class ReglagesCourrielsControleur
         }
         Flash::dire($requete, 'info', 'Enregistré.');
         return new RedirectResponse('/reglages/courriels', 303);
+    }
+
+    /** @return array{id: int, courriel_offre_prete: int, courriel_dictee_echec: int}|null le membre connecté, ou null pour le titulaire */
+    private function membre(int $artisanId): ?array
+    {
+        $personne = $this->c->garde()->personneCourante();
+        $p = $personne === null ? null : $this->c->personnes()->dansLEntreprise(new Portee($artisanId), $personne);
+        return $p === null ? null : ['id' => $p['id'], 'courriel_offre_prete' => $p['courriel_offre_prete'], 'courriel_dictee_echec' => $p['courriel_dictee_echec']];
     }
 
     /**

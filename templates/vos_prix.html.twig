@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% set onglet = 'catalogue' %}
 
 {# « Vos prix » : un produit sans prix à la fois (décisions de Xavier du 2026-11-19, maquette Vos prix, V1 à V6).
    V2 = A, clavier du téléphone : les boutons sont dans le flux, sous le champ, et non dans la barre d'action du bas
@@ -7,16 +8,16 @@
    formulaire, celui que la touche Entrée envoie ; le retrait vient en dernier.
    data-zone : ce que vos-prix.js remplace quand le produit suivant arrive sans recharger la page. #}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/vos-prix.css') }}"><script src="{{ fichier('/js/vos-prix.js') }}" defer></script>{% endblock %}
-{% block titre %}Vos prix · {{ nom_application }}{% endblock %}
+{% block titre %}Mes prix · {{ nom_application }}{% endblock %}
 {% block retour %}
   {% if p %}
     <form class="vp-quitter" method="post" action="/vos-prix/plus-tard"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="back" type="submit">Plus tard</button></form>
   {% elseif not p %}
-    <a class="back" href="/catalogue">Catalogue</a>
+    <a class="back" href="/catalogue">Mes prix</a>
   {% endif %}
 {% endblock %}
-{% block entete %}Vos prix{% endblock %}
-{% block ecran_classe %} vos-prix{% endblock %}
+{# D-0286 : « Mes prix », le nom de l'écran partout ailleurs. #}{% block entete %}Mes prix{% endblock %}
+{% block ecran_classe %} vos-prix etroit{% endblock %}
 
 {% block contenu %}
   {% if p %}
@@ -64,7 +65,7 @@
 {% block actions %}
   {% if not p %}
     <div class="actionbar">
-      <a class="btn grand" href="/catalogue">Catalogue</a>
+      <a class="btn grand" href="/catalogue">Mes prix</a>
       <a class="btn primary grand" href="/">Mes offres</a>
     </div>
   {% endif %}

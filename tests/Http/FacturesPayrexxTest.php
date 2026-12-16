@@ -55,7 +55,7 @@ final class FacturesPayrexxTest extends TestCase
         $paiement = BaseDeTest::ligne('SELECT * FROM paiement_abonnement');
         $html = (string) $n->get('/abonnement')->getContent();
         self::assertStringContainsString('<h3 class="titre-factures">Factures</h3>', $html);
-        self::assertStringContainsString('href="/abonnement/paiements/' . $paiement['id'] . '/facture.pdf"><span>7 décembre 2026</span><b>CHF' . "\u{00A0}" . '44.00</b>', $html);
+        self::assertStringContainsString('href="/abonnement/paiements/' . $paiement['id'] . '/facture.pdf"><span>7 décembre 2026</span><b>CHF' . "\u{00A0}" . '39.00</b>', $html);
         $r = $n->get('/abonnement/paiements/' . $paiement['id'] . '/facture.pdf');
         self::assertSame([200, 'application/pdf'], [$r->getStatusCode(), $r->headers->get('Content-Type')]);
         self::assertStringStartsWith('%PDF-', (string) $r->getContent());
@@ -69,7 +69,7 @@ final class FacturesPayrexxTest extends TestCase
         $this->abonne($n);
         $abonnement = (int) BaseDeTest::ligne('SELECT abonnement_id FROM paiement_abonnement')['abonnement_id'];
         BaseDeTest::pdo()->exec("INSERT INTO paiement_abonnement (abonnement_id, transaction_id, numero, montant_centimes, paye_le, debut, fin)
-            VALUES ($abonnement, 555, 'DICTA-AVANT', 4400, '2026-11-07 09:00:00', '2026-11-07', '2026-12-07')");
+            VALUES ($abonnement, 555, 'DICTA-AVANT', 3900, '2026-11-07 09:00:00', '2026-11-07', '2026-12-07')");
         $html = (string) $n->get('/abonnement')->getContent();
         self::assertLessThan(strpos($html, '7 novembre 2026'), strpos($html, '7 décembre 2026'));
     }

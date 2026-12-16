@@ -73,7 +73,9 @@ final class Navigateur
 
     public function jeton(): string
     {
-        if (preg_match('/name="_csrf" value="([^"]+)"/', $this->dernierePage, $m) !== 1) {
+        // Un écran sans formulaire porte son jeton dans data-jeton (la recherche du registre, envoyée par le script).
+        if (preg_match('/name="_csrf" value="([^"]+)"/', $this->dernierePage, $m) !== 1
+            && preg_match('/data-jeton="([^"]+)"/', $this->dernierePage, $m) !== 1) {
             throw new \LogicException('Aucun jeton CSRF dans la dernière page : faire un GET du formulaire avant.');
         }
         return $m[1];

@@ -19,6 +19,14 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 $c = Conteneur::depuisEnvironnement(dirname(__DIR__));
 $resultat = $c->suppressionDemos()->supprimer();
 echo "{$resultat['supprimees']} démo(s) supprimée(s), {$resultat['gratuits']} compte(s) gratuit(s) sans mot de passe supprimé(s), {$resultat['erreurs']} erreur(s).\n";
+// Comptes Équipe (D-0111) : les comptes fermés par l'administration, 30 jours après.
+$fermes = $c->suppressionDemos()->supprimerFermes();
+echo "{$fermes['effaces']} compte(s) fermé(s) effacé(s), {$fermes['erreurs']} erreur(s).\n";
 // Les essais sans compte de la page de vente dont le compte de visiteur est parti (chantier 2026-11-27_site-vente).
 echo $c->essaisSite()->purger() . " essai(s) du site effacé(s).\n";
+// Les parcours des affiches restés sans compte, 12 mois après leur scan (chantier 2026-12-11_affiches-qr, D-0262).
+echo $c->parcours()->purger() . " parcours d'affiche effacé(s).\n";
+// Durées de conservation (audit du 2026-12-15, D-0414) : journal des connexions, contacts du site, prospects sans suite.
+$purge = (new \OffreGen\Donnees\Conservation($c->base()))->purger($c->horloge()->now());
+echo "{$purge['connexions']} connexion(s), {$purge['contacts']} contact(s) du site et {$purge['prospects']} fiche(s) de prospect effacé(s) à leur terme.\n";
 exit($resultat['erreurs'] > 0 ? 1 : 0);

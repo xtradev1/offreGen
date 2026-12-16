@@ -66,7 +66,7 @@ final class PdfGardeTest extends TestCase
 
     public function testLaDeconnexionVideLeCacheDuNavigateurSansToucherAuStockage(): void
     {
-        $this->a->get('/plus');
+        $this->a->get('/reglages');
         $r = $this->a->post('/deconnexion', []);
         self::assertSame(303, $r->getStatusCode());
         // « storage » effacerait les dictées à l'abri pas encore envoyées (sous-chantier 27).

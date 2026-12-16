@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Compte;
 
+use OffreGen\Donnees\Dates;
 use OffreGen\Paiement\AccesPayrexx;
 
 /**
@@ -27,12 +28,17 @@ final class Abonnement
      * refusé par Payrexx, au renouvellement seulement (docs/plans/2026-11-23_paiement-payrexx/SPEC.md B3, D-0045).
      */
     public const FORMULES = [
-        'solo' => ['mois' => 4400, 'an' => 46800, 'plein' => 5500, 'offres' => 20, 'grace_jours' => 0],
-        'equipe' => ['mois' => 8800, 'an' => 94800, 'plein' => 11000, 'offres' => 100, 'grace_jours' => 2],
+        // Registre D-0295 (11 décembre 2026). Lancement : Solo 39 par mois, 35 par mois à l'année (420) ; Équipe 79 et 71
+        // (852). Plein tarif au mois : 49 et 99. Le plein tarif à l'année (Solo 528) n'a pas encore sa place ici.
+        'solo' => ['mois' => 3900, 'an' => 42000, 'plein' => 4900, 'offres' => 25, 'grace_jours' => 0],
+        // D-0269 : plus de délai de grâce, Équipe refusée se ferme comme Solo (comptes Équipe, SPEC du 14.12).
+        'equipe' => ['mois' => 7900, 'an' => 85200, 'plein' => 9900, 'offres' => 100, 'grace_jours' => 0],
     ];
 
-    /** Les formules qui se prennent dans l'application ; Équipe reste sur appel (SPEC, hors périmètre). */
-    public const EN_LIGNE = ['solo'];
+    /** Les formules qui se prennent dans l'application (Équipe depuis le chantier des comptes Équipe, D-0356). */
+    public const EN_LIGNE = ['solo', 'equipe'];
+    /** Les personnes que chaque formule réunit, titulaire compris (constante tant que les formules ne sont pas réglables). */
+    public const UTILISATEURS = ['solo' => 1, 'equipe' => 3];
     /** Xavier, 2026-12-06 : 5 jours au lieu de 10, la dictée s'ouvrant dès la demande. */
     public const JOURS_POUR_PAYER = 5;
 
@@ -84,6 +90,12 @@ final class Abonnement
     }
 
     /** Le montant facturé d'une formule qui se prend dans l'application (EN_LIGNE), pour ce rythme. */
+    /** « Solo », « Équipe » : le nom affiché d'une formule. */
+    public static function nom(string $formule): string
+    {
+        return $formule === 'equipe' ? 'Équipe' : 'Solo';
+    }
+
     public static function montant(string $formule, string $rythme): int
     {
         if (!in_array($formule, self::EN_LIGNE, true) || !isset(self::MOIS[$rythme])) {
@@ -112,7 +124,24 @@ final class Abonnement
         return !in_array($etat, ['termine', 'annule'], true);
     }
 
-    /** Les jours de dictée laissés après un prélèvement refusé (SPEC Payrexx B3) : Solo 0, Équipe 2. */
+    /** Les jours pendant lesquels un abonné au prélèvement refusé garde son prix en payant de nouveau (registre D-0270). */
+    public const JOURS_PRIX_GARDE = 30;
+
+    /**
+     * Le montant de « Payer » après un prélèvement refusé (registre D-0270) : pendant 30 jours à compter du refus, le prix
+     * que l'abonné payait, son prix de lancement lui restant acquis, ou le prix du jour s'il est plus bas ; ensuite, le
+     * prix du jour.
+     *
+     * @param array{formule: string, rythme: string, montant_centimes: int, refuse_le: string|null} $refuse
+     */
+    public static function montantDeReprise(array $refuse, \DateTimeImmutable $maintenant): int
+    {
+        $duJour = self::montant($refuse['formule'], $refuse['rythme']);
+        $garde = $refuse['refuse_le'] !== null && Dates::depuisBase($refuse['refuse_le']) >= $maintenant->modify('-' . self::JOURS_PRIX_GARDE . ' days');
+        return $garde ? min($refuse['montant_centimes'], $duJour) : $duJour;
+    }
+
+    /** Les jours de dictée laissés après un prélèvement refusé (SPEC Payrexx B3 ; D-0269) : 0 pour toutes les formules. */
     public static function graceJours(string $formule): int
     {
         return self::FORMULES[$formule]['grace_jours'] ?? throw new \InvalidArgumentException("Formule inconnue\u{00A0}: $formule");
@@ -131,7 +160,7 @@ final class Abonnement
      *
      * La dictée avant paiement (SPEC A3) ne s'accorde qu'une fois par compte (revue du 6 décembre, correction 1) :
      * dictee_avant_paiement vaut 0 quand le compte a un abonnement antérieur resté sans paiement
-     * (DepotAbonnements::dicteeAvantPaiement). Sans quoi annuler et redemander rouvrait le délai de paiement et 20 offres, sans fin.
+     * (DepotAbonnements::dicteeAvantPaiement). Sans quoi annuler et redemander rouvrait le délai de paiement et le quota du mois, sans fin.
      *
      * @param array<string, mixed> $abonnement statut, fin et echeance (jours en AAAA-MM-JJ), dictee_avant_paiement ; moyen
      * @return 'actif'|'retard'|'termine'|'annule'|'attente'|'sursis'|'refuse'|'ferme'
@@ -188,10 +217,10 @@ final class Abonnement
         return str_starts_with($texte, '1 ') ? '1er' . substr($texte, 1) : $texte;
     }
 
-    /** « CHF 44 », « CHF 468 » : un prix d'abonnement, en francs entiers. */
+    /** « CHF 39 », « CHF 420 » : un prix d'abonnement ; « CHF 31.20 » quand une réduction laisse des centimes. */
     public static function prix(int $centimes): string
     {
-        return "CHF\u{00A0}" . number_format(intdiv($centimes, 100), 0, '.', '’');
+        return "CHF\u{00A0}" . number_format($centimes / 100, $centimes % 100 === 0 ? 0 : 2, '.', '’');
     }
 
     /** Minuit de Zurich, le jour où tombe cet instant. */

@@ -12,7 +12,7 @@ use OffreGen\Compte\Abonnement as Regles;
  * par la PorteeEquipe du membre (un commercial n'atteint que ses clients) ; les routes qui écrivent sont réservées à
  * l'administrateur.
  *
- * @phpstan-type AbonnementEquipe array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, entreprise: string, courriel: string, dictee_avant_paiement: int, moyen: string, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null, nouvelle_le: string|null, verifie_le: string|null, dictee_ouverte_jusqu_au: string|null, dictee_fermee_le: string|null, payrexx_panne: int|null}
+ * @phpstan-type AbonnementEquipe array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, entreprise: string, courriel: string, dictee_avant_paiement: int, moyen: string, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null, nouvelle_le: string|null, verifie_le: string|null, dictee_ouverte_jusqu_au: string|null, dictee_fermee_le: string|null, payrexx_panne: int|null, payrexx_jeton: int|null, jeton_marque: string|null, jeton_fin_carte: string|null}
  */
 final class DepotAbonnementsEquipe
 {
@@ -21,7 +21,7 @@ final class DepotAbonnementsEquipe
     {
         return 'SELECT b.id, b.artisan_id, b.formule, b.rythme, b.montant_centimes, b.numero, b.reference, b.demande_le, b.debut, b.fin, b.echeance,
                 b.statut, b.paye_le, b.marque_par, b.annule_le, a.entreprise, a.courriel, ' . DepotAbonnements::dicteeAvantPaiement('b') . ' AS dictee_avant_paiement,
-                b.moyen, b.payrexx_abonnement_id, b.payrexx_statut, b.refuse_le, b.nouvelle_le, b.verifie_le, ' . DepotAbonnements::payrexx('b') . '
+                b.moyen, b.payrexx_abonnement_id, b.payrexx_statut, b.refuse_le, b.nouvelle_le, b.verifie_le, b.payrexx_jeton, b.jeton_marque, b.jeton_fin_carte, ' . DepotAbonnements::payrexx('b') . '
          FROM abonnement b JOIN artisan a ON a.id = b.artisan_id
          WHERE (:tout = 1 OR a.cree_par = :acteur)';
     }

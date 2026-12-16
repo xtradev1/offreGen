@@ -11,6 +11,9 @@ use OffreGen\Adresse\Adresse;
 use OffreGen\Adresse\RegistreAdresses;
 use OffreGen\Adresse\RegistreFactice;
 use OffreGen\Adresse\RegistreSwisstopo;
+use OffreGen\Affiche\Affiches;
+use OffreGen\Affiche\Parcours;
+use OffreGen\Affiche\PdfAffiches;
 use OffreGen\Audio\DureeAudio;
 use OffreGen\Compte\Abonnement;
 use OffreGen\Compte\AvisPlafond;
@@ -33,6 +36,7 @@ use OffreGen\Audio\TranscripteurFactice;
 use OffreGen\Audio\ValidateurAudio;
 use OffreGen\Compte\Activite;
 use OffreGen\Compte\Authentification;
+use OffreGen\Compte\Collegues;
 use OffreGen\Compte\AlertesSecondFacteur;
 use OffreGen\Compte\Coffre;
 use OffreGen\Compte\Comptes;
@@ -48,11 +52,13 @@ use OffreGen\Donnees\DepotEssaisSite;
 use OffreGen\Compte\Demos;
 use OffreGen\Compte\MoisGratuit;
 use OffreGen\Compte\SuppressionDemos;
+use OffreGen\Donnees\DepotAffiches;
 use OffreGen\Donnees\DepotAppels;
 use OffreGen\Compte\LiensAcces;
 use OffreGen\Donnees\DepotLiensAcces;
 use OffreGen\Donnees\Base;
 use OffreGen\Donnees\DepotArtisans;
+use OffreGen\Donnees\DepotPersonnes;
 use OffreGen\Donnees\DepotClients;
 use OffreGen\Donnees\DepotFactures;
 use OffreGen\Donnees\DepotEnregistrements;
@@ -60,6 +66,7 @@ use OffreGen\Donnees\DepotEnvois;
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\DepotSuiviOffres;
 use OffreGen\Donnees\DepotVersions;
+use OffreGen\Donnees\DepotParcours;
 use OffreGen\Donnees\DepotProduits;
 use OffreGen\Donnees\DepotReglages;
 use OffreGen\Donnees\FabriqueConnexion;
@@ -147,7 +154,9 @@ final class Conteneur
     public static function lireEnvironnement(string $racine): array
     {
         if (is_file($racine . '/.env')) {
-            (new Dotenv())->usePutenv(false)->bootEnv($racine . '/.env', 'dev');
+            // Audit du 2026-12-15 : sans ligne APP_ENV, le fichier donnait « dev » et le repli « prod » d'environnement()
+            // ne servait jamais. Un poste de développement écrit APP_ENV=dev (.env.example).
+            (new Dotenv())->usePutenv(false)->bootEnv($racine . '/.env', 'prod');
         }
         $env = [];
         // getenv() en dernier : Dotenv écrit les valeurs du .env dans $_ENV et $_SERVER sans voir les variables
@@ -279,6 +288,26 @@ final class Conteneur
         return $this->une(DepotArtisans::class, fn (): DepotArtisans => new DepotArtisans($this->base()));
     }
 
+    public function collegues(): Collegues
+    {
+        return $this->une(Collegues::class, fn (): Collegues => new Collegues(
+            $this->personnes(),
+            $this->artisans(),
+            $this->liensAcces(),
+            $this->messagerie(),
+            $this->hacheur(),
+            $this->horloge(),
+            $this->parametre('APP_URL', 'http://localhost:8000'),
+            $this->nomApplication(),
+        ));
+    }
+
+    /** Les membres et les invitées des entreprises Équipe (docs/plans/2026-12-07_comptes-equipe). */
+    public function personnes(): DepotPersonnes
+    {
+        return $this->une(DepotPersonnes::class, fn (): DepotPersonnes => new DepotPersonnes($this->base()));
+    }
+
     public function authentification(): Authentification
     {
         return $this->une(Authentification::class, fn (): Authentification => new Authentification(
@@ -288,12 +317,26 @@ final class Conteneur
             $this->horloge(),
             $this->secondFacteur(),
             fn (int $id, int $nombre, int $minutes) => $this->alertesSecondFacteur()->bloque($id, $nombre, $minutes),
+            $this->personnes(),
         ));
     }
 
     public function comptes(): Comptes
     {
         return $this->une(Comptes::class, fn (): Comptes => new Comptes($this->base(), $this->artisans(), $this->hacheur(), $this->stockageAudio(), $this->horloge()));
+    }
+
+    /**
+     * Une ligne au journal de sécurité, pour le compte de la session. Jamais bloquant : un journal en panne ne change
+     * pas la réponse faite à la personne.
+     */
+    public function noterSecurite(Request $requete, int $artisanId, ?int $personneId, string $genre, ?string $detail = null): void
+    {
+        try {
+            (new \OffreGen\Donnees\JournalSecurite($this->base()))->noter($artisanId, $personneId, $genre, $detail, $requete->getClientIp() ?? '0.0.0.0', $this->horloge()->now());
+        } catch (\Throwable $e) {
+            $this->journal()->warning('offreGen, journal de sécurité : ' . $e::class);
+        }
     }
 
     public function journalAdmin(): JournalAdmin
@@ -351,6 +394,15 @@ final class Conteneur
     }
 
     /** Le retour direct d'un membre depuis sa démo d'entraînement (chantier onboarding, lot 8). */
+    /**
+     * Le guide à anneau se montre : la session est celle d'un commercial dans sa démo d'entraînement, et il ne l'a ni
+     * fini ni quitté. Un artisan (démo, essai, compte gratuit) n'a plus de guide : Xavier, 2026-12-11.
+     */
+    public function guideSeMontre(\Symfony\Component\HttpFoundation\Request $requete, int $artisanId): bool
+    {
+        return $this->retourEquipe()->present($requete, $artisanId) && $this->reglages(new Portee($artisanId))->guideAMontrer();
+    }
+
     public function retourEquipe(): \OffreGen\Compte\RetourEquipe
     {
         return new \OffreGen\Compte\RetourEquipe($this->artisans(), $this->depotEquipe(), $this->horloge());
@@ -408,6 +460,7 @@ final class Conteneur
             $this->journal(),
             $this->parametre('APP_URL', 'http://localhost:8000'),
             $this->nomApplication(),
+            $this->personnes(),
         ));
     }
 
@@ -519,7 +572,9 @@ final class Conteneur
     /** Les abonnements payés par Payrexx, vus du webhook (docs/plans/2026-11-23_paiement-payrexx, lot 3). */
     public function depotPayrexx(): \OffreGen\Donnees\DepotPayrexx
     {
-        return $this->une(\OffreGen\Donnees\DepotPayrexx::class, fn (): \OffreGen\Donnees\DepotPayrexx => new \OffreGen\Donnees\DepotPayrexx($this->base()));
+        // Sur le site de test, Dicta raccourcit lui-même ses périodes (PAYREXX_INTERVALLE_TEST, registre D-0399).
+        $intervalle = $this->parametre('PAYREXX_MODE') === 'test' ? $this->parametre('PAYREXX_INTERVALLE_TEST') : '';
+        return $this->une(\OffreGen\Donnees\DepotPayrexx::class, fn (): \OffreGen\Donnees\DepotPayrexx => new \OffreGen\Donnees\DepotPayrexx($this->base(), $intervalle !== '' ? $intervalle : null));
     }
 
     /**
@@ -564,7 +619,67 @@ final class Conteneur
                 $this->droitDeDicter()->oublier();
             }, function (string $sorte, string $detail): void {
                 $this->alertesPayrexx()->signaler($sorte, $detail, \DateTimeImmutable::createFromInterface($this->horloge()->now()));
-            }, $this->parametre('PAYREXX_MODE') === 'test' ? $this->parametre('PAYREXX_INTERVALLE_TEST') : null));
+            }, $this->parametre('PAYREXX_MODE') === 'test' ? $this->parametre('PAYREXX_INTERVALLE_TEST') : null,
+            function (string $sorte, int $abonnementId, ?int $transaction): void {
+                $this->avisAbonnement()->envoyer($sorte, $abonnementId, $transaction);
+            },
+            function (int $abonnementId, \DateTimeImmutable $quand): void {
+                $this->reprisePayrexx()->apresOuverture($abonnementId, $quand);
+            },
+            function (int $abonnementId, \DateTimeImmutable $quand): void {
+                $this->prixNormalPayrexx()->apresPaiement($abonnementId, $quand);
+            },
+            // D-0426 : l'ancien moyen enregistré est supprimé chez Payrexx, après la réponse au webhook. Un échec se note
+            // au journal : l'ancien moyen ne sert plus, rien d'autre n'en dépend.
+            function (int $ancien): void {
+                $payrexx = $this->payrexx();
+                if ($payrexx === null || $this->payrexxSimule()) {
+                    return;
+                }
+                $journal = $this->journal();
+                $this->apresReponse()->ajouter(static function () use ($payrexx, $ancien, $journal): void {
+                    try {
+                        $payrexx->supprimerMoyen($ancien);
+                    } catch (\OffreGen\Paiement\PayrexxRefus $e) {
+                        $journal->warning("Paiement : l'ancien moyen $ancien n'a pas pu être supprimé chez Payrexx : " . $e->getMessage());
+                    }
+                });
+            }));
+    }
+
+    /** Les prélèvements lancés par Dicta sur le moyen de paiement enregistré (bin/prelever, registre D-0399). */
+    public function prelevementPayrexx(): \OffreGen\Paiement\PrelevementPayrexx
+    {
+        return $this->une(\OffreGen\Paiement\PrelevementPayrexx::class, fn (): \OffreGen\Paiement\PrelevementPayrexx => new \OffreGen\Paiement\PrelevementPayrexx(
+            $this->depotPayrexx(), $this->payrexx(), $this->traitementPayrexx(), $this->alertesPayrexx(), $this->prefixePayrexx(), $this->payrexxSimule()));
+    }
+
+    /** La fin d'une réduction : le prix normal revient chez Payrexx après le dernier prélèvement réduit (registre D-0318). */
+    public function prixNormalPayrexx(): \OffreGen\Paiement\PrixNormalPayrexx
+    {
+        return $this->une(\OffreGen\Paiement\PrixNormalPayrexx::class, fn (): \OffreGen\Paiement\PrixNormalPayrexx => new \OffreGen\Paiement\PrixNormalPayrexx(
+            $this->depotPayrexx(), $this->payrexx(), $this->alertesPayrexx(), $this->payrexxSimule()));
+    }
+
+    public function codesPromo(): \OffreGen\Donnees\DepotCodesPromo
+    {
+        return $this->une(\OffreGen\Donnees\DepotCodesPromo::class, fn (): \OffreGen\Donnees\DepotCodesPromo => new \OffreGen\Donnees\DepotCodesPromo($this->base()));
+    }
+
+    /** Un compte, un seul abonnement prélevé : à l'ouverture d'un abonnement, les autres sont résiliés (registre D-0270). */
+    public function reprisePayrexx(): \OffreGen\Paiement\ReprisePayrexx
+    {
+        return $this->une(\OffreGen\Paiement\ReprisePayrexx::class, fn (): \OffreGen\Paiement\ReprisePayrexx => new \OffreGen\Paiement\ReprisePayrexx(
+            $this->depotPayrexx(), $this->payrexx(), $this->alertesPayrexx(), $this->payrexxSimule()));
+    }
+
+    /** Les courriels au client d'un abonnement payé par Payrexx, facture jointe (registre D-0268). */
+    public function avisAbonnement(): \OffreGen\Compte\AvisAbonnement
+    {
+        return $this->une(\OffreGen\Compte\AvisAbonnement::class, fn (): \OffreGen\Compte\AvisAbonnement => new \OffreGen\Compte\AvisAbonnement(
+            $this->depotPayrexx(), $this->courrielsAbonnement(),
+            fn (array $paiement, int $artisanId): string => $this->factureAbonnement()->pdfPayee($paiement, $this->reglages(new Portee($artisanId))->lire()),
+            $this->journal()));
     }
 
     /** Les alertes du paiement à Xavier (SPEC F) : un courriel par sorte et par heure. */
@@ -580,7 +695,10 @@ final class Conteneur
     public function verificationPayrexx(): \OffreGen\Paiement\VerificationPayrexx
     {
         return $this->une(\OffreGen\Paiement\VerificationPayrexx::class, fn (): \OffreGen\Paiement\VerificationPayrexx => new \OffreGen\Paiement\VerificationPayrexx(
-            $this->depotPayrexx(), $this->payrexx(), $this->alertesPayrexx()));
+            $this->depotPayrexx(), $this->payrexx(), $this->alertesPayrexx(),
+            function (string $sorte, int $abonnementId, ?int $transaction): void {
+                $this->avisAbonnement()->envoyer($sorte, $abonnementId, $transaction);
+            }));
     }
 
     /** Le premier paiement dont le webhook s'est perdu (essai B1 du 8 décembre). */
@@ -742,7 +860,7 @@ final class Conteneur
             // Le rôle d'équipe du compte connecté : l'entrée « Administration » de « Plus » et du menu n'existe que pour lui.
             $twig->addFunction(new TwigFunction('role_equipe', function (): ?Role {
                 $id = $this->garde()->artisanCourant();
-                return $id === null ? null : $this->authentification()->role($id);
+                return $id === null ? null : $this->garde()->role($id);
             }));
             // Le ruban d'une démo créée par l'équipe : jours restants. Null pour tout autre compte, démonstration
             // partagée comprise (sans date de fin) : elle ne se passe pas à l'essai depuis l'écran.
@@ -777,15 +895,12 @@ final class Conteneur
                 $requete = $this->garde()->requeteCourante();
                 return $id !== null && $requete !== null && $this->retourEquipe()->present($requete, $id);
             }));
-            // « Revoir le guide », dans « Plus » : les comptes qui ont un guide.
-            $twig->addFunction(new TwigFunction('guide_possible', function (): bool {
-                $id = $this->garde()->artisanCourant();
-                return $id !== null && $this->reglages(new Portee($id))->guidePossible();
-            }));
-            // Le guide à anneau de l'artisan (chantier 2026-11-21_onboarding) : démo de l'équipe ou essai, pas encore fini.
+            // Le guide à anneau : seulement pour le commercial dans sa démo d'entraînement (lot 8). Celui de l'artisan
+            // (démo, essai) est retiré : Xavier, 2026-12-11.
             $twig->addFunction(new TwigFunction('guide_artisan', function (): bool {
                 $id = $this->garde()->artisanCourant();
-                return $id !== null && $this->reglages(new Portee($id))->guideAMontrer();
+                $requete = $this->garde()->requeteCourante();
+                return $id !== null && $requete !== null && $this->guideSeMontre($requete, $id);
             }));
             $twig->addExtension(new Formats());
             // « 16 décembre », « 6 décembre 2027 » : l'année se dit quand elle n'est pas celle d'aujourd'hui (parcours d'achat).
@@ -802,11 +917,19 @@ final class Conteneur
                 $id = $this->garde()->artisanCourant();
                 return $id === null ? null : $this->etatCompteGratuit($id);
             }));
+            // Comptes Équipe (lot 8) : vrai quand c'est un membre qui est connecté, et le nom de qui gère l'entreprise.
+            $twig->addFunction(new TwigFunction('membre', fn (): bool => $this->garde()->personneCourante() !== null));
+            $twig->addFunction(new TwigFunction('titulaire_nom', function (): string {
+                $id = $this->garde()->artisanCourant();
+                return $id === null ? '' : $this->artisans()->nomDuTitulaire($id);
+            }));
             // Le droit de dicter du compte connecté (parcours d'achat, lot 2) : la feuille de dictée montre son refus.
             $twig->addFunction(new TwigFunction('droit_de_dicter', function (): ?array {
                 $id = $this->garde()->artisanCourant();
                 return $id === null ? null : $this->droitDeDicter()->pour($id);
             }));
+            // Les offres d'un mois de la formule (Solo 25, Équipe 100) : l'alerte du membre au plafond (D-0446).
+            $twig->addFunction(new TwigFunction('offres_formule', fn (string $formule): int => Abonnement::offres($formule)));
             // L'abonnement du compte connecté, avec son « etat » (Compte\Abonnement::etat) ; null sans abonnement non annulé
             // et pour tout compte qui n'est pas un compte gratuit.
             $twig->addFunction(new TwigFunction('abonnement', function (): ?array {
@@ -1089,7 +1212,23 @@ final class Conteneur
             $this->liensAcces(),
             $this->depotEquipe(),
             $this->horloge(),
+            $this->parcours(),
+            $this->essaisParJour(),
         ));
+    }
+
+    /** Le plafond du jour des offres d'essai de la page de vente : ESSAIS_PAR_JOUR du .env, 300 sans réglage lisible. */
+    public function essaisParJour(): int
+    {
+        $regle = $this->parametre('ESSAIS_PAR_JOUR');
+        return ctype_digit($regle) && (int) $regle > 0 ? (int) $regle : EssaisSite::PAR_JOUR;
+    }
+
+    /** La surveillance de sécurité, lancée chaque heure par bin/surveiller (registres D-0420 et D-0421). */
+    public function surveillanceSecurite(): \OffreGen\Compte\SurveillanceSecurite
+    {
+        return new \OffreGen\Compte\SurveillanceSecurite(new \OffreGen\Donnees\DepotSurveillance($this->base()), $this->messagerie(), $this->horloge(),
+            $this->parametre('ALERTES_A'), $this->parametre('APP_URL', 'http://localhost:8000'), $this->essaisParJour());
     }
 
     /** Le compte gratuit demandé sans passer par l'essai (page « /compte-gratuit »). */
@@ -1108,6 +1247,34 @@ final class Conteneur
             rtrim($this->parametre('APP_URL', 'http://localhost:8000'), '/'),
             $this->adresseDeContact(),
         ));
+    }
+
+    public function depotAffiches(): DepotAffiches
+    {
+        return $this->une(DepotAffiches::class, fn (): DepotAffiches => new DepotAffiches($this->base()));
+    }
+
+    public function depotParcours(): DepotParcours
+    {
+        return $this->une(DepotParcours::class, fn (): DepotParcours => new DepotParcours($this->base()));
+    }
+
+    /** Les parcours des visites venues d'une affiche (D-0259). */
+    public function parcours(): Parcours
+    {
+        return $this->une(Parcours::class, fn (): Parcours => new Parcours($this->depotParcours(), $this->depotAffiches(), $this->horloge()));
+    }
+
+    /** Le PDF d'un lot d'affiches : les fonds de l'affiche validée sont des gabarits, hors de la racine web. */
+    public function pdfAffiches(): PdfAffiches
+    {
+        return $this->une(PdfAffiches::class, fn (): PdfAffiches => new PdfAffiches($this->racine . '/templates/affiche'));
+    }
+
+    /** Le suivi des affiches (docs/plans/2026-12-11_affiches-qr) : lots de codes, remises. */
+    public function affiches(): Affiches
+    {
+        return $this->une(Affiches::class, fn (): Affiches => new Affiches($this->depotAffiches(), $this->horloge()));
     }
 
     public function depotAppels(): DepotAppels
@@ -1129,6 +1296,18 @@ final class Conteneur
     }
 
     /** Les démos finies depuis 30 jours, supprimées chaque nuit (bin/supprimer-demos). */
+    public function fermetureCompte(): \OffreGen\Compte\FermetureCompte
+    {
+        return $this->une(\OffreGen\Compte\FermetureCompte::class, fn (): \OffreGen\Compte\FermetureCompte => new \OffreGen\Compte\FermetureCompte(
+            new \OffreGen\Donnees\DepotFermetures($this->base()),
+            $this->depotPayrexx(),
+            $this->payrexx(),
+            $this->alertesPayrexx(),
+            $this->horloge(),
+            $this->payrexxSimule(),
+        ));
+    }
+
     public function suppressionDemos(): SuppressionDemos
     {
         return $this->une(SuppressionDemos::class, fn (): SuppressionDemos => new SuppressionDemos(
@@ -1202,7 +1381,8 @@ final class Conteneur
             $declarer = require $this->racine . '/config/routes.php';
             return new Noyau($declarer($this), $this->twig(), $this->garde(), fn (string $m) => $this->journal()->error($m),
                 fn (int $artisan): DepotEnvois => new DepotEnvois($this->base(), new Portee($artisan)),
-                fn (): \DateTimeImmutable => $this->horloge()->now());
+                fn (): \DateTimeImmutable => $this->horloge()->now(),
+                fn (Request $r, int $artisan, string $genre, string $detail) => $this->noterSecurite($r, $artisan, $this->garde()->personne($r), $genre, $detail));
         });
     }
 }

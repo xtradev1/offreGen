@@ -1,0 +1,48 @@
+{% extends 'admin/base.html.twig' %}
+
+{# « Codes de promotion » (registre D-0223, D-0318, D-0338 ; écran validé sur maquette le 12 décembre 2026, skill
+   design-dicta). Un tableau dès 1280 px, la liste en dessous ; un seul bouton principal, « Nouveau code » ; « Arrêter »
+   ferme un code avant sa date, « Annuler » reste quelques secondes. Le nom d'un code mène à sa modification. #}
+{% block retour %}<a class="back" href="/admin/plus">Plus</a>{% endblock %}
+{% block tete %}{% endblock %}
+
+{% block contenu %}
+  <div class="admin-tete avec-action codes-large">
+    <div><h1>{{ titre }}</h1>{% if codes %}<p>{% if en_cours == 0 %}Aucun code en cours{% else %}{{ en_cours }} code{{ en_cours > 1 ? 's' : '' }} en cours{% endif %}</p>{% endif %}</div>
+    <a class="btn primary pc-seul" href="/admin/codes/nouveau">Nouveau code</a>
+  </div>
+  {% if codes is empty %}
+    <p class="codes-vide">Aucun code pour l'instant. Un code donne une réduction au client qui le tape avant de payer.</p>
+  {% else %}
+    <table class="table-admin codes-large codes-table">
+      <thead><tr><th scope="col">Code</th><th scope="col">Au mois</th><th scope="col">À l'année</th><th scope="col">Pour</th><th scope="col">Valable jusqu'au</th><th scope="col" class="n">Abonnés</th><th scope="col"><span class="cache">Action</span></th></tr></thead>
+      <tbody>
+        {% for c in codes %}
+        <tr{% if not c.ouvert %} class="codes-termine"{% endif %}>
+          <th scope="row"><a href="/admin/codes/{{ c.id }}">{{ c.code }}</a></th>
+          <td>{{ c.mois_pourcent }}&nbsp;%{% if c.mois_pourcent > 0 %} pendant {{ c.duree_mois }}&nbsp;mois{% endif %}</td>
+          <td>{{ c.an_pourcent }}&nbsp;%</td>
+          <td>{{ c.pour }}</td>
+          <td>{% if c.ouvert %}{{ c.jour }}{% else %}Terminé le {{ c.jour }}{% endif %}</td>
+          <td class="n">{{ c.abonnes }}</td>
+          <td class="codes-action">{% if c.ouvert %}<form method="post" action="/admin/codes/{{ c.id }}/arreter"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn petit" type="submit" aria-label="Arrêter le code {{ c.code }}">Arrêter</button></form>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="plus codes-large codes-cartes" role="list" aria-label="Codes de promotion">
+      {% for c in codes %}
+      <div class="plus-ligne{% if not c.ouvert %} codes-termine{% endif %}" role="listitem">
+        <span><b><a href="/admin/codes/{{ c.id }}">{{ c.code }}</a></b>
+          <small>{% if c.mois_pourcent > 0 %}{{ c.mois_pourcent }}&nbsp;% pendant {{ c.duree_mois }}&nbsp;mois{% endif %}{% if c.mois_pourcent > 0 and c.an_pourcent > 0 %} · {% endif %}{% if c.an_pourcent > 0 %}{{ c.an_pourcent }}&nbsp;% à l'année{% endif %}</small>
+          <small>{{ c.pour }} · {% if c.ouvert %}jusqu'au {{ c.jour }}{% else %}terminé le {{ c.jour }}{% endif %} · {{ c.abonnes }}&nbsp;abonné{{ c.abonnes > 1 ? 's' : '' }}</small></span>
+        {% if c.ouvert %}<form class="codes-arreter" method="post" action="/admin/codes/{{ c.id }}/arreter"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit" aria-label="Arrêter le code {{ c.code }}">Arrêter</button></form>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar mobile-seul"><a class="btn primary" href="/admin/codes/nouveau">Nouveau code</a></div>
+{% endblock %}

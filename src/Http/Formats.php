@@ -33,6 +33,7 @@ final class Formats extends AbstractExtension
             new TwigFilter('iban', [Iban::class, 'lisible']),
             new TwigFilter('date_longue', [self::class, 'dateLongue']),
             new TwigFilter('phrase', [self::class, 'phrase'], ['is_safe' => ['html']]),
+            new TwigFilter('sans_mot_seul', [self::class, 'sansMotSeul']),
             new TwigFilter('duree_ms', [self::class, 'dureeMs']),
             new TwigFilter('heure_ms', [self::class, 'heureMs']),
             new TwigFilter('chf_rond', [self::class, 'chfRond']),
@@ -72,6 +73,16 @@ final class Formats extends AbstractExtension
      * Une phrase du document (Compte\PhrasesLettre::ecrire), échappée, ses espaces insécables écrits « &nbsp; » comme le
      * reste des gabarits. Dans le texte d'un élément seulement, jamais dans un attribut : l'apostrophe reste telle quelle.
      */
+    /**
+     * Lie le dernier mot de chaque ligne au précédent par une espace insécable : une phrase du document ne finit
+     * jamais par un mot seul sur sa dernière ligne (« meilleures. » dans Épure, 15.12). dompdf ne coupe pas sur
+     * l'insécable. Rend du texte, échappé ensuite par Twig.
+     */
+    public static function sansMotSeul(?string $texte): string
+    {
+        return (string) preg_replace('/ +([^ \n]+)[ \t]*$/um', self::NB . '$1', $texte ?? '');
+    }
+
     public static function phrase(?string $texte): string
     {
         return str_replace(self::NB, '&nbsp;', htmlspecialchars($texte ?? '', ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8'));

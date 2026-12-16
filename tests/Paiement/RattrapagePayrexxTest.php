@@ -59,7 +59,7 @@ final class RattrapagePayrexxTest extends TestCase
     private static function page(array $transactions): MockResponse
     {
         return new MockResponse((string) json_encode(['status' => 'success', 'data' => [[
-            'id' => 39715069, 'status' => $transactions === [] ? 'waiting' : 'confirmed', 'amount' => 4400, 'currency' => 'CHF',
+            'id' => 39715069, 'status' => $transactions === [] ? 'waiting' : 'confirmed', 'amount' => 3900, 'currency' => 'CHF',
             'invoices' => [['currency' => 'CHF', 'paymentRequestId' => 39715069, 'referenceId' => 'x', 'transactions' => $transactions]],
         ]]]));
     }
@@ -68,7 +68,7 @@ final class RattrapagePayrexxTest extends TestCase
      * @param array<string, mixed> $tentative
      * @return array<string, mixed>
      */
-    private static function transaction(array $tentative, string $statut = 'confirmed', int $montant = 4400): array
+    private static function transaction(array $tentative, string $statut = 'confirmed', int $montant = 3900): array
     {
         return ['id' => 44808043, 'uuid' => '395bf830', 'amount' => $montant, 'referenceId' => 'test-' . $tentative['numero'],
             'time' => '2026-12-08T11:40:36+01:00', 'status' => $statut, 'mode' => 'TEST', 'subscription' => ['id' => 70225, 'status' => 'active']];

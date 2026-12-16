@@ -7,14 +7,13 @@ namespace OffreGen\Http\Controleur;
 use OffreGen\Donnees\DepotReglages;
 use OffreGen\Donnees\Portee;
 use OffreGen\Http\Conteneur;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Le guide à anneau de l'artisan (chantier 2026-11-21_onboarding, PLAN.md, lots 0 et 3).
+ * Le guide à anneau (chantier 2026-11-21_onboarding, PLAN.md, lots 0 et 3). Depuis le 2026-12-11, seul le commercial
+ * le voit, dans sa démo d'entraînement : celui de l'artisan est retiré.
  * POST /guide/fini : fini (« Compris ») ou quitté (« Quitter le guide ») ; il ne se montre plus.
- * POST /guide/revoir : « Revoir le guide », depuis « Plus » ; il repart de sa première étape.
  */
 final class GuideControleur
 {
@@ -35,12 +34,6 @@ final class GuideControleur
             $requete->getSession()->remove(AdminControleur::GUIDE_EQUIPE);
         }
         return new Response('', 204);
-    }
-
-    public function revoir(Request $requete): RedirectResponse
-    {
-        $this->depot($requete)->revoirGuide();
-        return new RedirectResponse('/?guide=depart', 303);
     }
 
     private function depot(Request $requete): DepotReglages

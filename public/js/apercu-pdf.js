@@ -42,6 +42,8 @@ if (zone) {
 
   // L'envoi noté : par la file de fluide.js (sans rechargement ; sans réseau, il attend), sinon le formulaire. Le morceau
   // etat-envoi fait revenir le message « envoyée ».
+  // paiement-facture : une facture envoyée le dit sous ses boutons (« Envoyée le … », campagne du 10.12).
+  const MORCEAUX = () => (document.getElementById('paiement-facture') ? ['etat-envoi', 'actions-apercu', 'paiement-facture'] : ['etat-envoi', 'actions-apercu']);
   const noterEnvoi = () => {
     const marque = document.querySelector('form[data-apres-partage]');
     if (!marque) return;
@@ -49,7 +51,7 @@ if (zone) {
       // Sans réseau, le partage a eu lieu : l'envoi noté attend, l'écran le dit.
       window.fluide.envoyer(marque, {
         // actions-apercu : la barre du bas revient avec « Retour aux offres » en bouton principal.
-        sansResume: true, page: window.location.pathname, morceaux: ['etat-envoi', 'actions-apercu'],
+        sansResume: true, page: window.location.pathname, morceaux: MORCEAUX(),
         attente: () => window.fluide.messages.dire('PDF partagé. L’envoi sera noté au retour du réseau.'),
       });
       return;
@@ -63,7 +65,7 @@ if (zone) {
     if (!sortie) return;
     if (window.fluide) {
       window.fluide.envoyer(sortie, {
-        sansResume: true, page: window.location.pathname, morceaux: ['etat-envoi', 'actions-apercu'],
+        sansResume: true, page: window.location.pathname, morceaux: MORCEAUX(),
         attente: () => window.fluide.messages.dire('PDF téléchargé. Il sera gardé au retour du réseau.'),
       });
       return;

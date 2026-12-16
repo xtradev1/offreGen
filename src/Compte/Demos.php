@@ -157,6 +157,11 @@ final class Demos
      */
     public static function estNomProvisoire(string $entreprise, ?string $metier, ?string $metierSaisi): bool
     {
+        // Le compte gratuit créé sans passer par l'essai (CompteDirect) : « Votre entreprise ». La mise en route le montrait
+        // comme une saisie, et taper son nom donnait « Votre entrepriseMonnier » (visite du 2026-12-11).
+        if ($entreprise === EssaisSite::ENTREPRISE_PROVISOIRE) {
+            return true;
+        }
         if ($metier === null || !isset(CatalogueFictif::libelles()[$metier])) {
             return false;
         }

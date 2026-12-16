@@ -1,0 +1,22 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Lancé par cron chaque heure : la surveillance de sécurité (registres D-0420 et D-0421). Regarde l'heure écoulée et
+// envoie un seul courriel à ALERTES_A quand un seuil est franchi (échecs de connexion, accès refusés, essais du site,
+// import du catalogue). Rien de franchi : rien ne part.
+// Usage : bin/surveiller
+
+use OffreGen\Http\Conteneur;
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$franchis = Conteneur::depuisEnvironnement(dirname(__DIR__))->surveillanceSecurite()->surveiller();
+if ($franchis > 0) {
+    echo "$franchis seuil(s) de sécurité franchi(s).\n";
+}
+exit(0);

@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi des affiches : maquette cliquable</title>
+<style>
+:root { --ink: #23272D; --bg: #F4F1EA; --surface: #FFFFFF; --line: #DDD8CC; --accent: #B5481F; --ok: #2E7D4F; --mk-ink: var(--ink); --mk-bg: var(--bg); --mk-surface: var(--surface); --mk-line: var(--line); --mk-accent: var(--accent); }
+[data-theme="dark"] { --ink: #F4F1EA; --bg: #1B1E23; --surface: #23272D; --line: #3A4048; --accent: #E8825C; --ok: #7BC79A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #F4F1EA; --bg: #1B1E23; --surface: #23272D; --line: #3A4048; --accent: #E8825C; --ok: #7BC79A; } }
+body { margin: 0; font-family: system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; }
+main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.5rem; margin: .5rem 0; }
+h2 { font-size: 1.2rem; margin: 2.4rem 0 .3rem; }
+[id] { scroll-margin-top: calc(var(--toc-h, 3.5rem) + 10px); }
+.mots { margin: .3rem 0; padding: 6px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.pastille { display: inline-block; font-size: .78rem; font-weight: 600; padding: 1px 9px; border-radius: 99px; margin-right: 6px; border: 1px solid var(--ok); color: var(--ok); background: var(--surface); }
+.cadre { margin: 1rem 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.cadre p { margin: .4rem 0 0; } .cadre > :first-child { margin-top: 0; }
+.cadre ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+.ecrans { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin: .6rem 0; }
+.ecran { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.ecran.pc { flex: 1 1 100%; }
+.ecran h3 { font-size: 1rem; margin: 0 0 .3rem; }
+.vue { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.vue iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+.outils { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.outils button, button.c, #copier { font: inherit; font-size: .9rem; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
+button.c, #copier { font-size: 1rem; padding: 8px 16px; margin: 4px 8px 4px 0; }
+button.c[aria-pressed="true"], #copier, .outils button[aria-pressed="true"] { background: #B5481F; border-color: #B5481F; color: #fff; }
+.rep { margin: .6rem 0 .2rem; }
+textarea { width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 4px; font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: var(--surface); color: var(--ink); }
+.fin { margin: 1.6rem 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; background: var(--surface); }
+th, td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+.defile { overflow-x: auto; }
+.note { font-size: .9rem; }
+</style>
+<style data-mk-kit>
+/* Kit maquette (skill « maquette »). Injecté en ligne avant </head>. Les variables --mk-*
+   se règlent dans la page ; à défaut, ces valeurs. */
+:root { --mk-ink: #2B2419; --mk-bg: #F2ECDE; --mk-surface: #FBF8F1; --mk-line: #DDD3BF; --mk-accent: #7B2D2A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; } }
+:root[data-theme="dark"] { --mk-ink: #ECE3CF; --mk-bg: #1C1712; --mk-surface: #262019; --mk-line: #3C3322; --mk-accent: #F0B9AE; }
+
+/* 1. Zoom */
+img.mk-zoomable { cursor: zoom-in; }
+img.mk-zoomable:focus-visible { outline: 3px solid var(--mk-accent); outline-offset: 2px; }
+html.mk-lb-open { overflow: hidden; }
+#mk-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(12, 10, 8, .97); backdrop-filter: blur(6px); display: flex; flex-direction: column; }
+#mk-lightbox[hidden] { display: none; }
+.mk-lb-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: #F2ECDE; font: 14px/1.4 system-ui, sans-serif; }
+.mk-lb-cap { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-lb-count { font-family: ui-monospace, monospace; opacity: .8; }
+.mk-lb-btn { font: inherit; min-width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #F2ECDE; cursor: pointer; }
+.mk-lb-btn:hover, .mk-lb-btn:focus-visible { background: rgba(255,255,255,.12); }
+.mk-lb-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 8px; }
+/* Ajustée à l'écran, agrandie au besoin : un zoom qui laisse l'image à sa taille de vignette ne sert à rien. */
+.mk-lb-stage img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+#mk-lightbox.is-real .mk-lb-stage { display: block; cursor: grab; }
+#mk-lightbox.is-real .mk-lb-stage img { width: auto; height: auto; max-width: none; max-height: none; cursor: zoom-out; margin: 0 auto; display: block; }
+
+/* 2. Sommaire collant */
+#mk-toc { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; background: var(--mk-bg); }
+#mk-toc a { border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); text-decoration: none; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+#mk-toc a:hover, #mk-toc a:focus-visible { border-color: var(--mk-accent); }
+
+/* 3. Avant / après */
+.mk-compare { display: grid; gap: 12px; }
+.mk-compare-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+.mk-compare-bar button, .mk-filters button { font: inherit; font-size: 13px; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.mk-compare-bar button[aria-pressed="true"], .mk-filters button[aria-pressed="true"] { background: var(--mk-ink); color: var(--mk-bg); }
+.mk-compare[data-mode="both"] { grid-template-columns: 1fr 1fr; }
+.mk-compare > .mk-compare-bar { grid-column: 1 / -1; }
+.mk-compare[data-mode="before"] > figure:nth-of-type(2), .mk-compare[data-mode="after"] > figure:nth-of-type(1) { display: none; }
+.mk-compare figure { margin: 0; }
+.mk-compare figcaption { font-size: 13px; opacity: .75; margin-top: 4px; }
+@media (max-width: 760px) { .mk-compare[data-mode="both"] { grid-template-columns: 1fr; } }
+
+/* 5 et 6. Outils flottants */
+.mk-tools { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.mk-tools > * { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--mk-line); background: var(--mk-surface); color: var(--mk-ink); font: 18px/38px system-ui, sans-serif; text-align: center; text-decoration: none; cursor: pointer; padding: 0; }
+@media print { .mk-tools, #mk-toc { display: none; } }
+</style>
+</head>
+<body>
+<nav id="mk-toc"></nav>
+<main>
+<h1>Suivi des affiches : préparer les affiches en PDF</h1>
+<p>Les écrans sont ceux de l'administration de Dicta, avec sa vraie feuille de style. Tout se clique. Chiffres, lieux et noms inventés.</p>
+
+<div class="cadre"><span class="pastille">Déjà réglé</span>
+<ul>
+<li>D-0251 : un code par affiche imprimée, remise avec l'appareil photo de ton iPhone.</li>
+<li>D-0259 : combien de personnes à chaque étape, le parcours de chacune, l'heure de chaque étape.</li>
+<li>D-0262 : remise B (un toucher sur le lieu) ; tableau A ; les onze étapes ; parcours anonymes gardés 12 mois ; hors chantier validé.</li>
+</ul></div>
+
+<h2 id="pdf" data-toc="PDF">Préparer des affiches</h2>
+<p class="mots">Tes mots : « quand on fait préparer les codes, que ça génère à cet endroit-là directement les QR codes propres dans la fiche. Comme ça fait direct le PDF, hop, je peux scanner, puis c'est tout bon. »</p>
+<p>Le bouton s'appelle maintenant « Préparer des affiches ». Tu choisis combien et le format ; Dicta fabrique le PDF : l'affiche que tu as validée, une page par affiche, chacune avec son code. L'affiche et les codes restent nets à toute taille (dessin vectoriel, pas d'image). Les lots déjà faits restent téléchargeables.</p>
+<div class="ecrans">
+  <div class="ecran"><h3>Au téléphone</h3><div class="vue" data-w="390" data-h="780"><iframe title="Préparer des affiches, téléphone" data-depart="lot"></iframe></div>
+    <div class="outils"><button type="button" data-etat="lot">Recommencer</button><button type="button" data-etat="lot/pret">PDF prêt</button></div></div>
+  <div class="ecran pc"><h3>À l'ordinateur</h3><div class="vue" data-w="1280" data-h="800"><iframe title="Préparer des affiches, ordinateur" data-depart="lot"></iframe></div>
+    <div class="outils"><button type="button" data-etat="lot">Recommencer</button><button type="button" data-etat="lot/pret">PDF prêt</button></div></div>
+</div>
+<div class="rep" data-p="Préparer des affiches"><button class="c" data-c="Valider">Valider</button><button class="c" data-c="Pas valider">Pas valider</button><textarea placeholder="Commentaire"></textarea></div>
+
+<h2 id="impression" data-toc="Impression">Pour quelle imprimante</h2>
+<p>Une imprimante de bureau laisse une marge blanche ; un imprimeur demande 3 mm de fond en plus tout autour, qu'il coupe.</p>
+<ul>
+<li><strong>X</strong> : un seul PDF, à la taille exacte (A4 ou A3). Il sort tel quel au bureau ; un imprimeur le refusera peut-être.</li>
+<li><strong>Y</strong> : une case « Pour un imprimeur » ajoute les 3 mm. Une case de plus sur l'écran.</li>
+</ul>
+<div class="rep" data-p="Impression"><button class="c" data-c="X">X</button><button class="c" data-c="Y">Y</button><textarea placeholder="Commentaire"></textarea></div>
+
+<div class="fin"><strong>Ta réponse</strong><br><span id="resume">Aucun choix pour l'instant.</span>
+<textarea id="general" placeholder="Autre chose"></textarea>
+<button id="copier">Copier le texte</button> <span id="ok"></span></div>
+</main>
+<script>
+(function () {
+  function sommaire() { var t = document.getElementById('mk-toc'); if (t) document.documentElement.style.setProperty('--toc-h', t.offsetHeight + 'px'); }
+  // Cadres : l'écran garde sa vraie largeur (390 ou 1280 px) et la vue le réduit à la place disponible.
+  var vues = document.querySelectorAll('.vue');
+  function mesurer() {
+    vues.forEach(function (v) {
+      var w = +v.dataset.w, h = +v.dataset.h, f = v.querySelector('iframe');
+      var place = v.parentNode.parentNode.clientWidth - (v.parentNode.classList.contains('pc') ? 2 : 0);
+      var k = Math.min(1, (v.parentNode.classList.contains('pc') ? place : Math.min(place, 390)) / w);
+      f.style.width = w + 'px'; f.style.height = h + 'px'; f.style.transform = 'scale(' + k + ')';
+      v.style.width = Math.floor(w * k) + 'px'; v.style.height = Math.floor(h * k) + 'px';
+    });
+    sommaire();
+  }
+  vues.forEach(function (v) { var f = v.querySelector('iframe'); f.src = 'MAQUETTE-affiches-app/ecran.html#' + f.dataset.depart; });
+  document.querySelectorAll('[data-etat]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.closest('.ecran').querySelector('iframe');
+      f.src = 'MAQUETTE-affiches-app/ecran.html#' + b.dataset.etat;
+      b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+  addEventListener('load', mesurer); addEventListener('resize', mesurer); mesurer();
+
+  var K = 'affiches-qr-pdf', etat = {};
+  try { etat = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) {}
+  var reps = document.querySelectorAll('.rep'), general = document.getElementById('general');
+  function garder() { try { localStorage.setItem(K, JSON.stringify(etat)); } catch (e) {} }
+  function texte() {
+    var lignes = [];
+    reps.forEach(function (r) { var p = r.dataset.p, e = etat[p] || {}; if (e.c || e.n) lignes.push(p + ' : ' + (e.c || 'sans choix') + (e.n ? ' (' + e.n + ')' : '')); });
+    var a = (etat._general || {}).n || '';
+    if (!lignes.length && !a) return '';
+    return 'Suivi des affiches. ' + lignes.join(' | ') + (lignes.length ? '.' : '') + (a ? ' Autre chose : ' + a : '');
+  }
+  function peindre() {
+    reps.forEach(function (r) { var e = etat[r.dataset.p] || {}; r.querySelectorAll('button.c').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.c === e.c ? 'true' : 'false'); }); });
+    document.getElementById('resume').textContent = texte() || 'Aucun choix pour l’instant.';
+  }
+  function brancher(r, cle, champ) {
+    etat[cle] = etat[cle] || {};
+    if (champ) { champ.value = etat[cle].n || ''; champ.addEventListener('input', function () { etat[cle].n = champ.value; garder(); peindre(); }); }
+    if (r) r.querySelectorAll('button.c').forEach(function (b) { b.addEventListener('click', function () { etat[cle].c = etat[cle].c === b.dataset.c ? '' : b.dataset.c; garder(); peindre(); }); });
+  }
+  reps.forEach(function (r) { brancher(r, r.dataset.p, r.querySelector('textarea')); });
+  brancher(null, '_general', general);
+  document.getElementById('copier').addEventListener('click', function () {
+    var t = texte() || 'Aucun choix.', fin = function () { document.getElementById('ok').textContent = 'Copié.'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(fin, function () { prompt('Copie ce texte', t); }); else prompt('Copie ce texte', t);
+  });
+  peindre();
+})();
+</script>
+<script data-mk-kit>
+/* Kit maquette (skill « maquette »). Sans dépendance, injecté en ligne avant </body>.
+ * 1. Zoom des images : un clic ouvre l'image en grand dans la page ; jamais de navigation vers
+ *    le fichier. Deuxième clic : taille réelle, la souris ou le doigt déplace l'image.
+ *    ← → passent à l'image voisine, Échap ou un clic à côté ferme.
+ * 2. Sommaire : chaque <h2 id> alimente une barre de navigation collante (#mk-toc).
+ * 3. Avant / après : <div class="mk-compare"> avec deux <figure> ; boutons Avant, Après, Côte à côte.
+ * 4. Filtres : <div class="mk-filters" data-target="#liste"> et boutons data-v ; les éléments
+ *    [data-v] de la cible s'affichent selon le bouton pressé (data-v="all" : tout).
+ * 5. Thème : bouton clair / sombre (#mk-theme), mémorisé dans le navigateur quand c'est possible.
+ * 6. Retour en haut.
+ */
+(function () {
+  'use strict';
+  var doc = document;
+
+  /* ---------- 1. Zoom ---------- */
+  var IMG_LINK = /\.(png|jpe?g|gif|webp|avif|svg)(\?.*)?$/i;
+  function zoomables() {
+    return Array.prototype.filter.call(doc.querySelectorAll('img'), function (i) {
+      return !i.closest('#mk-lightbox') && !i.hasAttribute('data-no-zoom');
+    });
+  }
+  var box = doc.createElement('div');
+  box.id = 'mk-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', 'Image agrandie');
+  box.hidden = true;
+  box.innerHTML = '<div class="mk-lb-bar"><span class="mk-lb-count"></span><span class="mk-lb-cap"></span>' +
+    '<button type="button" class="mk-lb-btn" data-act="prev" aria-label="Image précédente">←</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="next" aria-label="Image suivante">→</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="real" aria-label="Taille réelle">1:1</button>' +
+    '<button type="button" class="mk-lb-btn" data-act="close" aria-label="Fermer">✕</button></div>' +
+    '<div class="mk-lb-stage"><img alt=""></div>';
+  var stage, big, cap, count, list = [], idx = 0, opener = null;
+  function srcOf(el) {
+    var a = el.closest('a[href]');
+    if (a && IMG_LINK.test(a.getAttribute('href'))) { return a.getAttribute('href'); }
+    return el.getAttribute('data-full') || el.currentSrc || el.src;
+  }
+  function captionOf(el) {
+    var fig = el.closest('figure');
+    var fc = fig && fig.querySelector('figcaption');
+    return (fc && fc.textContent.trim()) || el.getAttribute('alt') || '';
+  }
+  function show(i) {
+    idx = (i + list.length) % list.length;
+    var el = list[idx];
+    box.classList.remove('is-real');
+    big.src = srcOf(el);
+    big.alt = el.getAttribute('alt') || '';
+    cap.textContent = captionOf(el);
+    count.textContent = list.length > 1 ? (idx + 1) + ' / ' + list.length : '';
+    stage.scrollTop = 0; stage.scrollLeft = 0;
+  }
+  function open(el) {
+    list = zoomables().filter(function (i) { return i.offsetParent !== null || i === el; });
+    var i = list.indexOf(el);
+    if (i < 0) { list.push(el); i = list.length - 1; }
+    opener = el;
+    box.hidden = false;
+    doc.documentElement.classList.add('mk-lb-open');
+    show(i);
+    box.querySelector('[data-act="close"]').focus();
+  }
+  function close() {
+    box.hidden = true;
+    doc.documentElement.classList.remove('mk-lb-open');
+    big.removeAttribute('src');
+    if (opener && opener.focus) { opener.focus({ preventScroll: true }); }
+  }
+  function initZoom() {
+    doc.body.appendChild(box);
+    stage = box.querySelector('.mk-lb-stage');
+    big = stage.querySelector('img');
+    cap = box.querySelector('.mk-lb-cap');
+    count = box.querySelector('.mk-lb-count');
+    zoomables().forEach(function (img) {
+      img.classList.add('mk-zoomable');
+      if (!img.hasAttribute('tabindex') && !img.closest('a,button')) { img.setAttribute('tabindex', '0'); }
+    });
+    // Capture : on passe avant tout lien qui entoure l'image, pour ne jamais quitter la page.
+    doc.addEventListener('click', function (e) {
+      var img = e.target.closest && e.target.closest('img.mk-zoomable');
+      var a = !img && e.target.closest && e.target.closest('a[href]');
+      if (a && IMG_LINK.test(a.getAttribute('href')) && !a.hasAttribute('data-no-zoom')) {
+        img = a.querySelector('img.mk-zoomable');
+        if (!img) {
+          e.preventDefault();
+          var tmp = doc.createElement('img'); tmp.src = a.getAttribute('href'); tmp.alt = a.textContent.trim();
+          list = [tmp]; opener = a; box.hidden = false; doc.documentElement.classList.add('mk-lb-open'); show(0);
+          return;
+        }
+      }
+      if (img) { e.preventDefault(); e.stopPropagation(); open(img); }
+    }, true);
+    doc.addEventListener('keydown', function (e) {
+      if (!box.hidden) {
+        if (e.key === 'Escape') { close(); }
+        else if (e.key === 'ArrowRight') { show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { show(idx - 1); }
+        return;
+      }
+      var t = e.target;
+      if ((e.key === 'Enter' || e.key === ' ') && t.classList && t.classList.contains('mk-zoomable')) { e.preventDefault(); open(t); }
+    });
+    box.addEventListener('click', function (e) {
+      var act = e.target.closest('[data-act]');
+      if (act) {
+        var a = act.getAttribute('data-act');
+        if (a === 'close') { close(); } else if (a === 'next') { show(idx + 1); }
+        else if (a === 'prev') { show(idx - 1); } else if (a === 'real') { box.classList.toggle('is-real'); }
+        return;
+      }
+      if (e.target === big) { box.classList.toggle('is-real'); return; }
+      if (e.target === stage || e.target === box) { close(); }
+    });
+    // Glisser pour déplacer l'image en taille réelle.
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!box.classList.contains('is-real')) { return; }
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) { return; }
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; }
+      stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (drag && drag.moved) { e.preventDefault(); stage.addEventListener('click', function stop(ev) { ev.stopPropagation(); stage.removeEventListener('click', stop, true); }, true); }
+      drag = null;
+    });
+  }
+
+  /* ---------- 2. Sommaire ---------- */
+  function initToc() {
+    var toc = doc.getElementById('mk-toc');
+    if (!toc || toc.children.length) { return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('h2[id]'), function (h) {
+      var a = doc.createElement('a'); a.href = '#' + h.id; a.textContent = h.getAttribute('data-toc') || h.textContent.trim();
+      toc.appendChild(a);
+    });
+  }
+
+  /* ---------- 3. Avant / après ---------- */
+  function initCompare() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-compare'), function (c) {
+      if (c.querySelector('.mk-compare-bar')) { return; }
+      var bar = doc.createElement('div'); bar.className = 'mk-compare-bar'; bar.setAttribute('role', 'group');
+      [['before', 'Avant'], ['after', 'Après'], ['both', 'Côte à côte']].forEach(function (m) {
+        var b = doc.createElement('button'); b.type = 'button'; b.textContent = m[1]; b.dataset.mode = m[0];
+        b.setAttribute('aria-pressed', m[0] === 'both' ? 'true' : 'false');
+        bar.appendChild(b);
+      });
+      c.insertBefore(bar, c.firstChild);
+      c.dataset.mode = 'both';
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) { return; }
+        c.dataset.mode = b.dataset.mode;
+        Array.prototype.forEach.call(bar.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+  }
+
+  /* ---------- 4. Filtres ---------- */
+  function initFilters() {
+    Array.prototype.forEach.call(doc.querySelectorAll('.mk-filters[data-target]'), function (f) {
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-v]'); if (!b) { return; }
+        Array.prototype.forEach.call(f.querySelectorAll('button[data-v]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        var target = doc.querySelector(f.getAttribute('data-target'));
+        if (!target) { return; }
+        Array.prototype.forEach.call(target.querySelectorAll('[data-v]'), function (el) {
+          el.hidden = !(b.dataset.v === 'all' || el.dataset.v === b.dataset.v);
+        });
+      });
+    });
+  }
+
+  /* ---------- 5. Thème et 6. retour en haut ---------- */
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(k); } localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  function initChrome() {
+    var saved = store('mk-theme');
+    if (saved) { doc.documentElement.setAttribute('data-theme', saved); }
+    var tools = doc.createElement('div'); tools.className = 'mk-tools';
+    tools.innerHTML = '<button type="button" id="mk-theme" aria-label="Changer de thème">◐</button>' +
+      '<a href="#" id="mk-top" aria-label="Retour en haut">↑</a>';
+    doc.body.appendChild(tools);
+    tools.querySelector('#mk-theme').addEventListener('click', function () {
+      var cur = doc.documentElement.getAttribute('data-theme') ||
+        (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      var next = cur === 'dark' ? 'light' : 'dark';
+      doc.documentElement.setAttribute('data-theme', next); store('mk-theme', next);
+    });
+  }
+
+  function init() { initZoom(); initToc(); initCompare(); initFilters(); initChrome(); }
+  if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>
+</body>
+</html>

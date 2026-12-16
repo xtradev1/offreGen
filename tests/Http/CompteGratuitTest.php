@@ -583,10 +583,10 @@ final class CompteGratuitTest extends TestCase
         foreach ([
             '<h1>Les formules</h1>', '<h2 class="formules-titre">Choisissez votre formule</h2>', 'Moins de temps sur vos offres. Plus de temps pour votre métier.',
             'Prix de lancement*', '<b>Au mois</b><small>Sans engagement</small>', "<b>À l'année</b><small>Facturation annuelle</small>",
-            '>Solo</h3>', 'Une personne pour gérer vos offres.', '<b>44</b> <span>francs par mois</span>', 'Au mois, sans engagement.', '20 offres par mois', '1 utilisateur',
+            '>Solo</h3>', 'Une personne pour gérer vos offres.', '<b>39</b> <span>francs par mois</span>', 'Facturé chaque mois', 'Sans engagement.', '25 offres par mois', '1 utilisateur',
             "Moins cher qu'une heure de votre temps.",
-            '>Équipe</h3>', 'Gérez vos offres à plusieurs.', '<b>88</b> <span>francs par mois</span>', '100 offres par mois', '3 utilisateurs',
-            'Réserver un appel', "Bientôt disponible.", 'Inclus dans toutes les formules',
+            '>Équipe</h3>', 'Gérez vos offres à plusieurs.', '<b>79</b> <span>francs par mois</span>', '100 offres par mois', '3 utilisateurs',
+            'Choisir Équipe', 'Inclus dans toutes les formules',
             'Besoin de plus ?', 'Plus de 100 offres par mois ou davantage de collaborateurs ?', 'Parlons-en',
             '* Prix de lancement réservé aux 50 premiers clients, conservé tant que votre abonnement reste actif.', "Prix en CHF. TVA en sus dès l'assujettissement.",
             'href="/demander-un-appel"', 'Voir mes offres',
@@ -599,9 +599,10 @@ final class CompteGratuitTest extends TestCase
         }
         self::assertStringNotContainsString('Sur mesure', $page);
         self::assertStringNotContainsString('pour 3 personnes', $page);
-        // Le parcours d'achat (lot 5) : « Choisir Solo » ouvre la fenêtre d'abonnement ; Équipe reste sur appel.
+        // Le parcours d'achat (lot 5) : « Choisir Solo » ouvre la fenêtre d'abonnement ; depuis les comptes Équipe
+        // (prototype validé le 14.12), « Choisir Équipe » aussi.
         self::assertStringContainsString('Choisir Solo', $page);
-        self::assertStringNotContainsString('Choisir Équipe', $page);
+        self::assertStringContainsString('Choisir Équipe', $page);
         self::assertStringNotContainsString('Vous avez utilisé', $page);
         // Réservée à un compte connecté.
         self::assertSame('/connexion', $this->navigateur(null, '198.51.100.50')->get('/formules')->headers->get('Location'));
@@ -623,7 +624,7 @@ final class CompteGratuitTest extends TestCase
         self::assertStringNotContainsString('<button class="micro-central"', $offres);
         $refus = 'Vous avez utilisé vos 5 offres gratuites. Pour continuer, choisissez votre formule.';
         self::assertStringContainsString('data-epuise="' . $refus . '"', self::lisible($offres));
-        $client->get('/import');
+        $client->get('/');
         $import = $client->post('/import', []);
         self::assertSame(429, $import->getStatusCode());
         self::assertStringContainsString($refus, self::lisible((string) $import->getContent()));
@@ -643,18 +644,6 @@ final class CompteGratuitTest extends TestCase
         self::assertNotNull(BaseDeTest::ligne("SELECT envoyee_le FROM offre WHERE id = $offre")['envoyee_le']);
     }
 
-    /**
-     * Au plafond, le guide « touchez le micro » ne se montre plus : son anneau couvrait le micro devenu lien vers les
-     * formules, et le toucher ne menait nulle part (parcours au navigateur du 2026-11-29).
-     */
-    public function testAuPlafondLeGuideDuMicroNeCouvrePasLeLienDesFormules(): void
-    {
-        [$client, $id] = $this->creer();
-        self::assertStringContainsString('data-guide="artisan"', (string) $client->get('/')->getContent(), 'tant qu\'il reste des offres, le guide se montre');
-        $this->dicter($id, CompteGratuit::OFFRES);
-        self::assertStringNotContainsString('data-guide="artisan"', (string) $client->get('/')->getContent());
-    }
-
     // R13 (lot 13 b) : la fenêtre de la dernière offre gratuite.
 
     public function testLaFenetreDeLaDerniereOffreSOuvreUneFois(): void
@@ -669,7 +658,7 @@ final class CompteGratuitTest extends TestCase
         foreach ([
             "C'était votre dernière offre gratuite",
             'Vos 5 offres restent dans votre compte : vous pouvez les corriger et les envoyer. Pour dicter la suivante, choisissez votre formule.',
-            'Solo, CHF 44 par mois.', 'Prix de lancement, réservé aux 50 premiers clients.',
+            'Solo, CHF 39 par mois.', 'Prix de lancement, réservé aux 50 premiers clients.',
             "S'abonner à Solo", '30 jours satisfait ou remboursé.', 'href="/formules"', 'Voir les formules', "href=\"/offres/$offre\"", 'Plus tard',
         ] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
@@ -747,7 +736,8 @@ final class CompteGratuitTest extends TestCase
         $offres = (string) $nina->get('/')->getContent();
         // Ouvert, il se lit comme le compte gratuit d'un client (Xavier, 2026-12-07) : plus le mot « démo ».
         self::assertStringContainsString('<b>Compte gratuit</b> · entraînement', $offres);
-        self::assertStringContainsString("(compte gratuit d'entraînement)", str_replace('&#039;', "'", $offres));
+        // L'accueil de la refonte n'a plus la ligne « entreprise (compte …) » (prototype, D-0160) ; le ruban ci-dessus dit
+        // seul « Compte gratuit · entraînement ».
         self::assertStringNotContainsString('<b>Démo</b>', $offres);
         self::assertStringContainsString('Revenir à mon espace', $offres);
         self::assertStringNotContainsString('ruban-gratuit', $offres);

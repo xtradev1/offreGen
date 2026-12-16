@@ -32,7 +32,7 @@ final class BaseDeTest
         $env['SECOND_FACTEUR_CLE'] = base64_encode(str_repeat('t', 32));
         // Indexation fermée et pages juridiques lisibles, quel que soit le .env du poste : les tests qui regardent
         // l'autre état le demandent eux-mêmes (ReferencementTest, PagesJuridiquesEnCoursTest).
-        unset($env['INDEXABLE']);
+        unset($env['INDEXABLE'], $env['ESSAIS_PAR_JOUR']);
         $env['PAGES_JURIDIQUES'] = 'publiees';
         // Réservation des démos ouverte : ContactSiteTest regarde aussi l'état coupé.
         $env['DEMOS_RESERVABLES'] = '1';
@@ -62,6 +62,14 @@ final class BaseDeTest
         return (int) $requete->fetchColumn();
     }
 
+    /** @return list<array<string, mixed>> toutes les lignes, pour comparer un état avant et après */
+    public static function lire(string $sql): array
+    {
+        $requete = self::pdo()->query($sql);
+        /** @var list<array<string, mixed>> */
+        return $requete === false ? [] : $requete->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
     /** @return array<string, mixed> la première ligne ; échoue s'il n'y en a pas */
     public static function ligne(string $sql): array
     {
@@ -82,8 +90,9 @@ final class BaseDeTest
         $pdo->exec('UPDATE facture SET refaite_depuis = NULL');
         // Un compte peut en désigner un autre comme créateur : on détache avant d'effacer.
         $pdo->exec('UPDATE artisan SET cree_par = NULL, apporte_par = NULL');
-        // Les essais de la page de vente survivent à leur compte (artisan_id remis à NULL) : ils partent en premier.
-        foreach (['essai_site', 'contact_site', 'prospect_note', 'prospect', 'import_ligne', 'import_catalogue', 'facture_pdf', 'facture_ligne', 'facture', 'ligne', 'offre_evenement', 'offre', 'client', 'produit', 'dictee_etape', 'dictee_rejeu', 'enregistrement', 'journal_connexion', 'jeton_acces', 'demande_appel', 'journal_admin', 'payrexx_evenement', 'alerte_payrexx', 'paiement_abonnement', 'abonnement', 'artisan'] as $table) {
+        // Les essais de la page de vente survivent à leur compte (artisan_id remis à NULL) : ils partent en premier,
+        // juste après les parcours des affiches qui les désignent (leurs étapes partent avec eux, ON DELETE CASCADE).
+        foreach (['parcours', 'affiche_remise', 'affiche', 'affiche_lot', 'affiche_lieu', 'essai_site', 'contact_site', 'prospect_note', 'prospect', 'import_ligne', 'import_catalogue', 'facture_pdf', 'facture_ligne', 'facture', 'ligne', 'offre_evenement', 'offre', 'client', 'produit', 'dictee_etape', 'dictee_rejeu', 'enregistrement', 'journal_connexion', 'jeton_acces', 'personne', 'demande_appel', 'journal_admin', 'journal_securite', 'payrexx_evenement', 'alerte_payrexx', 'paiement_abonnement', 'abonnement', 'artisan'] as $table) {
             $pdo->exec("DELETE FROM $table");
         }
         // Les codes de secours et les appareils retenus partent avec les comptes (ON DELETE CASCADE). L'interrupteur du

@@ -174,7 +174,7 @@ done
 val() { grep -E "^$1=" partage/.env | tail -1 | cut -d= -f2- | sed -e "s/^['\"]//" -e "s/['\"]\$//"; }
 vaut() { [ "$(val "$1")" = "$2" ] || dire "$1 doit valoir $2."; }
 rempli() { [ -n "$(val "$1")" ] || dire "$1 est vide."; }
-case "$(val APP_ENV)" in ''|prod) ;; *) dire "APP_ENV doit valoir prod (ou être absent)." ;; esac
+vaut APP_ENV prod
 vaut APP_URL "$url"
 vaut MESSAGERIE smtp
 rempli MAILER_DSN
@@ -253,8 +253,12 @@ gratuits="*/10 * * * * cd \$HOME/$app/current && test -f bin/rappeler-gratuits &
 # ce site, reconnues à son dossier. Les lignes du test restent.
 # Récapitulatif de Xavier (registre D-0084) : chaque matin à 7 h 05, seulement s'il y a du nouveau. Même garde « test -f ».
 recap="5 7 * * * cd \$HOME/$app/current && test -f bin/recapituler && $php bin/recapituler >> $journal 2>&1"
+# Prélèvements par Dicta (registres D-0399, D-0418) : chaque minute ; sans Payrexx réglé dans le .env, rien.
+prelever="* * * * * cd \$HOME/$app/current && test -f bin/prelever && $php bin/prelever >> $journal 2>&1"
+# Surveillance de sécurité (registres D-0420, D-0421) : chaque heure à la 50e minute, un courriel si un seuil est franchi.
+surveiller="50 * * * * cd \$HOME/$app/current && test -f bin/surveiller && $php bin/surveiller >> $journal 2>&1"
 ( crontab -l 2>/dev/null | grep -v -F "/$app/" || true
-  echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres"; echo "$gratuits"; echo "$recap" ) | crontab -
+  echo "$ligne"; echo "$purge"; echo "$rappels"; echo "$demos"; echo "$offres"; echo "$gratuits"; echo "$recap"; echo "$prelever"; echo "$surveiller" ) | crontab -
 echo "$precedent"
 DISTANT
 )"

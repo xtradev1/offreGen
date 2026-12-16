@@ -74,29 +74,22 @@ final class AbonnementPayrexxTest extends TestCase
         $champs = $this->appels[0]['champs'];
         self::assertSame('POST', $this->appels[0]['verbe']);
         self::assertStringStartsWith('https://api.payrexx.com/v1.19/Gateway/', $this->appels[0]['url']);
-        self::assertSame(['4400', 'CHF', 'test-' . $a['numero'], 'P1M', 'P1M', 'P0D'],
-            [$champs['amount'], $champs['currency'], $champs['referenceId'], $champs['subscriptionInterval'], $champs['subscriptionPeriod'], $champs['subscriptionCancellationInterval']]);
+        // Registre D-0399 : la page enregistre la carte ou le TWINT et prélève le premier mois ; Dicta prélève la suite.
+        self::assertSame(['3900', 'CHF', 'test-' . $a['numero'], '1', '1'],
+            [$champs['amount'], $champs['currency'], $champs['referenceId'], $champs['preAuthorization'], $champs['chargeOnAuthorization']]);
+        self::assertArrayNotHasKey('subscriptionState', $champs);
         // Revue sécurité du 8 décembre, 6 : un jeton propre à la tentative dans chaque adresse de retour.
         self::assertMatchesRegularExpression('#^https://easy-offres\.xtradev\.ch/abonnement/retour\?t=[0-9a-f]{24}&payrexx=paye$#', $champs['successRedirectUrl']);
         // A4 : l'abonnement attend le webhook (le compte dicte encore ses offres gratuites restantes, pas plus).
         self::assertSame('attente', $n->c->droitDeDicter()->pour($this->jeu->a)['abonnement']['etat'] ?? null);
     }
 
-    public function testALAnneeEtEnModeTestChaqueJour(): void
+    public function testALAnneeLaPageDemandeLePrixDeLAnnee(): void
     {
         $n = $this->connecte(self::PAYREXX + ['PAYREXX_INTERVALLE_TEST' => 'P1D']);
         $n->get('/abonnement/nouveau');
         $n->post('/abonnement', ['rythme' => 'an']);
-        self::assertSame(['46800', 'P1D'], [$this->appels[0]['champs']['amount'], $this->appels[0]['champs']['subscriptionInterval']]);
-    }
-
-    /** E1 : l'intervalle d'un jour ne vaut qu'en mode test. */
-    public function testEnLiveLIntervalleDeTestEstIgnore(): void
-    {
-        $n = $this->connecte(['PAYREXX_MODE' => 'live', 'PAYREXX_INTERVALLE_TEST' => 'P1D'] + self::PAYREXX);
-        $n->get('/abonnement/nouveau');
-        $n->post('/abonnement', ['rythme' => 'mois']);
-        self::assertSame('P1M', $this->appels[0]['champs']['subscriptionInterval']);
+        self::assertSame(['42000', '1'], [$this->appels[0]['champs']['amount'], $this->appels[0]['champs']['preAuthorization']]);
     }
 
     public function testPayrexxInjoignableLaTentativeSAnnule(): void
@@ -132,9 +125,9 @@ final class AbonnementPayrexxTest extends TestCase
     /** La page 42 vue chez Payrexx, avec ses transactions (forme relevée le 8 décembre, Gateway 39715069). */
     private function gateway(string $statut): MockResponse
     {
-        $transactions = $statut === '' ? [] : [['id' => 44808043, 'amount' => 4400, 'status' => $statut,
+        $transactions = $statut === '' ? [] : [['id' => 44808043, 'amount' => 3900, 'status' => $statut,
             'referenceId' => 'test-' . $this->abonnement()['numero'], 'subscription' => ['id' => 70225, 'status' => 'active']]];
-        return new MockResponse((string) json_encode(['status' => 'success', 'data' => [['id' => 42, 'amount' => 4400,
+        return new MockResponse((string) json_encode(['status' => 'success', 'data' => [['id' => 42, 'amount' => 3900,
             'invoices' => [['currency' => 'CHF', 'paymentRequestId' => 42, 'transactions' => $transactions]]]]]));
     }
 

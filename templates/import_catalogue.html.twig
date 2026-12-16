@@ -1,18 +1,24 @@
 {% extends 'base.html.twig' %}
+{% set onglet = 'catalogue' %}
 
 {# Import du catalogue depuis d'anciennes offres (chantier 2026-11-20_import-catalogue, maquette validée le 2026-11-20).
    import-catalogue.js sort le texte de chaque PDF dans le navigateur : le fichier ne quitte pas l'appareil. Il envoie
    ensuite chaque offre au serveur, qui la lit ; puis le regroupement, puis « Voir les produits trouvés ». #}
 {% block entete_html %}<link rel="stylesheet" href="{{ fichier('/css/import-catalogue.css') }}"><script type="module" src="{{ fichier('/js/import-catalogue.js') }}"></script>{% endblock %}
+{# Refonte 2026-12 (visite du 11.12, D-0290) : le titre dans la page, trois étapes, la zone de dépôt en grand, le nombre
+   d'imports restants dessous. Le retour mène d'où l'on vient (ImportCatalogueControleur::retour). #}
+{% block corps_classe %}rf{% endblock %}
 {% block titre %}Importer d'anciennes offres · {{ nom_application }}{% endblock %}
-{% block retour %}<a class="back" href="/catalogue">Catalogue</a>{% endblock %}
+{% block retour %}<a class="back" href="{{ retour.href }}">{{ retour.texte }}</a>{% endblock %}
 {% block entete %}Importer d'anciennes offres{% endblock %}
 
 {% block contenu %}
-  <div class="ic" data-import-catalogue data-csrf="{{ csrf() }}" data-offres-max="{{ offres_max }}" data-worker="{{ pdfjs }}/pdf.worker.min.js">
+  <div class="page lecture">
+  <header class="page-head"><div class="t"><a class="fil" href="{{ retour.href }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>{{ retour.texte }}</a><h1>Importer d'anciennes offres</h1></div></header>
+  <div class="ic ic-depart" data-import-catalogue data-csrf="{{ csrf() }}" data-offres-max="{{ offres_max }}" data-worker="{{ pdfjs }}/pdf.worker.min.js">
     <input type="hidden" name="_csrf" value="{{ csrf() }}">
-    <p class="ic-intro">Des offres en PDF, créées par ordinateur&nbsp;: Word, Excel, logiciel d'offres. Dicta y lit vos produits, vos unités et vos prix.</p>
-    <p class="ic-reste">{{ restants }} import{% if restants > 1 %}s{% endif %} restant{% if restants > 1 %}s{% endif %} ce mois, sur {{ par_mois }}&nbsp;; {{ offres_max }}&nbsp;offres au plus par import.</p>
+    <ol class="ic-etapes"><li><b>1</b>Déposez vos anciennes offres</li><li><b>2</b>Dicta y lit vos prix</li><li><b>3</b>Vous gardez ceux que vous voulez</li></ol>
+    <p class="ic-reste">{{ restants }} sur {{ par_mois }} import{% if restants > 1 %}s{% endif %} restant{% if restants > 1 %}s{% endif %} pour ce mois, max {{ offres_max }}&nbsp;offres par import.</p>
     {% if restants > 0 %}
       <label class="ic-depot" data-depot>
         <input type="file" accept="application/pdf" multiple data-fichiers>
@@ -22,10 +28,10 @@
       <p class="ic-etat" data-etat aria-live="polite" hidden></p>
       <ul class="ic-liste" data-liste hidden></ul>
       <p class="alerte bad" data-erreur role="alert" hidden></p>
-      <p class="ic-note">Le fichier reste sur votre appareil&nbsp;: seul son texte est lu, par l'IA d'Infomaniak, en Suisse. Dicta garde les produits, les unités et les prix, jamais les noms ni les adresses de vos clients.</p>
     {% else %}
       <p class="alerte warn">Vous avez fait vos {{ par_mois }}&nbsp;imports de ce mois. Le prochain est possible dès le {{ prochain }}.</p>
     {% endif %}
+  </div>
   </div>
 {% endblock %}
 

@@ -73,16 +73,14 @@ final class DroitDeDicterPayrexxTest extends TestCase
         self::assertSame([false, 'gratuit'], array_slice($this->droit(), 0, 2));
     }
 
-    /** D-0066 : Équipe refusée, pendant le délai de grâce, 10 offres au plus (10 % de 100), puis la dictée attend le paiement. */
-    public function testLeDelaiDeGraceDonneDixPourCent(): void
+    /** D-0269 (remplace le délai de D-0066) : Équipe refusée ferme la dictée tout de suite, comme Solo. */
+    public function testEquipeRefuseeFermeLaDicteeToutDeSuite(): void
     {
         $this->poser("formule = 'equipe', refuse_le = '2027-01-07 03:00:00'");
-        $this->horloge->modify('2027-01-08 10:00:00');
-        self::assertSame([true, null, null], $this->droit());
-        $this->dicter(10, '2027-01-07 12:00:00');
+        $this->horloge->modify('2027-01-07 03:00:01');
         self::assertSame([false, 'refuse'], array_slice($this->droit(), 0, 2));
         self::assertSame(10, \OffreGen\Compte\DroitDeDicter::offresDeGrace('equipe'));
-        self::assertSame(2, \OffreGen\Compte\DroitDeDicter::offresDeGrace('solo'));
+        self::assertSame(3, \OffreGen\Compte\DroitDeDicter::offresDeGrace('solo'));
     }
 
     /** Revue justesse du 8 décembre, 2 : échéance passée sans nouvelle, le compteur continue depuis l'échéance. */
@@ -90,7 +88,7 @@ final class DroitDeDicterPayrexxTest extends TestCase
     {
         $this->horloge->modify('2027-01-20 10:00:00');
         $depot = new DepotEnregistrements($this->jeu->base, new Portee($this->jeu->a));
-        for ($i = 0; $i < 20; $i++) {
+        for ($i = 0; $i < 25; $i++) {
             $depot->creer(Uuid::v4(), 'dictee.m4a', 'audio/mp4', 1000, 'x.m4a', new \DateTimeImmutable('2027-01-15 09:00:00', new \DateTimeZone('UTC')));
         }
         self::assertSame([false, 'quota'], array_slice($this->droit(), 0, 2));
@@ -141,7 +139,7 @@ final class DroitDeDicterPayrexxTest extends TestCase
     /** Payrexx renouvelle seul : au quota, la phrase dit quand le compteur repart, pas une fin d'abonnement. */
     public function testAuQuotaLeCompteurRepartAuProchainPrelevement(): void
     {
-        $this->dicter(20, '2026-12-10 09:00:00');
+        $this->dicter(25, '2026-12-10 09:00:00');
         [$ouvert, $motif, $phrase] = $this->droit();
         self::assertSame([false, 'quota'], [$ouvert, $motif]);
         self::assertStringContainsString('Le compteur repart le 7 janvier', (string) $phrase);

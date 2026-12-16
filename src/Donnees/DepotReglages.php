@@ -38,7 +38,9 @@ final class DepotReglages
             $l['validite_jours'], $type, $l['paiement_jours'], $acomptes, $l['iban'] ?? '', $l['contact_nom'] ?? '',
             new PhrasesLettre($l['lettre_appel'] === 'client', $l['lettre_offre_debut'] ?? '', $l['lettre_offre_fin'] ?? '',
                 $l['lettre_facture_debut'] ?? '', $l['lettre_facture_fin'] ?? '',
-                PhrasesLettre::reecritesDepuisJson($l['phrases_document']), $l['lettre_partout'] === 1),
+                // D-0387, D-0396 (15.12) : les phrases tirées de l'offre ne se réécrivent plus, et le début et la fin vont
+                // dans les douze modèles ; les colonnes phrases_document et lettre_partout ne sont plus lues.
+                [], true),
             // Un escompte sans délai (ou l'inverse) ne vaut rien : pas d'escompte.
             $l['escompte_jours'] > 0 ? $l['escompte_pour_dix_mille'] : 0, $l['escompte_pour_dix_mille'] > 0 ? $l['escompte_jours'] : 0,
             $l['tva_pour_dix_mille'] !== null,
@@ -117,7 +119,7 @@ final class DepotReglages
         return $this->guidePossible() && $this->base->valeur('SELECT 1 FROM artisan WHERE id = :a AND guide_artisan_le IS NULL', ['a' => $this->portee->artisanId]) !== false;
     }
 
-    /** Le compte a un guide : une démo de l'équipe ou un essai, jamais un membre de l'équipe (« Revoir le guide »). */
+    /** Le compte peut porter le guide : une démo de l'équipe ou un essai, jamais un membre de l'équipe. */
     public function guidePossible(): bool
     {
         return $this->base->valeur(
@@ -131,12 +133,6 @@ final class DepotReglages
     public function guideFini(\DateTimeImmutable $quand): void
     {
         $this->base->ecrire('UPDATE artisan SET guide_artisan_le = COALESCE(guide_artisan_le, :q) WHERE id = :a', ['q' => Dates::versBase($quand), 'a' => $this->portee->artisanId]);
-    }
-
-    /** « Revoir le guide », dans « Plus ». */
-    public function revoirGuide(): void
-    {
-        $this->base->ecrire('UPDATE artisan SET guide_artisan_le = NULL WHERE id = :a', ['a' => $this->portee->artisanId]);
     }
 
     public function lireMarque(): Marque

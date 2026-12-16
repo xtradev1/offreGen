@@ -185,10 +185,19 @@ vente reste à la QR-facture (`VENTE_*`) ou à l'appel.
 4. `.env` de production : `PAYREXX_INSTANCE`, `PAYREXX_CLE`, `PAYREXX_WEBHOOK_CLE` (clé de signature du
    webhook, 64 caractères : Payrexx ne signe pas avec la clé d'API, essai du 8 décembre),
    `PAYREXX_MODE=live`, `PAYREXX_PREFIXE=dicta`, `PAYREXX_RETOUR_URL=https://dicta.ch/`. Jamais `PAYREXX_INTERVALLE_TEST`.
+   Pour la facture jointe aux courriels de l'abonnement (registre D-0268) : `VENTE_CREANCIER`, `VENTE_RUE`, `VENTE_NPA`,
+   `VENTE_LOCALITE` et `VENTE_IDE`. Contrôle : une facture téléchargée dans « Réglages, Abonnement » porte le créancier
+   et son adresse.
+   Chez Payrexx, « Einstellungen, Benachrichtigungen » : la confirmation de paiement au client se décoche (case « Kunde »)
+   si le courriel de Dicta suffit ; « Belastung fehlgeschlagen » aussi, Dicta envoie « Paiement refusé ». Choix de Xavier.
 5. Déploiement par `outils/deployer-production.sh` (migration jouée), sur accord de Xavier.
-6. Contrôle : `php-8.5 bin/payrexx verifier` ; un abonnement réel de Xavier à CHF 44, puis remboursé dans Payrexx ;
-   `php-8.5 bin/payrexx webhooks 5` montre le webhook, la fiche de l'administration le paiement.
-7. Le site de test passe en `PAYREXX_MODE=simule` si Payrexx n'offre pas de seconde instance (question 37).
+6. Contrôle : `php-8.5 bin/payrexx verifier` ; un abonnement réel de Xavier à CHF 39, puis « Rembourser » depuis la
+   fiche du compte dans l'administration ; `php-8.5 bin/payrexx webhooks 5` montre les webhooks (« authorized » puis
+   « confirmed »), la fiche le paiement et le remboursement, l'écran Abonnement le moyen enregistré.
+7. Prélèvements par Dicta (registre D-0399) : `crontab -l` montre la ligne `bin/prelever` de la production (posée par le
+   script de déploiement, chaque minute, registre D-0418). Une échéance ne se prélève qu'une fois (table `prelevement`).
+8. Avant le passage en Live, le site de test sort du compte de production : second compte de test chez Payrexx (clés
+   dans le `.env` du test), sinon `PAYREXX_*` retiré du `.env` du test (paiement fermé), au choix de Xavier.
 
 ## IA d'Infomaniak (relevé du 2026-11-14)
 

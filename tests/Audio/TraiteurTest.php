@@ -408,6 +408,30 @@ final class TraiteurTest extends TestCase
         self::assertSame(1, $jamais->demarrages);
     }
 
+    /**
+     * Audit du 2026-12-15 (H1) : chaque requête qui relançait le traitement gardait un processus PHP jusqu'à 90 s et
+     * redemandait le texte à Infomaniak. Tant qu'un processus attend déjà cette dictée, un second rend la main sans
+     * rien demander ni attendre.
+     */
+    public function testUneSeuleAttenteParDictee(): void
+    {
+        $autre = BaseDeTest::fabrique()->pdo();
+        $pris = $autre->query("SELECT GET_LOCK('offregen-attente-" . self::UUID . "', 0)");
+        self::assertNotFalse($pris);
+        self::assertSame(1, (int) $pris->fetchColumn());
+        $lent = new TranscripteurLent();
+        self::assertSame(Statut::RECU, $this->traiteur($lent)->avancer(self::UUID, Traiteur::ATTENTE_IMMEDIATE_SECONDES));
+        self::assertSame('2026-11-07 10:00:00', $this->horloge->now()->format('Y-m-d H:i:s'));
+        self::assertSame(0, $lent->demarrages);
+
+        // L'attente rendue, le suivant prend son tour ; cron, lui, ne passe jamais par ce tour.
+        $autre->query("SELECT RELEASE_LOCK('offregen-attente-" . self::UUID . "')");
+        self::assertSame(Statut::TRANSCRIPTION, $this->traiteur($lent)->avancer(self::UUID, Traiteur::ATTENTE_IMMEDIATE_SECONDES));
+        self::assertSame(1, $lent->demarrages);
+        $autre->query("SELECT GET_LOCK('offregen-attente-" . self::UUID . "', 0)");
+        self::assertSame(Statut::TRANSCRIPTION, $this->traiteur($lent)->avancer(self::UUID));
+    }
+
     /** Un refus d'Infomaniak pendant la redemande du texte : la dictée attend, et l'erreur part en alerte (2026-11-25). */
     public function testUnRefusDInfomaniakPendantLAttenteDuTextePartEnAlerte(): void
     {
@@ -499,6 +523,40 @@ final class TraiteurTest extends TestCase
         BaseDeTest::pdo()->exec("UPDATE artisan SET acces_en_attente = 1 WHERE id = {$this->jeu->a}");
         self::assertSame(Statut::PRET, $this->traiteur()->avancer(self::UUID));
         self::assertSame(1, $this->offresDeLEnregistrement());
+        self::assertCount(0, $this->dossiers->courriels());
+    }
+
+    /** Comptes Équipe (D-0110) : la dictée d'un membre, son offre et son courriel lui reviennent. */
+    private function dicteeDeLea(int $offrePrete = 1, string $statut = 'membre'): int
+    {
+        $requete = BaseDeTest::pdo()->prepare("INSERT INTO personne (artisan_id, courriel, nom, mot_de_passe, statut, invitee_le, courriel_offre_prete) VALUES (:a, :c, 'Léa Essai', 'x', :s, '2026-11-01 09:00:00', :o)");
+        $requete->execute(['a' => $this->jeu->a, 'c' => $statut === 'retiree' ? null : 'lea@exemple.ch', 's' => $statut, 'o' => $offrePrete]);
+        $lea = (int) BaseDeTest::pdo()->lastInsertId();
+        BaseDeTest::pdo()->exec("UPDATE enregistrement SET personne_id = $lea, suivi_le = '2026-11-07 09:55:00' WHERE uuid = '" . self::UUID . "'");
+        return $lea;
+    }
+
+    public function testLeCourrielDUneDicteeDeMembreVaAuMembre(): void
+    {
+        $lea = $this->dicteeDeLea();
+        self::assertSame(Statut::PRET, $this->traiteur()->avancer(self::UUID));
+        $courriels = $this->courriels();
+        self::assertCount(1, $courriels);
+        self::assertStringContainsString('To: lea@exemple.ch', $courriels[0]);
+        self::assertSame(['dicte_par' => $lea], BaseDeTest::ligne("SELECT o.dicte_par FROM offre o JOIN enregistrement e ON e.id = o.enregistrement_id WHERE e.uuid = '" . self::UUID . "'"));
+    }
+
+    public function testUnMembreQuiNEnVeutPasNeRecoitRienMemeSiLeTitulaireLeVeut(): void
+    {
+        $this->dicteeDeLea(0);
+        self::assertSame(Statut::PRET, $this->traiteur()->avancer(self::UUID));
+        self::assertCount(0, $this->dossiers->courriels());
+    }
+
+    public function testUnMembreRetireNeRecoitPlusRien(): void
+    {
+        $this->dicteeDeLea(1, 'retiree');
+        self::assertSame(Statut::PRET, $this->traiteur()->avancer(self::UUID));
         self::assertCount(0, $this->dossiers->courriels());
     }
 

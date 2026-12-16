@@ -38,7 +38,7 @@ final class ImportProgressifTest extends TestCase
     {
         $n = new Navigateur(Monde::conteneur(env: $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0', 'DUREE_MIN_SECONDES' => '0']));
         $n->connecter($courriel);
-        $n->get('/import');
+        $n->get('/');
         return $n;
     }
 
@@ -125,7 +125,7 @@ final class ImportProgressifTest extends TestCase
         self::assertDirectoryExists($this->dossierTranches($this->jeu->a));
 
         // Le téléphone envoie alors le fichier entier sous la même clé (revue C, I4) : les tranches sont effacées.
-        $n->get('/import');
+        $n->get('/');
         $r = $n->post('/import', ['cle' => self::CLE, 'origine' => 'micro'], ['audio' => $this->dossiers->envoi('visite.webm')]);
         self::assertSame(303, $r->getStatusCode(), (string) $r->getContent());
         self::assertSame($avant + 1, $this->nombreDictees());
@@ -165,7 +165,7 @@ final class ImportProgressifTest extends TestCase
         $avant = $this->nombreDictees();
 
         // Le téléphone n'a pas reçu la réponse : il renvoie le même « Terminer », tranches déjà effacées.
-        $n->get('/import');
+        $n->get('/');
         $seconde = $this->terminer($n, 3);
         self::assertSame(303, $seconde->getStatusCode());
         self::assertSame($premiere->headers->get('Location'), $seconde->headers->get('Location'));
@@ -213,6 +213,8 @@ final class ImportProgressifTest extends TestCase
     {
         BaseDeTest::pdo()->exec("UPDATE artisan SET demo = 1, demo_fin = '2026-11-01 00:00:00' WHERE id = {$this->jeu->a}");
         $n = $this->navigateur();
+        // Une démo terminée n'a plus que cet écran : le jeton s'y prend.
+        $n->get('/fin-de-demo');
         $r = $this->paquet($n, 0, $this->tranches(2));
         self::assertSame(410, $r->getStatusCode());
         self::assertDirectoryDoesNotExist($this->dossierTranches($this->jeu->a));

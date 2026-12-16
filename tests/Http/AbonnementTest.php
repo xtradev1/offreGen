@@ -96,15 +96,15 @@ final class AbonnementTest extends TestCase
         $n = $this->connecte();
         $page = self::lisible((string) $n->get('/abonnement/nouveau')->getContent());
         // Les cartes de la maquette (lot 5) : le prix, puis sa ligne d'explication.
-        foreach (['Dicta Solo', '20 offres par mois, 1 utilisateur.', '<span>CHF 44 par mois</span><small>Sans engagement</small>',
-                     '<span>CHF 39 par mois</span><small>CHF 468 facturés annuellement</small>',
-                     "S'abonner · CHF 44", "Vous recevez une QR-facture, à payer dans les 5 jours. Le paiement par carte et par TWINT arrive très prochainement.",
+        foreach (['Dicta Solo', '25 offres par mois, 1 utilisateur.', '<span>CHF 39 par mois</span><small>Sans engagement</small>',
+                     '<span>CHF 35 par mois</span><small>CHF 420 facturés annuellement</small>',
+                     "S'abonner · CHF 39", "Vous recevez une QR-facture, à payer dans les 5 jours. Le paiement par carte et par TWINT arrive très prochainement.",
                      '30 jours satisfait ou remboursé. Au mois, sans engagement.', 'Équipe ou sur mesure', 'action="/abonnement"', 'name="rythme" value="mois"'] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
         }
         self::assertStringContainsString('href="/formules"', $page);
         $an = self::lisible((string) $n->get('/abonnement/nouveau?rythme=an')->getContent());
-        self::assertStringContainsString("S'abonner · CHF 468", $an);
+        self::assertStringContainsString("S'abonner · CHF 420", $an);
         self::assertStringContainsString('name="rythme" value="an"', $an);
         self::assertStringContainsString('name="rythme" value="mois"', self::lisible((string) $n->get('/abonnement/nouveau?rythme=semaine')->getContent()), 'Rythme inconnu : au mois.');
     }
@@ -115,7 +115,7 @@ final class AbonnementTest extends TestCase
         self::assertFalse($n->c->droitDeDicter()->pour($this->jeu->a)['ouvert']);
         self::assertSame('/abonnement', $this->demander($n, 'an'));
         $a = $this->abonnementDe($this->jeu->a);
-        self::assertSame(['solo', 'an', 46800, 'DICTA-2026-0001', '2026-12-06', '2027-12-06', '2026-12-11', 'attente', '2026-12-06 10:00:00'],
+        self::assertSame(['solo', 'an', 42000, 'DICTA-2026-0001', '2026-12-06', '2027-12-06', '2026-12-11', 'attente', '2026-12-06 10:00:00'],
             [$a['formule'], $a['rythme'], $a['montant_centimes'], $a['numero'], $a['debut'], $a['fin'], $a['echeance'], $a['statut'], $a['demande_le']]);
         self::assertMatchesRegularExpression('/^RF\d{2}DICTA20260001$/', (string) $a['reference']);
         // La dictée, fermée au plafond, rouvre aussitôt (critère de succès 1).
@@ -129,13 +129,13 @@ final class AbonnementTest extends TestCase
         self::assertSame(['a@exemple.ch', 'contact@exemple.ch'], $destinataires);
         $facture = $courriels['a@exemple.ch'];
         foreach (["Votre facture Dicta Solo\n", 'Votre abonnement Dicta Solo est ouvert.',
-                     "Vous pouvez dicter dès maintenant : 20 offres par mois. La QR-facture de CHF 468 est jointe, à payer d'ici le 11 décembre.",
+                     "Vous pouvez dicter dès maintenant : 25 offres par mois. La QR-facture de CHF 420 est jointe, à payer d'ici le 11 décembre.",
                      'Si Dicta ne vous convient pas dans les 30 jours, je vous rembourse.', 'https://dicta.exemple.ch/abonnement',
                      'Reply-To: contact@exemple.ch', 'Content-Type: application/pdf; name="Facture-DICTA-2026-0001.pdf"'] as $attendu) {
             self::assertStringContainsString($attendu, $facture, $attendu);
         }
         $avis = $courriels['contact@exemple.ch'];
-        self::assertStringContainsString("Entreprise A (a@exemple.ch) a demandé Dicta Solo, à l'année. Facture DICTA-2026-0001, CHF 468, à payer d'ici le 11 décembre.", $avis);
+        self::assertStringContainsString("Entreprise A (a@exemple.ch) a demandé Dicta Solo, à l'année. Facture DICTA-2026-0001, CHF 420, à payer d'ici le 11 décembre.", $avis);
         self::assertStringContainsString('https://dicta.exemple.ch/admin/artisans/' . $this->jeu->a, $avis);
     }
 
@@ -145,12 +145,12 @@ final class AbonnementTest extends TestCase
         $this->demander($n);
         $id = (int) $this->abonnementDe($this->jeu->a)['id'];
         $page = self::lisible((string) $n->get('/abonnement')->getContent());
-        foreach (['Votre abonnement est ouvert', 'Vous pouvez dicter dès maintenant : 20 offres par mois.', "Votre QR-facture, à payer d'ici le 11 décembre",
+        foreach (['Votre abonnement est ouvert', 'Vous pouvez dicter dès maintenant : 25 offres par mois.', "Votre QR-facture, à payer d'ici le 11 décembre",
                      'Le paiement par carte et par TWINT arrive très prochainement. En attendant, réglez cette facture depuis votre banque en ligne.',
                      'Télécharger la facture (PDF)', "href=\"/abonnement/$id/facture.pdf\"", 'La facture est aussi partie à votre adresse, a@exemple.ch.',
                      'Dicter une offre', 'Annuler cet abonnement', 'Annuler votre abonnement ?',
                      'La facture est annulée et la dictée se referme. Vos offres restent dans votre compte.', "action=\"/abonnement/$id/annuler\"",
-                     "Annuler l'abonnement", 'Le garder', 'Section paiement', 'CH93 0076 2011 6238 5295 7', 'Créancier Exemple', '44.00'] as $attendu) {
+                     "Annuler l'abonnement", 'Le garder', 'Section paiement', 'CH93 0076 2011 6238 5295 7', 'Créancier Exemple', '39.00'] as $attendu) {
             self::assertStringContainsString($attendu, $page, $attendu);
         }
     }
@@ -197,17 +197,17 @@ final class AbonnementTest extends TestCase
     /**
      * Revue du 6 décembre, correction 1 : la dictée avant paiement ne s'accorde qu'une fois. S'abonner, dicter ses 20
      * offres, annuler, redemander : la dictée reste fermée jusqu'au paiement ; l'écran de la facture et le ruban le
-     * disent comme pour un retard ; le courriel de la facture ne promet plus la dictée. Payé, il dicte ses 20 offres.
+     * disent comme pour un retard ; le courriel de la facture ne promet plus la dictée. Payé, il dicte ses 25 offres.
      */
     public function testUnAbonnementRedemandeApresUneAnnulationNOuvreLaDicteeQuAuPaiement(): void
     {
         $n = $this->connecte();
         $this->demander($n);
         $n->c->apresReponse()->executer();
-        self::assertStringContainsString('Vous pouvez dicter dès maintenant : 20 offres par mois.', $this->courriels()['a@exemple.ch'], 'Le premier abonnement ne change pas.');
+        self::assertStringContainsString('Vous pouvez dicter dès maintenant : 25 offres par mois.', $this->courriels()['a@exemple.ch'], 'Le premier abonnement ne change pas.');
         self::assertTrue($n->c->droitDeDicter()->pour($this->jeu->a)['ouvert']);
         $depot = new DepotEnregistrements($this->jeu->base, new Portee($this->jeu->a));
-        for ($i = 0; $i < 20; $i++) {
+        for ($i = 0; $i < 25; $i++) {
             $depot->creer(Uuid::v4(), 'dictee.m4a', 'audio/mp4', 1000, 'x.m4a', new \DateTimeImmutable('2026-12-06 11:00:00', new \DateTimeZone('UTC')));
         }
         self::assertSame('quota', $n->c->droitDeDicter()->pour($this->jeu->a)['motif']);
@@ -229,18 +229,18 @@ final class AbonnementTest extends TestCase
         self::assertStringNotContainsString('data-enregistrer', $facture, 'Pas de « Dicter une offre ».');
         self::assertStringContainsString("Votre QR-facture, à payer d'ici le 12 décembre", $facture);
         self::assertStringContainsString('<span><b>Paiement en attente</b> · dictée fermée</span>', self::lisible((string) $n->get('/')->getContent()));
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(429, $n->post('/import', [])->getStatusCode());
         $n->c->apresReponse()->executer();
         $courriel = $this->courriels()['a@exemple.ch'];
-        self::assertStringContainsString("Vous pourrez dicter une fois votre paiement reçu. La QR-facture de CHF 44 est jointe, à payer d'ici le 12 décembre.", $courriel);
+        self::assertStringContainsString("Vous pourrez dicter une fois votre paiement reçu. La QR-facture de CHF 39 est jointe, à payer d'ici le 12 décembre.", $courriel);
         self::assertStringNotContainsString('dès maintenant', $courriel);
         self::assertStringStartsWith("Votre facture Dicta Solo\n", $courriel);
         self::assertStringNotContainsString('est ouvert', $courriel, 'Un abonnement qui attend son paiement ne se dit pas ouvert.');
 
         BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'paye', paye_le = '2026-12-08 08:00:00' WHERE id = " . (int) $this->abonnementDe($this->jeu->a)['id']);
         $droit = $n->c->droitDeDicter()->pour($this->jeu->a);
-        self::assertSame([true, 20], [$droit['ouvert'], $droit['restantes']]);
+        self::assertSame([true, 25], [$droit['ouvert'], $droit['restantes']]);
         self::assertStringContainsString('data-enregistrer', (string) $n->get('/abonnement')->getContent());
     }
 
@@ -323,22 +323,22 @@ final class AbonnementTest extends TestCase
             $source = (string) file_get_contents("$racine/$fichier");
             // Sans les commentaires (Twig, PHP) : ils citent la SPEC.
             $code = (string) preg_replace(['/\{#.*?#\}/s', '#/\*.*?\*/#s', '#^\s*//.*$#m'], '', $source);
-            self::assertDoesNotMatchRegularExpression('/(CHF(&nbsp;|\s)*\d|\b(44|55|39|468|88|110|79|948)\b|\b20 offres)/u', $code, $fichier);
+            self::assertDoesNotMatchRegularExpression('/(CHF(&nbsp;|\s)*\d|\b(39|49|35|420|79|99|71|852)\b|\b25 offres)/u', $code, $fichier);
         }
         // Les écrans rendent toujours les montants de la formule.
         $n = $this->connecte();
         $an = self::lisible((string) $n->get('/abonnement/nouveau?rythme=an')->getContent());
-        foreach (['20 offres par mois, 1 utilisateur.', '<span>CHF 44 par mois</span><small>Sans engagement</small>',
-                     '<span>CHF 39 par mois</span><small>CHF 468 facturés annuellement</small>', "S'abonner · CHF 468"] as $attendu) {
+        foreach (['25 offres par mois, 1 utilisateur.', '<span>CHF 39 par mois</span><small>Sans engagement</small>',
+                     '<span>CHF 35 par mois</span><small>CHF 420 facturés annuellement</small>', "S'abonner · CHF 420"] as $attendu) {
             self::assertStringContainsString($attendu, $an, $attendu);
         }
         $formules = self::lisible((string) $n->get('/formules?rythme=an')->getContent());
-        foreach (['<b>39</b> <span>francs par mois</span>', '468 francs facturés annuellement.', 'Économisez 60 francs par an', '<b>79</b> <span>francs par mois</span>',
-                     '948 francs facturés annuellement.', 'Économisez 108 francs par an', 'Prix de lancement*'] as $attendu) {
+        foreach (['<b>35</b> <span>francs par mois</span>', '420 francs facturés annuellement.', 'Économisez 48 francs par an', '<b>71</b> <span>francs par mois</span>',
+                     '852 francs facturés annuellement.', 'Économisez 96 francs par an', 'Prix de lancement*'] as $attendu) {
             self::assertStringContainsString($attendu, $formules, $attendu);
         }
         $mois = self::lisible((string) $n->get('/formules')->getContent());
-        foreach (['<b>44</b> <span>francs par mois</span>', '<b>88</b> <span>francs par mois</span>', 'Au mois, sans engagement.'] as $attendu) {
+        foreach (['<b>39</b> <span>francs par mois</span>', '<b>79</b> <span>francs par mois</span>', 'Facturé chaque mois', 'Sans engagement.'] as $attendu) {
             self::assertStringContainsString($attendu, $mois, $attendu);
         }
     }
@@ -395,7 +395,7 @@ final class AbonnementTest extends TestCase
         $this->demander($n);
         BaseDeTest::pdo()->exec("UPDATE abonnement SET statut = 'paye', paye_le = '2026-12-07 08:00:00' WHERE artisan_id = {$this->jeu->a}");
         $page = self::lisible((string) $n->get('/abonnement')->getContent());
-        self::assertStringContainsString('Vous êtes abonné à Dicta Solo. 20 offres par mois.', $page);
+        self::assertStringContainsString('Vous êtes abonné à Dicta Solo. 25 offres par mois.', $page);
         self::assertStringNotContainsString('Annuler cet abonnement', $page);
         self::assertStringNotContainsString('Section paiement', $page);
         // Au terme, un nouvel abonnement : sa facture ne rappelle plus la garantie, déjà donnée au premier paiement.

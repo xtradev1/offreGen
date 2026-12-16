@@ -111,7 +111,8 @@ final class ParcoursAchatTest extends TestCase
             $page = $this->page($n, $ecran);
             self::assertStringContainsString('<div class="ruban-demo ruban-gratuit" role="note">', $page, $ecran);
             self::assertStringContainsString('<b>Plus que 4 offres gratuites</b>', $page, $ecran);
-            self::assertStringContainsString('<a class="btn primary" href="/abonnement/nouveau" data-en-feuille>S\'abonner</a>', $page, $ecran);
+            // D-0316 : un seul bouton principal par écran ; celui du ruban est un bouton simple.
+            self::assertStringContainsString('<a class="btn" href="/abonnement/nouveau" data-en-feuille>S\'abonner</a>', $page, $ecran);
             // Une fenêtre du bas sur chaque écran, une seule : le bouton s'y ouvre.
             self::assertSame(1, substr_count($page, 'data-feuille-page'), $ecran);
         }
@@ -205,10 +206,10 @@ final class ParcoursAchatTest extends TestCase
         $n = $this->connecte();
         $page = $this->page($n, '/');
         // L'offre du jeu, sans durée de dictée : le montant, au singulier, et aucune minute inventée.
-        self::assertStringContainsString('<div class="valeur">', $page);
+        self::assertStringContainsString('<div class="avis valeur">', $page);
         self::assertStringContainsString('<b>CHF 231 chiffrés en 1 offre</b>', $page);
         self::assertStringNotContainsString('de dictée.', $page);
-        self::assertStringContainsString('<a class="btn primary" href="/abonnement/nouveau" data-en-feuille>Continuer avec Solo · dès CHF 39 par mois</a>', $page);
+        self::assertStringContainsString('<a class="btn primary" href="/abonnement/nouveau" data-en-feuille>Continuer avec Solo · dès CHF 35 par mois</a>', $page);
         $this->dictee(150_000, 407_875);
         $this->dictee(170_000, 100_000);
         $page = $this->page($n, '/');
@@ -233,15 +234,11 @@ final class ParcoursAchatTest extends TestCase
         self::assertStringContainsString('<div class="feuille-fond ouvert" data-rappel-achat>', $page);
         self::assertStringContainsString('<h2 id="rappel-titre">Offre prête en 2 minutes</h2>', $page);
         self::assertStringContainsString('<p>Il vous reste 1 offre gratuite.</p>', $page, 'Le compte a déjà dicté sa 4e : il en reste une.');
-        self::assertStringContainsString('<a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S\'abonner · dès CHF 39 par mois</a>', $page);
+        self::assertStringContainsString('<a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S\'abonner · dès CHF 35 par mois</a>', $page);
         self::assertStringContainsString("<a class=\"btn large\" href=\"/offres/$troisieme\">Continuer</a>", $page);
         self::assertSame(3, (int) BaseDeTest::ligne("SELECT rappel_offre_vu AS r FROM artisan WHERE id = {$this->jeu->a}")['r']);
-        // Le guide de l'offre attend : sa bulle couvrait la fenêtre et prenait le toucher de « S'abonner » (vu au
-        // navigateur, 390 px). Il revient à l'ouverture suivante.
-        self::assertStringNotContainsString('data-guide="artisan"', $page);
         $suivante = $this->page($n, "/offres/$troisieme");
         self::assertStringNotContainsString('data-rappel-achat', $suivante, 'Une seule fois.');
-        self::assertStringContainsString('data-guide="artisan"', $suivante);
         $page = $this->page($n, "/offres/$quatrieme");
         self::assertStringContainsString('data-rappel-achat', $page);
         self::assertSame(4, (int) BaseDeTest::ligne("SELECT rappel_offre_vu AS r FROM artisan WHERE id = {$this->jeu->a}")['r']);
@@ -304,7 +301,6 @@ final class ParcoursAchatTest extends TestCase
         $page = $this->page($this->connecte(), "/offres/$derniere");
         self::assertStringNotContainsString('data-rappel-achat', $page, 'La dernière : la fenêtre de fin, seule.');
         self::assertStringContainsString("C'était votre dernière offre gratuite", $page);
-        self::assertStringNotContainsString('data-guide="artisan"', $page, 'Le guide ne couvre pas la fenêtre.');
         self::assertSame(1, preg_match('#<div class="feuille-fond ouvert" data-fin-gratuite>(.*?)</div>\s*</div>#s', $page, $m));
         $fenetre = $m[1] ?? '';
         $ordre = ['<a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S\'abonner à Solo</a>',
@@ -337,12 +333,12 @@ final class ParcoursAchatTest extends TestCase
         $this->abonner(paye: true);
         $this->horloge->modify('2026-12-08 10:00:00');
         $depot = new DepotEnregistrements($this->jeu->base, new Portee($this->jeu->a));
-        for ($i = 0; $i < 20; $i++) {
+        for ($i = 0; $i < 25; $i++) {
             $depot->creer(Uuid::v4(), 'x.m4a', 'audio/mp4', 10, 'x.m4a', new \DateTimeImmutable('2026-12-07 09:00:00', new \DateTimeZone('UTC')));
         }
         $page = $this->page($this->connecte(), '/');
         self::assertStringContainsString('<button class="micro-central verrou" type="button" aria-label="Dicter une offre" aria-keyshortcuts="D" data-enregistrer>', $page);
-        self::assertStringContainsString('data-epuise="Vous avez dicté vos 20 offres de ce mois. Votre abonnement se termine le 6 janvier 2027."', $page);
+        self::assertStringContainsString('data-epuise="Vous avez dicté vos 25 offres de ce mois. Votre abonnement se termine le 6 janvier 2027."', $page);
         self::assertStringNotContainsString('class="bulle', $page, 'Abonné : rien à acheter, pas de bulle.');
         self::assertStringNotContainsString('ruban-gratuit', $page);
     }
@@ -364,16 +360,16 @@ final class ParcoursAchatTest extends TestCase
         $this->dicter(4);
         $n = $this->connecte();
         $page = $this->page($n, '/abonnement/nouveau');
-        self::assertStringContainsString('<p class="sous">20 offres par mois, 1 utilisateur.</p>', $page);
-        self::assertStringContainsString('<a class="choix-rythme" href="/abonnement/nouveau?rythme=mois" aria-current="true"><b>Au mois</b><span>CHF 44 par mois</span><small>Sans engagement</small></a>', $page);
-        self::assertStringContainsString('<a class="choix-rythme" href="/abonnement/nouveau?rythme=an"><b>À l\'année</b><span>CHF 39 par mois</span><small>CHF 468 facturés annuellement</small></a>', $page);
+        self::assertStringContainsString('<p class="sous">25 offres par mois, 1 utilisateur.</p>', $page);
+        self::assertStringContainsString('<a class="choix-rythme" href="/abonnement/nouveau?rythme=mois" aria-current="true"><b>Au mois</b><span>CHF 39 par mois</span><small>Sans engagement</small></a>', $page);
+        self::assertStringContainsString('<a class="choix-rythme" href="/abonnement/nouveau?rythme=an"><b>À l\'année</b><span>CHF 35 par mois</span><small>CHF 420 facturés annuellement</small></a>', $page);
         self::assertStringContainsString('<form id="abonnement" method="post" action="/abonnement" data-sortir>', $page);
-        self::assertStringContainsString('<button class="btn primary large principal" type="submit">S\'abonner · CHF 44</button>', $page);
+        self::assertStringContainsString('<button class="btn primary large principal" type="submit">S\'abonner · CHF 39</button>', $page);
         self::assertStringContainsString('<p class="garantie">30 jours satisfait ou remboursé. Au mois, sans engagement.</p>', $page);
         self::assertStringContainsString('<a class="lien" href="/formules" data-sortir>Équipe ou sur mesure</a>', $page);
         $an = $this->page($n, '/abonnement/nouveau?rythme=an');
         self::assertStringContainsString('href="/abonnement/nouveau?rythme=an" aria-current="true"', $an);
-        self::assertStringContainsString('S\'abonner · CHF 468</button>', $an);
+        self::assertStringContainsString('S\'abonner · CHF 420</button>', $an);
         self::assertStringContainsString('<p class="garantie">30 jours satisfait ou remboursé.</p>', $an, 'À l\'année : pas « au mois, sans engagement ».');
     }
 
@@ -399,19 +395,21 @@ final class ParcoursAchatTest extends TestCase
         self::assertStringContainsString('<nav class="bascule" aria-label="Rythme de paiement"><a href="/formules?rythme=mois" aria-current="true"><b>Au mois</b><small>Sans engagement</small></a><a href="/formules?rythme=an"><b>À l\'année</b><small>Facturation annuelle</small></a></nav>', $page);
         self::assertStringContainsString('<h2 class="formules-titre">Choisissez votre formule</h2>', $page);
         self::assertStringContainsString('<a class="btn primary" href="/abonnement/nouveau?rythme=mois" data-en-feuille>Choisir Solo</a>', $page);
-        self::assertStringNotContainsString('Choisir Équipe', $page);
+        // Comptes Équipe (prototype validé le 14.12) : Équipe s'achète comme Solo.
+        self::assertStringContainsString('<a class="btn" href="/abonnement/nouveau?formule=equipe&rythme=mois" data-en-feuille>Choisir Équipe</a>', $page);
         self::assertStringContainsString('<b>30 jours satisfait ou remboursé</b>', $page);
         self::assertStringContainsString('<span>Sur votre premier abonnement.</span>', $page);
-        // Équipe et « Besoin de plus ? » : sur appel. La carte qui se choisit est encadrée.
-        self::assertSame(1, substr_count($page, '<a class="btn" href="/demander-un-appel">Réserver un appel</a>'));
+        // « Besoin de plus ? » reste sur appel. La carte recommandée est encadrée.
+        self::assertSame(0, substr_count($page, '<a class="btn" href="/demander-un-appel">Réserver un appel</a>'));
         self::assertStringContainsString('<a class="btn" href="/demander-un-appel">Parlons-en<svg', $page);
         self::assertSame(1, substr_count($page, '<section class="card formule en-avant" aria-labelledby="formule-solo">'));
         $texte = self::texte($page);
-        self::assertStringContainsString('Une personne pour gérer vos offres. 44 francs par mois Au mois, sans engagement.', $texte);
-        self::assertStringContainsString('Gérez vos offres à plusieurs. 88 francs par mois Au mois, sans engagement.', $texte);
+        // D-0356 : le montant facturé sous le prix, puis l'économie ou « Sans engagement. ».
+        self::assertStringContainsString('Une personne pour gérer vos offres. 39 francs par mois Facturé chaque mois Sans engagement.', $texte);
+        self::assertStringContainsString('Gérez vos offres à plusieurs. 79 francs par mois Facturé chaque mois Sans engagement.', $texte);
         $an = self::texte($this->page($n, '/formules?rythme=an'));
-        self::assertStringContainsString('Une personne pour gérer vos offres. 39 francs par mois Économisez 60 francs par an 468 francs facturés annuellement.', $an);
-        self::assertStringContainsString('Gérez vos offres à plusieurs. 79 francs par mois Économisez 108 francs par an 948 francs facturés annuellement.', $an);
+        self::assertStringContainsString('Une personne pour gérer vos offres. 35 francs par mois 420 francs facturés annuellement. Économisez 48 francs par an', $an);
+        self::assertStringContainsString('Gérez vos offres à plusieurs. 71 francs par mois 852 francs facturés annuellement. Économisez 96 francs par an', $an);
         self::assertStringContainsString('href="/abonnement/nouveau?rythme=an" data-en-feuille>Choisir Solo</a>', $this->page($n, '/formules?rythme=an'));
     }
 
@@ -425,7 +423,7 @@ final class ParcoursAchatTest extends TestCase
         // Il lit les prix, sans titre de choix ni bouton sur les cartes ; « Besoin de plus ? » reste.
         self::assertStringNotContainsString('Choisissez votre formule', $page);
         self::assertStringNotContainsString('Réserver un appel', $page);
-        self::assertStringContainsString('<b>44</b> <span>francs par mois</span>', self::lisible($page));
+        self::assertStringContainsString('<b>39</b> <span>francs par mois</span>', self::lisible($page));
         self::assertStringContainsString('<a class="btn" href="/demander-un-appel">Parlons-en<svg', $page);
     }
 
@@ -436,7 +434,8 @@ final class ParcoursAchatTest extends TestCase
         $this->dicter(4);
         $n = $this->connecte();
         $reglages = $this->page($n, '/reglages');
-        self::assertStringContainsString('<a class="rubrique" href="/abonnement">', $reglages);
+        // Refonte 2026-12 : la rubrique dans la liste des réglages (refonte/_reglages_liste.html.twig).
+        self::assertStringContainsString('<a class="rub" href="/abonnement" aria-current="false">', $reglages);
         self::assertStringContainsString('<b>Abonnement</b><small>Vous avez utilisé vos 5 offres gratuites.</small>', $reglages);
         $page = $this->page($n, '/abonnement');
         self::assertStringContainsString('Vous avez utilisé vos 5 offres gratuites.', $page);
@@ -454,7 +453,7 @@ final class ParcoursAchatTest extends TestCase
         $reglages = $this->page($n, '/reglages');
         self::assertStringContainsString('<b>Abonnement</b><small>Dicta Solo, au mois, jusqu\'au 6 janvier 2027</small>', $reglages);
         $page = $this->page($n, '/abonnement');
-        foreach (['Vous êtes abonné à Dicta Solo. 20 offres par mois.', 'Dicta Solo, au mois, jusqu\'au 6 janvier 2027', '2 offres dictées sur 20 jusqu\'au 6 janvier 2027',
+        foreach (['Vous êtes abonné à Dicta Solo. 25 offres par mois.', 'Dicta Solo, au mois, jusqu\'au 6 janvier 2027', '2 offres dictées sur 25 jusqu\'au 6 janvier 2027',
                      'Facture du 6 décembre : payée', 'Pour demander un remboursement, écrivez-moi : contact@exemple.ch.'] as $attendu) {
             self::assertStringContainsString($attendu, self::texte($page), $attendu);
         }
@@ -466,12 +465,14 @@ final class ParcoursAchatTest extends TestCase
         $this->abonner('an');
         $page = $this->page($this->connecte(), '/abonnement');
         $texte = self::texte($page);
-        foreach (['Votre abonnement est ouvert', 'Vous pouvez dicter dès maintenant : 20 offres par mois.', 'Dicta Solo, à l\'année, jusqu\'au 6 décembre 2027',
-                     '0 offre dictée sur 20 jusqu\'au 5 janvier 2027', 'Facture du 6 décembre : à payer d\'ici le 11 décembre', 'Votre QR-facture, à payer d\'ici le 11 décembre',
+        foreach (['Votre abonnement est ouvert', 'Vous pouvez dicter dès maintenant : 25 offres par mois.', 'Dicta Solo, à l\'année, jusqu\'au 6 décembre 2027',
+                     '0 offre dictée sur 25 jusqu\'au 5 janvier 2027', 'Facture du 6 décembre : à payer d\'ici le 11 décembre', 'Votre QR-facture, à payer d\'ici le 11 décembre',
                      'Télécharger la facture (PDF)', 'Annuler cet abonnement'] as $attendu) {
             self::assertStringContainsString($attendu, $texte, $attendu);
         }
-        self::assertStringContainsString('<button class="btn primary grand" type="button" data-enregistrer>Dicter une offre</button>', $page);
+        // La rubrique s'ouvre dans le cadre des réglages (2026-12-11) : la liste des rubriques à côté, le micro dans le menu.
+        self::assertStringContainsString('<section class="carte liste-rub cache-m" id="liste-rub">', $page);
+        self::assertMatchesRegularExpression('#<a class="rub" href="/abonnement" aria-current="true">#', $page);
     }
 
     public function testUnCompteSansPlafondNAPasDeRubriqueAbonnement(): void

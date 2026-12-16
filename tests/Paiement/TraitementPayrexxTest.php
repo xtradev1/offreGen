@@ -48,7 +48,7 @@ final class TraitementPayrexxTest extends TestCase
     /** @return array<mixed> */
     private function transaction(int $id, string $statut, ?string $reference = null, ?int $abonnement = 77): array
     {
-        return ['transaction' => ['id' => $id, 'status' => $statut, 'amount' => 4400, 'invoice' => ['referenceId' => $reference ?? $this->reference(), 'currency' => 'CHF'],
+        return ['transaction' => ['id' => $id, 'status' => $statut, 'amount' => 3900, 'invoice' => ['referenceId' => $reference ?? $this->reference(), 'currency' => 'CHF'],
             'subscription' => $abonnement === null ? null : ['id' => $abonnement]]];
     }
 
@@ -56,6 +56,82 @@ final class TraitementPayrexxTest extends TestCase
     private function ligne(): array
     {
         return BaseDeTest::ligne('SELECT * FROM abonnement WHERE id = ' . (int) $this->abonnement['id']);
+    }
+
+    /**
+     * @param list<array{string, int, int|null}> $avis rempli à chaque avis demandé : sorte, abonnement, transaction
+     */
+    private function traitementQuiAvertit(array &$avis): TraitementPayrexx
+    {
+        return new TraitementPayrexx(new DepotPayrexx($this->jeu->base), 'test', static function (): void {
+        }, null, null, static function (string $sorte, int $abonnement, ?int $transaction) use (&$avis): void {
+            $avis[] = [$sorte, $abonnement, $transaction];
+        });
+    }
+
+    /**
+     * @param array<array-key, mixed> $avis
+     * @return array{int, mixed} le nombre d'avis et le dernier
+     */
+    private static function etat(array $avis): array
+    {
+        return [count($avis), $avis === [] ? null : $avis[array_key_last($avis)]];
+    }
+
+    /** Registre D-0268 : un courriel au client par événement, jamais deux pour le même. */
+    public function testLesAvisAuClientSuiventLesPaiements(): void
+    {
+        $avis = [];
+        $traitement = $this->traitementQuiAvertit($avis);
+        $id = (int) $this->abonnement['id'];
+        $suivant = static fn (int $tx, string $statut): array => ['transaction' => ['id' => $tx, 'status' => $statut, 'amount' => 3900, 'subscription' => ['id' => 77]]];
+
+        $traitement->traiter($this->transaction(1001, 'confirmed'), self::a('2026-12-07 09:02:00'));
+        self::assertSame([1, ['ouvert', $id, 1001]], self::etat($avis));
+        $traitement->traiter($this->transaction(1001, 'confirmed'), self::a('2026-12-07 09:03:00'));
+        self::assertSame(1, self::etat($avis)[0], 'un webhook rejoué n\'avertit pas deux fois');
+
+        $traitement->traiter($suivant(1002, 'confirmed'), self::a('2027-01-07 03:10:00'));
+        self::assertSame([2, ['renouvele', $id, 1002]], self::etat($avis));
+
+        $traitement->traiter($suivant(1003, 'declined'), self::a('2027-02-07 03:10:00'));
+        self::assertSame([3, ['refuse', $id, 1003]], self::etat($avis));
+        $traitement->traiter($suivant(1004, 'failed'), self::a('2027-02-08 03:10:00'));
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'overdue']], self::a('2027-02-08 04:00:00'));
+        self::assertSame(3, self::etat($avis)[0], 'les tentatives suivantes de Payrexx n\'avertissent plus');
+
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'cancelled']], self::a('2027-02-09 04:00:00'));
+        self::assertSame(3, self::etat($avis)[0], 'un abonnement refusé puis résilié n\'a pas « arrêté son renouvellement »');
+    }
+
+    /** Résilié chez Payrexx (par Xavier) : le client reçoit « renouvellement arrêté », une fois. */
+    public function testLaResiliationChezPayrexxAvertitUneFois(): void
+    {
+        $avis = [];
+        $traitement = $this->traitementQuiAvertit($avis);
+        $id = (int) $this->abonnement['id'];
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'cancelled']], self::a('2026-12-07 09:01:00'));
+        self::assertSame(0, self::etat($avis)[0], 'un abonnement jamais payé n\'avertit pas');
+
+        $traitement->traiter($this->transaction(1001, 'confirmed'), self::a('2026-12-07 09:02:00'));
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'active']], self::a('2026-12-08 09:00:00'));
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'cancelled']], self::a('2026-12-20 10:00:00'));
+        self::assertSame([2, ['arrete', $id, null]], self::etat($avis));
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'cancelled']], self::a('2026-12-21 10:00:00'));
+        self::assertSame(2, self::etat($avis)[0], 'le même statut, renvoyé un autre jour, n\'avertit plus');
+    }
+
+    /** L'artisan arrête lui-même : Dicta note « cancelled » avant le webhook, qui n'avertit donc pas une seconde fois. */
+    public function testLArretNoteParDictaNEstPasAnnonceDeuxFois(): void
+    {
+        $avis = [];
+        $traitement = $this->traitementQuiAvertit($avis);
+        $depot = new DepotPayrexx($this->jeu->base);
+        $traitement->traiter($this->transaction(1001, 'confirmed'), self::a('2026-12-07 09:02:00'));
+        self::assertTrue($depot->noterStatut((int) $this->abonnement['id'], 'cancelled', self::a('2026-12-20 10:00:00')), 'premier à noter l\'arrêt');
+        self::assertFalse($depot->noterStatut((int) $this->abonnement['id'], 'cancelled', self::a('2026-12-20 10:00:01')));
+        $traitement->traiter(['subscription' => ['id' => 77, 'status' => 'cancelled']], self::a('2026-12-20 10:00:02'));
+        self::assertSame([1, ['ouvert', (int) $this->abonnement['id'], 1001]], self::etat($avis));
     }
 
     public function testLePremierPaiementOuvreLaDictee(): void
@@ -73,7 +149,7 @@ final class TraitementPayrexxTest extends TestCase
         $premier['transaction']['payment'] = ['brand' => 'visa', 'cardLast4' => '4242'];
         $this->traitement->traiter($premier, self::a('2026-12-07 09:02:00'));
         $this->traitement->traiter($premier, self::a('2026-12-07 09:03:00'));
-        $suivant = ['transaction' => ['id' => 1002, 'status' => 'confirmed', 'amount' => 4400, 'subscription' => ['id' => 77], 'payment' => ['brand' => 'twint', 'cardLast4' => '0000']]];
+        $suivant = ['transaction' => ['id' => 1002, 'status' => 'confirmed', 'amount' => 3900, 'subscription' => ['id' => 77], 'payment' => ['brand' => 'twint', 'cardLast4' => '0000']]];
         $this->traitement->traiter($suivant, self::a('2027-01-07 03:10:00'));
         $numero = $this->abonnement['numero'];
         $requete = BaseDeTest::pdo()->query('SELECT numero, transaction_id, montant_centimes, paye_le, debut, fin, marque, fin_carte FROM paiement_abonnement ORDER BY id');
@@ -81,8 +157,8 @@ final class TraitementPayrexxTest extends TestCase
         /** @var list<array<string, mixed>> $lignes */
         $lignes = $requete->fetchAll(\PDO::FETCH_ASSOC);
         self::assertSame([
-            ['transaction_id' => 1001, 'montant_centimes' => 4400, 'numero' => $numero, 'paye_le' => '2026-12-07 09:02:00', 'debut' => '2026-12-07', 'fin' => '2027-01-07', 'marque' => 'visa', 'fin_carte' => '4242'],
-            ['transaction_id' => 1002, 'montant_centimes' => 4400, 'numero' => $numero . '-02', 'paye_le' => '2027-01-07 03:10:00', 'debut' => '2027-01-07', 'fin' => '2027-02-07', 'marque' => 'twint', 'fin_carte' => null],
+            ['transaction_id' => 1001, 'montant_centimes' => 3900, 'numero' => $numero, 'paye_le' => '2026-12-07 09:02:00', 'debut' => '2026-12-07', 'fin' => '2027-01-07', 'marque' => 'visa', 'fin_carte' => '4242'],
+            ['transaction_id' => 1002, 'montant_centimes' => 3900, 'numero' => $numero . '-02', 'paye_le' => '2027-01-07 03:10:00', 'debut' => '2027-01-07', 'fin' => '2027-02-07', 'marque' => 'twint', 'fin_carte' => null],
         ], array_map(static fn (array $l): array => ['transaction_id' => (int) $l['transaction_id'], 'montant_centimes' => (int) $l['montant_centimes']] + $l,
             $lignes));
     }
@@ -118,7 +194,7 @@ final class TraitementPayrexxTest extends TestCase
     public function testLeRenouvellementOuvreUneNouvellePeriode(): void
     {
         $this->traitement->traiter($this->transaction(1001, 'confirmed'), self::a('2026-12-07 09:02:00'));
-        $sansReference = ['transaction' => ['id' => 1002, 'status' => 'confirmed', 'amount' => 4400, 'subscription' => ['id' => 77]]];
+        $sansReference = ['transaction' => ['id' => 1002, 'status' => 'confirmed', 'amount' => 3900, 'subscription' => ['id' => 77]]];
         self::assertSame('renouvele', $this->traitement->traiter($sansReference, self::a('2027-01-07 03:10:00')));
         self::assertSame(['2027-01-07', '2027-02-07'], [$this->ligne()['debut'], $this->ligne()['fin']]);
     }

@@ -16,6 +16,7 @@ use OffreGen\Http\PageIntrouvable;
 use OffreGen\Http\Parametres;
 use OffreGen\Offre\Saisie;
 use OffreGen\Offre\SaisieRefusee;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -40,7 +41,8 @@ final class CatalogueControleur
         $produits = $this->depot($requete)->tous();
         $q = mb_substr($requete->query->getString('q'), 0, 100);
         $cat = mb_substr($requete->query->getString('cat'), 0, 100);
-        $gardes = array_column(Recherche::filtrer($produits, $q, $cat), 'id', 'id');
+        // « Sans prix » (refonte 2026-12) n'est pas une catégorie : le gabarit cache les produits chiffrés.
+        $gardes = array_column(Recherche::filtrer($produits, $q, $cat === '__sans' ? '' : $cat), 'id', 'id');
         $groupes = [];
         foreach ($produits as $p) {
             $groupes[$p['categorie']][] = $p + ['texte' => Recherche::texte($p), 'visible' => isset($gardes[$p['id']])];
@@ -55,7 +57,46 @@ final class CatalogueControleur
             'cat' => $cat,
             // Décision D1 du 2026-11-20 : une invitation sobre à importer d'anciennes offres, tant que l'import n'a pas servi.
             'import_propose' => !$this->c->imports(new Portee($requete->attributes->getInt('_artisan')))->aDejaIntegre(),
+            'unites' => Saisie::UNITES,
         ]));
+    }
+
+    /**
+     * Refonte 2026-12 (prototype, Mes prix) : nom, catégorie, prix et unité corrigés sur place dans la liste. Le reste de
+     * la fiche (mots reconnus, TVA) ne change pas. En JSON pour l'envoi au changement (app.js, prixSurPlace).
+     *
+     * @param array<string, string> $parametres
+     */
+    public function surPlace(Request $requete, array $parametres): Response
+    {
+        $p = $this->produit($requete, $parametres);
+        $json = str_contains((string) $requete->headers->get('Accept'), 'application/json');
+        $designation = trim(mb_substr($requete->request->getString('designation'), 0, 255));
+        $categorie = trim(mb_substr($requete->request->getString('categorie'), 0, 100));
+        $saisie = trim($requete->request->getString('prix'));
+        $prix = $saisie === '' ? 0 : Saisie::centimes($saisie);
+        $unite = Saisie::unite($requete->request->getString('unite'), $p['unite']);
+        $erreurs = [];
+        if ($designation === '') {
+            $erreurs['designation'] = 'Le nom du produit ne peut pas être vide.';
+        }
+        if ($prix === null) {
+            $erreurs['prix'] = "Prix en francs, par exemple 28 ou 28.50.";
+        }
+        if ($unite === null) {
+            $erreurs['unite'] = 'Choisissez une unité.';
+        }
+        if ($erreurs !== [] || $prix === null || $unite === null) {
+            return $json ? new JsonResponse(['ok' => false, 'erreurs' => $erreurs], 422) : new Response(implode(' ', $erreurs), 422);
+        }
+        $this->depot($requete)->modifier($p['id'], ['designation' => $designation, 'categorie' => $categorie !== '' ? $categorie : $p['categorie'],
+            'prix_centimes' => $prix, 'unite' => $unite] + $p);
+        if ($json) {
+            // « affiche » : le prix au format de la liste (« 65.00 »), remis dans le champ après l'enregistrement.
+            return new JsonResponse(['ok' => true, 'prix' => $prix, 'affiche' => $prix > 0 ? Formats::montant($prix) : '']);
+        }
+        Flash::dire($requete, 'info', Flash::cite($designation) . ' enregistré');
+        return new RedirectResponse('/catalogue#p' . $p['id'], 303);
     }
 
     public function nouveau(Request $requete): Response
@@ -115,7 +156,7 @@ final class CatalogueControleur
     {
         $p = $this->produit($requete, $parametres);
         $this->depot($requete)->supprimer($p['id']);
-        Flash::dire($requete, 'info', Flash::cite($p['designation']) . ' supprimé du catalogue');
+        Flash::dire($requete, 'info', Flash::cite($p['designation']) . ' supprimé de mes prix');
         return new RedirectResponse('/catalogue', 303);
     }
 

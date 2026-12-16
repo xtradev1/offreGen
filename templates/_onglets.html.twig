@@ -4,10 +4,12 @@
    À partir de 1024 px, la même barre devient le menu de gauche (D12, D13) : Catalogue et Réglages y ont leur entrée,
    « Plus » disparaît, le micro devient « Dicter une offre » (touche D) et l'import le suit. Les classes pc-seul et
    mobile-seul font le tri dans app.css. La feuille de dictée vient avec la barre : un seul exemplaire par écran. #}
-{% set dans_plus = actif in ['plus', 'catalogue', 'reglages'] %}
+{# « chiffres » : Mes chiffres, ouvert par « Offres » sur PC et par « Réglages » au téléphone. #}
+{% set dans_plus = actif in ['plus', 'catalogue', 'reglages', 'chiffres'] %}
 <nav class="tabs{% if pc_seul ?? false %} pc-seul{% endif %}" aria-label="Sections">
-  <a class="marque-pc pc-seul" href="/decouvrir" aria-label="{{ nom_application }}, le site"><picture><source srcset="{{ fichier('/img/dicta-logo-sombre.svg') }}" media="(prefers-color-scheme: dark)"><img src="{{ fichier('/img/dicta-logo-clair.svg') }}" alt="" width="177" height="64"></picture></a>
-  <a href="/"{% if actif == 'offres' %} aria-current="page"{% endif %}>
+  {#- Refonte 2026-12 : le menu PC est anthracite, le logo y prend sa version pour fond sombre. -#}
+  <a class="marque-pc pc-seul" href="/decouvrir" aria-label="{{ nom_application }}, le site"><img src="{{ fichier('/img/dicta-logo-sombre.svg') }}" alt="" width="177" height="64"></a>
+  <a href="/"{% if actif == 'offres' %} aria-current="page"{% elseif actif == 'chiffres' %} class="courant-pc"{% endif %}>
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>Offres</a>
   <a href="/clients"{% if actif == 'clients' %} aria-current="page"{% endif %}>
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3 2.7 3 6"/></svg>Clients</a>
@@ -17,12 +19,16 @@
      reprend. Un autre compte au plafond (essai, démo) garde son micro : il ne s'abonne pas ici. #}
   {% set droit_onglets = droit_de_dicter() %}
   {% set ferme_onglets = droit_onglets and not droit_onglets.ouvert and (compte_gratuit() or abonnement()) ? droit_onglets.motif : null %}
+  {# Comptes Équipe (D-0361) : un membre ne paie pas ; dictée fermée faute de paiement, le micro le dit, sans lien. #}
+  {% set membre_ferme = membre() and ferme_onglets in ['refuse', 'retard', 'termine', 'attente'] %}
   {% set cadenas %}<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>{% endset %}
-  {% if ferme_onglets in ['gratuit', 'termine'] %}
+  {% if membre_ferme %}
+  <button class="micro-central verrou" type="button" disabled aria-label="Abonnement non payé, dictée fermée.">{{ cadenas }}<em class="bulle mobile-seul">Dictée fermée</em><b class="pc-seul">Dictée fermée</b></button>
+  {% elseif ferme_onglets in ['gratuit', 'termine'] %}
   <a class="micro-central verrou" href="/abonnement/nouveau" data-en-feuille aria-label="{{ texte('ab.micro') }}">{{ cadenas }}<em class="bulle mobile-seul">{{ texte('ab.micro') }}</em><b class="pc-seul">{{ texte('ab.micro') }}</b></a>
   {% elseif ferme_onglets == 'refuse' %}
-  {# Payrexx, prélèvement refusé (maquette validée) : le micro mène au moyen de paiement. #}
-  <a class="micro-central verrou" href="/abonnement/carte" aria-label="{{ texte('ab.micro.payer') }}">{{ cadenas }}<em class="bulle mobile-seul">{{ texte('ab.micro.payer') }}</em><b class="pc-seul">{{ texte('ab.micro.payer') }}</b></a>
+  {# Payrexx, prélèvement refusé (maquette validée ; registre D-0270) : le micro ouvre la fenêtre de refus et son bouton « Payer ». #}
+  <a class="micro-central verrou" href="/abonnement/refus" data-en-feuille aria-label="{{ texte('ab.micro.payer') }}">{{ cadenas }}<em class="bulle mobile-seul">{{ texte('ab.micro.payer') }}</em><b class="pc-seul">{{ texte('ab.micro.payer') }}</b></a>
   {% elseif ferme_onglets in ['attente', 'ferme'] %}
   <a class="micro-central verrou" href="/abonnement" aria-label="Dicter une offre">{{ cadenas }}<b class="pc-seul">Dicter une offre</b></a>
   {% elseif ferme_onglets == 'retard' %}
@@ -35,17 +41,21 @@
   <a href="/factures"{% if actif == 'factures' %} aria-current="page"{% endif %}>
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Factures</a>
   <a class="pc-seul" href="/catalogue"{% if actif == 'catalogue' %} aria-current="page"{% endif %}>
-    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Catalogue</a>
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Mes prix</a>
   <a class="pc-seul" href="/reglages"{% if actif == 'reglages' %} aria-current="page"{% endif %}>
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Réglages</a>
-  <a class="mobile-seul" href="/plus"{% if dans_plus %} aria-current="page"{% endif %}>
-    <svg class="i" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Plus</a>
+  <a class="mobile-seul" href="/reglages"{% if dans_plus %} aria-current="page"{% endif %}>
+    <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Réglages</a>
   {% set role_du_compte = role_equipe() %}
   {% if role_du_compte %}<a class="pc-seul" href="/admin">
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>{{ role_du_compte.espace }}</a>{% endif %}
-  <a class="pc-seul importer" href="/import" data-importer>
+  <a class="pc-seul importer" href="/import" data-importer data-importer-choix>
     <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Importer un fichier</a>
-  <small class="pc-seul aide-micro">Micro du portable ou d'un casque · touche <kbd>D</kbd></small>
+  {#- Refonte 2026-12 (D-0089) : l'aide et la sortie au bas du menu PC, toujours à un clic. -#}
+  <div class="menu-bas pc-seul">
+    {% if not role_du_compte and (demo() or essai()) %}<a href="/demander-un-appel"{% if actif == 'appel' %} aria-current="page"{% endif %}>Demander un appel</a>{% endif %}
+    <form method="post" action="/deconnexion"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button type="submit"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>Se déconnecter</button></form>
+  </div>
 </nav>
 {# sans_dictee : la page Import porte déjà la sienne (un seul exemplaire, des identifiants uniques). #}
 {% if not (sans_dictee ?? false) %}{% include '_nouvelle_offre.html.twig' with {rond: true, barre: true} %}{% endif %}

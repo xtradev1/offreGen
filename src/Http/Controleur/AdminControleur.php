@@ -383,8 +383,8 @@ final class AdminControleur
     /**
      * Ce que l'équipe lit d'un abonnement : son état, sa période et son échéance en clair.
      *
-     * @param array{rythme: string, statut: string, debut: string, fin: string, echeance: string, montant_centimes: int, dictee_avant_paiement: int, nouvelle_le?: string|null, refuse_le?: string|null} $a
-     * @return array{etat: string, du: string, au: string, echeance_clair: string, prix: string, nouvelle_clair: string|null, refuse_clair: string|null}
+     * @param array{rythme: string, statut: string, debut: string, fin: string, echeance: string, montant_centimes: int, dictee_avant_paiement: int, nouvelle_le?: string|null, refuse_le?: string|null, payrexx_statut?: string|null, payrexx_jeton?: int|null, jeton_marque?: string|null, jeton_fin_carte?: string|null} $a
+     * @return array{etat: string, du: string, au: string, echeance_clair: string, prix: string, nouvelle_clair: string|null, refuse_clair: string|null, pastille: array{texte: string, sorte: string}, moyen_clair: string|null}
      */
     private static function vueAbonnement(array $a, \DateTimeImmutable $maintenant): array
     {
@@ -392,7 +392,34 @@ final class AdminControleur
             'echeance_clair' => Abonnement::dateEnClair($a['echeance'], $maintenant), 'prix' => Abonnement::prix($a['montant_centimes']),
             // Payrexx (docs/plans/2026-11-23_paiement-payrexx, SPEC D1) : le dernier signe et le refus, en clair.
             'nouvelle_clair' => ($a['nouvelle_le'] ?? null) === null ? null : Abonnement::dateEnClair(\OffreGen\Donnees\Dates::depuisBase($a['nouvelle_le']), $maintenant),
-            'refuse_clair' => ($a['refuse_le'] ?? null) === null ? null : Abonnement::dateEnClair(\OffreGen\Donnees\Dates::depuisBase($a['refuse_le']), $maintenant)];
+            'refuse_clair' => ($a['refuse_le'] ?? null) === null ? null : Abonnement::dateEnClair(\OffreGen\Donnees\Dates::depuisBase($a['refuse_le']), $maintenant),
+            // Le bloc refait (maquette validée le 15 décembre, D-0405) : l'état en pastille, le moyen enregistré.
+            'pastille' => self::pastille($a, $maintenant),
+            'moyen_clair' => ($a['payrexx_jeton'] ?? null) === null ? null
+                : \OffreGen\Http\Controleur\AbonnementControleur::nomDuMoyen($a['jeton_marque'] ?? null, $a['jeton_fin_carte'] ?? null)];
+    }
+
+    /**
+     * L'état d'un abonnement en un mot et sa couleur (maquette du 15 décembre) : actif, refuse, neutre.
+     *
+     * @param array<string, mixed> $a
+     * @return array{texte: string, sorte: string}
+     */
+    private static function pastille(array $a, \DateTimeImmutable $maintenant): array
+    {
+        $etat = Abonnement::etat($a, $maintenant);
+        $arrete = in_array($a['payrexx_statut'] ?? null, \OffreGen\Paiement\AccesPayrexx::FINIS, true);
+        return match (true) {
+            $a['statut'] === Abonnement::ANNULE => ['texte' => 'Annulé', 'sorte' => 'neutre'],
+            $etat === 'refuse', $etat === 'sursis' => ['texte' => 'Refusé', 'sorte' => 'refuse'],
+            $etat === 'retard' => ['texte' => 'En retard', 'sorte' => 'refuse'],
+            $etat === 'termine' => ['texte' => 'Terminé', 'sorte' => 'neutre'],
+            // Une QR-facture pas encore payée dicte déjà (dictée avant paiement) : elle reste « En attente ».
+            $etat === 'attente', $a['statut'] === Abonnement::ATTENTE => ['texte' => 'En attente', 'sorte' => 'neutre'],
+            $etat === 'ferme' => ['texte' => 'Dictée fermée', 'sorte' => 'refuse'],
+            $arrete => ['texte' => 'Arrêté', 'sorte' => 'neutre'],
+            default => ['texte' => 'Actif', 'sorte' => 'actif'],
+        };
     }
 
     /**
@@ -513,6 +540,94 @@ final class AdminControleur
         return $reponse;
     }
 
+    /**
+     * « Rembourser » (registre D-0401) : le prélèvement entier, par l'API de Payrexx (POST Transaction/{id}/refund).
+     * L'abonnement ne change pas : l'arrêter, c'est « Annuler » ou l'artisan lui-même.
+     *
+     * @param array<string, string> $p
+     */
+    public function paiementRembourser(Request $requete, array $p): RedirectResponse
+    {
+        $paiement = $this->c->depotPayrexx()->paiementARembourser(Parametres::id($p, 'id')) ?? throw new PageIntrouvable();
+        if ($this->c->depotEquipe()->artisan($this->portee(), $paiement['artisan_id']) === null) {
+            throw new PageIntrouvable();
+        }
+        // La route est déjà à l'administrateur seul (Route::ADMIN) ; l'argent se vérifie une seconde fois ici (D-0407).
+        if ($this->role() !== Role::Administrateur) {
+            throw new PageIntrouvable();
+        }
+        if ($paiement['rembourse_le'] !== null) {
+            throw new Conflit('Ce paiement est déjà remboursé.');
+        }
+        $retour = new RedirectResponse("/admin/artisans/{$paiement['artisan_id']}", 303);
+        $payrexx = $this->c->payrexxSimule() ? null : $this->c->payrexx();
+        if (!$this->c->payrexxSimule() && $payrexx === null) {
+            Flash::dire($requete, 'info', "Payrexx n'est pas réglé ici.");
+            return $retour;
+        }
+        // Un seul remboursement par paiement, le montant payé et rien de plus : la réservation passe avant l'appel.
+        if (!$this->c->depotPayrexx()->reserverRemboursement($paiement['id'], $this->maintenant())) {
+            throw new Conflit('Un remboursement de ce paiement est déjà demandé.');
+        }
+        if ($payrexx !== null) {
+            try {
+                $payrexx->rembourser($paiement['transaction_id']);
+            } catch (\OffreGen\Paiement\PayrexxRefus $e) {
+                $this->c->journal()->error("Payrexx : remboursement de {$paiement['numero']} sans succès : " . $e->getMessage());
+                if ($e->getCode() === 0) {
+                    // Payrexx n'a pas répondu : le remboursement est peut-être parti. La réservation reste, pas de second essai.
+                    $this->c->journalAdmin()->noter($this->acteur(), $paiement['artisan_id'], 'paiement_rembourse_incertain', $paiement['numero'], $this->maintenant());
+                    Flash::dire($requete, 'info', "Payrexx n'a pas répondu. Vérifiez {$paiement['numero']} dans la console de Payrexx avant tout autre geste.");
+                    return $retour;
+                }
+                $this->c->depotPayrexx()->libererRemboursement($paiement['id']);
+                Flash::dire($requete, 'info', "Remboursement refusé par Payrexx\u{00A0}: " . $e->getMessage());
+                return $retour;
+            }
+        }
+        if ($this->c->depotPayrexx()->noterRemboursement($paiement['id'], $paiement['montant_centimes'], $this->maintenant())) {
+            $avis = $this->c->avisAbonnement();
+            $this->c->apresReponse()->ajouter(static fn () => $avis->rembourse($paiement['abonnement_id'], $paiement['numero'], $paiement['montant_centimes']));
+        }
+        $this->c->journalAdmin()->noter($this->acteur(), $paiement['artisan_id'], 'paiement_rembourse', $paiement['numero'], $this->maintenant());
+        Flash::dire($requete, 'info', "{$paiement['numero']} remboursé\u{00A0}: " . Abonnement::prix($paiement['montant_centimes']) . '.');
+        return $retour;
+    }
+
+    /** Le site de test, et lui seul : Payrexx en mode test ou simulé, jamais le préfixe de la production. */
+    private function prelevementDeTest(): bool
+    {
+        return in_array($this->c->parametre('PAYREXX_MODE'), ['test', 'simule'], true) && $this->c->prefixePayrexx() !== 'dicta';
+    }
+
+    /**
+     * « Prélever maintenant », site de test seulement (registre D-0399) : l'échéance passe à aujourd'hui et le
+     * prélèvement part tout de suite, comme la tâche de la nuit. Une échéance ne se prélève qu'une fois.
+     *
+     * @param array<string, string> $p
+     */
+    public function abonnementPrelever(Request $requete, array $p): RedirectResponse
+    {
+        if (!$this->prelevementDeTest()) {
+            throw new PageIntrouvable();
+        }
+        $abonnement = $this->c->abonnementsEquipe()->parId($this->portee(), Parametres::id($p, 'id')) ?? throw new PageIntrouvable();
+        $retour = new RedirectResponse("/admin/artisans/{$abonnement['artisan_id']}", 303);
+        if (!$this->c->depotPayrexx()->echeanceAujourdhui($abonnement['id'], $this->maintenant())) {
+            Flash::dire($requete, 'info', "Rien à prélever\u{00A0}: abonnement sans moyen enregistré, ou pas encore commencé.");
+            return $retour;
+        }
+        $this->c->droitDeDicter()->oublier();
+        $bilan = $this->c->prelevementPayrexx()->preleverTout($this->maintenant(), $abonnement['id']);
+        $this->c->journalAdmin()->noter($this->acteur(), $abonnement['artisan_id'], 'prelevement_test', $abonnement['numero'], $this->maintenant());
+        Flash::dire($requete, 'info', match (true) {
+            $bilan['demandes'] > 0 => 'Prélèvement demandé à Payrexx. Rechargez la page dans une minute.',
+            $bilan['erreurs'] > 0 => "Prélèvement en erreur\u{00A0}: voir l'alerte reçue.",
+            default => "Rien à prélever\u{00A0}: l'échéance d'aujourd'hui l'a déjà été.",
+        });
+        return $retour;
+    }
+
     private function maintenant(): \DateTimeImmutable
     {
         return \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
@@ -529,12 +644,77 @@ final class AdminControleur
             'evenements' => $this->c->depotEquipe()->evenements($compte['id']),
             // Le bloc « Abonnement » (parcours d'achat, SPEC E3) : ses gestes et sa facture, à l'administrateur seul.
             'abonnements' => array_map(fn (array $a): array => $a + self::vueAbonnement($a, $this->maintenant())
-                + ['suivi' => $a['moyen'] === 'payrexx' ? $this->c->depotPayrexx()->suivi($a['id']) : []],
+                + ['suivi' => $a['moyen'] === 'payrexx' ? $this->c->depotPayrexx()->suivi($a['id']) : [],
+                   // Les prélèvements confirmés, à rembourser au besoin (registre D-0401).
+                   'paiements' => $a['moyen'] === 'payrexx' && $this->role() === Role::Administrateur ? array_map(static fn (array $p): array => $p
+                       + ['moyen_clair' => \OffreGen\Http\Controleur\AbonnementControleur::nomDuMoyen($p['marque'], $p['fin_carte'])], $this->c->depotPayrexx()->paiements($a['id'])) : [],
+                   // Les essais de prélèvement de l'échéance en cours (D-0415).
+                   'essais' => $a['moyen'] === 'payrexx' && $this->role() === Role::Administrateur
+                       ? \OffreGen\Paiement\PrelevementPayrexx::essaisEnClair($this->c->depotPayrexx()->essaisDeLEcheance($a['id']), $this->maintenant()) : null],
                 $this->c->abonnementsEquipe()->duCompte($this->portee(), $compte['id'])),
             'ajouts' => ArtisansEquipe::ajoutsPossibles($this->role(), $compte),
             'metier' => self::metier($compte),
             'erreur' => $erreur,
+            // Comptes Équipe (lot 10) : le titulaire et les personnes de l'entreprise ; la fermeture et sa date d'effacement.
+            'personnes' => $this->c->personnes()->deLEntreprise(new \OffreGen\Donnees\Portee($compte['id'])),
+            'titulaire_nom' => $this->c->artisans()->nomDuTitulaire($compte['id']),
+            'ferme' => $this->fermeture($compte['id']),
+            'prelever_test' => $this->prelevementDeTest(),
         ], $code);
+    }
+
+    /** @return array{le: string, efface_le: string}|null la fermeture du compte, ou null s'il est ouvert */
+    private function fermeture(int $id): ?array
+    {
+        $fermeLe = $this->c->artisans()->parId($id)['ferme_le'] ?? null;
+        if ($fermeLe === null) {
+            return null;
+        }
+        $le = \OffreGen\Donnees\Dates::depuisBase($fermeLe);
+        return ['le' => Formats::dateLongue($fermeLe), 'efface_le' => Formats::dateLongue(\OffreGen\Compte\FermetureCompte::effacementLe($le)->format('Y-m-d H:i:s'))];
+    }
+
+    /**
+     * Fermer un compte à la demande de son titulaire (D-0111) : administrateur seulement.
+     *
+     * @param array<string, string> $p
+     */
+    public function fermerCompte(Request $requete, array $p): Response
+    {
+        $id = $this->compteDeLaPortee($p);
+        Flash::dire($requete, 'info', $this->c->fermetureCompte()->fermer($id) ? 'Compte fermé.' : 'Ce compte ne se ferme pas ici.');
+        return new RedirectResponse("/admin/artisans/$id", 303);
+    }
+
+    /** @param array<string, string> $p */
+    public function rouvrirCompte(Request $requete, array $p): Response
+    {
+        $id = $this->compteDeLaPortee($p);
+        Flash::dire($requete, 'info', $this->c->fermetureCompte()->rouvrir($id) ? 'Compte rouvert.' : 'Ce compte était déjà ouvert.');
+        return new RedirectResponse("/admin/artisans/$id", 303);
+    }
+
+    /**
+     * Un membre devient titulaire (D-0362, H1) : administrateur seulement.
+     *
+     * @param array<string, string> $p
+     */
+    public function changerDeTitulaire(Request $requete, array $p): Response
+    {
+        $id = $this->compteDeLaPortee($p);
+        $fait = (new \OffreGen\Donnees\DepotFermetures($this->c->base()))->changerDeTitulaire($id, $requete->request->getInt('personne'));
+        Flash::dire($requete, 'info', $fait ? 'Nouveau titulaire enregistré. Leurs sessions sont fermées.' : 'Ce changement de titulaire est impossible.');
+        return new RedirectResponse("/admin/artisans/$id", 303);
+    }
+
+    /** @param array<string, string> $p */
+    private function compteDeLaPortee(array $p): int
+    {
+        $id = (int) $p['id'];
+        if ($this->c->depotEquipe()->artisan($this->portee(), $id) === null) {
+            throw new PageIntrouvable();
+        }
+        return $id;
     }
 
     /** @param array<string, string> $p */
@@ -603,6 +783,8 @@ final class AdminControleur
     {
         $demo = $this->demo((int) $p['id']);
         $lien = $this->c->liensAcces()->emettreDemo($demo['id'], LiensAcces::DEMO_QR);
+        // Un lien d'entrée ouvre une session sur le compte : qui l'a émis se lit au journal (audit du 2026-12-15).
+        $this->c->journalAdmin()->noter($this->acteur(), $demo['id'], 'lien_demo', LiensAcces::DEMO_QR, $this->maintenant());
         // Sa démo d'entraînement : « Ouvrir la démo sur cet appareil » est un formulaire POST (le lien en GET n'écrit
         // rien ; revue du 2026-11-22), et le guide y montre son étape 4. Un compte gratuit préparé n'a pas ce bouton : le
         // client le crée sur son téléphone (lot 13, R3 ; G-2).
@@ -620,6 +802,7 @@ final class AdminControleur
     {
         $demo = $this->demo((int) $p['id']);
         $lien = $this->c->liensAcces()->emettreDemo($demo['id'], LiensAcces::DEMO_MSG);
+        $this->c->journalAdmin()->noter($this->acteur(), $demo['id'], 'lien_demo', LiensAcces::DEMO_MSG, $this->maintenant());
         // « première visite » ou « première offre » : le prospect lit ce message, dans les mots de l'activité de son métier.
         $message = self::messageDemo($this->c->nomApplication(), $lien, Activite::duMetier($demo['metier'])->mots()['premiere']);
         return $this->page('admin/demo_message.html.twig', ['actif' => 'artisans', 'titre' => $demo['entreprise'], 'compte' => $demo, 'metier' => self::metier($demo), 'message' => $message]);
@@ -934,6 +1117,12 @@ final class AdminControleur
         $compte = $this->c->depotEquipe()->artisan($this->portee(), $id);
         // Une démonstration partagée (sans date de fin) ne s'ouvre pas par un lien : son mot de passe circule déjà.
         if ($compte === null || $compte['demo'] !== 1 || $compte['demo_fin'] === null) {
+            throw new PageIntrouvable();
+        }
+        // Audit du 2026-12-15 : le compte d'un visiteur de la page de vente porte une date de fin de démo, et un membre
+        // pouvait s'émettre un lien pour y entrer, lire l'offre dictée et prendre le compte. Son seul lien part par
+        // courriel, à l'adresse que le visiteur a donnée (EssaisSite::lienDuCompte).
+        if ($compte['visiteur'] === 1) {
             throw new PageIntrouvable();
         }
         return $compte;

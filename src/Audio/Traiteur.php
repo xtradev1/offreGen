@@ -12,6 +12,7 @@ use OffreGen\Donnees\DepotArtisans;
 use OffreGen\Donnees\DepotEnregistrements;
 use OffreGen\Donnees\DepotOffres;
 use OffreGen\Donnees\DepotProduits;
+use OffreGen\Donnees\DepotPersonnes;
 use OffreGen\Donnees\DepotReglages;
 use OffreGen\Donnees\FileTraitement;
 use OffreGen\Donnees\Portee;
@@ -46,6 +47,11 @@ final class Traiteur
     public const ATTENTE_TRANSCRIPTION_MAX_HEURES = 2;
     /** Juste après l'import : une dictée courte est transcrite dans ce délai, l'offre suit sans attendre cron. */
     public const ATTENTE_IMMEDIATE_SECONDES = 90;
+    /**
+     * Temps laissé au processus qui attend déjà une dictée pour rendre son tour : il finit souvent à l'instant où le
+     * visiteur de l'essai choisit son métier, et le suivant doit alors rédiger l'offre sans attendre cron.
+     */
+    public const PATIENCE_TOUR_SECONDES = 2;
     /**
      * Rythme des redemandes du texte (Xavier, 2026-11-25) : chaque seconde pendant les ATTENTE_RAPIDE_SECONDES premières
      * secondes, puis toutes les INTERVALLE_LENT_SECONDES (1,5 s, Xavier, 2026-11-25 ; 3 s au premier jet). Le texte
@@ -90,14 +96,26 @@ final class Traiteur
      */
     public function avancer(string $uuid, int $attenteSecondes = 0, string $processus = Chronometre::CRON): string
     {
-        $debut = $this->horloge->now();
-        $limite = $debut->modify("+$attenteSecondes seconds");
-        while (true) {
-            $statut = $this->avancerUneFois($uuid, $processus);
-            if ($statut !== Statut::TRANSCRIPTION || $this->horloge->now() >= $limite) {
-                return $statut;
+        if ($attenteSecondes <= 0) {
+            return $this->avancerUneFois($uuid, $processus);
+        }
+        // Audit du 2026-12-15 (H1) : un seul processus attend une dictée. Sans ce tour, chaque requête qui relançait le
+        // traitement (le choix du métier de l'essai, renvoyé en boucle par un inconnu) gardait un processus PHP 90 s.
+        if (!$this->file->prendreAttente($uuid, self::PATIENCE_TOUR_SECONDES)) {
+            return $this->file->lire($uuid)['statut'] ?? 'inconnu';
+        }
+        try {
+            $debut = $this->horloge->now();
+            $limite = $debut->modify("+$attenteSecondes seconds");
+            while (true) {
+                $statut = $this->avancerUneFois($uuid, $processus);
+                if ($statut !== Statut::TRANSCRIPTION || $this->horloge->now() >= $limite) {
+                    return $statut;
+                }
+                $this->horloge->sleep(self::intervalle($debut, $this->horloge->now()));
             }
-            $this->horloge->sleep(self::intervalle($debut, $this->horloge->now()));
+        } finally {
+            $this->file->rendreAttente($uuid);
         }
     }
 
@@ -327,10 +345,35 @@ final class Traiteur
         return $offreId;
     }
 
+    /**
+     * Comptes Équipe (D-0110) : le membre qui a dicté reçoit les courriels de sa dictée, selon ses propres réglages ; un
+     * membre retiré n'en reçoit plus. null : la dictée est celle du titulaire, ses règles d'avant s'appliquent.
+     *
+     * @return array{courriel: string|null, offre_prete: bool, dictee_echec: bool}|null
+     */
+    private function membreDeLaDictee(string $uuid): ?array
+    {
+        $personneId = $this->file->lire($uuid)['personne_id'] ?? null;
+        if ($personneId === null) {
+            return null;
+        }
+        $p = (new DepotPersonnes($this->base))->parId($personneId);
+        $actif = $p !== null && $p['statut'] === DepotPersonnes::MEMBRE;
+        return ['courriel' => $actif ? $p['courriel'] : null, 'offre_prete' => $actif && $p['courriel_offre_prete'] === 1, 'dictee_echec' => $actif && $p['courriel_dictee_echec'] === 1];
+    }
+
     /** Le courriel part après la validation : son échec ne défait pas une offre prête. */
     private function prevenir(int $artisanId, int $offreId, string $uuid): void
     {
         try {
+            $membre = $this->membreDeLaDictee($uuid);
+            if ($membre !== null) {
+                if ($membre['offre_prete'] && $membre['courriel'] !== null && !$this->devantLEcran($uuid)) {
+                    Courriel::offrePrete(rtrim($this->adresseApplication, '/') . '/offres/' . $offreId)
+                        ->envoyer($this->messagerie, $membre['courriel'], $this->nomApplication, $this->adresseApplication);
+                }
+                return;
+            }
             $artisan = $this->artisans->parId($artisanId);
             // Un compte de démonstration a une adresse inventée : le courriel reviendrait en erreur.
             if ($artisan === null || $artisan['demo'] === 1) {
@@ -365,7 +408,10 @@ final class Traiteur
         try {
             $e = $this->file->lire($uuid);
             $artisan = $e === null ? null : $this->artisans->parId($e['artisan_id']);
-            if ($artisan === null || $artisan['demo'] === 1 || $artisan['courriel_dictee_echec'] !== 1 || $this->devantLEcran($uuid)) {
+            $membre = $this->membreDeLaDictee($uuid);
+            $destinataire = $membre === null ? ($artisan['courriel'] ?? null) : $membre['courriel'];
+            $veut = $membre === null ? ($artisan['courriel_dictee_echec'] ?? 0) === 1 : $membre['dictee_echec'];
+            if ($artisan === null || $artisan['demo'] === 1 || !$veut || $destinataire === null || $this->devantLEcran($uuid)) {
                 return;
             }
             // Trop longue : on redicte depuis l'accueil. Après plusieurs essais : la page de la dictée, qui porte
@@ -374,7 +420,7 @@ final class Traiteur
                 $this->file->recuLe($uuid) ?? $this->horloge->now(),
                 rtrim($this->adresseApplication, '/') . ($tropLong ? '/' : '/enregistrements/' . $uuid),
                 $tropLong ? (int) ceil($this->dureeMaxSecondes / 60) : null,
-            )->envoyer($this->messagerie, $artisan['courriel'], $this->nomApplication, $this->adresseApplication);
+            )->envoyer($this->messagerie, $destinataire, $this->nomApplication, $this->adresseApplication);
         } catch (\Throwable $x) {
             $this->journal->error("offreGen, courriel « dictée en échec » pour $uuid : " . $x->getMessage());
         }

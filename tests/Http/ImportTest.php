@@ -36,7 +36,7 @@ final class ImportTest extends TestCase
     {
         $n = new Navigateur(Monde::conteneur(env: $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => $immediat, 'DUREE_MIN_SECONDES' => $dureeMin]));
         self::assertSame(303, $n->connecter('a@exemple.ch')->getStatusCode());
-        self::assertSame(200, $n->get('/import')->getStatusCode());
+        self::assertSame(200, $n->get('/')->getStatusCode());
         return $n;
     }
 
@@ -63,7 +63,7 @@ final class ImportTest extends TestCase
         // Règle de Xavier (2026-11-12), avec le minimum par défaut de l'application.
         $n = new Navigateur(Monde::conteneur(env: $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0']));
         $n->connecter('a@exemple.ch');
-        $n->get('/import');
+        $n->get('/');
         $avant = BaseDeTest::compter('enregistrement');
 
         $court = $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')]);
@@ -72,11 +72,11 @@ final class ImportTest extends TestCase
         self::assertSame($avant, BaseDeTest::compter('enregistrement'));
         self::assertSame([], glob($this->dossiers->env()['AUDIO_DOSSIER'] . '/*/*') ?: []);
         // Le WebM du navigateur, sans durée annoncée, est mesuré quand même.
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(422, $n->post('/import', [], ['audio' => $this->dossiers->envoi('court-sans-duree.webm')])->getStatusCode());
         self::assertSame($avant, BaseDeTest::compter('enregistrement'));
 
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('dictee-peintre.ogg')])->getStatusCode());
         self::assertSame($avant + 1, BaseDeTest::compter('enregistrement'));
     }
@@ -86,7 +86,7 @@ final class ImportTest extends TestCase
         // Règle de Xavier (2026-11-17) : une heure au plus. Ici le maximum est ramené à 5 secondes pour un fichier de test.
         $n = new Navigateur(Monde::conteneur(env: $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0', 'DUREE_MAX_SECONDES' => '5']));
         $n->connecter('a@exemple.ch');
-        $n->get('/import');
+        $n->get('/');
         $avant = BaseDeTest::compter('enregistrement');
 
         $long = $n->post('/import', [], ['audio' => $this->dossiers->envoi('dictee-peintre.ogg')]);
@@ -100,10 +100,10 @@ final class ImportTest extends TestCase
     {
         $n = new Navigateur(Monde::conteneur(env: $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0']));
         $n->connecter('a@exemple.ch');
-        $n->get('/import');
+        $n->get('/');
         self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('dictee-peintre.ogg')])->getStatusCode());
         // La page porte la limite que le navigateur applique à l'enregistrement.
-        self::assertStringContainsString('data-duree-max="1800"', (string) $n->get('/import')->getContent());
+        self::assertStringContainsString('data-duree-max="1800"', (string) $n->get('/')->getContent());
     }
 
     public function testFauxAudioRefuse422SansRienGarder(): void
@@ -152,6 +152,32 @@ final class ImportTest extends TestCase
         // Sans mois gratuit, un compte à plafond est un compte gratuit (lot 13 du chantier onboarding, R6 et R7).
         self::assertStringContainsString('Pour continuer, choisissez votre formule.', (string) $reponse->getContent());
         self::assertSame($avant, BaseDeTest::compter('enregistrement'));
+    }
+
+    /**
+     * Audit du 2026-12-15 : le plafond se lisait en tête d'envoi, la dictée s'écrivait plus loin, sans verrou. Une
+     * dictée attend désormais le tour de son compte : tenu ici par une autre connexion, comme le ferait une autre
+     * session en train de compter et d'écrire, l'envoi ne garde rien.
+     */
+    public function testLaDicteeSEcritAuTourDeSonCompte(): void
+    {
+        $n = $this->navigateurConnecte();
+        $autre = BaseDeTest::fabrique()->pdo();
+        $tenu = $autre->query("SELECT GET_LOCK('offregen-compte-{$this->jeu->a}', 0)");
+        self::assertNotFalse($tenu);
+        self::assertSame(1, (int) $tenu->fetchColumn());
+        $avant = BaseDeTest::compter('enregistrement');
+
+        self::assertSame(422, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
+        self::assertSame($avant, BaseDeTest::compter('enregistrement'));
+        self::assertSame([], glob($this->dossiers->env()['AUDIO_DOSSIER'] . "/{$this->jeu->a}/*") ?: [], 'Aucun fichier ne reste sans sa ligne.');
+
+        $rendu = $autre->query("SELECT RELEASE_LOCK('offregen-compte-{$this->jeu->a}')");
+        self::assertNotFalse($rendu);
+        $rendu->fetchAll();
+        $n->get('/');
+        self::assertSame(303, $n->post('/import', [], ['audio' => $this->dossiers->envoi('visite.m4a')])->getStatusCode());
+        self::assertSame($avant + 1, BaseDeTest::compter('enregistrement'));
     }
 
     public function testCompteDEssaiEpuiseLeMicroPrevientAvantDeParler(): void

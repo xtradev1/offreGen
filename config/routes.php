@@ -13,6 +13,7 @@ use OffreGen\Http\Controleur\AppelControleur;
 use OffreGen\Http\Controleur\ProspectControleur;
 use OffreGen\Http\Controleur\AdresseControleur;
 use OffreGen\Http\Controleur\CatalogueControleur;
+use OffreGen\Http\Controleur\ColleguesControleur;
 use OffreGen\Http\Controleur\ClientControleur;
 use OffreGen\Http\Controleur\ConditionsControleur;
 use OffreGen\Http\Controleur\LigneCatalogueControleur;
@@ -28,6 +29,7 @@ use OffreGen\Http\Controleur\CompteDirectControleur;
 use OffreGen\Http\Controleur\ContactControleur;
 use OffreGen\Http\Controleur\DemoControleur;
 use OffreGen\Http\Controleur\EnregistrementControleur;
+use OffreGen\Http\Controleur\AffichesControleur;
 use OffreGen\Http\Controleur\EssaiControleur;
 use OffreGen\Http\Controleur\PresentationControleur;
 use OffreGen\Http\Controleur\FactureControleur;
@@ -48,7 +50,9 @@ use OffreGen\Http\Controleur\RepresentantControleur;
 use OffreGen\Http\Controleur\SanteControleur;
 use OffreGen\Http\Controleur\SuiviOffreControleur;
 use OffreGen\Http\Controleur\VosPrixControleur;
+use OffreGen\Donnees\Portee;
 use OffreGen\Http\Route;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -124,10 +128,9 @@ return static function (Conteneur $c): array {
             ['mentions_legales', 'protection_donnees', 'conditions'],
             ['/mentions-legales', '/protection-des-donnees', '/conditions'],
             ['Mentions légales', 'Protection des données', 'Conditions générales']),
-        // « Plus » (décision D2, 2026-11-15) : catalogue, réglages, import, et le compte avec sa déconnexion. Lecture seule.
-        new Route('plus', '/plus', ['GET'], static fn (Request $r): Response => new Response($c->twig()->render('plus.html.twig', [
-            'courriel' => $c->artisans()->parId($r->attributes->getInt('_artisan'))['courriel'] ?? '',
-        ])), Route::ARTISAN),
+        // « Plus » n'existe plus (Xavier, 2026-12-11) : l'onglet « Réglages » du téléphone ouvre /reglages. L'ancienne
+        // adresse y renvoie, pour un écran resté ouvert ou un favori.
+        new Route('plus', '/plus', ['GET'], static fn (): Response => new RedirectResponse('/reglages', 301), Route::ARTISAN),
         new Route('import', '/import', ['GET'], static fn (Request $r): Response => $import()->afficher($r), Route::ARTISAN),
         new Route('import_envoi', '/import', ['POST'], static fn (Request $r): Response => $import()->envoyer($r), Route::ARTISAN),
         // Envoi pendant la dictée (chantier envoi-reseau-faible, PLAN-C) : des tranches, jamais une dictée.
@@ -182,6 +185,8 @@ return static function (Conteneur $c): array {
         new Route('ligne_prix_dicte', '/offres/{id}/lignes/{ligne}/prix-dicte', ['POST'], static fn (Request $r, array $p): Response => (new LigneCatalogueControleur($c))->prendrePrixDicte($r, $p), Route::ARTISAN),
         new Route('ligne_prix_dicte_catalogue', '/offres/{id}/lignes/{ligne}/prix-dicte/catalogue', ['POST'], static fn (Request $r, array $p): Response => (new LigneCatalogueControleur($c))->prixDicteAuCatalogue($r, $p), Route::ARTISAN),
         // Nom d'une ligne rangée changé à la main (Xavier, 2026-12-04) : « Mettre aussi ce nom au catalogue ? ».
+        // « Mes prix : … · Mettre à jour » sous une ligne (refonte 2026-12, D-0121) : le produit prend le prix et l'unité de la ligne.
+        new Route('ligne_prix_catalogue', '/offres/{id}/lignes/{ligne}/prix/catalogue', ['POST'], static fn (Request $r, array $p): Response => (new LigneCatalogueControleur($c))->prixAuCatalogue($r, $p), Route::ARTISAN),
         new Route('ligne_nom_catalogue', '/offres/{id}/lignes/{ligne}/nom/catalogue', ['POST'], static fn (Request $r, array $p): Response => (new LigneCatalogueControleur($c))->nomAuCatalogue($r, $p), Route::ARTISAN),
         // « Générer l'offre » : le PDF dans l'application (décision D7 A, 2026-11-15). Lecture seule.
         new Route('offre_apercu', '/offres/{id}/apercu', ['GET'], static fn (Request $r, array $p): Response => (new OffreControleur($c))->apercu($r, $p), Route::ARTISAN),
@@ -199,7 +204,6 @@ return static function (Conteneur $c): array {
         new Route('facture_apercu', '/factures/{id}/apercu', ['GET'], static fn (Request $r, array $p): Response => $facture()->apercu($r, $p), Route::ARTISAN),
         // Relecture au pouce, une ligne à la fois (décision D5, 2026-11-15).
         new Route('offre_relire', '/offres/{id}/relire', ['GET'], static fn (Request $r, array $p): Response => (new RelectureControleur($c))->afficher($r, $p), Route::ARTISAN),
-        new Route('offre_relire_valider', '/offres/{id}/relire/{ligne}', ['POST'], static fn (Request $r, array $p): Response => (new RelectureControleur($c))->valider($r, $p), Route::ARTISAN),
         new Route('offre_ajout', '/offres/{id}/ajouter', ['GET'], static fn (Request $r, array $p): Response => $ligne()->pageAjout($r, $p), Route::ARTISAN),
         new Route('ligne_ajouter', '/offres/{id}/lignes', ['POST'], static fn (Request $r, array $p): Response => $ligne()->ajouter($r, $p), Route::ARTISAN),
         new Route('ligne', '/offres/{id}/lignes/{ligne}', ['GET'], static fn (Request $r, array $p): Response => $ligne()->page($r, $p), Route::ARTISAN),
@@ -214,11 +218,12 @@ return static function (Conteneur $c): array {
         new Route('produit_nouveau', '/catalogue/nouveau', ['GET'], static fn (Request $r): Response => $catalogue()->nouveau($r), Route::ARTISAN),
         new Route('produit', '/catalogue/{id}', ['GET'], static fn (Request $r, array $p): Response => $catalogue()->fiche($r, $p), Route::ARTISAN),
         new Route('produit_modifier', '/catalogue/{id}', ['POST'], static fn (Request $r, array $p): Response => $catalogue()->modifier($r, $p), Route::ARTISAN),
+        // Refonte 2026-12 : nom, catégorie, prix et unité corrigés sur place dans « Mes prix ».
+        new Route('produit_sur_place', '/catalogue/{id}/sur-place', ['POST'], static fn (Request $r, array $p): Response => $catalogue()->surPlace($r, $p), Route::ARTISAN),
         new Route('produit_suppression', '/catalogue/{id}/supprimer', ['GET'], static fn (Request $r, array $p): Response => $catalogue()->confirmerSuppression($r, $p), Route::ARTISAN),
         new Route('produit_supprimer', '/catalogue/{id}/supprimer', ['POST'], static fn (Request $r, array $p): Response => $catalogue()->supprimer($r, $p), Route::ARTISAN),
         // Le guide à anneau de l'artisan (chantier 2026-11-21_onboarding) : fini ou quitté.
         new Route('guide_fini', '/guide/fini', ['POST'], static fn (Request $r): Response => (new GuideControleur($c))->fini($r), Route::ARTISAN),
-        new Route('guide_revoir', '/guide/revoir', ['POST'], static fn (Request $r): Response => (new GuideControleur($c))->revoir($r), Route::ARTISAN),
         // « Vos prix » : les produits sans prix, un à la fois (chantier des métiers, 2026-11-19). Chemins fixes d'abord.
         new Route('vos_prix', '/vos-prix', ['GET'], static fn (Request $r): Response => (new VosPrixControleur($c))->afficher($r), Route::ARTISAN),
         new Route('vos_prix_annuler', '/vos-prix/annuler', ['POST'], static fn (Request $r): Response => (new VosPrixControleur($c))->annuler($r), Route::ARTISAN),
@@ -236,6 +241,7 @@ return static function (Conteneur $c): array {
         new Route('clients', '/clients', ['GET'], static fn (Request $r): Response => $client()->liste($r), Route::ARTISAN),
         new Route('client_creer', '/clients', ['POST'], static fn (Request $r): Response => $client()->creer($r), Route::ARTISAN),
         new Route('client_nouveau', '/clients/nouveau', ['GET'], static fn (Request $r): Response => $client()->nouveau($r), Route::ARTISAN),
+        new Route('client_fiche', '/clients/{id}/fiche', ['GET'], static fn (Request $r, array $p): Response => $client()->ficheEnFenetre($r, $p), Route::ARTISAN),
         new Route('client', '/clients/{id}', ['GET'], static fn (Request $r, array $p): Response => $client()->afficher($r, $p), Route::ARTISAN),
         new Route('client_modifier', '/clients/{id}', ['POST'], static fn (Request $r, array $p): Response => $client()->modifier($r, $p), Route::ARTISAN),
         new Route('client_supprimer', '/clients/{id}/supprimer', ['POST'], static fn (Request $r, array $p): Response => $client()->supprimer($r, $p), Route::ARTISAN),
@@ -252,6 +258,10 @@ return static function (Conteneur $c): array {
         new Route('facture_emettre', '/factures/{id}/emettre', ['POST'], static fn (Request $r, array $p): Response => $facture()->emettre($r, $p), Route::ARTISAN),
         new Route('facture_pdf', '/factures/{id}/pdf', ['GET'], static fn (Request $r, array $p): Response => $facture()->pdf($r, $p), Route::ARTISAN),
         new Route('facture_envoyee', '/factures/{id}/envoyee', ['POST'], static fn (Request $r, array $p): Response => $facture()->envoyee($r, $p), Route::ARTISAN),
+        new Route('facture_pas_envoyee', '/factures/{id}/pas-envoyee', ['POST'], static fn (Request $r, array $p): Response => $facture()->pasEnvoyee($r, $p), Route::ARTISAN),
+        // Refonte 2026-12 (PLAN.md, lot 4) : payée à la main, ou remise à encaisser.
+        new Route('facture_payee', '/factures/{id}/payee', ['POST'], static fn (Request $r, array $p): Response => $facture()->payee($r, $p), Route::ARTISAN),
+        new Route('facture_a_encaisser', '/factures/{id}/a-encaisser', ['POST'], static fn (Request $r, array $p): Response => $facture()->aEncaisser($r, $p), Route::ARTISAN),
         new Route('facture_annulation', '/factures/{id}/annuler', ['GET'], static fn (Request $r, array $p): Response => $facture()->confirmationAnnulation($r, $p), Route::ARTISAN),
         new Route('facture_annuler', '/factures/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $facture()->annuler($r, $p), Route::ARTISAN),
         new Route('facture_entete', '/factures/{id}/modifier', ['GET'], static fn (Request $r, array $p): Response => $facture()->entete($r, $p), Route::ARTISAN),
@@ -287,6 +297,9 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('admin_artisan_vu', '/admin/artisans/{id}/vu', ['POST'], static fn (Request $r, array $p): Response => $admin()->artisanVu($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_abonnement_paye', '/admin/abonnements/{id}/paye', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementPaye($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_abonnement_annuler', '/admin/abonnements/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementAnnuler($r, $p), Route::ADMIN);
+    // Prélèvements par Dicta (registre D-0399, D-0401) : rembourser un prélèvement ; sur le site de test, prélever tout de suite.
+    $routes[] = new Route('admin_paiement_rembourser', '/admin/paiements/{id}/rembourser', ['POST'], static fn (Request $r, array $p): Response => $admin()->paiementRembourser($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_abonnement_prelever', '/admin/abonnements/{id}/prelever', ['POST'], static fn (Request $r, array $p): Response => $admin()->abonnementPrelever($r, $p), Route::ADMIN);
     // Payrexx (docs/plans/2026-11-23_paiement-payrexx, SPEC D2) : reprendre la main sur un compte, ou sur tous.
     $routes[] = new Route('admin_dictee_ouverte', '/admin/artisans/{id}/dictee-ouverte', ['POST'], static fn (Request $r, array $p): Response => $admin()->dicteeOuverte($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_dictee_fermee', '/admin/artisans/{id}/dictee-fermee', ['POST'], static fn (Request $r, array $p): Response => $admin()->dicteeFermee($r, $p), Route::ADMIN);
@@ -308,6 +321,10 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('admin_demo_nouvelle', '/admin/demos/nouvelle', ['GET'], static fn (): Response => $admin()->demoNouvelle(), Route::EQUIPE);
     $routes[] = new Route('admin_demo_creer', '/admin/demos', ['POST'], static fn (Request $r): Response => $admin()->demoCreer($r), Route::EQUIPE);
     $routes[] = new Route('admin_demo_qr', '/admin/artisans/{id}/qr', ['GET'], static fn (Request $r, array $p): Response => $admin()->demoQr($p), Route::EQUIPE);
+    // Comptes Équipe (lot 10 ; D-0111, D-0362) : fermer, rouvrir, changer de titulaire. Administrateur seulement.
+    $routes[] = new Route('admin_compte_fermer', '/admin/artisans/{id}/fermer', ['POST'], static fn (Request $r, array $p): Response => $admin()->fermerCompte($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_compte_rouvrir', '/admin/artisans/{id}/rouvrir', ['POST'], static fn (Request $r, array $p): Response => $admin()->rouvrirCompte($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_compte_titulaire', '/admin/artisans/{id}/titulaire', ['POST'], static fn (Request $r, array $p): Response => $admin()->changerDeTitulaire($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_demo_message', '/admin/artisans/{id}/message', ['POST'], static fn (Request $r, array $p): Response => $admin()->demoMessage($p), Route::EQUIPE);
     $routes[] = new Route('demo_entrer', '/d/{jeton}', ['GET'], static fn (Request $r, array $p): Response => $demo()->entrer($r, $p), Route::PUBLIC);
     $routes[] = new Route('essai_passage', '/passer-a-l-essai', ['GET'], static fn (Request $r): Response => $demo()->passage($r), Route::ARTISAN);
@@ -319,6 +336,22 @@ return static function (Conteneur $c): array {
     // Rubrique « Courriels » des réglages de l'artisan (2026-11-23).
     $routes[] = new Route('reglages_courriels', '/reglages/courriels', ['GET'], static fn (Request $r): Response => (new ReglagesCourrielsControleur($c))->afficher($r), Route::ARTISAN);
     $routes[] = new Route('reglages_courriels_enregistrer', '/reglages/courriels', ['POST'], static fn (Request $r): Response => (new ReglagesCourrielsControleur($c))->enregistrer($r), Route::ARTISAN);
+    // Rubrique « Équipe » : les personnes d'une entreprise abonnée à Équipe (chantier 2026-12-07_comptes-equipe).
+    $collegues = static fn (): ColleguesControleur => new ColleguesControleur($c);
+    $routes[] = new Route('reglages_equipe', '/reglages/equipe', ['GET'], static fn (Request $r): Response => $collegues()->afficher($r), Route::ARTISAN);
+    $routes[] = new Route('equipe_inviter', '/equipe/inviter', ['GET'], static fn (Request $r): Response => $collegues()->formulaire($r), Route::ARTISAN);
+    $routes[] = new Route('equipe_inviter_envoyer', '/equipe/inviter', ['POST'], static fn (Request $r): Response => $collegues()->inviter($r), Route::ARTISAN);
+    $routes[] = new Route('equipe_renvoyer', '/equipe/{id}/renvoyer', ['POST'], static fn (Request $r, array $p): Response => $collegues()->renvoyer($r, $p), Route::ARTISAN);
+    $routes[] = new Route('equipe_annuler', '/equipe/{id}/annuler', ['POST'], static fn (Request $r, array $p): Response => $collegues()->annuler($r, $p), Route::ARTISAN);
+    $routes[] = new Route('equipe_retrait', '/equipe/{id}/retirer', ['GET'], static fn (Request $r, array $p): Response => $collegues()->confirmerRetrait($r, $p), Route::ARTISAN);
+    $routes[] = new Route('equipe_retirer', '/equipe/{id}/retirer', ['POST'], static fn (Request $r, array $p): Response => $collegues()->retirer($r, $p), Route::ARTISAN);
+    // « Mes offres » / « Toutes » (D-0359) : pour chaque personne connectée, titulaire ou membre.
+    $routes[] = new Route('offres_vue', '/offres/vue', ['POST'], static fn (Request $r): Response => $collegues()->vue($r), Route::ARTISAN);
+    // L'arrivée d'une invitée, par le lien de son courriel : publique, le jeton vaut 7 jours et sert une fois.
+    $routes[] = new Route('rejoindre', '/rejoindre/{jeton}', ['GET'], static fn (Request $r, array $p): Response => $collegues()->arrivee($r, $p), Route::PUBLIC);
+    $routes[] = new Route('rejoindre_envoyer', '/rejoindre/{jeton}', ['POST'], static fn (Request $r, array $p): Response => $collegues()->rejoindre($r, $p), Route::PUBLIC);
+    // Le temps d'ouverture d'une fenêtre des réglages, mesuré par le téléphone (D-0379, piste D).
+    $routes[] = new Route('mesure_ouverture', '/mesures/ouverture', ['POST'], static fn (Request $r): Response => (new \OffreGen\Http\Controleur\MesuresControleur($c))->ouverture($r), Route::ARTISAN);
     $routes[] = new Route('admin_plus_nom', '/admin/plus/nom', ['POST'], static fn (Request $r): Response => $admin()->plusNom($r), Route::EQUIPE);
     $routes[] = new Route('admin_plus', '/admin/plus', ['GET'], static fn (): Response => $admin()->plus(), Route::EQUIPE);
     // Rubrique « Sécurité » de chaque membre (second facteur, S1 A de Xavier, 2026-12-02).
@@ -348,12 +381,25 @@ return static function (Conteneur $c): array {
     $abonnement = static fn (): AbonnementControleur => new AbonnementControleur($c);
     $routes[] = new Route('abonnement_nouveau', '/abonnement/nouveau', ['GET'], static fn (Request $r): Response => $abonnement()->nouveau($r), Route::ARTISAN);
     $routes[] = new Route('abonnement_creer', '/abonnement', ['POST'], static fn (Request $r): Response => $abonnement()->creer($r), Route::ARTISAN);
+    // Le passage de Solo à Équipe (comptes Équipe, lot 6 ; D-0357, D-0364).
+    $routes[] = new Route('abonnement_passage', '/abonnement/passage', ['GET'], static fn (Request $r): Response => $abonnement()->passage($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_passer', '/abonnement/passage', ['POST'], static fn (Request $r): Response => $abonnement()->passer($r), Route::ARTISAN);
+    // Le passage d'Équipe à Solo (D-0432, D-0435) : programmé au terme de la période payée ; « Garder Équipe » l'annule.
+    $routes[] = new Route('abonnement_solo', '/abonnement/solo', ['GET'], static fn (Request $r): Response => $abonnement()->solo($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_solo_programmer', '/abonnement/solo', ['POST'], static fn (Request $r): Response => $abonnement()->programmerSolo($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_garder', '/abonnement/garder', ['GET'], static fn (Request $r): Response => $abonnement()->garder($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_garder_equipe', '/abonnement/garder', ['POST'], static fn (Request $r): Response => $abonnement()->garderEquipe($r), Route::ARTISAN);
     $routes[] = new Route('abonnement', '/abonnement', ['GET'], static fn (Request $r): Response => $abonnement()->afficher($r), Route::ARTISAN);
     // Le retour de la page de paiement de Payrexx (docs/plans/2026-11-23_paiement-payrexx, lot 5).
     $routes[] = new Route('abonnement_retour', '/abonnement/retour', ['GET'], static fn (Request $r): Response => $abonnement()->retour($r), Route::ARTISAN);
     // Payrexx (lot 7) : arrêter le renouvellement, changer de carte, la demande « Sur mesure ».
     $routes[] = new Route('abonnement_arreter', '/abonnement/arreter', ['POST'], static fn (Request $r): Response => $abonnement()->arreter($r), Route::ARTISAN);
-    $routes[] = new Route('abonnement_carte', '/abonnement/carte', ['GET'], static fn (Request $r): Response => $abonnement()->carte($r), Route::ARTISAN);
+    // Changer de moyen de paiement (registre D-0399) : une page de Payrexx à CHF 0 enregistre la nouvelle carte ou le TWINT.
+    $routes[] = new Route('abonnement_moyen', '/abonnement/moyen', ['POST'], static fn (Request $r): Response => $abonnement()->moyen($r), Route::ARTISAN);
+    // « Payer » après un prélèvement refusé (registre D-0270) : une nouvelle page de paiement, l'ancien abonnement résilié au paiement confirmé.
+    $routes[] = new Route('abonnement_payer', '/abonnement/payer', ['POST'], static fn (Request $r): Response => $abonnement()->payer($r), Route::ARTISAN);
+    // Un abonné en cours prend un code de promotion (registre D-0338).
+    $routes[] = new Route('abonnement_code', '/abonnement/code', ['POST'], static fn (Request $r): Response => $abonnement()->code($r), Route::ARTISAN);
     $routes[] = new Route('abonnement_refus', '/abonnement/refus', ['GET'], static fn (Request $r): Response => $abonnement()->refus($r), Route::ARTISAN);
     $routes[] = new Route('sur_mesure', '/sur-mesure', ['GET', 'POST'], static fn (Request $r): Response => $abonnement()->surMesure($r), Route::ARTISAN);
     // La page de paiement imitée du mode simulé (SPEC E4) : 404 hors PAYREXX_MODE=simule et en production.
@@ -425,6 +471,32 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('essai_offre', '/essai/offre', ['POST'], static fn (Request $r): Response => $essai()->offre($r), Route::PUBLIC);
     $routes[] = new Route('essai_apercu', '/essai/apercu.pdf', ['GET'], static fn (Request $r): Response => $essai()->apercu($r), Route::PUBLIC);
     $routes[] = new Route('essai_courriel', '/essai/courriel', ['POST'], static fn (Request $r): Response => $essai()->courriel($r), Route::PUBLIC);
+    // Le suivi des affiches (chantier 2026-12-11_affiches-qr) : le code de chaque affiche mène à /a/{code} ; la page de vente
+    // signale les étapes d'une visite à /affiches/etape ; le suivi se lit dans l'administration.
+    $affiches = static fn (): AffichesControleur => new AffichesControleur($c);
+    $routes[] = new Route('affiche_scan', '/a/{code}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->ouvrir($r, $p), Route::PUBLIC);
+    // Le code QR porte l'adresse en capitales (« HTTPS://DICTA.CH/A/K7F3Q », 25 modules au lieu de 29) : le routage
+    // distingue les casses, d'où une seconde route.
+    $routes[] = new Route('affiche_scan_capitales', '/A/{code}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->ouvrir($r, $p), Route::PUBLIC);
+    $routes[] = new Route('affiche_remettre', '/a/{code}/remise', ['POST'], static fn (Request $r, array $p): Response => $affiches()->remettre($r, $p), Route::EQUIPE);
+    $routes[] = new Route('affiche_annuler', '/a/{code}/remise/{remise}/annuler', ['POST'], static fn (Request $r, array $p): Response => $affiches()->annuler($r, $p), Route::EQUIPE);
+    $routes[] = new Route('affiche_etape', '/affiches/etape', ['POST'], static fn (Request $r): Response => $affiches()->etape($r), Route::PUBLIC);
+    // Les codes de promotion (registre D-0318, D-0338) : créés, modifiés et arrêtés par l'administrateur.
+    $codes = static fn (): \OffreGen\Http\Controleur\CodesPromoControleur => new \OffreGen\Http\Controleur\CodesPromoControleur($c);
+    $routes[] = new Route('admin_codes', '/admin/codes', ['GET'], static fn (): Response => $codes()->liste(), Route::ADMIN);
+    $routes[] = new Route('admin_codes_nouveau', '/admin/codes/nouveau', ['GET'], static fn (): Response => $codes()->nouveau(), Route::ADMIN);
+    $routes[] = new Route('admin_codes_creer', '/admin/codes', ['POST'], static fn (Request $r): Response => $codes()->creer($r), Route::ADMIN);
+    $routes[] = new Route('admin_codes_modifier', '/admin/codes/{id}', ['GET'], static fn (Request $r, array $p): Response => $codes()->modifier($p), Route::ADMIN);
+    $routes[] = new Route('admin_codes_enregistrer', '/admin/codes/{id}', ['POST'], static fn (Request $r, array $p): Response => $codes()->enregistrer($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_codes_arreter', '/admin/codes/{id}/arreter', ['POST'], static fn (Request $r, array $p): Response => $codes()->arreter($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_codes_rouvrir', '/admin/codes/{id}/rouvrir', ['POST'], static fn (Request $r, array $p): Response => $codes()->rouvrir($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_affiches', '/admin/affiches', ['GET'], static fn (): Response => $affiches()->tableau(), Route::ADMIN);
+    $routes[] = new Route('admin_affiches_lieu', '/admin/affiches/lieux/{id}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->lieu($p), Route::ADMIN);
+    $routes[] = new Route('admin_affiches_parcours', '/admin/affiches/parcours/{id}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->parcours($p), Route::ADMIN);
+    $routes[] = new Route('admin_affiches_lots', '/admin/affiches/lots', ['GET'], static fn (): Response => $affiches()->lots(), Route::ADMIN);
+    $routes[] = new Route('admin_affiches_preparer', '/admin/affiches/lots', ['POST'], static fn (Request $r): Response => $affiches()->preparer($r), Route::ADMIN);
+    $routes[] = new Route('admin_affiches_lot', '/admin/affiches/lots/{id}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->lot($p), Route::ADMIN);
+    $routes[] = new Route('admin_affiches_pdf', '/admin/affiches/lots/{id}/affiches.pdf', ['GET'], static fn (Request $r, array $p): Response => $affiches()->pdf($p), Route::ADMIN);
     // Le compte gratuit sans passer par l'essai (Xavier, 2026-12-05) : le courriel et le métier, puis un lien par courriel.
     $compteDirect = static fn (): CompteDirectControleur => new CompteDirectControleur($c);
     $routes[] = new Route('compte_direct', '/compte-gratuit', ['GET'], static fn (Request $r): Response => $compteDirect()->formulaire($r), Route::PUBLIC);

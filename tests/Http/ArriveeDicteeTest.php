@@ -75,14 +75,15 @@ final class ArriveeDicteeTest extends TestCase
         self::assertSame([0, 'Client a'], [$etat['a_relire'], $etat['client']]);
     }
 
-    public function testDesLignesIncertainesOuSansPrixLaRelectureDAbord(): void
+    /** D-0437 (16.12) : plus de relecture ligne par ligne, l'offre s'ouvre avec ses lignes à vérifier marquées. */
+    public function testDesLignesIncertainesOuSansPrixOuvrentLOffre(): void
     {
         $this->prete();
         BaseDeTest::pdo()->exec("UPDATE offre SET client_id = {$this->jeu->client['a']}, client_dicte = NULL WHERE id = {$this->offre}");
         $this->ligne(3200, 1);
         $this->ligne(0, 0);
         $etat = $this->etat();
-        self::assertSame("/offres/{$this->offre}/relire", $etat['suite']);
+        self::assertSame("/offres/{$this->offre}", $etat['suite']);
         self::assertSame([2, 3], [$etat['a_relire'], $etat['lignes']], 'la ligne incertaine et la ligne sans prix comptent');
     }
 
@@ -98,19 +99,14 @@ final class ArriveeDicteeTest extends TestCase
     }
 
     /**
-     * Revue du 2026-11-26 (I2) : le guide de la démo et de l'essai finit sur la page de l'offre (repères, « Revenir à mon
-     * espace »). Tant qu'il se montre, la dictée y mène comme avant, même propre, même avec des lignes à relire.
+     * Le guide de l'artisan est retiré (Xavier, 2026-12-11) : un essai qui ne l'a jamais fini suit la règle d'arrivée,
+     * comme tout le monde.
      */
-    public function testTantQueLeGuideSeMontreLaDicteeMeneALOffre(): void
+    public function testUnEssaiSansGuideSuitLaRegleDArrivee(): void
     {
         $this->prete();
         BaseDeTest::pdo()->exec("UPDATE offre SET client_id = {$this->jeu->client['a']} WHERE id = {$this->offre}");
         BaseDeTest::pdo()->exec("UPDATE artisan SET demo = 0, offres_max = 5, guide_artisan_le = NULL WHERE id = {$this->jeu->a}");
-        $etat = $this->etat();
-        self::assertSame("/offres/{$this->offre}", $etat['suite']);
-        self::assertSame(0, $etat['a_relire'], 'pas d\'écran « Offre prête » : le guide attend l\'offre');
-        // Le guide fini, la règle d'arrivée reprend.
-        BaseDeTest::pdo()->exec("UPDATE artisan SET guide_artisan_le = '2026-11-07 10:00:00' WHERE id = {$this->jeu->a}");
         self::assertSame("/offres/{$this->offre}/apercu", $this->etat()['suite']);
     }
 
@@ -127,13 +123,15 @@ final class ArriveeDicteeTest extends TestCase
         $this->ligne(3200, 1);
         $this->ligne(0, 0);
         $liste = (string) $this->a->get('/')->getContent();
-        self::assertStringContainsString('<span class="status a-verifier">2 à relire</span>', $liste);
+        // Refonte 2026-12 (D-0160) : la rangée de la liste dit « À compléter » (plus « 2 à relire ») et marque data-relire.
+        self::assertMatchesRegularExpression('#<tr class="ligne" id="o' . $this->offre . '"[^>]* data-relire="1"[^>]*>.*?<span class="etat relance">À compléter</span>#s', $liste);
         self::assertStringNotContainsString('à vérifier</span>', $liste);
         $offre = (string) $this->a->get("/offres/{$this->offre}")->getContent();
-        self::assertStringContainsString('<span>Relire 2 lignes</span>', $offre);
-        self::assertSame(1, preg_match('#<aside class="colonne-liste".*?</aside>#s', $offre, $m));
-        self::assertStringContainsString('2 à relire', $m[0] ?? '');
-        self::assertStringContainsString('Encore 2 à relire', (string) $this->a->get("/offres/{$this->offre}/relire")->getContent());
+        // Refonte 2026-12 (D-0160) : plus de bouton « Relire N lignes » ni de colonne liste des offres à côté de l'offre ;
+        // la pastille de l'offre dit le prix à compléter et le bouton principal reste « Envoyer au client ».
+        self::assertStringContainsString('<span id="etat-offre" class="etat relance">À compléter&nbsp;: 1 prix manque</span>', $offre);
+        self::assertStringNotContainsString('Relire 2 lignes', $offre);
+        self::assertSame("/offres/{$this->offre}", $this->a->get("/offres/{$this->offre}/relire")->headers->get('Location'), 'l\'ancienne relecture mène à l\'offre');
     }
 
     /**
@@ -146,35 +144,31 @@ final class ArriveeDicteeTest extends TestCase
         $pdo = BaseDeTest::pdo();
         $pdo->exec("INSERT INTO offre (artisan_id, numero, titre, cree_le) VALUES ({$this->jeu->a}, 2, 'Volets', '2026-11-07 09:00:00')");
         $liste = (string) $this->a->get('/')->getContent();
-        self::assertStringContainsString('<input id="oq" name="q" type="search" placeholder="Chercher une offre, un client" autocomplete="off" aria-label="Chercher une offre ou un client" data-filtre="#liste-offres">', $liste);
-        self::assertMatchesRegularExpression('#<div class="glisse" id="o' . $this->offre . '" data-glisse[^>]* data-texte="facade cote rue client a 1"#', $liste);
-        self::assertStringContainsString('<p class="vide" data-aucun hidden>Aucune offre ne correspond.</p>', $liste);
+        self::assertStringContainsString('<input id="oq" name="q" type="search" placeholder="Chercher une offre" autocomplete="off" aria-label="Chercher une offre" data-filtre="#liste-offres">', $liste);
+        self::assertMatchesRegularExpression('#<tr class="ligne" id="o' . $this->offre . '"[^>]* data-texte="facade cote rue client a 1"#', $liste);
+        self::assertStringContainsString('<tr data-aucun hidden><td colspan="4" class="vide-liste">Aucune offre ne correspond.</td></tr>', $liste);
         // Une seule offre : rien à chercher, pas de champ.
         $pdo->exec("DELETE FROM offre WHERE artisan_id = {$this->jeu->a} AND titre = 'Volets'");
         self::assertStringNotContainsString('data-filtre="#liste-offres"', (string) $this->a->get('/')->getContent());
     }
 
-    /** L'écran « Offre prête » de la fenêtre de dictée : le compte des lignes et le geste suivant, jamais le prix. */
-    public function testLaFenetreDeDicteePorteLEcranOffrePreteSansPrix(): void
+    /** D-0437 : la fenêtre de dictée n'a plus d'écran « Offre prête » ni de bouton « Relire » ; l'offre s'ouvre. */
+    public function testLaFenetreDeDicteeNAPlusDEcranOffrePrete(): void
     {
         $page = (string) $this->a->get('/')->getContent();
-        self::assertSame(1, preg_match('#<div class="prete" data-etat="prete" hidden>(.*?)</div>\s*<div data-etat="court"#s', $page, $m), 'le bloc « Offre prête »');
-        $bloc = $m[1] ?? '';
-        self::assertStringContainsString('<h2 tabindex="-1" data-prete-titre>Offre prête</h2>', $bloc);
-        foreach (['data-prete-client', 'data-prete-objet', 'data-prete-lignes', 'data-prete-relire', 'data-prete-suite', 'data-prete-offre'] as $attribut) {
-            self::assertStringContainsString($attribut, $bloc);
-        }
-        self::assertStringNotContainsString('CHF', $bloc);
-        self::assertStringNotContainsString('total', mb_strtolower($bloc));
+        self::assertStringContainsString('data-etat="court"', $page, 'la fenêtre de dictée est dans la page');
+        self::assertStringNotContainsString('data-prete', $page);
+        self::assertStringNotContainsString('/relire', $page);
     }
 
-    /** La page de préparation, sans la fenêtre de dictée : prête avec des lignes à relire, elle mène à la relecture. */
+    /** La page de préparation, sans la fenêtre de dictée : prête avec des lignes à relire, elle mène à l'offre (D-0437). */
     public function testLaPageDePreparationMeneOuLEtatLeDit(): void
     {
         $this->prete();
         $this->ligne(0, 0);
         $page = (string) $this->a->get('/enregistrements/' . $this->jeu->uuid['a'])->getContent();
-        self::assertStringContainsString("<a class=\"btn primary\" href=\"/offres/{$this->offre}/relire\">Relire 1 ligne</a>", $page);
-        self::assertStringContainsString("href=\"/offres/{$this->offre}\">Voir l'offre", $page);
+        self::assertStringContainsString("<a class=\"btn primary\" href=\"/offres/{$this->offre}\">Voir l'offre</a>", $page);
+        self::assertStringNotContainsString('/relire', $page);
+        self::assertStringNotContainsString('Relire', $page);
     }
 }

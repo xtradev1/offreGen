@@ -60,17 +60,18 @@ final class TvaTest extends TestCase
     {
         $libre = $this->ligneLibre();
         $fiche = $this->page("{$this->offre}/lignes/$libre");
-        self::assertMatchesRegularExpression('#name="tva" value=""[^>]*checked#', $fiche, 'par défaut : le taux de l\'entreprise');
+        // D-0199 : le taux de la ligne est une liste, avec « TVA appliquée uniquement sur cette offre ».
+        self::assertMatchesRegularExpression('#<select id="tva" name="tva">\s*<option value="" selected>#', $fiche, 'par défaut : le taux de l\'entreprise');
         foreach (['810', '260', '380', '0'] as $v) {
-            self::assertStringContainsString("name=\"tva\" value=\"$v\"", $fiche);
+            self::assertStringContainsString("<option value=\"$v\">", $fiche);
         }
         $this->a->post("{$this->offre}/lignes/$libre", ['designation' => 'Fourniture de papier peint', 'quantite' => '1', 'unite' => 'forfait', 'prix' => '100', 'tva' => '260']);
         self::assertSame(260, (int) BaseDeTest::ligne("SELECT tva_pour_dix_mille FROM ligne WHERE id = $libre")['tva_pour_dix_mille']);
 
         // 231.25 à 8,1 % : 18.73 ; 100.00 à 2,6 % : 2.60.
         $offre = $this->page($this->offre);
-        self::assertMatchesRegularExpression('#TVA 8,1\x{00A0}% sur CHF\x{00A0}231\.25</span><span>CHF\x{00A0}18\.73#u', $offre);
-        self::assertMatchesRegularExpression('#TVA 2,6\x{00A0}% sur CHF\x{00A0}100\.00</span><span>CHF\x{00A0}2\.60#u', $offre);
+        self::assertMatchesRegularExpression('#TVA 8,1\x{00A0}% sur CHF\x{00A0}231\.25</span><span class="num">CHF\x{00A0}18\.73#u', $offre);
+        self::assertMatchesRegularExpression('#TVA 2,6\x{00A0}% sur CHF\x{00A0}100\.00</span><span class="num">CHF\x{00A0}2\.60#u', $offre);
         $document = $this->page($this->offre . '/document');
         self::assertMatchesRegularExpression('#TVA 2,6\x{00A0}% sur 100\.00#u', $document);
         // La ligne à un autre taux le porte ; celle au taux de l'entreprise, non.
@@ -92,7 +93,7 @@ final class TvaTest extends TestCase
             'unite' => 'm²', 'prix' => '18.50', 'synonymes' => '', 'tva' => '380'])->getStatusCode());
         self::assertSame(380, (int) BaseDeTest::ligne('SELECT tva_pour_dix_mille FROM produit WHERE id = ' . $this->jeu->produit['a'])['tva_pour_dix_mille']);
         // La ligne du produit prend 3,8 % ; seule, une seule ligne de TVA : 231.25 × 3,8 % = 8.7875 → 8.79.
-        self::assertMatchesRegularExpression('#TVA 3,8\x{00A0}%</span><span>CHF\x{00A0}8\.79#u', $this->page($this->offre));
+        self::assertMatchesRegularExpression('#TVA 3,8\x{00A0}%</span><span class="num">CHF\x{00A0}8\.79#u', $this->page($this->offre));
     }
 
     public function testLaFactureFinaleCopieLesTauxEtUnAcompteSeRepartit(): void

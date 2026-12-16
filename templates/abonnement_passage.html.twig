@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% set onglet = 'reglages' %}
+{% block ecran_classe %} etroit{% endblock %}
+{% set sans_ruban = true %}
+
+{# Passer de Solo à Équipe (comptes Équipe, prototype validé le 14.12, D-0357, D-0364) : la part non utilisée de Solo
+   est déduite du premier paiement ; la fenêtre montre les trois lignes du calcul. Depuis Solo à l'année, Équipe à
+   l'année seulement. S'ouvre en feuille (data-en-feuille) ou en page. Montants : AbonnementControleur::passage. #}
+{% block titre %}Passer à Équipe · {{ nom_application }}{% endblock %}
+{% block entete %}Passer à Équipe{% endblock %}
+
+{% block contenu %}
+  <div class="achat">
+    {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
+    <p class="abo-sous"><b>{{ quota_mois }} offres par mois</b> · 3 utilisateurs</p>
+    {% if rythmes|length > 1 %}
+    <nav class="abo-choix abo-compact" aria-label="Rythme de paiement">
+      <a class="abo-carte" href="/abonnement/passage?rythme=mois"{% if rythme == 'mois' %} aria-current="true"{% endif %}><i class="abo-coche" aria-hidden="true"></i><span class="abo-rythme">Au mois</span><b class="abo-prix">{{ mois }}</b><span>par mois</span><small>Sans engagement</small></a>
+      <a class="abo-carte" href="/abonnement/passage?rythme=an"{% if rythme == 'an' %} aria-current="true"{% endif %}><i class="abo-coche" aria-hidden="true"></i><span class="abo-rythme">À l'année</span><b class="abo-prix">{{ an_par_mois }}</b><span>par mois</span><small>{{ an }} par an</small></a>
+    </nav>
+    {% endif %}
+    <dl class="calcul-passage">
+      <dt>Équipe, {{ rythme == 'an' ? "à l'année" : 'au mois' }}</dt><dd>{{ prix }}</dd>
+      <dt>Solo non utilisé, {{ jours }} jour{{ jours > 1 ? 's' }}</dt><dd>− {{ deduction }}</dd>
+      <dt class="total">À payer aujourd'hui</dt><dd class="total">{{ du }}</dd>
+    </dl>
+    <p class="abo-note">Puis {{ prix }} {{ rythme == 'an' ? 'par an' : 'par mois' }} dès le {{ suivant }}. Prix hors TVA.</p>
+    <form id="passage" method="post" action="/abonnement/passage" data-natif>
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <input type="hidden" name="rythme" value="{{ rythme }}">
+      <button class="btn primary large principal" type="submit">Payer</button>
+    </form>
+    <p class="abo-note">Carte ou TWINT. Solo s'arrête au paiement.</p>
+  </div>
+{% endblock %}

@@ -16,14 +16,150 @@ use OffreGen\Compte\Abonnement as Regles;
  * paye_le garde le premier paiement (la garantie de 30 jours le lit, DepotAbonnements::premierPaiement) ; l'historique
  * des prélèvements est dans payrexx_evenement.
  *
- * @phpstan-type LignePayrexx array{id: int, artisan_id: int, formule: string, rythme: string, statut: string, numero: string, montant_centimes: int, debut: string, fin: string, paye_le: string|null, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null}
+ * @phpstan-type LignePayrexx array{id: int, artisan_id: int, formule: string, rythme: string, statut: string, numero: string, montant_centimes: int, debut: string, fin: string, paye_le: string|null, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, prix_normal_centimes: int|null, reduit_restant: int, refuse_le: string|null, payrexx_jeton: int|null, passage_solo_le: string|null}
  */
 final class DepotPayrexx
 {
-    private const COLONNES = 'id, artisan_id, formule, rythme, statut, numero, montant_centimes, debut, fin, paye_le, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le';
+    private const COLONNES = 'id, artisan_id, formule, rythme, statut, numero, montant_centimes, debut, fin, paye_le, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, prix_normal_centimes, reduit_restant, payrexx_jeton, passage_solo_le';
 
-    public function __construct(private readonly Base $base)
+    /**
+     * @param string|null $intervalleTest la durée d'une période sur le site de test (PAYREXX_INTERVALLE_TEST, mode test,
+     *                                    « P1D ») : Dicta prélève lui-même (registre D-0399), c'est donc lui qui raccourcit
+     *                                    ses périodes pour qu'un renouvellement s'essaie sans attendre un mois
+     */
+    public function __construct(private readonly Base $base, private readonly ?string $intervalleTest = null)
     {
+    }
+
+    /** Les jours d'avance d'un prélèvement sur l'échéance (D-0429, conditions générales art. 7.4). */
+    public const AVANCE_JOURS = 3;
+
+    /**
+     * L'avance du prélèvement, en jours. Sur le site de test, toujours plus courte que la période (PAYREXX_INTERVALLE_TEST) :
+     * avec des périodes d'un jour, 3 jours d'avance feraient prélever de nouveau dès chaque renouvellement.
+     */
+    public function avanceJours(): int
+    {
+        if ($this->intervalleTest === null || preg_match('/^P(\d{1,3})([DWMY])$/', $this->intervalleTest, $m) !== 1) {
+            return self::AVANCE_JOURS;
+        }
+        $jours = (int) $m[1] * ['D' => 1, 'W' => 7, 'M' => 28, 'Y' => 365][$m[2]];
+        return max(0, min(self::AVANCE_JOURS, $jours - 1));
+    }
+
+    /**
+     * Le montant dû à l'échéance (fin) : celui de Solo quand le passage à Solo tombe à cette échéance ou avant (D-0432),
+     * sinon celui de l'abonnement.
+     *
+     * @param array{rythme: string, fin: string, montant_centimes: int|string, passage_solo_le?: string|null} $ligne
+     */
+    public static function montantDu(array $ligne): int
+    {
+        return self::passeASolo($ligne) ? Regles::montant('solo', $ligne['rythme']) : (int) $ligne['montant_centimes'];
+    }
+
+    /**
+     * Vrai si l'échéance (fin) ouvre une période de Solo : le passage tombe à cette échéance ou avant.
+     *
+     * @param array{fin: string, passage_solo_le?: string|null} $ligne
+     */
+    public static function passeASolo(array $ligne): bool
+    {
+        $passage = $ligne['passage_solo_le'] ?? null;
+        return $passage !== null && $passage !== '' && $passage <= $ligne['fin'];
+    }
+
+    /** Programme le passage à Solo (D-0432) : un abonnement Équipe payé, sans passage déjà programmé. Vrai si écrit. */
+    public function programmerSolo(int $id, string $jour): bool
+    {
+        return $this->base->ecrire(
+            "UPDATE abonnement SET passage_solo_le = :j WHERE id = :id AND formule = 'equipe' AND statut = :paye AND moyen = 'payrexx' AND passage_solo_le IS NULL",
+            ['j' => $jour, 'id' => $id, 'paye' => Regles::PAYE],
+        ) === 1;
+    }
+
+    /**
+     * « Garder Équipe » (D-0435) : annule le passage tant que la période de Solo n'est pas prélevée, c'est-à-dire tant que
+     * le passage tombe à l'échéance ou après. Vrai si annulé.
+     */
+    public function garderEquipe(int $id): bool
+    {
+        return $this->base->ecrire(
+            "UPDATE abonnement SET passage_solo_le = NULL WHERE id = :id AND moyen = 'payrexx' AND passage_solo_le IS NOT NULL AND passage_solo_le >= fin",
+            ['id' => $id],
+        ) === 1;
+    }
+
+    /**
+     * Applique les passages à Solo arrivés à leur jour (D-0432, D-0435) : l'abonnement devient Solo, au prix de Solo ;
+     * les membres sont retirés (leur connexion dit « Ce compte n'est plus valable ») et les invitations annulées. Une
+     * fois par abonnement : passage_solo_le repasse à NULL. Le nombre d'abonnements passés.
+     */
+    public function appliquerPassagesSolo(\DateTimeImmutable $maintenant): int
+    {
+        /** @var list<array{id: int|string, artisan_id: int|string, rythme: string}> $lignes */
+        $lignes = $this->base->lire(
+            "SELECT id, artisan_id, rythme FROM abonnement WHERE moyen = 'payrexx' AND statut = :paye AND passage_solo_le IS NOT NULL AND passage_solo_le <= :jour",
+            ['paye' => Regles::PAYE, 'jour' => Regles::jour($maintenant)->format('Y-m-d')],
+        );
+        $passes = 0;
+        foreach ($lignes as $l) {
+            $passes += $this->base->transaction(function () use ($l, $maintenant): int {
+                $fait = $this->base->ecrire(
+                    "UPDATE abonnement SET formule = 'solo', montant_centimes = :m, prix_normal_centimes = NULL, reduit_restant = 0, passage_solo_le = NULL
+                     WHERE id = :id AND passage_solo_le IS NOT NULL",
+                    ['m' => Regles::montant('solo', $l['rythme']), 'id' => (int) $l['id']],
+                ) === 1;
+                if (!$fait) {
+                    return 0;
+                }
+                $a = (int) $l['artisan_id'];
+                $this->base->ecrire(
+                    'UPDATE personne SET statut = :r, courriel = NULL, mot_de_passe = NULL, version_session = version_session + 1, retiree_le = :q, motif_retrait = :motif
+                     WHERE artisan_id = :a AND statut = :m',
+                    ['r' => DepotPersonnes::RETIREE, 'q' => Dates::versBase($maintenant), 'motif' => 'solo', 'a' => $a, 'm' => DepotPersonnes::MEMBRE],
+                );
+                $this->base->ecrire(
+                    'UPDATE jeton_acces SET utilise_le = :q WHERE artisan_id = :a AND utilise_le IS NULL
+                       AND personne_id IN (SELECT id FROM personne WHERE artisan_id = :a2 AND statut = :i)',
+                    ['q' => Dates::versBase($maintenant), 'a' => $a, 'a2' => $a, 'i' => DepotPersonnes::INVITEE],
+                );
+                $this->base->ecrire('UPDATE personne SET statut = :n, courriel = NULL WHERE artisan_id = :a AND statut = :i',
+                    ['n' => DepotPersonnes::ANNULEE, 'a' => $a, 'i' => DepotPersonnes::INVITEE]);
+                return 1;
+            });
+        }
+        return $passes;
+    }
+
+    /** Les jours de la garantie de remboursement (conditions générales art. 8.1). */
+    public const GARANTIE_JOURS = 30;
+
+    /**
+     * Le premier instant où le premier renouvellement peut se prélever (D-0431) : la garantie de 30 jours passée, pour
+     * qu'un abonné qui la fait valoir n'ait jamais payé deux fois. null sur le site de test, où les périodes durent un
+     * jour (PAYREXX_INTERVALLE_TEST).
+     */
+    public function finDeLaGarantie(string $payeLe): ?\DateTimeImmutable
+    {
+        if ($this->intervalleTest !== null && preg_match('/^P\d{1,3}[DWMY]$/', $this->intervalleTest) === 1) {
+            return null;
+        }
+        return Dates::depuisBase($payeLe)->modify('+' . self::GARANTIE_JOURS . ' days');
+    }
+
+    /**
+     * La période qui part de $debut sur le site de test, ou null hors test.
+     *
+     * @return array{debut: \DateTimeImmutable, fin: \DateTimeImmutable}|null
+     */
+    private function periodeDeTest(\DateTimeImmutable $debut): ?array
+    {
+        if ($this->intervalleTest === null || preg_match('/^P\d{1,3}[DWMY]$/', $this->intervalleTest) !== 1) {
+            return null;
+        }
+        $jour = Regles::jour($debut);
+        return ['debut' => $jour, 'fin' => $jour->add(new \DateInterval($this->intervalleTest))];
     }
 
     /**
@@ -104,7 +240,7 @@ final class DepotPayrexx
         if ($ligne === null || $ligne['statut'] !== Regles::ATTENTE) {
             return false;
         }
-        $periode = Regles::periode($ligne['rythme'], $quand);
+        $periode = $this->periodeDeTest($quand) ?? Regles::periode($ligne['rythme'], $quand);
         if ($prochainPayrexx !== null && $prochainPayrexx > $periode['debut']->format('Y-m-d')) {
             $periode['fin'] = new \DateTimeImmutable($prochainPayrexx, new \DateTimeZone('Europe/Zurich'));
         }
@@ -135,9 +271,9 @@ final class DepotPayrexx
         $jourEcheance = $echeancePayrexx !== null && $echeancePayrexx > $ligne['debut'] ? $echeancePayrexx : $ligne['fin'];
         $echeance = new \DateTimeImmutable($jourEcheance, new \DateTimeZone('Europe/Zurich'));
         $ancre = $ligne['paye_le'] === null ? $echeance : Dates::depuisBase($ligne['paye_le']);
-        $periode = Regles::periodeAncree($ligne['rythme'], $ancre, $echeance);
+        $periode = $this->periodeDeTest($echeance) ?? Regles::periodeAncree($ligne['rythme'], $ancre, $echeance);
         if (Regles::jour($quand) > $periode['fin']) {
-            $periode = Regles::periodeAncree($ligne['rythme'], $ancre, $quand);
+            $periode = $this->periodeDeTest($quand) ?? Regles::periodeAncree($ligne['rythme'], $ancre, $quand);
         }
         $this->base->ecrire(
             "UPDATE abonnement SET debut = :de, fin = :fi, refuse_le = NULL, verifie_le = NULL, nouvelle_le = :q, payrexx_statut = 'active'
@@ -157,30 +293,465 @@ final class DepotPayrexx
         $ligne = $this->ligne($id) ?? throw new \LogicException("Abonnement Payrexx introuvable\u{00A0}: $id");
         $rang = (int) $this->base->valeur('SELECT COUNT(*) FROM paiement_abonnement WHERE abonnement_id = :a', ['a' => $id]) + 1;
         $this->base->ecrire(
-            'INSERT IGNORE INTO paiement_abonnement (abonnement_id, transaction_id, numero, montant_centimes, paye_le, debut, fin, marque, fin_carte)
-             VALUES (:a, :t, :n, :m, :q, :de, :fi, :ma, :fc)',
+            'INSERT IGNORE INTO paiement_abonnement (abonnement_id, transaction_id, numero, montant_centimes, paye_le, debut, fin, marque, fin_carte, formule)
+             VALUES (:a, :t, :n, :m, :q, :de, :fi, :ma, :fc, :fo)',
             ['a' => $id, 't' => $transaction, 'n' => $rang === 1 ? $ligne['numero'] : sprintf('%s-%02d', $ligne['numero'], $rang), 'm' => $centimes,
-             'q' => Dates::versBase($quand), 'de' => $ligne['debut'], 'fi' => $ligne['fin'], 'ma' => $marque, 'fc' => $finCarte],
+             'q' => Dates::versBase($quand), 'de' => $ligne['debut'], 'fi' => $ligne['fin'], 'ma' => $marque, 'fc' => $finCarte,
+             // La période que ce paiement ouvre est déjà de Solo (passage programmé, D-0432) : la facture le dit.
+             'fo' => $ligne['passage_solo_le'] !== null && $ligne['passage_solo_le'] <= $ligne['debut'] ? 'solo' : null],
         );
+    }
+
+    /**
+     * Le premier paiement d'un abonnement pris avec un code est confirmé : le compte a utilisé ce code (une seule fois par
+     * compte, registre D-0340). Sans code, rien.
+     */
+    public function noterCodeUtilise(int $id, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire(
+            "INSERT IGNORE INTO code_promo_utilisation (code_promo_id, artisan_id, abonnement_id, utilise_le)
+             SELECT code_promo_id, artisan_id, id, :q FROM abonnement WHERE id = :id AND moyen = 'payrexx' AND code_promo_id IS NOT NULL",
+            ['q' => Dates::versBase($quand), 'id' => $id],
+        );
+    }
+
+    /**
+     * Un prélèvement au prix réduit vient d'être confirmé (codes de promotion, registre D-0318) : il en reste un de moins.
+     * Appelé dans la transaction du webhook, une fois par transaction de Payrexx.
+     */
+    public function compterPeriodeReduite(int $id): void
+    {
+        $this->base->ecrire("UPDATE abonnement SET reduit_restant = reduit_restant - 1 WHERE id = :id AND moyen = 'payrexx' AND prix_normal_centimes IS NOT NULL AND reduit_restant > 0",
+            ['id' => $id]);
+    }
+
+    /**
+     * L'abonnement dont la réduction est finie et qui attend son prix normal (Paiement\PrixNormalPayrexx), ou null.
+     *
+     * @return array{id: int, numero: string, payrexx_abonnement_id: int|null, prix_normal_centimes: int}|null
+     */
+    public function aRamener(int $id): ?array
+    {
+        /** @var array{id: int, numero: string, payrexx_abonnement_id: int|null, prix_normal_centimes: int}|null */
+        return $this->base->un(
+            "SELECT id, numero, payrexx_abonnement_id, prix_normal_centimes FROM abonnement
+             WHERE id = :id AND moyen = 'payrexx' AND statut = :paye AND prix_normal_centimes IS NOT NULL AND reduit_restant = 0",
+            ['id' => $id, 'paye' => Regles::PAYE],
+        );
+    }
+
+    /** Le prix normal est posé chez Payrexx : la ligne le porte à son tour, la réduction est finie. */
+    public function ramenerAuPrixNormal(int $id): void
+    {
+        $this->base->ecrire("UPDATE abonnement SET montant_centimes = prix_normal_centimes, prix_normal_centimes = NULL WHERE id = :id AND moyen = 'payrexx' AND prix_normal_centimes IS NOT NULL AND reduit_restant = 0",
+            ['id' => $id]);
     }
 
     /**
      * Prélèvement refusé (SPEC B3) : la date du premier refus reste ; les tentatives suivantes de Payrexx ne rallongent
      * pas le délai d'Équipe.
+     *
+     * @return bool vrai au premier refus de la période : c'est lui, et lui seul, qui avertit le client (registre D-0268)
      */
-    public function refuser(int $id, \DateTimeImmutable $quand): void
+    public function refuser(int $id, \DateTimeImmutable $quand): bool
     {
-        $this->base->ecrire(
-            "UPDATE abonnement SET refuse_le = COALESCE(refuse_le, :q), nouvelle_le = :q2 WHERE id = :id AND statut = :paye AND moyen = 'payrexx'",
+        $premier = $this->base->ecrire(
+            "UPDATE abonnement SET refuse_le = :q, nouvelle_le = :q2 WHERE id = :id AND statut = :paye AND moyen = 'payrexx' AND refuse_le IS NULL",
             ['q' => Dates::versBase($quand), 'q2' => Dates::versBase($quand), 'id' => $id, 'paye' => Regles::PAYE],
+        ) === 1;
+        if (!$premier) {
+            $this->base->ecrire("UPDATE abonnement SET nouvelle_le = :q WHERE id = :id AND statut = :paye AND moyen = 'payrexx'",
+                ['q' => Dates::versBase($quand), 'id' => $id, 'paye' => Regles::PAYE]);
+        }
+        return $premier;
+    }
+
+    /**
+     * Le statut de l'abonnement chez Payrexx (active, overdue, failed, cancelled, in_notice).
+     *
+     * @return bool vrai si le statut change : entre « Arrêter le renouvellement » et le webhook de Payrexx qui le suit, un
+     *              seul des deux note l'arrêt, et lui seul écrit au client (registre D-0268)
+     */
+    public function noterStatut(int $id, string $statut, \DateTimeImmutable $quand): bool
+    {
+        $court = substr($statut, 0, 12);
+        $change = $this->base->ecrire(
+            "UPDATE abonnement SET payrexx_statut = :s, nouvelle_le = :q WHERE id = :id AND moyen = 'payrexx' AND (payrexx_statut IS NULL OR payrexx_statut <> :s2)",
+            ['s' => $court, 's2' => $court, 'q' => Dates::versBase($quand), 'id' => $id],
+        ) === 1;
+        if (!$change) {
+            $this->base->ecrire("UPDATE abonnement SET nouvelle_le = :q WHERE id = :id AND moyen = 'payrexx'", ['q' => Dates::versBase($quand), 'id' => $id]);
+        }
+        return $change;
+    }
+
+    /**
+     * Les autres abonnements Payrexx payés du même compte, que celui-ci remplace (Paiement\ReprisePayrexx, registre
+     * D-0270) : encore prélevables chez Payrexx, ou restés sur un refus.
+     *
+     * @return list<array{id: int, numero: string, payrexx_abonnement_id: int|null, payrexx_statut: string|null}>
+     */
+    public function aRemplacer(int $id): array
+    {
+        /** @var list<array{id: int, numero: string, payrexx_abonnement_id: int|null, payrexx_statut: string|null}> */
+        return $this->base->lire(
+            "SELECT autre.id, autre.numero, autre.payrexx_abonnement_id, autre.payrexx_statut
+             FROM abonnement nouveau JOIN abonnement autre ON autre.artisan_id = nouveau.artisan_id AND autre.id <> nouveau.id
+             WHERE nouveau.id = :id AND nouveau.moyen = 'payrexx' AND autre.moyen = 'payrexx' AND autre.statut = :paye
+               AND (autre.refuse_le IS NOT NULL OR autre.payrexx_statut IS NULL OR autre.payrexx_statut NOT IN ('in_notice', 'cancelled', 'failed'))
+             ORDER BY autre.id",
+            ['id' => $id, 'paye' => Regles::PAYE],
         );
     }
 
-    /** Le statut de l'abonnement chez Payrexx (active, overdue, failed, cancelled, in_notice). */
-    public function noterStatut(int $id, string $statut, \DateTimeImmutable $quand): void
+    /** Cet abonnement est remplacé par un autre du même compte : plus de prélèvement, plus de refus en cours. */
+    public function remplacer(int $id, \DateTimeImmutable $quand): void
     {
-        $this->base->ecrire("UPDATE abonnement SET payrexx_statut = :s, nouvelle_le = :q WHERE id = :id AND moyen = 'payrexx'",
-            ['s' => substr($statut, 0, 12), 'q' => Dates::versBase($quand), 'id' => $id]);
+        $this->base->ecrire("UPDATE abonnement SET payrexx_statut = 'cancelled', refuse_le = NULL, nouvelle_le = :q WHERE id = :id AND moyen = 'payrexx'",
+            ['q' => Dates::versBase($quand), 'id' => $id]);
+    }
+
+    /**
+     * Ce qu'il faut pour écrire au titulaire d'un abonnement (Compte\AvisAbonnement, registre D-0268).
+     *
+     * @return array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null, prix_normal_centimes: int|null, reduit_restant: int, deduction_centimes: int|null, jeton_marque: string|null, jeton_fin_carte: string|null}|null
+     */
+    public function pourAvis(int $id): ?array
+    {
+        /** @var array{id: int, artisan_id: int, courriel: string, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, refuse_le: string|null, prix_normal_centimes: int|null, reduit_restant: int, deduction_centimes: int|null, jeton_marque: string|null, jeton_fin_carte: string|null}|null */
+        return $this->base->un(
+            "SELECT ab.id, ab.artisan_id, a.courriel, ab.numero, ab.formule, ab.rythme, ab.montant_centimes, ab.fin, ab.refuse_le,
+                    ab.prix_normal_centimes, ab.reduit_restant, ab.deduction_centimes, ab.jeton_marque, ab.jeton_fin_carte
+             FROM abonnement ab JOIN artisan a ON a.id = ab.artisan_id WHERE ab.id = :id AND ab.moyen = 'payrexx'",
+            ['id' => $id],
+        );
+    }
+
+    /**
+     * La facture du prélèvement que porte cette transaction (paiement_abonnement), avec la formule et le rythme de
+     * l'abonnement : de quoi rendre son PDF (FactureAbonnement::pdfPayee).
+     *
+     * @return array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string}|null
+     */
+    public function paiementDe(int $abonnementId, int $transaction): ?array
+    {
+        /** @var array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string, deduction_centimes: int|null, deduction_jours: int|null, premier: int}|null */
+        return $this->base->un(
+            'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, COALESCE(p.formule, a.formule) AS formule, a.rythme, a.deduction_centimes, a.deduction_jours,
+                    p.id = (SELECT MIN(p2.id) FROM paiement_abonnement p2 WHERE p2.abonnement_id = p.abonnement_id) AS premier
+             FROM paiement_abonnement p JOIN abonnement a ON a.id = p.abonnement_id WHERE p.abonnement_id = :a AND p.transaction_id = :t',
+            ['a' => $abonnementId, 't' => $transaction],
+        );
+    }
+
+    /**
+     * Le moyen de paiement enregistré chez Payrexx (registre D-0399) : la transaction « authorized » que Dicta prélève
+     * ensuite. Un nouvel enregistrement (changement de moyen) remplace l'ancien.
+     */
+    public function noterJeton(int $id, int $jeton, ?string $marque, ?string $finCarte, \DateTimeImmutable $quand): void
+    {
+        // jeton_le (D-0410) : un nouveau moyen ouvre une nouvelle série d'essais ; le même moyen renvoyé ne la rouvre pas.
+        // jeton_le d'abord : MariaDB lit les colonnes déjà modifiées par les affectations de gauche.
+        $this->base->ecrire("UPDATE abonnement SET jeton_le = IF(payrexx_jeton <=> :j2, jeton_le, :q), payrexx_jeton = :j, jeton_marque = :m,
+                jeton_fin_carte = :f WHERE id = :id AND moyen = 'payrexx'",
+            ['j' => $jeton, 'j2' => $jeton, 'm' => $marque, 'f' => $finCarte, 'q' => Dates::versBase($quand), 'id' => $id]);
+    }
+
+    /** Un essai parti dont Payrexx n'a pas encore donné l'issue : Dicta le relit (D-0418). */
+    public const EN_ATTENTE = ['demande', 'waiting', 'processing', 'initiated', 'authorized', 'reserved', 'uncaptured'];
+
+    /** Un essai en attente depuis plus de 3 jours : Xavier est alerté une fois, l'essai bloque jusqu'à ce qu'il tranche. */
+    public const ATTENTE_LONGUE = 'attente_longue';
+
+    /**
+     * Les statuts d'un essai qui empêchent le suivant (D-0426) : payé (confirmé, remboursé, contesté), en attente chez
+     * Payrexx, ou appel sans réponse pas encore cherché (« erreur ») : l'argent a peut-être été pris. Tout autre statut
+     * est un échec sans argent (support de Payrexx, 16 décembre : tout ce qui n'est pas « confirmed » a échoué), y compris
+     * « introuvable » (appel sans réponse, rien trouvé chez Payrexx).
+     */
+    public const ESSAIS_BLOQUANTS = ['confirmed', 'refunded', 'partially-refunded', 'refundpending', 'chargeback', 'erreur', self::ATTENTE_LONGUE,
+        'demande', 'waiting', 'processing', 'initiated', 'authorized', 'reserved', 'uncaptured'];
+
+    /** L'essai dont l'appel est resté sans réponse sûre : à chercher chez Payrexx avant tout autre essai. */
+    public const ESSAI_A_VERIFIER = 'erreur';
+
+    /** La ligne qui clôt une série d'essais : plus rien ne part sur ce moyen pour cette échéance. */
+    public const ESSAIS_CLOS = 'abandonne';
+
+    /**
+     * Les abonnements à prélever (registres D-0399, D-0410) : payés, avec un moyen enregistré, sans arrêt, arrivés à leur
+     * échéance (fin, jour de Zurich), dont l'échéance n'est ni payée ni en cours chez Payrexx. Un essai refusé ou en
+     * erreur laisse partir le suivant : $premierDelai après le premier essai, $delai après chacun des autres. Un nouveau
+     * moyen de paiement ouvre une nouvelle série, tout de suite. $seul : un abonnement.
+     *
+     * Une échéance dont un essai a été confirmé (ou remboursé, contesté) ne se redemande jamais : ce statut bloque, et le
+     * webhook confirmé fait avancer la période.
+     *
+     * rang : le dernier rang d'essai de l'échéance ; essais : les essais de la série en cours (moyen actuel).
+     *
+     * @return list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int, rang: int, essais: int}>
+     */
+    public function aPrelever(\DateTimeImmutable $maintenant, ?int $seul = null, string $premierDelai = '12 hours', string $delai = '24 hours'): array
+    {
+        $bloquants = "'" . implode("', '", self::ESSAIS_BLOQUANTS) . "'";
+        // D-0431 : rien avant la fin de la garantie, comptée depuis le premier paiement (paye_le), sauf sur le site de test.
+        $garantie = $this->finDeLaGarantie(Dates::versBase($maintenant)) === null ? null
+            : Dates::versBase($maintenant->modify('-' . self::GARANTIE_JOURS . ' days'));
+        $serie = "FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin AND p.statut <> '" . self::ESSAIS_CLOS . "'
+                  AND (ab.jeton_le IS NULL OR p.demande_le >= ab.jeton_le)";
+        /** @var list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int, passage_solo_le: string|null, rang: int|string, essais: int|string}> $lignes */
+        $lignes = $this->base->lire(
+            "SELECT x.id, x.numero, x.formule, x.rythme, x.montant_centimes, x.fin, x.payrexx_jeton, x.passage_solo_le, x.rang, x.essais FROM (
+               SELECT ab.id, ab.numero, ab.formule, ab.rythme, ab.montant_centimes, ab.fin, ab.payrexx_jeton, ab.passage_solo_le,
+                 (SELECT COALESCE(MAX(p.tentative), 0) FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin) AS rang,
+                 (SELECT COUNT(*) $serie) AS essais,
+                 (SELECT MAX(p.demande_le) $serie) AS dernier
+               FROM abonnement ab
+               WHERE ab.moyen = 'payrexx' AND ab.statut = :paye AND ab.payrexx_jeton IS NOT NULL
+                 AND (ab.payrexx_statut IS NULL OR ab.payrexx_statut NOT IN ('in_notice', 'cancelled', 'failed'))
+                 AND ab.fin <= :jour AND (:seul IS NULL OR ab.id = :seul2)
+                 AND (:garantie IS NULL OR ab.paye_le IS NULL OR ab.paye_le <= :garantie2)
+                 AND NOT EXISTS (SELECT 1 FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin
+                   AND (p.statut IN ($bloquants)
+                     OR (p.statut = '" . self::ESSAIS_CLOS . "' AND (ab.jeton_le IS NULL OR p.demande_le >= ab.jeton_le))))
+             ) x
+             WHERE x.essais = 0 OR (x.essais = 1 AND x.dernier <= :apres1) OR (x.essais >= 2 AND x.dernier <= :apres2)
+             ORDER BY x.id",
+            ['paye' => Regles::PAYE, 'jour' => Regles::jour($maintenant)->modify('+' . $this->avanceJours() . ' days')->format('Y-m-d'), 'seul' => $seul, 'seul2' => $seul,
+                'garantie' => $garantie, 'garantie2' => $garantie,
+                'apres1' => Dates::versBase($maintenant->modify("-$premierDelai")), 'apres2' => Dates::versBase($maintenant->modify("-$delai"))],
+        );
+        // Passage à Solo à cette échéance (D-0432) : prélevé au prix de Solo, sous le nom de Solo.
+        return array_map(static fn (array $l): array => ['rang' => (int) $l['rang'], 'essais' => (int) $l['essais'],
+            'montant_centimes' => self::montantDu($l), 'formule' => self::passeASolo($l) ? 'solo' : $l['formule']] + $l, $lignes);
+    }
+
+    /**
+     * Clôt la série d'essais d'une échéance (D-0410) : une ligne « abandonne » au rang suivant, écrite une fois. Vrai si
+     * elle vient d'être écrite (Xavier est alerté une fois).
+     */
+    public function cloreEssais(int $abonnementId, string $echeance, int $centimes, int $rang, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire(
+            "INSERT IGNORE INTO prelevement (abonnement_id, echeance, tentative, montant_centimes, statut, demande_le) VALUES (:a, :e, :r, :m, :s, :q)",
+            ['a' => $abonnementId, 'e' => $echeance, 'r' => $rang, 'm' => $centimes, 's' => self::ESSAIS_CLOS, 'q' => Dates::versBase($quand)],
+        ) === 1;
+    }
+
+    /**
+     * Réserve un essai de prélèvement AVANT l'appel à Payrexx : la clé unique (abonnement, échéance, rang) refuse un
+     * second essai du même rang. L'identifiant de la réservation, ou null si cet essai a déjà la sienne.
+     */
+    public function reserverPrelevement(int $abonnementId, string $echeance, int $centimes, \DateTimeImmutable $quand, int $tentative = 1): ?int
+    {
+        $ecrit = $this->base->ecrire(
+            "INSERT IGNORE INTO prelevement (abonnement_id, echeance, tentative, montant_centimes, statut, demande_le) VALUES (:a, :e, :r, :m, 'demande', :q)",
+            ['a' => $abonnementId, 'e' => $echeance, 'r' => $tentative, 'm' => $centimes, 'q' => Dates::versBase($quand)],
+        );
+        if ($ecrit !== 1) {
+            return null;
+        }
+        $id = $this->base->valeur('SELECT id FROM prelevement WHERE abonnement_id = :a AND echeance = :e AND tentative = :r',
+            ['a' => $abonnementId, 'e' => $echeance, 'r' => $tentative]);
+        return $id === null ? null : (int) $id;
+    }
+
+    /**
+     * Les essais restés sans réponse sûre de Payrexx et pas encore cherchés chez lui ($seul : un abonnement).
+     *
+     * @return list<array{id: int, abonnement_id: int, numero: string, montant_centimes: int, demande_le: string, relu_le: string|null}>
+     */
+    public function essaisAVerifier(?int $seul = null): array
+    {
+        /** @var list<array{id: int|string, abonnement_id: int|string, numero: string, montant_centimes: int|string, demande_le: string, relu_le: string|null}> $lignes */
+        $lignes = $this->base->lire(
+            'SELECT p.id, p.abonnement_id, ab.numero, p.montant_centimes, p.demande_le, p.relu_le FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id
+             WHERE p.statut = :s AND p.transaction_id IS NULL AND (:seul IS NULL OR p.abonnement_id = :seul2) ORDER BY p.id',
+            ['s' => self::ESSAI_A_VERIFIER, 'seul' => $seul, 'seul2' => $seul],
+        );
+        return array_map(static fn (array $l): array => ['id' => (int) $l['id'], 'abonnement_id' => (int) $l['abonnement_id'], 'numero' => $l['numero'],
+            'montant_centimes' => (int) $l['montant_centimes'], 'demande_le' => $l['demande_le'], 'relu_le' => $l['relu_le']], $lignes);
+    }
+
+    /** Vrai si cette transaction de Payrexx est déjà rattachée à un essai. */
+    public function transactionDUnEssai(int $transaction): bool
+    {
+        return $this->base->valeur('SELECT 1 FROM prelevement WHERE transaction_id = :t', ['t' => $transaction]) !== false;
+    }
+
+    /** L'échéance (Y-m-d) de l'essai de Dicta qui porte cette transaction, ou null : elle ne vient pas d'un essai. */
+    public function echeanceDUnEssai(int $transaction): ?string
+    {
+        $echeance = $this->base->valeur('SELECT echeance FROM prelevement WHERE transaction_id = :t ORDER BY id DESC LIMIT 1', ['t' => $transaction]);
+        return $echeance === false || $echeance === null ? null : (string) $echeance;
+    }
+
+    /**
+     * Ce que la recherche chez Payrexx a donné pour un essai sans réponse : la transaction retrouvée et son statut, ou
+     * « introuvable ». Écrit une fois : seul un essai encore « erreur » change.
+     */
+    public function noterRecherche(int $prelevementId, ?int $transaction, string $statut, string $detail, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire(
+            "UPDATE prelevement SET transaction_id = :t, statut = :s, detail = LEFT(CONCAT_WS(' ; ', detail, :d), 255), repondu_le = :q
+             WHERE id = :id AND statut = :avant AND transaction_id IS NULL",
+            ['t' => $transaction, 's' => substr($statut, 0, 16), 'd' => $detail, 'q' => Dates::versBase($quand), 'id' => $prelevementId,
+                'avant' => self::ESSAI_A_VERIFIER],
+        ) === 1;
+    }
+
+    /**
+     * Les essais de l'échéance en cours d'un abonnement, pour la fiche (D-0415), et la date du moyen enregistré.
+     *
+     * @return array{jeton_le: string|null, essais: list<array{tentative: int, statut: string, demande_le: string}>}
+     */
+    public function essaisDeLEcheance(int $abonnementId): array
+    {
+        $jetonLe = $this->base->valeur('SELECT jeton_le FROM abonnement WHERE id = :id', ['id' => $abonnementId]);
+        /** @var list<array{tentative: int|string, statut: string, demande_le: string}> $lignes */
+        $lignes = $this->base->lire(
+            'SELECT p.tentative, p.statut, p.demande_le FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id AND p.echeance = ab.fin
+             WHERE p.abonnement_id = :id ORDER BY p.tentative',
+            ['id' => $abonnementId],
+        );
+        return ['jeton_le' => is_string($jetonLe) ? $jetonLe : null,
+            'essais' => array_map(static fn (array $l): array => ['tentative' => (int) $l['tentative'], 'statut' => $l['statut'], 'demande_le' => $l['demande_le']], $lignes)];
+    }
+
+    /** La réponse de Payrexx à un prélèvement : la transaction créée et son statut, ou l'erreur. */
+    public function noterPrelevement(int $prelevementId, ?int $transaction, string $statut, ?string $detail, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire('UPDATE prelevement SET transaction_id = :t, statut = :s, detail = :d, repondu_le = :q WHERE id = :id',
+            ['t' => $transaction, 's' => substr($statut, 0, 16), 'd' => $detail === null ? null : mb_substr($detail, 0, 255), 'q' => Dates::versBase($quand), 'id' => $prelevementId]);
+    }
+
+    /** Le webhook (ou la relecture) d'une transaction de prélèvement : son statut final. */
+    public function issuePrelevement(int $transaction, string $statut, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire('UPDATE prelevement SET statut = :s, repondu_le = :q WHERE transaction_id = :t',
+            ['s' => substr($statut, 0, 16), 'q' => Dates::versBase($quand), 't' => $transaction]);
+    }
+
+    /**
+     * Les prélèvements partis depuis une minute au moins, sans issue connue, des trois derniers jours : le webhook
+     * tarde ou s'est perdu, Dicta relit la transaction quand sa lecture est due (PrelevementPayrexx::lectureDue).
+     *
+     * @return list<array{id: int, transaction_id: int, numero: string, demande_le: string, relu_le: string|null}>
+     */
+    public function prelevementsSansIssue(\DateTimeImmutable $maintenant): array
+    {
+        /** @var list<array{id: int, transaction_id: int, numero: string, demande_le: string, relu_le: string|null}> */
+        return $this->base->lire(
+            "SELECT p.id, p.transaction_id, ab.numero, p.demande_le, p.relu_le FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id
+             WHERE p.transaction_id IS NOT NULL AND p.statut IN ('" . implode("', '", self::EN_ATTENTE) . "')
+               AND p.demande_le <= :avant AND p.demande_le >= :depuis ORDER BY p.id",
+            ['avant' => Dates::versBase($maintenant->modify('-1 minute')), 'depuis' => Dates::versBase($maintenant->modify('-3 days'))],
+        );
+    }
+
+    /**
+     * Les essais encore en attente au bout de 3 jours (D-0426), transaction connue ou non : chacun passe à
+     * « attente_longue », une seule fois. Ceux qui viennent d'y passer, pour l'alerte.
+     *
+     * @return list<array{id: int, numero: string, echeance: string, transaction_id: int|null}>
+     */
+    public function attentesLongues(\DateTimeImmutable $maintenant): array
+    {
+        /** @var list<array{id: int|string, numero: string, echeance: string, transaction_id: int|string|null}> $lignes */
+        $lignes = $this->base->lire(
+            "SELECT p.id, ab.numero, p.echeance, p.transaction_id FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id
+             WHERE p.statut IN ('" . implode("', '", self::EN_ATTENTE) . "') AND p.demande_le < :avant ORDER BY p.id",
+            ['avant' => Dates::versBase($maintenant->modify('-3 days'))],
+        );
+        $passes = [];
+        foreach ($lignes as $l) {
+            $ecrit = $this->base->ecrire("UPDATE prelevement SET statut = :s WHERE id = :id AND statut IN ('" . implode("', '", self::EN_ATTENTE) . "')",
+                ['s' => self::ATTENTE_LONGUE, 'id' => (int) $l['id']]);
+            if ($ecrit === 1) {
+                $passes[] = ['id' => (int) $l['id'], 'numero' => $l['numero'], 'echeance' => $l['echeance'],
+                    'transaction_id' => $l['transaction_id'] === null ? null : (int) $l['transaction_id']];
+            }
+        }
+        return $passes;
+    }
+
+    /** Vrai si un essai de cet abonnement attend encore l'issue de Payrexx. */
+    public function essaiEnAttente(int $abonnementId): bool
+    {
+        return $this->base->valeur("SELECT 1 FROM prelevement WHERE abonnement_id = :a AND statut IN ('" . implode("', '", self::EN_ATTENTE) . "')",
+            ['a' => $abonnementId]) !== false;
+    }
+
+    /** La lecture d'un essai chez Payrexx, notée avant l'appel : la suivante attend son heure, même si celle-ci échoue. */
+    public function noterLecture(int $prelevementId, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire('UPDATE prelevement SET relu_le = :q WHERE id = :id', ['q' => Dates::versBase($quand), 'id' => $prelevementId]);
+    }
+
+    /**
+     * Site de test seulement (« Prélever maintenant ») : l'échéance de l'abonnement passe à aujourd'hui, pour que le
+     * prélèvement suivant parte sans attendre. Faux si l'abonnement n'est pas prélevable.
+     */
+    public function echeanceAujourdhui(int $id, \DateTimeImmutable $maintenant): bool
+    {
+        $jour = Regles::jour($maintenant)->format('Y-m-d');
+        return $this->base->ecrire(
+            "UPDATE abonnement SET fin = :j WHERE id = :id AND moyen = 'payrexx' AND statut = :paye AND payrexx_jeton IS NOT NULL AND fin > :j2
+               AND debut <= :j3",
+            ['j' => $jour, 'j2' => $jour, 'j3' => $jour, 'id' => $id, 'paye' => Regles::PAYE],
+        ) === 1 || (bool) $this->base->valeur("SELECT 1 FROM abonnement WHERE id = :id AND fin = :j AND payrexx_jeton IS NOT NULL", ['id' => $id, 'j' => $jour]);
+    }
+
+    /**
+     * Les prélèvements confirmés d'un abonnement, pour l'administration (remboursement, registre D-0401).
+     *
+     * @return list<array{id: int, numero: string, montant_centimes: int, paye_le: string, transaction_id: int, marque: string|null, fin_carte: string|null, rembourse_centimes: int|null, rembourse_le: string|null, rembourse_demande_le: string|null}>
+     */
+    public function paiements(int $abonnementId): array
+    {
+        /** @var list<array{id: int, numero: string, montant_centimes: int, paye_le: string, transaction_id: int, marque: string|null, fin_carte: string|null, rembourse_centimes: int|null, rembourse_le: string|null, rembourse_demande_le: string|null}> */
+        return $this->base->lire(
+            'SELECT id, numero, montant_centimes, paye_le, transaction_id, marque, fin_carte, rembourse_centimes, rembourse_le, rembourse_demande_le FROM paiement_abonnement WHERE abonnement_id = :a ORDER BY id DESC',
+            ['a' => $abonnementId],
+        );
+    }
+
+    /**
+     * Un prélèvement à rembourser : sa transaction, son montant, le compte.
+     *
+     * @return array{id: int, numero: string, montant_centimes: int, transaction_id: int, rembourse_le: string|null, rembourse_demande_le: string|null, abonnement_id: int, artisan_id: int}|null
+     */
+    public function paiementARembourser(int $paiementId): ?array
+    {
+        /** @var array{id: int, numero: string, montant_centimes: int, transaction_id: int, rembourse_le: string|null, rembourse_demande_le: string|null, abonnement_id: int, artisan_id: int}|null */
+        return $this->base->un(
+            "SELECT p.id, p.numero, p.montant_centimes, p.transaction_id, p.rembourse_le, p.rembourse_demande_le, p.abonnement_id, ab.artisan_id
+             FROM paiement_abonnement p JOIN abonnement ab ON ab.id = p.abonnement_id WHERE p.id = :id AND ab.moyen = 'payrexx'",
+            ['id' => $paiementId],
+        );
+    }
+
+    /**
+     * Réserve le remboursement AVANT l'appel à Payrexx (D-0407) : une seule écriture passe, même avec deux clics ou deux
+     * onglets. Faux si le paiement est déjà remboursé ou si une demande est en cours.
+     */
+    public function reserverRemboursement(int $paiementId, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire('UPDATE paiement_abonnement SET rembourse_demande_le = :q WHERE id = :id AND rembourse_le IS NULL AND rembourse_demande_le IS NULL',
+            ['q' => Dates::versBase($quand), 'id' => $paiementId]) === 1;
+    }
+
+    /** Payrexx a refusé le remboursement : rien n'est parti, la réservation tombe. */
+    public function libererRemboursement(int $paiementId): void
+    {
+        $this->base->ecrire('UPDATE paiement_abonnement SET rembourse_demande_le = NULL WHERE id = :id AND rembourse_le IS NULL', ['id' => $paiementId]);
+    }
+
+    /** Le remboursement est accepté par Payrexx : noté une fois. Faux s'il l'était déjà. */
+    public function noterRemboursement(int $paiementId, int $centimes, \DateTimeImmutable $quand): bool
+    {
+        return $this->base->ecrire('UPDATE paiement_abonnement SET rembourse_centimes = :c, rembourse_le = :q WHERE id = :id AND rembourse_le IS NULL',
+            ['c' => $centimes, 'q' => Dates::versBase($quand), 'id' => $paiementId]) === 1;
     }
 
     /** La page de paiement créée pour cet abonnement (Payrexx::creerPage). */

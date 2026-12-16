@@ -22,25 +22,25 @@ use OffreGen\Offre\Rabais;
  * « representant » (D9 C, par défaut) ou « client » ; factures_adressees : « pa » (au client, p.a. le représentant,
  * par défaut) ou « client » (chez lui) (D10 C).
  *
- * @phpstan-type Offre array{id: int, numero: int, enregistrement_id: int|null, titre: string, client_id: int|null, client_nom: string|null, client_adresse: string|null, client_dicte: string|null, lieu_dicte: string|null, cree_le: string, modifiee_le: string|null, envoyee_le: string|null, postes_coupes: int, chantier_adresse: string|null, chantier_contact: string|null, chantier_acces: string|null, debut_travaux: string|null, duree_travaux: string|null, non_compris: string|null, visite_le: string|null, rabais: string|null, conditions: string|null, texte_avant: string|null, texte_apres: string|null, representant_id: int|null, representant_nom: string|null, representant_adresse: string|null, offre_adressee: string, factures_adressees: string, premier_envoi_le: string|null, acceptee_le: string|null, acceptee_apres_relance: int, refusee_le: string|null, refus_motif: string|null, classee_le: string|null, rouverte_le: string|null, rappel_reporte_au: string|null, relances_depuis_envoi: int, derniere_relance_le: string|null, version_empreinte: string|null, envoyee_empreinte: string|null, tva_figee: int|null, arrondi_fige: int|null}
- * @phpstan-type Ligne array{id: int, offre_id: int, rang: int, designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, offerte: int, a_verifier: int, entendu: string|null, produit_id: int|null, categorie: string|null, tva_pour_dix_mille: int|null, tva_ligne: int|null, prix_dicte_centimes: int|null, prix_catalogue: int|null, piece: string|null, nature: string, remplace_id: int|null, retenue: int, nom_a_ranger?: int}
+ * @phpstan-type Offre array{id: int, numero: int, enregistrement_id: int|null, titre: string, client_id: int|null, client_nom: string|null, client_civilite?: string|null, client_adresse: string|null, client_dicte: string|null, lieu_dicte: string|null, cree_le: string, modifiee_le: string|null, envoyee_le: string|null, postes_coupes: int, chantier_adresse: string|null, chantier_contact: string|null, chantier_acces: string|null, debut_travaux: string|null, duree_travaux: string|null, non_compris: string|null, visite_le: string|null, rabais: string|null, conditions: string|null, texte_avant: string|null, texte_apres: string|null, representant_id: int|null, representant_nom: string|null, representant_adresse: string|null, offre_adressee: string, factures_adressees: string, premier_envoi_le: string|null, acceptee_le: string|null, acceptee_apres_relance: int, refusee_le: string|null, refus_motif: string|null, classee_le: string|null, rouverte_le: string|null, archivee_le: string|null, rappel_reporte_au: string|null, relances_depuis_envoi: int, derniere_relance_le: string|null, version_empreinte: string|null, envoyee_empreinte: string|null, tva_figee: int|null, arrondi_fige: int|null, dicte_par: int|null}
+ * @phpstan-type Ligne array{id: int, offre_id: int, rang: int, designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, offerte: int, a_verifier: int, entendu: string|null, produit_id: int|null, categorie: string|null, tva_pour_dix_mille: int|null, tva_ligne: int|null, prix_dicte_centimes: int|null, prix_catalogue: int|null, piece: string|null, nature: string, remplace_id: int|null, retenue: int, nom_a_ranger?: int, unite_catalogue?: string|null}
  */
 final class DepotOffres implements SupportLignes
 {
     private const SELECT_OFFRE = 'SELECT o.id, o.numero, o.enregistrement_id, o.titre, o.client_id,
-            COALESCE(c.nom, o.client_dicte) AS client_nom, CASE WHEN c.id IS NULL THEN o.lieu_dicte ELSE c.adresse END AS client_adresse,
+            COALESCE(c.nom, o.client_dicte) AS client_nom, c.civilite AS client_civilite, CASE WHEN c.id IS NULL THEN o.lieu_dicte ELSE c.adresse END AS client_adresse,
             o.client_dicte, o.lieu_dicte, o.cree_le, o.modifiee_le, o.envoyee_le, o.postes_coupes,
             o.chantier_adresse, o.chantier_contact, o.chantier_acces, o.debut_travaux, o.duree_travaux, o.non_compris, o.visite_le, o.rabais, o.conditions, o.texte_avant, o.texte_apres,
             rp.id AS representant_id, rp.nom AS representant_nom, rp.adresse AS representant_adresse, o.offre_adressee, o.factures_adressees,
-            o.premier_envoi_le, o.acceptee_le, o.acceptee_apres_relance, o.refusee_le, o.refus_motif, o.classee_le, o.rouverte_le,
-            o.rappel_reporte_au, o.relances_depuis_envoi, o.derniere_relance_le, o.version_empreinte, o.envoyee_empreinte, o.tva_figee, o.arrondi_fige
+            o.premier_envoi_le, o.acceptee_le, o.acceptee_apres_relance, o.refusee_le, o.refus_motif, o.classee_le, o.rouverte_le, o.archivee_le,
+            o.rappel_reporte_au, o.relances_depuis_envoi, o.derniere_relance_le, o.version_empreinte, o.envoyee_empreinte, o.tva_figee, o.arrondi_fige, o.dicte_par
          FROM offre o LEFT JOIN client c ON c.id = o.client_id AND c.artisan_id = o.artisan_id
          LEFT JOIN client rp ON rp.id = o.representant_id AND rp.artisan_id = o.artisan_id';
 
     /** Colonnes d'une ligne ; la catégorie vient du produit du catalogue, s'il existe encore. */
     private const COLONNES_LIGNE = 'l.id, l.offre_id, l.rang, l.designation, l.quantite_milliemes, l.unite, l.prix_centimes, l.offerte, l.a_verifier, l.entendu, l.produit_id, p.categorie,
             COALESCE(l.tva_pour_dix_mille, p.tva_pour_dix_mille) AS tva_pour_dix_mille, l.tva_pour_dix_mille AS tva_ligne,
-            l.prix_dicte_centimes, p.prix_centimes AS prix_catalogue, l.piece, l.nature, l.remplace_id, l.retenue, l.nom_a_ranger
+            l.prix_dicte_centimes, p.prix_centimes AS prix_catalogue, p.unite AS unite_catalogue, l.piece, l.nature, l.remplace_id, l.retenue, l.nom_a_ranger
          FROM ligne l LEFT JOIN produit p ON p.id = l.produit_id AND p.artisan_id = l.artisan_id';
 
     public function __construct(private readonly Base $base, private readonly Portee $portee)
@@ -76,8 +76,10 @@ final class DepotOffres implements SupportLignes
             $numero = (int) $this->base->valeur('SELECT COALESCE(MAX(numero), 0) + 1 FROM offre WHERE artisan_id = :a', ['a' => $this->portee->artisanId]);
             $this->base->ecrire(
                 // Le lieu dicté est aussi l'adresse du chantier (modèles du bâtiment, 2026-11-20) : l'artisan la corrige sur l'en-tête.
-                'INSERT INTO offre (artisan_id, numero, enregistrement_id, titre, client_id, client_dicte, lieu_dicte, chantier_adresse, cree_le, postes_coupes, exemple) VALUES (:a, :n, :e, :t, :ci, :cn, :ca, :ch, :q, :pc, :ex)',
-                ['a' => $this->portee->artisanId, 'n' => $numero, 'e' => $enregistrementId, 't' => mb_substr($titre, 0, 190),
+                // dicte_par : la personne de la dictée (comptes Équipe, lot 7) ; NULL pour le titulaire et les offres d'exemple.
+                'INSERT INTO offre (artisan_id, numero, enregistrement_id, titre, client_id, client_dicte, lieu_dicte, chantier_adresse, cree_le, postes_coupes, exemple, dicte_par)
+                 VALUES (:a, :n, :e, :t, :ci, :cn, :ca, :ch, :q, :pc, :ex, (SELECT en.personne_id FROM enregistrement en WHERE en.id = :e2 AND en.artisan_id = :a2))',
+                ['a' => $this->portee->artisanId, 'n' => $numero, 'e' => $enregistrementId, 'e2' => $enregistrementId, 'a2' => $this->portee->artisanId, 't' => mb_substr($titre, 0, 190),
                  'ci' => $this->clientDeLArtisan($clientId),
                  'cn' => $clientDicte === null ? null : mb_substr($clientDicte, 0, 190), 'ca' => $lieuDicte === null ? null : mb_substr($lieuDicte, 0, 255),
                  'ch' => $lieuDicte === null ? null : mb_substr($lieuDicte, 0, 255),

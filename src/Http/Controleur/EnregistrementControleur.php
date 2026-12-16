@@ -102,9 +102,9 @@ final class EnregistrementControleur
         }
         $lignes = $depot->lignes($offre['id']);
         $aRelire = Arrivee::compter($lignes);
-        // Le guide de la démo et de l'essai finit sur la page de l'offre (ses repères, « Revenir à mon espace ») : tant
-        // qu'il se montre, la dictée y mène comme avant.
-        if ($this->c->reglages($portee)->guideAMontrer()) {
+        // Le guide du commercial, dans sa démo d'entraînement, finit sur la page de l'offre (« Revenir à mon espace ») :
+        // tant qu'il se montre, la dictée y mène.
+        if ($this->c->guideSeMontre($requete, $portee->artisanId)) {
             return ['suite' => '/offres/' . $offre['id'], 'a_relire' => 0, 'lignes' => count($lignes), 'titre' => $offre['titre'], 'client' => $offre['client_nom']];
         }
         return ['suite' => Arrivee::adresse($offre, $aRelire, count($lignes)), 'a_relire' => $aRelire, 'lignes' => count($lignes),

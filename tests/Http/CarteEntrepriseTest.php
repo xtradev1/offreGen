@@ -36,9 +36,9 @@ final class CarteEntrepriseTest extends TestCase
 
     public function testLaCarteTantQuUneDonneeDeBaseManque(): void
     {
-        $carte = "<p><b>Votre entreprise n'est pas sur vos offres.</b></p>"
-            . '<a class="btn primary" href="/bienvenue/entreprise?retour=%2Foffres%2F' . $this->jeu->offre['a'] . '">Ajouter mon entreprise</a>';
-        self::assertStringNotContainsString('carte-entreprise', $this->offre());
+        $carte = "<div class=\"avis-ligne\"><span><b>Votre entreprise n'est pas sur vos offres.</b> Sans elle, l'offre ne part pas.</span>"
+            . '<a class="btn petit" href="/bienvenue/entreprise?retour=%2Foffres%2F' . $this->jeu->offre['a'] . '">Ajouter mon entreprise</a>';
+        self::assertStringNotContainsString('class="avis-ligne"', $this->offre());
         foreach (['tva_pour_dix_mille = NULL', 'adresse_npa = NULL, adresse_localite = NULL', "entreprise = 'Démo Peintre', metier = 'peintre'"] as $manque) {
             $pdo = BaseDeTest::pdo();
             $pdo->exec("UPDATE artisan SET $manque WHERE id = {$this->jeu->a}");
@@ -50,6 +50,6 @@ final class CarteEntrepriseTest extends TestCase
     public function testRienAuRendezVous(): void
     {
         BaseDeTest::pdo()->exec("UPDATE artisan SET demo = 1, demo_fin = '2026-11-20 10:00:00', tva_pour_dix_mille = NULL WHERE id = {$this->jeu->a}");
-        self::assertStringNotContainsString('carte-entreprise', $this->offre());
+        self::assertStringNotContainsString('class="avis-ligne"', $this->offre());
     }
 }

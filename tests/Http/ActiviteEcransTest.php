@@ -80,7 +80,8 @@ final class ActiviteEcransTest extends TestCase
             '<label for="visite_le">Date de l&#039;échange</label>'] as $attendu) {
             self::assertStringContainsString($attendu, $page);
         }
-        self::assertStringContainsString('Par exemple&nbsp;: Licences des logiciels.', $page);
+        // D-0394 : l'exemple du métier passe de la phrase d'aide, retirée, au texte indicatif du champ.
+        self::assertStringContainsString('placeholder="Licences des logiciels"', $page);
         // « Chantier » reste dans une aide : c'est le nom d'un modèle de document (Marque::MODELES).
         foreach (['Adresse du chantier', 'Contact sur place', 'Début des travaux', 'Date de la visite', 'Peinture de finition'] as $absent) {
             self::assertStringNotContainsString($absent, $page);
@@ -158,7 +159,7 @@ final class ActiviteEcransTest extends TestCase
         $page = $this->page('/offres/' . $this->jeu->offre['a']);
         self::assertStringNotContainsString('Hors catalogue', $page);
         // Le titre du groupe porte son id de morceau (chantier sans rechargement, 2026-11-23) ; il reste vide.
-        self::assertMatchesRegularExpression('#<div class="cat" id="g-[0-9a-f]{10}"><h5></h5>#', $page);
+        self::assertMatchesRegularExpression('#<div class="piece cat" id="g-[0-9a-f]{10}"><h3></h3>#', $page);
         $doc = (string) $this->a->get('/offres/' . $this->jeu->offre['a'] . '/document')->getContent();
         self::assertStringNotContainsString('Hors catalogue', $doc);
         self::assertStringNotContainsString('doc-grp', $doc, 'aucune ligne de titre de groupe sur le document');

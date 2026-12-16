@@ -49,6 +49,8 @@ final class Noyau
         ?\Closure $journal = null,
         private readonly ?\Closure $envois = null,
         private readonly ?\Closure $horloge = null,
+        /** @var (\Closure(Request, int, string, string): void)|null un refus fait à un compte connecté (audit du 2026-12-15) */
+        private readonly ?\Closure $securite = null,
     ) {
         $this->journal = $journal ?? static function (string $message): void {
             error_log($message);
@@ -132,12 +134,20 @@ final class Noyau
                     return $route->visiteur !== null ? ($route->visiteur)($requete) : new RedirectResponse('/connexion', 303);
                 }
                 $requete->attributes->set('_artisan', $artisan);
+                // Comptes Équipe : les pages du titulaire n'existent pas pour un membre (ReserveAuTitulaire).
+                if (ReserveAuTitulaire::route($route->nom) && $this->garde->personne($requete) !== null) {
+                    return $this->erreur(404, 'Page introuvable');
+                }
             }
             if (in_array($route->droit, Route::RESERVES, true)) {
                 // 404 et non 403 ni renvoi à la connexion : la page n'existe pour personne d'autre.
                 $artisan = $this->garde->artisan($requete);
                 $role = $artisan === null ? null : $this->garde->role($artisan);
                 if ($artisan === null || $role === null || !self::admis($role, $route->droit)) {
+                    // Un compte connecté qui demande une page réservée à un autre rôle : la trace reste.
+                    if ($artisan !== null && $this->securite !== null) {
+                        ($this->securite)($requete, $artisan, \OffreGen\Donnees\JournalSecurite::ACCES_REFUSE, $requete->getMethod() . ' ' . $route->nom);
+                    }
                     return $this->erreur(404, 'Page introuvable');
                 }
                 $requete->attributes->set('_artisan', $artisan);
@@ -149,6 +159,9 @@ final class Noyau
                 }
                 // Route::SERVICE : un service tiers n'a pas de jeton ; son contrôleur vérifie la signature du corps.
                 if ($route->droit !== Route::SERVICE && !$this->garde->jetonValide($requete)) {
+                    if ($this->securite !== null && $requete->attributes->has('_artisan')) {
+                        ($this->securite)($requete, $requete->attributes->getInt('_artisan'), \OffreGen\Donnees\JournalSecurite::JETON_REFUSE, $route->nom);
+                    }
                     return $morceaux !== null
                         ? self::refusMorceaux(403, Morceaux::JETON, 'refuse', 'Formulaire expiré, rechargez la page.')
                         : $this->erreur(403, 'Formulaire expiré, rechargez la page');

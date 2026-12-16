@@ -83,11 +83,11 @@ final class AppelControleur
         return $id;
     }
 
-    /** Après une démo finie, on revient à l'écran de fin ; sinon à « Plus », où est le lien. */
+    /** Après une démo finie, on revient à l'écran de fin ; sinon aux réglages, où est le lien. */
     private function retour(int $id): string
     {
         $demo = $this->c->depotEquipe()->demo($id);
-        return $demo !== null && Demos::terminee($demo['demo_fin'], $this->c->horloge()->now()) ? '/fin-de-demo' : '/plus';
+        return $demo !== null && Demos::terminee($demo['demo_fin'], $this->c->horloge()->now()) ? '/fin-de-demo' : '/reglages';
     }
 
     /** @param array<string, mixed> $vars */

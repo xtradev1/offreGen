@@ -49,6 +49,8 @@ final class ReglagesCourrielsTest extends TestCase
         self::assertSame(0, $this->reglage($this->jeu->a));
         self::assertSame(0, $this->reglage($this->jeu->a, 'courriel_dictee_echec'));
         self::assertStringNotContainsString('checked', (string) $n->get('/reglages/courriels')->getContent());
+        // Le résumé de la rubrique suit le réglage (campagne Haiku, 09.12 : il disait toujours « Prévenu »).
+        self::assertStringContainsString('<small>Pas prévenu quand une offre est prête</small>', (string) $n->get('/reglages')->getContent());
         // Le réglage d'un artisan ne touche pas celui d'un autre.
         self::assertSame(1, $this->reglage($this->jeu->b));
         self::assertSame(1, $this->reglage($this->jeu->b, 'courriel_dictee_echec'));

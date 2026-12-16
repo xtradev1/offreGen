@@ -1,0 +1,426 @@
+/* Généré par outils/echelle.py --miroir public/css/app.css public/css/echelle-app.css : ne pas modifier à la main.
+   Les espacements de public/css/app.css ramenés à l'échelle de Dicta (4, 8, 12, 16, 24, 32 px),
+   sur tous les écrans depuis D-0330 (règle 1 de la skill design-dicta). Chargé juste après public/css/app.css (base.html.twig). */
+:where(body) .app { margin: 0 auto; }
+:where(body) .bar { gap: 8px; padding: 8px 16px; }
+:where(body) .bar h1 { margin: 0; }
+:where(body) .screen { padding: 16px 16px 24px; }
+:where(body) .actionbar { gap: 8px; padding: 12px 16px 12px; }
+:where(body) .bas > :last-child { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+:where(body) .tabs a { padding: 8px 4px 8px; gap: 4px; }
+:where(body) .tabs .micro-central { padding: 0; }
+:where(body) .plus { gap: 12px; margin: 4px 0 24px; }
+:where(body) .plus-ligne { gap: 16px; padding: 12px 16px; }
+:where(body) .btn { gap: 8px; padding: 12px 16px; }
+:where(body) .champ { gap: 8px; margin: 0 0 16px; }
+:where(body) .champ input, :where(body) .champ select { padding: 12px 12px; }
+:where(body) .champ textarea { padding: 12px 12px; }
+:where(body) .champ > .lien { padding-left: 0; }
+:where(body) .avec-oeil input { padding-right: 56px; }
+:where(body) .duo { column-gap: 12px; }
+:where(body) .duo > .champ { row-gap: 0; }
+:where(body) .duo > .champ > * + * { margin-top: 8px; }
+:where(body) .alerte { padding: 12px 16px; margin: 0 0 16px; }
+:where(body) .btn.large { margin: 8px 0; }
+:where(body) .feuille { padding: 0 16px calc(16px + env(safe-area-inset-bottom)); }
+:where(body) .feuille-fond.sombre .feuille { padding-top: env(safe-area-inset-top); }
+:where(body) .feuille-fond.plein .feuille { padding-top: env(safe-area-inset-top); }
+:where(body) .poignee { margin: 8px auto 4px; }
+:where(body) .fin-gratuite h2 { margin: 12px 0 8px; }
+:where(body) .fin-gratuite p { margin: 0 0 12px; }
+:where(body) .fin-gratuite-prix { padding: 12px; }
+:where(body) .feuille [data-etat="court"], :where(body) .feuille [data-etat="long"], :where(body) .feuille [data-etat="echec"], :where(body) .feuille [data-etat="refus"] { padding-top: 40px; }
+:where(body) .feuille.cadre { padding-bottom: 0; }
+:where(body) .sh-corps { padding: 4px 4px 8px; }
+:where(body) .sh-pied .actionbar { padding: 10px 0 calc(12px + env(safe-area-inset-bottom)); }
+:where(body) .plus { margin: 0 0 16px; }
+:where(body) .plus[open] summary { margin-bottom: 8px; }
+:where(body) .plus summary, :where(body) .libre-detail summary { gap: 8px; }
+:where(body) .screen.avec-rond { padding-bottom: 110px; }
+:where(body) .fab-zone { gap: 36px; }
+:where(body) .pastille { padding: 0; }
+:where(body) .dial-note { margin: 0; padding: 8px 12px; }
+:where(body) .sh-h h2 { margin: 0; }
+:where(body) .x { margin-right: -12px; }
+:where(body) .choix2 { gap: 36px; padding: 16px 0 12px; }
+:where(body) .rond { gap: 8px; }
+:where(body) .rond svg { padding: 24px; }
+:where(body) .erreur-code { margin: 24px 0 0; }
+:where(body) .sub { margin: 24px 0 4px; }
+:where(body) .back { padding: 0 8px 0 4px; }
+:where(body) .back::before { margin-right: 4px; }
+:where(body) .snack { padding: 4px 8px 4px 16px; gap: 12px; margin: 0; }
+:where(body) .snack a { padding: 0 12px; }
+:where(body) .snack button { padding: 0 12px; }
+:where(body) .snack.en-haut { padding: 8px 16px; }
+:where(body) .ent { margin: 16px 4px 8px; }
+:where(body) .status { padding: 4px 8px; }
+:where(body) .ocard { gap: 4px; padding: 12px 16px; margin: 8px 0; }
+:where(body) .ocard .l1, :where(body) .ocard .l2 { gap: 12px; }
+:where(body) .status .tourne { margin-right: 4px; }
+:where(body) .compteur { margin: 0 4px 4px; }
+:where(body) .ocard.echec .act { gap: 8px; margin-top: 8px; }
+:where(body) .ocard.echec .act form { margin: 0; }
+:where(body) .ocard.echec .act button { padding: 8px 16px; }
+:where(body) .glisse { margin: 8px 0; }
+:where(body) .glisse > .ocard { margin: 0; }
+:where(body) .actions-glisse form { margin: 0; }
+:where(body) .archives { margin: 24px 0 0; }
+:where(body) .archives summary { padding: 0 4px; }
+:where(body) .archives summary span:last-child { margin-left: auto; margin-right: 12px; }
+:where(body) .archive { gap: 8px; }
+:where(body) .archive form { margin: 0; }
+:where(body) .vide { margin: 8px 0; }
+:where(body) .pied { margin: 24px 0 0; }
+:where(body) .lien { padding: 0 8px; }
+:where(body) .intro { margin: 8px 0 16px; }
+:where(body) .intro ul { padding-left: 16px; }
+:where(body) .rec { padding: 12px 0 4px; }
+:where(body) .rec-haut { gap: 12px; margin: 0; }
+:where(body) .rec-etat { gap: 8px; }
+:where(body) .timer { margin: 24px 0 16px; }
+:where(body) .onde { gap: clamp(2px, 1vw, 4px); }
+:where(body) .rec-annonce { margin: -1px; }
+:where(body) .rec-conseil { margin: 24px 0 0; padding: 12px 16px; }
+:where(body) .rec-conseil p { margin: 4px 0 0; }
+:where(body) .rec [data-reseau-lent-dictee] { margin: 12px 0 0; }
+:where(body) .rec [data-astuce-micro] { margin: 12px 0 0; }
+:where(body) .rec-commandes { margin-top: auto; padding-top: 24px; }
+:where(body) .rec-commandes button { padding: 0; gap: 8px; }
+:where(body) .rec-petit { margin-top: 16px; }
+:where(body) .attente { padding: 8px 0; }
+:where(body) .attente-titre { margin: 8px 0 0; }
+:where(body) .anneau { margin: 24px 0; }
+:where(body) .anneau small { margin-top: 8px; }
+:where(body) .attente .etapes { margin: 0; padding: 4px 16px; }
+:where(body) .attente .etapes li { padding: 12px 0; }
+:where(body) .attente [data-etapes-message] { margin: 12px 0 0; }
+:where(body) .attente [data-arriere-plan] { margin: auto 0 0; }
+:where(body) .attente .etapes { margin-bottom: 12px; }
+@media (max-height: 600px) {
+:where(body) .attente .anneau { margin: 16px 0; }
+}
+:where(body) .attente [data-arriere-plan]:not([hidden]) + .attente-quitter { margin-top: 0; padding-top: 12px; }
+:where(body) .attente-quitter { margin: auto 0 0; padding: 16px 8px 4px; }
+:where(body) .prete { padding: 48px 4px 4px; }
+:where(body) .prete h2 { margin: 16px 0 8px; }
+:where(body) .prete-qui { margin: 0; gap: 4px; }
+:where(body) .prete-tuiles { margin: 24px 8px 24px; gap: 12px; }
+:where(body) .prete-tuiles > span { padding: 12px 8px; }
+:where(body) .prete [data-prete-suite] { margin-top: auto; }
+:where(body) .prete .lien { margin-top: 8px; }
+:where(body) .suivi { padding: 4px 0 8px; }
+:where(body) .suivi-titre { margin: 4px 0 8px; }
+:where(body) .etapes { padding: 0; margin: 12px 0; }
+:where(body) .etapes li { column-gap: 12px; row-gap: 8px; padding: 12px 0; }
+:where(body) .ohead { padding: 8px 0 8px; }
+:where(body) .ohead .t { margin: 4px 0 8px; }
+:where(body) .ohead .meta { gap: 12px; }
+:where(body) .cat { margin: 16px 0 0; padding-bottom: 8px; }
+:where(body) .cat h5, :where(body) .ccat h5 { margin: 0; }
+:where(body) .cat h5 .st { margin-left: 8px; }
+:where(body) .cat h5 .renommer { margin-left: 8px; padding: 0 8px; }
+:where(body) .row.flag { padding-left: 12px; margin-left: -10px; }
+:where(body) .row.miss { padding-left: 12px; margin-left: -10px; }
+:where(body) .nm { padding: 8px 0; }
+:where(body) .nm small { margin-top: 4px; }
+:where(body) .tag { padding: 0 4px; margin-right: 4px; }
+:where(body) .q { gap: 4px; }
+:where(body) .saisie { padding: 0 12px; }
+:where(body) .del { padding: 0; }
+:where(body) .note { padding: 0 0 8px; gap: 12px; }
+:where(body) .note.prix-dit { row-gap: 0; }
+:where(body) .row.var { padding-left: 12px; margin-left: 12px; }
+:where(body) .row.var .nm small.sorte, :where(body) .row.opt .nm small.sorte { margin: 0 0 0; }
+:where(body) .note.choix .case { gap: 12px; }
+:where(body) .note.choix input[type="checkbox"] { margin: 0; }
+:where(body) .okbtn { padding: 0; }
+:where(body) .okbtn span { padding: 8px 12px; }
+:where(body) .totals { margin-top: 16px; }
+:where(body) .totals a.r .etiquette { margin-left: 8px; }
+:where(body) .totals .plus { padding-left: 0; }
+:where(body) .bandeau-renvoi { gap: 12px; padding: 8px 12px; }
+:where(body) .texte-offre { gap: 4px; margin: 12px 0; }
+:where(body) .ajouts-offre { gap: 0 16px; margin: 0 0 4px; }
+:where(body) .ajouts-offre > .lien, :where(body) .ajouts-offre summary { padding: 0; }
+:where(body) .ajouts-offre details .texte-offre { margin-top: 0; }
+:where(body) .texte-offre textarea { padding: 12px 12px; }
+:where(body) a.carte-lien.conditions { gap: 12px; padding: 8px 16px; margin: 12px 0 8px; }
+:where(body) .ligne-cond { gap: 8px; }
+:where(body) .ligne-cond input { padding: 12px 12px; }
+:where(body) .totals .r.grand { margin-top: 4px; padding-top: 8px; }
+:where(body) .search { padding: 4px 0 8px; margin: 0; }
+:where(body) .search .box { gap: 8px; padding: 0 12px; }
+:where(body) .fchips { gap: 8px; padding: 0 44px 4px 0; }
+:where(body) .fchips a span { padding: 8px 12px; }
+:where(body) .ccat { margin: 16px 0 0; padding-bottom: 4px; }
+:where(body) .crow { column-gap: 8px; }
+:where(body) .crow .u { padding-left: 4px; }
+:where(body) .num i { padding: 4px 8px; }
+:where(body) .res { margin: 4px 0 12px; }
+:where(body) .pick { gap: 8px; padding: 8px 4px; }
+:where(body) .ajoutee { margin: 0 0 12px; }
+:where(body) .libre-detail { margin: 16px 0 8px; }
+:where(body) .libre-detail[open] summary { margin-bottom: 8px; }
+:where(body) .ajout-pc { gap: 12px; margin: 0 0 16px; padding: 0 12px; }
+:where(body) .ajout-pc-liste { margin: 0; padding: 4px; }
+:where(body) .ajout-pc-liste li { gap: 12px; padding: 8px 12px; }
+:where(body) .card { padding: 12px 16px; margin: 12px 0; }
+:where(body) .card h6 { margin: 0 0 8px; }
+:where(body) .card p { margin: 0 0 8px; }
+:where(body) .card .champ { margin-bottom: 12px; }
+:where(body) .radio, :where(body) .check { gap: 12px; padding: 8px 0; }
+:where(body) .radio input, :where(body) .check input { margin: 0 0 0; }
+:where(body) .regle { margin: 0; padding-left: 16px; }
+:where(body) .puces { gap: 8px; }
+:where(body) .pieces-ajout { margin: 0 0 12px; }
+:where(body) .pieces-ajout .lbl { margin: 0 0 8px; }
+:where(body) .puces-liens { gap: 8px; }
+:where(body) .puce-lien { padding: 8px 16px; }
+:where(body) .piece-autre { gap: 8px; margin: 8px 0 0; }
+:where(body) .piece-autre input { padding: 8px 12px; }
+:where(body) .choix-client { gap: 8px; margin: 0 0 16px; }
+:where(body) .choix-client form { margin: 0; }
+:where(body) .case-client { gap: 12px; padding: 8px 12px; }
+:where(body) .remplace-choix .lbl { margin: 0; }
+:where(body) .remplace-choix select { padding: 8px 12px; }
+:where(body) .quantite-choix .lbl { margin: 0; }
+:where(body) .puce { padding: 8px 16px; }
+:where(body) .puces.trois, :where(body) .puces.quatre, :where(body) .puces.cinq { gap: 8px; }
+:where(body) .puces.deux { gap: 8px; }
+:where(body) .puces.trois .puce, :where(body) .puces.quatre .puce, :where(body) .puces.cinq .puce { padding: 8px 4px; }
+:where(body) .puce input[type="radio"] { margin: 0; }
+:where(body) .groupe { padding: 0; margin: 0 0 16px; }
+:where(body) .groupe legend { padding: 0; margin: 0 0 8px; }
+:where(body) .choix:has(> .puces input[value="autre"]:checked) > .si-autre, :where(body) .choix:has(> .teintes input[value="autre"]:checked) > .si-autre { margin: 12px 0 0; }
+:where(body) .paiement:has(input[name="paiement_type"][value="jours"]:checked) .si-delai, :where(body) .paiement:has(input[name="paiement_type"][value="net"]:checked) .si-delai, :where(body) .paiement:has(input[name="paiement_type"][value="acomptes"]:checked) .si-acomptes { margin-top: 12px; }
+@supports not selector(:has(*)) {
+:where(body) .si-autre, :where(body) .si-delai, :where(body) .si-acomptes { margin-top: 12px; }
+}
+:where(body) .logo-ligne { gap: 12px; }
+:where(body) .logo-apercu { padding: 4px; }
+:where(body) .teintes { gap: 12px; }
+:where(body) .teinte input { margin: 0; }
+:where(body) .phrases-titre { margin: 16px 0 4px; }
+:where(body) .phrase-doc summary { gap: 12px; padding: 4px 4px; }
+:where(body) .phrase-etat { margin-left: auto; }
+:where(body) .phrase-doc .champ { padding: 0 4px 16px; }
+:where(body) .jetons { margin-top: 8px; }
+:where(body) .lettre-appel { margin: 0 0 12px; }
+:where(body) .lettre-titre { margin: 0 0 4px; }
+:where(body) .avis-couleur { margin: 12px 0 0; padding: 12px 16px 16px; }
+:where(body) .avis-couleur p { margin: 0 0 8px; }
+:where(body) .choix-couleur { gap: 12px; margin: 8px 0 0; padding: 8px 12px; }
+:where(body) .champ input[type="color"] { padding: 4px; }
+:where(body) .modeles { gap: 12px; }
+:where(body) .modele { gap: 4px; padding: 8px 8px 0; }
+:where(body) .modele input { margin: 0; }
+:where(body) .famille { margin: 16px 0 8px; }
+:where(body) .famille:first-of-type { margin-top: 0; }
+:where(body) .badge.propose { margin: 4px 0 0; }
+:where(body) .famille { margin: 16px 0 8px; }
+:where(body) .famille:first-of-type { margin-top: 0; }
+:where(body) .badge.propose { margin: 4px 0 0; }
+:where(body) .phrase { margin: 12px 0 0; }
+:where(body) .badge { padding: 4px 8px; margin-left: 4px; }
+:where(body) .etat-reglages { gap: 12px; margin: 0 0 12px; }
+:where(body) .etat-reglages .points { gap: 4px; }
+:where(body) a.rubrique { gap: 12px; padding: 12px 16px; margin: 0 0 12px; }
+:where(body) a.rubrique .corps { gap: 4px; }
+:where(body) .compte .lien { padding-left: 0; }
+:where(body) .compte { gap: 4px 8px; margin: 24px 0 0; padding: 12px 0 0; }
+:where(body) .progression { gap: 8px; margin: 0 0 8px; }
+:where(body) .etape-titre { margin: 4px 0 12px; }
+:where(body) .auto-etat { margin: 0; }
+:where(body) .actionbar .passer { margin: 0; }
+:where(body) .vignette > .paper { padding: 40px 44px; }
+:where(body) .agrandi-image > .paper { padding: 40px 44px; }
+:where(body) .voir { gap: 4px; }
+:where(body) .agrandi-haut { gap: 12px; padding: 8px 8px 8px 16px; }
+:where(body) .agrandi-image { padding: 0 12px; }
+:where(body) .agrandi-bas { gap: 8px; padding: 12px 12px 16px; margin: 0 auto; }
+:where(body) .modeles-nav { margin: 0 0 12px; }
+:where(body) .actionbar .choisir { margin: 0; }
+:where(body) .klettre { margin: 16px 4px 4px; }
+:where(body) .klettre h5 { margin: 0; }
+:where(body) .krow { gap: 12px; padding: 12px 12px; margin: 0 0 8px; }
+:where(body) .krow .corps { gap: 0; }
+:where(body) .sous-titre { margin: 16px 0 8px; }
+:where(body) .omini { gap: 4px 8px; padding: 12px 12px; margin: 0 0 8px; }
+:where(body) .supprimer-fiche { margin: 16px 0 0; }
+:where(body) .dicte { padding: 12px 12px 12px; }
+:where(body) .dicte p { margin: 0 0 8px; }
+:where(body) .kchoix-f { margin: 0; }
+:where(body) .kchoix { gap: 12px; padding: 8px 4px; }
+:where(body) .box-seule { margin: 0 0 8px; }
+:where(body) .etiquette { padding: 4px 8px; margin-left: 4px; }
+:where(body) .ohead a.who { padding: 4px 0; }
+:where(body) .frow { gap: 12px; padding: 12px 12px; margin: 0 0 8px; }
+:where(body) .frow .corps { gap: 4px; }
+:where(body) .factures-offre { gap: 8px; margin: 0 0 8px; }
+:where(body) .factures-offre .etiquette { padding: 0 16px; }
+:where(body) .etiquette.facture { margin-left: 0; }
+:where(body) .client-facture { gap: 4px; }
+:where(body) .liste-factures { padding: 0; margin: 0; gap: 8px; }
+:where(body) fieldset.adresse { padding: 0; margin: 0 0 8px; }
+:where(body) fieldset.adresse legend { padding: 0; margin: 0 0 8px; }
+:where(body) .rue-numero { gap: 12px; }
+:where(body) .npa-localite { gap: 12px; }
+:where(body) .suggestions { margin: -8px 0 16px; padding: 4px; }
+:where(body) .suggestions button { padding: 8px 12px; }
+:where(body) .adresse-etat { margin: -8px 0 12px; }
+:where(body) .totalbar { padding: 8px 16px 0; }
+:where(body) .totalbar + .actionbar { padding-top: 8px; }
+:where(body) .actionbar .btn.ajout { gap: 4px; padding: 0 16px 0 12px; }
+:where(body) .ohead a.carte-lien { gap: 12px; padding: 8px 16px; margin-bottom: 8px; }
+:where(body) .ohead .carte-lien .etiquette { margin-top: 4px; }
+:where(body) .rows.une { column-gap: 4px; }
+:where(body) .del { margin-left: 4px; }
+@media (min-width: 700px) {
+:where(body) .rows.une .cat .ch:nth-child(2) { padding-right: 43px; }
+}
+@media (max-width: 699px) {
+:where(body) .rows.une { column-gap: 12px; }
+:where(body) .rows.une .row { row-gap: 0; }
+:where(body) .rows.une .cat .ch { padding-left: 8px; }
+:where(body) .rows.une .cat .ch:nth-child(4) { padding-left: 0; }
+:where(body) .rows.une .row > .nm { padding: 16px 0 0; }
+:where(body) .rows.une .row .q { gap: 4px; }
+:where(body) .rows.une .row .del { margin-left: 0; }
+}
+:where(body) .relu-reste { margin: 4px 0 auto; }
+:where(body) .relu-carte { padding-top: 24px; }
+:where(body) .relu-cat { margin: 0; }
+:where(body) .relu-nom { margin: 4px 0 12px; }
+:where(body) .relu-entendu { padding: 12px 12px; margin: 0 0 12px; }
+:where(body) .relu-champs { gap: 12px; margin: 0 0 12px; }
+:where(body) .relu-champ { padding: 8px 12px; }
+:where(body) .relu-champ input { padding: 4px 0; }
+:where(body) .relu-montant { margin: 4px 0 8px; }
+:where(body) .relu-fin { margin: auto 0; }
+:where(body) .relu-fin h2 { margin: 8px 0 4px; }
+:where(body) .ranger-ligne { gap: 8px; padding: 0 0 12px; }
+:where(body) .vers-catalogue { gap: 12px; margin: 4px 0 12px; padding: 8px 12px 8px 12px; }
+:where(body) .rappel-ligne { margin: 0 0 12px; padding: 12px 12px; }
+:where(body) .onglets-catalogue { margin: 0 0 16px; }
+:where(body) .panneau-catalogue .btn.grand { margin-top: 8px; }
+:where(body) .ranger-ligne .btn { padding: 8px 8px; }
+:where(body) .rattacher-ligne { margin: 4px 0 12px; }
+:where(body) .pdf-pages canvas { margin: 0 auto 12px; }
+:where(body) .pdf-attente { margin: 4px 0 12px; }
+:where(body) .segments { margin: 0 0 16px; padding: 4px; }
+:where(body) .segments input, :where(body) .part input { margin: 0; }
+:where(body) .segments span { padding: 0 8px; }
+:where(body) .genre-seul { margin: 0 0 12px; }
+:where(body) .puces-part { gap: 8px; }
+:where(body) .montant-chf { margin: 12px 0 0; }
+:where(body) .finale .btn { margin: 4px 0 8px; }
+:where(body) .finale p { margin: 0 0 8px; }
+:where(body) .entete-facture { margin: 16px 0 8px; padding: 0 12px; }
+:where(body) .entete-facture summary { gap: 12px; }
+:where(body) .entete-facture[open] summary { margin-bottom: 12px; }
+:where(body) .pour-client { margin: 8px 4px 16px; }
+:where(body) .facture-mini [data-apercu-mini] > .alerte { margin: 12px; }
+:where(body) .legende { margin: 8px 4px 0; }
+:where(body) .actionbar .phrase { margin: 0; }
+:where(body) .apercu-grand-barre { gap: 12px; padding: 8px 16px; }
+:where(body) .apercu-grand-corps { padding: 12px; }
+:where(body) .apercu-grand-corps .apercu-facture { margin: 0 auto; }
+:where(body) .apercu-grand-pied { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+:where(body) .apercu-grand-pied .btn { margin: 0 auto; }
+:where(body) .panneau-facture { margin: 4px 0 12px; padding: 16px; }
+:where(body) .pf-montant { margin: 0 0 8px; }
+:where(body) .panneau-facture p { margin: 0; }
+:where(body) .panneau-facture dl, :where(body) .resume-facture dl { gap: 8px 12px; margin: 16px 0 8px; }
+:where(body) .panneau-facture dd, :where(body) .resume-facture dd { margin: 0; }
+:where(body) .resume-facture { padding: 16px; margin: 0 0 16px; }
+:where(body) .resume-facture .rf-titre { margin: 0 0 4px; }
+:where(body) .resume-facture dl { margin-bottom: 0; }
+:where(body) .suites-annulation, :where(body) .etapes-annulation { margin: 0; padding-left: 24px; }
+:where(body) .suites-annulation li + li, :where(body) .etapes-annulation li + li { margin-top: 8px; }
+:where(body) kbd { padding: 4px 4px; }
+:where(body) .lcard { padding: 12px 12px; margin: 4px 0; }
+:where(body) .lcard .l1 { gap: 12px; }
+@media not all and (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+:where(body) .bas:has([data-total-bouton]) .totalbar + .actionbar { padding-top: 12px; }
+:where(body) .bas:has(.tabs:not(.pc-seul)) .actionbar { padding-bottom: 34px; }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+:where(body) .tabs { gap: 4px; padding: 16px 12px; }
+:where(body) .tabs .marque-pc { padding: 4px 12px 16px; }
+:where(body) .tabs a { gap: 12px; padding: 8px 12px; }
+:where(body) .tabs .micro-central { gap: 8px; margin-top: 16px; }
+:where(body) .tabs a.importer { margin-top: 8px; }
+:where(body) .tabs .aide-micro { padding: 8px 4px; }
+:where(body) .screen.avec-rond { padding-bottom: 24px; }
+:where(body) .bar { padding: 8px 24px; }
+:where(body) .screen { padding: 16px 24px 32px; }
+:where(body) .actionbar { padding: 12px 24px; }
+:where(body) .totalbar { padding: 12px 24px 0; }
+:where(body) .bas > .nouvelle:last-child { padding-bottom: 0; }
+:where(body) .screen.relecture .relu-reste { margin-bottom: 16px; }
+:where(body) .glisse:hover > .ocard, :where(body) .glisse:focus-within > .ocard { padding-right: 134px; }
+:where(body) .actions-glisse { gap: 4px; padding-left: 12px; }
+:where(body) .actions-glisse button:hover::after, :where(body) .actions-glisse button:focus-visible::after { padding: 4px 8px; }
+:where(body) .snack.dans-total { margin: 0; padding: 4px 24px; }
+:where(body) .snack.dans-total button { padding: 0 16px; }
+:where(body) .fchips { padding-right: 0; }
+@media (min-width: 1280px) {
+:where(body) .colonne-liste { padding: 12px; }
+:where(body) .colonne-doc:not([hidden]) { padding: 16px; }
+:where(body) .ohead .doc-cote { padding: 8px 12px; margin-left: auto; }
+}
+:where(body) .facturer { gap: 24px; }
+:where(body) .apercu-outils { margin: 0 0 8px; }
+:where(body) .pdf-zone:has(.panneau-facture) { gap: 16px; }
+:where(body) .panneau-facture { margin: 0; }
+:where(body) .tabs .micro-central { margin: 8px 0 16px; gap: 12px; }
+:where(body) .tabs .micro-central kbd { margin-left: auto; padding: 0 8px; }
+:where(body) .tabs a.importer { margin-top: 4px; }
+:where(body) .menu-bas { margin-top: auto; padding-top: 16px; gap: 4px; }
+:where(body) .menu-bas a, :where(body) .menu-bas button { gap: 12px; padding: 8px 12px; }
+:where(body) .menu-bas form { margin: 0; }
+}
+@media (min-width: 700px) and (pointer: coarse) {
+:where(body) .bar { padding: 8px 24px; }
+:where(body) .screen { padding: 16px 24px 32px; }
+:where(body) .actionbar { padding: 12px 24px; }
+:where(body) .totalbar { padding: 12px 24px 0; }
+:where(body) .fchips { padding-right: 0; }
+:where(body) .screen:not(:has(.rows, .facturer, .panneau-facture)) > * { margin-left: auto; margin-right: auto; }
+:where(body) .app:not(:has(.screen .rows, .screen .facturer, .screen .panneau-facture)) .actionbar { padding-left: max(28px, calc((100% - 720px) / 2)); padding-right: max(28px, calc((100% - 720px) / 2)); }
+}
+@media (min-width: 1024px) and (pointer: coarse) {
+:where(body) .colonne-liste { padding: 12px; }
+:where(body) .lcard { padding: 16px 12px; }
+:where(body) .facturer { gap: 24px; }
+:where(body) .pdf-zone:has(.panneau-facture) { gap: 16px; }
+:where(body) .panneau-facture { margin: 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse), (min-width: 700px) and (max-width: 1023px) and (hover: hover) and (pointer: fine) {
+:where(body) .tabs:not(.pc-seul) { gap: 4px; padding: 4px 0 4px env(safe-area-inset-left); }
+:where(body) .tabs:not(.pc-seul) a { padding: 4px 4px; }
+:where(body) .tabs:not(.pc-seul) .micro-central { margin: 8px 0; }
+:where(body) .tabs:not(.pc-seul) .micro-central > span { margin: 0 auto; }
+:where(body) .bas .totalbar { padding: 0 4px 0 16px; gap: 12px; }
+:where(body) .bas:has(.tabs:not(.pc-seul)) .actionbar { padding: 8px 16px; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+:where(body) .bar { padding: 4px 16px; }
+:where(body) .rec { padding: 4px 0 0; }
+:where(body) .timer { margin: 4px 0; }
+:where(body) .rec-conseil { margin-top: 8px; padding: 8px 12px; }
+:where(body) .rec-commandes { padding-top: 8px; }
+:where(body) .rec-petit { margin-top: 8px; }
+:where(body) .attente .anneau { margin: 8px 0; }
+:where(body) .attente .anneau small { margin-top: 4px; }
+:where(body) .attente .etapes { margin-bottom: 8px; }
+:where(body) .attente .etapes li { padding: 4px 0; }
+:where(body) .attente-quitter { padding-top: 8px; }
+}
+@media (min-width: 700px) and (max-width: 1023px) and (hover: hover) and (pointer: fine) {
+:where(body) .screen { padding: 16px 24px 32px; }
+:where(body) .fchips { padding-right: 0; }
+}
+:where(body) .accueil-marque { margin: 4px 0 16px; }
+:where(body) .app > .reseau { padding: 8px 16px; margin: 0; gap: 4px 12px; }

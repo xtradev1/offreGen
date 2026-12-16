@@ -54,8 +54,9 @@
     </div>
   {% else %}
     <div class="actionbar empile">
-      <button class="btn danger grand" type="submit" form="refaire">Annuler et refaire la facture</button>
-      <button class="btn danger-texte" type="submit" form="annulation">Annuler seulement</button>
+      {# D-0229 (3) : le gros bouton fait ce que dit le titre ; « Annuler et refaire » vient dessous. #}
+      <button class="btn danger grand" type="submit" form="annulation">Annuler seulement</button>
+      <button class="btn danger-texte" type="submit" form="refaire">Annuler et refaire la facture</button>
     </div>
   {% endif %}
 {% endblock %}

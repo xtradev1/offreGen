@@ -38,7 +38,7 @@ final class ImportSuiteTest extends TestCase
     {
         $n = new Navigateur(Monde::conteneur(env: $this->dossiers->env() + ['TRAITEMENT_IMMEDIAT' => '0', 'DUREE_MIN_SECONDES' => '0']));
         $n->connecter('a@exemple.ch');
-        $n->get('/import');
+        $n->get('/');
         return $n;
     }
 

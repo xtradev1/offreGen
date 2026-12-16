@@ -38,7 +38,7 @@ final class ReglagesControleur
                             'paiement_type', 'paiement_jours_choix', 'paiement_jours', 'paiement_acomptes_choix', 'paiement_acomptes',
                             'escompte_pourcent', 'escompte_jours',
                             'modele', 'couleur_choix', 'couleur',
-                            'lettre_appel', 'lettre_offre_debut', 'lettre_offre_fin', 'lettre_facture_debut', 'lettre_facture_fin', 'lettre_partout',
+                            'lettre_appel', 'lettre_offre_debut', 'lettre_offre_fin', 'lettre_facture_debut', 'lettre_facture_fin',
                             'activite'];
 
     /**
@@ -65,19 +65,46 @@ final class ReglagesControleur
     {
     }
 
-    /** Le sommaire : une ligne par rubrique, son résumé, « à compléter » si un champ attendu manque. */
+    /**
+     * Refonte 2026-12 (prototype, Réglages) : la liste des rubriques et « Mon entreprise » à côté sur PC ; au téléphone,
+     * la liste seule.
+     */
     public function afficher(Request $requete): Response
     {
+        // Un membre d'une entreprise Équipe ne règle pas l'entreprise (D-0109) : les prix (D-0438), ses courriels et son
+        // mot de passe. « Mes prix » porte, comme chez le titulaire, le nombre de prix manquants.
+        if ($this->c->garde()->personneCourante() !== null) {
+            $portee = $this->portee($requete);
+            return new Response($this->c->twig()->render('reglages_membre.html.twig', [
+                'sommaire' => self::sommaire($this->c, $portee),
+                'sans_prix' => count(array_filter($this->c->produits($portee)->tous(), static fn (array $p): bool => $p['prix_centimes'] === 0)),
+            ]));
+        }
         $portee = $this->portee($requete);
         $r = $this->c->reglages($portee)->lire();
-        $m = $this->c->reglages($portee)->lireMarque();
+        return $this->page($portee, ['entreprise'], self::RUBRIQUES['entreprise'], $this->champsActuels($portee), $r->arrondiCinqCentimes, [], 200, '/reglages/entreprise', null, false);
+    }
+
+    /**
+     * Le sommaire : une ligne par rubrique, son résumé, « à compléter » si un champ attendu manque. Sert à la liste des
+     * rubriques de chaque écran des réglages (refonte/_reglages_liste.html.twig).
+     *
+     * @return array{rubriques: array<string, array{complete: bool, resume: string, titre: string}>, completes: int, courriel: string, courriels: string, demo: bool, equipe: string|null}
+     */
+    public static function sommaire(Conteneur $c, Portee $portee): array
+    {
+        $r = $c->reglages($portee)->lire();
+        $m = $c->reglages($portee)->lireMarque();
         // L'IBAN manque à la section de paiement des factures, pas aux offres (maquette 18, point réglé).
         $manque = array_merge($r->adresse->estVide() ? ['adresse'] : [], $r->tvaPourDixMille > 0 && $r->ide === '' ? ['IDE'] : [], $r->iban === '' ? ['IBAN'] : []);
         $rubriques = [
             'entreprise' => ['complete' => $manque === [],
-                'resume' => $r->entreprise . ' · ' . ($manque === [] ? ($r->localite() !== '' ? $r->localite() : $r->telephone) : self::enumeration($manque) . (count($manque) > 1 ? ' manquent' : ' manque'))],
+                // D-0290 : ce qui manque tient en une ligne, « IBAN manquant », sans le nom de l'entreprise devant.
+                'resume' => $manque === [] ? $r->entreprise . ' · ' . ($r->localite() !== '' ? $r->localite() : $r->telephone)
+                    : mb_strtoupper(mb_substr(self::enumeration($manque), 0, 1)) . mb_substr(self::enumeration($manque), 1)
+                        . (count($manque) > 1 ? ' manquants' : ($manque === ['adresse'] ? ' manquante' : ' manquant'))],
             'marque' => ['complete' => true, 'resume' => ($m->logo !== null ? 'Logo' : 'Sans logo') . ' · modèle ' . Marque::MODELES[$m->modele]],
-            'phrases' => ['complete' => true, 'resume' => self::resumePhrases($r->lettre)],
+            'phrases' => ['complete' => true, 'resume' => $r->lettre->nomDuTon($c->activiteCourante())],
             'conditions' => ['complete' => true, 'resume' => 'Valable ' . $r->validiteJours . ' jours · ' . $r->resumePaiement()],
             'tva' => ['complete' => $r->tvaDefinie,
                 'resume' => (!$r->tvaDefinie ? 'TVA non définie' : ($r->tvaPourDixMille > 0 ? 'Assujetti ' . Formats::taux($r->tvaPourDixMille) : 'Non assujetti')) . ' · ' . ($r->arrondiCinqCentimes ? 'arrondi aux 5 centimes' : 'au centime')],
@@ -85,13 +112,24 @@ final class ReglagesControleur
         foreach ($rubriques as $cle => $x) {
             $rubriques[$cle]['titre'] = self::RUBRIQUES[$cle];
         }
-        $artisan = $this->c->artisans()->parId($portee->artisanId);
-        return new Response($this->c->twig()->render('reglages.html.twig', [
+        $artisan = $c->artisans()->parId($portee->artisanId);
+        return [
             'rubriques' => $rubriques,
             'completes' => count(array_filter($rubriques, static fn (array $x): bool => $x['complete'])),
-            'courriel' => $artisan['courriel'] ?? '',
+            // L'adresse de qui est connecté : un membre lit la sienne, pas celle du titulaire (comptes Équipe).
+            'courriel' => $c->garde()->personneCourante() !== null ? (string) ($c->personnes()->parId((int) $c->garde()->personneCourante())['courriel'] ?? '') : ($artisan['courriel'] ?? ''),
+            // Le résumé de « Courriels » dit le réglage : un texte fixe disait « Prévenu » même case décochée (campagne Haiku, 09.12).
+            'courriels' => $c->reglages($portee)->courrielOffrePrete() ? 'Prévenu quand une offre est prête' : 'Pas prévenu quand une offre est prête',
             'demo' => ($artisan['demo'] ?? 0) === 1,
-        ]));
+            // La rubrique « Équipe » et son résumé, pour une entreprise abonnée à Équipe seulement (D-0127) ; null sinon.
+            'equipe' => ColleguesControleur::equipeOuverte($c, $portee) ? self::places($c->personnes()->placesPrises($portee)) : null,
+        ];
+    }
+
+    /** « 2 places prises sur 3 ». */
+    private static function places(int $prises): string
+    {
+        return $prises . ' place' . ($prises > 1 ? 's prises' : ' prise') . ' sur ' . ColleguesControleur::PLACES;
     }
 
     /** Une rubrique seule à l'écran ; chaque changement s'y enregistre seul (app.js). */
@@ -99,7 +137,9 @@ final class ReglagesControleur
     {
         $portee = $this->portee($requete);
         $r = $this->c->reglages($portee)->lire();
-        return $this->page($portee, [$nom], self::RUBRIQUES[$nom], $this->champsActuels($portee), $r->arrondiCinqCentimes, [], 200, '/reglages/' . $nom, null);
+        // Ouverte depuis une offre (« Conditions par défaut ») : le retour y ramène (visite du 2026-12-11).
+        $offre = $requete->query->getInt('offre');
+        return $this->page($portee, [$nom], self::RUBRIQUES[$nom], $this->champsActuels($portee), $r->arrondiCinqCentimes, [], 200, '/reglages/' . $nom, null, true, $offre > 0 ? $offre : null);
     }
 
     /**
@@ -187,7 +227,7 @@ final class ReglagesControleur
     /**
      * Une petite offre de peintre, pour l'aperçu d'un compte qui n'a encore rien dicté.
      *
-     * @return array{array{id: int, numero: int, enregistrement_id: null, titre: string, client_id: null, client_nom: string, client_adresse: string, client_dicte: null, lieu_dicte: null, cree_le: string, modifiee_le: null, envoyee_le: null, postes_coupes: int, chantier_adresse: null, chantier_contact: null, chantier_acces: null, debut_travaux: null, duree_travaux: null, non_compris: null, visite_le: null, rabais: null, conditions: null, texte_avant: null, texte_apres: null, representant_id: null, representant_nom: null, representant_adresse: null, offre_adressee: string, factures_adressees: string, premier_envoi_le: null, acceptee_le: null, acceptee_apres_relance: int, refusee_le: null, refus_motif: null, classee_le: null, rouverte_le: null, rappel_reporte_au: null, relances_depuis_envoi: int, derniere_relance_le: null, version_empreinte: null, envoyee_empreinte: null, tva_figee: null, arrondi_fige: null}, list<array{id: int, offre_id: int, rang: int, designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, offerte: int, a_verifier: int, entendu: null, produit_id: null, categorie: string, tva_pour_dix_mille: null, tva_ligne: null, prix_dicte_centimes: null, prix_catalogue: null, piece: null, nature: string, remplace_id: null, retenue: int}>}
+     * @return array{array{id: int, numero: int, enregistrement_id: null, titre: string, client_id: null, client_nom: string, client_adresse: string, client_dicte: null, lieu_dicte: null, cree_le: string, modifiee_le: null, envoyee_le: null, postes_coupes: int, chantier_adresse: null, chantier_contact: null, chantier_acces: null, debut_travaux: null, duree_travaux: null, non_compris: null, visite_le: null, rabais: null, conditions: null, texte_avant: null, texte_apres: null, representant_id: null, representant_nom: null, representant_adresse: null, offre_adressee: string, factures_adressees: string, premier_envoi_le: null, acceptee_le: null, acceptee_apres_relance: int, refusee_le: null, refus_motif: null, classee_le: null, rouverte_le: null, archivee_le: null, rappel_reporte_au: null, relances_depuis_envoi: int, derniere_relance_le: null, version_empreinte: null, envoyee_empreinte: null, tva_figee: null, arrondi_fige: null, dicte_par: null}, list<array{id: int, offre_id: int, rang: int, designation: string, quantite_milliemes: int, unite: string, prix_centimes: int, offerte: int, a_verifier: int, entendu: null, produit_id: null, categorie: string, tva_pour_dix_mille: null, tva_ligne: null, prix_dicte_centimes: null, prix_catalogue: null, piece: null, nature: string, remplace_id: null, retenue: int}>}
      */
     private static function exemple(\DateTimeImmutable $maintenant): array
     {
@@ -197,8 +237,8 @@ final class ReglagesControleur
                   'chantier_adresse' => null, 'chantier_contact' => null, 'chantier_acces' => null, 'debut_travaux' => null, 'duree_travaux' => null, 'non_compris' => null, 'visite_le' => null, 'rabais' => null, 'conditions' => null, 'texte_avant' => null, 'texte_apres' => null,
             'representant_id' => null, 'representant_nom' => null, 'representant_adresse' => null, 'offre_adressee' => 'representant', 'factures_adressees' => 'pa',
             'premier_envoi_le' => null, 'acceptee_le' => null, 'acceptee_apres_relance' => 0, 'refusee_le' => null, 'refus_motif' => null,
-            'classee_le' => null, 'rouverte_le' => null, 'rappel_reporte_au' => null, 'relances_depuis_envoi' => 0, 'derniere_relance_le' => null,
-            'version_empreinte' => null, 'envoyee_empreinte' => null, 'tva_figee' => null, 'arrondi_fige' => null];
+            'classee_le' => null, 'rouverte_le' => null, 'archivee_le' => null, 'rappel_reporte_au' => null, 'relances_depuis_envoi' => 0, 'derniere_relance_le' => null,
+            'version_empreinte' => null, 'envoyee_empreinte' => null, 'tva_figee' => null, 'arrondi_fige' => null, 'dicte_par' => null];
         $lignes = [];
         foreach ([['Préparation', 'Protection des sols et des meubles', 1000, 'forfait', 18000],
                   ['Préparation', 'Ponçage et rebouchage des murs', 42000, 'm²', 900],
@@ -374,9 +414,7 @@ final class ReglagesControleur
         // comparer à celles d'une activité qui change ici les ferait enregistrer comme tapées (revue du 2026-11-22).
         $activiteAvant = Activite::lire($champs['activite']);
         $recus = $requete->request;
-        // Les phrases du document : un champ phrase_<clé> par phrase de PhrasesLettre::DOCUMENT.
-        $phrases = array_map(static fn (string $cle): string => 'phrase_' . $cle, array_keys(PhrasesLettre::DOCUMENT));
-        foreach ([...self::CHAMPS, ...$phrases] as $nom) {
+        foreach (self::CHAMPS as $nom) {
             if ($recus->has($nom)) {
                 $champs[$nom] = $recus->getString($nom);
             }
@@ -428,30 +466,6 @@ final class ReglagesControleur
             }
         }
         return [$erreurs, $champs, $arrondi];
-    }
-
-    /**
-     * Les phrases du document à l'écran de « Ma marque », par document : nom, moment, pastilles et phrase d'origine dans
-     * les mots de l'activité (MAQUETTE-lettre-phrases-auto.html, M3 A : repliées).
-     *
-     * @return array{offre: list<array{cle: string, nom: string, quand: string, pastilles: list<string>, origine: string}>, facture: list<array{cle: string, nom: string, quand: string, pastilles: list<string>, origine: string}>}
-     */
-    private static function phrasesDocument(Activite $activite): array
-    {
-        $phrases = ['offre' => [], 'facture' => []];
-        foreach (PhrasesLettre::DOCUMENT as $cle => $p) {
-            $phrases[$p['doc']][] = ['cle' => $cle, 'nom' => PhrasesLettre::nomPhrase($cle, $activite), 'quand' => $p['quand'],
-                'pastilles' => $p['pastilles'], 'origine' => PhrasesLettre::origine($cle, $activite)];
-        }
-        return $phrases;
-    }
-
-    /** « Dans Lettre seulement », ou « Dans les douze modèles · 2 phrases réécrites ». */
-    private static function resumePhrases(PhrasesLettre $p): string
-    {
-        $reecrites = count(array_intersect_key($p->reecrites, PhrasesLettre::DOCUMENT));
-        return ($p->partout ? 'Dans les douze modèles' : 'Dans Lettre seulement')
-            . ($reecrites > 0 ? ' · ' . $reecrites . ' phrase' . ($reecrites > 1 ? 's réécrites' : ' réécrite') : '');
     }
 
     /**
@@ -623,13 +637,13 @@ final class ReglagesControleur
      * @param array<string, string> $erreurs
      * @param string|null $etape l'étape de l'assistant, null dans les réglages
      */
-    private function page(Portee $portee, array $sections, string $titre, array $champs, bool $arrondi, array $erreurs, int $code, string $retour, ?string $etape): Response
+    private function page(Portee $portee, array $sections, string $titre, array $champs, bool $arrondi, array $erreurs, int $code, string $retour, ?string $etape, bool $choisi = true, ?int $offreRetour = null): Response
     {
         $marque = $this->c->reglages($portee)->lireMarque();
         $assistant = null;
         if ($etape !== null) {
             $etapes = array_keys(self::ETAPES);
-            $assistant = ['etapes' => $etapes, 'numero' => (int) array_search($etape, $etapes, true) + 1, 'total' => count($etapes), 'suivante' => self::suivante($etape)];
+            $assistant = ['etapes' => $etapes, 'numero' => (int) array_search($etape, $etapes, true) + 1, 'total' => count($etapes), 'suivante' => self::suivante($etape), 'precedente' => $etapes[(int) array_search($etape, $etapes, true) - 1] ?? null];
         }
         return new Response($this->c->twig()->render('reglages_rubrique.html.twig', [
             'sections' => $sections,
@@ -651,12 +665,45 @@ final class ReglagesControleur
             'propose' => $this->modelePropose($portee),
             'vignettes' => in_array('marque', $sections, true) ? $this->vignettes($portee, $marque) : [],
             'proposees' => Marque::TEINTES,
-            'tournures' => PhrasesLettre::tournures($this->c->activiteCourante()),
-            'phrases' => self::phrasesDocument($this->c->activiteCourante()),
+            'tons' => PhrasesLettre::tons($this->c->activiteCourante()),
+            'ton' => $this->c->reglages($portee)->lire()->lettre->ton($this->c->activiteCourante()),
             'activites' => Activite::cases(),
             'avis' => self::avisCouleur($champs),
             // Nom et IDE figés, repris du registre du commerce (R20).
             'registre' => $this->c->reglages($portee)->repriseDuRegistre(),
+            // La liste des rubriques à côté (refonte 2026-12) ; pas dans l'assistant du premier lancement.
+            'sommaire' => $etape === null ? self::sommaire($this->c, $portee) : null,
+            'choisi' => $choisi,
+            'offre_retour' => $offreRetour,
+            // La grille du téléphone (refonte/_reglages_cases.html.twig) : le point jaune de « Mes prix ».
+            'sans_prix' => $choisi ? 0 : count(array_filter($this->c->produits($portee)->tous(), static fn (array $p): bool => $p['prix_centimes'] === 0)),
+            // Les rubriques préparées d'avance au téléphone (D-0379) : leur version, sur la grille seulement.
+            'version_reglages' => $choisi || $etape !== null ? '' : $this->versionReglages($portee),
         ]), $code);
+    }
+
+    /**
+     * La version de ce que montrent les rubriques de la grille (D-0379, piste A de MAQUETTE-chargement) : le téléphone
+     * garde les rubriques préparées d'avance et ne les redemande que si elle change. Elle change avec un réglage, le logo
+     * ou le modèle, l'abonnement ou l'essai, les offres (le bilan de l'essai), et chaque jour (Xavier : « que si un changement a eu lieu ou une fois par jour »). Les colonnes secrètes du compte n'y
+     * entrent pas, même hachées. La session n'y entre pas : le jeton des formulaires change de masque à chaque page,
+     * et le service worker efface les copies à chaque connexion et déconnexion (sw.js, ENTREES).
+     */
+    private function versionReglages(Portee $portee): string
+    {
+        $id = $portee->artisanId;
+        $compte = array_filter($this->c->artisans()->parId($id) ?? [], static fn (string $cle): bool => preg_match('/passe|jeton|secret|cle|code|totp/i', $cle) !== 1, ARRAY_FILTER_USE_KEY);
+        $offres = $this->c->offres($portee)->liste();
+        return substr(sha1((string) json_encode([
+            $compte,
+            serialize($this->c->reglages($portee)->lire()),
+            serialize($this->c->reglages($portee)->lireMarque()),
+            $this->c->reglages($portee)->courrielOffrePrete(),
+            $this->c->etatCompteGratuit($id),
+            $this->c->droitDeDicter()->pour($id)['abonnement']['etat'] ?? null,
+            count($offres),
+            max(array_merge([''], array_map(static fn (array $o): string => $o['modifiee_le'] ?? '', $offres))),
+            $this->c->horloge()->now()->format('Y-m-d'),
+        ])), 0, 16);
     }
 }

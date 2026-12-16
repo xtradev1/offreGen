@@ -86,10 +86,12 @@ final class AbonnementTest extends TestCase
 
     public function testLeMontantVientDeLaFormule(): void
     {
-        self::assertSame(4400, Abonnement::montant('solo', 'mois'));
-        self::assertSame(46800, Abonnement::montant('solo', 'an'));
+        self::assertSame(3900, Abonnement::montant('solo', 'mois'));
+        self::assertSame(42000, Abonnement::montant('solo', 'an'));
+        // Comptes Équipe : Équipe se prend en ligne (D-0308 : 79 par mois, 852 par an).
+        self::assertSame([7900, 85200], [Abonnement::montant('equipe', 'mois'), Abonnement::montant('equipe', 'an')]);
         $this->expectException(\InvalidArgumentException::class);
-        Abonnement::montant('equipe', 'mois');
+        Abonnement::montant('sur_mesure', 'mois');
     }
 
     public function testEnAttenteLeCompteEstAbonneJusquALEcheanceIncluse(): void
@@ -167,7 +169,7 @@ final class AbonnementTest extends TestCase
         self::assertSame('1er janvier', Abonnement::dateEnClair('2027-01-01', self::utc('2027-01-01 10:00:00')));
         self::assertSame('31 décembre 2026', Abonnement::dateEnClair('2026-12-31', self::utc('2026-12-31 23:30:00')), 'Déjà le 1er janvier 2027 à Zurich.');
         self::assertSame('6 décembre', Abonnement::dateEnClair(new \DateTimeImmutable('2026-12-05 23:30:00', new \DateTimeZone('UTC')), $decembre), 'Le jour de Zurich.');
-        self::assertSame("CHF\u{00A0}44", Abonnement::prix(4400));
-        self::assertSame("CHF\u{00A0}468", Abonnement::prix(46800));
+        self::assertSame("CHF\u{00A0}39", Abonnement::prix(3900));
+        self::assertSame("CHF\u{00A0}420", Abonnement::prix(42000));
     }
 }

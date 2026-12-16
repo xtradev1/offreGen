@@ -58,8 +58,8 @@ final class RepresentantTest extends TestCase
 
     public function testLaFenetreProposeLesAutresFiches(): void
     {
-        // Sans représentant, l'offre porte un lien court, plus une carte vide (analyse des parcours, Xavier, 2026-11-26).
-        self::assertStringContainsString('data-en-feuille>+ Représentant</a>', $this->page($this->offre));
+        // D-0204 : le représentant s'ajoute par un lien discret tout en bas de l'offre.
+        self::assertStringContainsString('<a href="' . $this->offre . '/representant" data-en-feuille>Ajouter un représentant</a>', $this->page($this->offre));
         $page = $this->page($this->offre . '/representant');
         self::assertStringContainsString('Régie Dupont SA', $page);
         self::assertStringNotContainsString('<b>Client a</b>', $page, 'le client ne se représente pas lui-même');
@@ -69,7 +69,8 @@ final class RepresentantTest extends TestCase
     {
         $this->choisir(['representant' => (string) $this->regie]);
         self::assertSame(1, BaseDeTest::compter('offre', "id = {$this->jeu->offre['a']} AND representant_id = {$this->regie} AND offre_adressee = 'representant' AND factures_adressees = 'pa'"));
-        self::assertStringContainsString('<b>Régie Dupont SA</b>', $this->page($this->offre));
+        // Refonte 2026-12 (D-0160) : le représentant n'a plus sa carte ; il est nommé dans la carte client.
+        self::assertStringContainsString('<small id="carte-representant"><a href="' . $this->offre . '/representant" data-en-feuille>Représenté par Régie Dupont SA</a></small>', $this->page($this->offre));
         $texte = $this->texteDuDocument($this->offre . '/document');
         self::assertStringContainsString('Régie Dupont SA Rue du Marché 5 2900 Porrentruy', $texte);
         self::assertStringContainsString('Pour le compte de Client a, Rue a 1, 2800 Delémont', $texte);
@@ -95,7 +96,7 @@ final class RepresentantTest extends TestCase
         $texte = $this->texteDuDocument('/factures/' . $f['id'] . '/document');
         self::assertStringContainsString('Client a p.a. Régie Dupont SA Rue du Marché 5 2900 Porrentruy', $texte);
         self::assertStringContainsString('Représenté par Régie Dupont SA', $texte);
-        self::assertStringContainsString('Delémont', $this->page('/factures'), 'la liste montre la localité du client');
+        // Refonte 2026-12 (D-0160) : la localité du client n'est plus dans la liste des factures ; assertion retirée.
     }
 
     public function testLaFactureChezLeClient(): void

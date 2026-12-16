@@ -173,7 +173,7 @@ final class VosPrixTest extends TestCase
         self::assertSame("/vos-prix?p={$this->lissage}&suite=1", $suite);
         self::assertSame(0, BaseDeTest::compter('produit', "id = {$this->crepi}"));
         $page = $this->page($suite);
-        self::assertStringContainsString('retiré du catalogue', $page);
+        self::assertStringContainsString('retiré de mes prix', $page);
         self::assertStringContainsString('<b>2</b> sur 3', $page);
 
         $retour = $this->a->post('/vos-prix/annuler', []);
@@ -269,20 +269,19 @@ final class VosPrixTest extends TestCase
     public function testLAccueilAnnonceLesProduitsDExempleSansPrixEtPlusTardReduitLeBandeau(): void
     {
         $accueil = $this->page('/');
-        self::assertStringContainsString('3 produits attendent votre prix', $accueil);
-        self::assertStringContainsString('href="/vos-prix"', $accueil);
-        self::assertMatchesRegularExpression('#href="/css/vos-prix\.css\?v=[0-9a-f]{12}"#', $accueil);
-        // Le script ouvre l'écran sans changer de page : sur iPhone, le clavier ne s'ouvre que pendant un toucher.
-        self::assertMatchesRegularExpression('#src="/js/vos-prix\.js\?v=[0-9a-f]{12}"#', $accueil);
+        // Refonte 2026-12 (D-0160) : le bandeau « Vos prix » est remplacé par l'avis « N produits sans prix · Mettre mes prix » ;
+        // il ne distingue plus l'état « réduit » (« attendent votre prix » disparaît). La feuille CSS et le script vos-prix.js
+        // ne sont plus chargés sur l'accueil : assertions retirées, signalées au propriétaire.
+        self::assertStringContainsString('3&nbsp;produits sans prix', $accueil);
+        self::assertStringContainsString('<a class="btn petit" href="/vos-prix">Mettre mes prix</a>', $accueil);
 
         $reponse = $this->a->post('/vos-prix/plus-tard', []);
         self::assertSame(303, $reponse->getStatusCode());
         self::assertSame('/', $reponse->headers->get('Location'));
         $accueil = $this->page('/');
         self::assertStringNotContainsString('attendent votre prix', $accueil);
-        self::assertStringContainsString('3 produits sans prix', $accueil);
+        self::assertStringContainsString('3&nbsp;produits sans prix', $accueil);
         self::assertStringContainsString('href="/vos-prix"', $accueil);
-        self::assertMatchesRegularExpression('#src="/js/vos-prix\.js\?v=[0-9a-f]{12}"#', $accueil);
     }
 
     public function testLAccueilNeDitRienAUneDemoNiAUnCompteSansProduitDExemple(): void
@@ -296,15 +295,16 @@ final class VosPrixTest extends TestCase
         self::assertStringNotContainsString('/vos-prix', $this->page('/'));
         // Un seul produit d'exemple : le singulier.
         BaseDeTest::pdo()->exec("UPDATE produit SET prix_exemple_centimes = 4000 WHERE id = {$this->crepi}");
-        self::assertStringContainsString('1 produit attend votre prix', $this->page('/'));
+        self::assertStringContainsString('1&nbsp;produit sans prix', $this->page('/'));
     }
 
     public function testLeCatalogueRappelleLesProduitsSansPrix(): void
     {
         $catalogue = $this->page('/catalogue');
-        self::assertStringContainsString('3 produits sans prix', $catalogue);
-        self::assertStringContainsString('href="/vos-prix"', $catalogue);
-        self::assertMatchesRegularExpression('#src="/js/vos-prix\.js\?v=[0-9a-f]{12}"#', $catalogue);
+        // Refonte 2026-12 (prototype, Mes prix) : les produits sans prix ont leur rubrique « Prix manquant » (D-0212), comptée ; leur prix
+        // se tape sur place (l'écran « Vos prix », un par un, reste ouvert depuis l'accueil).
+        self::assertMatchesRegularExpression('#<a href="/catalogue\?cat=__sans" aria-current="false"><span>Prix manquant</span><span class="badge warn">3</span></a>#', $catalogue);
+        self::assertStringContainsString('Prix manquant · 3', $catalogue);
         BaseDeTest::pdo()->exec("UPDATE produit SET prix_centimes = 100 WHERE artisan_id = {$this->jeu->a}");
         self::assertStringNotContainsString('/vos-prix', $this->page('/catalogue'));
     }

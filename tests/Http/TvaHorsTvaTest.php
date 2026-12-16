@@ -36,7 +36,7 @@ final class TvaHorsTvaTest extends TestCase
 
         // 231.25 à 8,1 % : 18.73 ; 100.00 sans TVA : 0.00 ; 349.98 arrondi aux 5 centimes : 350.00.
         $offre = (string) $a->get($o)->getContent();
-        self::assertMatchesRegularExpression('#TVA 8,1\x{00A0}% sur CHF\x{00A0}231\.25</span><span>CHF\x{00A0}18\.73#u', $offre);
+        self::assertMatchesRegularExpression('#TVA 8,1\x{00A0}% sur CHF\x{00A0}231\.25</span><span class="num">CHF\x{00A0}18\.73#u', $offre);
         self::assertDoesNotMatchRegularExpression('#TVA 0\x{00A0}%#u', $offre);
         $document = (string) $a->get("$o/document")->getContent();
         self::assertMatchesRegularExpression('#Débours<span class="doc-tva"> · hors TVA</span>#u', $document);

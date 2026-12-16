@@ -66,18 +66,6 @@
     <p class="attente-quitter" data-attente-quitter hidden data-echec="Fermez cette fenêtre&nbsp;: la dictée est dans «&nbsp;Offres&nbsp;», où vous pouvez la relancer.">Vous pouvez travailler sur autre chose ou quitter l'application&nbsp;: l'offre vous attendra dans «&nbsp;Offres&nbsp;».</p>
   </div>
 
-  {# L'offre est prête et des lignes restent à relire (maquette v2, Xavier, 2026-11-26) : combien, sans le prix ; un
-     toucher mène à la relecture. Propre, l'offre ne passe pas par ici : son PDF s'ouvre, ou le choix de son client
-     (Offre\Arrivee). app.js remplit les nombres et les adresses d'après l'état de l'enregistrement. #}
-  <div class="prete" data-etat="prete" hidden>
-    <span class="prete-coche" aria-hidden="true"></span>
-    <h2 tabindex="-1" data-prete-titre>Offre prête</h2>
-    <p class="prete-qui"><b data-prete-client></b><span data-prete-objet></span></p>
-    <p class="prete-tuiles"><span><b data-prete-lignes></b><span data-prete-lignes-mot>lignes</span></span><span class="warn"><b data-prete-relire></b>à relire</span></p>
-    <a class="btn primary large" href="/" data-prete-suite>Relire</a>
-    <a class="lien" href="/" data-prete-offre>Voir l'offre entière</a>
-  </div>
-
   <div data-etat="court" hidden>
     <p class="alerte warn" role="alert">Enregistrement non pris en compte&nbsp;: 5 secondes au minimum.</p>
     <button class="btn primary large" type="button" data-recommencer>Recommencer</button>

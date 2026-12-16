@@ -11,11 +11,9 @@
   <div class="champ">
     <label for="contact_nom">Personne de contact</label>
     <input id="contact_nom" name="contact_nom" value="{{ champs.contact_nom }}" maxlength="120" autocomplete="name"{{ f.invalide(erreurs, 'contact_nom') }}>
-    <span class="muted petit">Sur vos offres&nbsp;: «&nbsp;Votre contact&nbsp;», et sous la signature de l'entreprise.</span>
     {{ f.erreur(erreurs, 'contact_nom') }}
   </div>
   {% include '_adresse.html.twig' with {p: 'adresse_', manque: true, ancienne: champs.adresse_ancienne ?? ''} %}
-  <p class="muted petit">En tête de chaque offre et de chaque facture, pour la date «&nbsp;Delémont, le…&nbsp;» et dans la section de paiement.</p>
   <div class="duo">
     <div class="champ">
       <label for="telephone">Téléphone</label>
@@ -31,7 +29,6 @@
   <div class="champ">
     <label for="iban">IBAN{% if not champs.iban %} <span class="badge manque">à compléter</span>{% endif %}</label>
     <input id="iban" name="iban" value="{{ champs.iban }}" placeholder="CH93 0076 2011 6238 5295 7" autocomplete="off" spellcheck="false"{% if not champs.iban %} class="manque"{% endif %}{{ f.invalide(erreurs, 'iban') }}>
-    <span class="muted petit">Pour la section de paiement de vos factures (QR-facture). Un IBAN suisse ou liechtensteinois.</span>
     {{ f.erreur(erreurs, 'iban') }}
   </div>
   <div class="champ">
@@ -51,5 +48,4 @@
     {% endfor %}
     {{ f.erreur(erreurs, 'activite') }}
   </fieldset>
-  <p class="muted petit">Elle règle les mots de l'application et de vos documents, et le rangement de vos prochaines offres. Votre catalogue et vos offres ne changent pas.</p>
 </div>

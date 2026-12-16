@@ -1,14 +1,16 @@
 {# L'animation de la bienvenue d'un commercial (chantier onboarding, lot 12 ; maquette du 2026-11-26) : deux
-   téléphones dessinés, le sien et celui du client, 44 secondes. Les écrans dessinés reprennent les libellés des
+   téléphones dessinés, le sien et celui du client, 66 secondes (44 secondes de scène lues aux deux tiers de la vitesse, Xavier, 2026-12-08). Les écrans dessinés reprennent les libellés des
    vrais écrans (tests/Http/AnimationDemoTest.php le vérifie) ; les légendes sont les textes validés de la bienvenue
    et du guide. Aucun attribut style : la CSP les refuse, public/js/animation-demo.js écrit par le CSSOM.
    Variables : membre (son nom), mois, jour, jour_long. #}
 <div class="dx" data-dx>
   <div class="dx-tete">
     <button class="dx-jouer" type="button" aria-label="{{ texte('c.an.lire') }}" data-lire="{{ texte('c.an.lire') }}" data-pause="{{ texte('c.an.pause') }}" data-revoir="{{ texte('c.an.revoir') }}"><svg class="ic-lire" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg></button>
+    <button class="dx-saut" type="button" data-saut="-1" aria-label="{{ texte('c.an.precedent') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="dx-actes" role="group" aria-label="{{ texte('c.an.parties') }}">
       {% for n in 1..4 %}<button type="button" aria-label="{{ texte('c.an.partie', {n: n, total: 4}) }}"><i></i></button>{% endfor %}
     </div>
+    <button class="dx-saut" type="button" data-saut="1" aria-label="{{ texte('c.an.suivant') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <div class="dx-scene" aria-hidden="true">
     <div class="dx-plan" data-k="plan">

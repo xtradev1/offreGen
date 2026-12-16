@@ -157,4 +157,172 @@ final class CourrielsAbonnement
             $this->contact,
         ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
     }
+
+    /**
+     * Premier paiement confirmé par Payrexx, facture jointe (registre D-0268, courriel validé le 11 décembre 2026 ; tous
+     * les courriels de l'abonnement Payrexx sont signés du seul nom du produit).
+     *
+     * @param array{rythme: string, paye: int, normal: int, periodes: int, retour: string}|null $tarif un code de promotion
+     *        (registre D-0225, D-0339) : le prix payé, le prix normal, le nombre de prélèvements réduits, ce premier
+     *        compris, et le jour du premier prélèvement au prix normal (AAAA-MM-JJ)
+     */
+    public function envoyerOuvert(string $formule, string $numero, string $courriel, string $pdf, ?array $tarif = null): void
+    {
+        $nom = 'Dicta ' . ucfirst($formule);
+        $preferentiel = '';
+        if ($tarif !== null) {
+            $an = $tarif['rythme'] === 'an';
+            $preferentiel = "\n\nVotre tarif préférentiel est activé" . self::NB . ': ' . Abonnement::prix($tarif['paye'])
+                // Un seul mois réduit : « le premier mois » (D-0351, relu) ; « par mois pendant 1 mois » se lisait mal.
+                . ($an ? ' la première année' : ($tarif['periodes'] === 1 ? ' le premier mois' : ' par mois pendant ' . $tarif['periodes'] . self::NB . 'mois'))
+                . '. Vous passerez au tarif normal de ' . Abonnement::prix($tarif['normal']) . ($an ? ' par an' : ' par mois')
+                . ' le ' . str_replace(' ', self::NB, Abonnement::dateEnClair($tarif['retour'], $this->horloge->now())) . '.';
+        }
+        (new Courriel(
+            "Votre abonnement $nom",
+            "Votre abonnement $nom est ouvert.",
+            'Votre paiement est bien arrivé, la facture est jointe.' . $preferentiel,
+            'Ouvrir Dicta',
+            $this->adresseApplication . '/abonnement',
+            [],
+            null,
+            null,
+            $this->contact,
+        ))->envoyerAvecPiece($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication, "Facture-$numero.pdf", $pdf);
+    }
+
+    /** Chaque renouvellement confirmé, facture jointe (registre D-0268). */
+    public function envoyerRenouvele(string $formule, string $numero, string $courriel, string $pdf): void
+    {
+        (new Courriel(
+            'Votre facture Dicta ' . ucfirst($formule),
+            'Paiement reçu, merci',
+            'La facture est jointe.',
+            '',
+            '',
+            [],
+            null,
+            null,
+            $this->contact,
+        ))->envoyerAvecPiece($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication, "Facture-$numero.pdf", $pdf);
+    }
+
+    /**
+     * Prélèvement refusé au renouvellement (registre D-0268). Le bouton dit « Payer », comme le ruban et la fenêtre de
+     * refus (registre D-0270) : sur la page de paiement, le client prend la carte ou le TWINT de son choix.
+     *
+     * @param \DateTimeInterface|null $quand le jour du refus ; null : aujourd'hui
+     */
+    /** @param string|null $fermeLe le jour où la dictée fermera (Y-m-d), pour un refus reçu avant l'échéance (D-0429) */
+    public function envoyerRefuse(int $centimes, ?\DateTimeInterface $quand, string $courriel, ?string $fermeLe = null): void
+    {
+        $maintenant = $this->horloge->now();
+        (new Courriel(
+            "Votre paiement Dicta n'a pas abouti",
+            'Paiement refusé',
+            'Le prélèvement de ' . Abonnement::prix($centimes) . ' du ' . Abonnement::dateEnClair($quand ?? $maintenant, $maintenant) . " a été refusé.\n\n"
+                . ($fermeLe === null ? 'La dictée est fermée. Vos offres restent accessibles.'
+                    : 'Sans paiement, la dictée ferme le ' . Abonnement::dateEnClair($fermeLe, $maintenant) . '. Changez de moyen de paiement'
+                        . self::NB . ': Dicta réessaie aussitôt.'),
+            $fermeLe === null ? 'Payer' : 'Changer de moyen de paiement',
+            $this->adresseApplication . '/abonnement',
+            ['Une question' . self::NB . '? Répondez simplement à ce courriel.'],
+            null,
+            null,
+            $this->contact,
+        ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /**
+     * Passage d'Équipe à Solo programmé (D-0432 ; maquette validée le 16 décembre, D-0435).
+     *
+     * @param list<string> $noms les personnes qui perdent l'accès
+     * @param string $effet le jour du passage (Y-m-d)
+     * @param string $limite le dernier jour où « Garder Équipe » l'annule (Y-m-d)
+     */
+    public function envoyerPassageSolo(string $effet, array $noms, int $centimes, string $rythme, string $limite, string $courriel): void
+    {
+        $maintenant = $this->horloge->now();
+        $date = Abonnement::dateEnClair($effet, $maintenant);
+        $qui = self::enumerer($noms);
+        $plusieurs = count($noms) > 1;
+        (new Courriel(
+            'Passage à Solo le ' . $date,
+            'Passage à Solo le ' . $date . '.',
+            "Votre abonnement passe à Solo le $date. Jusque-là, rien ne change.\n\n"
+                . ($qui === '' ? '' : "Ce jour-là, $qui " . ($plusieurs ? 'perdent' : 'perd') . " l'accès à Dicta. " . ($plusieurs ? 'Leurs' : 'Ses') . ' offres restent dans votre compte. ')
+                . 'Ensuite, ' . Abonnement::prix($centimes) . ($rythme === 'an' ? ' par an.' : ' par mois.'),
+            'Ouvrir Dicta',
+            $this->adresseApplication . '/abonnement',
+            ["Vous changez d'avis" . self::NB . '? «' . self::NB . 'Garder Équipe' . self::NB . '» dans Abonnement, avant le ' . Abonnement::dateEnClair($limite, $maintenant) . '.'],
+            null,
+            null,
+            $this->contact,
+        ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /**
+     * « Noé Essai », « Noé Essai et Léa Essai », « A, B et C ».
+     *
+     * @param list<string> $noms
+     */
+    public static function enumerer(array $noms): string
+    {
+        if (count($noms) < 2) {
+            return implode('', $noms);
+        }
+        return implode(', ', array_slice($noms, 0, -1)) . ' et ' . $noms[count($noms) - 1];
+    }
+
+    /** Un prélèvement remboursé depuis l'administration (maquette validée le 15 décembre, D-0405). */
+    public function envoyerRembourse(string $numero, int $centimes, string $courriel): void
+    {
+        (new Courriel(
+            'Remboursement de ' . Abonnement::prix($centimes),
+            'Remboursement effectué.',
+            'Dicta vous a remboursé ' . Abonnement::prix($centimes) . " (facture $numero). Le montant revient sur votre moyen de paiement d'ici quelques jours.",
+            'Ouvrir Dicta',
+            $this->adresseApplication . '/abonnement',
+            [],
+            null,
+            null,
+            $this->contact,
+        ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /** Un nouveau moyen de paiement enregistré (D-0405, D-0407, mots de Xavier). $moyen : « PostFinance Pay », « Visa ···· 4242 ». */
+    public function envoyerMoyen(string $formule, string $moyen, string $courriel): void
+    {
+        (new Courriel(
+            'Nouveau moyen de paiement enregistré',
+            'Votre nouveau moyen de paiement a bien été enregistré.',
+            'Les prochains paiements de votre abonnement Dicta ' . Abonnement::nom($formule) . " passeront par $moyen.",
+            'Ouvrir Dicta',
+            $this->adresseApplication . '/abonnement',
+            [],
+            null,
+            null,
+            $this->contact,
+        ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
+    }
+
+    /**
+     * Renouvellement arrêté, par l'artisan ou depuis Payrexx (registre D-0268). $fin : le dernier jour payé (AAAA-MM-JJ).
+     */
+    public function envoyerArrete(string $formule, string $fin, string $courriel): void
+    {
+        (new Courriel(
+            'Votre renouvellement Dicta est arrêté',
+            'Votre renouvellement est arrêté.',
+            'Votre demande est bien prise en compte. Votre abonnement Dicta ' . ucfirst($formule) . " reste ouvert jusqu'au "
+                . Abonnement::dateEnClair($fin, $this->horloge->now()) . ". Vos offres restent accessibles ensuite.\n\n"
+                . 'Quelque chose ne vous convenait pas' . self::NB . '? Dites-le en répondant à ce courriel' . self::NB . ': il y a souvent une solution.',
+            'Ouvrir Dicta',
+            $this->adresseApplication . '/abonnement',
+            [],
+            null,
+            null,
+            $this->contact,
+        ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
+    }
 }

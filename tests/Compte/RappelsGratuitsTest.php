@@ -157,7 +157,7 @@ final class RappelsGratuitsTest extends TestCase
 
         $courriels = $this->courriels();
         self::assertSame(array_fill(0, 4, 'a@exemple.ch'), array_column($courriels, 'a'));
-        $solo = 'Solo, CHF' . self::NB . '44 par mois, sans engagement';
+        $solo = 'Solo, CHF' . self::NB . '39 par mois, sans engagement';
         $formules = 'https://exemple.test/formules';
         $abonner = 'https://exemple.test/abonnement/nouveau';
         $attendus = [
@@ -165,7 +165,7 @@ final class RappelsGratuitsTest extends TestCase
                 "Vous avez dicté 4 offres. La cinquième est encore gratuite. Ensuite, la dictée passe par un abonnement" . self::NB . ": $solo.",
                 'Voir les formules', $formules],
             ['Vos 5 offres gratuites sont faites',
-                'Elles restent dans votre compte' . self::NB . ': vous pouvez les corriger et les envoyer. Pour dicter la suivante, choisissez votre formule. Solo coûte CHF' . self::NB . '44 par mois, sans engagement.',
+                'Elles restent dans votre compte' . self::NB . ': vous pouvez les corriger et les envoyer. Pour dicter la suivante, choisissez votre formule. Solo coûte CHF' . self::NB . '39 par mois, sans engagement.',
                 "S'abonner à Solo", $abonner],
             ['CHF' . self::NB . '13’400 chiffrés en 42 minutes',
                 "C'est ce que vos 5 offres gratuites ont donné. Pour dicter la suivante" . self::NB . ": $solo. Si Dicta ne vous convient pas dans les 30 jours, je vous rembourse.",

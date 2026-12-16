@@ -1,0 +1,48 @@
+{% extends 'admin/base.html.twig' %}
+
+{# Un lieu (docs/plans/2026-12-11_affiches-qr, D-0259) : combien de personnes à chaque étape, puis chaque parcours (heure du
+   scan, qui, jusqu'où, en combien de temps), puis les affiches posées là. #}
+{% block retour %}<a class="back" href="/admin/affiches">Affiches</a>{% endblock %}
+{% block sous %}<p>{{ lieu.localite }}</p>{% endblock %}
+
+{% block contenu %}
+  <h2 class="dictees-titre">Combien, à chaque étape</h2>
+  <div class="dictees-defile affiches-etroit">
+    <table class="table-admin"><tbody>
+      {% for e in etapes %}<tr{% if e.n == 0 %} class="affiches-gris"{% endif %}><th>{{ e.libelle }}</th><td class="n">{{ e.n }}</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+
+  <h2 class="dictees-titre">Parcours</h2>
+  {% if parcours is empty %}
+    <p class="muted">Aucun scan.</p>
+  {% else %}
+    <div class="dictees-defile pc-seul affiches-large">
+      <table class="table-admin">
+        <thead><tr><th>Scan</th><th>Qui</th><th>Jusqu’à</th><th class="n">Durée</th></tr></thead>
+        <tbody>
+          {% for p in parcours %}
+            <tr><th><a href="/admin/affiches/parcours/{{ p.id }}">{{ (p.commence_le|date_locale)|slice(0, 5) }} à {{ (p.commence_le|date_locale)|slice(11, 5) }}</a>{% if p.code %}<small class="sous-info">affiche {{ p.code }}</small>{% endif %}</th>
+              <td>{{ p.qui }}</td><td>{{ p.jusqua }}</td><td class="n">{{ p.duree }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <ul class="affiches-cartes mobile-seul">
+      {% for p in parcours %}
+        <li><a class="affiches-carte" href="/admin/affiches/parcours/{{ p.id }}"><b>{{ p.qui }}</b>
+          <small>{{ (p.commence_le|date_locale)|slice(0, 5) }} à {{ (p.commence_le|date_locale)|slice(11, 5) }}, jusqu’à&nbsp;: {{ p.jusqua }}</small>
+          {% if p.duree %}<small>en {{ p.duree }}</small>{% endif %}</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <h2 class="dictees-titre">Affiches</h2>
+  <ul class="affiches-cartes">
+    {% for a in affiches %}
+      <li><span class="affiches-carte"><b>{{ a.code }}</b><small>Remise le {{ (a.remise_le|date_locale)|slice(0, 5) }}, {{ a.scans }} scan{{ a.scans > 1 ? 's' : '' }}</small></span></li>
+    {% else %}
+      <li class="muted">Aucune affiche posée ici maintenant.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

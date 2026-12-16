@@ -1,0 +1,41 @@
+{% extends 'admin/base.html.twig' %}
+
+{# « Préparer des affiches » (docs/plans/2026-12-11_affiches-qr ; écran validé par Xavier, D-0265) : combien, A4 ou A3,
+   puis le PDF, une page par affiche. Les lots déjà faits restent téléchargeables. #}
+{% block retour %}<a class="back" href="/admin/affiches">Affiches</a>{% endblock %}
+
+{% block contenu %}
+  <div class="carte-admin">
+    {% if erreur %}<p class="alerte bad" role="alert">{{ erreur }}</p>{% endif %}
+    <form id="lot" method="post" action="/admin/affiches/lots">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <div class="champ">
+        <label for="nombre">Combien&nbsp;?</label>
+        <input id="nombre" name="nombre" type="number" inputmode="numeric" min="1" max="{{ max }}" required value="{{ saisie.nombre }}">
+      </div>
+      <span class="libelle" aria-hidden="true">Format</span>
+      <fieldset class="metiers">
+        <legend class="cache">Format</legend>
+        {% for f in ['A4', 'A3'] %}
+          <label><input type="radio" name="format" value="{{ f }}"{% if saisie.format == f %} checked{% endif %} required><span>{{ f }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <button class="btn primary pc-seul" type="submit">Préparer le PDF</button>
+    </form>
+  </div>
+  {% if lots is not empty %}
+    <h2 class="dictees-titre">Lots déjà préparés</h2>
+    <ul class="affiches-cartes">
+      {% for l in lots %}
+        <li><a class="affiches-carte" href="/admin/affiches/lots/{{ l.id }}">
+          <b>{{ (l.cree_le|date_locale)|slice(0, 5) }}, {{ l.nombre }} affiche{{ l.nombre > 1 ? 's' : '' }}, {{ l.format }}</b>
+          <small>{{ l.codes|slice(0, 6)|join(', ') }}{% if l.codes|length > 6 %}, …{% endif %}</small>
+        </a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}
+
+{% block actions %}
+  <div class="actionbar mobile-seul"><button class="btn primary" type="submit" form="lot">Préparer le PDF</button></div>
+{% endblock %}

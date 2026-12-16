@@ -51,6 +51,26 @@
   }
   function poster(chemin, champs) { return requete(chemin, formulaire(champs)); }
 
+  // Le suivi des affiches (chantier 2026-12-11_affiches-qr) : une visite venue d'une affiche arrive avec ?p=<jeton>. Le
+  // jeton est retiré de l'adresse (un lien recopié ne le transmet pas) et gardé pour cette page seulement ; chaque étape
+  // part à /affiches/etape, qui répond 204 sans rien dire, jeton connu ou non.
+  var parcours = (function () {
+    try {
+      var u = new URL(location.href), p = u.searchParams.get('p');
+      if (!p || !/^[A-Za-z0-9_-]{6,64}$/.test(p)) { return ''; }
+      u.searchParams.delete('p');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      return p;
+    } catch (x) { return ''; }
+  })();
+  function etape(nom) {
+    if (!parcours) { return; }
+    var corps = formulaire({ p: parcours, etape: nom });
+    if (navigator.sendBeacon && navigator.sendBeacon('/affiches/etape', corps)) { return; }
+    fetch('/affiches/etape', { method: 'POST', body: corps, credentials: 'same-origin', keepalive: true }).catch(function () {});
+  }
+  etape('page');
+
   // Le serveur est interrogé tant que l'état attendu n'est pas là ; un seul suivi à la fois.
   function cesser() { clearTimeout(e.sonde); e.sonde = null; e.suivi = null; }
   function suivre(arrive) {
@@ -195,10 +215,12 @@
       if (demande !== e.demande || !fen.open || fen.dataset.s !== 'dicter') { flux.getTracks().forEach(function (p) { p.stop(); }); return; }
       e.flux = flux;
       e.microOk = true;
+      etape('micro');
       $('rec').classList.add('micro-ok');
       demarrer();
     }).catch(function () {
       if (demande !== e.demande) { return; }
+      etape('micro_refuse');
       refusMicro('Micro refusé', "Dicta n'a pas accès au micro. Autorisez-le dans les réglages du navigateur, puis touchez « Recommencer ».");
     });
   }
@@ -250,7 +272,7 @@
     aller('metier');
   }
   function envoyer(son) {
-    var corps = formulaire({ duree_ms: String(e.duree), metier: window.dictaMetier || '' });
+    var corps = formulaire({ duree_ms: String(e.duree), metier: window.dictaMetier || '', parcours: parcours });
     corps.append('audio', son, 'dictee.' + (/mp4/.test(son.type) ? 'm4a' : 'webm'));
     var dictee = ++e.dictee;
     e.envoi = requete('/essai/dictee', corps).then(function (r) {
@@ -549,6 +571,7 @@
 
   // D'un écran à l'autre.
   function aller(s) {
+    if (s === 'offre') { etape('offre'); }
     // Les offres d'essai du jour sont dictées : la dictée suivante s'arrête sur un message, l'offre en cours reste là.
     if (s === 'dicter' && restants() <= 0) { s = 'limite'; }
     var courant = s === 'attente' ? 'metier' : (s === 'limite' ? 'dicter' : s);
@@ -595,6 +618,7 @@
     }
   }
   function ouvrir() {
+    etape('essai');
     if (!fen.open) { if (fen.showModal) { fen.showModal(); } else { fen.setAttribute('open', ''); } }
     // Rouverte après la croix, elle revient au dernier écran ; sans dictée finie, elle repart de la dictée.
     var ou = e.dernier || 'dicter';

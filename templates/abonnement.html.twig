@@ -1,4 +1,4 @@
-{% extends 'base.html.twig' %}
+{% extends 'refonte/reglages_cadre.html.twig' %}
 {% set sans_ruban = true %}
 
 {# L'écran de la facture d'un abonnement et la rubrique « Abonnement » des réglages (chantier 2026-12-06_parcours-achat,
@@ -7,15 +7,15 @@
    dicter quand la dictée est fermée (retard, quota). quota_mois : les offres d'un mois (Compte\Abonnement). compteur :
    les offres de ce mois d'abonnement, quand il court.
    La section de paiement reprend _paiement.html.twig, à l'échelle de l'écran (.paper de document.css). #}
-{% set onglet = 'reglages' %}
+{# Refonte (Xavier, 2026-12-11) : la rubrique s'ouvre dans le cadre des réglages, la liste des rubriques à côté sur PC,
+   comme Courriels et Mot de passe ; elle prenait toute la largeur de l'écran. #}
+{% set cle = 'abonnement' %}
 {% block titre %}Abonnement · {{ nom_application }}{% endblock %}
-{# La rubrique « Abonnement » des réglages : au téléphone, cet écran n'a pas la barre d'onglets, la flèche y ramène. #}
 {% block retour %}<a class="back" href="/reglages">Réglages</a>{% endblock %}
 {% block entete %}Abonnement{% endblock %}
-{% block ecran_classe %} gris{% endblock %}
 {% block entete_html %}{% if abonnement %}<link rel="stylesheet" href="{{ fichier('/css/document.css') }}">{% endif %}{% endblock %}
 
-{% block contenu %}
+{% block rubrique %}
   <div class="achat">
   {% if payrexx ?? false %}
     {# Payé par Payrexx (docs/plans/2026-11-23_paiement-payrexx, maquette validée, P3 ; D-0025, D-0026, D-0029). #}
@@ -26,18 +26,58 @@
       <p class="alerte bad" role="alert">Paiement{% if refuse_le %} du {{ refuse_le }}{% endif %} refusé. La dictée est fermée, vos offres restent accessibles.</p>
     {% elseif arrete %}
       <p class="alerte info" role="status">Renouvellement arrêté. Dictée jusqu'au {{ fin }}.</p>
+    {% elseif passage_solo ?? null %}
+      {# Passage à Solo programmé (D-0435). #}
+      <p class="alerte info" role="status">Passage à Solo le {{ passage_solo }}.</p>
+    {% elseif etat == 'actif' and refuse_le %}
+      {# Prélevé d'avance et refusé (D-0429) : la dictée reste ouverte jusqu'à l'échéance. #}
+      <p class="alerte bad" role="alert">Paiement du {{ refuse_le }} refusé. Sans paiement, la dictée ferme le {{ fin }}.</p>
     {% elseif etat == 'actif' %}
       <p class="abonne" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>{{ texte('ab.ouvert', {offres: quota_mois}) }}</span></p>
     {% endif %}
     <div class="card etat-abonnement">
-      <b>Dicta Solo, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}</b>
+      <b>Dicta {{ abonnement.formule == 'equipe' ? 'Équipe' : 'Solo' }}, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}</b>
       {% if compteur %}<span>{{ compteur.dictees }} offre{{ compteur.dictees > 1 ? 's' : '' }} sur {{ compteur.quota }}, repart le {{ compteur.repart }}</span>{% endif %}
-      {% if etat == 'actif' and not arrete %}<span>Prochain paiement&nbsp;: {{ fin }}, {{ montant }}</span>{% endif %}
+      {% if etat == 'actif' and not arrete and not refuse_le %}<span>Prochain paiement&nbsp;: {{ prochain }}, {{ montant }}{% if solo_suivant ?? false %} (Solo){% endif %}</span>{% endif %}
+      {% if moyen ?? null %}<span>{{ moyen }}</span>{% endif %}
+      {# Une réduction en cours (code de promotion, registre D-0338) : ce qu'il en reste, puis le prix normal. #}
+      {% if reduction and etat == 'actif' and not arrete %}<span>{% if reduction.restant > 0 %}Prix réduit encore {{ reduction.restant }}&nbsp;fois, puis {{ reduction.normal }}{% else %}Ensuite&nbsp;: {{ reduction.normal }}{% endif %}</span>{% endif %}
     </div>
-    {% if etat == 'refuse' %}
-      <a class="btn primary large principal" href="/abonnement/carte">Changer de carte</a>
+    {% if code_possible ?? false %}
+      {% if code_champ %}
+      <form class="code-promo" method="post" action="/abonnement/code">
+        <input type="hidden" name="_csrf" value="{{ csrf() }}">
+        <div class="champ">
+          <label for="code">Code de réduction</label>
+          <div class="code-promo-ligne">
+            <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" value="{{ code_saisi }}"{% if code_erreur %} aria-invalid="true" aria-describedby="code-etat"{% endif %}>
+            <button class="btn" type="submit">Appliquer</button>
+          </div>
+          {% if code_erreur %}<p class="champ-etat bad" id="code-etat" role="alert">{{ code_erreur }}</p>{% endif %}
+        </div>
+      </form>
+      {% else %}
+      <p class="liens"><a class="lien" href="/abonnement?saisir=1">J'ai un code</a></p>
+      {% endif %}
+    {% endif %}
+    {% if etat == 'refuse' or (reprise ?? false) %}
+      {# « Payer » après un prélèvement refusé (registre D-0270) : une nouvelle page de paiement, carte ou TWINT au choix. #}
+      <form method="post" action="/abonnement/payer" data-natif>
+        <input type="hidden" name="_csrf" value="{{ csrf() }}">
+        <button class="btn primary large principal" type="submit">Payer · {{ montant }}</button>
+      </form>
+      <p class="muted centre">Carte ou TWINT, celui de votre choix.</p>
     {% elseif etat == 'actif' and not arrete %}
-      <a class="btn large" href="/abonnement/carte">Changer de carte</a>
+      {% if moyen ?? null %}
+      {# Changer de moyen de paiement (registre D-0266, D-0399) : une page de Payrexx enregistre le nouveau, rien n'est prélevé. #}
+      <form method="post" action="/abonnement/moyen" data-natif>
+        <input type="hidden" name="_csrf" value="{{ csrf() }}">
+        <button class="btn" type="submit">Changer de moyen de paiement</button>
+      </form>
+      {% endif %}
+      {# Passer d'Équipe à Solo, ou y renoncer (D-0432, D-0435). #}
+      {% if solo_possible ?? false %}<p class="liens"><a class="lien" href="/abonnement/solo" data-en-feuille>Passer à Solo</a></p>{% endif %}
+      {% if garder_possible ?? false %}<p class="liens"><a class="lien" href="/abonnement/garder" data-en-feuille>Garder Équipe</a></p>{% endif %}
       <details class="annuler-abonnement">
         <summary class="lien">Arrêter le renouvellement</summary>
         <p><b>Arrêter le renouvellement&nbsp;?</b></p>
@@ -49,21 +89,48 @@
         <a class="btn primary large" href="/abonnement">Garder</a>
       </details>
     {% endif %}
+    {# Comptes Équipe (prototype validé le 14.12, D-0357) : un Solo payé passe à Équipe, le non utilisé déduit. #}
+    {% if passage_possible ?? false %}
+      <div class="abo-plus">
+        <b>Équipe</b>
+        <p>100 offres par mois, 3 utilisateurs.</p>
+        <a class="btn primary" href="/abonnement/passage" data-en-feuille>Passer à Équipe</a>
+      </div>
+    {% endif %}
+    {# Comptes Équipe (prototype validé le 14.12, D-0358) : l'abonnement Équipe payé, l'invitation se propose ici. #}
+    {% if (places_libres ?? 0) > 0 and etat == 'actif' %}
+      <div class="encart-equipe">
+        <b>Invitez vos collègues</b>
+        <p>{{ places_libres }} place{{ places_libres > 1 ? 's libres' : ' libre' }}.</p>
+        <a class="btn primary" href="/equipe/inviter">Inviter</a>
+      </div>
+    {% endif %}
     {% if simule and etat in ['actif', 'refuse'] and not arrete %}<p class="liens"><a class="lien" href="/payrexx/simule/{{ abonnement.numero }}">Site de test&nbsp;: simuler le prochain prélèvement</a></p>{% endif %}
-    <p class="muted">Reçus par courriel, envoyés par Payrexx.</p>
   {% elseif abonnement is null %}
-    {% if epuise %}<p>{{ offres == 1 ? texte('ab.sans.un') : texte('ab.sans', {offres: offres}) }}</p>{% endif %}
-    <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S'abonner</a>
+    {# Compte en essai (Xavier, 15.12, D-0378) : les offres gratuites qui restent, avec la jauge du ruban ; ce qui a été
+       chiffré, comme la carte de la liste ; ce que Solo apporte. Textes déjà relus (ab.*) ; « S'abonner » et la phrase des offres utilisées restent ceux du
+       parcours d'achat (6 décembre). #}
+    {% if gratuit %}
+      <div class="essai-etat">
+        <p class="essai-reste">{% if epuise %}{{ offres == 1 ? texte('ab.sans.un') : texte('ab.sans', {offres: offres}) }}{% else %}{{ gratuit.restantes == 1 ? texte('ab.ruban.derniere') : texte('ab.ruban.reste', {n: gratuit.restantes}) }}<span class="jauge-offres" aria-hidden="true">{% for i in 1..gratuit.offres %}<i{% if i <= gratuit.restantes %} class="on"{% endif %}></i>{% endfor %}</span>{% endif %}</p>
+        {% if bilan %}<p class="essai-bilan">{{ bilan.offres == 1 ? texte('ab.carte.chiffre.un', {chf: bilan.centimes|chf_rond}) : texte('ab.carte.chiffre', {chf: bilan.centimes|chf_rond, n: bilan.offres}) }}{% if bilan.minutes > 0 %} · {{ bilan.minutes == 1 ? texte('ab.carte.minutes.un') : texte('ab.carte.minutes', {m: bilan.minutes}) }}{% endif %}</p>{% endif %}
+      </div>
+      <p class="essai-solo"><b>Dicta Solo</b> · {{ quota_mois }} offres par mois · 1 utilisateur</p>
+      <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S'abonner</a>
+    {% else %}
+      {% if epuise %}<p>{{ offres == 1 ? texte('ab.sans.un') : texte('ab.sans', {offres: offres}) }}</p>{% endif %}
+      <a class="btn primary large principal" href="/abonnement/nouveau" data-en-feuille>S'abonner</a>
+    {% endif %}
   {% else %}
     {% if abonnement.statut == 'paye' %}
-      <p class="abonne" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Vous êtes abonné à Dicta Solo. {{ quota_mois }} offres par mois.</span></p>
+      <p class="abonne" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Vous êtes abonné à Dicta {{ abonnement.formule == 'equipe' ? 'Équipe' : 'Solo' }}. {{ quota_mois }} offres par mois.</span></p>
     {% elseif etat == 'actif' %}
       <h2>Votre abonnement est ouvert</h2>
       <p>Vous pouvez dicter dès maintenant&nbsp;: {{ quota_mois }} offres par mois.</p>
     {% endif %}
     {% if refus %}<p class="alerte warn" role="status">{{ refus }}</p>{% endif %}
     <div class="card etat-abonnement">
-      <b>Dicta Solo, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}, jusqu'au {{ abonnement.fin|jour_en_clair }}</b>
+      <b>Dicta {{ abonnement.formule == 'equipe' ? 'Équipe' : 'Solo' }}, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}, jusqu'au {{ abonnement.fin|jour_en_clair }}</b>
       {% if compteur %}<span>{{ compteur.dictees }} offre{{ compteur.dictees > 1 ? 's' : '' }} dictée{{ compteur.dictees > 1 ? 's' : '' }} sur {{ compteur.quota }} jusqu'au {{ compteur.jusqu }}</span>{% endif %}
       <span>Facture du {{ demande }}&nbsp;: {% if abonnement.statut == 'paye' %}payée{% else %}à payer d'ici le {{ echeance }}{% endif %}</span>
     </div>
@@ -100,10 +167,4 @@
     </ul>
   {% endif %}
   </div>
-{% endblock %}
-
-{% block actions %}
-  {% if abonnement and not refus and (etat ?? '') != 'attente' %}
-    <div class="actionbar"><button class="btn primary grand" type="button" data-enregistrer>Dicter une offre</button></div>
-  {% endif %}
 {% endblock %}

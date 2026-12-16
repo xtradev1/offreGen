@@ -1,0 +1,45 @@
+{# La fiche d'un client : à côté de la liste sur PC (clients.html.twig), dans la fenêtre qui monte au téléphone
+   (client_fiche.html.twig, demande de Xavier du 14.12). ident : préfixe des identifiants, différent dans chaque usage,
+   pour que deux fiches ouvertes en même temps (la page derrière et la fenêtre) n'aient jamais un id en commun : en double,
+   un bouton envoyait la fiche de derrière (campagne Haiku, 09.12). Pas de « Nouvelle offre » : le micro de la barre du
+   bas le fait déjà (Xavier, 14.12). Les liens vers une offre ou une facture quittent la fenêtre (data-sortir). #}
+{% import '_reglages_macros.html.twig' as f %}
+<div class="fiche-c">
+  <div class="fiche-tete pc-seul"><span class="avatar grand">{{ k.initiales }}</span><div><h2>{{ k.nom }}</h2>{% if k.localite ?? null %}<p>{{ k.npa ?? '' }} {{ k.localite }}</p>{% endif %}</div></div>
+  {% if k.telephone or k.courriel %}
+  <div class="fiche-act">
+    {% if k.telephone %}<a class="btn" href="tel:{{ k.telephone|replace({' ': ''}) }}" data-sortir><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Appeler</a>{% endif %}
+    {% if k.courriel %}<a class="btn" href="mailto:{{ k.courriel }}" data-sortir><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Écrire</a>{% endif %}
+  </div>
+  {% endif %}
+  <section class="fiche-s">
+    <h3>Coordonnées</h3>
+    <form id="{{ ident }}client" class="f-form" method="post" action="/clients/{{ k.id }}" data-auto>
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <p class="auto-etat" data-auto-etat aria-live="polite"></p>
+{# D-0390 (Xavier, 15.12) : Madame, Monsieur ou Autre, pour la formule d'appel « selon le client » ; cochée d'avance
+         quand le nom le dit (SaisieClient::deviner). #}
+      <div class="puces civilite" role="radiogroup" aria-label="Civilité">{% for v, nom in {madame: 'Madame', monsieur: 'Monsieur', '': 'Autre'} %}<label class="puce"><input type="radio" name="civilite" value="{{ v }}"{% if (champs.civilite ?? '') == v %} checked{% endif %}>{{ nom }}</label>{% endfor %}</div>
+      <div class="champ"><label for="{{ ident }}nom">Nom <span class="obligatoire" aria-hidden="true">*</span></label><input id="{{ ident }}nom" name="nom" value="{{ champs.nom }}" maxlength="190" aria-required="true" autocomplete="off"{{ f.invalide(erreurs, 'nom') }}>{{ f.erreur(erreurs, 'nom') }}</div>
+      {% include '_adresse.html.twig' with {p: 'adresse_', ident: ident, manque: false, ancienne: champs.adresse_ancienne ?? '', ancienne_texte: null} %}
+      <div class="champ"><label for="{{ ident }}telephone">Téléphone</label><input id="{{ ident }}telephone" name="telephone" type="tel" value="{{ champs.telephone }}" inputmode="tel" autocomplete="off" placeholder="+41 79 000 00 00"{{ f.invalide(erreurs, 'telephone') }}>{{ f.erreur(erreurs, 'telephone') }}</div>
+      <div class="champ"><label for="{{ ident }}courriel">Courriel</label><input id="{{ ident }}courriel" name="courriel" type="email" value="{{ champs.courriel }}" inputmode="email" autocomplete="off"{{ f.invalide(erreurs, 'courriel') }}>{{ f.erreur(erreurs, 'courriel') }}</div>
+      <button class="btn" type="submit" data-sans-auto>Enregistrer</button>
+    </form>
+  </section>
+  <section class="fiche-s">
+    <h3>Offres <small>{% if offres is empty %}aucune{% else %}{{ offres|length }}&nbsp;offre{{ offres|length > 1 ? 's' }}, {{ offres|reduce((t, o) => t + o.total, 0)|chf }}{% endif %}</small></h3>
+    {% for o in offres %}<a class="mini-l" href="/offres/{{ o.id }}" data-sortir><span><b>{{ o.titre }}</b><small>N°&nbsp;{{ o.numero }}&nbsp;· {{ o.cree_le|jour }}{% if o.archivee_le %} · archivée{% endif %}</small></span>{% if o.etat ?? null %}<span class="etat {{ o.etat[1] }}">{{ o.etat[0] }}</span>{% endif %}<span class="num">{{ o.total|montant }}</span></a>{% else %}<p class="muted">Aucune offre.</p>{% endfor %}
+  </section>
+  {% if factures is not empty %}
+  <section class="fiche-s">
+    <h3>Factures</h3>
+    {% for fa in factures %}<a class="mini-l" href="/factures/{{ fa.id }}{{ fa.statut != 'brouillon' ? '/apercu' }}" data-sortir><span><b>{{ fa.titre }}</b><small>N°&nbsp;{{ fa.numero ?? 'brouillon' }}{% if fa.echeance %}&nbsp;· échéance {{ fa.echeance|date('d.m.Y') }}{% endif %}</small></span>{% set pf = fa.statut == 'annulee' ? ['Annulée', 'annulee'] : (fa.statut == 'brouillon' ? ['Brouillon', 'prete'] : ((fa.payee_le ?? null) ? ['Payée', 'acceptee'] : (fa.echeance < 'now'|date('Y-m-d') ? ['En retard', 'refusee'] : (fa.envoyee_le ? ['Envoyée', 'attente'] : ['À envoyer', 'prete'])))) %}<span class="etat {{ pf[1] }}">{{ pf[0] }}</span><span class="num">{{ fa.a_payer_vue|montant }}</span></a>{% endfor %}
+  </section>
+  {% endif %}
+  {% if offres is not empty %}
+    <p class="supprimer-fiche"><button class="btn fantome" type="button" data-expliquer="{{ k.nom }} a {{ offres|length }}&nbsp;offre{{ offres|length > 1 ? 's' }}" data-expliquer-detail="Sa fiche reste tant que des offres lui sont liées." data-expliquer-non="Garder la fiche">Supprimer ce client</button></p>
+  {% else %}
+    <form class="supprimer-fiche" method="post" action="/clients/{{ k.id }}/supprimer" data-confirmer="Supprimer la fiche de {{ k.nom }} ?" data-confirmer-oui="Supprimer" data-confirmer-non="Garder la fiche" data-confirmer-danger><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn fantome" type="submit">Supprimer ce client</button></form>
+  {% endif %}
+</div>

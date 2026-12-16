@@ -46,10 +46,13 @@
   <fieldset class="groupe">
     <legend>{{ assistant ? texte('e.modele') : '3. Modèle' }}</legend>
     {# Douze modèles en quatre familles (Xavier, 2026-11-19) ; celui du métier du compte est marqué. #}
-    {% for famille in familles %}
+    {# D-0284 : la famille du modèle proposé pour le métier vient en premier, ce modèle en tête (il était le dernier de
+       treize, trois écrans plus bas). #}
+    {% set ordonnees = familles|filter(fam => propose in fam.modeles)|merge(familles|filter(fam => propose not in fam.modeles)) %}
+    {% for famille in ordonnees %}
     <h3 class="famille">{{ famille.nom }}</h3>
     <div class="modeles">
-      {% for cle in famille.modeles %}
+      {% for cle in famille.modeles|filter(c => c == propose)|merge(famille.modeles|filter(c => c != propose)) %}
         {% set nom = modeles[cle] %}
         <div class="modele-case">
           <label class="modele"><input type="radio" name="modele" value="{{ cle }}"{% if champs.modele == cle %} checked{% endif %}>

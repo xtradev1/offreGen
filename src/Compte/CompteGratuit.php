@@ -67,7 +67,7 @@ final class CompteGratuit
     {
         $maintenant = \DateTimeImmutable::createFromInterface($this->horloge->now());
         return $this->base->transaction(function () use ($jeton, $courriel, $hache, $maintenant): ?array {
-            if ($this->artisans->parCourriel($courriel) !== null) {
+            if ($this->artisans->adressePrise($courriel)) {
                 throw new \DomainException('Courriel déjà pris.');
             }
             $ouverte = $this->liens->ouvrirDemo($jeton);

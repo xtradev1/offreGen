@@ -35,8 +35,8 @@ final class ArriveeTest extends TestCase
 
     public function testLAdresseSuitLEtatDeLOffre(): void
     {
-        self::assertSame('/offres/7/relire', Arrivee::adresse(['id' => 7, 'client_id' => 3], 2, 5), 'des lignes à relire : la relecture');
-        self::assertSame('/offres/7/relire', Arrivee::adresse(['id' => 7, 'client_id' => null], 1, 5), 'la relecture passe avant le client');
+        self::assertSame('/offres/7', Arrivee::adresse(['id' => 7, 'client_id' => 3], 2, 5), 'des lignes à relire : l\'offre (D-0437)');
+        self::assertSame('/offres/7', Arrivee::adresse(['id' => 7, 'client_id' => null], 1, 5), 'l\'offre passe avant le client');
         self::assertSame('/offres/7/client?suite=apercu', Arrivee::adresse(['id' => 7, 'client_id' => null], 0, 5), 'client à confirmer');
         self::assertSame('/offres/7/apercu', Arrivee::adresse(['id' => 7, 'client_id' => 3], 0, 5), 'offre propre : le PDF');
     }

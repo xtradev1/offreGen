@@ -380,6 +380,40 @@ final class EssaiSiteTest extends TestCase
         self::assertStringNotContainsString('Entreprise A', $pdf);
     }
 
+    /**
+     * Audit du 2026-12-15 : le compte d'un visiteur porte une date de fin de démo. Un membre de l'équipe qui voit tous
+     * les comptes s'émettait un lien d'entrée, lisait l'offre dictée et prenait le compte, sans trace.
+     */
+    public function testLEquipeNeSEmetAucunLienVersLeCompteDUnVisiteur(): void
+    {
+        $this->dicter($this->visiteur());
+        $id = (int) BaseDeTest::ligne('SELECT artisan_id FROM essai_site')['artisan_id'];
+        BaseDeTest::pdo()->exec("UPDATE artisan SET administrateur = 1 WHERE courriel = 'a@exemple.ch'");
+        $admin = new Navigateur(Monde::conteneur($this->horloge, $this->dossiers->env()));
+        self::assertSame(303, $admin->connecter('a@exemple.ch')->getStatusCode());
+
+        self::assertSame(404, $admin->get("/admin/artisans/$id/qr")->getStatusCode());
+        $admin->get('/admin/demos/nouvelle');
+        self::assertSame(404, $admin->post("/admin/artisans/$id/message", [])->getStatusCode());
+        self::assertSame(0, BaseDeTest::compter('jeton_acces', "artisan_id = $id"));
+    }
+
+    /** Xavier, 2026-12-15 (D-0423) : le plafond du jour de tout le site se règle, pour ne pas fermer la page à de vrais visiteurs. */
+    public function testLePlafondDuJourSeReglePourToutLeSite(): void
+    {
+        $regle = fn (string $ip, string $plafond): Navigateur => new Navigateur(Monde::conteneur($this->horloge, $this->dossiers->env() + ['ESSAIS_PAR_JOUR' => $plafond]), $ip);
+        // Chaque navigateur reste en variable : l'outil d'envoi garde son jeton par objet.
+        $premier = $regle('203.0.113.7', '1');
+        self::assertSame('pret', $this->offre($premier)['etat']);
+        $second = $regle('198.51.100.2', '1');
+        $refus = $this->dicter($second);
+        self::assertSame(429, $refus->getStatusCode(), (string) $refus->getContent());
+        // Le plafond relevé, le visiteur suivant passe ; un réglage illisible vaut 300.
+        $troisieme = $regle('198.51.100.3', '2');
+        self::assertSame(201, $this->dicter($troisieme)->getStatusCode());
+        self::assertSame(300, $regle('198.51.100.4', 'beaucoup')->c->essaisParJour());
+    }
+
     public function testLeVisiteurCorrigeSonOffre(): void
     {
         $n = $this->visiteur();
@@ -442,6 +476,8 @@ final class EssaiSiteTest extends TestCase
 
         self::assertSame(422, $this->poster($n, '/essai/courriel', ['courriel' => 'pas-une-adresse'])->getStatusCode());
         self::assertSame(422, $this->poster($n, '/essai/courriel', ['courriel' => '  '])->getStatusCode());
+        // Le client dicté par le visiteur : un inconnu y met ce qu'il veut.
+        BaseDeTest::pdo()->exec("UPDATE offre SET client_id = NULL, client_dicte = 'Banque cantonale' ORDER BY id DESC LIMIT 1");
         $reponse = $this->poster($n, '/essai/courriel', ['courriel' => ' Paul@Morand.Example ']);
         self::assertSame(200, $reponse->getStatusCode(), (string) $reponse->getContent());
         self::assertSame('paul@morand.example', self::json($reponse)['courriel']);
@@ -455,6 +491,11 @@ final class EssaiSiteTest extends TestCase
         self::assertStringContainsString('To: paul@morand.example', $eml);
         self::assertStringContainsString('Content-Type: application/pdf; name="Offre-1.pdf"', $eml);
         self::assertStringContainsString('Gardez vos prix.', $eml, 'Il a mis un prix à lui.');
+        // Audit du 2026-12-15 (D-0414) : l'objet et le titre ne portent plus le nom du client dicté par un inconnu.
+        self::assertSame(1, preg_match('/^Subject: (.*)\r$/m', $eml, $objet));
+        self::assertSame('Votre offre', iconv_mime_decode($objet[1] ?? '', 0, 'UTF-8'));
+        self::assertStringContainsString('Voici votre offre, en PDF', $eml);
+        self::assertStringNotContainsString('pour Banque cantonale', $eml);
         self::assertSame(1, preg_match('#http://localhost:8000(/d/[A-Za-z0-9_-]{43})#', $eml, $m));
         self::assertSame(1, preg_match('/filename="Offre-1\.pdf"\r\nContent-Transfer-Encoding: base64\r\n\r\n([A-Za-z0-9+\/=\r\n]+)--/', $eml, $piece));
         self::assertStringContainsString('Peinture Morand', implode("\n", TextePdf::pages((string) base64_decode($piece[1] ?? '', true))));
@@ -894,5 +935,88 @@ final class EssaiSiteTest extends TestCase
         self::assertNotContains($id, array_column($n->c->depotEquipe()->artisans($tout, 'tous', ''), 'id'));
         self::assertSame(303, $this->creerCompteParLeCourriel($n, 'paul@morand.example')->getStatusCode());
         self::assertContains($id, array_column($n->c->depotEquipe()->artisans($tout, 'essais', ''), 'id'));
+    }
+
+    /** Une affiche remise à un lieu ; son code. (Suivi des affiches, docs/plans/2026-12-11_affiches-qr, lot 5.) */
+    private function afficheRemise(): string
+    {
+        $c = Monde::conteneur($this->horloge, $this->dossiers->env());
+        $equipier = (int) BaseDeTest::ligne("SELECT id FROM artisan WHERE courriel = 'a@exemple.ch'")['id'];
+        $c->affiches()->preparerLot(1, 'A4', $equipier);
+        $code = (string) BaseDeTest::ligne('SELECT code FROM affiche')['code'];
+        $lieu = $c->depotAffiches()->creerLieu('Comptoir du bâtiment', 'Delémont', $equipier, new \DateTimeImmutable('2026-12-03 08:00:00'));
+        $c->affiches()->remettre($code, $lieu, null, null, $equipier);
+        return $code;
+    }
+
+    /** Le scan d'un visiteur : le jeton de l'adresse de la page de vente. */
+    private function scanner(Navigateur $n, string $code): string
+    {
+        $reponse = $n->get('/A/' . $code);
+        self::assertSame(302, $reponse->getStatusCode());
+        if (preg_match('#^/\?p=([A-Za-z0-9_-]{43})$#', (string) $reponse->headers->get('Location'), $m) !== 1) {
+            self::fail('Pas de jeton : ' . $reponse->headers->get('Location'));
+        }
+        return $m[1];
+    }
+
+    /** @return array<string, string|null> étape => détail, dans l'ordre des heures */
+    private static function etapes(): array
+    {
+        $requete = BaseDeTest::pdo()->query('SELECT etape, detail FROM parcours_etape ORDER BY le, id');
+        self::assertNotFalse($requete);
+        $etapes = [];
+        foreach ($requete->fetchAll(\PDO::FETCH_ASSOC) as $l) {
+            $etapes[(string) $l['etape']] = $l['detail'] === null ? null : (string) $l['detail'];
+        }
+        return $etapes;
+    }
+
+    /** D-0259 : chaque étape datée, jusqu'au compte, avec le courriel de la personne. */
+    public function testUnScanSuitLeVisiteurJusquASonCompte(): void
+    {
+        $code = $this->afficheRemise();
+        $n = $this->visiteur();
+        $jeton = $this->scanner($n, $code);
+        foreach (['page', 'essai', 'micro', 'essai'] as $etape) {
+            self::assertSame(204, $this->poster($n, '/affiches/etape', ['p' => $jeton, 'etape' => $etape])->getStatusCode());
+        }
+        self::assertSame(204, $this->poster($n, '/affiches/etape', ['p' => $jeton, 'etape' => 'compte'])->getStatusCode(), 'étape hors liste : ignorée, sans le dire');
+        $this->horloge->modify('+1 minute');
+        self::assertSame(201, $this->poster($n, '/essai/dictee', ['duree_ms' => '21000', 'metier' => '', 'parcours' => $jeton], ['audio' => $this->dossiers->envoi('visite.webm', 'dictee.webm')])->getStatusCode());
+        $n->c->apresReponse()->executer();
+        self::assertSame(200, $this->poster($n, '/essai/metier', ['metier' => 'peintre', 'entreprise' => 'Peinture Morand'])->getStatusCode());
+        $n->c->apresReponse()->executer();
+        $this->horloge->modify('+2 minutes');
+        self::assertSame(303, $this->creerCompteParLeCourriel($n, 'paul@morand.example')->getStatusCode());
+
+        $etapes = self::etapes();
+        self::assertSame(['scan', 'page', 'essai', 'micro', 'dictee', 'metier', 'courriel', 'compte'], array_keys($etapes));
+        self::assertSame('21 s', $etapes['dictee']);
+        self::assertNotNull($etapes['metier']);
+        $parcours = BaseDeTest::ligne('SELECT p.courriel, p.artisan_id, p.lieu_id, a.courriel AS compte FROM parcours p LEFT JOIN artisan a ON a.id = p.artisan_id');
+        self::assertSame(['paul@morand.example', 'paul@morand.example'], [$parcours['courriel'], $parcours['compte']]);
+        self::assertNotNull($parcours['lieu_id'], 'le lieu du moment du scan');
+        self::assertSame(1, BaseDeTest::compter('essai_site', 'parcours_id IS NOT NULL'));
+    }
+
+    public function testUneDicteeRefaiteApresUnRechargementGardeLeParcours(): void
+    {
+        $n = $this->visiteur();
+        $jeton = $this->scanner($n, $this->afficheRemise());
+        $this->poster($n, '/essai/dictee', ['duree_ms' => '21000', 'metier' => '', 'parcours' => $jeton], ['audio' => $this->dossiers->envoi('visite.webm', 'dictee.webm')]);
+        // La page rechargée a perdu le jeton : le témoin de l'essai désigne le même navigateur.
+        $this->poster($n, '/essai/dictee', ['duree_ms' => '21000', 'metier' => ''], ['audio' => $this->dossiers->envoi('visite.webm', 'dictee.webm')]);
+        self::assertSame(2, BaseDeTest::compter('essai_site'));
+        self::assertSame(2, BaseDeTest::compter('essai_site', 'parcours_id = (SELECT id FROM parcours)'));
+    }
+
+    public function testUnEssaiSansAfficheNOuvreAucunParcours(): void
+    {
+        $n = $this->visiteur();
+        self::assertSame(201, $this->dicter($n)->getStatusCode());
+        self::assertSame(201, $this->poster($n, '/essai/dictee', ['duree_ms' => '21000', 'metier' => '', 'parcours' => str_repeat('A', 43)], ['audio' => $this->dossiers->envoi('visite.webm', 'dictee.webm')])->getStatusCode());
+        self::assertSame(0, BaseDeTest::compter('parcours'));
+        self::assertSame(0, BaseDeTest::compter('essai_site', 'parcours_id IS NOT NULL'));
     }
 }

@@ -53,7 +53,7 @@ final class MorceauxTest extends TestCase
         $corps = (string) $r->getContent();
         self::assertStringNotContainsString('<html', $corps);
         self::assertStringNotContainsString('<head', $corps);
-        self::assertMatchesRegularExpression('/^<div class="row[^"]*" id="l' . $this->ligne . '"/', $corps);
+        self::assertMatchesRegularExpression('/^<div class="lg row[^"]*" id="l' . $this->ligne . '"/', $corps);
         self::assertStringContainsString('name="quantite" value="20"', $corps);
         // 20 m² à 18.50 = 370.00 ; avec la TVA à 8,1 % : 399.97, arrondi aux 5 centimes : 399.95.
         self::assertStringContainsString('id="totaux"', $corps);
@@ -175,7 +175,7 @@ final class MorceauxTest extends TestCase
         })());
         self::assertSame(200, $r->getStatusCode());
         $corps = (string) $r->getContent();
-        self::assertStringStartsWith('<div class="totals" id="totaux">', $corps);
+        self::assertStringStartsWith('<section class="carte totaux" id="totaux">', $corps);
         self::assertStringContainsString('id="total-fixe"', $corps);
         self::assertStringNotContainsString('id="lignes"', $corps);
     }

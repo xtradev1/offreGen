@@ -1,0 +1,441 @@
+/* Règles de dessin de Dicta (skill design-dicta ; D-0310, D-0312, D-0316 à D-0327). Chargée après refonte-app.css, sur
+   les écrans refaits (body.rf). Elle porte les corrections validées sur maquette (docs/plans/2026-12-08_refonte-pc,
+   MAQUETTE-regles-design.html et MAQUETTE-lignes-offre-1 à 6). Échelle d'espacement : 4, 8, 12, 16, 24, 32 px. */
+
+body.rf { --survol: #FAF8F3; }
+@media (prefers-color-scheme: dark) { body.rf { --survol: #202328; } }
+
+/* ===== Règle 1 : le rythme d'une page. 24 px sous l'en-tête, 16 px entre deux blocs, 32 px de marge de page ===== */
+@media (min-width: 1024px) { body.rf .page { padding: 24px 32px 32px; } }
+body.rf .page > .page-head { margin-bottom: 24px; }
+body.rf .page > nav.rangees { margin-bottom: 16px; }
+body.rf .page > .avis.valeur { margin: 0 0 16px; }
+@media (max-width: 1023px) {
+  body.rf .page > .page-head { margin-bottom: 16px; }
+  body.rf .page > nav.kpis { margin-bottom: 16px; }
+}
+
+/* Retrait intérieur : 16 px dans une carte, 12 px dans une tuile au téléphone (D-0316, exemple 2). */
+body.rf .kpi { padding: 16px; }
+body.rf .avis { padding: 12px 16px; gap: 16px; }
+body.rf .carte.afaire { padding: 16px; }
+body.rf details.archives.carte > summary { padding-left: 0; padding-right: 0; }
+@media (max-width: 1023px) {
+  body.rf .kpi { padding: 12px; }
+  body.rf .avis { padding: 12px; gap: 12px; }
+}
+
+/* ===== Règle 2 : le ruban de l'essai prend la ligne de gauche et la ligne de droite de la page ===== */
+@media (min-width: 1024px) { body.rf .ruban-demo { padding: 8px 32px; gap: 12px; } }
+@media (max-width: 1023px) { body.rf .ruban-demo { padding: 8px 16px; gap: 12px; } }
+
+/* ===== Règles 3 et 9 : un bouton de bandeau fait 44 px, sur l'axe de sa rangée ===== */
+body.rf .ruban-demo .btn { min-height: 44px; }
+body.rf .avis .btn { min-height: 44px; margin: 0; align-self: center; }
+
+/* Règle 3 : une action, une fois par écran. Sur PC, « Importer un fichier » est dans le menu de gauche (D-0316). */
+@media (min-width: 1024px) { body.rf .page-head .actions > a[data-importer] { display: none; } }
+
+/* Règle 2 : un bouton qui se lit comme un lien (« Supprimer ce client ») part de la ligne de gauche de sa carte. */
+body.rf .supprimer-fiche .btn { padding-left: 0; padding-right: 0; }
+
+/* ===== Règle 8 : l'offre et son PDF commencent sur la même ligne ; la légende passe au-dessus ===== */
+@media (min-width: 1280px) {
+  body.rf .edition { grid-template-columns: minmax(0, 1fr) clamp(362px, 30%, 560px); gap: 16px; }
+  body.rf .edition > .col-d { gap: 0; }
+  body.rf .edition > .col-d > .doc-outils { position: absolute; bottom: 100%; left: 0; right: 0; padding-bottom: 4px; }
+}
+
+/* ===== Règle 12 : sous 1280 px, l'aperçu se replie derrière un bouton (D-0322) ===== */
+body.rf .apercu-etroit { display: none; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  body.rf .edition { grid-template-columns: minmax(0, 1fr); }
+  body.rf .edition > .col-d { display: none; }
+  body.rf .apercu-etroit { display: inline-flex; }
+}
+/* « Agrandir » au survol de l'aperçu ; un clic sur la feuille l'ouvre aussi (D-0319). */
+body.rf .col-d .doc-cadre { cursor: zoom-in; }
+body.rf .col-d > .agrandir { position: absolute; top: 16px; right: 16px; z-index: 2; opacity: 0; box-shadow: 0 4px 12px rgb(0 0 0 / .12); }
+body.rf .col-d:hover > .agrandir, body.rf .col-d > .agrandir:focus-visible { opacity: 1; }
+@media (max-width: 1023px) { body.rf .col-d > .agrandir { display: none; } }
+/* La vue en grand reprend .agrandi (app.css) ; la feuille prend la hauteur de l'écran. */
+.agrandi.pdf-grand .agrandi-image { align-items: flex-start; padding: 0 16px 16px; }
+.agrandi.pdf-grand .agrandi-image > .paper { max-width: none; padding: 0; margin: 0 auto; }
+.agrandi.pdf-grand .agrandi-image > p { margin: 32px auto; color: #fff; }
+
+/* ===== Règle 11 : le tableau calme (D-0317, D-0319, D-0320, D-0322, D-0324, D-0326) ===== */
+/* Commun : un filet clair entre les lignes, les titres de pièce sur l'échelle, la corbeille atténuée. */
+body.rf :is(#lignes, #options) .lg.row { border-top: 1px solid var(--line); }
+body.rf #lignes .piece:not(:has(h3:empty)) + .lg.row, body.rf #lignes > .lg.row:first-child { border-top: 0; }
+body.rf #lignes .piece { margin-top: 16px; padding: 16px 16px 4px; column-gap: 12px; }
+body.rf #lignes .piece:first-child { margin-top: 0; }
+body.rf #lignes .piece:has(h3:empty) { padding: 0; margin-top: 0; min-height: 0; }
+body.rf :is(#lignes, #options) .suppr-ligne .del { opacity: .55; }
+body.rf :is(#lignes, #options) .lg.row:hover .del, body.rf :is(#lignes, #options) .del:focus-visible { opacity: 1; }
+body.rf :is(#lignes, #options) .manque-tx { margin-top: 4px; }
+/* Au repos, les champs n'ont ni cadre ni fond ; seule l'erreur (prix manquant) reste encadrée. */
+body.rf :is(#lignes, #options) .champ-u:not(.manque) { border-color: transparent; background: transparent; box-shadow: none; }
+body.rf :is(#lignes, #options) .champ-u.qte select { border: 0; background: transparent; appearance: none; -webkit-appearance: none; color: var(--muted); cursor: pointer; }
+/* Une offre acceptée : le chiffre et son unité, même taille, même ligne de base. */
+body.rf :is(#lignes, #options) .champ-u.fige { align-items: center; gap: 8px; justify-content: flex-end; }
+body.rf :is(#lignes, #options) .champ-u.fige .fige-v { flex: none; padding: 0; }
+body.rf :is(#lignes, #options) .champ-u.fige .unite-fige { color: var(--muted); }
+
+/* PC : une rangée par ligne ; la ligne survolée encadre ses champs et prend un fond très clair. */
+@media (min-width: 1024px) {
+  body.rf .carte.lignes .lg.tete, body.rf :is(#lignes, #options) .lg.row, body.rf #lignes .piece { grid-template-columns: minmax(0, 1fr) 132px 104px 88px 40px; column-gap: 12px; }
+  body.rf .carte.lignes .lg.tete { padding: 0 16px; }
+  body.rf :is(#lignes, #options) .lg.row { padding: 4px 16px; min-height: 56px; }
+  body.rf #lignes .piece h3 { grid-column: 1 / 4; }
+  body.rf #lignes .piece span { grid-column: 4; }
+  body.rf #lignes .piece i { display: block; grid-column: 5; }
+  body.rf :is(#lignes, #options) .des-ta { margin-left: -8px; padding: 8px; }
+  body.rf :is(#lignes, #options) .champ-u.qte { gap: 4px; }
+  body.rf :is(#lignes, #options) .champ-u :is(input, select), body.rf :is(#lignes, #options) .lg.row > .tot,
+  body.rf :is(#lignes, #options) .champ-u.fige :is(.fige-v, .unite-fige) { font-size: 14px; }
+  body.rf :is(#lignes, #options) .lg.row:hover { background: var(--survol); }
+  body.rf :is(#lignes, #options) .lg.row:hover .champ-u:not(.manque):not(.fige), body.rf :is(#lignes, #options) .champ-u:not(.fige):focus-within { border-color: var(--bord); background: var(--surface); }
+  body.rf :is(#lignes, #options) .lg.row:hover .champ-u.qte select, body.rf :is(#lignes, #options) .champ-u.qte:focus-within select { appearance: auto; -webkit-appearance: auto; color: var(--ink); }
+}
+
+/* Téléphone : la désignation sur toute la largeur jusqu'à la corbeille, puis trois colonnes fixes (quantité 116 px,
+   prix, montant 84 px). Chaque valeur porte un contour clair, sans fond ; tout le champ se touche (règle 13). */
+@media (max-width: 1023px) {
+  body.rf :is(#lignes, #options) .lg.row { grid-template-columns: 116px minmax(0, 1fr) 84px; column-gap: 8px; row-gap: 4px; padding: 12px 16px; }
+  body.rf :is(#lignes, #options) .lg.row > .des { grid-column: 1 / -1; grid-row: 1; margin-right: 48px; }
+  body.rf :is(#lignes, #options) .lg.row > .des .des-ta { display: block; min-height: 44px; margin-left: 0; padding: 8px 0; align-content: center; }
+  body.rf :is(#lignes, #options) .lg.row > .qte { grid-column: 1; grid-row: 2; justify-self: stretch; width: auto; }
+  body.rf :is(#lignes, #options) .lg.row > .p { grid-column: 2; grid-row: 2; }
+  body.rf :is(#lignes, #options) .lg.row > .tot { grid-column: 3; grid-row: 2; align-self: center; text-align: right; font-size: 16px; }
+  body.rf :is(#lignes, #options) .lg.row > form.suppr-ligne { grid-column: 3; grid-row: 1; justify-self: end; align-self: start; }
+  body.rf :is(#lignes, #options) .suppr-ligne .suppr-vu { width: 44px; height: 44px; }
+  body.rf :is(#lignes, #options) .champ-u:not(.manque):not(.fige) { border-color: var(--line); }
+  body.rf :is(#lignes, #options) .champ-u:not(.fige) { height: 48px; padding: 0; gap: 0; border-radius: 10px; }
+  body.rf :is(#lignes, #options) .champ-u :is(input, select), body.rf :is(#lignes, #options) .champ-u.fige :is(.fige-v, .unite-fige) { font-size: 16px; }
+  /* La quantité calée à droite dans une zone de trois chiffres : les unités tombent en colonne (D-0326, version B). */
+  body.rf :is(#lignes, #options) .champ-u.qte input.saisie { flex: 0 0 auto; width: calc(3ch + 20px) !important; height: 100%; padding: 0 8px 0 12px; text-align: right; }
+  /* Une quantité de plus de trois caractères (« 12.5 », « 1250 ») élargit sa zone au lieu d'être coupée (« 12.! »,
+     Xavier, 15.12) ; les quantités courtes gardent leurs unités en colonne. */
+  body.rf :is(#lignes, #options) .champ-u.qte.q-long input.saisie { width: calc(3ch + 24px) !important; padding: 0 4px 0 6px; }
+  body.rf :is(#lignes, #options) .champ-u.qte select { flex: 1 1 0; width: auto; min-width: 0; height: 100%; margin: 0; padding: 0 12px 0 0; text-overflow: ellipsis; }
+  body.rf :is(#lignes, #options) .champ-u.p input.saisie { flex: 1 1 0; height: 100%; padding: 0 12px; text-align: right; }
+  /* Un montant de 100'000 francs et plus passe sous les champs, calé à droite (D-0324). */
+  body.rf :is(#lignes, #options) .lg.row.long { grid-template-columns: 116px max-content minmax(0, 1fr); }
+  body.rf :is(#lignes, #options) .lg.row.long > .tot { grid-column: 1 / -1; grid-row: 3; justify-self: end; margin-top: 8px; }
+}
+
+/* La marge par défaut d'un paragraphe (1 em : 14 px sur un texte atténué) passe à 16 px ; sans poids, elle cède à toute
+   règle écrite. */
+:where(body.rf p.muted) { margin-block: 16px; }
+
+/* ===== Règle 13 : un texte posé dans un champ ne bloque pas le clic ===== */
+body.rf .champ-u > span, .ligne-f .champ-u > span { pointer-events: none; }
+
+/* ===== Règle 13 au téléphone : toute cible fait 44 px de haut (D-0328). Un lien dans une phrase en est exempt. ===== */
+@media (max-width: 1023px) {
+  body.rf .btn.petit, body.rf .seg button, body.rf .onglets.onglets-offre a, body.rf select.k-per, body.rf :is(a, label).puce, body.rf .interrupteur { min-height: 44px; }
+  body.rf button.lien, body.rf div.avis-envoyee button.lien, body.rf .totaux a.lien, body.rf .conditions small > a, body.rf .paiement-facture .annuler-facture,
+  body.rf .factures-offre a.etat, body.rf .suivi-factures a.etiquette { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* ===== Règle 1 : les derniers écarts ===== */
+/* Une case ou un bouton radio n'a pas de marge à lui ; son libellé règle l'écart (sans poids : cède à toute règle). */
+:where(body.rf input[type="checkbox"], body.rf input[type="radio"]) { margin: 0; }
+/* La ligne d'ajout au PC : sa saisie n'a pas de retrait à elle, le cadre le porte. */
+body.rf .ajout-pc input[name="q"] { padding: 0; }
+@media (max-width: 1023px) {
+  /* Le fil de retour fait 44 px de haut ; l'en-tête lui laisse la place au lieu de marges négatives. */
+  body.rf .fil { margin: 0; }
+  body.rf .page-head:has(.fil) { padding-top: 4px; }
+  body.rf .t td.c-act .lg-act { margin: 0; }
+}
+@media (max-width: 699px) { .apercu-pdf .vers-offre { margin: 0 0 4px; } }
+
+/* ===== Formulaires à deux colonnes (Mon entreprise) : un seul cadre, 8 px libellé-champ, 16 px entre champs ===== */
+body.rf .form-cote { gap: 16px; }
+body.rf .form-cote form > .card { border: 0; padding: 0; margin: 0 0 24px; background: none; box-shadow: none; border-radius: 0; }
+body.rf .form-cote form > .card + .card { border-top: 1px solid var(--line); padding-top: 24px; }
+body.rf .form-cote .champ { gap: 8px; margin-bottom: 16px; }
+body.rf .form-cote fieldset > legend { margin-bottom: 8px; }
+body.rf .form-cote :is(.rue-numero, .npa-localite) { gap: 12px; }
+body.rf .form-cote .duo { column-gap: 12px; }
+body.rf .form-cote .form-pied:empty { display: none; }
+/* Un bouton garde sa largeur, calé à gauche (règle 2). */
+body.rf .form-cote .achat .btn.large { width: auto; min-width: 200px; margin: 0; }
+
+/* ===== Formules : 16 px entre les blocs, calées à gauche (D-0316, exemple 10 ; règle 2) ===== */
+body.rf .formules-page { display: flex; flex-direction: column; gap: 16px; margin: 0; }
+body.rf .formules-page > * { margin-top: 0; margin-bottom: 0; }
+body.rf .formules-page :is(.formules-tete, .formules-pastille) { text-align: left; }
+body.rf .formules-page .card.plus { padding: 16px; }
+
+/* ===== Fenêtres (D-0330) : le titre, le corps et le pied partent du même bord (règle 2) ; tout à l'échelle (règle 1) ===== */
+/* Le corps n'a pas de retrait de côté : son contenu part sous le titre (il partait 4 px plus à droite). */
+body.rf .feuille .sh-corps { padding: 4px 0 8px; }
+/* La croix : une cible de 48 px sans retrait du navigateur, calée sur le bord droit du contenu, sans marge négative. */
+body.rf .feuille .sh-h > .x { padding: 0; margin: 0; }
+/* La barre du bas : 12 px, plus la zone de l'iPhone (la règle des onglets lui donnait 34 px). */
+body.rf .feuille-fond .feuille .sh-pied .actionbar { padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
+
+/* ===== Écrans d'avant (D-0330) : base.html.twig leur donne l'en-tête de page des écrans repris ===== */
+/* Le retour de l'ancienne barre (« ‹ Offre ») devient le fil, au-dessus du titre (règle 2 : même bord gauche). */
+body.rf .app .page-head :is(a, button).back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; margin: 0; font-size: 14px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+body.rf .page-head .back::before { content: "\2039"; font-size: 20px; line-height: 1; margin: 0; }
+body.rf .page-head .back:hover { color: var(--ink); }
+body.rf .page-ancienne > .page-head .t { display: flex; flex-direction: column; align-items: flex-start; }
+/* Au téléphone, l'en-tête est un bandeau sombre : le fil y prend la couleur claire (même poids que la règle générale). */
+@media (max-width: 1023px) { body.rf .app .page-head :is(a, button).back { color: var(--bande-doux); } body.rf .app .page-head :is(a, button).back:hover { color: #fff; } }
+/* Le contenu d'un écran d'avant n'est pas posé dans des cartes : il garde son fond blanc, comme avant. */
+body.rf.ancien main.screen { background: var(--surface); }
+
+/* ===== Derniers écarts relevés sur tous les écrans (D-0330) ===== */
+/* Un paragraphe sans marge écrite prenait celle du navigateur (1 em : 14 ou 15 px) ; sans poids, cède à toute règle. */
+/* La feuille du document (.paper) garde les marges du PDF. */
+:where(body p:not(.paper p, .doc-cadre p)) { margin-block: 16px; }
+/* Retraits du navigateur (1, 2, 6 px) sur la recherche d'un client et l'oeil du mot de passe. */
+body .box > input, body .oeil { padding: 0; }
+/* Règle 9 : la barre d'actions du bas. Au téléphone, l'action principale fait 56 px et ses voisines aussi (même
+   rangée, même axe) ; sur PC, 48 px. Les 52, 50 et 64 px d'avant sortent de l'échelle des hauteurs. */
+body .actionbar .btn, body .actionbar .btn.grand, body .actionbar .btn.ajout,
+body .actionbar.apres-envoi .btn, body .actionbar.apres-envoi .btn:not(.primary) { min-height: 56px; }
+body.rf .barre-bas .btn { min-height: 56px; }
+@media (min-width: 1024px) {
+  body .actionbar .btn, body .actionbar .btn.grand, body .actionbar .btn.ajout,
+  body .actionbar.apres-envoi .btn, body .actionbar.apres-envoi .btn:not(.primary) { min-height: 48px; }
+}
+/* Phrases du document : l'état se cale à droite par la rangée, plus par une marge automatique (29 ou 12 px selon le nom). */
+body summary:has(> .phrase-etat) { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+body summary > .phrase-etat { margin-left: 0; }
+/* Une page chargée dans une fenêtre (Facturer) : la fenêtre porte les retraits ; la réserve de la barre du bas (150 px)
+   ne sert qu'à l'écran en page entière. */
+body.rf .feuille .sh-corps .page { padding: 0; }
+/* Suivi : les autres gestes sous le bouton principal, à l'écart de la pile (8 px), sans marge négative. */
+body.rf .suivi-autres { margin-top: 0; }
+/* Un fil qui est un bouton (« Plus tard » de Mes prix) : ni fond ni bordure, comme un lien. */
+body.rf .app .page-head button.back { background: none; border: 0; font: inherit; cursor: pointer; }
+body.rf .page-head form:has(> button.back) { margin: 0; }
+/* Champs composés d'avant (relecture, Mes prix) : le cadre du composant montre le focus ; la saisie n'ajoute pas le
+   halo des écrans repris (un cadre dans le cadre). Sélecteur aussi précis que celui du halo (refonte-app.css). */
+body.rf.ancien :is(.relu-champ, .vp-prix) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):is(:focus, :focus-visible) { box-shadow: none; outline: none; }
+/* La barre du bas d'un écran d'avant, sur PC : calée à droite, aux retraits de la page (elle se centrait sur 720 px). */
+@media (min-width: 1024px) { body.rf.ancien .bas .actionbar { padding-left: 32px; padding-right: 32px; justify-content: flex-end; } }
+
+/* ===== Aperçu d'une facture (D-0335) : le PDF et son panneau côte à côte sur PC, alignés en haut (règle 8) ; le
+   panneau est une carte qui porte le montant, l'état, le détail et le paiement ; la barre du bas ne garde que l'envoi. ===== */
+body.rf .apercu-pdf .pdf-zone:has(.panneau-facture) { gap: 24px; }
+@media (min-width: 1024px) { body.rf .apercu-pdf .pdf-zone:has(.panneau-facture) { grid-template-columns: minmax(0, 1fr) 320px; } }
+body.rf .panneau-facture { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 0 0 16px; }
+@media (min-width: 1024px) { body.rf .panneau-facture { margin: 0; } }
+body.rf .panneau-facture .pf-montant { margin: 0 0 8px; }
+body.rf .panneau-facture dl { gap: 8px 12px; margin: 16px 0 0; }
+body.rf .panneau-facture .paiement-facture { display: flex; flex-direction: column; align-items: stretch; justify-items: stretch; gap: 8px; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); background: none; }
+body.rf .panneau-facture .paiement-facture form { width: 100%; }
+body.rf .panneau-facture .paiement-facture form .btn { width: 100%; min-height: 44px; }
+body.rf .panneau-facture .paiement-facture :is(.annuler-facture, .etat-paye, .etat-envoyee, button.lien) { align-self: flex-start; margin: 0; }
+/* Au téléphone, le panneau passe avant le PDF : le montant, l'état et « Marquer payée » sans faire défiler le document. */
+@media (max-width: 1023px) { body.rf .apercu-pdf .pdf-zone:has(.panneau-facture) { display: flex; flex-direction: column; } body.rf .panneau-facture { order: -1; } }
+/* « Revenir à l'offre » (D-0229) était blanc, pour l'ancien fond sombre de l'aperçu : sur la page reprise, couleur du texte. */
+@media (max-width: 699px) { body.rf .apercu-pdf .vers-offre { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; padding: 0; } }
+
+/* ===== D-0332 : au téléphone, l'en-tête sort de la page, sans marge négative ===== */
+/* La page n'a plus de retrait de côté : ses blocs le portent (16 px), l'en-tête touche les bords de lui-même. Aucun
+   changement visible attendu : avant, la page avait 16 px de retrait et l'en-tête les rattrapait par −16 px. */
+@media (max-width: 1023px) {
+  body.rf main > .page { padding-left: 0; padding-right: 0; }
+  body.rf main > .page > .page-head { margin-left: 0; margin-right: 0; }
+  /* Mesuré le 12.12 sur 45 écrans : aucun bloc de page n'a de marge de côté à lui au téléphone ; la règle l'emporte donc
+     sur toutes (le :not(#…) lui donne le poids d'un identifiant), et le rendu reste celui d'avant. Un bloc à 100 % de
+     large (le bouton de « Résultat de l'appel ») est ramené à la largeur disponible. */
+  body.rf main > .page > :not(.page-head):not(#d-0332) { margin-left: 16px; margin-right: 16px; max-width: calc(100% - 32px); }
+}
+
+/* ===== Écrans d'un seul formulaire, sur PC (décision du 11.12, refonte-app.css) : la colonne de lecture de 560 px
+   s'applique aussi sous l'en-tête d'un écran d'avant ; la barre du bas s'aligne sur ses bords (le bouton finit au bord
+   droit de la colonne). ===== */
+@media (min-width: 1024px) {
+  body.rf.ancien .screen.etroit > .page-ancienne > :not(.page-head) { max-width: 560px; }
+  body.rf.ancien .app:has(> .screen.etroit) .bas .actionbar { max-width: 624px; padding-left: 32px; padding-right: 32px; }
+  /* Un écran sans menu (la mise en route) ne garde pas la place du menu : une bande vide de 250 px à gauche. Ses
+     étapes sont des formulaires d'une colonne : 560 px, la barre du bas alignée sur elle, comme ci-dessus. */
+  body.rf .app:not(:has(.tabs)) { margin-left: 0; }
+  body.rf .app:not(:has(.tabs)) main > .page > * { max-width: 560px; }
+  body.rf .app:not(:has(.tabs)) .bas .actionbar { max-width: 624px; padding-left: 32px; padding-right: 32px; box-sizing: border-box; border-top: 0; }
+  body.rf .app:not(:has(.tabs)) .bas { border-top: 1px solid var(--line); background: var(--surface); }
+}
+
+/* 14.12, recette de Xavier au téléphone. (1) L'application et ses fenêtres prennent toute la largeur de l'écran : .app
+   était limitée à 480 px (app.css), au-delà toute l'application, barre du bas comprise, tenait dans une colonne centrée.
+   (2) La fenêtre ne défile qu'en elle-même : ni la page derrière, ni un rebond, ni un glissement de côté (« ça bouge dans
+   tous les sens »). (3) La poignée est une zone de 24 px qui se tire ou se touche (app.js, fichesEnFenetre). (4) La fiche
+   d'un client dans la fenêtre : sans carte ni retrait, alignée sur le titre, à la hauteur de « Nouveau client ». */
+@media (max-width: 1023px) {
+  body.rf .app, body.rf .feuille { max-width: none; }
+  html:has(body.calque-ouvert) { overflow: hidden; }
+  body.rf .feuille .sh-corps { overscroll-behavior: contain; overflow-x: hidden; }
+  body.rf .feuille.cadre .poignee { flex: none; position: relative; width: 100%; height: 24px; margin: 0; background: none; touch-action: none; }
+  body.rf .feuille.cadre .poignee::before { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 4px; transform: translateX(-50%); border-radius: 2px; background: var(--line); }
+  body.rf .feuille.cadre .sh-h { touch-action: none; }
+  /* Cible de la poignée : 44 px de haut (règle 13), par-dessus le haut du titre ; la croix reste au-dessus. */
+  body.rf .feuille.cadre .poignee::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 44px; z-index: 1; }
+  body.rf .feuille.cadre .sh-h > .x { position: relative; z-index: 2; }
+  /* 15.12 : à 92 %, le haut de la fenêtre tombait sur le bord de l'en-tête noir (61 px) ; ses coins arrondis en
+     montraient un liseré noir (capture de Xavier). À 12 px du haut, le bord reste dans le ruban de l'essai ou dans
+     l'en-tête, jamais sur leur limite. */
+  body.rf .feuille.cadre.haute { height: calc(100% - 12px); max-height: none; }
+  body.rf .feuille .fiche-fenetre .fiche { position: static; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+}
+
+/* 15.12, Mes prix au téléphone (Xavier) : (1) les champs se touchent sur 48 px, unité et catégorie comprises, tous de la
+   même hauteur (règle 13 : 48 px pour un champ au téléphone ; ils faisaient 42 à 44). (2) Une liste n'a plus l'apparence
+   du système : Safari y dessine un dégradé et un reflet en haut ; la flèche est dessinée ici (dégradés : la CSP refuse
+   une image en ligne). La liste des catégories d'une rangée (.cat-sel) et l'unité d'une ligne gardent leurs règles. */
+@media (max-width: 1023px) {
+  body.rf :is(.champ, .fiche .champ) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select) { min-height: 48px; }
+  body.rf :is(.champ, .feuille, .fiche) select:not(.cat-sel) {
+    appearance: none; -webkit-appearance: none; padding-right: 40px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+}
+
+/* 15.12 : Safari (iPhone) dessine une ombre intérieure le long du haut d'un champ de texte tant qu'il garde l'apparence
+   du système (« une petite bordure bizarre en haut quand je clique », Xavier). Les champs de texte n'en ont plus ; les
+   dates gardent leur sélecteur. */
+body.rf :is(input:not([type]), input[type=text], input[type=tel], input[type=email], input[type=number], input[type=search], input[type=password], input[type=url], textarea) { -webkit-appearance: none; appearance: none; }
+
+/* 15.12, Réglages (D-0369, D-0370) : (1) trois groupes titrés, sur la grille du téléphone et dans la liste du PC ;
+   « Se déconnecter » seul en bas. (2) Une rubrique dans la fenêtre : ni en-tête de page, ni liste des rubriques, ni
+   carte autour du formulaire ; le titre de la fenêtre suffit. */
+body.rf .groupe-r { margin: 24px 0 8px; font: 700 13px/1.3 "Inter", system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+body.rf .reglages-m > .groupe-r:first-child { margin-top: 8px; }
+body.rf .reglages-m > .sortie-r { margin-top: 24px; }
+body.rf .liste-rub .groupe-r { margin: 16px 12px 4px; }
+/* !important : l'en-tête du téléphone est un .mobile-seul, que refonte.css affiche avec !important. */
+body.rf .feuille .rub-ouverte > .page-head, body.rf .feuille .rub-ouverte .liste-rub, body.rf .feuille .rub-ouverte .compte { display: none !important; }
+body.rf .feuille .rub-ouverte .reglages { display: block; }
+body.rf .feuille .rub-ouverte .carte.form-cote { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+
+/* 15.12, la « ligne moche en haut » (Xavier, deux captures iPhone) : à l'ouverture, la fenêtre prend le focus (app.js,
+   afficher) ; Safari le compte « visible » et body.rf :focus-visible (refonte-app.css) l'entourait d'un anneau gris de
+   2 px, plus fort que .feuille:focus (app.css). La fenêtre est un conteneur : pas d'anneau. Reproduit sous WebKit. */
+body.rf .feuille:focus, body.rf .feuille:focus-visible { outline: none; }
+
+/* 15.12, « à compléter » en orange (Xavier : « en un coup d'œil, on voit ») : le point orange de la grille (D-0212)
+   se retrouve dans la rubrique, sur le badge et sur le cadre de chaque champ qui manque (IBAN, IDE, adresse, TVA). */
+body.rf { --a-faire: #D49A00; }
+body.rf .badge.manque { display: inline-flex; align-items: center; gap: 4px; background: var(--warn-soft); color: var(--warn); }
+body.rf .badge.manque[hidden] { display: none; }
+body.rf .badge.manque::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--a-faire); }
+body.rf .champ :is(input, textarea).manque,
+body.rf fieldset[data-adresse]:has(> legend [data-adresse-badge]:not([hidden])) :is(input:not([type=hidden]), select) { border-color: var(--a-faire); box-shadow: inset 0 0 0 1px var(--a-faire); }
+/* Un choix à faire (la TVA) : chaque rond cerclé d'orange, à sa taille ; le rond du système revient une fois choisi. */
+body.rf fieldset.manque[data-attendu] input[type=radio] { -webkit-appearance: none; appearance: none; box-sizing: border-box; border: 2px solid var(--a-faire); border-radius: 50%; background: var(--surface); }
+/* Mes prix : le prix manquant prend l'orange du point de la grille (il était rouge). Dans une offre, un prix manquant
+   reste une erreur, en rouge (règle 11). */
+body.rf .prix-box.manque { border-color: var(--a-faire); background: var(--warn-soft); box-shadow: inset 0 0 0 1px var(--a-faire); }
+body.rf .prix-box.manque input::placeholder { color: var(--warn); }
+
+/* 15.12, Importer un fichier (Xavier : « le premier, il a une espèce de cadre ») : après un toucher, le focus posé par
+   le code porte data-sans-anneau (fluide.js, focusDoux ; app.js, rendreFocus). Safari le compte :focus-visible et
+   « body.rf .choix-ligne:focus-visible » (0,3,1) battait « :root [data-sans-anneau]:focus-visible » (0,3,0) : anneau gris
+   de 3 px sur « Une dictée enregistrée ». Le marqueur l'emporte partout ; au clavier, rien ne change (pas de marqueur). */
+body.rf [data-sans-anneau]:focus-visible { outline: none !important; }
+
+/* 15.12, Abonnement d'un compte en essai (D-0378) : ce qui reste (texte et jauge du ruban), ce qui a été chiffré, ce que
+   Solo apporte, puis le bouton. Échelle : 4, 8, 16, 24. */
+body.rf .essai-etat { display: grid; gap: 4px; margin: 0 0 16px; }
+body.rf .essai-reste { margin: 0; font-size: 17px; line-height: 1.35; }
+body.rf .essai-bilan { margin: 0; color: var(--muted); font-size: 15px; }
+body.rf .essai-solo { margin: 0 0 16px; font-size: 15px; color: var(--muted); }
+body.rf .essai-solo b { color: var(--ink); }
+
+/* 15.12, une fenêtre prend la hauteur de son contenu (D-0378) et s'arrête, comme la grande, à 12 px du haut. */
+@media (max-width: 1023px) {
+  body.rf .feuille.cadre { max-height: calc(100% - 12px); }
+}
+
+/* 15.12, les rubriques des réglages se ressemblent (Xavier : « reprendre le design des différents réglages », D-0378).
+   (1) Un seul bord pour les champs : l'escompte (.ligne-cond) et les textes longs gardaient le gris foncé d'app.css
+   (--bord), les autres champs ont le beige de la refonte (--line-fort). (2) Dans une fenêtre du téléphone, un bouton est
+   le même qu'il soit un <button> ou un lien <a> : « body.rf:not(.ancien) button { font: inherit } » (refonte.css) faisait
+   des <button> en 16 px maigre et des <a> en 14,5 px gras. (3) L'action d'une rubrique prend toute la largeur, comme
+   « Envoyer ma demande » (règle 2 : pleine largeur au téléphone). (4) Mot de passe : la phrase sous les champs perd sa
+   marge en plus (48 px de vide au lieu de 32). */
+body.rf :is(.champ textarea, .ligne-cond input) { border-color: var(--line-fort); }
+@media (max-width: 1023px) {
+  body.rf .feuille .btn { font-weight: 600; font-size: 16px; }
+  body.rf .feuille .rub-ouverte .form-pied { display: block; }
+  body.rf .feuille .rub-ouverte :is(.form-pied .btn, .achat .btn.principal) { width: 100%; min-width: 0; min-height: 48px; }
+  body.rf .feuille .rub-ouverte .form-cote > p.muted { margin: 0; }
+}
+
+/* 15.12, des interrupteurs à la façon d'Apple plutôt que des cases à cocher (Xavier : « un truc qui est ouvert ou
+   fermé »). L'interrupteur du prototype (.interrupteur, refonte.css : l'escompte de l'offre) prend la taille de celui
+   d'iOS, 51 sur 31 px, avec un rond qui glisse. Éteint : un fond clair bordé (le bord garde le contraste de 3 pour 1 d'un
+   contrôle) ; allumé : la couleur de Dicta. .bascules : des rangées de réglages, le texte à gauche, l'interrupteur à
+   droite, un filet entre deux. */
+body.rf .interrupteur i { width: 51px; height: 31px; border: 0; border-radius: 16px; background: var(--chip); box-shadow: inset 0 0 0 1px var(--bord); transition: background .2s ease, box-shadow .2s ease; }
+body.rf .interrupteur i::after { top: 2px; left: 2px; width: 27px; height: 27px; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .2s ease; }
+body.rf .interrupteur input:checked + i { background: var(--ink); box-shadow: none; }
+body.rf .interrupteur input:checked + i::after { transform: translateX(20px); }
+body.rf .bascules { display: grid; }
+body.rf .bascules .interrupteur { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 12px 0; font-size: 16px; line-height: 1.35; }
+body.rf .bascules .interrupteur + .interrupteur { border-top: 1px solid var(--line); }
+body.rf .bascules .interrupteur > span small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+/* « Retenue par le client » sur une ligne d'option (D-0382) : l'interrupteur devant le texte, comme l'escompte ; le texte
+   garde le vert de la ligne retenue (app.css, .note.choix). */
+body.rf .note.choix .case.interrupteur { gap: 12px; }
+body.rf .note.choix .interrupteur input:checked ~ span { color: var(--ok); }
+
+/* 15.12 : sur iPhone, Safari dessine un champ de date à sa façon, moins haut et pas toujours sur toute la largeur
+   (l'échéance de la facture, la date de la visite, Xavier). Sur un écran tactile, il prend le dessin des autres champs ;
+   le calendrier du téléphone s'ouvre toujours au toucher. La souris garde le sélecteur du navigateur. */
+@media (pointer: coarse) {
+  body.rf input:is([type=date], [type=time], [type=datetime-local]) { -webkit-appearance: none; appearance: none; display: block; width: 100%; min-height: 48px; }
+  body.rf input:is([type=date], [type=time], [type=datetime-local])::-webkit-date-and-time-value { text-align: left; min-height: 24px; }
+}
+
+/* D-0394 : le détail de l'offre (le crayon). « Chantier » se lisait comme un libellé de plus, collé à « Adresse du
+   chantier » : il prend le titre de groupe des réglages (.groupe-r), 24 px au-dessus. */
+body.rf #entete fieldset.groupe > legend { margin: 24px 0 8px; padding: 0; font: 700 13px/1.3 "Inter", system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+/* Règle 2 : sur PC, le formulaire garde la largeur d'une colonne de lecture (880 px), calé à gauche. */
+@media (min-width: 1024px) { body.rf form#entete { max-width: 880px; } }
+
+/* D-0393 : le brouillon de facture, document à côté sur PC (body.doc-a-cote, --doc : min(42vw, 680px)). La colonne des
+   lignes n'a plus que 500 px environ : la désignation prend sa propre rangée, les chiffres passent dessous, comme au
+   téléphone ; sinon elle tenait en 60 px, un mot par ligne (contrôle du 15.12, règle 10). */
+@media (min-width: 1024px) {
+  body.rf.doc-a-cote .carte.lignes .lg.tete { display: none; }
+  body.rf.doc-a-cote :is(#lignes, #options) .lg.row { grid-template-columns: 132px minmax(0, 1fr) 88px 40px; row-gap: 4px; padding: 8px 16px; }
+  body.rf.doc-a-cote :is(#lignes, #options) .lg.row > .des { grid-column: 1 / 4; grid-row: 1; }
+  body.rf.doc-a-cote :is(#lignes, #options) .lg.row > .qte { grid-column: 1; grid-row: 2; }
+  body.rf.doc-a-cote :is(#lignes, #options) .lg.row > .p { grid-column: 2; grid-row: 2; justify-self: start; width: 104px; }
+  body.rf.doc-a-cote :is(#lignes, #options) .lg.row > .tot { grid-column: 3; grid-row: 2; align-self: center; text-align: right; }
+  body.rf.doc-a-cote :is(#lignes, #options) .lg.row > form.suppr-ligne { grid-column: 4; grid-row: 1; justify-self: end; }
+  body.rf.doc-a-cote #lignes .piece { grid-template-columns: minmax(0, 1fr) 88px 40px; }
+  body.rf.doc-a-cote #lignes .piece h3 { grid-column: 1; }
+  body.rf.doc-a-cote #lignes .piece span { grid-column: 2; }
+  body.rf.doc-a-cote #lignes .piece i { grid-column: 3; }
+}
+
+/* D-0389 : Phrases du document. Trois tons et « Mes phrases », une ligne chacun, coché à droite (comme la maquette
+   validée) ; puis l'aperçu du ton, ou les champs de « Mes phrases ». */
+body.rf .phrases-tons .tons { display: grid; }
+body.rf .phrases-tons .ton-l { position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+body.rf .phrases-tons .ton-l input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+body.rf .phrases-tons .ton-l > span { flex: 1; min-width: 0; }
+body.rf .phrases-tons .ton-l b { display: block; font-weight: 500; }
+body.rf .phrases-tons .ton-l small { display: block; font-size: 14px; color: var(--muted); }
+body.rf .phrases-tons .ton-l i { flex: none; width: 24px; height: 24px; }
+body.rf .phrases-tons .ton-l input:checked ~ i::after { content: ""; display: block; width: 7px; height: 13px; margin: 3px 0 0 8px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+body.rf .phrases-tons .ton-l:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+body.rf .phrases-tons .apercu-ton { margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: var(--chip); font-size: 15px; }
+body.rf .phrases-tons .apercu-ton p { margin: 0 0 8px; }
+body.rf .phrases-tons .apercu-ton p:last-child { margin: 0; }
+body.rf .phrases-tons .mes-phrases { display: grid; gap: 16px; margin-top: 16px; }
+body.rf .phrases-tons .mes-phrases[hidden], body.rf .phrases-tons .mes-doc[hidden], body.rf .phrases-tons .apercu-ton[hidden] { display: none; }
+body.rf .phrases-tons .mes-doc { display: grid; gap: 16px; }
+body.rf .phrases-tons .seg { justify-self: start; }
+body.rf .phrases-tons .bascules { margin-top: 16px; }
+body.rf .phrases-tons .interrupteur small { display: block; font-size: 14px; color: var(--muted); }
