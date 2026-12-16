@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OffreGen\Tests\Http;
 
+use OffreGen\Audio\Uuid;
+use OffreGen\Donnees\DepotEnregistrements;
+use OffreGen\Donnees\Portee;
 use OffreGen\Tests\Outils\BaseDeTest;
 use OffreGen\Tests\Outils\Jeu;
 use OffreGen\Tests\Outils\Monde;
@@ -95,6 +98,34 @@ final class VueMembreTest extends TestCase
         self::assertStringContainsString('<b>Abonnement non payé, dictée fermée.</b> Voir avec Camille Test.', $page);
         self::assertStringContainsString('aria-label="Abonnement non payé, dictée fermée."', $page);
         self::assertStringNotContainsString('href="/abonnement', $page, 'un membre ne paie pas');
+    }
+
+    /** D-0446 (16.12) : au plafond du mois, le membre ne voyait qu'un micro au cadenas, sans un mot. */
+    public function testAuPlafondLeMembreSaitPourquoiEtAQuiParler(): void
+    {
+        $depot = new DepotEnregistrements($this->jeu->base, new Portee($this->jeu->a));
+        for ($i = 0; $i < 100; $i++) {
+            $depot->creer(Uuid::v4(), 'dictee.m4a', 'audio/mp4', 1000, 'x.m4a', new \DateTimeImmutable('2026-12-10 09:00:00', new \DateTimeZone('UTC')));
+        }
+        $n = $this->lea();
+        self::assertSame('quota', $n->c->droitDeDicter()->pour($this->jeu->a)['motif']);
+        $page = (string) $n->get('/')->getContent();
+        self::assertStringContainsString('<b>Les 100 offres du mois sont faites.</b> Voir avec Camille Test.', $page);
+        self::assertStringNotContainsString('Abonnement non payé', $page);
+        self::assertStringNotContainsString('href="/abonnement', $page, 'un membre ne paie pas');
+    }
+
+    /** Le titulaire au plafond garde son refus dans la feuille de dictée : l'alerte du membre ne le concerne pas. */
+    public function testAuPlafondLeTitulaireNALePasLAlerteDuMembre(): void
+    {
+        $depot = new DepotEnregistrements($this->jeu->base, new Portee($this->jeu->a));
+        for ($i = 0; $i < 100; $i++) {
+            $depot->creer(Uuid::v4(), 'dictee.m4a', 'audio/mp4', 1000, 'x.m4a', new \DateTimeImmutable('2026-12-10 09:00:00', new \DateTimeZone('UTC')));
+        }
+        $n = new Navigateur(Monde::conteneur(new MockClock('2026-12-14 10:00:00', 'UTC')));
+        $n->connecter('a@exemple.ch');
+        self::assertSame('quota', $n->c->droitDeDicter()->pour($this->jeu->a)['motif']);
+        self::assertStringNotContainsString('offres du mois sont faites', (string) $n->get('/')->getContent());
     }
 
     /** Retiré par le passage à Solo (D-0435) : la connexion dit le minimum, sans parler d'équipe. */

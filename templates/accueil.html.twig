@@ -29,8 +29,12 @@
   </header>
 
   {# Comptes Équipe (D-0361) : un membre lit tout de suite pourquoi il ne dicte plus, et à qui s'adresser. #}
-  {% if membre() and (droit_de_dicter().motif ?? null) in ['refuse', 'retard', 'termine'] %}
+  {% set droit_membre = membre() ? droit_de_dicter() : null %}
+  {% if (droit_membre.motif ?? null) in ['refuse', 'retard', 'termine'] %}
     <p class="alerte bad" role="alert"><b>Abonnement non payé, dictée fermée.</b> Voir avec {{ titulaire_nom() }}.</p>
+  {# Au plafond du mois (D-0446) : le micro garde son cadenas, l'accueil dit pourquoi. #}
+  {% elseif (droit_membre.motif ?? null) == 'quota' and droit_membre.abonnement %}
+    <p class="alerte bad" role="alert"><b>Les {{ offres_formule(droit_membre.abonnement.formule) }} offres du mois sont faites.</b> Voir avec {{ titulaire_nom() }}.</p>
   {% endif %}
   {# Comptes Équipe (D-0359, prototype validé le 14.12) : chacun reste dans ses offres ou voit toutes celles de l'entreprise. #}
   {% if equipe %}

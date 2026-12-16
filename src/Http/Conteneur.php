@@ -913,6 +913,8 @@ final class Conteneur
                 $id = $this->garde()->artisanCourant();
                 return $id === null ? null : $this->droitDeDicter()->pour($id);
             }));
+            // Les offres d'un mois de la formule (Solo 25, Équipe 100) : l'alerte du membre au plafond (D-0446).
+            $twig->addFunction(new TwigFunction('offres_formule', fn (string $formule): int => Abonnement::offres($formule)));
             // L'abonnement du compte connecté, avec son « etat » (Compte\Abonnement::etat) ; null sans abonnement non annulé
             // et pour tout compte qui n'est pas un compte gratuit.
             $twig->addFunction(new TwigFunction('abonnement', function (): ?array {
