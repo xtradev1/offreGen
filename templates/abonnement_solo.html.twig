@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{% set onglet = 'reglages' %}
+{% block ecran_classe %} etroit{% endblock %}
+{% set sans_ruban = true %}
+
+{# Passer d'Équipe à Solo (D-0432 ; maquette validée le 16.12, D-0435, version A) : ce qui se perd, la case « J'ai compris »,
+   puis « Passer à Solo ». Rien ne change avant le jour du passage. S'ouvre en feuille (data-en-feuille) ou en page.
+   Valeurs : AbonnementControleur::calculSolo. #}
+{% block titre %}Passer à Solo · {{ nom_application }}{% endblock %}
+{% block entete %}Passer à Solo ?{% endblock %}
+
+{% block contenu %}
+  <div class="achat">
+    <ul class="pertes">
+      {% if noms %}<li><b>{{ noms }} {{ plusieurs ? 'perdent' : 'perd' }} l'accès le {{ effet }}.</b> {{ plusieurs ? 'Leurs' : 'Ses' }} offres restent dans votre compte.</li>{% endif %}
+      <li>{{ offres_solo }} offres par mois au lieu de {{ offres_equipe }}.</li>
+      <li>L'abonnement Équipe court jusqu'au {{ effet }}. Ensuite, {{ prix_solo }} {{ par }}.</li>
+    </ul>
+    {% if deja %}<p class="abo-note">La période jusqu'au {{ effet }} est déjà payée (prélevée le {{ deja }}).</p>{% endif %}
+    <form class="solo" method="post" action="/abonnement/solo">
+      <input type="hidden" name="_csrf" value="{{ csrf() }}">
+      <label class="case-solo"><input type="checkbox" name="compris" value="1" required> J'ai compris que mon équipe perd l'accès.</label>
+      <div class="actions-solo">
+        <button class="btn" type="submit">Passer à Solo</button>
+        <a class="btn primary" href="/abonnement">Garder Équipe</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

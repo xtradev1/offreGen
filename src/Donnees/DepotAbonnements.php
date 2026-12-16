@@ -12,11 +12,11 @@ use OffreGen\Facture\QrFacture;
  * Porté par compte : l'abonnement d'un autre compte n'existe pas ici.
  *
  * @phpstan-type LignePaiement array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string, deduction_centimes: int|null, deduction_jours: int|null, premier: int}
- * @phpstan-type LigneAbonnement array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, moyen: string, code_promo_id: int|null, prix_normal_centimes: int|null, reduit_restant: int, deduction_centimes: int|null, deduction_jours: int|null, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null, nouvelle_le: string|null, verifie_le: string|null, dictee_avant_paiement: int, dictee_ouverte_jusqu_au: string|null, dictee_fermee_le: string|null, payrexx_panne: int|null, payrexx_jeton: int|null, jeton_marque: string|null, jeton_fin_carte: string|null}
+ * @phpstan-type LigneAbonnement array{id: int, artisan_id: int, formule: string, rythme: string, montant_centimes: int, numero: string, reference: string|null, demande_le: string, debut: string, fin: string, echeance: string, statut: string, paye_le: string|null, marque_par: int|null, annule_le: string|null, moyen: string, code_promo_id: int|null, prix_normal_centimes: int|null, reduit_restant: int, deduction_centimes: int|null, deduction_jours: int|null, payrexx_page_id: int|null, payrexx_abonnement_id: int|null, payrexx_statut: string|null, refuse_le: string|null, nouvelle_le: string|null, verifie_le: string|null, dictee_avant_paiement: int, dictee_ouverte_jusqu_au: string|null, dictee_fermee_le: string|null, payrexx_panne: int|null, payrexx_jeton: int|null, jeton_marque: string|null, jeton_fin_carte: string|null, passage_solo_le: string|null}
  */
 final class DepotAbonnements
 {
-    private const COLONNES = 'id, artisan_id, formule, rythme, montant_centimes, numero, reference, demande_le, debut, fin, echeance, statut, paye_le, marque_par, annule_le, moyen, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, nouvelle_le, verifie_le, code_promo_id, prix_normal_centimes, reduit_restant, deduction_centimes, deduction_jours, payrexx_jeton, jeton_marque, jeton_fin_carte';
+    private const COLONNES = 'id, artisan_id, formule, rythme, montant_centimes, numero, reference, demande_le, debut, fin, echeance, statut, paye_le, marque_par, annule_le, moyen, payrexx_page_id, payrexx_abonnement_id, payrexx_statut, refuse_le, nouvelle_le, verifie_le, code_promo_id, prix_normal_centimes, reduit_restant, deduction_centimes, deduction_jours, payrexx_jeton, jeton_marque, jeton_fin_carte, passage_solo_le';
 
     /**
      * 1 si l'abonnement de cette table (son alias dans la requête) peut ouvrir la dictée avant son paiement, 0 sinon
@@ -53,7 +53,7 @@ final class DepotAbonnements
     public const PREFIXE = 'DICTA-';
 
     /** Les prélèvements confirmés par Payrexx des abonnements du compte, chacun avec ce que dit sa facture (D-0228). */
-    private const PAIEMENTS = 'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, a.formule, a.rythme,
+    private const PAIEMENTS = 'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, COALESCE(p.formule, a.formule) AS formule, a.rythme,
         a.deduction_centimes, a.deduction_jours, p.id = (SELECT MIN(p2.id) FROM paiement_abonnement p2 WHERE p2.abonnement_id = p.abonnement_id) AS premier
         FROM paiement_abonnement p JOIN abonnement a ON a.id = p.abonnement_id WHERE a.artisan_id = :a';
 

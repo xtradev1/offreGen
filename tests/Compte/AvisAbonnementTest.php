@@ -184,6 +184,19 @@ final class AvisAbonnementTest extends TestCase
         self::assertStringNotContainsString('La dictée est fermée', $c['texte']);
     }
 
+    /** Passage d'Équipe à Solo programmé (D-0435) : le courriel au titulaire. */
+    public function testLePassageASoloDitQuiPerdLAccesEtQuand(): void
+    {
+        $this->payer(1001, '2026-12-07 09:02:00', true);
+        $this->avis->passageSolo($this->id(), ['Noé Essai', 'Léa Essai'], '2027-01-07', '2027-01-04');
+
+        $c = $this->messagerie->recus[0];
+        self::assertSame('Passage à Solo le 7 janvier 2027', $c['sujet']);
+        self::assertStringContainsString('Votre abonnement passe à Solo le 7 janvier 2027. Jusque-là, rien ne change.', $c['texte']);
+        self::assertStringContainsString("Ce jour-là, Noé Essai et Léa Essai perdent l'accès à Dicta. Leurs offres restent dans votre compte. Ensuite, CHF" . self::NB . '39 par mois.', $c['texte']);
+        self::assertStringContainsString("Vous changez d'avis" . self::NB . '? «' . self::NB . 'Garder Équipe' . self::NB . '» dans Abonnement, avant le 4 janvier 2027.', $c['texte']);
+    }
+
     public function testLeRenouvellementArreteDitJusquAQuand(): void
     {
         $this->payer(1001, '2026-12-07 09:02:00', true);

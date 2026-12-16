@@ -73,6 +73,8 @@
   ["r-equipe", "Équipe", "/reglages/equipe", "reglages_equipe", "Réglages", 6, 0, ""],
   ["r-membre", "Réglages d'un membre", "/reglages", "reglages_membre", "Réglages", 6, 0, ""],
   ["abo-passage", "Passer à Équipe", "/abonnement/passage", "abonnement_passage", "Réglages", 6, 1, ""],
+  ["abo-solo", "Passer à Solo", "/abonnement/solo", "abonnement_solo", "Réglages", 6, 1, ""],
+  ["abo-garder", "Garder Équipe", "/abonnement/garder", "abonnement_garder", "Réglages", 6, 1, ""],
   ["equipe-inviter", "Inviter une personne", "/equipe/inviter", "equipe_inviter", "Réglages", 6, 0, ""],
   ["equipe-retirer", "Retirer une personne", "/equipe/…/retirer", "equipe_retirer", "Réglages", 6, 0, ""],
   ["r-mdp", "Mot de passe", "/reglages/mot-de-passe", "reglages_mot_de_passe", "Réglages", 6, 0, "reglages_mot-de-passe"],

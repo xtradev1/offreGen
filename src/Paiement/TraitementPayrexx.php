@@ -224,7 +224,7 @@ final class TraitementPayrexx
     }
 
     /**
-     * @param array{id: int, statut: string, numero: string, fin: string, montant_centimes: int, payrexx_page_id: int|null, refuse_le: string|null} $ligne
+     * @param array{id: int, statut: string, numero: string, rythme: string, fin: string, montant_centimes: int, payrexx_page_id: int|null, refuse_le: string|null, passage_solo_le: string|null} $ligne
      * @param array{montant: int|null, devise: string|null, page: int|null} $paiement
      * @param string|null $jusquAu valid_until de Payrexx (WebhookPayrexx::calendrier)
      * @return 'ouvert'|'renouvele'|'refuse'|'premier_refuse'|'paye_apres_abandon'|'montant_faux'|'statut'|'failed'|'note'
@@ -238,7 +238,7 @@ final class TraitementPayrexx
             // l'abonnement, en CHF, et, au premier paiement, la page créée pour lui. Sinon Xavier est alerté et tranche.
             $pageFausse = $ligne['statut'] === Abonnement::ATTENTE && $paiement['page'] !== null && $ligne['payrexx_page_id'] !== null
                 && $paiement['page'] !== $ligne['payrexx_page_id'];
-            if ($paiement['montant'] !== $ligne['montant_centimes'] || ($paiement['devise'] !== null && $paiement['devise'] !== 'CHF') || $pageFausse) {
+            if ($paiement['montant'] !== DepotPayrexx::montantDu($ligne) || ($paiement['devise'] !== null && $paiement['devise'] !== 'CHF') || $pageFausse) {
                 return 'montant_faux';
             }
             if ($ligne['statut'] === Abonnement::ATTENTE) {

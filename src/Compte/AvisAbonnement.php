@@ -74,6 +74,24 @@ final class AvisAbonnement
             ? $abonnement['fin'] : null;
     }
 
+    /**
+     * Le passage d'Équipe à Solo vient d'être programmé (D-0432, D-0435) : le courriel au titulaire.
+     *
+     * @param list<string> $noms les personnes qui perdent l'accès
+     */
+    public function passageSolo(int $abonnementId, array $noms, string $effet, string $limite): void
+    {
+        $abonnement = $this->depot->pourAvis($abonnementId);
+        if ($abonnement === null) {
+            return;
+        }
+        try {
+            $this->courriels->envoyerPassageSolo($effet, $noms, Abonnement::montant('solo', $abonnement['rythme']), $abonnement['rythme'], $limite, $abonnement['courriel']);
+        } catch (\Throwable $e) {
+            $this->journal->error("Abonnement {$abonnement['numero']}\u{00A0}: le courriel du passage à Solo n'est pas parti\u{00A0}: " . $e->getMessage());
+        }
+    }
+
     /** Un prélèvement remboursé depuis l'administration (D-0405) : le courriel au titulaire. */
     public function rembourse(int $abonnementId, string $numero, int $centimes): void
     {

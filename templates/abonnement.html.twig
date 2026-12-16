@@ -26,6 +26,9 @@
       <p class="alerte bad" role="alert">Paiement{% if refuse_le %} du {{ refuse_le }}{% endif %} refusé. La dictée est fermée, vos offres restent accessibles.</p>
     {% elseif arrete %}
       <p class="alerte info" role="status">Renouvellement arrêté. Dictée jusqu'au {{ fin }}.</p>
+    {% elseif passage_solo ?? null %}
+      {# Passage à Solo programmé (D-0435). #}
+      <p class="alerte info" role="status">Passage à Solo le {{ passage_solo }}.</p>
     {% elseif etat == 'actif' and refuse_le %}
       {# Prélevé d'avance et refusé (D-0429) : la dictée reste ouverte jusqu'à l'échéance. #}
       <p class="alerte bad" role="alert">Paiement du {{ refuse_le }} refusé. Sans paiement, la dictée ferme le {{ fin }}.</p>
@@ -35,7 +38,7 @@
     <div class="card etat-abonnement">
       <b>Dicta {{ abonnement.formule == 'equipe' ? 'Équipe' : 'Solo' }}, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}</b>
       {% if compteur %}<span>{{ compteur.dictees }} offre{{ compteur.dictees > 1 ? 's' : '' }} sur {{ compteur.quota }}, repart le {{ compteur.repart }}</span>{% endif %}
-      {% if etat == 'actif' and not arrete and not refuse_le %}<span>Prochain paiement&nbsp;: {{ prochain }}, {{ montant }}</span>{% endif %}
+      {% if etat == 'actif' and not arrete and not refuse_le %}<span>Prochain paiement&nbsp;: {{ prochain }}, {{ montant }}{% if solo_suivant ?? false %} (Solo){% endif %}</span>{% endif %}
       {% if moyen ?? null %}<span>{{ moyen }}</span>{% endif %}
       {# Une réduction en cours (code de promotion, registre D-0338) : ce qu'il en reste, puis le prix normal. #}
       {% if reduction and etat == 'actif' and not arrete %}<span>{% if reduction.restant > 0 %}Prix réduit encore {{ reduction.restant }}&nbsp;fois, puis {{ reduction.normal }}{% else %}Ensuite&nbsp;: {{ reduction.normal }}{% endif %}</span>{% endif %}
@@ -72,6 +75,9 @@
         <button class="btn" type="submit">Changer de moyen de paiement</button>
       </form>
       {% endif %}
+      {# Passer d'Équipe à Solo, ou y renoncer (D-0432, D-0435). #}
+      {% if solo_possible ?? false %}<p class="liens"><a class="lien" href="/abonnement/solo" data-en-feuille>Passer à Solo</a></p>{% endif %}
+      {% if garder_possible ?? false %}<p class="liens"><a class="lien" href="/abonnement/garder" data-en-feuille>Garder Équipe</a></p>{% endif %}
       <details class="annuler-abonnement">
         <summary class="lien">Arrêter le renouvellement</summary>
         <p><b>Arrêter le renouvellement&nbsp;?</b></p>

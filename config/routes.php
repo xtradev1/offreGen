@@ -385,6 +385,11 @@ return static function (Conteneur $c): array {
     // Le passage de Solo à Équipe (comptes Équipe, lot 6 ; D-0357, D-0364).
     $routes[] = new Route('abonnement_passage', '/abonnement/passage', ['GET'], static fn (Request $r): Response => $abonnement()->passage($r), Route::ARTISAN);
     $routes[] = new Route('abonnement_passer', '/abonnement/passage', ['POST'], static fn (Request $r): Response => $abonnement()->passer($r), Route::ARTISAN);
+    // Le passage d'Équipe à Solo (D-0432, D-0435) : programmé au terme de la période payée ; « Garder Équipe » l'annule.
+    $routes[] = new Route('abonnement_solo', '/abonnement/solo', ['GET'], static fn (Request $r): Response => $abonnement()->solo($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_solo_programmer', '/abonnement/solo', ['POST'], static fn (Request $r): Response => $abonnement()->programmerSolo($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_garder', '/abonnement/garder', ['GET'], static fn (Request $r): Response => $abonnement()->garder($r), Route::ARTISAN);
+    $routes[] = new Route('abonnement_garder_equipe', '/abonnement/garder', ['POST'], static fn (Request $r): Response => $abonnement()->garderEquipe($r), Route::ARTISAN);
     $routes[] = new Route('abonnement', '/abonnement', ['GET'], static fn (Request $r): Response => $abonnement()->afficher($r), Route::ARTISAN);
     // Le retour de la page de paiement de Payrexx (docs/plans/2026-11-23_paiement-payrexx, lot 5).
     $routes[] = new Route('abonnement_retour', '/abonnement/retour', ['GET'], static fn (Request $r): Response => $abonnement()->retour($r), Route::ARTISAN);
