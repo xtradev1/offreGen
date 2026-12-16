@@ -71,7 +71,7 @@ final class VarianteQuantiteTest extends TestCase
     {
         $this->ajouter(['produit' => (string) $this->porte]);
         self::assertSame(['designation' => 'Laquage de porte', 'quantite_milliemes' => 12500, 'unite' => 'm²', 'prix_centimes' => 16000, 'a_verifier' => 1, 'nature' => 'variante'], $this->derniere());
-        self::assertStringContainsString('Laquage de porte', $this->page("{$this->offre}/relire"));
+        self::assertStringContainsString('Laquage de porte', $this->page($this->offre));
     }
 
     public function testLaQuantiteTapeeVautPourLeProduit(): void

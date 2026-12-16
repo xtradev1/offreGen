@@ -24,11 +24,8 @@
 
 {% block actions %}
   <div class="actionbar">
-    {% if e.statut == 'pret' and e.offre_id and arrivee.a_relire > 0 %}
-      {# Des lignes à relire : la relecture d'abord (Offre\Arrivee), l'offre entière à côté. #}
-      <a class="btn" href="/offres/{{ e.offre_id }}">Voir l'offre</a>
-      <a class="btn primary" href="{{ arrivee.suite }}">Relire {{ arrivee.a_relire }} ligne{{ arrivee.a_relire > 1 ? 's' }}</a>
-    {% elseif e.statut == 'pret' and e.offre_id %}
+    {# Des lignes à relire : elles sont marquées dans l'offre (D-0437, plus de relecture ligne par ligne). #}
+    {% if e.statut == 'pret' and e.offre_id %}
       <a class="btn primary" href="/offres/{{ e.offre_id }}">Voir l'offre</a>
     {% elseif echec %}
       {# Le bouton du courriel d'échec mène ici (Courriel::dicteeEchouee) : la relance est à un geste. #}

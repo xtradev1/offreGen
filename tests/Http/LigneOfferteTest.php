@@ -118,15 +118,6 @@ final class LigneOfferteTest extends TestCase
         self::assertDoesNotMatchRegularExpression('#>\s*\?\s*<#', $doc, 'un prix manquant laisse la case vide');
     }
 
-    public function testLaRelectureAccepteZeroEtOffreLaLigne(): void
-    {
-        BaseDeTest::pdo()->exec("UPDATE ligne SET a_verifier = 1 WHERE id = {$this->ligne}");
-        $this->page($this->offre . '/relire');
-        $r = $this->a->post("{$this->offre}/relire/{$this->ligne}", ['quantite' => '12.5', 'prix' => '0']);
-        self::assertSame(303, $r->getStatusCode());
-        self::assertSame([0, 1], $this->enBase());
-    }
-
     public function testLaFactureFinaleGardeLaLigneOfferte(): void
     {
         BaseDeTest::pdo()->exec("UPDATE offre SET client_id = {$this->jeu->client['a']} WHERE id = {$this->jeu->offre['a']}");

@@ -781,8 +781,8 @@ function nouvelleOffre() {
           arreterSuivi = suivreEtapes(liste, uuid, (e) => {
             uuidSuivi = null;
             attente.finir();
-            // Offre propre : son PDF, ou le choix de son client, s'ouvre. Des lignes à relire : l'écran « Offre prête ».
-            setTimeout(() => { if (etatCourant !== 'suivi') return; if (e.a_relire > 0) offrePrete(e); else partir(e.suite); }, 300);
+            // L'offre s'ouvre : elle-même si des lignes sont à relire (D-0437), sinon son PDF ou le choix de son client.
+            setTimeout(() => { if (etatCourant !== 'suivi') return; partir(e.suite); }, 300);
           }, () => { uuidSuivi = null; attente.rater(); });
           return;
         }
@@ -807,27 +807,6 @@ function nouvelleOffre() {
   };
   el('[data-reessayer]').addEventListener('click', envoyer);
   el('[data-arriere-plan]').addEventListener('click', () => montrer('choix'));
-
-  // « Offre prête » (maquette v2, Xavier, 2026-11-26) : le nombre de lignes et celles à relire, jamais le prix.
-  const offrePrete = (e) => {
-    el('[data-prete-client]').textContent = e.client || '';
-    el('[data-prete-objet]').textContent = e.titre || '';
-    el('[data-prete-lignes]').textContent = String(e.lignes);
-    el('[data-prete-lignes-mot]').textContent = e.lignes > 1 ? 'lignes' : 'ligne';
-    el('[data-prete-relire]').textContent = String(e.a_relire);
-    const suite = el('[data-prete-suite]');
-    suite.textContent = e.a_relire > 1 ? 'Relire les ' + e.a_relire + ' lignes' : 'Relire la ligne';
-    suite.setAttribute('href', e.suite);
-    el('[data-prete-offre]').setAttribute('href', '/offres/' + e.offre);
-    montrer('prete');
-    // Le titre prend le focus : un lecteur d'écran l'annonce, le clavier repart de là.
-    el('[data-prete-titre]').focus({ preventScroll: true });
-  };
-  // La fenêtre a ajouté une entrée à l'historique : partir() la remplace, le retour ramène à la liste.
-  zone.querySelectorAll('[data-prete-suite], [data-prete-offre]').forEach((lien) => lien.addEventListener('click', (e) => {
-    e.preventDefault();
-    partir(lien.getAttribute('href'));
-  }));
 
   // Importer : le fichier choisi part aussitôt, avec la progression.
   // La durée d'un fichier, lue par le navigateur avant l'envoi (Xavier, 2026-11-24 : un fichier trop long « doit être

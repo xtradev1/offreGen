@@ -127,7 +127,6 @@ final class IsolationRoutesTest extends TestCase
             'offre_ajout' => ['/offres/' . $this->jeu->offre['a'] . '/ajouter', '/offres/' . $this->jeu->offre['b'] . '/ajouter'],
             'offre_apercu' => ['/offres/' . $this->jeu->offre['a'] . '/apercu', '/offres/' . $this->jeu->offre['b'] . '/apercu'],
             'facture_apercu' => ['/factures/' . $this->factureEmise['a'] . '/apercu', '/factures/' . $this->factureEmise['b'] . '/apercu'],
-            'offre_relire' => ['/offres/' . $this->jeu->offre['a'] . '/relire', '/offres/' . $this->jeu->offre['b'] . '/relire'],
             'ligne' => [$this->cheminLigne('a'), $this->cheminLigne('b')],
             'ligne_rattacher_choix' => [$this->cheminLigne('a', '/rattacher'), $this->cheminLigne('b', '/rattacher')],
             'ligne_catalogue' => [$this->cheminLigne('a', '/catalogue'), $this->cheminLigne('b', '/catalogue')],
@@ -197,8 +196,6 @@ final class IsolationRoutesTest extends TestCase
             'offre_envoyee' => ['/offres/' . $this->jeu->offre['b'] . '/envoyee', []],
             'offre_sortir' => ['/offres/' . $this->jeu->offre['b'] . '/versions', []],
             'offre_version_reprendre' => ['/offres/' . $this->jeu->offre['b'] . '/versions/1/reprendre', []],
-            'offre_relire_valider' => ['/offres/' . $this->jeu->offre['b'] . '/relire/' . $this->ligne['b'], ['quantite' => '99', 'prix' => '1']],
-            'offre_relire_valider_ligne_de_b' => ['/offres/' . $this->jeu->offre['a'] . '/relire/' . $this->ligne['b'], ['quantite' => '99', 'prix' => '1']],
             'ligne_supprimer' => [$this->cheminLigne('b', '/supprimer'), []],
             'ligne_restaurer' => [$this->cheminLigne('b', '/restaurer'), []],
             'ligne_retenue' => [$this->cheminLigne('b', '/retenue'), ['retenue' => '1']],
@@ -261,6 +258,9 @@ final class IsolationRoutesTest extends TestCase
      * nomme le test qui prouve son isolation.
      */
     private const PARAMETRE_SANS_RESSOURCE = [
+        // L'ancienne relecture (D-0437) ne montre plus rien : elle renvoie A vers son offre (303, pas 200) et répond 404
+        // pour l'offre de B :
+        'offre_relire' => RelectureTest::class . '::testLaRelectureDUneOffreDUnAutreCompteResteIntrouvable',
         // {cle} est choisie par le téléphone ; les tranches se rangent sous l'artisan connecté, jamais sous un autre.
         'dictee_tranches' => ImportProgressifTest::class . '::testLesTranchesDUnArtisanNeServentPasAUnAutre',
         // Page du mode simulé de Payrexx : 404 pour tous hors PAYREXX_MODE=simule (ce test-ci), d'où un cas ici sans effet ;
