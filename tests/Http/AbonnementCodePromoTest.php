@@ -90,6 +90,15 @@ final class AbonnementCodePromoTest extends TestCase
         return (string) ($this->appels[$i]['champs']['amount'] ?? '');
     }
 
+    /** @return list<array<string, mixed>> */
+    private function lignes(string $sql): array
+    {
+        $requete = BaseDeTest::pdo()->query($sql);
+        self::assertNotFalse($requete);
+        /** @var list<array<string, mixed>> */
+        return $requete->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
     /** @return list<string> */
     private function colonne(string $sql): array
     {
@@ -189,6 +198,10 @@ final class AbonnementCodePromoTest extends TestCase
         self::assertSame('montant_faux', $traitement->traiter(self::confirme(1004, $numero, 3120), self::a('2027-03-12 03:10:00')));
         self::assertSame(['POST Gateway/', 'PUT Subscription/77/'], $this->verbes(), 'le prix normal ne se pose qu\'une fois');
         self::assertSame([3120, 3120, 3900], array_map('intval', $this->colonne("SELECT montant_centimes FROM paiement_abonnement WHERE abonnement_id = {$a['id']} ORDER BY id")), 'chaque facture porte le montant payé');
+        // D-0470 : les deux paiements réduits gardent le prix normal, le code et le pourcentage ; le paiement au prix normal, rien.
+        self::assertSame([['3900', 'NOEL', '20'], ['3900', 'NOEL', '20'], [null, null, null]], array_map(
+            static fn (array $l): array => [$l['prix_normal_centimes'] === null ? null : (string) $l['prix_normal_centimes'], $l['code_promo'], $l['remise_pourcent'] === null ? null : (string) $l['remise_pourcent']],
+            $this->lignes("SELECT prix_normal_centimes, code_promo, remise_pourcent FROM paiement_abonnement WHERE abonnement_id = {$a['id']} ORDER BY id")));
     }
 
     public function testPayrexxEnPanneALaFinDeLaReductionAlerteEtReessaieAuPrelevementSuivant(): void

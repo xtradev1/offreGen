@@ -54,7 +54,7 @@ final class DepotAbonnements
 
     /** Les prélèvements confirmés par Payrexx des abonnements du compte, chacun avec ce que dit sa facture (D-0228). */
     private const PAIEMENTS = 'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, COALESCE(p.formule, a.formule) AS formule, a.rythme,
-        a.deduction_centimes, a.deduction_jours, p.id = (SELECT MIN(p2.id) FROM paiement_abonnement p2 WHERE p2.abonnement_id = p.abonnement_id) AS premier
+        a.deduction_centimes, a.deduction_jours, p.prix_normal_centimes, p.code_promo, p.remise_pourcent, p.id = (SELECT MIN(p2.id) FROM paiement_abonnement p2 WHERE p2.abonnement_id = p.abonnement_id) AS premier
         FROM paiement_abonnement p JOIN abonnement a ON a.id = p.abonnement_id WHERE a.artisan_id = :a';
 
     public function __construct(private readonly Base $base, private readonly Portee $portee)

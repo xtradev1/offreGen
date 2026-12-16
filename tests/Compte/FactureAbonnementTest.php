@@ -152,6 +152,24 @@ final class FactureAbonnementTest extends TestCase
         self::assertStringNotContainsString(' par ', $texte, 'Un paiement repris du passé ne connaît pas son moyen.');
     }
 
+    /** Un paiement au prix réduit d'un code (D-0470) : prix normal, ligne du code, total payé. */
+    public function testLaFacturePayeeDitLeCodeDeReduction(): void
+    {
+        $paiement = ['id' => 5, 'numero' => 'DICTA-2026-0031', 'montant_centimes' => 115, 'paye_le' => '2026-12-16 21:10:00', 'debut' => '2026-12-16',
+            'fin' => '2027-01-16', 'marque' => 'twint', 'fin_carte' => null, 'formule' => 'solo', 'rythme' => 'mois',
+            'prix_normal_centimes' => 3900, 'code_promo' => 'CONTROLE-1612', 'remise_pourcent' => 97];
+        $pages = TextePdf::pages(self::facture()->pdfPayee($paiement, self::debiteur()));
+        self::assertCount(1, $pages);
+        $texte = str_replace("\u{00A0}", ' ', $pages[0]);
+        // Aspect A « Lettre » (D-0472) : numéro, date, période et abonnement en tête de colonnes, total, paiement.
+        foreach (['39.00', 'Code CONTROLE-1612 (97 %)', '37.85', 'CHF 1.15', 'NUMÉRO', 'PÉRIODE', 'ABONNEMENT', 'Mensuel',
+                     'Payée le 16 décembre 2026 par TWINT'] as $attendu) {
+            self::assertStringContainsString($attendu, $texte, $attendu);
+        }
+        $sans = str_replace("\u{00A0}", ' ', TextePdf::pages(self::facture()->pdfPayee(['montant_centimes' => 3900, 'prix_normal_centimes' => null, 'code_promo' => null] + $paiement, self::debiteur()))[0]);
+        self::assertStringNotContainsString('Code ', $sans, 'Sans code, pas de ligne de réduction.');
+    }
+
     public function testUneFactureAnnuleeNAPlusDeSection(): void
     {
         $texte = str_replace("\u{00A0}", ' ', implode('', TextePdf::pages(self::facture()->pdf(['annule_le' => '2026-12-08 09:00:00'] + self::abonnement('annule'), self::debiteur()))));
