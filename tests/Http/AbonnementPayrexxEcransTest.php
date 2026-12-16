@@ -96,6 +96,44 @@ final class AbonnementPayrexxEcransTest extends TestCase
         self::assertStringNotContainsString('QR-facture', $page);
     }
 
+    /** D-0429 : Dicta prélève 3 jours avant l'échéance ; D-0431 : le premier renouvellement, la garantie passée. */
+    public function testLeProchainPaiementTombeTroisJoursAvantLEcheance(): void
+    {
+        $id = $this->abonne('payrexx_jeton = 800');
+        $page = self::lisible((string) $this->connecte()->get('/abonnement')->getContent());
+        self::assertStringContainsString('Prochain paiement : 6 janvier 2027, CHF 39', $page, '30 jours après le 7 décembre');
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET paye_le = '2026-11-07 09:00:00' WHERE id = $id");
+        $page = self::lisible((string) $this->connecte()->get('/abonnement')->getContent());
+        self::assertStringContainsString('Prochain paiement : 4 janvier 2027, CHF 39', $page);
+    }
+
+    /** D-0431 : arrêté après le prélèvement de la période suivante, l'abonné dicte jusqu'au terme du mois payé. */
+    public function testArreterApresLePrelevementLaisseLeMoisPaye(): void
+    {
+        $id = $this->abonne("payrexx_jeton = 800, debut = '2027-01-07', fin = '2027-02-07'");
+        $this->horloge->modify('2027-01-05 10:00:00');
+        $n = $this->connecte();
+        self::assertStringContainsString("Vous dictez jusqu'au 7 février", self::lisible((string) $n->get('/abonnement')->getContent()));
+        $n->post('/abonnement/arreter', []);
+        $ligne = BaseDeTest::ligne("SELECT fin, payrexx_statut FROM abonnement WHERE id = $id");
+        self::assertSame(['fin' => '2027-02-07', 'payrexx_statut' => 'cancelled'], $ligne);
+    }
+
+    /** D-0429 : refusé avant l'échéance, la dictée reste ouverte et l'écran dit le jour où elle fermera. */
+    public function testRefuseAvantLEcheanceLaDicteeResteOuverte(): void
+    {
+        $this->abonne("payrexx_jeton = 800, refuse_le = '2027-01-03 23:30:00'");
+        $this->horloge->modify('2027-01-05 10:00:00');
+        $n = $this->connecte();
+        $page = self::lisible((string) $n->get('/abonnement')->getContent());
+        self::assertStringContainsString('refusé. Sans paiement, la dictée ferme le 7 janvier', $page);
+        self::assertStringContainsString('Changer de moyen de paiement', $page);
+        self::assertStringNotContainsString('Prochain paiement', $page);
+        self::assertTrue($n->c->droitDeDicter()->pour($this->jeu->a)['ouvert']);
+        $this->horloge->modify('2027-01-07 10:00:00');
+        self::assertFalse($this->connecte()->c->droitDeDicter()->pour($this->jeu->a)['ouvert']);
+    }
+
     /** D-0026, D-0044 : arrêté, l'accès court jusqu'au bout de la période. */
     public function testArreterLeRenouvellement(): void
     {

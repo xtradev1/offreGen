@@ -51,7 +51,8 @@ final class AvisAbonnement
             match ($sorte) {
                 self::OUVERT, self::RENOUVELE => $this->facture($sorte, $abonnement, $transaction),
                 self::REFUSE => $this->courriels->envoyerRefuse($abonnement['montant_centimes'],
-                    $abonnement['refuse_le'] === null ? null : Dates::depuisBase($abonnement['refuse_le']), $abonnement['courriel']),
+                    $abonnement['refuse_le'] === null ? null : Dates::depuisBase($abonnement['refuse_le']), $abonnement['courriel'],
+                    $this->fermeture($abonnement)),
                 self::ARRETE => $this->courriels->envoyerArrete($abonnement['formule'], $abonnement['fin'], $abonnement['courriel']),
                 self::MOYEN => $this->courriels->envoyerMoyen($abonnement['formule'],
                     \OffreGen\Http\Controleur\AbonnementControleur::nomDuMoyen($abonnement['jeton_marque'], $abonnement['jeton_fin_carte']), $abonnement['courriel']),
@@ -60,6 +61,17 @@ final class AvisAbonnement
         } catch (\Throwable $e) {
             $this->journal->error("Abonnement {$abonnement['numero']}\u{00A0}: le courriel « $sorte » n'est pas parti\u{00A0}: " . $e->getMessage());
         }
+    }
+
+    /**
+     * Le jour où la dictée ferme, pour un refus reçu avant l'échéance (D-0429) ; null quand elle est déjà fermée.
+     *
+     * @param array{fin: string, refuse_le: string|null} $abonnement
+     */
+    private function fermeture(array $abonnement): ?string
+    {
+        return $abonnement['refuse_le'] !== null && Abonnement::jour(Dates::depuisBase($abonnement['refuse_le']))->format('Y-m-d') < $abonnement['fin']
+            ? $abonnement['fin'] : null;
     }
 
     /** Un prélèvement remboursé depuis l'administration (D-0405) : le courriel au titulaire. */

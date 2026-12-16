@@ -77,7 +77,8 @@ final class VueMembreTest extends TestCase
 
     public function testAbonnementNonPayeLeMembreSaitPourquoiEtAQuiParler(): void
     {
-        BaseDeTest::pdo()->exec("UPDATE abonnement SET refuse_le = '2026-12-13 03:00:00' WHERE artisan_id = {$this->jeu->a}");
+        // Refusé le jour de l'échéance : la dictée ferme (D-0429 : refusé avant, elle resterait ouverte jusqu'à l'échéance).
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET refuse_le = '2026-12-13 03:00:00', debut = '2026-11-13', fin = '2026-12-13' WHERE artisan_id = {$this->jeu->a}");
         $page = (string) $this->lea()->get('/')->getContent();
         self::assertStringContainsString('<b>Abonnement non payé, dictée fermée.</b> Voir avec Camille Test.', $page);
         self::assertStringContainsString('aria-label="Abonnement non payé, dictée fermée."', $page);

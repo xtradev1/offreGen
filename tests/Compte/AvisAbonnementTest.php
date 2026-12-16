@@ -171,6 +171,19 @@ final class AvisAbonnementTest extends TestCase
         self::assertNull($c['piece']);
     }
 
+    /** D-0429 : refusé avant l'échéance, le courriel dit le jour où la dictée fermera et mène au changement de moyen. */
+    public function testUnRefusAvantLEcheanceDitQuandLaDicteeFerme(): void
+    {
+        $this->payer(1001, '2026-12-07 09:02:00', true);
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET refuse_le = '2027-01-03 23:30:00' WHERE id = " . $this->id());
+        $this->avis->envoyer('refuse', $this->id(), 1003);
+
+        $c = $this->messagerie->recus[0];
+        self::assertStringContainsString('Le prélèvement de CHF' . self::NB . '39 du 4 janvier 2027 a été refusé.', $c['texte']);
+        self::assertStringContainsString('Sans paiement, la dictée ferme le 7 janvier 2027. Changez de moyen de paiement' . self::NB . ': Dicta réessaie aussitôt.', $c['texte']);
+        self::assertStringNotContainsString('La dictée est fermée', $c['texte']);
+    }
+
     public function testLeRenouvellementArreteDitJusquAQuand(): void
     {
         $this->payer(1001, '2026-12-07 09:02:00', true);

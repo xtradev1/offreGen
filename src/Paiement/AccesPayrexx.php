@@ -59,6 +59,10 @@ final class AccesPayrexx
             return 'attente';
         }
         if (self::texte($abonnement, 'refuse_le') !== null) {
+            // Prélevé d'avance et refusé (D-0429, conditions générales art. 7.6) : la dictée ferme au jour de l'échéance.
+            if ($aujourdhui < $abonnement['fin']) {
+                return 'actif';
+            }
             $fin = self::finDuSursis($abonnement);
             if ($fin !== null && $maintenant < $fin) {
                 return 'sursis';

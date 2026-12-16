@@ -31,6 +31,38 @@ final class DepotPayrexx
     {
     }
 
+    /** Les jours d'avance d'un prélèvement sur l'échéance (D-0429, conditions générales art. 7.4). */
+    public const AVANCE_JOURS = 3;
+
+    /**
+     * L'avance du prélèvement, en jours. Sur le site de test, toujours plus courte que la période (PAYREXX_INTERVALLE_TEST) :
+     * avec des périodes d'un jour, 3 jours d'avance feraient prélever de nouveau dès chaque renouvellement.
+     */
+    public function avanceJours(): int
+    {
+        if ($this->intervalleTest === null || preg_match('/^P(\d{1,3})([DWMY])$/', $this->intervalleTest, $m) !== 1) {
+            return self::AVANCE_JOURS;
+        }
+        $jours = (int) $m[1] * ['D' => 1, 'W' => 7, 'M' => 28, 'Y' => 365][$m[2]];
+        return max(0, min(self::AVANCE_JOURS, $jours - 1));
+    }
+
+    /** Les jours de la garantie de remboursement (conditions générales art. 8.1). */
+    public const GARANTIE_JOURS = 30;
+
+    /**
+     * Le premier instant où le premier renouvellement peut se prélever (D-0431) : la garantie de 30 jours passée, pour
+     * qu'un abonné qui la fait valoir n'ait jamais payé deux fois. null sur le site de test, où les périodes durent un
+     * jour (PAYREXX_INTERVALLE_TEST).
+     */
+    public function finDeLaGarantie(string $payeLe): ?\DateTimeImmutable
+    {
+        if ($this->intervalleTest !== null && preg_match('/^P\d{1,3}[DWMY]$/', $this->intervalleTest) === 1) {
+            return null;
+        }
+        return Dates::depuisBase($payeLe)->modify('+' . self::GARANTIE_JOURS . ' days');
+    }
+
     /**
      * La période qui part de $debut sur le site de test, ou null hors test.
      *
@@ -375,6 +407,9 @@ final class DepotPayrexx
     public function aPrelever(\DateTimeImmutable $maintenant, ?int $seul = null, string $premierDelai = '12 hours', string $delai = '24 hours'): array
     {
         $bloquants = "'" . implode("', '", self::ESSAIS_BLOQUANTS) . "'";
+        // D-0431 : rien avant la fin de la garantie, comptée depuis le premier paiement (paye_le), sauf sur le site de test.
+        $garantie = $this->finDeLaGarantie(Dates::versBase($maintenant)) === null ? null
+            : Dates::versBase($maintenant->modify('-' . self::GARANTIE_JOURS . ' days'));
         $serie = "FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin AND p.statut <> '" . self::ESSAIS_CLOS . "'
                   AND (ab.jeton_le IS NULL OR p.demande_le >= ab.jeton_le)";
         /** @var list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int, rang: int|string, essais: int|string}> $lignes */
@@ -388,13 +423,15 @@ final class DepotPayrexx
                WHERE ab.moyen = 'payrexx' AND ab.statut = :paye AND ab.payrexx_jeton IS NOT NULL
                  AND (ab.payrexx_statut IS NULL OR ab.payrexx_statut NOT IN ('in_notice', 'cancelled', 'failed'))
                  AND ab.fin <= :jour AND (:seul IS NULL OR ab.id = :seul2)
+                 AND (:garantie IS NULL OR ab.paye_le IS NULL OR ab.paye_le <= :garantie2)
                  AND NOT EXISTS (SELECT 1 FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin
                    AND (p.statut IN ($bloquants)
                      OR (p.statut = '" . self::ESSAIS_CLOS . "' AND (ab.jeton_le IS NULL OR p.demande_le >= ab.jeton_le))))
              ) x
              WHERE x.essais = 0 OR (x.essais = 1 AND x.dernier <= :apres1) OR (x.essais >= 2 AND x.dernier <= :apres2)
              ORDER BY x.id",
-            ['paye' => Regles::PAYE, 'jour' => Regles::jour($maintenant)->format('Y-m-d'), 'seul' => $seul, 'seul2' => $seul,
+            ['paye' => Regles::PAYE, 'jour' => Regles::jour($maintenant)->modify('+' . $this->avanceJours() . ' days')->format('Y-m-d'), 'seul' => $seul, 'seul2' => $seul,
+                'garantie' => $garantie, 'garantie2' => $garantie,
                 'apres1' => Dates::versBase($maintenant->modify("-$premierDelai")), 'apres2' => Dates::versBase($maintenant->modify("-$delai"))],
         );
         return array_map(static fn (array $l): array => ['rang' => (int) $l['rang'], 'essais' => (int) $l['essais']] + $l, $lignes);
@@ -451,6 +488,13 @@ final class DepotPayrexx
     public function transactionDUnEssai(int $transaction): bool
     {
         return $this->base->valeur('SELECT 1 FROM prelevement WHERE transaction_id = :t', ['t' => $transaction]) !== false;
+    }
+
+    /** L'échéance (Y-m-d) de l'essai de Dicta qui porte cette transaction, ou null : elle ne vient pas d'un essai. */
+    public function echeanceDUnEssai(int $transaction): ?string
+    {
+        $echeance = $this->base->valeur('SELECT echeance FROM prelevement WHERE transaction_id = :t ORDER BY id DESC LIMIT 1', ['t' => $transaction]);
+        return $echeance === false || $echeance === null ? null : (string) $echeance;
     }
 
     /**

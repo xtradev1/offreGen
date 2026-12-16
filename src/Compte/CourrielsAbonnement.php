@@ -213,15 +213,18 @@ final class CourrielsAbonnement
      *
      * @param \DateTimeInterface|null $quand le jour du refus ; null : aujourd'hui
      */
-    public function envoyerRefuse(int $centimes, ?\DateTimeInterface $quand, string $courriel): void
+    /** @param string|null $fermeLe le jour où la dictée fermera (Y-m-d), pour un refus reçu avant l'échéance (D-0429) */
+    public function envoyerRefuse(int $centimes, ?\DateTimeInterface $quand, string $courriel, ?string $fermeLe = null): void
     {
         $maintenant = $this->horloge->now();
         (new Courriel(
             "Votre paiement Dicta n'a pas abouti",
             'Paiement refusé',
             'Le prélèvement de ' . Abonnement::prix($centimes) . ' du ' . Abonnement::dateEnClair($quand ?? $maintenant, $maintenant) . " a été refusé.\n\n"
-                . 'La dictée est fermée. Vos offres restent accessibles.',
-            'Payer',
+                . ($fermeLe === null ? 'La dictée est fermée. Vos offres restent accessibles.'
+                    : 'Sans paiement, la dictée ferme le ' . Abonnement::dateEnClair($fermeLe, $maintenant) . '. Changez de moyen de paiement'
+                        . self::NB . ': Dicta réessaie aussitôt.'),
+            $fermeLe === null ? 'Payer' : 'Changer de moyen de paiement',
             $this->adresseApplication . '/abonnement',
             ['Une question' . self::NB . '? Répondez simplement à ce courriel.'],
             null,

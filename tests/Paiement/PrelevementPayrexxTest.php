@@ -7,6 +7,7 @@ namespace OffreGen\Tests\Paiement;
 use OffreGen\Donnees\DepotAbonnements;
 use OffreGen\Donnees\DepotPayrexx;
 use OffreGen\Donnees\Portee;
+use OffreGen\Paiement\AccesPayrexx;
 use OffreGen\Paiement\AlertesPayrexx;
 use OffreGen\Paiement\Payrexx;
 use OffreGen\Paiement\PrelevementPayrexx;
@@ -109,12 +110,87 @@ final class PrelevementPayrexxTest extends TestCase
         self::assertSame(800, (int) $this->ligne()['payrexx_jeton']);
     }
 
-    public function testRienAPreleverAvantLEcheance(): void
+    /** D-0429, conditions générales art. 7.4 : le prélèvement part dès le troisième jour qui précède l'échéance (7 janvier). */
+    public function testRienAPreleverAvantLeTroisiemeJourQuiPrecedeLEcheance(): void
     {
         $this->ouvrir();
-        $bilan = $this->prelevement()->preleverTout(self::a('2027-01-05 23:30:00'));
-        self::assertSame(0, $bilan['demandes']);
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET paye_le = '2026-11-07 09:05:00' WHERE id = " . (int) $this->abonnement['id']);
+        $prelevement = $this->prelevement();
+        // 2027-01-03 23:30 à Zurich : quatre jours avant.
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-03 22:30:00'))['demandes']);
         self::assertSame([], $this->appels);
+        // 2027-01-04 00:30 à Zurich : trois jours avant.
+        $this->reponse(900, 'waiting');
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-03 23:30:00'))['demandes']);
+    }
+
+    /** Payé d'avance, la nouvelle période part de l'échéance, pas du jour du paiement. */
+    public function testPayeDAvanceLaPeriodePartDeLEcheance(): void
+    {
+        $this->ouvrir();
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET paye_le = '2026-11-07 09:05:00' WHERE id = " . (int) $this->abonnement['id']);
+        $this->reponse(900, 'confirmed');
+        self::assertSame(1, $this->prelevement()->preleverTout(self::a('2027-01-03 23:30:00'))['demandes']);
+        self::assertSame('2027-01-07', $this->ligne()['debut']);
+        self::assertSame('2027-02-07', $this->ligne()['fin']);
+        self::assertSame(['ouvert', 'renouvele'], $this->avis);
+    }
+
+    /** D-0429 : refusé avant l'échéance, l'abonné dicte jusqu'à la veille ; la dictée ferme au jour de l'échéance. */
+    public function testUnRefusAvantLEcheanceLaisseDicterJusquALEcheance(): void
+    {
+        $this->ouvrir();
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET paye_le = '2026-11-07 09:05:00' WHERE id = " . (int) $this->abonnement['id']);
+        $this->reponse(900, 'declined');
+        $this->prelevement()->preleverTout(self::a('2027-01-03 23:30:00'));
+        $ligne = $this->ligne();
+        self::assertNotNull($ligne['refuse_le']);
+        self::assertSame(['ouvert', 'refuse'], $this->avis, 'un courriel, au premier refus');
+        // 2027-01-06 23:30 à Zurich : la veille ; 2027-01-07 00:30 : le jour de l'échéance.
+        self::assertSame('actif', AccesPayrexx::etat($ligne, self::a('2027-01-06 22:30:00')));
+        self::assertSame('refuse', AccesPayrexx::etat($ligne, self::a('2027-01-06 23:30:00')));
+    }
+
+    /** Le refus d'un essai dont l'échéance est déjà payée par une autre voie ne ferme rien. */
+    public function testUnRefusDUneEcheanceDejaRenouveleeNeComptePlus(): void
+    {
+        $this->ouvrir();
+        BaseDeTest::pdo()->exec("UPDATE abonnement SET paye_le = '2026-11-07 09:05:00' WHERE id = " . (int) $this->abonnement['id']);
+        $this->reponse(900, 'waiting');
+        $this->prelevement()->preleverTout(self::a('2027-01-03 23:30:00'));
+        self::assertSame('renouvele', $this->webhook(950, 'confirmed', [], '2027-01-04 08:00:00'));
+        self::assertSame('note', $this->webhook(900, 'declined', [], '2027-01-04 09:00:00'));
+        self::assertNull($this->ligne()['refuse_le']);
+        self::assertSame('2027-02-07', $this->ligne()['fin']);
+    }
+
+    /** D-0431 : le premier renouvellement attend la fin de la garantie de 30 jours (payé le 7 décembre à 10 h 05). */
+    public function testLePremierRenouvellementAttendLaFinDeLaGarantie(): void
+    {
+        $this->ouvrir();
+        $prelevement = $this->prelevement();
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-06 09:00:00'))['demandes']);
+        self::assertSame([], $this->appels);
+        $this->reponse(900, 'waiting');
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-06 09:10:00'))['demandes']);
+    }
+
+    /** Sur le site de test, où les périodes durent un jour, la garantie n'attend pas. */
+    public function testLaGarantieNAttendPasSurLeSiteDeTest(): void
+    {
+        self::assertNotNull((new DepotPayrexx($this->jeu->base))->finDeLaGarantie('2026-12-07 09:05:00'));
+        self::assertNull((new DepotPayrexx($this->jeu->base, 'P1D'))->finDeLaGarantie('2026-12-07 09:05:00'));
+    }
+
+    /** Sur le site de test, l'avance reste plus courte que la période : sinon chaque renouvellement repréleverait. */
+    public function testLAvanceResteSousLaPeriodeDeTest(): void
+    {
+        self::assertSame(3, (new DepotPayrexx($this->jeu->base))->avanceJours());
+        self::assertSame(3, (new DepotPayrexx($this->jeu->base, ''))->avanceJours());
+        self::assertSame(0, (new DepotPayrexx($this->jeu->base, 'P1D'))->avanceJours());
+        self::assertSame(1, (new DepotPayrexx($this->jeu->base, 'P2D'))->avanceJours());
+        self::assertSame(3, (new DepotPayrexx($this->jeu->base, 'P1W'))->avanceJours());
+        self::assertSame(3, (new DepotPayrexx($this->jeu->base, 'P1M'))->avanceJours());
     }
 
     public function testUneEcheanceNeSePreleveQuUneFois(): void

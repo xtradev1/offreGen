@@ -502,6 +502,14 @@ final class AbonnementControleur
         $derniere = $abonnement['rythme'] === 'mois' || $fenetre['suivante']->format('Y-m-d') > $abonnement['fin'];
         $arrete = in_array($abonnement['payrexx_statut'], \OffreGen\Paiement\AccesPayrexx::FINIS, true);
         $ouvert = $etat === 'actif' || $etat === 'sursis';
+        // Dicta prélève d'avance (D-0429) : le prochain paiement tombe 3 jours avant l'échéance, pas avant la fin de la
+        // garantie (D-0431), ou aujourd'hui s'il est déjà en cours. Un ancien abonnement tenu par Payrexx (sans moyen
+        // enregistré) se prélève à l'échéance.
+        $depot = $this->c->depotPayrexx();
+        $echeance = new \DateTimeImmutable($abonnement['fin'], new \DateTimeZone('Europe/Zurich'));
+        $garantie = $abonnement['paye_le'] === null ? null : $depot->finDeLaGarantie($abonnement['paye_le']);
+        $prochain = $abonnement['payrexx_jeton'] === null ? $echeance : max(Abonnement::jour($maintenant),
+            $echeance->modify('-' . $depot->avanceJours() . ' days'), $garantie === null ? $echeance->modify('-1 year') : Abonnement::jour($garantie));
         return [
             'abonnement' => $abonnement,
             'payrexx' => true,
@@ -511,6 +519,7 @@ final class AbonnementControleur
             'compteur' => $ouvert ? ['dictees' => $quota - ($droit['restantes'] ?? $quota), 'quota' => $quota,
                 'repart' => Abonnement::dateEnClair($derniere ? $abonnement['fin'] : $fenetre['suivante'], $maintenant)] : null,
             'fin' => Abonnement::dateEnClair($abonnement['fin'], $maintenant),
+            'prochain' => Abonnement::dateEnClair($prochain, $maintenant),
             // Refusé : le bouton « Payer » dit le montant que la nouvelle page demandera (Abonnement::montantDeReprise).
             'montant' => Abonnement::prix($etat === 'refuse' ? Abonnement::montantDeReprise($abonnement, $maintenant) : $abonnement['montant_centimes']),
             'refuse_le' => $abonnement['refuse_le'] === null ? null : Abonnement::dateEnClair(Dates::depuisBase($abonnement['refuse_le']), $maintenant),

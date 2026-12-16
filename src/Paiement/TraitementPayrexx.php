@@ -101,8 +101,9 @@ final class TraitementPayrexx
             $numero = substr($resume['reference'], strlen($this->prefixe) + 1);
         }
         $ligne = $numero === null ? null : $this->depot->parNumero($numero);
-        // Un prélèvement lancé par Dicta (D-0426) : tout statut autre que « confirmed » ou l'attente y vaut refus.
-        $prelevement = $resume['objet'] === 'transaction' && $id !== null && $this->depot->transactionDUnEssai($id);
+        // Un prélèvement lancé par Dicta (D-0426) : tout statut autre que « confirmed » ou l'attente y vaut refus. Son
+        // échéance dit si le refus vise encore la période en cours (D-0429).
+        $prelevement = $resume['objet'] === 'transaction' && $id !== null ? $this->depot->echeanceDUnEssai($id) : null;
         if ($ligne === null && $abonnementPayrexx !== null) {
             $ligne = $this->depot->parAbonnementPayrexx($abonnementPayrexx);
         }
@@ -228,8 +229,9 @@ final class TraitementPayrexx
      * @param string|null $jusquAu valid_until de Payrexx (WebhookPayrexx::calendrier)
      * @return 'ouvert'|'renouvele'|'refuse'|'premier_refuse'|'paye_apres_abandon'|'montant_faux'|'statut'|'failed'|'note'
      */
-    private function appliquer(array $ligne, string $objet, string $statut, ?int $abonnementPayrexx, array $paiement, ?string $jusquAu, \DateTimeImmutable $recu, bool $prelevement = false): string
+    private function appliquer(array $ligne, string $objet, string $statut, ?int $abonnementPayrexx, array $paiement, ?string $jusquAu, \DateTimeImmutable $recu, ?string $echeanceEssai = null): string
     {
+        $prelevement = $echeanceEssai !== null;
         $paye = $ligne['statut'] === Abonnement::PAYE;
         if ($objet === 'transaction' && $statut === 'confirmed') {
             // Revue sécurité du 8 décembre, 2 : un paiement ouvre ou renouvelle seulement s'il porte le montant de
@@ -258,7 +260,10 @@ final class TraitementPayrexx
             if (!$paye) {
                 return 'premier_refuse';
             }
-            if ($avantEcheance) {
+            // Un essai de Dicta part dès 3 jours avant l'échéance (D-0429) : son refus se note s'il vise la période en
+            // cours, la dictée ne fermant qu'au jour de l'échéance (AccesPayrexx). Celui d'une échéance déjà renouvelée ne
+            // compte plus.
+            if ($prelevement ? $echeanceEssai !== $ligne['fin'] : $avantEcheance) {
                 return 'note';
             }
             $this->premierRefus = $this->depot->refuser($ligne['id'], $recu);
@@ -300,7 +305,7 @@ final class TraitementPayrexx
     public function refuserEnAttente(string $numero, int $transaction, \DateTimeImmutable $recu): bool
     {
         $ligne = $this->depot->parNumero($numero);
-        if ($ligne === null || $ligne['statut'] !== Abonnement::PAYE || Abonnement::jour($recu)->format('Y-m-d') < $ligne['fin']) {
+        if ($ligne === null || $ligne['statut'] !== Abonnement::PAYE || $this->depot->echeanceDUnEssai($transaction) !== $ligne['fin']) {
             return false;
         }
         if (!$this->depot->refuser($ligne['id'], $recu)) {

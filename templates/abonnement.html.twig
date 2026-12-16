@@ -26,13 +26,16 @@
       <p class="alerte bad" role="alert">Paiement{% if refuse_le %} du {{ refuse_le }}{% endif %} refusé. La dictée est fermée, vos offres restent accessibles.</p>
     {% elseif arrete %}
       <p class="alerte info" role="status">Renouvellement arrêté. Dictée jusqu'au {{ fin }}.</p>
+    {% elseif etat == 'actif' and refuse_le %}
+      {# Prélevé d'avance et refusé (D-0429) : la dictée reste ouverte jusqu'à l'échéance. #}
+      <p class="alerte bad" role="alert">Paiement du {{ refuse_le }} refusé. Sans paiement, la dictée ferme le {{ fin }}.</p>
     {% elseif etat == 'actif' %}
       <p class="abonne" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>{{ texte('ab.ouvert', {offres: quota_mois}) }}</span></p>
     {% endif %}
     <div class="card etat-abonnement">
       <b>Dicta {{ abonnement.formule == 'equipe' ? 'Équipe' : 'Solo' }}, {{ abonnement.rythme == 'an' ? "à l'année" : 'au mois' }}</b>
       {% if compteur %}<span>{{ compteur.dictees }} offre{{ compteur.dictees > 1 ? 's' : '' }} sur {{ compteur.quota }}, repart le {{ compteur.repart }}</span>{% endif %}
-      {% if etat == 'actif' and not arrete %}<span>Prochain paiement&nbsp;: {{ fin }}, {{ montant }}</span>{% endif %}
+      {% if etat == 'actif' and not arrete and not refuse_le %}<span>Prochain paiement&nbsp;: {{ prochain }}, {{ montant }}</span>{% endif %}
       {% if moyen ?? null %}<span>{{ moyen }}</span>{% endif %}
       {# Une réduction en cours (code de promotion, registre D-0338) : ce qu'il en reste, puis le prix normal. #}
       {% if reduction and etat == 'actif' and not arrete %}<span>{% if reduction.restant > 0 %}Prix réduit encore {{ reduction.restant }}&nbsp;fois, puis {{ reduction.normal }}{% else %}Ensuite&nbsp;: {{ reduction.normal }}{% endif %}</span>{% endif %}
