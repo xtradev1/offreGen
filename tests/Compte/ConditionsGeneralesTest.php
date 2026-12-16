@@ -23,6 +23,7 @@ final class ConditionsGeneralesTest extends TestCase
     private const EMPREINTES = [
         '2026-12-06' => 'b4c5a08659eb78c9ecda1d8f4cc0aa028ffbe912b276c027d6057cd6140111c4',
         '2026-12-07' => 'dfbc5a2227f3baac29d863bac788d410c6a9d05b2900c3e39b9230396c3214fa',
+        '2026-12-16' => '774dee597d4e6079d7129c4248fee8f4d270b86c8ee3589d8c1575fc36666234',
     ];
 
     private const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
