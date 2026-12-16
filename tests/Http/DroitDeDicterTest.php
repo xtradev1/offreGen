@@ -175,6 +175,17 @@ final class DroitDeDicterTest extends TestCase
         self::assertSame('quota', $n->c->droitDeDicter()->pour($this->jeu->a)['motif']);
     }
 
+    /** Le refus dit le nombre de la formule : 100 pour Équipe (le texte disait 25, 16.12). */
+    public function testAuPlafondEquipeLeRefusDitCentOffres(): void
+    {
+        (new DepotAbonnements($this->jeu->base, new Portee($this->jeu->a)))
+            ->ouvrir('equipe', 'mois', new \DateTimeImmutable('2026-12-06 10:00:00', new \DateTimeZone('UTC')), self::IBAN);
+        $n = $this->connecte();
+        $this->horloge->modify('2026-12-10 10:00:00');
+        $this->dicter(100, '2026-12-10 09:00:00');
+        $this->assertRefuse($n, 'Vous avez dicté vos 100 offres de ce mois.');
+    }
+
     public function testALAnneeLeCompteurRepartChaqueMois(): void
     {
         $this->abonner('an');

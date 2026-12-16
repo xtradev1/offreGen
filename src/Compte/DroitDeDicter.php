@@ -140,10 +140,12 @@ final class DroitDeDicter
             // Payrexx renouvelle seul : au bout du mois, le compteur repart au prochain prélèvement, rien ne se termine.
             $derniere = $abonnement['rythme'] === 'mois' || $fenetre['suivante']->format('Y-m-d') > $abonnement['fin'];
             $renouvele = $abonnement['moyen'] === 'payrexx' && !in_array($abonnement['payrexx_statut'], AccesPayrexx::FINIS, true);
+            // Le nombre de la formule (Solo 25, Équipe 100) : écrit en dur, le texte disait 25 à un abonné Équipe (16.12).
+            $offres = (string) Abonnement::offres($abonnement['formule']);
             $refus = match (true) {
-                !$derniere => $this->textes->enClair('ab.refus.quota.an', ['date' => Abonnement::dateEnClair($fenetre['suivante'], $maintenant)]),
-                $renouvele => $this->textes->enClair('ab.refus.quota.an', ['date' => Abonnement::dateEnClair($abonnement['fin'], $maintenant)]),
-                default => $this->textes->enClair('ab.refus.quota.mois', ['fin' => Abonnement::dateEnClair($abonnement['fin'], $maintenant)]),
+                !$derniere => $this->textes->enClair('ab.refus.quota.an', ['offres' => $offres, 'date' => Abonnement::dateEnClair($fenetre['suivante'], $maintenant)]),
+                $renouvele => $this->textes->enClair('ab.refus.quota.an', ['offres' => $offres, 'date' => Abonnement::dateEnClair($abonnement['fin'], $maintenant)]),
+                default => $this->textes->enClair('ab.refus.quota.mois', ['offres' => $offres, 'fin' => Abonnement::dateEnClair($abonnement['fin'], $maintenant)]),
             };
             return self::droit(false, 'quota', $refus, $vu, 0);
         }

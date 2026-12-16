@@ -18,7 +18,8 @@
 {% import _self as r %}
 <section class="carte liste-rub cache-m" id="liste-rub">
   {% if membre() %}
-    {# Comptes Équipe (D-0109, prototype du 14.12, I2) : un membre règle ses courriels et son mot de passe. #}
+    {# Comptes Équipe (D-0109, prototype du 14.12, I2 ; D-0438) : un membre règle les prix, ses courriels et son mot de passe. #}
+    {{ r.rub('prix', '/catalogue', 'Mes prix', 'Produits, heure de régie, déplacement', actuelle, icones, chev, false) }}
     {{ r.rub('courriels', '/reglages/courriels', 'Courriels', 'Quand votre offre est prête', actuelle, icones, chev, false) }}
     {{ r.rub('mot-de-passe', '/reglages/mot-de-passe', 'Mot de passe', 'Changer votre mot de passe', actuelle, icones, chev, false) }}
     <p class="muted geres">Entreprise et abonnement&nbsp;: gérés par {{ titulaire_nom() }}.</p>

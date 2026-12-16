@@ -13,7 +13,7 @@ use Symfony\Component\Clock\MockClock;
 
 /**
  * Comptes Équipe (docs/plans/2026-12-07_comptes-equipe/PLAN.md, lot 8 ; D-0046, D-0109, D-0110, D-0361) : ce que voit
- * un membre. Pas de « Mes prix », des réglages à lui (courriels, mot de passe), qui gère l'entreprise, et un message
+ * un membre. Mes prix (D-0438), des réglages à lui (courriels, mot de passe), qui gère l'entreprise, et un message
  * clair quand l'abonnement n'est pas payé.
  */
 final class VueMembreTest extends TestCase
@@ -43,10 +43,21 @@ final class VueMembreTest extends TestCase
         return $n;
     }
 
-    public function testLeMenuDUnMembreNAPasMesPrix(): void
+    /** D-0438 (16.12) : un membre change les prix de l'entreprise ; l'import d'anciennes offres reste au titulaire. */
+    public function testUnMembreGereLesPrixSansImporter(): void
     {
-        $page = (string) $this->lea()->get('/')->getContent();
-        self::assertStringNotContainsString('href="/catalogue"', $page);
+        $lea = $this->lea();
+        $page = (string) $lea->get('/')->getContent();
+        self::assertStringContainsString('href="/catalogue"', $page);
+        $catalogue = $lea->get('/catalogue');
+        self::assertSame(200, $catalogue->getStatusCode());
+        self::assertStringNotContainsString('href="/import-catalogue"', (string) $catalogue->getContent());
+        self::assertSame(404, $lea->get('/import-catalogue')->getStatusCode());
+        $produit = (int) $this->jeu->produit['a'];
+        $lea->get('/catalogue/' . $produit);
+        $r = $lea->post('/catalogue/' . $produit, ['designation' => 'Peinture murale a', 'unite' => 'm²', 'prix' => '21.50', 'categorie' => (string) BaseDeTest::ligne("SELECT categorie FROM produit WHERE id = $produit")['categorie']]);
+        self::assertSame(303, $r->getStatusCode(), (string) $r->getContent());
+        self::assertSame(2150, (int) BaseDeTest::ligne("SELECT prix_centimes FROM produit WHERE id = $produit")['prix_centimes']);
         self::assertStringContainsString('href="/reglages"', $page);
     }
 
@@ -55,7 +66,8 @@ final class VueMembreTest extends TestCase
         $page = (string) $this->lea()->get('/reglages/courriels')->getContent();
         self::assertStringContainsString('Entreprise et abonnement', $page);
         self::assertStringContainsString('gérés par Camille Test.', $page);
-        foreach (['/reglages/entreprise', '/reglages/marque', '/abonnement', '/catalogue', '/reglages/equipe'] as $lien) {
+        self::assertStringContainsString('href="/catalogue"', $page, 'Mes prix dans les réglages d’un membre (D-0438)');
+        foreach (['/reglages/entreprise', '/reglages/marque', '/abonnement', '/reglages/equipe'] as $lien) {
             self::assertStringNotContainsString('href="' . $lien . '"', $page, "$lien dans les réglages d'un membre");
         }
         self::assertStringContainsString('href="/reglages/mot-de-passe"', $page);

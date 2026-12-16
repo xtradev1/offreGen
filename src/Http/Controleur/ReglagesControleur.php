@@ -71,9 +71,14 @@ final class ReglagesControleur
      */
     public function afficher(Request $requete): Response
     {
-        // Un membre d'une entreprise Équipe ne règle pas l'entreprise (D-0109) : ses courriels et son mot de passe.
+        // Un membre d'une entreprise Équipe ne règle pas l'entreprise (D-0109) : les prix (D-0438), ses courriels et son
+        // mot de passe. « Mes prix » porte, comme chez le titulaire, le nombre de prix manquants.
         if ($this->c->garde()->personneCourante() !== null) {
-            return new Response($this->c->twig()->render('reglages_membre.html.twig', ['sommaire' => self::sommaire($this->c, $this->portee($requete))]));
+            $portee = $this->portee($requete);
+            return new Response($this->c->twig()->render('reglages_membre.html.twig', [
+                'sommaire' => self::sommaire($this->c, $portee),
+                'sans_prix' => count(array_filter($this->c->produits($portee)->tous(), static fn (array $p): bool => $p['prix_centimes'] === 0)),
+            ]));
         }
         $portee = $this->portee($requete);
         $r = $this->c->reglages($portee)->lire();
