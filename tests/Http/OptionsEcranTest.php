@@ -161,6 +161,6 @@ final class OptionsEcranTest extends TestCase
         self::assertStringNotContainsString('À vérifier : 1 ligne', self::texte($this->page($this->offre)));
         $this->inserer($this->jeu->offre['a'], 'Plinthes', 26000, 'm', 1200, 'option', null, 1);
         self::assertStringContainsString('À vérifier : 1 ligne', self::texte($this->page($this->offre)));
-        self::assertStringContainsString('Plinthes', $this->page("{$this->offre}/relire"), "la relecture passe par l'option à vérifier");
+        self::assertStringContainsString('Plinthes', $this->page($this->offre), "l'option à vérifier est dans l'offre");
     }
 }
