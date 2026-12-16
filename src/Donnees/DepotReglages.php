@@ -202,7 +202,7 @@ final class DepotReglages
         $this->base->ecrire('UPDATE artisan SET courriel_offre_prete = :v WHERE id = :a', ['v' => $oui ? 1 : 0, 'a' => $this->portee->artisanId]);
     }
 
-    /** Vrai si l'artisan veut le courriel du lundi et du mercredi sur ses offres à relancer (vrai par défaut). */
+    /** Vrai si l'artisan veut le courriel de ses offres à relancer, les jours qu'il a choisis (vrai par défaut). */
     public function courrielSuivi(): bool
     {
         return (int) $this->base->valeur('SELECT courriel_suivi FROM artisan WHERE id = :a', ['a' => $this->portee->artisanId]) === 1;
@@ -211,6 +211,23 @@ final class DepotReglages
     public function changerCourrielSuivi(bool $oui): void
     {
         $this->base->ecrire('UPDATE artisan SET courriel_suivi = :v WHERE id = :a', ['v' => $oui ? 1 : 0, 'a' => $this->portee->artisanId]);
+    }
+
+    /**
+     * Les jours du courriel des relances (D-0481), au format ISO (1 = lundi), dans l'ordre de la semaine.
+     *
+     * @return list<int>
+     */
+    public function joursSuivi(): array
+    {
+        return \OffreGen\Compte\RappelsOffres::jours((string) $this->base->valeur('SELECT courriel_suivi_jours FROM artisan WHERE id = :a', ['a' => $this->portee->artisanId]));
+    }
+
+    /** @param list<int> $jours au moins un jour ISO ; vide, le courriel reprend le lundi et le mercredi */
+    public function changerJoursSuivi(array $jours): void
+    {
+        $this->base->ecrire('UPDATE artisan SET courriel_suivi_jours = :j WHERE id = :a',
+            ['j' => \OffreGen\Compte\RappelsOffres::chiffres($jours), 'a' => $this->portee->artisanId]);
     }
 
     /** Vrai si l'artisan veut le courriel « dictée en échec » (réglage du 2026-11-24, vrai par défaut). */

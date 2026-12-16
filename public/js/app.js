@@ -2843,15 +2843,17 @@ function modelesEnGrand() {
     const zoom = window.visualViewport ? window.visualViewport.scale : 1;
     depart = e.touches.length === 1 && zoom <= 1.05 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
   }, { passive: true });
-  vue.addEventListener('touchmove', (e) => { if (e.touches.length > 1) depart = null; }, { passive: true });
-  vue.addEventListener('touchend', (e) => {
+  // Le modèle change dès que le doigt a assez glissé, sans attendre qu'il se lève (16.12, « en mobile on doit pouvoir
+  // swipe ») : Safari iOS remplace souvent touchend par touchcancel quand il reprend le geste, et le glissé se perdait.
+  const glisse = (e, t) => {
     if (!depart || e.target.closest('.agrandi-bas, .agrandi-haut')) { depart = null; return; }
-    const t = e.changedTouches[0];
     const dx = t.clientX - depart.x;
     const dy = t.clientY - depart.y;
-    depart = null;
-    if (Math.abs(dx) >= 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) montrer(rang + (dx < 0 ? 1 : -1));
-  }, { passive: true });
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) { depart = null; montrer(rang + (dx < 0 ? 1 : -1)); }
+  };
+  vue.addEventListener('touchmove', (e) => { if (e.touches.length > 1) { depart = null; return; } glisse(e, e.touches[0]); }, { passive: true });
+  vue.addEventListener('touchend', (e) => { glisse(e, e.changedTouches[0]); depart = null; }, { passive: true });
+  vue.addEventListener('touchcancel', () => { depart = null; }, { passive: true });
   document.addEventListener('keydown', (e) => {
     if (calques.ouvert() !== calque) return;
     if (e.key === 'Escape') fermer();

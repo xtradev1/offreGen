@@ -9,7 +9,9 @@
 {% set cle = 'courriels' %}
 {# D-0201 : chaque case part dès qu'on la touche, sans rechargement (les testeurs du 10.12 oubliaient « Enregistrer ») ;
    la liste des rubriques, qui résume ce réglage, revient avec la réponse. #}
-{% block ecran_donnees %} data-resume="liste-rub"{% endblock %}
+{# Les jours des relances (D-0481) reviennent aussi avec la réponse : la phrase suit les cases, et l'interrupteur se
+   coupe quand plus aucun jour n'est coché. #}
+{% block ecran_donnees %} data-resume="liste-rub suivi-jours"{% endblock %}
 
 {% block rubrique %}
   <form id="courriels" method="post" action="/reglages/courriels" data-envoi-case>
@@ -22,7 +24,20 @@
     {# Le suivi des offres (chantier 2026-11-28_relance-offres, SPEC point 27) : coché par défaut. Null pour un membre :
        les relances de la semaine vont au titulaire (D-0110). #}
     {% if suivi is not null %}
-    <label class="interrupteur"><span>Le lundi et le mercredi, mes offres à relancer</span><input type="checkbox" name="suivi" value="1"{% if suivi %} checked{% endif %}><i aria-hidden="true"></i></label>
+    <div class="suivi-jours" id="suivi-jours">
+      <label class="interrupteur"><span>Mes offres à relancer</span><input type="checkbox" name="suivi" value="1"{% if suivi %} checked{% endif %}><i aria-hidden="true"></i></label>
+      {# Maquette A (D-0481) : sept cases jointes, un toucher par jour ; cachées quand le courriel est coupé. #}
+      <div class="jours-bloc">
+        <input type="hidden" name="jours_envoyes" value="1">
+        <fieldset class="jours">
+          <legend class="sr">Jours du courriel</legend>
+          {% for n, j in {1: ['Lu', 'lundi'], 2: ['Ma', 'mardi'], 3: ['Me', 'mercredi'], 4: ['Je', 'jeudi'], 5: ['Ve', 'vendredi'], 6: ['Sa', 'samedi'], 7: ['Di', 'dimanche']} %}
+          <label class="jour"><input type="checkbox" name="jours[]" value="{{ n }}"{% if n in jours %} checked{% endif %} aria-label="{{ j[1] }}"><span aria-hidden="true">{{ j[0] }}</span></label>
+          {% endfor %}
+        </fieldset>
+        <p class="jours-phrase">{{ jours_phrase }}</p>
+      </div>
+    </div>
     {% endif %}
     {# Les rappels de fin d'offres gratuites (parcours d'achat, SPEC D3) : cochés par défaut, pour un compte gratuit
        sans abonnement en attente ou payé (null sinon : pas de case). #}

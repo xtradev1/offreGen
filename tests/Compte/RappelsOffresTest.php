@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OffreGen\Tests\Compte;
 
+use OffreGen\Compte\RappelsOffres;
 use OffreGen\Tests\Outils\BaseDeTest;
 use OffreGen\Tests\Outils\Dossiers;
 use OffreGen\Tests\Outils\Jeu;
@@ -72,6 +73,28 @@ final class RappelsOffresTest extends TestCase
         self::assertSame(0, $this->passage('2026-11-10 08:00:00'));
         self::assertSame(0, $this->passage('2026-11-12 08:00:00'));
         self::assertSame(1, $this->passage('2026-11-11 08:00:00'));
+    }
+
+    /** Les jours choisis par l'artisan (D-0481) : le mardi seul, ni le lundi ni le mercredi. Novembre 2026 : mardi 10. */
+    public function testLesJoursChoisisParLArtisan(): void
+    {
+        BaseDeTest::pdo()->exec("UPDATE artisan SET courriel_suivi_jours = '2' WHERE id = {$this->jeu->a}");
+        self::assertSame(0, $this->passage('2026-11-09 08:00:00'));
+        self::assertSame(1, $this->passage('2026-11-10 08:00:00'));
+        self::assertSame(0, $this->passage('2026-11-11 08:00:00'));
+    }
+
+    public function testLaPhraseDesJours(): void
+    {
+        $nb = "\u{00A0}";
+        self::assertSame("Le lundi et le mercredi, dès 7{$nb}h.", RappelsOffres::phrase([1, 3]));
+        self::assertSame("Le mardi, dès 7{$nb}h.", RappelsOffres::phrase([2]));
+        self::assertSame("Du lundi au vendredi, dès 7{$nb}h.", RappelsOffres::phrase([1, 2, 3, 4, 5]));
+        self::assertSame("Le lundi, le mercredi et le vendredi, dès 7{$nb}h.", RappelsOffres::phrase([1, 3, 5]));
+        self::assertSame("Tous les jours, dès 7{$nb}h.", RappelsOffres::phrase([1, 2, 3, 4, 5, 6, 7]));
+        self::assertSame([1, 3], RappelsOffres::jours(''));
+        self::assertSame([2, 5], RappelsOffres::jours('52x9'));
+        self::assertSame('13', RappelsOffres::chiffres([]));
     }
 
     public function testRienNePartSiRienNAttendNiSiLaCaseEstDecochee(): void

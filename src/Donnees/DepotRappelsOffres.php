@@ -19,13 +19,13 @@ final class DepotRappelsOffres
      * Les comptes qui ont au moins une offre envoyée, ni acceptée ni refusée, ni archivée ni supprimée ; classée
      * comprise, pour la nommer une fois dans le courriel. Les démonstrations n'envoient rien : elles n'y sont pas.
      *
-     * @return list<array{id: int, courriel: string, courriel_suivi: int, courriel_suivi_envoye_le: string|null}>
+     * @return list<array{id: int, courriel: string, courriel_suivi: int, courriel_suivi_envoye_le: string|null, courriel_suivi_jours: string}>
      */
     public function comptes(): array
     {
-        /** @var list<array{id: int, courriel: string, courriel_suivi: int, courriel_suivi_envoye_le: string|null}> */
+        /** @var list<array{id: int, courriel: string, courriel_suivi: int, courriel_suivi_envoye_le: string|null, courriel_suivi_jours: string}> */
         return $this->base->lire(
-            'SELECT a.id, a.courriel, a.courriel_suivi, a.courriel_suivi_envoye_le FROM artisan a
+            'SELECT a.id, a.courriel, a.courriel_suivi, a.courriel_suivi_envoye_le, a.courriel_suivi_jours FROM artisan a
              WHERE a.demo = 0 AND EXISTS (SELECT 1 FROM offre o WHERE o.artisan_id = a.id AND o.envoyee_le IS NOT NULL
                AND o.acceptee_le IS NULL AND o.refusee_le IS NULL AND o.archivee_le IS NULL AND o.supprimee_le IS NULL)
              ORDER BY a.id',

@@ -59,6 +59,15 @@ body.rf .col-d > .agrandir { position: absolute; top: 16px; right: 16px; z-index
 body.rf .col-d:hover > .agrandir, body.rf .col-d > .agrandir:focus-visible { opacity: 1; }
 @media (max-width: 1023px) { body.rf .col-d > .agrandir { display: none; } }
 /* La vue en grand reprend .agrandi (app.css) ; la feuille prend la hauteur de l'écran. */
+/* Les flèches de « Voir en grand » (16.12) : body.rf:not(.ancien) button { color: inherit } leur donnait le blanc de la
+   fenêtre sur leur fond blanc, flèches invisibles. Elles prennent l'aspect de la croix de fermeture : blanc sur voile
+   clair, sur le fond sombre de la fenêtre. Le glissement horizontal revient à la page (touch-action), le défilement
+   vertical et le zoom restent au navigateur. */
+body.rf .agrandi .agrandi-bas [data-pas] { background: rgba(255, 255, 255, .12); border-color: transparent; color: #fff; font-size: 26px; }
+body.rf .agrandi .agrandi-bas [data-pas]:hover { background: rgba(255, 255, 255, .2); }
+body.rf .agrandi .agrandi-bas [data-pas]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+body.rf .agrandi .agrandi-bas [data-choisir] { font-size: 17px; }
+.agrandi-image { touch-action: pan-y pinch-zoom; }
 .agrandi.pdf-grand .agrandi-image { align-items: flex-start; padding: 0 16px 16px; }
 .agrandi.pdf-grand .agrandi-image > .paper { max-width: none; padding: 0; margin: 0 auto; }
 .agrandi.pdf-grand .agrandi-image > p { margin: 32px auto; color: #fff; }
@@ -382,6 +391,21 @@ body.rf .interrupteur input:checked + i::after { transform: translateX(20px); }
 body.rf .bascules { display: grid; }
 body.rf .bascules .interrupteur { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 12px 0; font-size: 16px; line-height: 1.35; }
 body.rf .bascules .interrupteur + .interrupteur { border-top: 1px solid var(--line); }
+/* Les jours du courriel des relances (D-0481, maquette A) : sept cases jointes de 44 px de haut sur toute la largeur
+   au téléphone (46 px de large chacune à 390 px), 420 px au plus au PC. Cachées quand l'interrupteur est coupé. */
+body.rf .bascules .suivi-jours { border-top: 1px solid var(--line); }
+body.rf .bascules .suivi-jours + .interrupteur { border-top: 1px solid var(--line); }
+body.rf .bascules .suivi-jours:has(input[name="suivi"]:not(:checked)) .jours-bloc { display: none; }
+body.rf .jours-bloc { padding: 0 0 16px; }
+body.rf .jours { display: grid; grid-template-columns: repeat(7, 1fr); max-width: 420px; margin: 0; padding: 0; border: 1px solid var(--line-fort); border-radius: 12px; overflow: hidden; }
+body.rf .jours .jour { position: relative; display: grid; place-items: center; height: 44px; min-width: 0; border-left: 1px solid var(--line-fort); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 15px; cursor: pointer; }
+body.rf .jours .jour:first-of-type { border-left: 0; }
+body.rf .jours .jour input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+body.rf .jours .jour:has(input:checked) { background: var(--ink); color: var(--surface); }
+body.rf .jours .jour:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+body.rf .jours-phrase { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+/* Ma marque : l'aperçu du logo sans cadre (D-0482) ; le cadre en faisait un deuxième bouton à côté de « Changer ». */
+body.rf .logo-apercu { border: 0; border-radius: 0; background: none; padding: 0; }
 body.rf .bascules .interrupteur > span small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
 /* « Retenue par le client » sur une ligne d'option (D-0382) : l'interrupteur devant le texte, comme l'escompte ; le texte
    garde le vert de la ligne retenue (app.css, .note.choix). */

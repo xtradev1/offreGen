@@ -724,7 +724,9 @@ body.agrandi-ouvert { overflow: hidden; }
 .agrandi-haut b { flex: 1; font-size: 17px; }
 .agrandi-x { width: 48px; height: 48px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 28px; line-height: 1; cursor: pointer; }
 .agrandi-image { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; justify-content: center; padding: 0 12px; }
-.agrandi-image img { width: 100%; max-width: 640px; height: auto; background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, .5); }
+/* L'image figée du modèle seule (enfant direct) : écrit « .agrandi-image img », ce style donnait au logo de l'artisan,
+   dans la feuille agrandie, une ombre portée, un fond blanc et la pleine largeur (16.12, « les ombres enlève »). */
+.agrandi-image > img { width: 100%; max-width: 640px; height: auto; background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, .5); }
 .agrandi-bas { display: flex; gap: 8px; padding: 10px 12px 14px; max-width: 664px; width: 100%; margin: 0 auto; }
 .agrandi-bas .btn { min-height: 56px; font-size: 17px; }
 .agrandi-bas [data-pas] { flex: 0 0 56px; font-size: 26px; }

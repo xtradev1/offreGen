@@ -42,6 +42,9 @@ final class ReglagesCourrielsControleur
             'offre_prete' => $reglages->courrielOffrePrete(),
             'dictee_echec' => $reglages->courrielDicteeEchec(),
             'suivi' => $reglages->courrielSuivi(),
+            // Les jours du courriel des relances (D-0481) : sept cases, lundi et mercredi par défaut.
+            'jours' => $reglages->joursSuivi(),
+            'jours_phrase' => \OffreGen\Compte\RappelsOffres::phrase($reglages->joursSuivi()),
             'rappels_gratuits' => $this->rappelsGratuits($id) ? $reglages->courrielRappelsGratuits() : null,
             'sommaire' => ReglagesControleur::sommaire($this->c, new Portee($id)),
         ]));
@@ -59,7 +62,18 @@ final class ReglagesCourrielsControleur
         $reglages = $this->c->reglages(new Portee($id));
         $reglages->changerCourrielOffrePrete($requete->request->getString('offre_prete') === '1');
         $reglages->changerCourrielDicteeEchec($requete->request->getString('dictee_echec') === '1');
-        $reglages->changerCourrielSuivi($requete->request->getString('suivi') === '1');
+        // Les jours (D-0481) : la barre part avec le formulaire (jours_envoyes). Sans aucun jour, le courriel se coupe et
+        // les jours reprennent le lundi et le mercredi, pour qu'un interrupteur rallumé retrouve ce rythme.
+        $suivi = $requete->request->getString('suivi') === '1';
+        if ($requete->request->getString('jours_envoyes') === '1') {
+            $jours = array_map('intval', array_filter($requete->request->all('jours'), 'is_string'));
+            if ($jours === [] || array_filter($jours, static fn (int $j): bool => $j >= 1 && $j <= 7) === []) {
+                $suivi = false;
+                $jours = [];
+            }
+            $reglages->changerJoursSuivi(array_values($jours));
+        }
+        $reglages->changerCourrielSuivi($suivi);
         // Sans la case à l'écran, le formulaire ne la porte pas : son absence ne vaut pas « décochée ».
         if ($this->rappelsGratuits($id)) {
             $reglages->changerCourrielRappelsGratuits($requete->request->getString('rappels_gratuits') === '1');
