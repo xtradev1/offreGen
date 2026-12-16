@@ -154,7 +154,9 @@ final class PrelevementPayrexxTest extends TestCase
     /** Une réponse de Payrexx à un essai : la transaction $id, avec ce statut. */
     private function reponse(int $id, string $statut): void
     {
-        $this->reponses[] = new MockResponse('{"status":"success","data":[{"id":' . $id . ',"status":"' . $statut . '"}]}');
+        // La réponse entière, comme Payrexx la rend : elle est traitée tout de suite quand elle dit l'issue (D-0426).
+        $this->reponses[] = new MockResponse((string) json_encode(['status' => 'success', 'data' => [['id' => $id, 'status' => $statut, 'amount' => 3900,
+            'referenceId' => $this->reference(), 'invoice' => ['currency' => 'CHF']]]]));
     }
 
     /** @return list<string> les jetons prélevés, dans l'ordre (Transaction/{jeton}/ en POST) */
@@ -170,8 +172,9 @@ final class PrelevementPayrexxTest extends TestCase
         $this->reponse(900, 'declined');
         $prelevement = $this->prelevement();
         $prelevement->preleverTout(self::a('2027-01-06 23:30:00'));
-        self::assertSame('refuse', $this->webhook(900, 'declined', [], '2027-01-06 23:31:00'));
+        // D-0426 : la réponse du prélèvement suffit, la dictée ferme sans attendre le webhook, qui arrive en double.
         self::assertNotNull($this->ligne()['refuse_le']);
+        self::assertSame('rejoue', $this->webhook(900, 'declined', [], '2027-01-06 23:31:00'));
         self::assertSame(['ouvert', 'refuse'], $this->avis);
         // D-0410 : rien avant 12 heures, puis un deuxième essai sur le même moyen.
         self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-07 10:30:00'))['demandes']);
@@ -544,5 +547,112 @@ final class PrelevementPayrexxTest extends TestCase
         self::assertSame('2027-02-07', $this->ligne()['fin']);
         self::assertNull($this->ligne()['refuse_le']);
         self::assertSame(['POST', 'GET', 'GET'], array_column($this->appels, 'verbe'));
+    }
+
+    /** D-0426 : un prélèvement annulé vaut refus ; le suivant part à son heure. Un remboursement ne ferme rien. */
+    public function testUnPrelevementAnnuleFermeLaDictee(): void
+    {
+        $this->ouvrir();
+        $prelevement = $this->prelevement();
+        $this->reponse(900, 'cancelled');
+        $prelevement->preleverTout(self::a('2027-01-06 23:30:00'));
+        self::assertNotNull($this->ligne()['refuse_le']);
+        self::assertSame(['ouvert', 'refuse'], $this->avis);
+        $this->reponse(901, 'confirmed');
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-07 11:30:00'))['demandes']);
+        self::assertNull($this->ligne()['refuse_le']);
+        self::assertSame('2027-02-07', $this->ligne()['fin']);
+        self::assertSame(['ouvert', 'refuse', 'renouvele'], $this->avis);
+        self::assertSame('note', $this->webhook(901, 'refunded', [], '2027-01-07 12:00:00'));
+        self::assertNull($this->ligne()['refuse_le']);
+    }
+
+    /** Une réponse sans la référence ni le montant : relue une minute après, puis traitée. */
+    public function testUneReponseIncompleteSeRelitUneMinuteApres(): void
+    {
+        $this->ouvrir();
+        $prelevement = $this->prelevement();
+        $this->reponses[] = new MockResponse('{"status":"success","data":[{"id":900,"status":"declined"}]}');
+        $prelevement->preleverTout(self::a('2027-01-06 23:30:00'));
+        self::assertNull($this->ligne()['refuse_le']);
+        self::assertSame('demande', $this->essai(1)['statut']);
+        $this->reponse(900, 'declined');
+        self::assertSame(1, $prelevement->preleverTout(self::a('2027-01-06 23:31:00'))['relus']);
+        self::assertNotNull($this->ligne()['refuse_le']);
+        self::assertSame('declined', $this->essai(1)['statut']);
+    }
+
+    /** D-0426 : en attente au bout d'une heure, c'est un refus pour le client ; l'essai suivant attend l'issue. */
+    public function testEncoreEnAttenteAuBoutDUneHeureVautRefus(): void
+    {
+        $this->ouvrir();
+        $prelevement = $this->prelevement();
+        $this->reponse(900, 'waiting');
+        $prelevement->preleverTout(self::a('2027-01-06 23:30:00'));
+        $this->reponse(900, 'waiting');
+        $prelevement->preleverTout(self::a('2027-01-06 23:45:00'));
+        self::assertNull($this->ligne()['refuse_le'], 'pas avant une heure');
+        $this->reponse(900, 'waiting');
+        $prelevement->preleverTout(self::a('2027-01-07 00:30:00'));
+        self::assertNotNull($this->ligne()['refuse_le']);
+        self::assertSame(['ouvert', 'refuse'], $this->avis);
+        // Le lendemain matin : toujours en attente, aucun nouvel essai, aucun second courriel.
+        $this->reponse(900, 'waiting');
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-07 11:30:00'))['demandes']);
+        self::assertSame(['800'], $this->essais());
+        self::assertSame(['ouvert', 'refuse'], $this->avis);
+        // Payrexx confirme enfin : la dictée rouvre.
+        self::assertSame('renouvele', $this->webhook(900, 'confirmed', [], '2027-01-07 12:00:00'));
+        self::assertNull($this->ligne()['refuse_le']);
+    }
+
+    /** D-0426 : 3 jours en attente, Xavier est alerté une fois ; l'échéance reste bloquée. */
+    public function testTroisJoursEnAttenteAlerteUneFois(): void
+    {
+        $this->ouvrir();
+        $prelevement = $this->prelevement();
+        $this->reponse(900, 'waiting');
+        $prelevement->preleverTout(self::a('2027-01-06 23:30:00'));
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-10 00:00:00'))['demandes']);
+        self::assertSame(0, $prelevement->preleverTout(self::a('2027-01-10 02:00:00'))['demandes']);
+        self::assertSame(['attente'], array_column($this->alertes, 0));
+        self::assertSame(DepotPayrexx::ATTENTE_LONGUE, $this->essai(1)['statut']);
+        self::assertSame(['800'], $this->essais());
+        self::assertSame('1 sur 8, arrêtés, paiement à vérifier chez Payrexx',
+            PrelevementPayrexx::essaisEnClair($this->depot->essaisDeLEcheance((int) $this->abonnement['id']), self::a('2027-01-10 02:00:00')));
+    }
+
+    /** D-0426 : un nouveau moyen enregistré fait supprimer l'ancien chez Payrexx, une fois, sauf prélèvement en attente. */
+    public function testUnNouveauMoyenFaitSupprimerLAncien(): void
+    {
+        $supprimes = [];
+        $this->traitement = new TraitementPayrexx($this->depot, 'test', static function (): void {
+        }, null, null, null, null, null, function (int $ancien) use (&$supprimes): void {
+            $supprimes[] = $ancien;
+        });
+        $this->ouvrir();
+        self::assertSame([], $supprimes, 'le premier moyen ne remplace rien');
+        $nouveau = fn (int $id, string $quand): string => $this->traitement->traiter(['transaction' => ['id' => $id, 'status' => 'authorized', 'amount' => 0,
+            'referenceId' => $this->reference(), 'payment' => ['brand' => 'twint']]], self::a($quand));
+        self::assertSame('enregistre', $nouveau(950, '2026-12-20 10:00:00'));
+        self::assertSame([800], $supprimes);
+        self::assertSame('rejoue', $nouveau(950, '2026-12-20 10:01:00'));
+        self::assertSame([800], $supprimes);
+        // Un prélèvement sur 950 attend son issue : 950 n'est pas supprimé quand 960 arrive.
+        $this->reponse(970, 'waiting');
+        $this->prelevement()->preleverTout(self::a('2027-01-06 23:30:00'));
+        self::assertSame('enregistre', $nouveau(960, '2027-01-06 23:40:00'));
+        self::assertSame([800], $supprimes);
+    }
+
+    public function testSupprimerUnMoyenChezPayrexx(): void
+    {
+        $vu = [];
+        $http = new MockHttpClient(function (string $verbe, string $url) use (&$vu): MockResponse {
+            $vu[] = "$verbe $url";
+            return new MockResponse('{"status":"success","data":[]}');
+        });
+        (new Payrexx($http, 'xtradev', 'cle'))->supprimerMoyen(800);
+        self::assertSame(['DELETE https://api.payrexx.com/v1.19/Transaction/800/?instance=xtradev'], $vu);
     }
 }

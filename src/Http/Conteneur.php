@@ -613,6 +613,22 @@ final class Conteneur
             },
             function (int $abonnementId, \DateTimeImmutable $quand): void {
                 $this->prixNormalPayrexx()->apresPaiement($abonnementId, $quand);
+            },
+            // D-0426 : l'ancien moyen enregistré est supprimé chez Payrexx, après la réponse au webhook. Un échec se note
+            // au journal : l'ancien moyen ne sert plus, rien d'autre n'en dépend.
+            function (int $ancien): void {
+                $payrexx = $this->payrexx();
+                if ($payrexx === null || $this->payrexxSimule()) {
+                    return;
+                }
+                $journal = $this->journal();
+                $this->apresReponse()->ajouter(static function () use ($payrexx, $ancien, $journal): void {
+                    try {
+                        $payrexx->supprimerMoyen($ancien);
+                    } catch (\OffreGen\Paiement\PayrexxRefus $e) {
+                        $journal->warning("Paiement : l'ancien moyen $ancien n'a pas pu être supprimé chez Payrexx : " . $e->getMessage());
+                    }
+                });
             }));
     }
 

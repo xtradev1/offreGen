@@ -338,13 +338,20 @@ final class DepotPayrexx
             ['j' => $jeton, 'j2' => $jeton, 'm' => $marque, 'f' => $finCarte, 'q' => Dates::versBase($quand), 'id' => $id]);
     }
 
+    /** Un essai parti dont Payrexx n'a pas encore donné l'issue : Dicta le relit (D-0418). */
+    public const EN_ATTENTE = ['demande', 'waiting', 'processing', 'initiated', 'authorized', 'reserved', 'uncaptured'];
+
+    /** Un essai en attente depuis plus de 3 jours : Xavier est alerté une fois, l'essai bloque jusqu'à ce qu'il tranche. */
+    public const ATTENTE_LONGUE = 'attente_longue';
+
     /**
-     * Les statuts d'un essai de prélèvement où aucun argent n'a été pris : refusé, en erreur chez Payrexx, annulé, ou
-     * appel resté sans réponse et cherché ensuite chez Payrexx sans rien trouver (« introuvable », noté par Dicta). Seul
-     * un essai ainsi terminé laisse partir le suivant. Un appel sans réponse (« erreur ») bloque jusqu'à cette recherche :
-     * Payrexx a peut-être pris l'argent.
+     * Les statuts d'un essai qui empêchent le suivant (D-0426) : payé (confirmé, remboursé, contesté), en attente chez
+     * Payrexx, ou appel sans réponse pas encore cherché (« erreur ») : l'argent a peut-être été pris. Tout autre statut
+     * est un échec sans argent (support de Payrexx, 16 décembre : tout ce qui n'est pas « confirmed » a échoué), y compris
+     * « introuvable » (appel sans réponse, rien trouvé chez Payrexx).
      */
-    public const ESSAI_SANS_ARGENT = ['declined', 'error', 'failed', 'cancelled', 'introuvable'];
+    public const ESSAIS_BLOQUANTS = ['confirmed', 'refunded', 'partially-refunded', 'refundpending', 'chargeback', 'erreur', self::ATTENTE_LONGUE,
+        'demande', 'waiting', 'processing', 'initiated', 'authorized', 'reserved', 'uncaptured'];
 
     /** L'essai dont l'appel est resté sans réponse sûre : à chercher chez Payrexx avant tout autre essai. */
     public const ESSAI_A_VERIFIER = 'erreur';
@@ -367,7 +374,7 @@ final class DepotPayrexx
      */
     public function aPrelever(\DateTimeImmutable $maintenant, ?int $seul = null, string $premierDelai = '12 hours', string $delai = '24 hours'): array
     {
-        $sansArgent = "'" . implode("', '", self::ESSAI_SANS_ARGENT) . "'";
+        $bloquants = "'" . implode("', '", self::ESSAIS_BLOQUANTS) . "'";
         $serie = "FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin AND p.statut <> '" . self::ESSAIS_CLOS . "'
                   AND (ab.jeton_le IS NULL OR p.demande_le >= ab.jeton_le)";
         /** @var list<array{id: int, numero: string, formule: string, rythme: string, montant_centimes: int, fin: string, payrexx_jeton: int, rang: int|string, essais: int|string}> $lignes */
@@ -382,8 +389,8 @@ final class DepotPayrexx
                  AND (ab.payrexx_statut IS NULL OR ab.payrexx_statut NOT IN ('in_notice', 'cancelled', 'failed'))
                  AND ab.fin <= :jour AND (:seul IS NULL OR ab.id = :seul2)
                  AND NOT EXISTS (SELECT 1 FROM prelevement p WHERE p.abonnement_id = ab.id AND p.echeance = ab.fin
-                   AND p.statut NOT IN ($sansArgent)
-                   AND NOT (p.statut = '" . self::ESSAIS_CLOS . "' AND ab.jeton_le IS NOT NULL AND p.demande_le < ab.jeton_le))
+                   AND (p.statut IN ($bloquants)
+                     OR (p.statut = '" . self::ESSAIS_CLOS . "' AND (ab.jeton_le IS NULL OR p.demande_le >= ab.jeton_le))))
              ) x
              WHERE x.essais = 0 OR (x.essais = 1 AND x.dernier <= :apres1) OR (x.essais >= 2 AND x.dernier <= :apres2)
              ORDER BY x.id",
@@ -503,10 +510,43 @@ final class DepotPayrexx
         /** @var list<array{id: int, transaction_id: int, numero: string, demande_le: string, relu_le: string|null}> */
         return $this->base->lire(
             "SELECT p.id, p.transaction_id, ab.numero, p.demande_le, p.relu_le FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id
-             WHERE p.transaction_id IS NOT NULL AND p.statut IN ('demande', 'waiting', 'processing', 'initiated', 'authorized', 'reserved', 'uncaptured')
+             WHERE p.transaction_id IS NOT NULL AND p.statut IN ('" . implode("', '", self::EN_ATTENTE) . "')
                AND p.demande_le <= :avant AND p.demande_le >= :depuis ORDER BY p.id",
             ['avant' => Dates::versBase($maintenant->modify('-1 minute')), 'depuis' => Dates::versBase($maintenant->modify('-3 days'))],
         );
+    }
+
+    /**
+     * Les essais encore en attente au bout de 3 jours (D-0426), transaction connue ou non : chacun passe à
+     * « attente_longue », une seule fois. Ceux qui viennent d'y passer, pour l'alerte.
+     *
+     * @return list<array{id: int, numero: string, echeance: string, transaction_id: int|null}>
+     */
+    public function attentesLongues(\DateTimeImmutable $maintenant): array
+    {
+        /** @var list<array{id: int|string, numero: string, echeance: string, transaction_id: int|string|null}> $lignes */
+        $lignes = $this->base->lire(
+            "SELECT p.id, ab.numero, p.echeance, p.transaction_id FROM prelevement p JOIN abonnement ab ON ab.id = p.abonnement_id
+             WHERE p.statut IN ('" . implode("', '", self::EN_ATTENTE) . "') AND p.demande_le < :avant ORDER BY p.id",
+            ['avant' => Dates::versBase($maintenant->modify('-3 days'))],
+        );
+        $passes = [];
+        foreach ($lignes as $l) {
+            $ecrit = $this->base->ecrire("UPDATE prelevement SET statut = :s WHERE id = :id AND statut IN ('" . implode("', '", self::EN_ATTENTE) . "')",
+                ['s' => self::ATTENTE_LONGUE, 'id' => (int) $l['id']]);
+            if ($ecrit === 1) {
+                $passes[] = ['id' => (int) $l['id'], 'numero' => $l['numero'], 'echeance' => $l['echeance'],
+                    'transaction_id' => $l['transaction_id'] === null ? null : (int) $l['transaction_id']];
+            }
+        }
+        return $passes;
+    }
+
+    /** Vrai si un essai de cet abonnement attend encore l'issue de Payrexx. */
+    public function essaiEnAttente(int $abonnementId): bool
+    {
+        return $this->base->valeur("SELECT 1 FROM prelevement WHERE abonnement_id = :a AND statut IN ('" . implode("', '", self::EN_ATTENTE) . "')",
+            ['a' => $abonnementId]) !== false;
     }
 
     /** La lecture d'un essai chez Payrexx, notée avant l'appel : la suivante attend son heure, même si celle-ci échoue. */

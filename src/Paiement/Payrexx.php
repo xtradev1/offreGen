@@ -149,6 +149,17 @@ final class Payrexx
             'filterDatetimeUtcLessThan' => $avant->setTimezone($utc)->format('Y-m-d H:i:s')]);
     }
 
+    /**
+     * Supprime un moyen enregistré (DELETE Transaction/{id}/, « Delete a Reserved Transaction/Tokenization », donné par
+     * le support de Payrexx le 16 décembre) : quand le client en a enregistré un nouveau, l'ancien ne sert plus (D-0426).
+     *
+     * @return array<mixed>
+     */
+    public function supprimerMoyen(int $jeton): array
+    {
+        return $this->appeler('DELETE', 'Transaction', $jeton);
+    }
+
     /** @return array<mixed> une transaction (GET Transaction/{id}) */
     public function transaction(int $id): array
     {

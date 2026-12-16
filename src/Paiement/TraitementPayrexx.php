@@ -27,6 +27,12 @@ final class TraitementPayrexx
     public const REFUS = ['declined', 'error', 'failed'];
 
     /**
+     * Les statuts d'un prélèvement de Dicta qui ne sont ni un refus ni une attente : l'argent est passé puis revenu (ou
+     * revient). Ils ne ferment pas la dictée ; tout autre statut que « confirmed » et l'attente vaut refus (D-0426).
+     */
+    private const APRES_PAIEMENT = ['refunded', 'partially-refunded', 'refundpending', 'chargeback'];
+
+    /**
      * L'écart toléré entre la date de Payrexx et la nôtre, en jours : Payrexx ne documente pas ses fins de mois ; s'il
      * compte comme PHP, un abonnement pris le 31 janvier repasse le 3 mars au lieu du 28 février (3 jours). Au-delà, alerte.
      */
@@ -47,6 +53,8 @@ final class TraitementPayrexx
      *                                    les autres abonnements du compte sont remplacés (ReprisePayrexx, registre D-0270)
      * @param (\Closure(int, \DateTimeImmutable): void)|null $apresPaiement ce qui suit tout prélèvement confirmé : la fin
      *                                    d'une réduction remet le prix normal chez Payrexx (PrixNormalPayrexx, registre D-0318)
+     * @param (\Closure(int): void)|null $apresNouveauMoyen ce qui suit un nouveau moyen enregistré : l'ancien est supprimé
+     *                                    chez Payrexx (D-0426), l'identifiant donné est celui de l'ancien
      */
     public function __construct(
         private readonly DepotPayrexx $depot,
@@ -57,6 +65,7 @@ final class TraitementPayrexx
         private readonly ?\Closure $avertir = null,
         private readonly ?\Closure $apresOuverture = null,
         private readonly ?\Closure $apresPaiement = null,
+        private readonly ?\Closure $apresNouveauMoyen = null,
     ) {
     }
 
@@ -92,12 +101,14 @@ final class TraitementPayrexx
             $numero = substr($resume['reference'], strlen($this->prefixe) + 1);
         }
         $ligne = $numero === null ? null : $this->depot->parNumero($numero);
+        // Un prélèvement lancé par Dicta (D-0426) : tout statut autre que « confirmed » ou l'attente y vaut refus.
+        $prelevement = $resume['objet'] === 'transaction' && $id !== null && $this->depot->transactionDUnEssai($id);
         if ($ligne === null && $abonnementPayrexx !== null) {
             $ligne = $this->depot->parAbonnementPayrexx($abonnementPayrexx);
         }
         // Noter l'envoi, l'appliquer et noter le résultat ensemble (revue sécurité, 4) : un échec annule tout, et le renvoi
         // de Payrexx est traité, pas classé « rejoue ».
-        $resultat = $this->depot->enTransaction(function () use ($cle, $note, $ligne, $resume, $id, $abonnementPayrexx, $paiement, $moyen, $calendrier, $recu, $donnees): string {
+        $resultat = $this->depot->enTransaction(function () use ($cle, $note, $ligne, $resume, $id, $abonnementPayrexx, $paiement, $moyen, $calendrier, $recu, $donnees, $prelevement): string {
             $evenement = $this->depot->enregistrerEvenement($cle, $note, $ligne['id'] ?? null, $recu);
             if ($evenement === null) {
                 return 'rejoue';
@@ -108,7 +119,7 @@ final class TraitementPayrexx
             $resultat = match (true) {
                 $ligne === null => 'inconnu',
                 $enregistrement => $this->enregistrer($ligne, $id, $moyen, $recu),
-                default => $this->appliquer($ligne, $resume['objet'], (string) $resume['statut'], $abonnementPayrexx, $paiement, $calendrier['jusqu_au'], $recu),
+                default => $this->appliquer($ligne, $resume['objet'], (string) $resume['statut'], $abonnementPayrexx, $paiement, $calendrier['jusqu_au'], $recu, $prelevement),
             };
             // Un premier paiement prélevé sur l'enregistrement (chargeOnAuthorization) porte celui-ci : il est noté s'il
             // n'est pas arrivé par son propre webhook.
@@ -132,6 +143,13 @@ final class TraitementPayrexx
         });
         // Un abonnement qui s'ouvre remplace les autres du même compte (« Payer » après un refus, registre D-0270) : ils
         // sont résiliés chez Payrexx avant que le droit de dicter soit relu.
+        // Un nouveau moyen remplace l'ancien (D-0426) : l'ancien est supprimé chez Payrexx, sauf si un prélèvement fait
+        // dessus attend encore son issue (il est laissé : la suppression pourrait l'interrompre, non vérifié).
+        $ancien = $ligne['payrexx_jeton'] ?? null;
+        if ($resultat === 'enregistre' && $ligne !== null && $ancien !== null && (int) $ancien !== $id && $this->apresNouveauMoyen !== null
+            && !$this->depot->essaiEnAttente($ligne['id'])) {
+            ($this->apresNouveauMoyen)((int) $ancien);
+        }
         if ($resultat === 'ouvert' && $ligne !== null && $this->apresOuverture !== null) {
             ($this->apresOuverture)($ligne['id'], $recu);
         }
@@ -210,7 +228,7 @@ final class TraitementPayrexx
      * @param string|null $jusquAu valid_until de Payrexx (WebhookPayrexx::calendrier)
      * @return 'ouvert'|'renouvele'|'refuse'|'premier_refuse'|'paye_apres_abandon'|'montant_faux'|'statut'|'failed'|'note'
      */
-    private function appliquer(array $ligne, string $objet, string $statut, ?int $abonnementPayrexx, array $paiement, ?string $jusquAu, \DateTimeImmutable $recu): string
+    private function appliquer(array $ligne, string $objet, string $statut, ?int $abonnementPayrexx, array $paiement, ?string $jusquAu, \DateTimeImmutable $recu, bool $prelevement = false): string
     {
         $paye = $ligne['statut'] === Abonnement::PAYE;
         if ($objet === 'transaction' && $statut === 'confirmed') {
@@ -234,7 +252,9 @@ final class TraitementPayrexx
         // Revue justesse du 8 décembre, 1 : un refus reçu avant le jour de l'échéance vient d'une tentative déjà dépassée
         // (seconde carte acceptée, renvoi en retard) ; il ne bloque pas un abonnement qui vient d'être payé.
         $avantEcheance = Abonnement::jour($recu)->format('Y-m-d') < $ligne['fin'];
-        if ($objet === 'transaction' && in_array($statut, self::REFUS, true)) {
+        $refus = in_array($statut, self::REFUS, true) || ($prelevement && $statut !== 'confirmed'
+            && !in_array($statut, DepotPayrexx::EN_ATTENTE, true) && !in_array($statut, self::APRES_PAIEMENT, true));
+        if ($objet === 'transaction' && $refus) {
             if (!$paye) {
                 return 'premier_refuse';
             }
@@ -270,6 +290,27 @@ final class TraitementPayrexx
         }
         $this->depot->noterJeton($ligne['id'], $transaction, $moyen['marque'], $moyen['fin_carte'], $recu);
         return 'enregistre';
+    }
+
+    /**
+     * Un prélèvement de Dicta encore en attente au bout d'une heure (D-0426) : pour le client, c'est un refus (dictée
+     * fermée selon la formule, un seul courriel) ; l'essai suivant reste bloqué tant que Payrexx n'a pas tranché. Un
+     * paiement confirmé ensuite rouvre la dictée. Vrai si le refus vient d'être noté.
+     */
+    public function refuserEnAttente(string $numero, int $transaction, \DateTimeImmutable $recu): bool
+    {
+        $ligne = $this->depot->parNumero($numero);
+        if ($ligne === null || $ligne['statut'] !== Abonnement::PAYE || Abonnement::jour($recu)->format('Y-m-d') < $ligne['fin']) {
+            return false;
+        }
+        if (!$this->depot->refuser($ligne['id'], $recu)) {
+            return false;
+        }
+        ($this->apres)();
+        if ($this->avertir !== null) {
+            ($this->avertir)('refuse', $ligne['id'], $transaction);
+        }
+        return true;
     }
 
     /** @param array{objet: string, id: int|null, statut: string|null, reference: string|null} $note */

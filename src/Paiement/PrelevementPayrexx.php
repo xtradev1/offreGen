@@ -115,7 +115,18 @@ final class PrelevementPayrexx
             $this->alertes->signaler('api', "prélèvement de {$abonnement['numero']} : Payrexx n'a pas rendu de transaction, à vérifier chez Payrexx", $maintenant);
             return 'erreur';
         }
+        // La réponse dit déjà l'issue (D-0426) : traitée tout de suite comme le webhook, qui sera reconnu rejoué. Une
+        // réponse sans la référence ou le montant attend la relecture d'une minute, qui lit la transaction entière.
+        $finale = !in_array($statut, DepotPayrexx::EN_ATTENTE, true);
+        $complete = ($transaction['referenceId'] ?? null) === $reference && WebhookPayrexx::paiement(['transaction' => $transaction])['montant'] !== null;
+        if ($finale && !$complete) {
+            $this->depot->noterPrelevement($reservation, $id, 'demande', "réponse incomplète ($statut), relue", $maintenant);
+            return 'demande';
+        }
         $this->depot->noterPrelevement($reservation, $id, $statut, null, $maintenant);
+        if ($finale) {
+            $this->traitement->traiter(['transaction' => $transaction], $maintenant, false);
+        }
         return 'demande';
     }
 
@@ -162,7 +173,7 @@ final class PrelevementPayrexx
                 continue;
             }
             $tranches++;
-            if (in_array($retrouvee['statut'], ['confirmed', ...TraitementPayrexx::REFUS], true)) {
+            if (!in_array($retrouvee['statut'], DepotPayrexx::EN_ATTENTE, true)) {
                 $this->traitement->traiter(['transaction' => $retrouvee['transaction']], $maintenant, false);
             }
         }
@@ -221,10 +232,10 @@ final class PrelevementPayrexx
             }
         }
         foreach ($essais as $e) {
-            if ($e['statut'] === 'demande' || in_array($e['statut'], ['waiting', 'processing', 'initiated', 'authorized', 'reserved', 'uncaptured'], true)) {
+            if (in_array($e['statut'], DepotPayrexx::EN_ATTENTE, true)) {
                 return $sur . ', réponse de Payrexx attendue';
             }
-            if ($e['statut'] !== DepotPayrexx::ESSAIS_CLOS && !in_array($e['statut'], DepotPayrexx::ESSAI_SANS_ARGENT, true)) {
+            if (in_array($e['statut'], DepotPayrexx::ESSAIS_BLOQUANTS, true)) {
                 return $sur . ', arrêtés, paiement à vérifier chez Payrexx';
             }
         }
@@ -262,10 +273,17 @@ final class PrelevementPayrexx
             }
             $transaction = is_array($donnees[0] ?? null) ? $donnees[0] : $donnees;
             $statut = is_string($transaction['status'] ?? null) ? $transaction['status'] : '';
-            if (in_array($statut, ['confirmed', ...TraitementPayrexx::REFUS], true)) {
+            if ($statut !== '' && !in_array($statut, DepotPayrexx::EN_ATTENTE, true)) {
                 $this->traitement->traiter(['transaction' => $transaction], $maintenant, false);
                 $relus++;
+            } elseif (\OffreGen\Donnees\Dates::depuisBase($p['demande_le']) <= $maintenant->modify('-1 hour')) {
+                // Toujours en attente au bout d'une heure : refus pour le client, essai suivant bloqué (D-0426).
+                $this->traitement->refuserEnAttente($p['numero'], $p['transaction_id'], $maintenant);
             }
+        }
+        foreach ($this->depot->attentesLongues($maintenant) as $a) {
+            $this->alertes->signaler('attente', "prélèvement de {$a['numero']} (échéance du {$a['echeance']}, transaction "
+                . ($a['transaction_id'] ?? 'inconnue') . ')', $maintenant);
         }
         return $relus;
     }

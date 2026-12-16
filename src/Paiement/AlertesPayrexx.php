@@ -22,6 +22,8 @@ final class AlertesPayrexx
         // Registre D-0410 : la série d'essais est finie, Dicta ne redemande plus rien sur ce moyen.
         'essais' => 'Dicta a cessé de prélever un abonnement : tous ses essais ont été refusés. La dictée du compte reste fermée jusqu\'à un nouveau moyen de paiement ou un paiement du client.',
         'webhook' => 'Un webhook de Payrexx a été refusé ou n\'a pas pu être traité.',
+        // Registre D-0426 : un prélèvement sans issue au bout de 3 jours bloque les essais suivants.
+        'attente' => 'Un prélèvement attend la réponse de Payrexx depuis 3 jours. Aucun nouvel essai ne part pour cette échéance : à vérifier dans la console de Payrexx.',
         'inconnu' => 'Un webhook de Payrexx désigne un abonnement que Dicta ne connaît pas.',
         'montant' => 'Un paiement confirmé ne porte pas le montant, la devise ou la page attendus : rien ne s\'est ouvert, à vérifier chez Payrexx.',
         'abandon' => 'Un paiement est arrivé sur une tentative que l\'artisan avait quittée : rien ne s\'est ouvert, à rembourser ou à ouvrir à la main.',
