@@ -59,6 +59,38 @@ body.rf .col-d > .agrandir { position: absolute; top: 16px; right: 16px; z-index
 body.rf .col-d:hover > .agrandir, body.rf .col-d > .agrandir:focus-visible { opacity: 1; }
 @media (max-width: 1023px) { body.rf .col-d > .agrandir { display: none; } }
 /* La vue en grand reprend .agrandi (app.css) ; la feuille prend la hauteur de l'écran. */
+/* Les flèches de « Voir en grand » (16.12) : body.rf:not(.ancien) button { color: inherit } leur donnait le blanc de la
+   fenêtre sur leur fond blanc, flèches invisibles. Elles prennent l'aspect de la croix de fermeture : blanc sur voile
+   clair, sur le fond sombre de la fenêtre. Le glissement horizontal revient à la page (touch-action), le défilement
+   vertical et le zoom restent au navigateur. */
+/* Même hauteur que « Choisir ce modèle » (64 px) : une seule rangée, un seul axe (règle 9). */
+body.rf .agrandi .agrandi-bas [data-pas] { background: rgba(255, 255, 255, .12); border-color: transparent; color: #fff; padding: 0; min-height: 64px; }
+body.rf .agrandi .agrandi-bas [data-pas] svg.i { width: 26px; height: 26px; display: block; }
+/* D-0489 : au survol, fond blanc et flèche noire (le voile restait blanc sur blanc). */
+body.rf .agrandi .agrandi-bas button.btn[data-pas]:hover { background: #fff; color: #23272D; }
+/* La fenêtre est toujours sombre : couleurs fixes, le mode sombre de la page ne les change pas. */
+body.rf .agrandi .agrandi-bas [data-choisir].ok { background: #13553A; border-color: #13553A; color: #fff; }
+body.rf .agrandi .agrandi-bas [data-choisir] svg.i { width: 22px; height: 22px; }
+/* Ma marque, D-0489 et D-0490 : sous le nom du modèle choisi, une ligne « Choisi » avec sa coche, dans le vert de la
+   réussite, sans fond. Chaque case réserve la ligne (invisible ailleurs) : les cases gardent la même hauteur. La case
+   entière ouvre la vue en grand ; le lien « Voir en grand » ne s'affiche plus. */
+body.rf .modele .choisi { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-size: 13px; font-weight: 600; line-height: 16px; visibility: hidden; }
+body.rf .modele .choisi svg.i { width: 16px; height: 16px; display: block; }
+body.rf .modele:has(input:checked) .choisi { visibility: visible; }
+/* Au PC, la case prenait sa largeur du lien « Voir en grand » (107 px) ; sans lui, elle tombait à 66 px et la
+   vignette à 36 px. Largeur fixe ; au téléphone, la grille de trois colonnes (refonte-app.css) décide. */
+@media (min-width: 1024px) { body.rf .modeles .modele-case { flex: 0 0 112px; } }
+/* D-0497 : au téléphone, la section dépliée de Réglages (.sh-corps) coupe ce qui dépasse, et l'anneau du cercle de
+   couleur choisi déborde de 5 px de sa case : le premier cercle était rogné à gauche. 8 px de retrait de chaque côté
+   de la rangée ; les cercles partent 8 px à droite du titre « Couleur » (écart voulu à la règle 2, Xavier). */
+.sh-corps .teintes { padding-inline: 8px; }
+body.rf .agrandi .agrandi-bas [data-pas]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+body.rf .agrandi .agrandi-bas [data-choisir] { font-size: 17px; }
+.agrandi-image { touch-action: pan-y pinch-zoom; }
+/* D-0493 : la page entière du modèle se voit d'un coup. La feuille vivante est mise à l'échelle par app.js ; l'image
+   figée (modèle sans feuille) tient dans la hauteur. 8 px d'air sous l'en-tête et au-dessus des boutons ; la feuille au milieu de la hauteur libre. */
+body.rf .agrandi:not(.pdf-grand) .agrandi-image { padding: 8px 12px; align-items: center; }
+body.rf .agrandi:not(.pdf-grand) .agrandi-image > img { width: auto; max-width: min(100%, 640px); max-height: 100%; }
 .agrandi.pdf-grand .agrandi-image { align-items: flex-start; padding: 0 16px 16px; }
 .agrandi.pdf-grand .agrandi-image > .paper { max-width: none; padding: 0; margin: 0 auto; }
 .agrandi.pdf-grand .agrandi-image > p { margin: 32px auto; color: #fff; }
@@ -382,6 +414,21 @@ body.rf .interrupteur input:checked + i::after { transform: translateX(20px); }
 body.rf .bascules { display: grid; }
 body.rf .bascules .interrupteur { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 56px; padding: 12px 0; font-size: 16px; line-height: 1.35; }
 body.rf .bascules .interrupteur + .interrupteur { border-top: 1px solid var(--line); }
+/* Les jours du courriel des relances (D-0481, maquette A) : sept cases jointes de 44 px de haut sur toute la largeur
+   au téléphone (46 px de large chacune à 390 px), 420 px au plus au PC. Cachées quand l'interrupteur est coupé. */
+body.rf .bascules .suivi-jours { border-top: 1px solid var(--line); }
+body.rf .bascules .suivi-jours + .interrupteur { border-top: 1px solid var(--line); }
+body.rf .bascules .suivi-jours:has(input[name="suivi"]:not(:checked)) .jours-bloc { display: none; }
+body.rf .jours-bloc { padding: 0 0 16px; }
+body.rf .jours { display: grid; grid-template-columns: repeat(7, 1fr); max-width: 420px; margin: 0; padding: 0; border: 1px solid var(--line-fort); border-radius: 12px; overflow: hidden; }
+body.rf .jours .jour { position: relative; display: grid; place-items: center; height: 44px; min-width: 0; border-left: 1px solid var(--line-fort); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 15px; cursor: pointer; }
+body.rf .jours .jour:first-of-type { border-left: 0; }
+body.rf .jours .jour input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+body.rf .jours .jour:has(input:checked) { background: var(--ink); color: var(--surface); }
+body.rf .jours .jour:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+body.rf .jours-phrase { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+/* Ma marque : l'aperçu du logo sans cadre (D-0482) ; le cadre en faisait un deuxième bouton à côté de « Changer ». */
+body.rf .logo-apercu { border: 0; border-radius: 0; background: none; padding: 0; }
 body.rf .bascules .interrupteur > span small { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
 /* « Retenue par le client » sur une ligne d'option (D-0382) : l'interrupteur devant le texte, comme l'escompte ; le texte
    garde le vert de la ligne retenue (app.css, .note.choix). */
