@@ -80,6 +80,10 @@ body.rf .modele:has(input:checked) .choisi { visibility: visible; }
 /* Au PC, la case prenait sa largeur du lien « Voir en grand » (107 px) ; sans lui, elle tombait à 66 px et la
    vignette à 36 px. Largeur fixe ; au téléphone, la grille de trois colonnes (refonte-app.css) décide. */
 @media (min-width: 1024px) { body.rf .modeles .modele-case { flex: 0 0 112px; } }
+/* D-0497 : au téléphone, la section dépliée de Réglages (.sh-corps) coupe ce qui dépasse, et l'anneau du cercle de
+   couleur choisi déborde de 5 px de sa case : le premier cercle était rogné à gauche. 8 px de retrait de chaque côté
+   de la rangée ; les cercles partent 8 px à droite du titre « Couleur » (écart voulu à la règle 2, Xavier). */
+.sh-corps .teintes { padding-inline: 8px; }
 body.rf .agrandi .agrandi-bas [data-pas]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 body.rf .agrandi .agrandi-bas [data-choisir] { font-size: 17px; }
 .agrandi-image { touch-action: pan-y pinch-zoom; }
