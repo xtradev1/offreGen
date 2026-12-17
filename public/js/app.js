@@ -2806,6 +2806,21 @@ function modelesEnGrand() {
   const fond = vue.querySelector('[data-fond]');
   const radioDe = (cle) => document.querySelector('input[name="modele"][value="' + cle + '"]');
   let rang = 0;
+  // D-0493 (17.12, « voir tout le PDF d'un coup ») : la feuille tient en largeur ET en hauteur dans la vue, sans
+  // défiler. L'échelle seule ne réduit pas la boîte : la marge du bas négative rend la place libérée.
+  const ajuster = () => {
+    const copie = fond.querySelector('.paper');
+    if (!copie || vue.hidden) return;
+    copie.style.transform = '';
+    copie.style.marginBottom = '';
+    const s = getComputedStyle(fond);
+    const largeur = fond.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    const hauteur = fond.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
+    const e = Math.min(1, largeur / copie.offsetWidth, hauteur / copie.offsetHeight);
+    copie.style.transform = 'scale(' + e + ')';
+    copie.style.marginBottom = Math.floor(copie.offsetHeight * (e - 1)) + 'px';
+  };
+  window.addEventListener('resize', ajuster);
   const montrer = (i) => {
     rang = (i + liens.length) % liens.length;
     const l = liens[rang];
@@ -2816,11 +2831,7 @@ function modelesEnGrand() {
     if (doc) {
       const copie = doc.cloneNode(true);
       fond.append(copie);
-      requestAnimationFrame(() => {
-        const e = Math.min(1, (fond.clientWidth - 24) / 820);
-        copie.style.transform = 'scale(' + e + ')';
-        copie.style.marginBottom = Math.round(copie.offsetHeight * (e - 1)) + 'px';
-      });
+      requestAnimationFrame(ajuster);
     }
     img.src = l.dataset.grand;
     img.alt = 'Modèle ' + l.dataset.nom + ', en grand';

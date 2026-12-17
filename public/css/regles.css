@@ -83,6 +83,10 @@ body.rf .modele:has(input:checked) .choisi { visibility: visible; }
 body.rf .agrandi .agrandi-bas [data-pas]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 body.rf .agrandi .agrandi-bas [data-choisir] { font-size: 17px; }
 .agrandi-image { touch-action: pan-y pinch-zoom; }
+/* D-0493 : la page entière du modèle se voit d'un coup. La feuille vivante est mise à l'échelle par app.js ; l'image
+   figée (modèle sans feuille) tient dans la hauteur. 8 px d'air sous l'en-tête et au-dessus des boutons ; la feuille au milieu de la hauteur libre. */
+body.rf .agrandi:not(.pdf-grand) .agrandi-image { padding: 8px 12px; align-items: center; }
+body.rf .agrandi:not(.pdf-grand) .agrandi-image > img { width: auto; max-width: min(100%, 640px); max-height: 100%; }
 .agrandi.pdf-grand .agrandi-image { align-items: flex-start; padding: 0 16px 16px; }
 .agrandi.pdf-grand .agrandi-image > .paper { max-width: none; padding: 0; margin: 0 auto; }
 .agrandi.pdf-grand .agrandi-image > p { margin: 32px auto; color: #fff; }
