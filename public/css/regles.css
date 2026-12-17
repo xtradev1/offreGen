@@ -71,13 +71,12 @@ body.rf .agrandi .agrandi-bas button.btn[data-pas]:hover { background: #fff; col
 /* La fenêtre est toujours sombre : couleurs fixes, le mode sombre de la page ne les change pas. */
 body.rf .agrandi .agrandi-bas [data-choisir].ok { background: #13553A; border-color: #13553A; color: #fff; }
 body.rf .agrandi .agrandi-bas [data-choisir] svg.i { width: 22px; height: 22px; }
-/* Ma marque, D-0489 : le modèle choisi porte une pastille « Choisi » au-dessus de sa vignette ; la case entière
-   ouvre la vue en grand, le lien « Voir en grand » ne s'affiche plus. */
-body.rf .modele { position: relative; }
-body.rf .modele .choisi { display: none; position: absolute; top: 8px; left: 8px; z-index: 1; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 12px;
-  background: #13553A; color: #fff; font-size: 13px; font-weight: 600; line-height: 1; }
-body.rf .modele .choisi svg.i { width: 14px; height: 14px; }
-body.rf .modele:has(input:checked) .choisi { display: inline-flex; }
+/* Ma marque, D-0489 et D-0490 : sous le nom du modèle choisi, une ligne « Choisi » avec sa coche, dans le vert de la
+   réussite, sans fond. Chaque case réserve la ligne (invisible ailleurs) : les cases gardent la même hauteur. La case
+   entière ouvre la vue en grand ; le lien « Voir en grand » ne s'affiche plus. */
+body.rf .modele .choisi { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-size: 13px; font-weight: 600; line-height: 16px; visibility: hidden; }
+body.rf .modele .choisi svg.i { width: 16px; height: 16px; display: block; }
+body.rf .modele:has(input:checked) .choisi { visibility: visible; }
 /* Au PC, la case prenait sa largeur du lien « Voir en grand » (107 px) ; sans lui, elle tombait à 66 px et la
    vignette à 36 px. Largeur fixe ; au téléphone, la grille de trois colonnes (refonte-app.css) décide. */
 @media (min-width: 1024px) { body.rf .modeles .modele-case { flex: 0 0 112px; } }
