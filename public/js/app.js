@@ -2784,10 +2784,11 @@ function papiers() {
 function modelesEnGrand() {
   // D-0489 (17.12) : toucher un modèle l'ouvre en grand ; seul « Choisir ce modèle » le choisit. Le lien « Voir en
   // grand » reste dans la page pour le clavier et les lecteurs d'écran, sans s'afficher. La liste se relit à chaque
-  // ouverture : l'écran peut avoir été remplacé par morceaux depuis.
+  // ouverture : l'écran peut avoir été remplacé par morceaux depuis. Au téléphone, Ma marque arrive par morceau dans la
+  // page Réglages, après le chargement (17.12) : aucun modèle au démarrage, donc pas d'arrêt anticipé ici, sinon le
+  // toucher choisissait le modèle sans l'ouvrir. La vue ne rejoint la page qu'à la première ouverture.
   const lesLiens = () => [...document.querySelectorAll('a.voir[data-grand]')];
-  if (!lesLiens().length) return;
-  let liens = lesLiens();
+  let liens = [];
   // Chevrons dessinés, centrés au pixel dans leur bouton : les caractères ‹ et › de la police ne le sont pas (17.12).
   const chevron = (d) => '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
   const coche = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -2801,7 +2802,6 @@ function modelesEnGrand() {
     + '<div class="agrandi-bas"><button type="button" class="btn" data-pas="-1" aria-label="Modèle précédent">' + chevron('M15 5l-7 7 7 7') + '</button>'
     + '<button type="button" class="btn primary" data-choisir>Choisir ce modèle</button>'
     + '<button type="button" class="btn" data-pas="1" aria-label="Modèle suivant">' + chevron('M9 5l7 7-7 7') + '</button></div>';
-  document.body.appendChild(vue);
   const img = vue.querySelector('img');
   const fond = vue.querySelector('[data-fond]');
   const radioDe = (cle) => document.querySelector('input[name="modele"][value="' + cle + '"]');
@@ -2854,6 +2854,7 @@ function modelesEnGrand() {
     liens = lesLiens();
     const i = liens.findIndex((l) => l.dataset.cle === cle);
     if (i < 0) return false;
+    if (!vue.isConnected) document.body.appendChild(vue);
     montrer(i);
     calques.ouvrir(calque);
     return true;
