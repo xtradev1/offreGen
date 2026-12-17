@@ -78,6 +78,9 @@ body.rf .modele .choisi { display: none; position: absolute; top: 8px; left: 8px
   background: #13553A; color: #fff; font-size: 13px; font-weight: 600; line-height: 1; }
 body.rf .modele .choisi svg.i { width: 14px; height: 14px; }
 body.rf .modele:has(input:checked) .choisi { display: inline-flex; }
+/* Au PC, la case prenait sa largeur du lien « Voir en grand » (107 px) ; sans lui, elle tombait à 66 px et la
+   vignette à 36 px. Largeur fixe ; au téléphone, la grille de trois colonnes (refonte-app.css) décide. */
+@media (min-width: 1024px) { body.rf .modeles .modele-case { flex: 0 0 112px; } }
 body.rf .agrandi .agrandi-bas [data-pas]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 body.rf .agrandi .agrandi-bas [data-choisir] { font-size: 17px; }
 .agrandi-image { touch-action: pan-y pinch-zoom; }
