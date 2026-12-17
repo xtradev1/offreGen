@@ -2782,8 +2782,15 @@ function papiers() {
 // une autre. Flèches pour passer d'un modèle à l'autre, « Choisir ce modèle » coche et ferme (un toucher de
 // moins). Sans JavaScript, le lien mène à la page d'aperçu.
 function modelesEnGrand() {
-  const liens = [...document.querySelectorAll('a.voir[data-grand]')];
-  if (!liens.length) return;
+  // D-0489 (17.12) : toucher un modèle l'ouvre en grand ; seul « Choisir ce modèle » le choisit. Le lien « Voir en
+  // grand » reste dans la page pour le clavier et les lecteurs d'écran, sans s'afficher. La liste se relit à chaque
+  // ouverture : l'écran peut avoir été remplacé par morceaux depuis.
+  const lesLiens = () => [...document.querySelectorAll('a.voir[data-grand]')];
+  if (!lesLiens().length) return;
+  let liens = lesLiens();
+  // Chevrons dessinés, centrés au pixel dans leur bouton : les caractères ‹ et › de la police ne le sont pas (17.12).
+  const chevron = (d) => '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+  const coche = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const vue = document.createElement('div');
   vue.className = 'agrandi';
   vue.hidden = true;
@@ -2791,12 +2798,13 @@ function modelesEnGrand() {
   vue.setAttribute('aria-modal', 'true');
   vue.innerHTML = '<div class="agrandi-haut"><b data-titre></b><button type="button" class="agrandi-x" data-fermer aria-label="Fermer">×</button></div>'
     + '<div class="agrandi-image" data-fond><img alt=""></div>'
-    + '<div class="agrandi-bas"><button type="button" class="btn" data-pas="-1" aria-label="Modèle précédent">‹</button>'
+    + '<div class="agrandi-bas"><button type="button" class="btn" data-pas="-1" aria-label="Modèle précédent">' + chevron('M15 5l-7 7 7 7') + '</button>'
     + '<button type="button" class="btn primary" data-choisir>Choisir ce modèle</button>'
-    + '<button type="button" class="btn" data-pas="1" aria-label="Modèle suivant">›</button></div>';
+    + '<button type="button" class="btn" data-pas="1" aria-label="Modèle suivant">' + chevron('M9 5l7 7-7 7') + '</button></div>';
   document.body.appendChild(vue);
   const img = vue.querySelector('img');
   const fond = vue.querySelector('[data-fond]');
+  const radioDe = (cle) => document.querySelector('input[name="modele"][value="' + cle + '"]');
   let rang = 0;
   const montrer = (i) => {
     rang = (i + liens.length) % liens.length;
@@ -2817,21 +2825,41 @@ function modelesEnGrand() {
     img.src = l.dataset.grand;
     img.alt = 'Modèle ' + l.dataset.nom + ', en grand';
     vue.querySelector('[data-titre]').textContent = 'Modèle ' + l.dataset.nom;
-    const radio = document.querySelector('input[name="modele"][value="' + l.dataset.cle + '"]');
-    vue.querySelector('[data-choisir]').textContent = radio && radio.checked ? 'Modèle choisi' : 'Choisir ce modèle';
+    // « Modèle choisi » se voit (D-0489) : une coche, le vert de la réussite ; sinon l'action principale.
+    const radio = radioDe(l.dataset.cle);
+    const bouton = vue.querySelector('[data-choisir]');
+    const choisi = Boolean(radio && radio.checked);
+    bouton.classList.toggle('primary', !choisi);
+    bouton.classList.toggle('ok', choisi);
+    bouton.innerHTML = choisi ? coche + 'Modèle choisi' : 'Choisir ce modèle';
   };
   const calque = {
     montrer() { vue.hidden = false; document.body.classList.add('agrandi-ouvert'); vue.querySelector('[data-choisir]').focus(); },
-    cacher() { vue.hidden = true; document.body.classList.remove('agrandi-ouvert'); rendreFocus(liens[rang]); },
+    // Le focus revient sur la case du modèle (le lien n'est plus visible).
+    cacher() { vue.hidden = true; document.body.classList.remove('agrandi-ouvert'); const l = liens[rang]; rendreFocus((l && radioDe(l.dataset.cle)) || l); },
   };
   const fermer = () => calques.fermer(calque);
-  liens.forEach((l, i) => l.addEventListener('click', (e) => { e.preventDefault(); montrer(i); calques.ouvrir(calque); }));
+  const ouvrir = (cle) => {
+    liens = lesLiens();
+    const i = liens.findIndex((l) => l.dataset.cle === cle);
+    if (i < 0) return false;
+    montrer(i);
+    calques.ouvrir(calque);
+    return true;
+  };
+  // Toucher une case de modèle (sa vignette, son nom) ou le lien caché ouvre la vue en grand, sans choisir.
+  document.addEventListener('click', (e) => {
+    const lien = e.target.closest && e.target.closest('a.voir[data-grand]');
+    const caseModele = !lien && e.target.closest && e.target.closest('label.modele');
+    const cle = lien ? lien.dataset.cle : (caseModele && caseModele.querySelector('input[name="modele"]') ? caseModele.querySelector('input[name="modele"]').value : null);
+    if (cle && ouvrir(cle)) e.preventDefault();
+  });
   vue.addEventListener('click', (e) => {
     if (e.target.closest('[data-fermer]') || e.target.matches('[data-fond]')) { fermer(); return; }
     const pas = e.target.closest('[data-pas]');
     if (pas) { montrer(rang + Number(pas.dataset.pas)); return; }
     if (e.target.closest('[data-choisir]')) {
-      const radio = document.querySelector('input[name="modele"][value="' + liens[rang].dataset.cle + '"]');
+      const radio = radioDe(liens[rang].dataset.cle);
       if (radio && !radio.checked) { radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true })); }
       fermer();
     }

@@ -63,8 +63,21 @@ body.rf .col-d:hover > .agrandir, body.rf .col-d > .agrandir:focus-visible { opa
    fenêtre sur leur fond blanc, flèches invisibles. Elles prennent l'aspect de la croix de fermeture : blanc sur voile
    clair, sur le fond sombre de la fenêtre. Le glissement horizontal revient à la page (touch-action), le défilement
    vertical et le zoom restent au navigateur. */
-body.rf .agrandi .agrandi-bas [data-pas] { background: rgba(255, 255, 255, .12); border-color: transparent; color: #fff; font-size: 26px; }
-body.rf .agrandi .agrandi-bas [data-pas]:hover { background: rgba(255, 255, 255, .2); }
+/* Même hauteur que « Choisir ce modèle » (64 px) : une seule rangée, un seul axe (règle 9). */
+body.rf .agrandi .agrandi-bas [data-pas] { background: rgba(255, 255, 255, .12); border-color: transparent; color: #fff; padding: 0; min-height: 64px; }
+body.rf .agrandi .agrandi-bas [data-pas] svg.i { width: 26px; height: 26px; display: block; }
+/* D-0489 : au survol, fond blanc et flèche noire (le voile restait blanc sur blanc). */
+body.rf .agrandi .agrandi-bas button.btn[data-pas]:hover { background: #fff; color: #23272D; }
+/* La fenêtre est toujours sombre : couleurs fixes, le mode sombre de la page ne les change pas. */
+body.rf .agrandi .agrandi-bas [data-choisir].ok { background: #13553A; border-color: #13553A; color: #fff; }
+body.rf .agrandi .agrandi-bas [data-choisir] svg.i { width: 22px; height: 22px; }
+/* Ma marque, D-0489 : le modèle choisi porte une pastille « Choisi » au-dessus de sa vignette ; la case entière
+   ouvre la vue en grand, le lien « Voir en grand » ne s'affiche plus. */
+body.rf .modele { position: relative; }
+body.rf .modele .choisi { display: none; position: absolute; top: 8px; left: 8px; z-index: 1; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 12px;
+  background: #13553A; color: #fff; font-size: 13px; font-weight: 600; line-height: 1; }
+body.rf .modele .choisi svg.i { width: 14px; height: 14px; }
+body.rf .modele:has(input:checked) .choisi { display: inline-flex; }
 body.rf .agrandi .agrandi-bas [data-pas]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 body.rf .agrandi .agrandi-bas [data-choisir] { font-size: 17px; }
 .agrandi-image { touch-action: pan-y pinch-zoom; }
