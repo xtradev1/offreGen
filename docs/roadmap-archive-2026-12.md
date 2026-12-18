@@ -42,3 +42,19 @@ Entrées sorties de `PROJECT_ROADMAP.md`, telles quelles.
 - [2026-12-04] **Mesure du tunnel de vente : deux maquettes, rien de codé**
   - Question de Xavier sur Umami : écarté pour le lancement (PostgreSQL absent du serveur Cloud) ; événements du navigateur et origine écrits dans la base, Search Console pour le référencement.
   - Écran « Tunnel » maquetté (silhouette, un écran par étape, seuils, liens étiquetés) ; V1 et V2 répondues, six décisions ouvertes. Détail : `docs/plans/2026-12-04_mesure-tunnel/` (copie `~/offreGen-mesure-tunnel`, non commité).
+- [2026-12-05] **Attaque quantique sur RSA et les courbes elliptiques : rien dans le code, HTTPS tenu par Infomaniak**
+  - Code de la branche : Argon2id, secretbox, HMAC-SHA256, jetons aléatoires ; aucune primitive asymétrique.
+  - `dicta.ch` dans Firefox 161 : échange X25519 seul. Message au support rédigé, à envoyer le 11.01.2027 (Origin 674).
+  - Compte gratuit `gratuit-xavier@exemple.ch` créé sur le test par `bin/creer-compte` (5 offres, peintre, prix à 0), non vérifié par l'interface. Détail : `docs/strategie/quantique-2026-12-05.md`.
+- [2026-12-07] **Pages juridiques publiées sur dicta.ch**
+  - Conditions générales (version du 7 décembre), mentions légales et protection des données ; acceptation des conditions enregistrée à la création du compte.
+  - Fusion avec le parcours d'achat (le prix plein reste affiché), test, pull request n° 8, production `c1bcd3a` sur le « oui » de Xavier ; réglage `PAGES_JURIDIQUES=publiees` posé par lui.
+  - Détail : `docs/plans/2026-11-20_pages-juridiques/ETAT.md`, mémoire [[projet-pages-juridiques]].
+- [2026-12-07] **Réponse d'Infomaniak analysée : quota, simulation, décisions de débordement**
+  - Limite de 50 requêtes par minute ; simulation 500 à 2000 clients (pointe le lundi 17 h) : le seuil dépend de ce que compte la lecture du résultat.
+  - Décisions D-0059 à D-0062 ; relance courte au support relue (« Prêt »), à envoyer par Xavier ; rien de codé.
+  - Détail : `docs/strategie/quota-infomaniak-2026-12-07.md`, mémoire [[reference-whisper-infomaniak-file]].
+- [2026-12-08] **Versions de l'offre : lot 1 validé et en production, roadmap recalé**
+  - Du 05.12 au 07.12 : prototype cliquable, SPEC en trois lots, lot 1 codé et relu, recette de Xavier, retours corrigés, fusion (`ee6d2e6`), production (`12cf9e4`, d'après la mémoire).
+  - Le 08.12 : lot 1 passé sous « Done », lots 2 et 3 sous « Next », points ouverts sous « Risks ».
+  - Détail : `docs/plans/2026-12-05_audit-ux/ETAT.md`, mémoire [[projet-audit-ux]].
