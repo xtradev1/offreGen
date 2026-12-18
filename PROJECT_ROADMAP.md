@@ -7,7 +7,7 @@
 - Goal : application d'offres vocales pour artisans. L'artisan décrit les travaux à voix haute pendant la visite, l'application produit une offre à partir de son catalogue, il la corrige à la voix ou à l'écran.
 - Owner : Xavier Frelechoz (XtraDev)
 - Created : 2026-11-05
-- Last updated : 2026-12-09
+- Last updated : 2026-12-18
 
 ## Executive summary
 - L'application tourne de bout en bout sur le site de test (`easy-offres.xtradev.ch`) et en production (`dicta.ch`, ouverte le 04.12), qui servent tous deux `c1bcd3a` depuis le 07.12 : dictée ou import, Whisper et Qwen 27B chez Infomaniak, offre rangée par pièce, options et variantes, lignes offertes et rabais, douze modèles, clients, PDF, facture avec QR-facture, administration, démo et compte gratuit, mise en route par le registre du commerce, prospects des commerciaux, suivi et relance des offres, parcours d'achat, pages juridiques. Suite de 2275 tests verte au dernier déploiement (07.12).
@@ -95,6 +95,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - [ ] Bilan de chantier, demande d'un prospect (19.11) : cinq questions au prospect, maquette si Xavier le décide ; code après la production et le paiement. Détail : `docs/terrain/2026-11-19_prospect-marge-chantier.md`.
 - [ ] Essai par les artisans : fiche d'essai à relire avant l'envoi (`docs/terrain/2026-11-18_essai-artisans.txt` : nom Dicta, adresse, nombre d'offres, formules du 28.11), puis noter chaque discussion dans `docs/terrain/`.
 - [ ] Prospection des artisans du Jura (Origin 637) : classeur du 27.11 hors dépôt (`OffreGen/terrain/prospects-batiment-jura.xlsx` : 802 entreprises du bâtiment, 153 téléphones, 41 multiplicateurs). Reste à Xavier : premiers appels aux peintres (640, échéance du 30.11 dépassée), en contrôlant l'astérisque de l'annuaire à la main avant chaque appel.
+- [ ] Partage des liens et déclaration du site (complète le lot référencement) ; relevé du 17.12 dans le code de `main` (`f3aa82f`) : image de partage de 1200 sur 630 px, une par métier (validée le 03.12, choix P1), à la place de l'icône de 512 px (`PresentationControleur`) ; balises de partage sur `/d/{jeton}`, `/rejoindre/{jeton}`, `/compte-gratuit` et les pages juridiques, qui n'en ont aucune, avec un texte générique sans nom de prospect ; données structurées JSON-LD ; manifeste web et nom sous l'icône de l'écran d'accueil. À faire par Xavier : Search Console et Bing, puis l'ouverture de `INDEXABLE` en production ; fiche Google et local.ch au nom de XtraDev (Origin 663) ; comptes des réseaux (Origin 633). Source : `docs/strategie/seo-geo-2026-12-03.md`, sections 3, 5 et 7.
 - [ ] Amélioration continue par l'usage : proposition du 15.11, réponses de Xavier attendues (`docs/plans/2026-11-15_amelioration-continue/PROPOSITION.md`).
 - [ ] Suites de l'audit d'ergonomie, lots 2 et 3 (`docs/plans/2026-12-05_audit-ux/SPEC.md`, points 23 à 44) : vérifier dans l'offre et retirer l'écran de relecture ; mise en route, premier client, « Mes offres » vides, réglages. Validés sur prototype le 05.12, ni plan ni code : plan à écrire sur l'accord de Xavier.
 - [ ] Envoi des dictées (Origin 647) : recette de Xavier sur iPhone de l'envoi pendant la dictée (partie C), puis partie D (fichier plus léger, seul remède sous 4 Ko/s) ; règle à mettre au banc : ce qui est dicté l'emporte sur le catalogue ; indicateur « Prête » ou « À relire » (D-0168) avec le sous-chantier 30. Détail : `docs/plans/2026-12-01_envoi-reseau-faible/ETAT.md`.
@@ -186,6 +187,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
 - Écran « Vos prix » : son script n'a aucun test automatique. Catalogues de démonstration : 32 prix sur 84 sans repère suisse ; l'extraction n'a jamais été essayée hors du peintre (lot 11 non fait).
 - Démo par le mail (20.11) : contredit « une démo ne reçoit jamais de courriel » (18.11).
 - Import du catalogue (20.11) : le texte des offres importées, noms des clients compris, passe chez Infomaniak ; seuls produits, unités et prix sont gardés. Deux formulations d'un même travail restent parfois séparées (11 paires justes sur 12 au banc).
+- 2026-12-17, nom « Dicta » : Swissreg n'a jamais été lu (« non vérifié » le 18.11, `docs/plans/2026-11-17_mise-en-production/ETAT.md`) ; au moins six applications de dictée portent ce nom sur la boutique suisse d'Apple ; aucune décision au registre. Recherche à faire par Xavier (Swissreg, EUIPO) avant l'impression des affiches en série. Fiche Google : Google écarte les activités uniquement en ligne (connaissance de Claude, page officielle non lue), d'où une fiche au nom de XtraDev. Indexation : `INDEXABLE=0` en production au 04.12, non relu depuis. DKIM de `dicta.ch` non prouvé (Origin 604) ; SPF et DMARC en place (lus le 24.11).
 - Prospects (24.11) : les fiches portent des données personnelles ; mention dans la politique de confidentialité et durée de garde à fixer (Origin 463). Ni plafond ni libération : rien n'empêche un commercial de garder 100 fiches ; question posée à Xavier.
 - Fluidité (25.11) : cause du zoom de Safari non trouvée, `maximum-scale=1` le coupe ; recalage après le clavier d'iOS prouvé au banc, pas sur l'appareil ; M10 (« Envoyer » touché dans les premières dizaines de millisecondes) ouvert. « Se déconnecter » sans réseau tombe sur la page d'erreur de Chrome.
 - Parcours de la dictée (26.11) : rien prouvé sur iPhone (pause, niveau du micro, alerte de silence, clavier). Le guide de la démo n'est couvert par aucun test : à rejouer par Playwright dès qu'un écran de dictée change.
@@ -256,3 +258,7 @@ Tous les chantiers ci-dessous sont en service sur le test (vérifié le 01.12 :
   - 7 024 entités du registre du commerce triées par métier : 802 prospects, 162 à vérifier, 41 multiplicateurs (FER-Arcju, ASEPP Jura et AJECEM en tête).
   - 153 téléphones : listes de membres de quatre associations et, pour 16 peintres, site de l'entreprise ou de sa commune. Annuaire jamais lu en série.
   - Tâche Origin 637, rien dans le dépôt. Détail : `OffreGen/terrain/prospection-outils/LISEZ-MOI.txt`, mémoire [[reference-prospects-registre]].
+- [2026-12-18] **Partage des liens, Google et marque : relevé de ce qui manque avant le lancement**
+  - Code de `main` lu le 17.12 : carte de partage réduite à l'icône, liens de démo et d'invitation sans balises, ni JSON-LD ni manifeste web. Rien de codé.
+  - Swissreg jamais consulté pour « Dicta » ; fiche Google à ouvrir au nom de XtraDev.
+  - Ajouté sous « Next » et « Risks ». Détail : `docs/strategie/seo-geo-2026-12-03.md`, mémoire [[projet-seo-geo]].
