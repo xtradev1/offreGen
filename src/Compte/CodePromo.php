@@ -73,7 +73,7 @@ final class CodePromo
     public static function refus(?array $code, ?string $rythme, bool $abonne, bool $dejaUtilise, \DateTimeImmutable $maintenant): ?string
     {
         return match (true) {
-            $code === null => "Ce code n'existe pas.",
+            $code === null => Parrainage::NON_VALABLE,
             !self::ouvert($code, $maintenant) => "Ce code n'est plus valable.",
             $dejaUtilise => 'Vous avez déjà utilisé ce code.',
             $abonne && $code['cible'] === self::NOUVEAUX => 'Ce code vaut pour un nouvel abonnement.',

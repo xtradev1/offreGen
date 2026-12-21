@@ -101,7 +101,8 @@ final class ColonnesPayrexxTest extends TestCase
             'rembourse_le' => ['datetime', 'YES', 'NULL'],
             'remise_pourcent' => ['tinyint(3) unsigned', 'YES', 'NULL'],
             'transaction_id' => ['int(10) unsigned', 'NO', null],
-        ], self::colonnes('paiement_abonnement'));
+            // Les colonnes du parrainage (docs/plans/2026-12-19_parrainage, lot 1) : ColonnesParrainageTest.
+        ], self::colonnes('paiement_abonnement', "COLUMN_NAME NOT IN ('parrainage', 'parrainage_mois')"));
         self::assertSame(2, BaseDeTest::compter('information_schema.STATISTICS',
             "TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'paiement_abonnement' AND COLUMN_NAME IN ('transaction_id', 'numero') AND NON_UNIQUE = 0"));
     }

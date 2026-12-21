@@ -323,3 +323,8 @@ body.admin.rf .admin-tete.avec-action .btn { min-height: 44px; }
 .abo-precedents { margin: 16px 0 0; border-top: 1px solid var(--line); padding: 12px 0 0; }
 .abo-precedents summary { cursor: pointer; color: var(--muted); min-height: 44px; display: flex; align-items: center; }
 .abo-precedents p { margin: 8px 0; font-size: 14px; }
+
+/* Liste « Parrains » (docs/plans/2026-12-19_parrainage) : elle reprend la liste des codes de promotion (.codes-*). La
+   marque « à regarder » se lit sous le nom du parrain. */
+.parrains-regarder { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; color: var(--warn); }
+.table-admin.codes-table .n { text-align: right; font-variant-numeric: tabular-nums; }

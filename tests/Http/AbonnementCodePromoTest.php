@@ -120,23 +120,27 @@ final class AbonnementCodePromoTest extends TestCase
             'invoice' => ['referenceId' => 'test-' . $numero, 'currency' => 'CHF'], 'subscription' => ['id' => $abonnementPayrexx]]];
     }
 
-    public function testLaFenetreMontreLeLienPuisLeChampPuisLesPrixReduits(): void
+    /** Depuis le parrainage (D-0536), le champ du code est toujours visible : plus de lien « J'ai un code ». */
+    public function testLaFenetreMontreLeChampPuisLesPrixReduits(): void
     {
         $n = $this->connecte();
         $depart = self::lisible((string) $n->get('/abonnement/nouveau')->getContent());
-        self::assertStringContainsString('Prix hors TVA. · <a class="lien" href="/abonnement/nouveau?rythme=mois&saisir=1">J\'ai un code</a>', $depart);
-        self::assertStringNotContainsString('name="code"', $depart);
+        self::assertStringContainsString('<p class="abo-note">Prix hors TVA.</p>', $depart);
+        self::assertStringNotContainsString("J'ai un code", $depart);
+        self::assertStringContainsString('<label for="code">Code de parrainage ou de réduction</label>', $depart);
+        self::assertStringContainsString('>Appliquer</button>', $depart);
+        self::assertStringNotContainsString('champ-etat', $depart);
         self::assertStringContainsString("S'abonner · CHF 39 / mois", $depart);
         self::assertStringContainsString('abo-choix abo-compact', $depart);
 
+        // « Retirer » ramène au champ vide (?saisir=1).
         $champ = self::lisible((string) $n->get('/abonnement/nouveau?rythme=mois&saisir=1')->getContent());
-        self::assertStringContainsString('<label for="code">Code de réduction</label>', $champ);
-        self::assertStringContainsString('>Appliquer</button>', $champ);
+        self::assertStringContainsString('<label for="code">Code de parrainage ou de réduction</label>', $champ);
         self::assertStringNotContainsString('champ-etat', $champ);
-        self::assertStringNotContainsString("J'ai un code", $champ);
 
         self::assertStringContainsString('role="alert">Saisissez votre code.</p>', self::lisible((string) $n->get('/abonnement/nouveau?rythme=mois&code=')->getContent()));
-        self::assertStringContainsString("role=\"alert\">Ce code n'existe pas.</p>", self::lisible((string) $n->get('/abonnement/nouveau?rythme=mois&code=nol')->getContent()));
+        // Un code inconnu : « Code non valable. » (D-0537).
+        self::assertStringContainsString('role="alert">Code non valable.</p>', self::lisible((string) $n->get('/abonnement/nouveau?rythme=mois&code=nol')->getContent()));
         self::assertStringContainsString("role=\"alert\">Ce code n'est plus valable.</p>", self::lisible((string) $n->get('/abonnement/nouveau?rythme=mois&code=FOIRE')->getContent()));
 
         $applique = self::lisible((string) $n->get('/abonnement/nouveau?rythme=mois&code=noel')->getContent());

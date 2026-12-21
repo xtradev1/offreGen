@@ -23,7 +23,16 @@ $verrou = fopen(sys_get_temp_dir() . '/dicta-prelever-' . md5(dirname(__DIR__)) 
 if ($verrou === false || !flock($verrou, LOCK_EX | LOCK_NB)) {
     exit(0);
 }
-$bilan = $c->prelevementPayrexx()->preleverTout(\DateTimeImmutable::createFromInterface($c->horloge()->now()));
+$maintenant = \DateTimeImmutable::createFromInterface($c->horloge()->now());
+// Les filleuls à l'année comptent 30 jours après leur paiement : aucun webhook ne marque ce jour (parrainage, SPEC P5).
+// Une panne du parrainage ne retient aucun prélèvement (revue du 21 décembre 2026).
+try {
+    $c->depotParrainages()->purgerEssais($maintenant);
+    $c->parrainages()->confirmerAnnuels($maintenant);
+} catch (\Throwable $e) {
+    $c->journal()->error('Parrainage : la confirmation des filleuls à l\'année a échoué : ' . $e->getMessage());
+}
+$bilan = $c->prelevementPayrexx()->preleverTout($maintenant);
 if ($bilan['demandes'] + $bilan['erreurs'] + $bilan['relus'] + $bilan['verifies'] > 0) {
     printf("Prélèvements demandés : %d, erreurs : %d, relus : %d, cherchés chez Payrexx : %d\n", $bilan['demandes'], $bilan['erreurs'], $bilan['relus'], $bilan['verifies']);
 }

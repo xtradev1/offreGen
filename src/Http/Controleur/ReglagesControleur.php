@@ -123,6 +123,8 @@ final class ReglagesControleur
             'demo' => ($artisan['demo'] ?? 0) === 1,
             // La rubrique « Équipe » et son résumé, pour une entreprise abonnée à Équipe seulement (D-0127) ; null sinon.
             'equipe' => ColleguesControleur::equipeOuverte($c, $portee) ? self::places($c->personnes()->placesPrises($portee)) : null,
+            // La rubrique « Parrainage » et son résumé, le code du compte : pour le titulaire, jamais pour une démonstration.
+            'parrainage' => ($artisan['demo'] ?? 0) === 1 || $artisan === null || $c->garde()->personneCourante() !== null ? null : $c->depotParrainages()->codeDe($portee->artisanId),
         ];
     }
 

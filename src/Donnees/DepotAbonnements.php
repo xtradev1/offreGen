@@ -54,7 +54,7 @@ final class DepotAbonnements
 
     /** Les prélèvements confirmés par Payrexx des abonnements du compte, chacun avec ce que dit sa facture (D-0228). */
     private const PAIEMENTS = 'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, COALESCE(p.formule, a.formule) AS formule, a.rythme,
-        a.deduction_centimes, a.deduction_jours, p.prix_normal_centimes, p.code_promo, p.remise_pourcent, p.id = (SELECT MIN(p2.id) FROM paiement_abonnement p2 WHERE p2.abonnement_id = p.abonnement_id) AS premier
+        a.deduction_centimes, a.deduction_jours, p.prix_normal_centimes, p.code_promo, p.remise_pourcent, p.parrainage, p.parrainage_mois, p.id = (SELECT MIN(p2.id) FROM paiement_abonnement p2 WHERE p2.abonnement_id = p.abonnement_id) AS premier
         FROM paiement_abonnement p JOIN abonnement a ON a.id = p.abonnement_id WHERE a.artisan_id = :a';
 
     public function __construct(private readonly Base $base, private readonly Portee $portee)
@@ -80,17 +80,20 @@ final class DepotAbonnements
      * référence de QR-facture ; la référence chez Payrexx est le numéro, préfixé par le site. Une tentative Payrexx
      * jamais payée (page abandonnée) est annulée d'abord : l'artisan réessaie sans rester bloqué.
      *
-     * @param array{code_id: int, montant: int, normal: int, periodes: int}|null $reduction un code de promotion accepté
-     *        (Compte\CodePromo::reduction) : le prix réduit, le prix normal et le nombre de prélèvements réduits
+     * @param array{code_id: int|null, montant: int, normal: int, periodes: int}|null $reduction un code de promotion accepté
+     *        (Compte\CodePromo::reduction) ou la réduction d'un filleul, sans code de promotion (Compte\Parrainage::reductionFilleul) :
+     *        le prix réduit, le prix normal et le nombre de prélèvements réduits
      * @param array{centimes: int, jours: int}|null $passage le passage d'un Solo payé à Équipe (comptes Équipe, D-0357) :
      *        la tentative se pose à côté de Solo, qui court jusqu'au paiement confirmé ; la part non utilisée de Solo est
      *        déduite du premier prélèvement, puis le prix normal revient (PrixNormalPayrexx).
+     * @param array{id: int, nature: string}|null $parrain le compte dont le code de parrainage a été saisi, et ce qu'il
+     *        est à cet instant (parrain ou commercial) : écrit sur la ligne, le parrainage naît au premier paiement confirmé
      * @return LigneAbonnement
      * @throws \DomainException un abonnement court déjà
      */
-    public function ouvrirPayrexx(string $formule, string $rythme, \DateTimeImmutable $maintenant, bool $reprise = false, ?array $reduction = null, ?array $passage = null): array
+    public function ouvrirPayrexx(string $formule, string $rythme, \DateTimeImmutable $maintenant, bool $reprise = false, ?array $reduction = null, ?array $passage = null, ?array $parrain = null): array
     {
-        return $this->inserer($formule, $rythme, $maintenant, '', 'payrexx', $reprise, $reduction, $passage);
+        return $this->inserer($formule, $rythme, $maintenant, '', 'payrexx', $reprise, $reduction, $passage, $parrain);
     }
 
     /**
@@ -99,9 +102,10 @@ final class DepotAbonnements
      *                      l'abonnement refusé, qui reste tel quel tant que le paiement n'est pas confirmé
      * @param array{code_id: int|null, montant: int, normal: int, periodes: int}|null $reduction
      * @param array{centimes: int, jours: int}|null $passage
+     * @param array{id: int, nature: string}|null $parrain
      * @return LigneAbonnement
      */
-    private function inserer(string $formule, string $rythme, \DateTimeImmutable $maintenant, string $iban, string $moyen, bool $reprise = false, ?array $reduction = null, ?array $passage = null): array
+    private function inserer(string $formule, string $rythme, \DateTimeImmutable $maintenant, string $iban, string $moyen, bool $reprise = false, ?array $reduction = null, ?array $passage = null, ?array $parrain = null): array
     {
         $montant = Regles::montant($formule, $rythme);
         $periode = Regles::periode($rythme, $maintenant);
@@ -111,7 +115,7 @@ final class DepotAbonnements
         // tranche un interblocage ; le perdant réessaie (aReessayer).
         for ($essai = 1; ; $essai++) {
             try {
-                return $this->base->transaction(function () use ($formule, $rythme, $montant, $periode, $echeance, $annee, $maintenant, $iban, $moyen, $reprise, $reduction, $passage): array {
+                return $this->base->transaction(function () use ($formule, $rythme, $montant, $periode, $echeance, $annee, $maintenant, $iban, $moyen, $reprise, $reduction, $passage, $parrain): array {
                     $this->base->valeur('SELECT id FROM artisan WHERE id = :a FOR UPDATE', ['a' => $this->portee->artisanId]);
                     $courant = $this->courant();
                     if ($moyen === 'payrexx' && $courant !== null && $courant['moyen'] === 'payrexx' && $courant['statut'] === Regles::ATTENTE) {
@@ -133,6 +137,20 @@ final class DepotAbonnements
                     if ($etat !== null && Regles::court($etat) && !$aReprendre && !$passer) {
                         throw new \DomainException('Un abonnement court déjà.');
                     }
+                    // Le prélèvement refusé portait les mois d'un parrain (docs/plans/2026-12-19_parrainage, PLAN lot 6) : la
+                    // reprise part au prix normal de l'abonnement refusé, sans réduction à finir (sinon : la moitié prix pour
+                    // toujours). L'abonnement refusé n'est pas touché : un essai réduit peut encore être confirmé par Payrexx,
+                    // à son montant (revue du 21 décembre 2026). Les mois le quittent quand la reprise est payée
+                    // (DepotParrainages::liberer) et se posent sur le prélèvement qui la suit.
+                    $moisDeParrain = $aReprendre && $courant['prix_normal_centimes'] !== null && (int) $this->base->valeur(
+                        'SELECT COUNT(*) FROM parrainage WHERE pose_abonnement_id = :id AND parrain_id = :a AND pris_le IS NULL',
+                        ['id' => $courant['id'], 'a' => $this->portee->artisanId],
+                    ) > 0;
+                    if ($moisDeParrain) {
+                        $courant['montant_centimes'] = $courant['prix_normal_centimes'];
+                        $courant['prix_normal_centimes'] = null;
+                        $courant['reduit_restant'] = 0;
+                    }
                     $numero = $this->numeroSuivant($annee);
                     // Après un refus, l'abonné garde son prix pendant 30 jours (Regles::montantDeReprise, registre D-0270).
                     $du = $aReprendre ? Regles::montantDeReprise($courant, $maintenant) : $montant;
@@ -149,12 +167,13 @@ final class DepotAbonnements
                     }
                     $this->base->ecrire(
                         'INSERT INTO abonnement (artisan_id, formule, rythme, montant_centimes, numero, demande_le, debut, fin, echeance, statut, moyen,
-                                                 code_promo_id, prix_normal_centimes, reduit_restant)
-                         VALUES (:a, :f, :r, :m, :n, :d, :de, :fi, :e, :s, :mo, :c, :pn, :rr)',
+                                                 code_promo_id, prix_normal_centimes, reduit_restant, parrain_id, parrain_nature)
+                         VALUES (:a, :f, :r, :m, :n, :d, :de, :fi, :e, :s, :mo, :c, :pn, :rr, :pa, :pna)',
                         ['a' => $this->portee->artisanId, 'f' => $formule, 'r' => $rythme, 'm' => $du, 'n' => $numero,
                          'd' => Dates::versBase($maintenant), 'de' => $periode['debut']->format('Y-m-d'), 'fi' => $periode['fin']->format('Y-m-d'),
                          'e' => $echeance->format('Y-m-d'), 's' => Regles::ATTENTE, 'mo' => $moyen,
-                         'c' => $reduction['code_id'] ?? null, 'pn' => $reduction['normal'] ?? null, 'rr' => $reduction['periodes'] ?? 0],
+                         'c' => $reduction['code_id'] ?? null, 'pn' => $reduction['normal'] ?? null, 'rr' => $reduction['periodes'] ?? 0,
+                         'pa' => $parrain['id'] ?? null, 'pna' => $parrain['nature'] ?? null],
                     );
                     $id = $this->base->dernierId();
                     if ($passage !== null) {

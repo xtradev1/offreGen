@@ -1,0 +1,63 @@
+/* Ajouts de la maquette du parrainage (chantier 2026-12-19_parrainage, phase 3). Espacements de l'échelle de Dicta :
+   4, 8, 12, 16, 24, 32 px. Le reste vient du prototype de la refonte (proto.css) et de la maquette des comptes Équipe
+   (equipe.css). */
+
+/* Le champ du code dans la fenêtre d'abonnement : règles de achat.css de l'application (.code-promo). */
+.code-promo { display: grid; gap: 8px; }
+.code-promo .champ { margin: 0; gap: 8px; }
+.code-promo-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.code-promo-ligne input { text-transform: uppercase; }
+.code-promo-ligne input[readonly] { background: var(--bg); }
+.code-promo-ligne input[aria-invalid="true"] { border-color: var(--bad); }
+.champ-etat { margin: 0; font-size: 14px; line-height: 1.4; font-weight: 400; }
+.fenetre .champ-etat.bad { color: var(--bad); }
+.fenetre .champ-etat.ok { color: var(--ok); }
+
+/* La croix de la fenêtre : une icône dessinée, au centre du bouton (règle 14 de design-dicta). */
+.fenetre .x { display: grid; place-items: center; padding: 0; width: 44px; height: 44px; }
+/* Les deux prix sur la même ligne, quelle que soit la longueur du texte dessous. */
+.choix-r button { align-content: start; }
+.fenetre .x .i { display: block; }
+.voile.calme, .voile.calme .fenetre { animation: none; }
+.cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* « Mon code » : dans la rubrique Abonnement (version A, séparé par un filet) ou seul dans sa rubrique (version B). */
+.parr { display: grid; gap: 12px; justify-items: start; width: 100%; padding-top: 16px; border-top: 1px solid var(--line); }
+.parr.seul { padding-top: 0; border-top: 0; }
+.parr > * { margin: 0; }
+.parr-t { font: 700 18px/1.2 var(--titre); }
+.parr-code { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.parr-code .code { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--bg); font: 700 20px/1 var(--titre); letter-spacing: .08em; }
+.parr .membres { width: 100%; }
+/* Le bloc « Équipe » de la rubrique reprend la ligne de gauche des autres blocs (règle 2). */
+.abo-plus { padding: 16px 0 0; }
+.parr .membres .qui b { font-weight: 600; }
+
+/* Facture simulée : les lignes de prix seulement. */
+.lettre .calc { margin: 0 0 24px; }
+.lettre .sous-l { color: #5A616B; }
+
+/* Administration : la liste « Parrains ». */
+.adm .carte.liste { display: block; padding: 0; max-width: none; margin-bottom: 0; }
+.parrains-outils { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; }
+.t th.n, .t td.n { text-align: right; font-variant-numeric: tabular-nums; }
+/* c-fin : proto.css cache les boutons de .c-act sur PC. */
+.t td.c-fin { text-align: right; width: 1%; white-space: nowrap; }
+/* Même hauteur de ligne avec un bouton ou une pastille. */
+.adm .t td { height: 64px; }
+.t .sous-n { display: block; font-size: 13px; color: var(--muted); }
+.t .sous-n.warn { color: var(--warn); }
+.parrains-m { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.parrains-m li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.parrains-m b { font-weight: 650; }
+.parrains-m small { grid-column: 1; color: var(--muted); font-size: 13px; }
+.parrains-m small.warn { color: var(--warn); }
+.parrains-m .btn, .parrains-m .etat { grid-column: 2; grid-row: 1 / 3; }
+.parrains-m .btn { min-height: 44px; }
+.adm .vide-p { margin: 0; color: var(--muted); max-width: 60ch; }
+
+@media (max-width: 1023px) {
+  .parr-code .btn { min-height: 48px; }
+  .parrains-outils .seg { display: flex; width: 100%; }
+  .parrains-outils .seg button { flex: 1; justify-content: center; min-height: 44px; }
+}

@@ -303,17 +303,81 @@ final class DepotPayrexx
         if ($remise !== null && $centimes >= (int) $remise['prix_normal_centimes']) {
             $remise = null;
         }
+        // Le premier paiement d'un filleul (docs/plans/2026-12-19_parrainage, D-0536) : la facture garde le prix normal, le
+        // code du parrain et la nature du rabais. Sans code de promotion : un abonnement ne porte qu'une réduction.
+        /** @var array{prix_normal_centimes: int|string, code: string|null}|null $filleul */
+        $filleul = $remise !== null || $rang !== 1 ? null : $this->base->un(
+            'SELECT a.prix_normal_centimes, p.code_parrainage AS code FROM abonnement a JOIN artisan p ON p.id = a.parrain_id
+             WHERE a.id = :id AND a.prix_normal_centimes IS NOT NULL AND a.code_promo_id IS NULL AND a.deduction_centimes IS NULL',
+            ['id' => $id],
+        );
+        if ($filleul !== null && $centimes >= (int) $filleul['prix_normal_centimes']) {
+            $filleul = null;
+        }
+        // Les mois d'un parrain posés sur cet abonnement passent avant tout : l'abonnement garde l'identifiant d'un code de
+        // promotion fini (code_promo_id), qui ferait prendre ce rabais pour une promotion.
+        $parrain = $this->prendreLesMoisDuParrain($id, $rang, $centimes, $quand, $remise !== null || $filleul !== null);
+        if ($parrain !== null) {
+            $remise = null;
+            $filleul = null;
+        }
         $this->base->ecrire(
             'INSERT IGNORE INTO paiement_abonnement (abonnement_id, transaction_id, numero, montant_centimes, paye_le, debut, fin, marque, fin_carte, formule,
-                    prix_normal_centimes, code_promo, remise_pourcent)
-             VALUES (:a, :t, :n, :m, :q, :de, :fi, :ma, :fc, :fo, :pn, :cp, :rp)',
+                    prix_normal_centimes, code_promo, remise_pourcent, parrainage, parrainage_mois)
+             VALUES (:a, :t, :n, :m, :q, :de, :fi, :ma, :fc, :fo, :pn, :cp, :rp, :pa, :pm)',
             ['a' => $id, 't' => $transaction, 'n' => $rang === 1 ? $ligne['numero'] : sprintf('%s-%02d', $ligne['numero'], $rang), 'm' => $centimes,
              'q' => Dates::versBase($quand), 'de' => $ligne['debut'], 'fi' => $ligne['fin'], 'ma' => $marque, 'fc' => $finCarte,
              // La période que ce paiement ouvre est déjà de Solo (passage programmé, D-0432) : la facture le dit.
              'fo' => $ligne['passage_solo_le'] !== null && $ligne['passage_solo_le'] <= $ligne['debut'] ? 'solo' : null,
-             'pn' => $remise === null ? null : (int) $remise['prix_normal_centimes'], 'cp' => $remise['code'] ?? null,
-             'rp' => $remise === null ? null : (int) $remise['pourcent']],
+             'pn' => $remise !== null ? (int) $remise['prix_normal_centimes'] : ($filleul !== null ? (int) $filleul['prix_normal_centimes'] : ($parrain['normal'] ?? null)),
+             'cp' => $remise['code'] ?? $filleul['code'] ?? null,
+             'rp' => $remise === null ? null : (int) $remise['pourcent'],
+             'pa' => $filleul !== null ? 'filleul' : ($parrain === null ? null : 'parrain'), 'pm' => $parrain['mois'] ?? null],
         );
+    }
+
+    /**
+     * Ce prélèvement vient d'être payé au prix réduit par les mois d'un parrain (docs/plans/2026-12-19_parrainage, SPEC P6,
+     * P8) : ils sont marqués pris ici, dans la transaction du webhook, avant que le prix normal revienne. Deux cas : des
+     * mois posés sur cet abonnement (Donnees\DepotParrainages::poser), ou le premier paiement d'un parrain qui s'abonne
+     * avec des mois en attente (Compte\Parrainages::reductionEnAttente). Rend le prix normal et le nombre de mois pour
+     * la facture, ou null si ce paiement ne doit rien à un parrainage.
+     *
+     * @return array{normal: int, mois: int}|null
+     */
+    private function prendreLesMoisDuParrain(int $id, int $rang, int $centimes, \DateTimeImmutable $quand, bool $autreRabais): ?array
+    {
+        /** @var array{artisan_id: int|string, rythme: string, montant_centimes: int|string, prix_normal_centimes: int|string, parrain_id: int|string|null, code_promo_id: int|string|null, deduction_centimes: int|string|null}|null $ab */
+        $ab = $this->base->un(
+            'SELECT artisan_id, rythme, montant_centimes, prix_normal_centimes, parrain_id, code_promo_id, deduction_centimes FROM abonnement WHERE id = :id AND prix_normal_centimes IS NOT NULL',
+            ['id' => $id],
+        );
+        if ($ab === null || $centimes >= (int) $ab['prix_normal_centimes']) {
+            return null;
+        }
+        $normal = (int) $ab['prix_normal_centimes'];
+        $mois = (int) $this->base->valeur('SELECT COUNT(*) FROM parrainage WHERE pose_abonnement_id = :id AND pris_le IS NULL', ['id' => $id]);
+        // Des mois posés ne sont pris que par le prélèvement qu'ils ont réduit : un autre montant (le prix de Solo d'un
+        // passage programmé) ne les consomme pas, ils restent dus (revue du 21 décembre 2026).
+        if ($mois > 0 && $centimes !== (int) $ab['montant_centimes']) {
+            return null;
+        }
+        if ($mois === 0 && !$autreRabais && $rang === 1 && $ab['parrain_id'] === null && $ab['code_promo_id'] === null && $ab['deduction_centimes'] === null) {
+            // Un parrain sans abonnement qui s'abonne : ses mois en attente, les plus anciens d'abord, autant que le rabais en compte.
+            $voulus = max(1, intdiv($normal - $centimes, max(1, \OffreGen\Compte\Parrainage::avantage($normal, $ab['rythme']))));
+            $mois = $this->base->ecrire(
+                "UPDATE parrainage SET pose_abonnement_id = :id
+                 WHERE parrain_id = :p AND nature = 'parrain' AND confirme_le IS NOT NULL AND pose_abonnement_id IS NULL AND pris_le IS NULL
+                 ORDER BY confirme_le, id LIMIT " . $voulus,
+                ['id' => $id, 'p' => (int) $ab['artisan_id']],
+            );
+        }
+        if ($mois === 0) {
+            return null;
+        }
+        $this->base->ecrire('UPDATE parrainage SET pris_le = :q, pris_centimes = :c WHERE pose_abonnement_id = :id AND pris_le IS NULL',
+            ['q' => Dates::versBase($quand), 'c' => intdiv($normal - $centimes, $mois), 'id' => $id]);
+        return ['normal' => $normal, 'mois' => $mois];
     }
 
     /**
@@ -325,6 +389,21 @@ final class DepotPayrexx
         $this->base->ecrire(
             "INSERT IGNORE INTO code_promo_utilisation (code_promo_id, artisan_id, abonnement_id, utilise_le)
              SELECT code_promo_id, artisan_id, id, :q FROM abonnement WHERE id = :id AND moyen = 'payrexx' AND code_promo_id IS NOT NULL",
+            ['q' => Dates::versBase($quand), 'id' => $id],
+        );
+    }
+
+    /**
+     * Le premier paiement d'un abonnement pris avec le code d'un parrain est confirmé (docs/plans/2026-12-19_parrainage,
+     * SPEC P2) : le parrainage est écrit, une seule fois par filleul, pour toujours. Sans parrain, rien.
+     */
+    public function noterParrainage(int $id, \DateTimeImmutable $quand): void
+    {
+        $this->base->ecrire(
+            "INSERT IGNORE INTO parrainage (filleul_id, parrain_id, nature, code, abonnement_id, paye_le)
+             SELECT ab.artisan_id, ab.parrain_id, ab.parrain_nature, p.code_parrainage, ab.id, :q
+             FROM abonnement ab JOIN artisan p ON p.id = ab.parrain_id
+             WHERE ab.id = :id AND ab.moyen = 'payrexx' AND ab.parrain_id IS NOT NULL AND ab.parrain_nature IS NOT NULL",
             ['q' => Dates::versBase($quand), 'id' => $id],
         );
     }
@@ -452,7 +531,7 @@ final class DepotPayrexx
         /** @var array{id: int, numero: string, montant_centimes: int, paye_le: string, debut: string, fin: string, marque: string|null, fin_carte: string|null, formule: string, rythme: string, deduction_centimes: int|null, deduction_jours: int|null, premier: int, prix_normal_centimes: int|null, code_promo: string|null, remise_pourcent: int|null}|null */
         return $this->base->un(
             'SELECT p.id, p.numero, p.montant_centimes, p.paye_le, p.debut, p.fin, p.marque, p.fin_carte, COALESCE(p.formule, a.formule) AS formule, a.rythme, a.deduction_centimes, a.deduction_jours,
-                    p.prix_normal_centimes, p.code_promo, p.remise_pourcent,
+                    p.prix_normal_centimes, p.code_promo, p.remise_pourcent, p.parrainage, p.parrainage_mois,
                     p.id = (SELECT MIN(p2.id) FROM paiement_abonnement p2 WHERE p2.abonnement_id = p.abonnement_id) AS premier
              FROM paiement_abonnement p JOIN abonnement a ON a.id = p.abonnement_id WHERE p.abonnement_id = :a AND p.transaction_id = :t',
             ['a' => $abonnementId, 't' => $transaction],

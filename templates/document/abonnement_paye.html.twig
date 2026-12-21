@@ -56,8 +56,9 @@
     </tr></table>
     <table class="a-lignes">
       <tr><th>Désignation</th><th class="n">CHF</th></tr>
-      <tr><td><span class="a-produit">{{ produit }}</span><br><span class="a-sous">{{ rythme }}</span></td><td class="n">{{ (montant + (deduction.centimes ?? 0) + (remise.centimes ?? 0))|montant }}</td></tr>
+      <tr><td><span class="a-produit">{{ produit }}</span><br><span class="a-sous">{{ rythme }}</span></td><td class="n">{{ (montant + (deduction.centimes ?? 0) + (remise.centimes ?? 0) + (parrainage.centimes ?? 0))|montant }}</td></tr>
       {% if remise %}<tr class="a-moins"><td>Code {{ remise.code }} ({{ remise.pourcent }}&nbsp;%)</td><td class="n">− {{ remise.centimes|montant }}</td></tr>{% endif %}
+      {% if parrainage %}<tr class="a-moins"><td>{{ parrainage.libelle }}</td><td class="n">− {{ parrainage.centimes|montant }}</td></tr>{% endif %}
       {% if deduction %}<tr class="a-moins"><td>Solo non utilisé, {{ deduction.jours }} jour{{ deduction.jours > 1 ? 's' }}</td><td class="n">− {{ deduction.centimes|montant }}</td></tr>{% endif %}
       <tr class="a-tot"><td>Total</td><td class="n">CHF&nbsp;{{ montant|montant }}</td></tr>
     </table>

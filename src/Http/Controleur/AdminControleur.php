@@ -586,6 +586,8 @@ final class AdminControleur
             }
         }
         if ($this->c->depotPayrexx()->noterRemboursement($paiement['id'], $paiement['montant_centimes'], $this->maintenant())) {
+            // Le filleul remboursé ne donne rien à son parrain tant que le mois n'est pas pris (parrainage, SPEC cas 3).
+            $this->c->parrainages()->apresRemboursement($paiement['abonnement_id'], $this->maintenant());
             $avis = $this->c->avisAbonnement();
             $this->c->apresReponse()->ajouter(static fn () => $avis->rembourse($paiement['abonnement_id'], $paiement['numero'], $paiement['montant_centimes']));
         }

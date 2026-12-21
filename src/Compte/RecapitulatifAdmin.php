@@ -57,6 +57,8 @@ final class RecapitulatifAdmin
         $gratuits = $this->depot->comptesGratuits($de, $aujourdhui);
         $payes = $this->depot->abonnementsPayes($de, $aujourdhui);
         $evenements = $this->depot->evenementsPayrexx($de, $aujourdhui);
+        // Les parrains qui ont atteint 10, 25, 50 ou 100 filleuls payants (parrainage, D-0529, D-0539).
+        $paliers = $this->depot->paliersParrains($de, $aujourdhui);
 
         $nouveaux = array_values(array_filter($payes, static fn (array $p): bool => (int) $p['deja_abonne'] === 0));
         $repris = array_values(array_filter($payes, static fn (array $p): bool => (int) $p['deja_abonne'] === 1));
@@ -64,7 +66,7 @@ final class RecapitulatifAdmin
         $renouveles = $parSorte('renouvele');
         $refuses = $parSorte('refuse');
         $arretes = $parSorte('statut');
-        if ($gratuits === [] && $payes === [] && $evenements === []) {
+        if ($gratuits === [] && $payes === [] && $evenements === [] && $paliers === []) {
             return null;
         }
 
@@ -79,7 +81,7 @@ final class RecapitulatifAdmin
         if ($gratuits !== []) {
             $bilan[] = self::nombre(count($gratuits), 'compte gratuit', 'comptes gratuits');
         }
-        $autres = count($repris) + count($renouveles) + count($refuses) + count($arretes);
+        $autres = count($repris) + count($renouveles) + count($refuses) + count($arretes) + count($paliers);
         if ($autres > 0) {
             $bilan[] = self::nombre($autres, 'autre changement', 'autres changements');
         }
@@ -102,6 +104,7 @@ final class RecapitulatifAdmin
         $section('Renouvelés', $renouveles, $abonnement);
         $section('Prélèvement refusé', $refuses, $abonnement);
         $section('Renouvellement arrêté', $arretes, $abonnement);
+        $section('Parrains', $paliers, static fn (array $p): string => $p['entreprise'] . ' a ' . $p['palier'] . ' filleuls payants.');
 
         return [
             'sujet' => 'Dicta' . self::NB . ': ' . implode(', ', $bilan),

@@ -7,6 +7,7 @@ namespace OffreGen\Http\Controleur;
 use OffreGen\Compte\Abonnement;
 use OffreGen\Compte\Prorata;
 use OffreGen\Compte\CodePromo;
+use OffreGen\Compte\Parrainage;
 use OffreGen\Compte\BilanGratuit;
 use OffreGen\Compte\CompteGratuit;
 use OffreGen\Donnees\Dates;
@@ -20,6 +21,7 @@ use OffreGen\Http\Parametres;
 use OffreGen\Paiement\Payrexx;
 use OffreGen\Paiement\PayrexxRefus;
 use OffreGen\Paiement\RattrapagePayrexx;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -49,6 +51,10 @@ final class AbonnementControleur
 
     /** La formule achetée : Solo, ou Équipe (comptes Équipe, lot 5) ; posée à l'entrée de chaque action. */
     private string $formule = 'solo';
+    /** L'adresse IP de la requête en cours, pour le frein du champ du code (parrainage, SPEC P13). */
+    private string $adresseIp = '0.0.0.0';
+    /** Le témoin du lien d'un parrain a été lu pour ce compte : la réponse l'efface (revue du 21 décembre 2026). */
+    private bool $temoinLu = false;
     /** Le passage de Solo à Équipe en cours (lot 6) : un refus de Payrexx ramène à l'écran Abonnement. */
     private bool $passage = false;
 
@@ -66,6 +72,7 @@ final class AbonnementControleur
     public function nouveau(Request $requete): Response
     {
         $this->formule = self::formuleDe($requete->query->getString('formule'));
+        $this->adresseIp = $requete->getClientIp() ?? '0.0.0.0';
         $id = $requete->attributes->getInt('_artisan');
         if (!$this->gratuit($id)) {
             return new RedirectResponse('/formules', 303);
@@ -74,14 +81,27 @@ final class AbonnementControleur
             return new RedirectResponse('/abonnement', 303);
         }
         $rythme = $requete->query->getString('rythme');
-        // Le code de promotion voyage dans l'adresse (?code=) : la fenêtre marche sans JavaScript, comme le choix du rythme.
-        return $this->fenetre(isset(Abonnement::MOIS[$rythme]) ? $rythme : 'mois', null, 200, CodePromo::propre($requete->query->getString('code')),
-            $requete->query->has('saisir') || $requete->query->has('code'), $id, $requete->query->has('code'));
+        // Le code voyage dans l'adresse (?code=) : la fenêtre marche sans JavaScript, comme le choix du rythme. Sans code
+        // ni « Retirer » (?saisir=1), le code par défaut du compte est repris : celui du commercial qui l'a amené (D-0538).
+        $saisi = CodePromo::propre($requete->query->getString('code'));
+        $soumis = $requete->query->has('code');
+        if (!$soumis && !$requete->query->has('saisir')) {
+            $saisi = $this->codeParDefaut($requete, $id, isset(Abonnement::MOIS[$rythme]) ? $rythme : 'mois');
+            $soumis = $saisi !== '';
+        }
+        $reponse = $this->fenetre(isset(Abonnement::MOIS[$rythme]) ? $rythme : 'mois', null, 200, $saisi, true, $id, $soumis);
+        if ($this->temoinLu) {
+            // Lu une fois, le témoin part : il ne passe pas au compte suivant du même appareil, et ne se relit pas en boucle.
+            $reponse->headers->clearCookie(ParrainageControleur::TEMOIN, '/', null,
+                $requete->isSecure() || str_starts_with($this->c->parametre('APP_URL'), 'https://'), true, Cookie::SAMESITE_LAX);
+        }
+        return $reponse;
     }
 
     public function creer(Request $requete): Response
     {
         $this->formule = self::formuleDe($requete->request->getString('formule'));
+        $this->adresseIp = $requete->getClientIp() ?? '0.0.0.0';
         $id = $requete->attributes->getInt('_artisan');
         $rythme = $requete->request->getString('rythme');
         if (!$this->gratuit($id)) {
@@ -93,19 +113,30 @@ final class AbonnementControleur
         // Le code est relu au moment de payer : entre l'affichage et le clic, il a pu être arrêté.
         $saisi = CodePromo::propre($requete->request->getString('code'));
         $reduction = null;
+        $parrain = null;
         if ($saisi !== '' && ($this->c->payrexxSimule() || $this->c->payrexx() !== null)) {
+            // La saisie fermée par le frein (SPEC P13) : la fenêtre le dit, le code n'est pas lu.
+            if ($this->tropDEssais($id)) {
+                return $this->fenetre($rythme, null, 429, $saisi, true, $id, true);
+            }
             $lu = $this->codePour($saisi, null, false, $id, Abonnement::montant($this->formule, $rythme), $rythme);
             if ($lu['refus'] !== null) {
                 return $this->fenetre($rythme, null, 422, $saisi, true, $id, true);
             }
             $reduction = $lu['reduction'];
+            $parrain = $lu['parrain'];
+        }
+        // Sans code : un parrain qui s'abonne prend les mois qu'il a acquis (parrainage, SPEC P8).
+        if ($reduction === null && ($this->c->payrexxSimule() || $this->c->payrexx() !== null)) {
+            $reduction = $this->c->parrainages()->reductionEnAttente($id, Abonnement::montant($this->formule, $rythme), $rythme,
+                \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
         }
         if ($this->c->payrexxSimule()) {
-            return $this->creerSimule($id, $rythme, false, $reduction);
+            return $this->creerSimule($id, $rythme, false, $reduction, null, $parrain);
         }
         $payrexx = $this->c->payrexx();
         if ($payrexx !== null) {
-            return $this->creerPayrexx($requete, $id, $rythme, $payrexx, false, $reduction);
+            return $this->creerPayrexx($requete, $id, $rythme, $payrexx, false, $reduction, null, $parrain);
         }
         $facture = $this->c->factureAbonnement();
         if (!$facture->venteOuverte()) {
@@ -305,6 +336,8 @@ final class AbonnementControleur
             return new RedirectResponse($calcul === null ? '/abonnement' : '/abonnement/solo', 303);
         }
         if ($this->c->depotPayrexx()->programmerSolo($calcul['abonnement_id'], $calcul['effet_jour'])) {
+            // Un mois de parrain posé sur Équipe est rendu : il se posera sur Solo, à son prix (revue du 21 décembre 2026).
+            $this->c->parrainages()->rendre($calcul['abonnement_id']);
             $avis = $this->c->avisAbonnement();
             $this->c->apresReponse()->ajouter(static fn () => $avis->passageSolo($calcul['abonnement_id'], $calcul['liste_noms'], $calcul['effet_jour'], $calcul['limite_jour']));
         }
@@ -322,6 +355,8 @@ final class AbonnementControleur
     {
         $abonnement = $this->passageProgramme($requete->attributes->getInt('_artisan'));
         if ($abonnement !== null && $this->c->depotPayrexx()->garderEquipe($abonnement['id'])) {
+            // Les mois de parrain rendus au moment du passage se reposent sur Équipe.
+            $this->c->parrainages()->poser($requete->attributes->getInt('_artisan'), \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
             Flash::dire($requete, 'info', 'Vous gardez Équipe.');
         }
         return new RedirectResponse('/abonnement', 303);
@@ -426,10 +461,12 @@ final class AbonnementControleur
      * qu'au webhook du paiement (A4). Payrexx injoignable : la tentative s'annule, l'artisan peut réessayer.
      */
     /**
-     * @param array{code_id: int, montant: int, normal: int, periodes: int}|null $reduction un code de promotion accepté
+     * @param array{code_id: int|null, montant: int, normal: int, periodes: int}|null $reduction un code de promotion accepté,
+     *        ou la réduction d'un filleul (Compte\Parrainage::reductionFilleul)
      * @param array{centimes: int, jours: int}|null $passage le passage de Solo à Équipe (lot 6)
+     * @param array{id: int, nom: string, nature: string}|null $parrain le compte dont le code a été saisi
      */
-    private function creerPayrexx(Request $requete, int $id, string $rythme, Payrexx $payrexx, bool $reprise = false, ?array $reduction = null, ?array $passage = null): Response
+    private function creerPayrexx(Request $requete, int $id, string $rythme, Payrexx $payrexx, bool $reprise = false, ?array $reduction = null, ?array $passage = null, ?array $parrain = null): Response
     {
         $portee = new Portee($id);
         $depot = $this->c->abonnements($portee);
@@ -462,7 +499,7 @@ final class AbonnementControleur
             }
         }
         try {
-            $abonnement = $depot->ouvrirPayrexx($this->formule, $rythme, $maintenant, $reprise, $reduction, $passage);
+            $abonnement = $depot->ouvrirPayrexx($this->formule, $rythme, $maintenant, $reprise, $reduction, $passage, $parrain);
         } catch (\DomainException) {
             return new RedirectResponse('/abonnement', 303);
         }
@@ -523,13 +560,14 @@ final class AbonnementControleur
 
     /** Mode simulé (SPEC E4) : la tentative s'ouvre comme avec Payrexx, la page de paiement est celle de Dicta. */
     /**
-     * @param array{code_id: int, montant: int, normal: int, periodes: int}|null $reduction
+     * @param array{code_id: int|null, montant: int, normal: int, periodes: int}|null $reduction
      * @param array{centimes: int, jours: int}|null $passage
+     * @param array{id: int, nom: string, nature: string}|null $parrain
      */
-    private function creerSimule(int $id, string $rythme, bool $reprise = false, ?array $reduction = null, ?array $passage = null): Response
+    private function creerSimule(int $id, string $rythme, bool $reprise = false, ?array $reduction = null, ?array $passage = null, ?array $parrain = null): Response
     {
         try {
-            $abonnement = $this->c->abonnements(new Portee($id))->ouvrirPayrexx($this->formule, $rythme, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()), $reprise, $reduction, $passage);
+            $abonnement = $this->c->abonnements(new Portee($id))->ouvrirPayrexx($this->formule, $rythme, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()), $reprise, $reduction, $passage, $parrain);
         } catch (\DomainException) {
             return new RedirectResponse('/abonnement', 303);
         }
@@ -676,15 +714,105 @@ final class AbonnementControleur
      * Un code lu pour un compte : le code, la raison de son refus en mots pour le client, et la réduction qu'il donne sur
      * ce prix (null : aucune à ce rythme).
      *
+     * Un code que les promotions ne connaissent pas est cherché chez les parrains (docs/plans/2026-12-19_parrainage, SPEC
+     * P2, P3) : il vaut pour un compte qui s'abonne, jamais pour un abonné en cours.
+     *
      * @param string|null $rythmeFixe le rythme d'un abonné en cours ; null quand le client choisit encore
-     * @return array{code: array{id: int, code: string, mois_pourcent: int, duree_mois: int, an_pourcent: int, cible: string, fin: string, arrete_le: string|null}|null, refus: string|null, reduction: array{code_id: int, montant: int, normal: int, periodes: int}|null}
+     * @return array{code: array{id: int, code: string, mois_pourcent: int, duree_mois: int, an_pourcent: int, cible: string, fin: string, arrete_le: string|null}|null, refus: string|null, reduction: array{code_id: int|null, montant: int, normal: int, periodes: int}|null, parrain: array{id: int, nom: string, nature: string}|null}
      */
     private function codePour(string $saisi, ?string $rythmeFixe, bool $abonne, int $id, int $normal, string $rythme): array
     {
         $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
         $code = $this->c->codesPromo()->parCode($saisi);
+        if ($code === null && !$abonne) {
+            $parrain = $this->parrainPour($saisi, $id);
+            return ['code' => null, 'refus' => $parrain === null ? Parrainage::NON_VALABLE : null,
+                'reduction' => $parrain === null ? null : Parrainage::reductionFilleul($normal, $rythme), 'parrain' => $parrain];
+        }
         $refus = CodePromo::refus($code, $rythmeFixe, $abonne, $code !== null && $this->c->codesPromo()->dejaUtilise($code['id'], $id), $maintenant);
-        return ['code' => $code, 'refus' => $refus, 'reduction' => $code === null || $refus !== null ? null : CodePromo::reduction($code, $rythme, $normal)];
+        return ['code' => $code, 'refus' => $refus, 'reduction' => $code === null || $refus !== null ? null : CodePromo::reduction($code, $rythme, $normal), 'parrain' => null];
+    }
+
+    /** Vrai si ce compte, ou l'adresse d'où il écrit, a tapé trop de codes non valables depuis une heure (SPEC P13). */
+    private function tropDEssais(int $id): bool
+    {
+        $maintenant = \DateTimeImmutable::createFromInterface($this->c->horloge()->now());
+        $essais = $this->c->depotParrainages()->essaisRefuses($id, $this->empreinteIp(), $maintenant->modify('-' . Parrainage::ESSAIS_FENETRE));
+        return $essais['compte'] >= Parrainage::ESSAIS_PAR_COMPTE || $essais['adresse'] >= Parrainage::ESSAIS_PAR_ADRESSE;
+    }
+
+    /** L'empreinte à clé de l'adresse IP de la requête : l'adresse elle-même n'est jamais gardée (EssaisSite::empreinteIp). */
+    private function empreinteIp(): string
+    {
+        return \OffreGen\Compte\EssaisSite::empreinteIp($this->adresseIp, $this->c->horloge()->now(), $this->c->cleEmpreintes());
+    }
+
+    /**
+     * Le compte dont ce code fait le parrain de $id, ou null : code inconnu ou arrêté, son propre code, compte qui a
+     * déjà payé un abonnement (SPEC P2), ou compte amené par un commercial qui tape le code d'un autre (P10 : une seule
+     * origine par compte).
+     *
+     * @return array{id: int, nom: string, nature: string}|null
+     */
+    private function parrainPour(string $saisi, int $id): ?array
+    {
+        $depot = $this->c->depotParrainages();
+        $titulaire = $depot->parCode($saisi);
+        if ($titulaire === null || $titulaire['arrete'] || $titulaire['artisan_id'] === $id || !$depot->jamaisPaye($id)) {
+            return null;
+        }
+        $commercial = $depot->commercialDe($id);
+        if ($commercial !== null && $commercial !== $titulaire['artisan_id']) {
+            return null;
+        }
+        return ['id' => $titulaire['artisan_id'], 'nom' => $titulaire['entreprise'], 'nature' => $titulaire['nature']];
+    }
+
+    /**
+     * Le code déjà rempli à l'ouverture de la fenêtre : celui du commercial qui a amené le compte (D-0538), sinon le code
+     * arrivé par le lien d'un parrain (SPEC P3), gardé sur le compte ou encore dans le témoin du navigateur. Vide s'il n'y
+     * en a pas, ou s'il ne vaut pas : un code par défaut refusé ne s'affiche pas comme une erreur du client.
+     */
+    private function codeParDefaut(Request $requete, int $id, string $rythme): string
+    {
+        if (!$this->c->payrexxSimule() && $this->c->payrexx() === null) {
+            return '';
+        }
+        $depot = $this->c->depotParrainages();
+        $vaut = fn (string $code): bool => $this->codePour($code, null, false, $id, Abonnement::montant($this->formule, $rythme), $rythme)['refus'] === null;
+        $temoin = strtoupper($requete->cookies->getString(ParrainageControleur::TEMOIN));
+        $commercial = $depot->commercialDe($id);
+        if ($commercial !== null) {
+            // Le compte a déjà son origine (SPEC P10) : un témoin n'y change rien, il part.
+            $this->temoinLu = $temoin !== '';
+            $code = $depot->codeDe($commercial);
+            return $vaut($code) ? $code : '';
+        }
+        $recu = $depot->codeRecu($id);
+        if ($recu !== null) {
+            $this->temoinLu = $temoin !== '';
+            return $vaut($recu) ? $recu : '';
+        }
+        if ($temoin === '') {
+            return '';
+        }
+        // Le témoin est une valeur choisie par le navigateur : il compte comme une saisie (revue du 21 décembre 2026).
+        // Saisie fermée : il n'est pas lu, juste ou faux, et il attend. Sinon il est lu une fois, puis effacé ; un témoin
+        // qui ne vaut pas est un essai refusé (SPEC P13), sans message : le client n'a rien tapé.
+        if ($this->tropDEssais($id)) {
+            return '';
+        }
+        $this->temoinLu = true;
+        if (!Parrainage::forme($temoin)) {
+            return '';
+        }
+        if (!$vaut($temoin)) {
+            $depot->noterEssaiRefuse($id, $this->empreinteIp(), \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
+            return '';
+        }
+        // Gardé sur le compte, pour le retrouver depuis un autre appareil.
+        $depot->garderCodeRecu($id, $temoin);
+        return $temoin;
     }
 
     /**
@@ -709,7 +837,9 @@ final class AbonnementControleur
     {
         $vue = ['reduction' => null, 'code_possible' => self::codePossible($abonnement, $etat), 'code_champ' => false, 'code_saisi' => '', 'code_erreur' => null];
         if ($abonnement['prix_normal_centimes'] !== null) {
-            $vue['reduction'] = ['restant' => $abonnement['reduit_restant'], 'normal' => Abonnement::prix($abonnement['prix_normal_centimes'])];
+            // Un mois de parrainage posé se dit « Ensuite : … » (maquette validée le 21 décembre 2026) ; « encore n fois » reste aux codes.
+            $pose = $this->c->depotParrainages()->moisPosesSur($abonnement['id']) > 0;
+            $vue['reduction'] = ['restant' => $pose ? 0 : $abonnement['reduit_restant'], 'normal' => Abonnement::prix($abonnement['prix_normal_centimes'])];
         }
         if ($vue['code_possible']) {
             $saisi = CodePromo::propre($requete->query->getString('code'));
@@ -737,7 +867,8 @@ final class AbonnementControleur
         }
         $saisi = CodePromo::propre($requete->request->getString('code'));
         $lu = $saisi === '' ? null : $this->codePour($saisi, $abonnement['rythme'], true, $id, $abonnement['montant_centimes'], $abonnement['rythme']);
-        if ($lu === null || $lu['refus'] !== null || $lu['reduction'] === null) {
+        // Un abonné en cours prend un code de promotion, jamais celui d'un parrain (codePour le refuse déjà).
+        if ($lu === null || $lu['refus'] !== null || $lu['reduction'] === null || $lu['reduction']['code_id'] === null) {
             return new RedirectResponse('/abonnement?code=' . rawurlencode($saisi), 303);
         }
         // Un abonnement prélevé par Dicta (registre D-0399) prend le prix réduit sur sa ligne seule ; un ancien abonnement
@@ -756,7 +887,7 @@ final class AbonnementControleur
                 return new RedirectResponse('/abonnement', 303);
             }
         }
-        $this->c->abonnements(new Portee($id))->reduire($abonnement['id'], $lu['reduction'], $maintenant);
+        $this->c->abonnements(new Portee($id))->reduire($abonnement['id'], ['code_id' => $lu['reduction']['code_id']] + $lu['reduction'], $maintenant);
         Flash::dire($requete, 'info', 'Code appliqué.');
         return new RedirectResponse('/abonnement', 303);
     }
@@ -964,8 +1095,8 @@ final class AbonnementControleur
     }
 
     /**
-     * @param string $saisi le code de promotion tapé (?code=), déjà nettoyé
-     * @param bool $champ le champ du code est ouvert (« J'ai un code »)
+     * @param string $saisi le code tapé (?code=), déjà nettoyé : promotion ou parrainage
+     * @param bool $champ sans effet depuis D-0536 : le champ du code est toujours visible quand le paiement est en ligne
      * @param bool $soumis le champ a été envoyé : vide, il le dit
      */
     private function fenetre(string $rythme, ?string $erreur, int $code, string $saisi = '', bool $champ = false, ?int $artisan = null, bool $soumis = false): Response
@@ -973,19 +1104,38 @@ final class AbonnementControleur
         $enLigne = $this->c->payrexxSimule() || $this->c->payrexx() !== null;
         $normal = ['mois' => Abonnement::montant($this->formule, 'mois'), 'an' => Abonnement::montant($this->formule, 'an')];
         // Le code accepté change le prix des deux cartes ; chacune garde son prix si le code ne donne rien à son rythme.
-        $promo = ['code' => '', 'saisi' => $saisi, 'champ' => $champ && $enLigne, 'erreur' => null, 'mois' => null, 'an' => null];
-        if ($enLigne && $artisan !== null && $champ) {
+        $promo = ['code' => '', 'saisi' => $saisi, 'champ' => $enLigne, 'erreur' => null, 'mois' => null, 'an' => null, 'parrain' => null, 'credit' => false, 'grace' => null];
+        if ($enLigne && $artisan !== null) {
             if ($saisi === '') {
                 $promo['erreur'] = $soumis ? 'Saisissez votre code.' : null;
+            } elseif ($soumis && $this->tropDEssais($artisan)) {
+                $promo['erreur'] = Parrainage::TROP_D_ESSAIS;
             } else {
                 $lu = $this->codePour($saisi, null, false, $artisan, $normal[$rythme], $rythme);
                 $promo['erreur'] = $lu['refus'];
-                if ($lu['code'] !== null && $lu['refus'] === null) {
-                    $promo['code'] = $lu['code']['code'];
+                // Un code soumis et refusé comme non valable compte pour le frein (SPEC P13).
+                if ($soumis && $lu['refus'] === Parrainage::NON_VALABLE) {
+                    $this->c->depotParrainages()->noterEssaiRefuse($artisan, $this->empreinteIp(), \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
+                }
+                if ($lu['refus'] === null && ($lu['code'] !== null || $lu['parrain'] !== null)) {
+                    $promo['code'] = $lu['code']['code'] ?? $saisi;
+                    $promo['parrain'] = $lu['parrain'];
                     foreach (['mois', 'an'] as $r) {
-                        $reduction = CodePromo::reduction($lu['code'], $r, $normal[$r]);
+                        $reduction = $lu['code'] !== null ? CodePromo::reduction($lu['code'], $r, $normal[$r]) : Parrainage::reductionFilleul($normal[$r], $r);
                         $promo[$r] = $reduction === null ? null : ['prix' => Abonnement::prix($reduction['montant']), 'periodes' => $reduction['periodes'], 'centimes' => $reduction['montant']];
                     }
+                }
+            }
+        }
+        // Sans code accepté : un parrain qui s'abonne voit ses mois acquis sur les deux cartes (parrainage, SPEC P8).
+        if ($enLigne && $artisan !== null && $promo['code'] === '') {
+            foreach (['mois', 'an'] as $r) {
+                $credit = $this->c->parrainages()->reductionEnAttente($artisan, $normal[$r], $r, \DateTimeImmutable::createFromInterface($this->c->horloge()->now()));
+                if ($credit !== null) {
+                    $promo[$r] = ['prix' => Abonnement::prix($credit['montant']), 'periodes' => 1, 'centimes' => $credit['montant']];
+                    $promo['credit'] = true;
+                    // « Votre mois à moitié prix, grâce à … » (maquette validée le 21 décembre 2026) : le filleul du mois pris.
+                    $promo['grace'] = $this->c->depotParrainages()->filleulDuProchainMois($artisan);
                 }
             }
         }

@@ -628,6 +628,8 @@ final class Conteneur
             },
             function (int $abonnementId, \DateTimeImmutable $quand): void {
                 $this->prixNormalPayrexx()->apresPaiement($abonnementId, $quand);
+                // Après le retour au prix normal : le parrainage du filleul se confirme, un mois en attente se pose.
+                $this->parrainages()->apresPaiement($abonnementId, $quand);
             },
             // D-0426 : l'ancien moyen enregistré est supprimé chez Payrexx, après la réponse au webhook. Un échec se note
             // au journal : l'ancien moyen ne sert plus, rien d'autre n'en dépend.
@@ -659,6 +661,33 @@ final class Conteneur
     {
         return $this->une(\OffreGen\Paiement\PrixNormalPayrexx::class, fn (): \OffreGen\Paiement\PrixNormalPayrexx => new \OffreGen\Paiement\PrixNormalPayrexx(
             $this->depotPayrexx(), $this->payrexx(), $this->alertesPayrexx(), $this->payrexxSimule()));
+    }
+
+    /** Les codes de parrainage et les parrainages (docs/plans/2026-12-19_parrainage). */
+    public function depotParrainages(): \OffreGen\Donnees\DepotParrainages
+    {
+        return $this->une(\OffreGen\Donnees\DepotParrainages::class, fn (): \OffreGen\Donnees\DepotParrainages => new \OffreGen\Donnees\DepotParrainages($this->base()));
+    }
+
+    /** Ce qui suit un paiement pour les parrainages : confirmation du filleul, mois posé sur le prélèvement du parrain. */
+    public function parrainages(): \OffreGen\Compte\Parrainages
+    {
+        return $this->une(\OffreGen\Compte\Parrainages::class, fn (): \OffreGen\Compte\Parrainages => new \OffreGen\Compte\Parrainages(
+            $this->depotParrainages(), $this->depotPayrexx()->avanceJours(),
+            // Le courriel du mois acquis : une panne de messagerie ne défait pas le paiement qui vient d'être traité.
+            function (int $parrainId): void {
+                try {
+                    $avis = $this->depotParrainages()->avisDuMoisAcquis($parrainId, \DateTimeImmutable::createFromInterface($this->horloge()->now()));
+                    if ($avis !== null) {
+                        $this->courrielsAbonnement()->envoyerMoisAcquis($avis['courriel'], $avis['filleul'], $avis['code'], $avis['situation']);
+                    }
+                } catch (\Throwable $e) {
+                    $this->journal()->error("Parrainage\u{00A0}: le courriel du mois acquis au compte $parrainId n'est pas parti\u{00A0}: " . $e->getMessage());
+                }
+            },
+            // Le délai du « deuxième mois » ne se raccourcit que hors production, pour une recette (PARRAINAGE_DELAI_JOURS).
+            in_array($this->environnement(), ['dev', 'test'], true) && ctype_digit($this->parametre('PARRAINAGE_DELAI_JOURS'))
+                ? (int) $this->parametre('PARRAINAGE_DELAI_JOURS') : \OffreGen\Compte\Parrainage::SECOND_PAIEMENT_JOURS));
     }
 
     public function codesPromo(): \OffreGen\Donnees\DepotCodesPromo
