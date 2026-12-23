@@ -1,0 +1,35 @@
+{% extends 'refonte/reglages_cadre.html.twig' %}
+
+{# Rubrique « Parrainage » des réglages (chantier 2026-12-19_parrainage, maquette validée le 21 décembre 2026, D-0536) :
+   le code du compte, le bouton qui copie ou partage son lien, les mois à venir et les filleuls avec leur état. Du
+   filleul, le parrain ne lit que le nom de l'entreprise (SPEC P12). « Copier le lien » sur PC, « Partager » au
+   téléphone (parrainage.js) ; sans script, le code reste lisible et se dicte. #}
+{% block titre %}Parrainage · {{ nom_application }}{% endblock %}
+{% block retour %}<a class="back" href="/reglages">Réglages</a>{% endblock %}
+{% block entete %}Parrainage{% endblock %}
+{% block entete_html %}<script src="{{ fichier('/js/parrainage.js') }}" defer></script>{% endblock %}
+{% set cle = 'parrainage' %}
+
+{% block rubrique %}
+  <div class="parr">
+    <p class="muted">{{ phrase }}</p>
+    <div class="parr-code">
+      <span class="code">{{ code }}</span>
+      <button class="btn primary" type="button" data-parr-lien="{{ lien }}"><span class="pc-seul">Copier le lien</span><span class="mobile-seul">Partager</span></button>
+    </div>
+    {% if resume %}<p><b>{{ resume }}</b></p>{% endif %}
+    {% if filleuls %}
+    <ul class="membres" aria-label="Vos filleuls">
+      {% for f in filleuls %}
+      <li><span class="qui"><b>{{ f.entreprise }}</b></span><span class="act-m">
+        {%- if f.etat == 'acquis' %}<span class="etat acceptee">Acquis</span>
+        {%- elseif f.etat == 'attente' %}<span class="etat attente">En attente</span>
+        {%- else %}<span class="etat">Sans suite</span>{% endif -%}
+      </span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Aucun filleul pour l'instant.</p>
+    {% endif %}
+  </div>
+{% endblock %}

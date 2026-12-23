@@ -63,8 +63,9 @@ final class ColonnesAbonnementTest extends TestCase
             'reference' => ['varchar(32)', 'YES', 'NULL'],
             'rythme' => ['varchar(8)', 'NO', null],
             'statut' => ['varchar(8)', 'NO', "'attente'"],
-        ], self::colonnes('abonnement', "COLUMN_NAME NOT IN ('passage_solo_le', 'moyen', 'nouvelle_le', 'payrexx_abonnement_id', 'payrexx_page_id', 'payrexx_statut', 'refuse_le', 'verifie_le', 'code_promo_id', 'prix_normal_centimes', 'reduit_restant', 'deduction_centimes', 'deduction_jours', 'payrexx_jeton', 'jeton_marque', 'jeton_fin_carte', 'jeton_le')"));
+        ], self::colonnes('abonnement', "COLUMN_NAME NOT IN ('passage_solo_le', 'moyen', 'nouvelle_le', 'payrexx_abonnement_id', 'payrexx_page_id', 'payrexx_statut', 'refuse_le', 'verifie_le', 'code_promo_id', 'prix_normal_centimes', 'reduit_restant', 'deduction_centimes', 'deduction_jours', 'payrexx_jeton', 'jeton_marque', 'jeton_fin_carte', 'jeton_le', 'parrain_id', 'parrain_nature')"));
         // Les colonnes de Payrexx (docs/plans/2026-11-23_paiement-payrexx, lot 1) : ColonnesPayrexxTest.
+        // Celles du parrainage (docs/plans/2026-12-19_parrainage, lot 1) : ColonnesParrainageTest.
     }
 
     /** Un numéro de facture ne sert qu'une fois ; une facture empêche d'effacer son compte, son marqueur peut partir. */

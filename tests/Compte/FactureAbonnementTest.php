@@ -170,6 +170,34 @@ final class FactureAbonnementTest extends TestCase
         self::assertStringNotContainsString('Code ', $sans, 'Sans code, pas de ligne de réduction.');
     }
 
+    /** Un paiement réduit par un parrainage (docs/plans/2026-12-19_parrainage, D-0536) : prix normal, ligne du parrainage, total. */
+    public function testLaFacturePayeeDitLeParrainage(): void
+    {
+        $paiement = ['id' => 6, 'numero' => 'DICTA-2026-0042', 'montant_centimes' => 1950, 'paye_le' => '2026-12-21 10:00:00', 'debut' => '2026-12-21',
+            'fin' => '2027-01-21', 'marque' => 'twint', 'fin_carte' => null, 'formule' => 'solo', 'rythme' => 'mois',
+            'prix_normal_centimes' => 3900, 'code_promo' => 'KRCH42', 'remise_pourcent' => null, 'parrainage' => 'filleul', 'parrainage_mois' => null];
+        $texte = static fn (array $avec): string => str_replace("\u{00A0}", ' ', TextePdf::pages(self::facture()->pdfPayee($avec + $paiement, self::debiteur()))[0]);
+        $filleul = $texte([]);
+        foreach (['39.00', 'Parrainage, code KRCH42, premier mois à moitié prix', '19.50', 'CHF 19.50'] as $attendu) {
+            self::assertStringContainsString($attendu, $filleul, $attendu);
+        }
+        self::assertStringNotContainsString('Code KRCH42 (', $filleul, "La ligne d'un code de promotion ne sort pas pour un parrainage.");
+        self::assertDoesNotMatchRegularExpression('/[\x{2014}\x{2013}]/u', $filleul);
+
+        $an = $texte(['montant_centimes' => 38500, 'prix_normal_centimes' => 42000, 'rythme' => 'an', 'fin' => '2027-12-21']);
+        foreach (['420.00', 'Parrainage, code KRCH42, un mois offert', '35.00', 'CHF 385.00'] as $attendu) {
+            self::assertStringContainsString($attendu, $an, $attendu);
+        }
+        // Un compte créé par un commercial qui n'a jamais ouvert son code : la ligne se passe du code.
+        self::assertStringContainsString('Parrainage, premier mois à moitié prix', $texte(['code_promo' => null]));
+        // Le mois du parrain, au mois puis à l'année.
+        self::assertStringContainsString('Parrainage, un mois à moitié prix', $texte(['parrainage' => 'parrain', 'code_promo' => null]));
+        $parrainAn = $texte(['parrainage' => 'parrain', 'code_promo' => null, 'parrainage_mois' => 3, 'montant_centimes' => 31500, 'prix_normal_centimes' => 42000, 'rythme' => 'an']);
+        foreach (['Parrainage, 3 mois offerts', '105.00', 'CHF 315.00'] as $attendu) {
+            self::assertStringContainsString($attendu, $parrainAn, $attendu);
+        }
+    }
+
     public function testUneFactureAnnuleeNAPlusDeSection(): void
     {
         $texte = str_replace("\u{00A0}", ' ', implode('', TextePdf::pages(self::facture()->pdf(['annule_le' => '2026-12-08 09:00:00'] + self::abonnement('annule'), self::debiteur()))));

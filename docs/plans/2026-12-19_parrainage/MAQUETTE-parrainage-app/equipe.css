@@ -1,0 +1,165 @@
+/* Ajouts du prototype des comptes Équipe. Espacements de l'échelle de Dicta : 4, 8, 12, 16, 24, 32 px. */
+
+/* Un message passager caché ne prend pas les clics (proto.css le laissait actif avec .action). */
+#toast:not(.vu) { pointer-events: none !important; }
+
+/* Messages dans la page */
+.alerte { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; font-size: 14.5px; }
+.alerte.info { background: var(--info-soft); color: var(--info); }
+.alerte.bad { background: var(--bad-soft); color: var(--bad); }
+.alerte.warn { background: var(--warn-soft); color: var(--warn); }
+.alerte.ok { background: var(--ok-soft); color: var(--ok); }
+.alerte b { color: inherit; }
+
+/* Rubrique Abonnement */
+.abo { display: grid; gap: 16px; justify-items: start; }
+.abo > * { margin: 0; }
+.abo-etat { display: grid; gap: 4px; width: 100%; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+.abo-etat span { color: var(--muted); font-size: 14px; }
+.abo-ok { display: flex; align-items: center; gap: 8px; color: var(--ok); font-weight: 600; }
+.abo-plus { display: grid; gap: 8px; justify-items: start; width: 100%; padding: 16px; border-top: 1px solid var(--line); }
+.abo-plus p { margin: 0; color: var(--muted); }
+.encart { display: grid; gap: 8px; justify-items: start; width: 100%; padding: 16px; border-radius: 12px; background: var(--ok-soft); }
+.encart b { font-size: 16px; }
+.encart p { margin: 0; }
+
+/* Fenêtre d'abonnement et de passage */
+.fenetre.achat-f { width: min(480px, 100%); justify-items: stretch; text-align: left; gap: 16px; }
+.achat-f h2 { text-align: left; }
+.achat-f .sous-t { margin: -8px 0 0; color: var(--ink); }
+.choix-r { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choix-r button { display: grid; gap: 4px; justify-items: start; padding: 12px; border: 1px solid var(--line-fort); border-radius: 12px; background: var(--surface); text-align: left; cursor: pointer; }
+.choix-r button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.choix-r .r { font-size: 13px; color: var(--muted); font-weight: 600; }
+.choix-r .p { font: 700 22px/1.1 var(--titre); }
+.choix-r small { color: var(--muted); font-size: 12.5px; }
+.choix-r em { font-style: normal; font-size: 12px; font-weight: 650; color: var(--ok); }
+.note { margin: 0; font-size: 13px; color: var(--muted); }
+.achat-f .btn.primary { width: 100%; min-height: 48px; }
+.calc { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.calc dt { color: var(--muted); }
+.calc dd { margin: 0; text-align: right; font-weight: 550; }
+.calc .tot { color: var(--ink); font-weight: 700; padding-top: 8px; border-top: 1px solid var(--line); }
+.calc dd.tot { font-size: 17px; }
+
+/* Rubrique Équipe : la liste des personnes */
+.places { margin: -8px 0 0; color: var(--muted); }
+.membres { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; }
+.membres li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.membres li:first-child { border-top: 0; }
+.membres .qui { flex: 1; min-width: 0; }
+.membres .qui b { display: block; }
+.membres .qui small { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.membres .act-m { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.membres .avatar { flex: none; }
+.membres .avatar.vide { background: none; border: 1px dashed var(--bord); color: var(--muted); }
+.form > .btn { justify-self: start; }
+
+/* Champs en erreur */
+.champ .err { font-weight: 500; font-size: 13px; color: var(--bad); }
+.champ.en-erreur input { border-color: var(--bad); }
+.champ input[readonly] { background: var(--bg); color: var(--muted); }
+.btn[aria-busy="true"] { opacity: .7; pointer-events: none; }
+
+/* Dicté par */
+.par { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+.par .avatar { width: 24px; height: 24px; font-size: 11px; }
+.t td.c-par { white-space: nowrap; }
+
+/* Dictée fermée */
+.dicter[aria-disabled="true"] { background: var(--chip); color: var(--muted); box-shadow: none; cursor: not-allowed; }
+.tabbar .micro[aria-disabled="true"] span { background: var(--chip); color: var(--muted); }
+
+/* Pages hors de l'application : arrivée de l'invité, connexion, erreur */
+.connex .fil { margin: 0; }
+.connex p { margin: 0; color: var(--muted); }
+.connex .btn.primary { width: 100%; min-height: 48px; }
+.connex .bas-c { font-size: 13.5px; color: var(--muted); padding-top: 12px; border-top: 1px solid var(--line); }
+.erreur-code { margin: 0; font: 700 56px/1 var(--titre); }
+
+/* Page de paiement simulée (Payrexx) */
+.payrexx { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: #EEF1F5; color: #1F2933; }
+.payrexx .boite { width: min(400px, 100%); display: grid; gap: 16px; padding: 24px; border-radius: 16px; background: #fff; border: 1px solid #D5DBE3; }
+.payrexx .simule { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #8A5A00; }
+.payrexx h1 { margin: 0; font: 700 20px/1.2 system-ui, sans-serif; }
+.payrexx .mt { margin: 0; font: 700 32px/1 system-ui, sans-serif; }
+.payrexx p { margin: 0; color: #52606D; }
+.payrexx .moyens { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.payrexx .moyens button { min-height: 48px; border: 1px solid #C2CAD4; border-radius: 10px; background: #fff; font-weight: 600; cursor: pointer; }
+.payrexx .moyens button[aria-pressed="true"] { border-color: #1F2933; box-shadow: 0 0 0 1px #1F2933; }
+.payrexx .payer { min-height: 48px; border: 0; border-radius: 10px; background: #1F2933; color: #fff; font-weight: 700; cursor: pointer; }
+.payrexx .annuler { justify-self: center; border: 0; background: none; color: #52606D; text-decoration: underline; cursor: pointer; min-height: 44px; }
+
+/* Courriel simulé */
+.messagerie { min-height: 100vh; padding: 16px; background: #E9ECEF; }
+.messagerie .entete-m { max-width: 600px; margin: 0 auto 8px; font-size: 13px; color: #52606D; display: grid; gap: 4px; }
+.messagerie .lettre { max-width: 600px; margin: 0 auto; padding: 32px 24px; background: #fff; color: #23272D; border-radius: 8px; font-size: 16px; }
+.lettre .tete-l { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; font-weight: 700; }
+.lettre .tete-l i { width: 24px; height: 24px; border-radius: 6px; background: #23272D; }
+.lettre h1 { margin: 0 0 16px; font: 700 22px/1.25 "Archivo", system-ui, sans-serif; }
+.lettre p { margin: 0 0 16px; }
+.lettre .bouton { display: inline-block; margin: 8px 0 24px; padding: 12px 24px; border: 0; border-radius: 8px; background: #23272D; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.lettre .pied { margin: 0; padding-top: 16px; border-top: 1px solid #E4DFD4; font-size: 13px; color: #5A616B; }
+
+/* Administration simulée */
+.adm-bar { display: flex; align-items: center; gap: 16px; padding: 12px 24px; background: var(--bande); color: var(--on-bande); }
+.adm-bar b { font: 700 16px/1 var(--titre); }
+.adm-bar span { color: var(--bande-doux); font-size: 14px; }
+.adm .carte { padding: 24px; display: grid; gap: 16px; margin-bottom: 16px; max-width: 760px; }
+.adm .carte h2 { margin: 0; font: 700 18px/1.2 var(--titre); }
+.adm .carte > p { margin: 0; color: var(--muted); }
+.adm .recap { grid-template-columns: 140px 1fr; }
+
+/* Formules (D-0356) : le montant facturé en petit sous le prix ; au téléphone, un carrousel à deux points. */
+.plan-prix { display: grid; gap: 4px; }
+.plan-prix p { margin: 0; }
+.plan-fact { font-size: 13px; color: var(--muted); }
+.points { display: none; }
+
+/* Sélecteur « Mes offres » / « Toutes » (D-0359) */
+.vue-o { margin: 0 0 16px; }
+.carte.rien .btn { justify-self: start; }
+
+/* Invitation en attente : les deux actions ensemble */
+.membres .act-b { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Écran sans objet aujourd'hui */
+.rien { max-width: 520px; padding: 24px; display: grid; gap: 8px; }
+.rien h2 { margin: 0; font: 700 20px/1.2 var(--titre); }
+.rien p { margin: 0; color: var(--muted); }
+
+@media (max-width: 1023px) {
+  .choix-r { grid-template-columns: 1fr 1fr; }
+  .membres li { flex-wrap: wrap; }
+  .membres .act-m { margin-left: auto; }
+  .adm-bar { padding: 12px 16px; }
+  .adm .recap { grid-template-columns: 110px 1fr; }
+  .t td.c-par { grid-column: 1 / -1; }
+  .plans.carrousel { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .plans.carrousel::-webkit-scrollbar { display: none; }
+  .plans.carrousel > .plan-c { flex: 0 0 calc(100% - 32px); scroll-snap-align: start; }
+  .points { display: flex; justify-content: center; gap: 0; margin: 4px 0 8px; }
+  .points button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
+  .points i { width: 8px; height: 8px; border-radius: 50%; background: var(--bord); }
+  .points button[aria-current="true"] i { background: var(--ink); }
+  .vue-o { display: flex; width: 100%; }
+  .vue-o button { flex: 1; justify-content: center; min-height: 44px; }
+  /* Invitation en attente : la pastille et les deux boutons sous la personne, calés sur le bord gauche de la ligne. */
+  .membres li:has(.act-b) .act-m { width: 100%; justify-content: flex-start; }
+  .membres .act-b { width: 100%; flex-wrap: nowrap; }
+}
+
+/* Passage d'Équipe à Solo (maquette du 16.12). */
+.liens-abo { display: flex; gap: 24px; flex-wrap: wrap; }
+.pertes { margin: 0 0 16px; padding-left: 20px; }
+.pertes li { margin: 0 0 8px; }
+.case { display: flex; gap: 12px; align-items: center; min-height: 48px; margin: 0 0 16px; font-weight: 600; cursor: pointer; }
+.case input { width: 24px; height: 24px; margin: 0; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.titre-etape { margin: 8px 0 16px; }
+.compare { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 15px; }
+.compare th, .compare td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line, #E6E1D6); }
+.compare th { font-size: 13px; color: var(--muted); }
+.act-etape { display: flex; gap: 8px; flex-wrap: wrap; }
+.abo .fil { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; }
+.abo > .alerte { align-self: stretch; justify-self: stretch; display: block; width: 100%; }

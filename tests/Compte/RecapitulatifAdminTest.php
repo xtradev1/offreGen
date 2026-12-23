@@ -31,6 +31,9 @@ final class RecapitulatifAdminTest extends TestCase
     {
         $this->jeu = new Jeu();
         $this->messagerie = new MessagerieNotee();
+        // Les codes de promotion ne partent pas avec le jeu : sans ce ménage, ce fichier lancé deux fois de suite échouait
+        // sur un code en double (constaté le 21 décembre 2026, chantier du parrainage).
+        BaseDeTest::pdo()->exec('DELETE FROM code_promo');
     }
 
     private static function utc(string $quand): \DateTimeImmutable
@@ -170,6 +173,41 @@ final class RecapitulatifAdminTest extends TestCase
      * Le récapitulatif donne le montant prélevé et le code (D-0375). Le prix de l'abonnement repasse à CHF 39 dès que la
      * réduction est usée : le lire montrait CHF 39 à Xavier pour des clients prélevés à CHF 31.20 (essais du 14.12).
      */
+    /** Parrainage (D-0529, D-0539) : un parrain qui atteint 10, 25, 50 ou 100 filleuls payants a sa ligne, une seule fois. */
+    public function testUnParrainQuiFranchitUnPalierASaLigne(): void
+    {
+        $artisans = new DepotArtisans($this->jeu->base);
+        for ($i = 1; $i <= 10; $i++) {
+            $filleul = $artisans->creer("f$i@exemple.ch", 'x', "Filleul $i", false, null, $this->jeu->maintenant);
+            // Neuf filleuls confirmés avant la veille, le dixième la veille (8 décembre, heure de Zurich).
+            $confirme = $i < 10 ? '2026-12-01 09:00:00' : '2026-12-08 10:00:00';
+            BaseDeTest::pdo()->exec("INSERT INTO parrainage (filleul_id, parrain_id, nature, code, abonnement_id, paye_le, confirme_le)
+                VALUES ($filleul, {$this->jeu->b}, 'parrain', 'KRCH42', $i, '2026-11-01 09:00:00', '$confirme')");
+        }
+        $contenu = $this->recap('2026-12-09 06:05:00')->contenu();
+        self::assertNotNull($contenu, 'un palier franchi suffit à faire partir le récapitulatif');
+        self::assertSame('Dicta' . self::NB . ': 1 autre changement', $contenu['sujet']);
+        self::assertSame(['Parrains' . self::NB . ':', '- Entreprise B a 10 filleuls payants.'], $contenu['lignes']);
+        // Le lendemain, le palier est déjà dit : plus rien.
+        self::assertNull($this->recap('2026-12-10 06:05:00')->contenu());
+        // Un commercial ne figure pas : son code ne lui donne aucun mois (D-0528).
+        BaseDeTest::pdo()->exec("UPDATE parrainage SET nature = 'commercial'");
+        self::assertNull($this->recap('2026-12-09 06:05:00')->contenu());
+    }
+
+    /** Un premier paiement réduit par un parrainage se lit « avec parrainage », jamais avec le nom d'un ancien code. */
+    public function testUnPaiementReduitParUnParrainageLeDit(): void
+    {
+        $depot = new DepotPayrexx($this->jeu->base);
+        $ligne = (new DepotAbonnements($this->jeu->base, new Portee($this->jeu->a)))->ouvrirPayrexx('solo', 'mois', self::utc('2026-12-08 09:00:00'), false,
+            ['code_id' => null, 'montant' => 1950, 'normal' => 3900, 'periodes' => 1], null, ['id' => $this->jeu->b, 'nature' => 'parrain']);
+        $depot->confirmerPremier($ligne['id'], 700, self::utc('2026-12-08 09:05:00'));
+        $depot->noterPaiement($ligne['id'], 9100, 1950, self::utc('2026-12-08 09:05:00'), 'visa', '4242');
+        $contenu = $this->recap('2026-12-09 06:05:00')->contenu();
+        self::assertNotNull($contenu);
+        self::assertSame(['Nouveaux abonnés' . self::NB . ':', '- Entreprise A, Solo au mois, CHF' . self::NB . '19.50 avec parrainage, par carte'], $contenu['lignes']);
+    }
+
     public function testLeMontantPreleveEtLeCodePlutotQueLePrixDuJour(): void
     {
         $codes = new DepotCodesPromo($this->jeu->base);

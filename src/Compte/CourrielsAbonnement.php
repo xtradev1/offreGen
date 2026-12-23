@@ -191,6 +191,29 @@ final class CourrielsAbonnement
         ))->envoyerAvecPiece($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication, "Facture-$numero.pdf", $pdf);
     }
 
+    /**
+     * Au parrain, le jour où un filleul a payé son deuxième mois (docs/plans/2026-12-19_parrainage, SPEC P5). Le titre
+     * suit sa situation : au mois, à l'année (un mois offert, D-0527), ou sans abonnement (le mois l'attend). Textes
+     * proposés sur la maquette du 19 décembre 2026, pas encore validés par Xavier (Q6).
+     */
+    public function envoyerMoisAcquis(string $courriel, string $filleul, string $code, string $situation): void
+    {
+        $titre = match ($situation) {
+            'an' => 'Un mois vous est offert',
+            'gratuit' => 'Un mois à moitié prix vous attend',
+            default => 'Votre prochain mois est à moitié prix',
+        };
+        (new Courriel(
+            $titre,
+            $titre,
+            $filleul . ' continue avec Dicta. Merci de nous avoir recommandés.',
+            'Ouvrir Dicta',
+            $this->adresseApplication . '/reglages/parrainage',
+            [],
+            'Votre code' . self::NB . ': ' . $code,
+        ))->envoyer($this->messagerie, $courriel, $this->nomApplication, $this->adresseApplication);
+    }
+
     /** Chaque renouvellement confirmé, facture jointe (registre D-0268). */
     public function envoyerRenouvele(string $formule, string $numero, string $courriel, string $pdf): void
     {

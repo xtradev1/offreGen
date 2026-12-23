@@ -1,0 +1,54 @@
+{% extends 'admin/base.html.twig' %}
+
+{# « Parrains » (chantier 2026-12-19_parrainage, maquette validée le 21 décembre 2026, D-0536 ; D-0529 ; skill
+   design-dicta). Un tableau dès 1280 px, la liste en dessous, comme les codes de promotion. Aucune création ici : pas de
+   bouton principal. Les paliers filtrent par filleuls payants (un payant a payé son deuxième mois). « Arrêter » ferme
+   le code d'un parrain, « Annuler » reste quelques secondes. « À regarder » : le parrain et un filleul paient avec la
+   même carte ; rien n'est bloqué. #}
+{% block retour %}<a class="back" href="/admin/plus">Plus</a>{% endblock %}
+{% block tete %}{% endblock %}
+
+{% block contenu %}
+  <div class="admin-tete codes-large">
+    <div><h1>{{ titre }}</h1>{% if total %}<p>{{ total }} parrain{{ total > 1 ? 's' : '' }} · {{ payants }} filleul{{ payants > 1 ? 's' : '' }} payant{{ payants > 1 ? 's' : '' }}</p>{% endif %}</div>
+  </div>
+  {% if total == 0 %}
+    <p class="codes-vide">Aucun parrain pour l'instant. Un parrain paraît ici dès qu'un compte s'abonne avec son code.</p>
+  {% else %}
+    <nav class="puces-liens filtres-admin codes-large" aria-label="Filleuls payants">
+      {% for seuil, nom in paliers %}<a class="puce-lien" href="/admin/parrains{% if seuil %}?min={{ seuil }}{% endif %}"{% if min == seuil %} aria-current="true"{% endif %}>{{ nom }}</a>{% endfor %}
+    </nav>
+    {% if parrains is empty %}
+    <p class="codes-vide">Aucun parrain à ce niveau.</p>
+    {% else %}
+    <table class="table-admin codes-large codes-table">
+      <thead><tr><th scope="col">Parrain</th><th scope="col">Code</th><th scope="col" class="n">Inscrits</th><th scope="col" class="n">Payants</th><th scope="col" class="n">Mois à venir</th><th scope="col" class="n">Mois pris</th><th scope="col" class="n">Rabais CHF</th><th scope="col"><span class="cache">Action</span></th></tr></thead>
+      <tbody>
+        {% for p in parrains %}
+        <tr{% if p.arrete %} class="codes-termine"{% endif %}>
+          <th scope="row"><a href="/admin/artisans/{{ p.id }}">{{ p.entreprise }}</a>{% if p.regarder %}<small class="parrains-regarder">À regarder&nbsp;: même moyen de paiement qu'un filleul</small>{% endif %}</th>
+          <td>{{ p.code }}</td>
+          <td class="n">{{ p.inscrits }}</td>
+          <td class="n"><b>{{ p.payants }}</b></td>
+          <td class="n">{{ p.a_venir }}</td>
+          <td class="n">{{ p.pris }}</td>
+          <td class="n">{{ (p.rabais_centimes / 100)|number_format(2, '.', '’') }}</td>
+          <td class="codes-action">{% if p.arrete %}Code arrêté{% else %}<form method="post" action="/admin/parrains/{{ p.id }}/arreter"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn petit" type="submit" aria-label="Arrêter le code {{ p.code }}">Arrêter</button></form>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="plus codes-large codes-cartes" role="list" aria-label="Parrains">
+      {% for p in parrains %}
+      <div class="plus-ligne{% if p.arrete %} codes-termine{% endif %}" role="listitem">
+        <span><b><a href="/admin/artisans/{{ p.id }}">{{ p.entreprise }}</a></b>
+          <small>{{ p.code }} · {{ p.payants }} payant{{ p.payants > 1 ? 's' : '' }} sur {{ p.inscrits }} · {{ p.a_venir }} mois à venir</small>
+          {% if p.regarder %}<small class="parrains-regarder">À regarder&nbsp;: même moyen de paiement</small>{% endif %}
+          {% if p.arrete %}<small>Code arrêté</small>{% endif %}</span>
+        {% if not p.arrete %}<form class="codes-arreter" method="post" action="/admin/parrains/{{ p.id }}/arreter"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn" type="submit" aria-label="Arrêter le code {{ p.code }}">Arrêter</button></form>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endif %}
+{% endblock %}

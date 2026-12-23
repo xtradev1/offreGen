@@ -97,7 +97,8 @@ final class DepotDemosFinies
                 return;
             }
             $this->base->ecrire("UPDATE artisan SET courriel = CONCAT('efface-', id, '@efface.invalid'), mot_de_passe = '*', contact_nom = NULL,
-                courriel_contact = NULL, telephone = NULL, iban = NULL, logo_fichier = NULL, courriel_saisi = NULL, version_session = version_session + 1 WHERE id = :a", ['a' => $id]);
+                courriel_contact = NULL, telephone = NULL, iban = NULL, logo_fichier = NULL, courriel_saisi = NULL, code_parrainage = NULL, code_recu = NULL,
+                version_session = version_session + 1 WHERE id = :a", ['a' => $id]);
         });
     }
 

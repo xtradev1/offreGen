@@ -17,7 +17,7 @@ final class ReserveAuTitulaire
 {
     /** Les routes nommées une à une. */
     public const ROUTES = [
-        'reglages_enregistrer', 'reglages_logo_envoyer', 'reglages_logo_retirer', 'reglages_equipe',
+        'reglages_enregistrer', 'reglages_logo_envoyer', 'reglages_logo_retirer', 'reglages_equipe', 'reglages_parrainage',
         'registre_recherche', 'bienvenue_registre',
         'formules', 'essai_passage', 'essai_passer', 'sur_mesure', 'payrexx_simule',
     ];

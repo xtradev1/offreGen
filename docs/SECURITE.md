@@ -63,6 +63,14 @@ Sans objet seulement pour une application à client unique, avec la raison écri
   - Limites connues : effacer le témoin rend les limites par navigateur (restent celles par adresse IP et par jour) ; le courriel n'est confirmé ni avant l'envoi du PDF, ni avant l'ouverture de la session du compte gratuit, comme pour le compte préparé par un commercial (risques 1 et 2 de la SPEC du chantier, à trancher par Xavier).
   - Avant la production : l'écrire dans la politique de confidentialité (témoin, empreinte de l'adresse IP, adresse de courriel donnée pour recevoir l'offre).
 
+- [ ] Parrainage (chantier `2026-12-19_parrainage`, 2026-12-21 ; en local, pas encore déployé) : un code de six caractères par compte, un lien public `/p/CODE`, un champ de code dans la fenêtre d'abonnement.
+  - Ce qu'un compte lit d'un autre : celui qui tape un code valable lit le nom de l'entreprise du parrain, rien d'autre ; le parrain lit le nom de l'entreprise de ses filleuls et un état (en attente, acquis, sans suite), rien d'autre ; un filleul effacé devient « Compte supprimé ». Rubrique réservée au titulaire, liste « Parrains » à l'administrateur (`tests/Http/IsolationParrainageTest.php`).
+  - Frein : 10 codes refusés par compte ou 30 par adresse en une heure ferment la saisie (GET et POST), témoin du lien compris. Table `parrainage_essai` : numéro du compte, empreinte de l'adresse IP qui change chaque jour (`EssaisSite::empreinteIp`), date ; lignes effacées après deux jours par `bin/prelever`.
+  - Témoin `parrain` : le code du lien, 90 jours, HttpOnly, SameSite Lax, effacé dès qu'un compte connecté l'a lu. Le lien répond de la même façon que le code existe ou non.
+  - Le code d'un compte fermé ne vaut plus ; l'effacement d'un compte vide son code et le code reçu.
+  - Limites connues : le frein par adresse repart à zéro à minuit et vaut pour une adresse partagée ; l'adresse du client derrière le mandataire de l'hébergeur n'a pas été vérifiée (revue du 21.12, `docs/plans/2026-12-19_parrainage/REVUE.md`).
+  - Avant la production : l'écrire dans la page de protection des données (témoin, empreinte de l'adresse IP, nom et état du filleul lus par le parrain).
+
 ## 6. Modèles de langue
 Sans objet si l'application n'appelle aucun modèle.
 - [ ] La sortie d'un modèle est une donnée non fiable. Elle est validée comme une saisie utilisateur.

@@ -66,7 +66,8 @@ final class CodePromoTest extends TestCase
     {
         $m = self::maintenant();
         self::assertNull(CodePromo::refus(self::code(), null, false, false, $m));
-        self::assertSame("Ce code n'existe pas.", CodePromo::refus(null, null, false, false, $m));
+        // Un code inconnu : le même message que pour un code de parrainage refusé (D-0537).
+        self::assertSame('Code non valable.', CodePromo::refus(null, null, false, false, $m));
         self::assertSame("Ce code n'est plus valable.", CodePromo::refus(self::code(['fin' => '2026-11-30']), null, false, false, $m));
         self::assertSame('Vous avez déjà utilisé ce code.', CodePromo::refus(self::code(), null, false, true, $m));
         self::assertSame('Ce code vaut pour un nouvel abonnement.', CodePromo::refus(self::code(['cible' => CodePromo::NOUVEAUX]), 'mois', true, false, $m));

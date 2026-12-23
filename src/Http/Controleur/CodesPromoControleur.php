@@ -54,7 +54,9 @@ final class CodesPromoControleur
     public function creer(Request $requete): Response
     {
         $saisie = self::saisie($requete, CodePromo::propre($requete->request->getString('code')));
-        $erreurs = CodePromo::erreurs($saisie, $this->c->codesPromo()->parCode($saisie['code']) !== null, $this->maintenant());
+        // Un code de promotion passe avant un code de parrainage à la saisie : il ne prend pas le nom d'un code de parrainage.
+        $pris = $this->c->codesPromo()->parCode($saisie['code']) !== null || $this->c->depotParrainages()->codePris($saisie['code']);
+        $erreurs = CodePromo::erreurs($saisie, $pris, $this->maintenant());
         if ($erreurs !== []) {
             return $this->formulaire(null, $saisie, $erreurs, 422);
         }

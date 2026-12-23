@@ -21,7 +21,7 @@ final class DepotRecapitulatif
 {
     /** Le montant prélevé (alias p de paiement_abonnement) et le code (alias cp) d'un prélèvement réduit. */
     private const MONTANT = 'COALESCE(p.montant_centimes, ab.montant_centimes) AS montant_centimes,
-        IF(p.montant_centimes < COALESCE(ab.prix_normal_centimes, ab.montant_centimes), cp.code, NULL) AS code';
+        IF(p.parrainage IS NOT NULL, \'parrainage\', IF(p.montant_centimes < COALESCE(ab.prix_normal_centimes, ab.montant_centimes), cp.code, NULL)) AS code';
 
     public function __construct(private readonly Base $base)
     {
@@ -58,6 +58,32 @@ final class DepotRecapitulatif
              ORDER BY ab.paye_le, ab.id',
             ['de' => Dates::versBase($de), 'a' => Dates::versBase($a)],
         );
+    }
+
+    /**
+     * Les parrains qui ont franchi un palier de filleuls payants dans la fenêtre (parrainage, D-0529, D-0539 : 10, 25, 50,
+     * 100). Un filleul payant est confirmé : il a payé son deuxième mois. Les codes des commerciaux ne comptent pas.
+     *
+     * @return list<array{entreprise: string, palier: int}>
+     */
+    public function paliersParrains(\DateTimeImmutable $de, \DateTimeImmutable $a): array
+    {
+        /** @var list<array{entreprise: string, avant: int|string, apres: int|string}> $lignes */
+        $lignes = $this->base->lire(
+            "SELECT ar.entreprise, COALESCE(SUM(p.confirme_le < :de), 0) AS avant, COUNT(*) AS apres
+             FROM parrainage p JOIN artisan ar ON ar.id = p.parrain_id
+             WHERE p.nature = 'parrain' AND p.confirme_le IS NOT NULL AND p.confirme_le < :a AND ar.demo = 0
+             GROUP BY ar.id, ar.entreprise HAVING apres > avant ORDER BY apres DESC, ar.entreprise",
+            ['de' => Dates::versBase($de), 'a' => Dates::versBase($a)],
+        );
+        $paliers = [];
+        foreach ($lignes as $l) {
+            $palier = \OffreGen\Compte\Parrainage::palierFranchi((int) $l['avant'], (int) $l['apres']);
+            if ($palier !== null) {
+                $paliers[] = ['entreprise' => $l['entreprise'], 'palier' => $palier];
+            }
+        }
+        return $paliers;
     }
 
     /**

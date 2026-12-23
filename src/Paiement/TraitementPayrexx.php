@@ -137,6 +137,7 @@ final class TraitementPayrexx
                 $this->depot->compterPeriodeReduite($ligne['id']);
                 if ($resultat === 'ouvert') {
                     $this->depot->noterCodeUtilise($ligne['id'], $recu);
+                    $this->depot->noterParrainage($ligne['id'], $recu);
                 }
             }
             $this->depot->noterResultat($evenement, $resultat);

@@ -134,3 +134,15 @@ body:has([data-feuille-page].ouvert .achat) :is(.guide-anneau, .guide-bulle, .gu
 .case-solo input { width: 24px; height: 24px; margin: 0; flex: none; }
 form.solo:has(input[name="compris"]:not(:checked)) button[type="submit"] { opacity: .45; pointer-events: none; }
 .actions-solo { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Rubrique « Parrainage » des réglages (docs/plans/2026-12-19_parrainage, maquette validée le 21 décembre 2026) : le
+   code, le bouton du lien, les mois à venir, la liste des filleuls (.membres, comme la rubrique Équipe). Espacements de
+   l'échelle : 12 et 16 px. */
+.parr { display: grid; gap: 12px; justify-items: start; }
+.parr > * { margin: 0; }
+.parr-code { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.parr-code .code { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--bg); font: 700 20px/1 var(--titre); letter-spacing: .08em; }
+.parr .membres { width: 100%; }
+@media (max-width: 1023px) {
+  .parr-code .btn { min-height: 48px; }
+}

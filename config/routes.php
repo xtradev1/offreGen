@@ -334,6 +334,10 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('demo_fin', '/fin-de-demo', ['GET'], static fn (Request $r): Response => $demo()->fin($r), Route::ARTISAN);
     $routes[] = new Route('demo_ouvrir', '/d/{jeton}', ['POST'], static fn (Request $r, array $p): Response => $demo()->ouvrir($r, $p), Route::PUBLIC);
     // Rubrique « Courriels » des réglages de l'artisan (2026-11-23).
+    // Le lien d'un parrain : public, il pose un témoin et renvoie à l'accueil.
+    $routes[] = new Route('parrain_lien', '/p/{code}', ['GET'], static fn (Request $r, array $p): Response => (new \OffreGen\Http\Controleur\ParrainageControleur($c))->lien($r, $p), Route::PUBLIC);
+    // La rubrique « Parrainage » (docs/plans/2026-12-19_parrainage) : réservée au titulaire (ReserveAuTitulaire).
+    $routes[] = new Route('reglages_parrainage', '/reglages/parrainage', ['GET'], static fn (Request $r): Response => (new \OffreGen\Http\Controleur\ParrainageControleur($c))->rubrique($r), Route::ARTISAN);
     $routes[] = new Route('reglages_courriels', '/reglages/courriels', ['GET'], static fn (Request $r): Response => (new ReglagesCourrielsControleur($c))->afficher($r), Route::ARTISAN);
     $routes[] = new Route('reglages_courriels_enregistrer', '/reglages/courriels', ['POST'], static fn (Request $r): Response => (new ReglagesCourrielsControleur($c))->enregistrer($r), Route::ARTISAN);
     // Rubrique « Équipe » : les personnes d'une entreprise abonnée à Équipe (chantier 2026-12-07_comptes-equipe).
@@ -490,6 +494,11 @@ return static function (Conteneur $c): array {
     $routes[] = new Route('admin_codes_enregistrer', '/admin/codes/{id}', ['POST'], static fn (Request $r, array $p): Response => $codes()->enregistrer($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_codes_arreter', '/admin/codes/{id}/arreter', ['POST'], static fn (Request $r, array $p): Response => $codes()->arreter($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_codes_rouvrir', '/admin/codes/{id}/rouvrir', ['POST'], static fn (Request $r, array $p): Response => $codes()->rouvrir($r, $p), Route::ADMIN);
+    // Les parrains (docs/plans/2026-12-19_parrainage, D-0529) : la liste, l'arrêt d'un code et son annulation, à l'administrateur.
+    $parrains = static fn (): \OffreGen\Http\Controleur\ParrainsControleur => new \OffreGen\Http\Controleur\ParrainsControleur($c);
+    $routes[] = new Route('admin_parrains', '/admin/parrains', ['GET'], static fn (Request $r): Response => $parrains()->liste($r), Route::ADMIN);
+    $routes[] = new Route('admin_parrains_arreter', '/admin/parrains/{id}/arreter', ['POST'], static fn (Request $r, array $p): Response => $parrains()->arreter($r, $p), Route::ADMIN);
+    $routes[] = new Route('admin_parrains_rouvrir', '/admin/parrains/{id}/rouvrir', ['POST'], static fn (Request $r, array $p): Response => $parrains()->rouvrir($r, $p), Route::ADMIN);
     $routes[] = new Route('admin_affiches', '/admin/affiches', ['GET'], static fn (): Response => $affiches()->tableau(), Route::ADMIN);
     $routes[] = new Route('admin_affiches_lieu', '/admin/affiches/lieux/{id}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->lieu($p), Route::ADMIN);
     $routes[] = new Route('admin_affiches_parcours', '/admin/affiches/parcours/{id}', ['GET'], static fn (Request $r, array $p): Response => $affiches()->parcours($p), Route::ADMIN);
