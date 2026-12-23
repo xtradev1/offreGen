@@ -514,6 +514,23 @@ final class ParrainagePrelevementTest extends TestCase
         self::assertSame(1, BaseDeTest::compter('parrainage', "parrain_id = {$this->jeu->b} AND pris_centimes = 1950"));
     }
 
+    /**
+     * Le site de test tourne avec APP_ENV=prod et des périodes d'un jour (PAYREXX_INTERVALLE_TEST) : le deuxième paiement,
+     * le lendemain, y compte comme le deuxième mois. En production (live), le même réglage oublié ne raccourcit rien.
+     */
+    public function testLeDelaiDuDeuxiemeMoisSuitLesPeriodesDuSiteDeTest(): void
+    {
+        $this->abonner($this->jeu->a, '2026-12-10 09:00:00', parrain: $this->jeu->b, carte: '1111');
+        $ab = (int) $this->parrainage($this->jeu->a)['abonnement_id'];
+        BaseDeTest::pdo()->exec("INSERT INTO paiement_abonnement (abonnement_id, numero, transaction_id, montant_centimes, debut, fin, paye_le)
+            SELECT abonnement_id, CONCAT(numero, 'B'), transaction_id + 5000, 3900, debut, fin, '2026-12-11 09:00:00' FROM paiement_abonnement WHERE abonnement_id = $ab");
+        $env = ['APP_ENV' => 'prod', 'PAYREXX_INTERVALLE_TEST' => 'P1D'];
+        Monde::conteneur($this->horloge, $env + ['PAYREXX_MODE' => 'live'])->parrainages()->apresPaiement($ab, self::a('2026-12-11 09:00:00'));
+        self::assertNull($this->parrainage($this->jeu->a)['confirme_le'], 'production : 27 jours');
+        Monde::conteneur($this->horloge, $env + ['PAYREXX_MODE' => 'test'])->parrainages()->apresPaiement($ab, self::a('2026-12-11 09:00:00'));
+        self::assertSame('2026-12-11 09:00:00', $this->parrainage($this->jeu->a)['confirme_le'], 'site de test : le lendemain');
+    }
+
     /** SPEC P14 : le même moyen de paiement des deux côtés se marque « à regarder », sans rien bloquer. */
     public function testLeMemeMoyenDePaiementSeMarque(): void
     {

@@ -132,6 +132,12 @@ final class DepotPayrexx
         return $passes;
     }
 
+    /** Vrai sur le site de test, où une période dure le temps de PAYREXX_INTERVALLE_TEST ; jamais en production. */
+    public function periodesRaccourcies(): bool
+    {
+        return $this->intervalleTest !== null && preg_match('/^P\d{1,3}[DWMY]$/', $this->intervalleTest) === 1;
+    }
+
     /** Les jours de la garantie de remboursement (conditions générales art. 8.1). */
     public const GARANTIE_JOURS = 30;
 
@@ -142,7 +148,7 @@ final class DepotPayrexx
      */
     public function finDeLaGarantie(string $payeLe): ?\DateTimeImmutable
     {
-        if ($this->intervalleTest !== null && preg_match('/^P\d{1,3}[DWMY]$/', $this->intervalleTest) === 1) {
+        if ($this->periodesRaccourcies()) {
             return null;
         }
         return Dates::depuisBase($payeLe)->modify('+' . self::GARANTIE_JOURS . ' days');

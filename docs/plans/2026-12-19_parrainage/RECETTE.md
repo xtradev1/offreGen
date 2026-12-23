@@ -8,11 +8,11 @@ Le code est livré dans la copie `~/offreGen-parrainage` (WSL, branche `parraina
 
 Ce que je ne fais pas sans toi :
 
-- [ ] **Commit et pull request.** Me dire « commite et pousse la branche parrainage » : un commit, une pull request vers `main`, tu fusionnes.
-- [ ] **Déploiement sur le test.** Ton accord pour ce déploiement (`outils/deployer-test.sh`, après fusion de la branche que le test sert aujourd'hui).
+- [x] **Commit et pull request** : n° 15, plus une pull request à part pour Twig.
+- [x] **Déploiement sur le test** : accord de Xavier du 23.12.
 - [ ] **Migrations**, jouées par le déploiement : `Version20261221100001` (colonnes du parrainage, table `parrainage`) et `Version20261221100002` (table `parrainage_essai`). Elles ajoutent, ne retirent rien, ne touchent aucune donnée.
-- [ ] **Un réglage du test**, dans son `.env` : `PARRAINAGE_DELAI_JOURS=0`. Sans lui, le parcours 3 demande d'attendre 27 jours entre les deux paiements du filleul. La ligne est ignorée en production (elle ne vaut qu'avec `APP_ENV=dev` ou `test`).
-- [ ] **Mode de paiement du test**, à lire au déploiement : avec `PAYREXX_MODE=simule`, l'écran Abonnement porte le lien « Site de test : simuler le prochain prélèvement », que les parcours 3 et 4 utilisent. Avec `PAYREXX_MODE=test`, ces deux parcours attendent les prélèvements raccourcis du test (`PAYREXX_INTERVALLE_TEST`) : je te donnerai les heures.
+- [x] **Réglage du test** : aucun. Le test raccourcit ses périodes à un jour (`PAYREXX_INTERVALLE_TEST=P1D`) et le délai du deuxième mois suit ce réglage.
+- [x] **Mode de paiement du test** : `PAYREXX_MODE=test`, carte d'essai Visa 4242. Un mois y dure un jour, chaque abonnement est prélevé une fois par nuit. Les parcours 3 et 4 se lisent donc le lendemain et le surlendemain.
 - [ ] **Comptes de recette**, que je crée sur le test après le déploiement, mots de passe dans un fichier hors dépôt : A « Rochat Peinture » (abonné Solo au mois), B « Menuiserie Cuenat » (compte gratuit), C « Carrelage Membrez » (compte gratuit), ton compte d'administrateur.
 
 Réglages à ouvrir par Xavier pour la production : aucun (pas de variable nouvelle, pas de tâche planifiée nouvelle : `bin/prelever` tourne déjà chaque minute).
@@ -41,7 +41,7 @@ Compte : B, sur iPhone. Note le code de A.
    Tu dois voir : le champ « Code de parrainage ou de réduction », vide, toujours visible ; « S'abonner · CHF 39 / mois ».
 2. Fais : tape le code de A en minuscules, « Appliquer ».
    Tu dois voir : « Rochat Peinture verra que vous avez utilisé son code. » ; carte « Au mois » : CHF 19.50, « le premier mois », « Puis CHF 39 » ; carte « À l'année » : CHF 385, « la première année », « Puis CHF 420 par an » ; bouton « S'abonner · CHF 19.50 ».
-3. Fais : « S'abonner », puis paie (carte d'essai ou « Paiement accepté »).
+3. Fais : « S'abonner », puis paie avec la carte d'essai.
    Tu dois voir : l'abonnement ouvert ; « Prochain paiement : …, CHF 39 ».
 4. Fais : ouvre la facture du paiement (liste « Factures » de l'écran Abonnement).
    Tu dois voir : « Dicta Solo 39.00 », la ligne « Parrainage, code …, premier mois à moitié prix − 19.50 », total CHF 19.50.
@@ -50,12 +50,12 @@ Compte : B, sur iPhone. Note le code de A.
 
 Si ça casse : `src/Http/Controleur/AbonnementControleur.php` (`fenetre`, `codePour`), table `parrainage`, `var/log`.
 
-## Parcours 3 : le deuxième mois du filleul donne son mois au parrain (5 minutes)
+## Parcours 3 : le deuxième mois du filleul donne son mois au parrain (5 minutes, le lendemain du parcours 2)
 
-Comptes : B puis A.
+Comptes : B puis A. Rien à déclencher : le test prélève B dans la nuit.
 
-1. Fais : compte B, écran Abonnement, « Site de test : simuler le prochain prélèvement », « Prochain prélèvement réussi ».
-   Tu dois voir : un deuxième paiement de CHF 39 dans les factures de B.
+1. Fais : compte B, écran Abonnement, liste « Factures ».
+   Tu dois voir : un deuxième paiement de CHF 39.
 2. Fais : ouvre ta messagerie (les courriels du test te sont redirigés).
    Tu dois voir : un courriel pour A, « Votre prochain mois est à moitié prix », qui nomme Menuiserie Cuenat.
 3. Fais : compte A, rubrique « Parrainage ».
@@ -64,19 +64,19 @@ Comptes : B puis A.
    Tu dois voir : « Prochain paiement : …, CHF 19.50 », puis « Ensuite : CHF 39 ».
 
 À juger : le texte du courriel (question Q6, toujours ouverte).
-Si ça casse : `src/Compte/Parrainages.php`, `src/Donnees/DepotParrainages.php` (`confirmerApresPaiement`, `poser`), la ligne `PARRAINAGE_DELAI_JOURS=0` du `.env` du test, `var/courriels`.
-Attention : si l'échéance de A tombe dans les trois jours, le mois se pose sur le prélèvement d'après ; l'étape 4 montre alors encore CHF 39.
+Si ça casse : `src/Compte/Parrainages.php`, `src/Donnees/DepotParrainages.php` (`confirmerApresPaiement`, `poser`), `partage/var/log/cron.log` du test.
 
-## Parcours 4 : le parrain paie son mois à moitié prix (3 minutes)
+## Parcours 4 : le parrain paie son mois à moitié prix (3 minutes, le surlendemain du parcours 2)
 
 Compte : A.
 
-1. Fais : écran Abonnement, « Site de test : simuler le prochain prélèvement », « Prochain prélèvement réussi ».
+1. Fais : écran Abonnement, liste « Factures ».
    Tu dois voir : un paiement de CHF 19.50 ; « Prochain paiement : …, CHF 39 », sans ligne « Ensuite ».
 2. Fais : ouvre la facture de ce paiement.
    Tu dois voir : « Dicta Solo 39.00 », « Parrainage, un mois à moitié prix − 19.50 », total CHF 19.50.
-3. Fais : simule encore un prélèvement.
+3. Fais : regarde de nouveau le jour d'après.
    Tu dois voir : CHF 39. Le mois n'est pris qu'une fois.
+4. Fais : « Arrêter le renouvellement » sur A, B et C, sinon le test les prélève chaque nuit.
 
 À juger : la ligne de facture du parrain, jamais validée.
 Si ça casse : `src/Donnees/DepotPayrexx.php` (`noterPaiement`, `prendreLesMoisDuParrain`), table `paiement_abonnement`.

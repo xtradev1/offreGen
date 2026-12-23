@@ -685,9 +685,13 @@ final class Conteneur
                     $this->journal()->error("Parrainage\u{00A0}: le courriel du mois acquis au compte $parrainId n'est pas parti\u{00A0}: " . $e->getMessage());
                 }
             },
-            // Le délai du « deuxième mois » ne se raccourcit que hors production, pour une recette (PARRAINAGE_DELAI_JOURS).
-            in_array($this->environnement(), ['dev', 'test'], true) && ctype_digit($this->parametre('PARRAINAGE_DELAI_JOURS'))
-                ? (int) $this->parametre('PARRAINAGE_DELAI_JOURS') : \OffreGen\Compte\Parrainage::SECOND_PAIEMENT_JOURS));
+            // Le délai du « deuxième mois » ne se raccourcit que hors production : tout seul sur le site de test, dont les
+            // périodes sont raccourcies, et par PARRAINAGE_DELAI_JOURS sur un poste (APP_ENV=dev ou test).
+            match (true) {
+                $this->depotPayrexx()->periodesRaccourcies() => 0,
+                in_array($this->environnement(), ['dev', 'test'], true) && ctype_digit($this->parametre('PARRAINAGE_DELAI_JOURS')) => (int) $this->parametre('PARRAINAGE_DELAI_JOURS'),
+                default => \OffreGen\Compte\Parrainage::SECOND_PAIEMENT_JOURS,
+            }));
     }
 
     public function codesPromo(): \OffreGen\Donnees\DepotCodesPromo
